@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "delivery_target": 168,
-  "baseline_passed": 339,
-  "current_passed": 491,
-  "new_passed": 152,
-  "remaining": 16,
+  "delivery_target": 211,
+  "baseline_passed": 296,
+  "current_passed": 407,
+  "new_passed": 111,
+  "remaining": 100,
   "production_ready": false,
   "rows": [
     {
@@ -515,7 +515,7 @@
       "title": "Publish permission is distinct from create/edit",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P05-T004",
         "phase_id": "P05",
@@ -567,8 +567,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+index+' latitude'), getByLabel('Stop '+index+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P05-T005",
@@ -1729,7 +1732,7 @@
       "title": "Inactive account loses protected access without public outage",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P05-T024",
         "phase_id": "P05",
@@ -1783,8 +1786,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(checkbox /My areas/). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P05-T025",
@@ -2039,7 +2045,7 @@
       "title": "Client clears private UI state after session expiry",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P05-T029",
         "phase_id": "P05",
@@ -2093,8 +2099,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Private saved area name'), getByRole(button 'Search my areas'), getByRole(checkbox /My areas/) and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P05-T030",
@@ -2295,7 +2304,7 @@
       "title": "Unapproved origin cannot receive private credentialed overlays",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T013",
         "phase_id": "P06",
@@ -2354,15 +2363,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Verified original local pinned fixture through actual Java Gateway, IdentityService and Go overlay with two actors and independent MapLibre.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T013/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Dark') and 3 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P06-T017",
       "title": "Terrain and imagery capability state is truthful",
       "owner": "OG08",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T017",
         "phase_id": "P06",
@@ -2425,8 +2437,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Complete original bounded local procedure using exact user-approved actual Bengaluru DSM, original-TIFF references, current native/source fences, actual browser fixtures where required and all14sharedCIgates. No global source/India/production admission, survey/road-deck accuracy, Java identity or long capacity promotion.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T017/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the terrain and imagery states were read from the old layer panel. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2441,20 +2453,21 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "source_review",
-      "blocked_by": "Separately admitted terrain sample and its truthful elevation-derived content/attribution assertions remain missing; source review is parked. A shared fixture actor precondition is not an identity-service operation.",
-      "next_action": "Complete independent Maps terrain/capability implementation and short checks when source review resumes. Preserve every original fixture precondition; no identity/gateway blocker for view toggles themselves.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T017/manifest.json"
     },
     {
       "scenario_id": "P06-T018",
       "title": "Filter changes agree with decoded allowed feature sets",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T018",
         "phase_id": "P06",
@@ -2516,8 +2529,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": null,
-      "verified_receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Search PIN') and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2532,20 +2545,21 @@
       "identity_gateway_dependency_reason": "Two protected actors and ACL-filtered private features through the actual product require the agreed identity/session adapter.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Complete state/PIN/custom/public decoded-filter composition with two protected actors requires the scheduled Java/product private-overlay mount. Existing public filters and isolated fixed-principal ACL proof are partial.",
-      "next_action": "Complete original remaining assertions in evidence/acceptance/next18/20261030T040914.109098Z/reviews/P06-T018.json and current shared regression gates; recheck current host capacity before heavy execution.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Two protected actors and ACL-filtered private features through the actual product require the agreed identity/session adapter."
-      }
+      },
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T018/manifest.json"
     },
     {
       "scenario_id": "P06-T019",
       "title": "Malformed filter and injection values never become SQL",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T019",
         "phase_id": "P06",
@@ -2609,15 +2623,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Complete original pinned-fixture malformed-filter procedure: current40public hostile-link cells/16safe tile+metadata HTTPS refusals, current5profile A/B native permission fixture and exact-current independent50cell client prerequisite. No Java/product/session/deployed/source/production promotion.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T019/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Create public view link'). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P06-T020",
       "title": "Equivalent filter order produces equivalent cache identity",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T020",
         "phase_id": "P06",
@@ -2681,15 +2698,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Verified complete original pinned synthetic procedure. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T020/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Search PIN') and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P06-T021",
       "title": "Feature inspector distinguishes types releases and missing attributes",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T021",
         "phase_id": "P06",
@@ -2746,16 +2766,19 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Complete original typed/source/unknown/deleted/stale inspector procedure passes in declared native synthetic fixture and supported five-profile root/subpath scope;58finalbrowsercells, native9groups/55HTTP, fixedGoA/Boverlayprerequisite and exact-current independentMapLibre consumer. Java/actualsource/physicaldevice/whole-unit/production gates remain separate.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
-      "review": "evidence/P06/inspector-acceptance/20261029T223722.133080Z/reviews/P06-T021.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Browse visible features'). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "review": "evidence/P06/inspector-acceptance/20261029T223722.133080Z/reviews/P06-T021.json",
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P06-T026",
       "title": "Safe view link restores public view without private payload",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T026",
         "phase_id": "P06",
@@ -2813,15 +2836,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Complete original pinned-fixture procedure reviewed requirement by requirement; exact current492inputs/1310artifacts, same archive/style semantics, independent public consumer and owned A/B fixture actors. No Java/product-private/deployed/whole-unit acceptance.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T026/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the safe link came from \"Create public view link\", which is gone. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P06-T027",
       "title": "Private overlay cache is separated by actor revision and grants",
       "owner": "OG10",
       "group": "implementation",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T027",
         "phase_id": "P06",
@@ -2872,8 +2898,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Complete original pinned-fixture procedure verified through real Java sessions, current grants, normal protected product paths, the independent MapLibre client and a named semantic red/restored cycle.",
-      "verified_receipt": "execution/maps-priority/pr-5-followup/P06-T027.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Dark'), getByRole(button 'Search PIN') and 2 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -2882,7 +2908,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "closed",
       "blocked_by": null,
-      "next_action": "Reuse the canonical scoped receipt. Other procedures and whole-unit participating gates remain separate.",
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -2894,14 +2920,15 @@
         "remaining": "Actual Java-derived sessions/principals and normal product private overlay mounting with the original two-actor decoded-content/cache and independent-client variants. Fixed-principal native proof remains separate from mocked component transport."
       },
       "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
-      "acceptance_scope": "Complete original P06-T027 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance."
+      "acceptance_scope": "Complete original P06-T027 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance.",
+      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P06-T027.json"
     },
     {
       "scenario_id": "P06-T028",
       "title": "Committed edit refreshes live overlay without basemap rebuild",
       "owner": "OG10",
       "group": "implementation",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T028",
         "phase_id": "P06",
@@ -2950,8 +2977,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Complete original pinned-fixture procedure verified through real Java sessions, current grants, normal protected product paths, the independent MapLibre client and a named semantic red/restored cycle.",
-      "verified_receipt": "execution/maps-priority/pr-5-followup/P06-T028.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Dark'), getByRole(button 'Search PIN') and 2 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -2960,7 +2987,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "closed",
       "blocked_by": null,
-      "next_action": "Reuse the canonical scoped receipt. Other procedures and whole-unit participating gates remain separate.",
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -2972,14 +2999,15 @@
         "remaining": "Actual trusted Java/native/browser edit-and-overlay composition with current actor authority and original unchanged archive bytes/build timestamp assertions; the browser revision change here is explicit mock transport, not a committed domain write."
       },
       "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
-      "acceptance_scope": "Complete original P06-T028 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance."
+      "acceptance_scope": "Complete original P06-T028 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance.",
+      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P06-T028.json"
     },
     {
       "scenario_id": "P06-T029",
       "title": "Style switch reconstructs authorised overlays and selection",
       "owner": "OG10",
       "group": "implementation",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P06-T029",
         "phase_id": "P06",
@@ -3030,8 +3058,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Complete original pinned-fixture procedure verified through real Java sessions, current grants, normal protected product paths, the independent MapLibre client and a named semantic red/restored cycle.",
-      "verified_receipt": "execution/maps-priority/pr-5-followup/P06-T029.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Dark'), getByRole(button 'Search PIN') and 2 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -3040,7 +3068,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "closed",
       "blocked_by": null,
-      "next_action": "Reuse the canonical scoped receipt. Other procedures and whole-unit participating gates remain separate.",
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -3052,7 +3080,8 @@
         "remaining": "Complete pinned public postal selection/filter/private overlay style composition through the agreed actual principal/product boundary. Current component proof covers pending private refresh/style/selection and revoked pixels only."
       },
       "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
-      "acceptance_scope": "Complete original P06-T029 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance."
+      "acceptance_scope": "Complete original P06-T029 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance.",
+      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P06-T029.json"
     },
     {
       "scenario_id": "P06-T033",
@@ -3600,7 +3629,7 @@
       "title": "Publication projects only permitted records",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P08-T031",
         "phase_id": "P08",
@@ -3666,15 +3695,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Complete declared fixed-principal synthetic Maps procedure verified; Java/authenticated product/source/deployment/production gates remain separate.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T031/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the publication was rendered on the old page. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T031/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P08-T032",
       "title": "Edit read-your-write refreshes only permitted live overlays",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P08-T032",
         "phase_id": "P08",
@@ -3737,15 +3769,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(checkbox /My areas/). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P08-T033",
       "title": "Revocation during pending overlay response cannot resurrect area",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P08-T033",
         "phase_id": "P08",
@@ -3808,15 +3843,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(checkbox /My areas/). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P08-T036",
       "title": "Session expiry retains draft without public disclosure",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P08-T036",
         "phase_id": "P08",
@@ -3885,8 +3923,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Private saved area name'), getByRole(button 'Search my areas'), getByRole(checkbox /My areas/) and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P08-T041",
@@ -4538,7 +4579,7 @@
       "title": "Revocation invalidates new route and map responses",
       "owner": "OG22",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P10-T025",
         "phase_id": "P10",
@@ -4604,8 +4645,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/validation.md",
-      "decision": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
-      "verified_receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+index+' latitude'), getByLabel('Stop '+index+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P10-T043",
@@ -4764,7 +4808,7 @@
       "title": "Local search release has owned inputs and independent lifecycle",
       "owner": "OG15",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P11-T001",
         "phase_id": "P11",
@@ -4821,8 +4865,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": null,
-      "verified_receipt": "evidence/P11/scenarios/P11-T001/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the source was selected in the old search panel. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -4842,8 +4886,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "source_review",
-      "blocked_by": "Original explicitly requires an admitted OSM/search source. Current native fixtures and actual development derivatives remain distinct from source admission; parked source review is preserved.",
-      "next_action": "Complete original remaining assertions in evidence/acceptance/next18/20261030T040914.109098Z/reviews/P11-T001.json and current shared regression gates; recheck current host capacity before heavy execution.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -4851,14 +4895,15 @@
       },
       "verified_review": "evidence/acceptance/local-search-source/20261102T144042.512580Z/reviews/P11-T001.json",
       "verified_report": "evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json",
-      "current_decision": "Complete original bounded local actual-source acceptance; separately approved exact source use and four reviewed functional cases. Global India/relevance/production admission stays separate."
+      "current_decision": "Complete original bounded local actual-source acceptance; separately approved exact source use and four reviewed functional cases. Global India/relevance/production admission stays separate.",
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T001/manifest.json"
     },
     {
       "scenario_id": "P11-T004",
       "title": "Public place and address search selects source-backed result",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P11-T004",
         "phase_id": "P11",
@@ -4926,8 +4971,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Current source/coverage/rights/DEM gates remain open. Preserve existing uploads and user-deferred source review; do not request duplicate uploads or reparse postal inputs.",
-      "verified_receipt": "evidence/P11/scenarios/P11-T004/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the result was selected in the old search panel. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -4947,8 +4992,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "source_review",
-      "blocked_by": "Original explicitly requires reviewed places/addresses in an admitted local index. Actual settlement development lookup and synthetic address fixtures do not grant admission.",
-      "next_action": "Complete original remaining assertions in evidence/acceptance/next18/20261030T040914.109098Z/reviews/P11-T004.json and current shared regression gates; recheck current host capacity before heavy execution.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -4956,7 +5001,8 @@
       },
       "verified_review": "evidence/acceptance/local-search-source/20261102T144042.512580Z/reviews/P11-T004.json",
       "verified_report": "evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json",
-      "current_decision": "Complete original bounded local actual-source acceptance; separately approved exact source use and four reviewed functional cases. Global India/relevance/production admission stays separate."
+      "current_decision": "Complete original bounded local actual-source acceptance; separately approved exact source use and four reviewed functional cases. Global India/relevance/production admission stays separate.",
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T004/manifest.json"
     },
     {
       "scenario_id": "P11-T005",
@@ -5036,7 +5082,7 @@
       "title": "Boundary ambiguity in area and address lookup",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P11-T007",
         "phase_id": "P11",
@@ -5102,8 +5148,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Original P11-T007 passed in the owned synthetic local Java-backed stack: exact shared postal/custom-boundary search, reverse and actual map clicks exposed all permitted matches for owner, granted viewer and anonymous actors without claiming a verified unique address. Named semantic red, byte-exact restoration, final pass and clean cleanup are verified. Source, actual India coverage, other-browser, physical-device and production gates remain open.",
-      "verified_receipt": "execution/maps-priority/pr-5-followup/P11-T007.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude'), getByLabel('Search longitude') and 6 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5119,7 +5165,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": "No original P11-T007 assertions remain in the declared synthetic local Chromium scope. Continue independent Maps originals; preserve source, other-browser, physical-device and production limitations.",
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -5147,7 +5193,8 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P11-T007.json"
     },
     {
       "scenario_id": "P11-T008",
@@ -5289,7 +5336,7 @@
       "title": "Typos and same-name ambiguity avoid silent certainty",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P11-T010",
         "phase_id": "P11",
@@ -5350,8 +5397,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Original criterion review passes in declared owned local Maps scope; exact runtime/proof/shared closures retained. No Java/source/deployed/whole-unit completion inferred.",
-      "verified_receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the typing and ambiguity cases ran in the old search panel. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5359,14 +5406,17 @@
         ],
         "java_implementation_owner": "other_agent",
         "no_acceptance_promotion": true
-      }
+      },
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P11-T011",
       "title": "Private content search applies actor resource grants",
       "owner": "OG15",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P11-T011",
         "phase_id": "P11",
@@ -5428,10 +5478,13 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
-      "verified_receipt": "evidence/P11/P11-T011/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+index+' latitude'), getByLabel('Stop '+index+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "verified_report": "evidence/P11/P11-T011/search-authz-matrix.json",
-      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
+      "out_of_date_receipt": "evidence/P11/P11-T011/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P11-T023",
@@ -5504,7 +5557,7 @@
       "title": "Search release skew and stale feature selection",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P11-T025",
         "phase_id": "P11",
@@ -5574,15 +5627,18 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Complete declared local permitted search/tiles skew procedure on two actual separately imported/sealed/restored native Nominatim/PostGIS indexes: immutable S1 changed/deleted source bytes, T2 archive independently bound to exact S2source SHA, explicit86400secondskew review bound by manifest hash and actual adapter compatibility. Real rendered S1 detail request spans active publication switch and retains original source/index/geometry/endpoint; fresh S2 client explicitly refuses changed-index and absent deleted identities, and ordinary fresh S2 search selects exact new source coordinates. Native read models, retained graph/tile adapters, real release pool, pin headers/credential stripping and graceful peer cleanup pass;1exactChromiumcase/112credentialfreepublicrequests/14CIgates. Synthetic source review is honest; no source/India/privateJava/production admission.",
-      "verified_receipt": "evidence/P11/P11-T025/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the stale selection was made in the old search and route panels. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/P11-T025/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P12-T002",
       "title": "Selection persists across style changes and reload",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T002",
         "phase_id": "P12",
@@ -5666,8 +5722,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": null,
-      "verified_receipt": "evidence/P12/P12-T002/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop ' + i + ' latitude') and 7 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5682,8 +5738,8 @@
       "identity_gateway_dependency_reason": "Original selection journey includes private custom area/metadata/saved route through actual protected product.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Complete PIN/custom-area/road-metadata/POI/saved-route style/reload journey needs protected Java/product composition, and admitted terrain for the terrain variant. Current public/fixed-principal isolated workflows are retained.",
-      "next_action": "Run the combined PIN/custom area/road metadata/POI/saved-route selection through Streets, Dark, Terrain and reload using the actual Java-derived product. Verify stable permitted selections and listener/layer/source lifecycles across the full original set.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -5749,14 +5805,15 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "out_of_date_receipt": "evidence/P12/P12-T002/manifest.json"
     },
     {
       "scenario_id": "P12-T003",
       "title": "Layer state and public filters survive complete workflows",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T003",
         "phase_id": "P12",
@@ -5836,8 +5893,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": null,
-      "verified_receipt": "evidence/P12/P12-T003/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Search PIN') and 1 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5852,20 +5909,21 @@
       "identity_gateway_dependency_reason": "Complete filters include protected custom borders/edit workflows and their ACL.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Complete decoded state/highway/POI/PIN/custom-border filters through protected edit mode requires scheduled Java/product mount; public filter assertions alone cannot close the original.",
-      "next_action": "Complete original remaining assertions in evidence/acceptance/next18/20261030T040914.109098Z/reviews/P12-T003.json and current shared regression gates; recheck current host capacity before heavy execution.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Complete filters include protected custom borders/edit workflows and their ACL."
-      }
+      },
+      "out_of_date_receipt": "evidence/P12/P12-T003/manifest.json"
     },
     {
       "scenario_id": "P12-T004",
       "title": "Safe map view links contain approved view state only",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T004",
         "phase_id": "P12",
@@ -5931,8 +5989,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": null,
-      "verified_receipt": "evidence/P12/P12-T004/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop '+i+' latitude') and 8 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5947,8 +6005,8 @@
       "identity_gateway_dependency_reason": "Real other editor and anonymous recipient must re-authorise private selections after opening shared links.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Anonymous and another real editor must open links from every public/private selection and re-authorize destination resources through scheduled Java/product integration. Existing safe-link model/public workflows remain scoped.",
-      "next_action": "Run all original public/private links and destination re-authorisation with the actual editor and anonymous sessions across all original selection variants. Native route and road camera quarantine and restoration passed.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -5980,14 +6038,15 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "out_of_date_receipt": "evidence/P12/P12-T004/manifest.json"
     },
     {
       "scenario_id": "P12-T006",
       "title": "Terrain hillshade requires admitted DEM",
       "owner": "OG16",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T006",
         "phase_id": "P12",
@@ -6051,8 +6110,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/validation.md",
-      "decision": "Complete original bounded local procedure using exact user-approved actual Bengaluru DSM, original-TIFF references, current native/source fences, actual browser fixtures where required and all14sharedCIgates. No global source/India/production admission, survey/road-deck accuracy, Java identity or long capacity promotion.",
-      "verified_receipt": "evidence/P12/scenarios/P12-T006/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): hillshade was switched on in the old layer panel. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "non_java_nine_20261102": {
         "status": "unfinished",
         "review": "evidence/acceptance/non-java-nine/20261102T072249.346252Z/original-nine-review.json",
@@ -6064,20 +6123,21 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "source_review",
-      "blocked_by": "Actual source/quality/admission evidence; local source derivatives alone do not satisfy it.",
-      "next_action": "Complete exact source/terms/geography/DEM review from retained uploads and receipts; record actual unresolved requirements with owning human checklist.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T006/manifest.json"
     },
     {
       "scenario_id": "P12-T007",
       "title": "DEM encoding seams voids and zoom behaviour",
       "owner": "OG16",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T007",
         "phase_id": "P12",
@@ -6129,16 +6189,19 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/validation.md",
-      "decision": "Complete original declared local procedure and all current required native/rendered/measurement/authority assertions verified in the nine-procedure delivery; full source/operator/Java/deployment/work-package and production gates remain open.",
-      "verified_receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
-      "remaining_original_assertions": []
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): elevation was shown and withdrawn with the old layer controls. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "remaining_original_assertions": [],
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P12-T025",
       "title": "Real mobile touch high-DPR resize and orientation",
       "owner": "OG25",
       "group": "browser_scope_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T025",
         "phase_id": "P12",
@@ -6216,16 +6279,19 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Complete original effective local criterion review with current native/browser proof and all14sharedCIgates. P14-T014 is complete measurement/comparison with explicit objective misses, not target/capacity attainment. No Java/source/operator/deployment/whole-unit promotion.",
-      "verified_receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
-      "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain."
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the touch, resize and turn journeys ran on the old layout. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P12-T029",
       "title": "Chromium Firefox WebKit workflow compatibility",
       "owner": "OG25",
       "group": "browser_scope_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P12-T029",
         "phase_id": "P12",
@@ -6303,8 +6369,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Passed 22 December 2026. Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites. Limits: Emulated phones only; no physical device, GPU or performance claim (physical devices are outside the current scope). Real accounts ran at / on an owned local stack with synthetic data and a stand-in release; not at /maps-service/ and not on maps.labouffe.in. On 22 December the fixture workflows and compatibility suites ran at /maps-service/ in Chromium desktop only; the other four profiles last passed there on 19 December. After the graphics-memory check changed, only its own journey was rerun, on Android and desktop Chromium. WebKit desktop once did not draw a saved area after switching to Dark (20261222T061956.301373Z); it did not recur and has no known cause.",
-      "verified_receipt": "evidence/P12/P12-T029/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the five-browser journeys ran on the old page. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -6313,12 +6379,13 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Original steps explicitly require full editor workflows, private overlays and the same ACL assertions."
-      }
+      },
+      "out_of_date_receipt": "evidence/P12/P12-T029/manifest.json"
     },
     {
       "scenario_id": "P12-T030",
@@ -6797,7 +6864,7 @@
       "title": "Search POI and map allowed skew is explicit",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P13-T015",
         "phase_id": "P13",
@@ -6860,8 +6927,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Passed the full local synthetic original procedure using recorded source timestamps, durable publication/refusal, verified last-good tile/search/POI and rendered stale/moved/deleted selection. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P13/P13-T015/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop 1 latitude'), getByLabel('Stop 1 longitude') and 9 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P13/P13-T015/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P13-T020",
@@ -8360,7 +8430,7 @@
       "title": "Browser usable viewport under agreed network CPU profile",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P14-T014",
         "phase_id": "P14",
@@ -8413,15 +8483,18 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Complete original effective local criterion review with current native/browser proof and all14sharedCIgates. P14-T014 is complete measurement/comparison with explicit objective misses, not target/capacity attainment. No Java/source/operator/deployment/whole-unit promotion.",
-      "verified_receipt": "evidence/P14/scenarios/P14-T014/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the usable-view time was measured on the old page. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P14-T016",
       "title": "Browser session does not leak layers listeners or GPU memory",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P14-T016",
         "phase_id": "P14",
@@ -8488,8 +8561,11 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Every original criterion reviewed against current owned local native/browser proof, shared gates and declared bounds. No Java/source/rated/deployed/whole-unit promotion.",
-      "verified_receipt": "evidence/P14/scenarios/P14-T016/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the leak check repeated journeys of the old page. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P14-T017",
@@ -9583,7 +9659,7 @@
       "title": "Injection stored content archive and URL import attacks",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P15-T006",
         "phase_id": "P15",
@@ -9650,8 +9726,11 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Original criterion review passes in declared owned local Maps scope; exact runtime/proof/shared closures retained. No Java/source/deployed/whole-unit completion inferred.",
-      "verified_receipt": "evidence/P15/scenarios/P15-T006/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the hostile text went through the old search and import screens. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P15-T007",
@@ -10464,7 +10543,7 @@
       "title": "Engine and search outage preserve independent map service",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P15-T018",
         "phase_id": "P15",
@@ -10533,15 +10612,18 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Complete declared local dependency-outage procedure through the actual compiled host and rendered Chromium workspace: routing native pool stopped, native search process terminated, then both unavailable, with actual failed listener/process observations and fresh real restart/probes. Typed503distinguished from no-route/no-match, exact tile/postal bytes and visible road/PINcontrols preserved; valid route HTTP fails during graph outage and rendered native directions succeed while search is stopped. All3recoveries and exact two-case browser inventory pass. No rated/deployed/source/Java/whole-unit/production admission.",
-      "verified_receipt": "evidence/P15/scenarios/P15-T018/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the outage was seen from the old search and route panels. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P15/scenarios/P15-T018/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P15-T019",
       "title": "Object storage graph or archive corruption uses verified rollback",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "P15-T019",
         "phase_id": "P15",
@@ -10611,8 +10693,11 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Complete declared local archive-object corruption and rollback procedure: separate current/prior physical PMTiles roots, actual current byte corruption, compiled startup refusal with unchanged publication, rehearsed compatible registry/config rollback to prior while corrupt bytes persist, native graph/tiles/search/postal and rendered directions recover. All55actual acknowledged area/metadata/grant/history/user-table hashes remain unchanged; no user snapshot restore or down migration. Tiny synthetic sets and trusted native principals, no external object-store/deployed/Java/source/production admission.",
-      "verified_receipt": "evidence/P15/scenarios/P15-T019/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the rollback was seen from the old search and route panels. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "P15-T020",
@@ -11729,7 +11814,7 @@
       "title": "Revoked private overlay with warm shared URL",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "XC-T001",
         "phase_id": "P15",
@@ -11802,10 +11887,13 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(checkbox /My areas/). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "verified_report": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
-      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
+      "out_of_date_receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "XC-T002",
@@ -12414,7 +12502,7 @@
       "title": "Geocoder country hint versus official product coverage",
       "owner": "OG31",
       "group": "source_dem_admission",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "XC-T015",
         "phase_id": "P15",
@@ -12486,9 +12574,12 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
-      "decision": "Complete original declared local procedure and all current required native/rendered/measurement/authority assertions verified in the nine-procedure delivery; full source/operator/Java/deployment/work-package and production gates remain open.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
-      "remaining_original_assertions": []
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the result was chosen in the old search panel. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "remaining_original_assertions": [],
+      "out_of_date_receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     },
     {
       "scenario_id": "XC-T017",
@@ -12786,7 +12877,7 @@
       "title": "Malicious custom data across every representation",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "XC-T022",
         "phase_id": "P15",
@@ -12877,8 +12968,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Private saved area name'), getByLabel('Private search area details'), getByLabel('Stop '+index+' latitude') and 7 more. The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -12886,8 +12977,8 @@
       "identity_gateway_dependency_reason": "Every private projection must enforce actual principal-derived authorisation and revocation.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation.",
-      "next_action": "Exercise hostile content across every original persisted popup, route panel, private search, export and independent client with current Java-derived authority and the full original input inventory.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -12946,7 +13037,8 @@
         "original_closed": false
       },
       "verified_report": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
-      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
+      "out_of_date_receipt": "evidence/P15/scenarios/XC-T022/manifest.json"
     },
     {
       "scenario_id": "XC-T026",
@@ -13062,7 +13154,7 @@
       "title": "Unadmitted extension stays unavailable in core client",
       "owner": "OG31",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "out_of_date",
       "original_procedure": {
         "id": "XC-T028",
         "phase_id": "P15",
@@ -13144,11 +13236,1925 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
-      "decision": "Opt-in unvalidated read-only mounted file remains ignored. Actual active release/catalog invariance,404 extension URLs, truthful capabilities and10 root/subpath core/editor journeys pass.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Calculate directions'), getByRole(button 'Check routing availability'). The earlier pass stays as history and is not a failure.",
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P15/scenarios/XC-T028/manifest.json",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T015",
+      "title": "Styles and required Indian scripts render from local assets",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T015",
+        "phase_id": "P06",
+        "title": "Styles and required Indian scripts render from local assets",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R01",
+          "R05",
+          "R30"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U06",
+          "U10"
+        ],
+        "work_package_ids": [
+          "P06-W03"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use agreed Hindi/regional-script, Latin, mixed-script and missing-glyph fixture labels.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Switch streets/dark and inspect glyph/sprite/font network and visible labels."
+        ],
+        "expected": [
+          "Required scripts/fallbacks are readable with local licensed assets; dark contrast and attribution remain legible."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T015/manifest.json",
+          "evidence/P06/scenarios/P06-T015/style-language-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T015/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): styles and scripts were rendered on the old page, and phase 8 replaced the styles, fonts and icons. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T016",
+      "title": "Missing glyph or sprite shows explicit recoverable failure",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T016",
+        "phase_id": "P06",
+        "title": "Missing glyph or sprite shows explicit recoverable failure",
+        "category": "recovery",
+        "requirement_ids": [
+          "R01",
+          "R05"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U10"
+        ],
+        "work_package_ids": [
+          "P06-W03"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Deny one required glyph range or sprite resource in the fixture environment.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Load style, observe error state, restore resource and reload."
+        ],
+        "expected": [
+          "Failure is observable and diagnosed; no unapproved vendor fallback occurs; restoration recovers required labels/icons."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T016/manifest.json",
+          "evidence/P06/scenarios/P06-T016/asset-recovery-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T016/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the missing-glyph failure and its recovery were shown on the old page, with its own retry button. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T022",
+      "title": "Map controls preserve intended view across supported range",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T022",
+        "phase_id": "P06",
+        "title": "Map controls preserve intended view across supported range",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R04",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U11"
+        ],
+        "work_package_ids": [
+          "P06-W04",
+          "P06-W06"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use agreed viewport/browser matrix and native max zoom versus UI z0–22 declaration.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Pan/zoom/rotate; reset compass; inspect scale at low/high zoom and latitude."
+        ],
+        "expected": [
+          "Controls are operable; z22 overzoom stays usable without claiming additional native precision; scale/coordinates remain consistent."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T022/manifest.json",
+          "evidence/P06/scenarios/P06-T022/map-controls-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T022/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Browse visible features'), getByRole(button 'Dark'), getByRole(button 'Pick on map') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T023",
+      "title": "Coordinate picker uses longitude latitude and finite range",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T023",
+        "phase_id": "P06",
+        "title": "Coordinate picker uses longitude latitude and finite range",
+        "category": "boundary",
+        "requirement_ids": [
+          "R02",
+          "R34"
+        ],
+        "requested_feature_ids": [],
+        "work_package_ids": [
+          "P06-W04"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use a known point, out-of-range input and high precision valid coordinates.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Pick/type coordinates and inspect displayed/API location."
+        ],
+        "expected": [
+          "Known point round-trips in lon/lat order; invalid/nonfinite values are rejected; valid canonical precision is not silently truncated."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T023/manifest.json",
+          "evidence/P06/scenarios/P06-T023/coordinate-picker-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T023/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Browse visible features'), getByRole(button 'Dark'), getByRole(button 'Pick on map') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T024",
+      "title": "Current location requires explicit consent",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T024",
+        "phase_id": "P06",
+        "title": "Current location requires explicit consent",
+        "category": "security",
+        "requirement_ids": [
+          "R34"
+        ],
+        "requested_feature_ids": [],
+        "work_package_ids": [
+          "P06-W04"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use a browser with no stored location permission and a known mock coordinate in the browser test fixture.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Load map without invoking location; then select locate and allow permission."
+        ],
+        "expected": [
+          "No geolocation request occurs before action/consent; allowed location is shown and not added to public URLs/logs by default."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T024/manifest.json",
+          "evidence/P06/scenarios/P06-T024/geolocation-consent-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T024/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place category'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude') and 8 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T025",
+      "title": "Denied timed-out and insecure-context location remain usable",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T025",
+        "phase_id": "P06",
+        "title": "Denied timed-out and insecure-context location remain usable",
+        "category": "recovery",
+        "requirement_ids": [
+          "R30",
+          "R34"
+        ],
+        "requested_feature_ids": [],
+        "work_package_ids": [
+          "P06-W04"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Run denied, timeout and unsupported/insecure geolocation cases separately.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Select locate, observe feedback and continue manual browsing/picking."
+        ],
+        "expected": [
+          "Each gets a useful explicit state without endless retry; normal map controls remain operable and no fake position is shown."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T025/manifest.json",
+          "evidence/P06/scenarios/P06-T025/geolocation-failure-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T025/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place category'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude') and 8 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P06-T030",
+      "title": "Stale viewport responses cannot overwrite latest view",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P06-T030",
+        "phase_id": "P06",
+        "title": "Stale viewport responses cannot overwrite latest view",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R06",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U08",
+          "U11"
+        ],
+        "work_package_ids": [
+          "P06-W04",
+          "P06-W06"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Delay tile/feature/filter responses while quickly changing view/filter/release.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Deliver responses in reversed order."
+        ],
+        "expected": [
+          "Only matching current request/release state updates UI; stale selected IDs and old filters do not reappear."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T030/manifest.json",
+          "evidence/P06/scenarios/P06-T030/viewport-race-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P06/scenarios/P06-T030/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop 1 longitude'), getByLabel(`Stop ${i} latitude`) and 5 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P07-T004",
+      "title": "Incomplete dataset cannot imply no neighbours",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P07-T004",
+        "phase_id": "P07",
+        "title": "Incomplete dataset cannot imply no neighbours",
+        "category": "negative",
+        "requirement_ids": [
+          "R03",
+          "R07"
+        ],
+        "requested_feature_ids": [
+          "U14",
+          "U15",
+          "U21"
+        ],
+        "work_package_ids": [
+          "P07-W01"
+        ],
+        "preconditions": [
+          "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair.",
+          "Use a PIN whose source coverage is explicitly incomplete.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Query neighbourhood and inspect UI/sidebar state."
+        ],
+        "expected": [
+          "INCOMPLETE_DATASET or declared partial state is visible; no complete-zero-neighbour claim is made."
+        ],
+        "evidence": [
+          "evidence/P07/scenarios/P07-T004/manifest.json",
+          "evidence/P07/scenarios/P07-T004/postal-incomplete-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P07/scenarios/P07-T004/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the partial state was read in the old postal explorer. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P07-T027",
+      "title": "Explorer list IDs and lengths match highlighted polygons",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P07-T027",
+        "phase_id": "P07",
+        "title": "Explorer list IDs and lengths match highlighted polygons",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R07",
+          "R08",
+          "R09",
+          "R10"
+        ],
+        "requested_feature_ids": [
+          "U15",
+          "U16",
+          "U17",
+          "U18"
+        ],
+        "work_package_ids": [
+          "P07-W04"
+        ],
+        "preconditions": [
+          "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair.",
+          "Use a deterministic postal selection with known edge/corner result IDs.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Search/select/click PIN; toggle corner option; inspect sidebar and map IDs."
+        ],
+        "expected": [
+          "Selected feature and neighbour highlights/list/lengths agree with API; edge and corner states are visibly distinct."
+        ],
+        "evidence": [
+          "evidence/P07/scenarios/P07-T027/manifest.json",
+          "evidence/P07/scenarios/P07-T027/postal-explorer-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P07/scenarios/P07-T027/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the old postal explorer list was compared with the map. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P07-T028",
+      "title": "Rapid PIN selection ignores older responses",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P07-T028",
+        "phase_id": "P07",
+        "title": "Rapid PIN selection ignores older responses",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R07",
+          "R10"
+        ],
+        "requested_feature_ids": [
+          "U15"
+        ],
+        "work_package_ids": [
+          "P07-W04"
+        ],
+        "preconditions": [
+          "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair.",
+          "Delay response for A then select B and complete B first.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Deliver A response last and switch style during selection."
+        ],
+        "expected": [
+          "B remains selected with its own sidebar/release; old response cannot overwrite B or resurrect stale neighbours."
+        ],
+        "evidence": [
+          "evidence/P07/scenarios/P07-T028/manifest.json",
+          "evidence/P07/scenarios/P07-T028/postal-ui-race.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P07/scenarios/P07-T028/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the race ran in the old postal explorer. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P07-T029",
+      "title": "Postal explorer supports keyboard and clear missing states",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P07-T029",
+        "phase_id": "P07",
+        "title": "Postal explorer supports keyboard and clear missing states",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R07",
+          "R10",
+          "R30"
+        ],
+        "requested_feature_ids": [
+          "U15",
+          "U17"
+        ],
+        "work_package_ids": [
+          "P07-W04"
+        ],
+        "preconditions": [
+          "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair.",
+          "Use keyboard-only and mobile viewport fixtures for known/no-geometry/incomplete PINs.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Navigate search/results/corner controls and open unavailable states."
+        ],
+        "expected": [
+          "Focus/status feedback is accessible; map-only interactions have equivalent list actions and unavailable geometry is not an empty successful map."
+        ],
+        "evidence": [
+          "evidence/P07/scenarios/P07-T029/manifest.json",
+          "evidence/P07/scenarios/P07-T029/postal-accessibility-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P07/scenarios/P07-T029/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the keyboard path went through the old postal explorer. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T008",
+      "title": "Geometry polygon and hole round-trip preserves canonical identity",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T008",
+        "phase_id": "P08",
+        "title": "Geometry polygon and hole round-trip preserves canonical identity",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R11",
+          "R13"
+        ],
+        "requested_feature_ids": [
+          "U23",
+          "U24",
+          "U25"
+        ],
+        "work_package_ids": [
+          "P08-W02",
+          "P08-W03"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use a Polygon with a hole, high-precision vertices and known geodesic area.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Draw/save/reload/import/export through supported canonical format."
+        ],
+        "expected": [
+          "Ring/hole membership and metric area match oracle within frozen tolerance; display generalization cannot replace canonical geometry."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T008/manifest.json",
+          "evidence/P08/scenarios/P08-T008/area-hole-roundtrip.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T008/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T009",
+      "title": "Multipart disconnected parts remain independently editable",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T009",
+        "phase_id": "P08",
+        "title": "Multipart disconnected parts remain independently editable",
+        "category": "boundary",
+        "requirement_ids": [
+          "R11",
+          "R13"
+        ],
+        "requested_feature_ids": [
+          "U23",
+          "U25"
+        ],
+        "work_package_ids": [
+          "P08-W02",
+          "P08-W03"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use two valid disjoint components with a hole in one.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Edit vertices in one component then save/reload."
+        ],
+        "expected": [
+          "Untouched component/hole remain intact; no connecting segment or lost part is introduced."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T009/manifest.json",
+          "evidence/P08/scenarios/P08-T009/area-multipart-edit.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T009/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T010",
+      "title": "Server geodesic area is final after client preview",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T010",
+        "phase_id": "P08",
+        "title": "Server geodesic area is final after client preview",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R13"
+        ],
+        "requested_feature_ids": [
+          "U24"
+        ],
+        "work_package_ids": [
+          "P08-W02",
+          "P08-W03"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use independently measured fixtures at two Indian latitudes and a deliberately approximate client preview.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Change geometry; observe preview; save and compare canonical server area."
+        ],
+        "expected": [
+          "Preview updates and is labelled appropriately; final m² use canonical geodesic calculation within frozen tolerance."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T010/manifest.json",
+          "evidence/P08/scenarios/P08-T010/area-metric-preview.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T010/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T037",
+      "title": "Network loss and cancelled save distinguish pending from committed",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T037",
+        "phase_id": "P08",
+        "title": "Network loss and cancelled save distinguish pending from committed",
+        "category": "recovery",
+        "requirement_ids": [
+          "R11",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U26",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P08-W04",
+          "P08-W05"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use a save that loses connectivity before or after commit with an idempotency key.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Reconnect/retry or check operation status under current permission."
+        ],
+        "expected": [
+          "UI never asserts success without evidence; committed write is recovered once and uncommitted draft remains editable."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T037/manifest.json",
+          "evidence/P08/scenarios/P08-T037/area-network-save-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T037/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T038",
+      "title": "Touch editing is usable at declared mobile complexity",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T038",
+        "phase_id": "P08",
+        "title": "Touch editing is usable at declared mobile complexity",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R11",
+          "R30"
+        ],
+        "requested_feature_ids": [
+          "U23",
+          "U24"
+        ],
+        "work_package_ids": [
+          "P08-W03",
+          "P08-W06"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use real supported mobile device and an in-budget complex polygon.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Draw/select/edit hole or use tested equivalent controls; save/reload."
+        ],
+        "expected": [
+          "Touch targets/gestures support essential tasks; canonical geometry remains correct and device frame/memory budgets are recorded."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T038/manifest.json",
+          "evidence/P08/scenarios/P08-T038/area-touch-editor-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T038/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T039",
+      "title": "Keyboard workflow exposes geometry and validation alternatives",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T039",
+        "phase_id": "P08",
+        "title": "Keyboard workflow exposes geometry and validation alternatives",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R11",
+          "R30"
+        ],
+        "requested_feature_ids": [
+          "U23",
+          "U24",
+          "U25"
+        ],
+        "work_package_ids": [
+          "P08-W03",
+          "P08-W06"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use keyboard-only and screen-reader-compatible form/navigation path.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Create or import geometry; edit supported coordinates/vertices; encounter invalidity and correct it."
+        ],
+        "expected": [
+          "Focus/labels/status/error placement are usable; required operations have a tested non-pointer alternative and no focus trap."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T039/manifest.json",
+          "evidence/P08/scenarios/P08-T039/area-keyboard-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T039/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P08-T040",
+      "title": "Canonical export imports without permission or precision loss",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P08-T040",
+        "phase_id": "P08",
+        "title": "Canonical export imports without permission or precision loss",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R11",
+          "R12",
+          "R13"
+        ],
+        "requested_feature_ids": [
+          "U23",
+          "U26",
+          "U27",
+          "U28"
+        ],
+        "work_package_ids": [
+          "P08-W03",
+          "P08-W04"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use authorised canonical area with parts/holes/address/attributes and explicit export format.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Export, inspect safe content disposition/properties, import preview into a new authorised record."
+        ],
+        "expected": [
+          "Supported canonical data round-trips under explicit schema; ownership/visibility are not elevated by imported properties and high precision remains preserved."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T040/manifest.json",
+          "evidence/P08/scenarios/P08-T040/area-export-roundtrip.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P08/scenarios/P08-T040/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'), getByRole(button 'Retry map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P09-T005",
+      "title": "Every advertised profile uses its actual tested mode",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P09-T005",
+        "phase_id": "P09",
+        "title": "Every advertised profile uses its actual tested mode",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R16"
+        ],
+        "requested_feature_ids": [
+          "U32"
+        ],
+        "work_package_ids": [
+          "P09-W02",
+          "P09-W04"
+        ],
+        "preconditions": [
+          "Auto/truck/bicycle/pedestrian fixture expected paths differ; capability list is recorded."
+        ],
+        "steps": [
+          "Calculate the same endpoints for each advertised profile; request an unknown or unvalidated profile."
+        ],
+        "expected": [
+          "Each supported mode produces its reviewed profile-specific path/options.",
+          "Unknown/unvalidated modes are rejected or unavailable; none silently falls back to car."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T005/manifest.json",
+          "Planned: evidence/P09/P09-T005/profile-results.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P09/scenarios/P09-T005/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+(i+1)+' latitude'), getByLabel('Stop '+(i+1)+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P09-T018",
+      "title": "Ordered waypoints preserve visit sequence",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P09-T018",
+        "phase_id": "P09",
+        "title": "Ordered waypoints preserve visit sequence",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R16",
+          "R17"
+        ],
+        "requested_feature_ids": [
+          "U33",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P09-W02",
+          "P09-W05"
+        ],
+        "preconditions": [
+          "Three intermediate stops have a distinct requested order."
+        ],
+        "steps": [
+          "Calculate with all waypoints; reorder one waypoint and recalculate."
+        ],
+        "expected": [
+          "Leg sequence and snapped stop indices match requested order exactly.",
+          "Reordered input creates a new result identity; no implicit stop optimisation occurs."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T018/manifest.json",
+          "Planned: evidence/P09/P09-T018/waypoint-legs.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P09/scenarios/P09-T018/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+(i+1)+' latitude'), getByLabel('Stop '+(i+1)+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P09-T019",
+      "title": "Alternatives retain selected path and instructions",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P09-T019",
+        "phase_id": "P09",
+        "title": "Alternatives retain selected path and instructions",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R16",
+          "R17"
+        ],
+        "requested_feature_ids": [
+          "U33",
+          "U34",
+          "U36"
+        ],
+        "work_package_ids": [
+          "P09-W05"
+        ],
+        "preconditions": [
+          "Fixture supports at least two distinct legal alternatives."
+        ],
+        "steps": [
+          "Select each alternative; inspect metrics/maneuvers and save the second path."
+        ],
+        "expected": [
+          "Polyline, edge walk, metrics and turn narrative all belong to the selected alternative.",
+          "Persisted selection remains the second path after reload, without recomputing the default."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T019/manifest.json",
+          "Planned: evidence/P09/P09-T019/alternative-selection.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P09/scenarios/P09-T019/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+(i+1)+' latitude'), getByLabel('Stop '+(i+1)+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P09-T021",
+      "title": "Stale calculation cannot replace newest route",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P09-T021",
+        "phase_id": "P09",
+        "title": "Stale calculation cannot replace newest route",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R16",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U33",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P09-W05"
+        ],
+        "preconditions": [
+          "Client can delay response A while response B finishes."
+        ],
+        "steps": [
+          "Send A; change endpoint/mode and send B; release A last."
+        ],
+        "expected": [
+          "Visible result, maneuvers and route actions remain attached to B.",
+          "Late A is ignored and cannot be saved accidentally as B."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T021/manifest.json",
+          "Planned: evidence/P09/P09-T021/browser-request-race.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P09/scenarios/P09-T021/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+(i+1)+' latitude'), getByLabel('Stop '+(i+1)+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P09-T022",
+      "title": "Cancellation propagates bounded resource release",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P09-T022",
+        "phase_id": "P09",
+        "title": "Cancellation propagates bounded resource release",
+        "category": "performance",
+        "requirement_ids": [
+          "R16",
+          "R21",
+          "R22"
+        ],
+        "requested_feature_ids": [
+          "U34",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P09-W02",
+          "P09-W05"
+        ],
+        "preconditions": [
+          "Long-running route request and documented cancellation/deadline budget exist."
+        ],
+        "steps": [
+          "Cancel from browser and abort HTTP; observe engine queue and worker lifetime."
+        ],
+        "expected": [
+          "Client reports cancellation and no late result replaces current state.",
+          "Backend work terminates within its documented bound; engine/connection occupancy returns to baseline."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T022/manifest.json",
+          "Planned: evidence/P09/P09-T022/cancellation-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P09/scenarios/P09-T022/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+(i+1)+' latitude'), getByLabel('Stop '+(i+1)+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P10-T016",
+      "title": "Repeated edge traversal preserves all occurrences",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P10-T016",
+        "phase_id": "P10",
+        "title": "Repeated edge traversal preserves all occurrences",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R18",
+          "R19"
+        ],
+        "requested_feature_ids": [
+          "U37",
+          "U38"
+        ],
+        "work_package_ids": [
+          "P10-W02",
+          "P10-W05"
+        ],
+        "preconditions": [
+          "Looping path traverses the same directed edge more than once."
+        ],
+        "steps": [
+          "Enrich the full path and inspect sequence indices and UI intervals."
+        ],
+        "expected": [
+          "Record identity is deduplicated where intended while occurrence list retains every correct traversal.",
+          "No interval is lost or incorrectly merged across noncontiguous occurrences."
+        ],
+        "evidence": [
+          "Planned: evidence/P10/P10-T016/manifest.json",
+          "Planned: evidence/P10/P10-T016/repeated-edge-occurrences.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P10/scenarios/P10-T016/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Find PIN on map'), getByRole(list 'Postal point candidates'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P10-T018",
+      "title": "Graph edge identifiers avoid JavaScript precision loss",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P10-T018",
+        "phase_id": "P10",
+        "title": "Graph edge identifiers avoid JavaScript precision loss",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R18"
+        ],
+        "requested_feature_ids": [
+          "U37"
+        ],
+        "work_package_ids": [
+          "P10-W02",
+          "P10-W04"
+        ],
+        "preconditions": [
+          "Fixture contains an engine edge identifier above the exact JavaScript integer range."
+        ],
+        "steps": [
+          "Save, fetch, render and export/reimport its binding."
+        ],
+        "expected": [
+          "JSON transports exact edge ID as string or equivalently lossless representation.",
+          "Stored/replayed binding is byte-exact and graph release remains attached."
+        ],
+        "evidence": [
+          "Planned: evidence/P10/P10-T018/manifest.json",
+          "Planned: evidence/P10/P10-T018/large-edge-id-roundtrip.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P10/scenarios/P10-T018/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Find PIN on map'), getByRole(list 'Postal point candidates'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P10-T024",
+      "title": "Publisher approval is separate from editor write",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P10-T024",
+        "phase_id": "P10",
+        "title": "Publisher approval is separate from editor write",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P10-W03",
+          "P10-W06"
+        ],
+        "preconditions": [
+          "Editor can edit own record but lacks publication permission."
+        ],
+        "steps": [
+          "Call publish directly and forge role/publisher fields; repeat as authorised publisher."
+        ],
+        "expected": [
+          "Editor cannot elevate role or publish through forged parameters.",
+          "Permitted publication is audited and public projection excludes protected fields."
+        ],
+        "evidence": [
+          "Planned: evidence/P10/P10-T024/manifest.json",
+          "Planned: evidence/P10/P10-T024/publication-permissions.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P10/scenarios/P10-T024/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Find PIN on map'), getByRole(list 'Postal point candidates'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P11-T013",
+      "title": "Location and query privacy in logs and links",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P11-T013",
+        "phase_id": "P11",
+        "title": "Location and query privacy in logs and links",
+        "category": "security",
+        "requirement_ids": [
+          "R24",
+          "R28",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U22",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P11-W02",
+          "P11-W05"
+        ],
+        "preconditions": [
+          "Location/query telemetry and retention policies are frozen."
+        ],
+        "steps": [
+          "Perform address/reverse/private-content searches; inspect logs, analytics, errors and shared view links."
+        ],
+        "expected": [
+          "Ordinary telemetry lacks raw private address/location/query payloads and tokens.",
+          "View links carry only approved public view state and do not embed private records or search history."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T013/manifest.json",
+          "Planned: evidence/P11/P11-T013/search-privacy-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T013/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude'), getByLabel('Search longitude') and 9 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P11-T017",
+      "title": "Click detail and discovery use owned POI inventory",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P11-T017",
+        "phase_id": "P11",
+        "title": "Click detail and discovery use owned POI inventory",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R28",
+          "R35"
+        ],
+        "requested_feature_ids": [
+          "U06"
+        ],
+        "work_package_ids": [
+          "P11-W02",
+          "P11-W05"
+        ],
+        "preconditions": [
+          "Tile-rendered POI and canonical detail/discovery records are independently cross-referenced."
+        ],
+        "steps": [
+          "Click tile feature, fetch detail and locate it via bounded category discovery."
+        ],
+        "expected": [
+          "Feature ID/source/type/release and geometry refer to the same source object.",
+          "Geocoder suggestions are not represented as an exhaustive category inventory."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T017/manifest.json",
+          "Planned: evidence/P11/P11-T017/tile-poi-detail-link.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T017/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): places were found with the old category control. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P11-T019",
+      "title": "Search result cancellation and stale response race",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P11-T019",
+        "phase_id": "P11",
+        "title": "Search result cancellation and stale response race",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R28",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U34"
+        ],
+        "work_package_ids": [
+          "P11-W05"
+        ],
+        "preconditions": [
+          "Responses A/B can be delayed independently."
+        ],
+        "steps": [
+          "Type/submit A, submit B, cancel A and release A after B."
+        ],
+        "expected": [
+          "Displayed results/selected route endpoint remain B; old result does not hijack map.",
+          "Cancelled work respects backend deadline and no unbounded geocoder queue remains."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T019/manifest.json",
+          "Planned: evidence/P11/P11-T019/search-response-race.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T019/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude'), getByLabel('Search longitude') and 9 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P11-T020",
+      "title": "Selected result preserves route endpoint identity",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P11-T020",
+        "phase_id": "P11",
+        "title": "Selected result preserves route endpoint identity",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R16",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U33",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P11-W05"
+        ],
+        "preconditions": [
+          "Two search results have similar names but distinct canonical locations."
+        ],
+        "steps": [
+          "Select second as origin; choose destination and calculate route; reload share-safe view."
+        ],
+        "expected": [
+          "Requested endpoint coordinates/label match selected second result and snap is separately visible.",
+          "No current top suggestion silently replaces chosen endpoint."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T020/manifest.json",
+          "Planned: evidence/P11/P11-T020/search-to-route-e2e.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T020/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude'), getByLabel('Search longitude') and 9 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P11-T021",
+      "title": "Advanced autocomplete remains independently gated",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P11-T021",
+        "phase_id": "P11",
+        "title": "Advanced autocomplete remains independently gated",
+        "category": "negative",
+        "requirement_ids": [
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U34"
+        ],
+        "work_package_ids": [
+          "P11-W04",
+          "P11-W05"
+        ],
+        "preconditions": [
+          "Core submit search works but no suitable tested prefix index is admitted."
+        ],
+        "steps": [
+          "Inspect capabilities/UI and issue prefix/autocomplete requests."
+        ],
+        "expected": [
+          "Core forward/reverse/PIN/name selection remains usable.",
+          "Advanced prefix capability stays disabled/unavailable until its own index/corpus/limits pass, rather than proxying a public service."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T021/manifest.json",
+          "Planned: evidence/P11/P11-T021/autocomplete-capability-gate.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T021/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude'), getByLabel('Search longitude') and 9 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P11-T026",
+      "title": "Denied location permission does not block manual discovery",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P11-T026",
+        "phase_id": "P11",
+        "title": "Denied location permission does not block manual discovery",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R28",
+          "R30",
+          "R34",
+          "R35"
+        ],
+        "requested_feature_ids": [
+          "U06",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P11-W05"
+        ],
+        "preconditions": [
+          "Browser location consent can be denied, timed out or unavailable."
+        ],
+        "steps": [
+          "Invoke nearby search with each failure; enter centre manually and continue."
+        ],
+        "expected": [
+          "No location tracking starts without consent and failure message offers manual coordinate/map-centre path.",
+          "Manual search/reverse/POI discovery remains usable via keyboard and mobile controls."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T026/manifest.json",
+          "Planned: evidence/P11/P11-T026/location-search-fallback.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P11/scenarios/P11-T026/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the manual path used the old coordinate fields. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T001",
+      "title": "Public self-hosted map survives blocked external vendor network",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T001",
+        "phase_id": "P12",
+        "title": "Public self-hosted map survives blocked external vendor network",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R01",
+          "R04",
+          "R05",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U05",
+          "U06",
+          "U10"
+        ],
+        "work_package_ids": [
+          "P12-W01",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Complete local map stack and independent network capture are available; external vendor hosts are blocked."
+        ],
+        "steps": [
+          "Open clean browser and independent second-origin client; switch styles and browse map."
+        ],
+        "expected": [
+          "Usable map, glyphs, sprites, data and attribution load from operator-controlled runtime endpoints.",
+          "No hidden vendor geocoder/font/tile dependency or console retry storm appears."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T001/manifest.json",
+          "Planned: evidence/P12/P12-T001/self-hosted-e2e-network.har"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T001/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Create public view link'), getByRole(button 'Dark'), getByRole(button 'Pick on map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T005",
+      "title": "Deep-link values are bounded and untrusted",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T005",
+        "phase_id": "P12",
+        "title": "Deep-link values are bounded and untrusted",
+        "category": "negative",
+        "requirement_ids": [
+          "R23",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U11"
+        ],
+        "work_package_ids": [
+          "P12-W01",
+          "P12-W05"
+        ],
+        "preconditions": [
+          "View-link parser has coordinate, zoom, style and length allowlists."
+        ],
+        "steps": [
+          "Open links with unknown style, script-like text, extreme zoom/bounds and oversized query."
+        ],
+        "expected": [
+          "Invalid values are rejected/defaulted safely with no arbitrary fetch or script execution.",
+          "Normal map state remains recoverable and UI zoom never exceeds supported contract."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T005/manifest.json",
+          "Planned: evidence/P12/P12-T005/view-link-validation.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T005/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Create public view link'), getByRole(button 'Dark'), getByRole(button 'Pick on map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T008",
+      "title": "Satellite unavailable state is stable and informative",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T008",
+        "phase_id": "P12",
+        "title": "Satellite unavailable state is stable and informative",
+        "category": "negative",
+        "requirement_ids": [
+          "R05",
+          "R27"
+        ],
+        "requested_feature_ids": [
+          "U12"
+        ],
+        "work_package_ids": [
+          "P12-W02"
+        ],
+        "preconditions": [
+          "No licensed imagery product has been activated."
+        ],
+        "steps": [
+          "Open style picker; attempt satellite/hybrid; inspect network and repeated navigation."
+        ],
+        "expected": [
+          "Unavailable capability explains missing activation/source state and streets/terrain remain usable.",
+          "No broken-image tiles, retry loop or implicit third-party imagery call appears."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T008/manifest.json",
+          "Planned: evidence/P12/P12-T008/imagery-unavailable-e2e.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T008/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the unavailable imagery state was read in the old layer panel. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T024",
+      "title": "Keyboard user completes map and editing workflows",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T024",
+        "phase_id": "P12",
+        "title": "Keyboard user completes map and editing workflows",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R11",
+          "R14",
+          "R30",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U23",
+          "U26",
+          "U29",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P12-W05",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Supported keyboard navigation/focus and non-pointer geometry entry alternative exist."
+        ],
+        "steps": [
+          "Browse map, select PIN/POI, calculate route, enter custom area/metadata, save and resolve validation error without mouse."
+        ],
+        "expected": [
+          "Actions have reachable labels/focus and deterministic focus return; no keyboard trap.",
+          "Non-colour/text feedback communicates state and canonical saved data matches entered values."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T024/manifest.json",
+          "Planned: evidence/P12/P12-T024/keyboard-journey-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T024/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T026",
+      "title": "Current location consent denied timeout and stale location",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T026",
+        "phase_id": "P12",
+        "title": "Current location consent denied timeout and stale location",
+        "category": "security",
+        "requirement_ids": [
+          "R30",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U34"
+        ],
+        "work_package_ids": [
+          "P12-W05"
+        ],
+        "preconditions": [
+          "Location permission allow/deny/timeout and inaccurate/stale fixes can be simulated."
+        ],
+        "steps": [
+          "Invoke location in each state; revoke consent; continue by manual pick."
+        ],
+        "expected": [
+          "Location is requested only after user action/consent and shows declared uncertainty/staleness.",
+          "Denied/unavailable state offers manual continuation and does not start hidden continuous tracking."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T026/manifest.json",
+          "Planned: evidence/P12/P12-T026/location-consent-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T026/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place category'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude') and 8 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T027",
+      "title": "Map controls and coordinate pick stay consistent",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T027",
+        "phase_id": "P12",
+        "title": "Map controls and coordinate pick stay consistent",
+        "category": "boundary",
+        "requirement_ids": [
+          "R04",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U04",
+          "U11",
+          "U34"
+        ],
+        "work_package_ids": [
+          "P12-W05"
+        ],
+        "preconditions": [
+          "Map supports UI z0–22, compass, rotate, scale, zoom and coordinate pick."
+        ],
+        "steps": [
+          "Exercise all controls at min/max zoom, rotation, high-DPR and changed styles."
+        ],
+        "expected": [
+          "Coordinate pick reports canonical lon/lat without swap; scale/unit labels follow map latitude/zoom.",
+          "Native-source overzoom is explicit; UI does not imply nonexistent z22 source precision."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T027/manifest.json",
+          "Planned: evidence/P12/P12-T027/map-controls-boundaries.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T027/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Create public view link'), getByRole(button 'Dark'), getByRole(button 'Pick on map'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T028",
+      "title": "WebGL context loss and unsupported GPU recovery",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T028",
+        "phase_id": "P12",
+        "title": "WebGL context loss and unsupported GPU recovery",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R30",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U34",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P12-W05",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Context-loss injection and unsupported-WebGL browser are available."
+        ],
+        "steps": [
+          "Lose/restore context while editing and while route request completes."
+        ],
+        "expected": [
+          "Useful textual/retry fallback explains map failure; data forms/results remain protected/recoverable as designed.",
+          "No duplicate layers/listeners or lost acknowledged saved state after recovery."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T028/manifest.json",
+          "Planned: evidence/P12/P12-T028/gpu-recovery-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T028/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P12-T031",
+      "title": "Traffic and transit remain data-specific future gates",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P12-T031",
+        "phase_id": "P12",
+        "title": "Traffic and transit remain data-specific future gates",
+        "category": "negative",
+        "requirement_ids": [
+          "R16",
+          "R31"
+        ],
+        "requested_feature_ids": [
+          "U32",
+          "U43"
+        ],
+        "work_package_ids": [
+          "P12-W03",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Core graph is healthy but admitted traffic/GTFS feed/rights/calibration are absent."
+        ],
+        "steps": [
+          "Inspect capability UI and request traffic/transit options."
+        ],
+        "expected": [
+          "Unavailable options remain explicit and static route mode works.",
+          "An engine action or UI toggle alone does not count as traffic-aware ETA/transit coverage."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T031/manifest.json",
+          "Planned: evidence/P12/P12-T031/traffic-transit-gates.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P12/scenarios/P12-T031/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+(i+1)+' latitude'), getByLabel('Stop '+(i+1)+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P13-T003",
+      "title": "Style tile schema glyph and sprite compatibility",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P13-T003",
+        "phase_id": "P13",
+        "title": "Style tile schema glyph and sprite compatibility",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R04",
+          "R05",
+          "R32",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U05",
+          "U06",
+          "U10",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W01",
+          "P13-W03"
+        ],
+        "preconditions": [
+          "Candidate changes source-layer name/property type or asset references."
+        ],
+        "steps": [
+          "Attempt activation with old style/assets, then test complete compatible set using independent client."
+        ],
+        "expected": [
+          "Mismatch fails decode/render compatibility gate rather than producing blank map.",
+          "Complete set resolves immutable local assets, matching source-layer/property types and correct public headers."
+        ],
+        "evidence": [
+          "Planned: evidence/P13/P13-T003/manifest.json",
+          "Planned: evidence/P13/P13-T003/asset-compatibility-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P13/scenarios/P13-T003/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'). The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "P13-T013",
+      "title": "Old browser sessions retain versioned map assets",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "P13-T013",
+        "phase_id": "P13",
+        "title": "Old browser sessions retain versioned map assets",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R04",
+          "R05",
+          "R32",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U05",
+          "U10",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W03"
+        ],
+        "preconditions": [
+          "Browser loaded release S1; S2 changes tile/style assets and old retention window is frozen."
+        ],
+        "steps": [
+          "Keep S1 session open across S2 activation, conditional revalidation and pan to uncached area."
+        ],
+        "expected": [
+          "S1 still resolves compatible versioned assets throughout supported session window.",
+          "No one asset is silently redirected to incompatible S2; expired session has explicit reload path."
+        ],
+        "evidence": [
+          "Planned: evidence/P13/P13-T013/manifest.json",
+          "Planned: evidence/P13/P13-T013/old-browser-release-test.har"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P13/scenarios/P13-T013/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the retained session drove the old search and route panels. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+    },
+    {
+      "scenario_id": "XC-T014",
+      "title": "Old browser assets survive a new release",
+      "status": "out_of_date",
+      "original_procedure": {
+        "id": "XC-T014",
+        "phase_id": "P15",
+        "title": "Old browser assets survive a new release",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R04",
+          "R30",
+          "R32",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U10",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P06-W06",
+          "P13-W03",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Keep an old browser session/style open while a new tile schema/glyph/sprite release is activated.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "Pan, zoom, change style and request previously uncached assets from both old and new sessions.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "Each style resolves compatible retained assets/schema and uses its pinned URLs; no silent cross-release source-layer mismatch.",
+          "Retention/rollback policy accounts for the supported client lifetime."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T014/manifest.json",
+          "evidence/P15/scenarios/XC-T014/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "verified_receipt": null,
+      "out_of_date_receipt": "evidence/P15/scenarios/XC-T014/manifest.json",
+      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the retained styles were rendered in the old workspace. The earlier pass stays as history and is not a failure.",
+      "blocked_by": null,
+      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     }
   ],
-  "updated_at_utc": "2026-12-22T11:52:58.241598+00:00",
+  "updated_at_utc": "2026-12-23T13:58:11.221807+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

@@ -5,7 +5,7 @@ P13-T025 (commit 6e4602308) changed shared source files that many earlier receip
 a receipt that still fails audit_manifest after rebinding. That includes the archive check, which fails while the
 evidence archive drive (/Volumes/Parthu) is unmounted. So this script:
 
-- rebinds each passed receipt whose only audit errors are digest mismatches (with --plan for every plan whose
+- rebinds each passed receipt whose only audit errors are changed or deleted source files (with --plan for every plan whose
   supporting_reports name it);
 - leaves receipts that also report archive_disconnected_or_identity_changed queued, and lists them;
 - writes the whole-ledger audit (clean / rebound / refused / archive-queued) to --out.
@@ -48,8 +48,10 @@ def main():
         if not errors:
             out["clean"].append(row["scenario_id"])
             continue
-        rest = sorted({e for e in errors if not e.startswith("Digest mismatch: ")})
-        digests = sorted({e.split(": ", 1)[1] for e in errors if e.startswith("Digest mismatch: ")})
+        # A deleted source file is a changed one: bind_receipt_inputs.py takes its bytes from history. A missing run output is not.
+        moved = [e for e in errors if e.startswith("Digest mismatch: ") or e.startswith("Missing file: ") and not e.split(": ", 1)[1].startswith(("evidence/", "execution/", ".tools/"))]
+        rest = sorted(set(errors) - set(moved))
+        digests = sorted({e.split(": ", 1)[1] for e in moved})
         if ARCHIVE in rest:
             out["archive_queued"][row["scenario_id"]] = {"receipt": receipt, "digest_mismatches": digests, "errors": rest}
             continue

@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-03T08:16:25.191643+00:00",
+  "updated_at_utc": "2026-12-23T13:58:11.221807+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -40381,7 +40381,7 @@
   },
   "scenarios": {
     "P06-T020": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Original P06-T020 with two current Java-backed actors, rendered independent Chromium public and private views, pinned synthetic archive/style, and concurrent filtered tile IDs, headers, canonical keys, distinct-control and conditional request.",
       "evidence_path": "evidence/P06/scenarios/P06-T020/manifest.json",
       "run_id": "20261114T064601.045972Z"
@@ -42255,13 +42255,13 @@
       "run_id": "20261027T034113.295341Z"
     },
     "P06-T024": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_fixture_acceptance",
       "evidence_path": "evidence/P06/scenarios/P06-T024/manifest.json",
       "run_id": "20261027T041452.419328Z"
     },
     "P06-T025": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_fixture_acceptance",
       "evidence_path": "evidence/P06/scenarios/P06-T025/manifest.json",
       "run_id": "20261027T041452.419328Z"
@@ -42339,25 +42339,25 @@
       "run_id": "20261027T041449.409794Z"
     },
     "P07-T004": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_fixture_acceptance",
       "evidence_path": "evidence/P07/scenarios/P07-T004/manifest.json",
       "run_id": "20261027T042350.422997Z"
     },
     "P07-T027": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_fixture_acceptance",
       "evidence_path": "evidence/P07/scenarios/P07-T027/manifest.json",
       "run_id": "20261027T042350.422997Z"
     },
     "P07-T028": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_fixture_acceptance",
       "evidence_path": "evidence/P07/scenarios/P07-T028/manifest.json",
       "run_id": "20261027T042350.422997Z"
     },
     "P07-T029": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_fixture_acceptance",
       "evidence_path": "evidence/P07/scenarios/P07-T029/manifest.json",
       "run_id": "20261027T042350.422997Z"
@@ -42573,7 +42573,7 @@
       "run_id": "20261027T054808.351567Z"
     },
     "P12-T026": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "browser_location_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T026/manifest.json",
       "run_id": "20261027T055510.310598Z"
@@ -42585,19 +42585,19 @@
       "run_id": "P00-T013"
     },
     "P12-T001": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "public_map_browser_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T001/manifest.json",
       "run_id": "20261027T063754.630887Z"
     },
     "P12-T005": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "public_map_browser_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T005/manifest.json",
       "run_id": "20261027T063754.630887Z"
     },
     "P12-T027": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "public_map_browser_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T027/manifest.json",
       "run_id": "20261027T063754.630887Z"
@@ -42705,37 +42705,37 @@
       "run_id": "20261027T065016.926543Z"
     },
     "P08-T009": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_saved_area_fixture_browser_acceptance",
       "evidence_path": "evidence/P08/scenarios/P08-T009/manifest.json",
       "run_id": "20261027T070949.741095Z"
     },
     "P08-T010": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_saved_area_fixture_browser_acceptance",
       "evidence_path": "evidence/P08/scenarios/P08-T010/manifest.json",
       "run_id": "20261027T070949.741095Z"
     },
     "P08-T037": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_saved_area_fixture_browser_acceptance",
       "evidence_path": "evidence/P08/scenarios/P08-T037/manifest.json",
       "run_id": "20261027T070949.741095Z"
     },
     "P08-T038": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_saved_area_fixture_browser_acceptance",
       "evidence_path": "evidence/P08/scenarios/P08-T038/manifest.json",
       "run_id": "20261027T070949.741095Z"
     },
     "P08-T039": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_saved_area_fixture_browser_acceptance",
       "evidence_path": "evidence/P08/scenarios/P08-T039/manifest.json",
       "run_id": "20261027T070949.741095Z"
     },
     "P08-T040": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_saved_area_fixture_browser_acceptance",
       "evidence_path": "evidence/P08/scenarios/P08-T040/manifest.json",
       "run_id": "20261027T070949.741095Z"
@@ -42753,19 +42753,19 @@
       "run_id": "20261027T071646.567710Z"
     },
     "P09-T018": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_native_routing_fixture_browser_acceptance",
       "evidence_path": "evidence/P09/scenarios/P09-T018/manifest.json",
       "run_id": "20261027T072009.407883Z"
     },
     "P09-T021": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_native_routing_fixture_browser_acceptance",
       "evidence_path": "evidence/P09/scenarios/P09-T021/manifest.json",
       "run_id": "20261027T072009.407883Z"
     },
     "P09-T022": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_native_routing_fixture_browser_acceptance",
       "evidence_path": "evidence/P09/scenarios/P09-T022/manifest.json",
       "run_id": "20261027T072009.407883Z"
@@ -42825,7 +42825,7 @@
       "run_id": "20261027T072651.905322Z"
     },
     "P12-T031": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "native_and_rendered_data_dependent_capability_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T031/manifest.json",
       "run_id": "20261027T072009.407883Z"
@@ -42915,13 +42915,13 @@
       "run_id": "20261027T075129.988020Z"
     },
     "P12-T024": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T024/manifest.json",
       "run_id": "20261027T075638.447683Z"
     },
     "P12-T028": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
       "evidence_path": "evidence/P12/scenarios/P12-T028/manifest.json",
       "run_id": "20261027T075638.447683Z"
@@ -42963,31 +42963,31 @@
       "run_id": "20261027T075945.870167Z"
     },
     "P06-T016": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "native_archive_and_independent_map_client_fixture_acceptance",
       "evidence_path": "evidence/P06/scenarios/P06-T016/manifest.json",
       "run_id": "20261027T075945.870167Z"
     },
     "P11-T013": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "live_native_search_and_route_browser_fixture_acceptance",
       "evidence_path": "evidence/P11/scenarios/P11-T013/manifest.json",
       "run_id": "20261027T080939.466661Z"
     },
     "P11-T019": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "live_native_search_and_route_browser_fixture_acceptance",
       "evidence_path": "evidence/P11/scenarios/P11-T019/manifest.json",
       "run_id": "20261027T080939.466661Z"
     },
     "P11-T020": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "live_native_search_and_route_browser_fixture_acceptance",
       "evidence_path": "evidence/P11/scenarios/P11-T020/manifest.json",
       "run_id": "20261027T080939.466661Z"
     },
     "P11-T021": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "live_native_search_and_route_browser_fixture_acceptance",
       "evidence_path": "evidence/P11/scenarios/P11-T021/manifest.json",
       "run_id": "20261027T080939.466661Z"
@@ -43125,13 +43125,13 @@
       "run_id": "20261027T085002.637484Z"
     },
     "P09-T005": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
       "evidence_path": "evidence/P09/scenarios/P09-T005/manifest.json",
       "run_id": "20261027T085940.551232Z"
     },
     "P09-T019": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
       "evidence_path": "evidence/P09/scenarios/P09-T019/manifest.json",
       "run_id": "20261027T085940.551232Z"
@@ -43143,7 +43143,7 @@
       "run_id": "20261027T094059.917013Z"
     },
     "P06-T015": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "current_synthetic_public_assets_and_native_domain_fixture_procedure",
       "evidence_path": "evidence/P06/scenarios/P06-T015/manifest.json",
       "run_id": "20261027T094059.917013Z"
@@ -43173,19 +43173,19 @@
       "run_id": "2026-10-27T09:48:52.276254+00:00"
     },
     "P06-T022": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
       "evidence_path": "evidence/P06/scenarios/P06-T022/manifest.json",
       "run_id": "20261027T095344.086738Z"
     },
     "P06-T023": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
       "evidence_path": "evidence/P06/scenarios/P06-T023/manifest.json",
       "run_id": "20261027T095344.086738Z"
     },
     "P06-T030": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "five_profile_public_tile_filter_style_and_release_response_ordering",
       "evidence_path": "evidence/P06/scenarios/P06-T030/manifest.json",
       "run_id": "20261027T100214.445900Z"
@@ -43257,7 +43257,7 @@
       "run_id": "20261027T103302.434900Z"
     },
     "P12-T008": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "current_supported_browser_negative_imagery_navigation_procedure",
       "evidence_path": "evidence/P12/scenarios/P12-T008/manifest.json",
       "run_id": "20261027T114324.409807Z"
@@ -43305,7 +43305,7 @@
       "run_id": "20261027T121001.970864Z"
     },
     "P08-T008": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "current_native_and_rendered_canonical_area_geometry_roundtrip",
       "evidence_path": "evidence/P08/scenarios/P08-T008/manifest.json",
       "run_id": "20261027T120404.383779Z"
@@ -43341,7 +43341,7 @@
       "run_id": "20261027T123011.231270Z"
     },
     "P11-T017": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Current regional source-backed public POI browser/native procedure, five supported profiles",
       "evidence_path": "evidence/P11/scenarios/P11-T017/manifest.json",
       "run_id": "20261027T124809.358077Z"
@@ -43353,7 +43353,7 @@
       "run_id": "20261027T125155.052531Z"
     },
     "P11-T026": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Five supported profile public manual-discovery fallback procedure",
       "evidence_path": "evidence/P11/scenarios/P11-T026/manifest.json",
       "run_id": "20261027T125326.045346Z"
@@ -43581,19 +43581,19 @@
       "run_id": "20261027T150411.462716Z"
     },
     "P10-T016": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Actual native/rendered road P10-T016 procedure over explicitly scoped fixture.",
       "evidence_path": "evidence/P10/scenarios/P10-T016/manifest.json",
       "run_id": "20261027T151236.987026Z"
     },
     "P10-T018": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Actual native/rendered road P10-T018 procedure over explicitly scoped fixture.",
       "evidence_path": "evidence/P10/scenarios/P10-T018/manifest.json",
       "run_id": "20261027T151236.987026Z"
     },
     "P10-T024": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Actual native/rendered road P10-T024 procedure over explicitly scoped fixture.",
       "evidence_path": "evidence/P10/scenarios/P10-T024/manifest.json",
       "run_id": "20261027T151236.987026Z"
@@ -43719,19 +43719,19 @@
       "run_id": "20261027T193044.026691Z"
     },
     "P13-T003": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Native semantic asset-reference rejection and independent rendered compatible-bundle procedure.",
       "evidence_path": "evidence/P13/scenarios/P13-T003/manifest.json",
       "run_id": "20261027T193219.363460Z"
     },
     "P13-T013": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Versioned old-browser map asset retention and explicit expiry/reload procedure.",
       "evidence_path": "evidence/P13/scenarios/P13-T013/manifest.json",
       "run_id": "20261027T193305.531809Z"
     },
     "XC-T014": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Cross-service browser retained style/schema/glyph/sprite procedure.",
       "evidence_path": "evidence/P15/scenarios/XC-T014/manifest.json",
       "run_id": "20261027T193305.531809Z"
@@ -43749,7 +43749,7 @@
       "run_id": "20261027T222114.734830Z"
     },
     "XC-T028": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Isolated accepted synthetic core map and actual native editor with arbitrary unadmitted file mounted read-only;10 rendered root/subpath desktop/mobile-profile journeys.",
       "evidence_path": "evidence/P15/scenarios/XC-T028/manifest.json",
       "run_id": "20261027T222221.686233Z"
@@ -43773,7 +43773,7 @@
       "run_id": "20261028T023400.679312Z"
     },
     "P08-T031": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Explicit complete area publication, separately published/private metadata resources, distinct publisher/MFA/current grants, anonymous one-connection public representation, withdrawal, ten root/subpath rendered cells and actual restart.",
       "evidence_path": "evidence/P08/scenarios/P08-T031/manifest.json",
       "run_id": "20261028T023400.679312Z"
@@ -43797,13 +43797,13 @@
       "run_id": "maps-public-fixture-review-20261028T061208"
     },
     "P06-T026": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Declared pinned fixture/browser procedure: Safe view link restores public view without private payload",
       "evidence_path": "evidence/P06/scenarios/P06-T026/manifest.json",
       "run_id": "maps-public-fixture-review-20261028T061208"
     },
     "P06-T019": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Declared pinned fixture/browser procedure: malformed public filter and injection values receive safe refusals, with current fixed A/B authority and independent minimal client prerequisites",
       "evidence_path": "evidence/P06/scenarios/P06-T019/manifest.json",
       "run_id": "filter-review-20261029T113101.377879Z"
@@ -43815,7 +43815,7 @@
       "run_id": "20261029T220954.500131Z"
     },
     "P06-T021": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original feature-inspector procedure in declared self-authored native MVT/source fixture and supported five-profile desktop/emulated-browser scope at root/subpath, with separate actual native discovery, two fixed Go overlay actors and independent MapLibre prerequisite.",
       "evidence_path": "evidence/P06/scenarios/P06-T021/manifest.json",
       "run_id": "20261029T223722.133080Z"
@@ -43833,7 +43833,7 @@
       "run_id": "20261030T024926.829231Z"
     },
     "P13-T015": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Original P13-T015 in an owned synthetic Maps release registry and Chromium desktop. Two source timestamps, real Martin tile bytes and Nominatim/PostGIS search and POI, durable allowed and refused publication, unchanged last-good serving and rendered moved/deleted feature behavior.",
       "evidence_path": "evidence/P13/P13-T015/manifest.json",
       "run_id": "20261114T032627.026449Z"
@@ -43869,13 +43869,13 @@
       "run_id": "20261030T040914.109098Z"
     },
     "P15-T018": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete declared local dependency-outage procedure through the actual compiled host and rendered Chromium workspace: routing native pool stopped, native search process terminated, then both unavailable, with actual failed listener/process observations and fresh real restart/probes. Typed503distinguished from no-route/no-match, exact tile/postal bytes and visible road/PINcontrols preserved; valid route HTTP fails during graph outage and rendered native directions succeed while search is stopped. All3recoveries and exact two-case browser inventory pass. No rated/deployed/source/Java/whole-unit/production admission.",
       "evidence_path": "evidence/P15/scenarios/P15-T018/manifest.json",
       "run_id": "20261030T040914.109098Z"
     },
     "P15-T019": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete declared local archive-object corruption and rollback procedure: separate current/prior physical PMTiles roots, actual current byte corruption, compiled startup refusal with unchanged publication, rehearsed compatible registry/config rollback to prior while corrupt bytes persist, native graph/tiles/search/postal and rendered directions recover. All55actual acknowledged area/metadata/grant/history/user-table hashes remain unchanged; no user snapshot restore or down migration. Tiny synthetic sets and trusted native principals, no external object-store/deployed/Java/source/production admission.",
       "evidence_path": "evidence/P15/scenarios/P15-T019/manifest.json",
       "run_id": "20261030T040914.109098Z"
@@ -43893,7 +43893,7 @@
       "run_id": "20261030T061912.386118Z"
     },
     "P11-T025": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete declared local permitted search/tiles skew procedure on two actual separately imported/sealed/restored native Nominatim/PostGIS indexes: immutable S1 changed/deleted source bytes, T2 archive independently bound to exact S2source SHA, explicit86400secondskew review bound by manifest hash and actual adapter compatibility. Real rendered S1 detail request spans active publication switch and retains original source/index/geometry/endpoint; fresh S2 client explicitly refuses changed-index and absent deleted identities, and ordinary fresh S2 search selects exact new source coordinates. Native read models, retained graph/tile adapters, real release pool, pin headers/credential stripping and graceful peer cleanup pass;1exactChromiumcase/112credentialfreepublicrequests/14CIgates. Synthetic source review is honest; no source/India/privateJava/production admission.",
       "evidence_path": "evidence/P11/P11-T025/manifest.json",
       "run_id": "20261030T061912.386118Z"
@@ -43947,7 +43947,7 @@
       "run_id": "20261101T053943.288854Z"
     },
     "P12-T007": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original declared local procedure: Complete decoder/rendered seams, known elevations, voids and native-overzoom original fixture assertions. Existing actual-TIFF engineering pixels remain non-admission evidence; no source admission or bridge deck precision claimed. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
       "evidence_path": "evidence/P12/scenarios/P12-T007/manifest.json",
       "run_id": "20261101T062328.772647Z"
@@ -43995,19 +43995,19 @@
       "run_id": "20261101T062328.772647Z"
     },
     "XC-T015": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original declared local procedure: Native geocoder/country versus product-footprint disagreement, actual full-geometry post-filter and rendered endpoint selection; source/confidence/missing fields explicit. No admitted actual India or multilingual corpus claim. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
       "evidence_path": "evidence/P15/scenarios/XC-T015/manifest.json",
       "run_id": "20261101T062328.772647Z"
     },
     "P11-T010": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
       "evidence_path": "evidence/P11/scenarios/P11-T010/manifest.json",
       "run_id": "20261101T073038.306428Z"
     },
     "P15-T006": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
       "evidence_path": "evidence/P15/scenarios/P15-T006/manifest.json",
       "run_id": "20261101T073038.306428Z"
@@ -44037,19 +44037,19 @@
       "run_id": "20261101T084429.018310Z"
     },
     "P14-T016": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original bounded local cache/browser procedure using owned synthetic/native fixtures; not Java integration, actual India/source admission, physical VRAM/eight-hour soak, rated deployment or production acceptance.",
       "evidence_path": "evidence/P14/scenarios/P14-T016/manifest.json",
       "run_id": "20261101T084429.018310Z"
     },
     "P12-T025": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete effective browser emulation procedure under amendment16: high-DPR desktop, Android and iPhone/WebKit profiles; touch pan/pinch/draw/edit, route/draft preservation across orientation/layout/style, independent CSS-pixel coordinate oracles and readable controls. Chromium native protocol gestures and explicitly labelled WebKit legacy TouchEvent input without state injection. Physical hardware/OS-native iPhone gesture/performance remains separate.",
       "evidence_path": "evidence/P12/scenarios/P12-T025/manifest.json",
       "run_id": "20261101T094107.391428Z"
     },
     "P14-T014": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Complete original local browser measurement/comparison procedure with exact10/2Mbps80ms4xCPUprofile,16cold/warm samples per hosting path, long tasks, trace and neighbour/saved-route/editor journeys. Numerical target misses are explicitly retained; this pass is measurement completeness, not achievement of latency objectives or rated capacity.",
       "evidence_path": "evidence/P14/scenarios/P14-T014/manifest.json",
       "run_id": "20261101T094107.391428Z"
@@ -44091,13 +44091,13 @@
       "run_id": "20261102T104614.849820Z"
     },
     "P06-T017": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Original bounded local terrain/imagery capability procedure with actual user-approved DSM, pinned fixture/actors/independent client and desktop/Android root/subpath rendering.",
       "evidence_path": "evidence/P06/scenarios/P06-T017/manifest.json",
       "run_id": "20261102T130429.659603Z"
     },
     "P12-T006": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Original missing/withheld-to-accepted terrain fixture procedure using the exact bounded user-approved actual DSM and original-TIFF pixel references.",
       "evidence_path": "evidence/P12/scenarios/P12-T006/manifest.json",
       "run_id": "20261102T130429.659603Z"
@@ -44109,13 +44109,13 @@
       "run_id": "20261102T130429.659603Z"
     },
     "P11-T001": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
       "evidence_path": "evidence/P11/scenarios/P11-T001/manifest.json",
       "run_id": "20261102T144042.512580Z"
     },
     "P11-T004": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
       "evidence_path": "evidence/P11/scenarios/P11-T004/manifest.json",
       "run_id": "20261102T144042.512580Z"
@@ -44159,7 +44159,7 @@
       "completed_at_utc": "2026-11-03T11:41:07.035840+00:00"
     },
     "P06-T027": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
       "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json",
       "evidence": [
@@ -44169,7 +44169,7 @@
       "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
     },
     "P06-T028": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
       "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json",
       "evidence": [
@@ -44179,7 +44179,7 @@
       "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
     },
     "P06-T029": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
       "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json",
       "evidence": [
@@ -44189,7 +44189,7 @@
       "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
     },
     "P06-T013": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "original_acceptance_procedure",
       "evidence_path": "evidence/P06/scenarios/P06-T013/manifest.json",
       "completed_at_utc": "2026-11-13T04:48:43.635769+00:00"
@@ -44213,13 +44213,13 @@
       "run_id": "20261115T024333.726673Z"
     },
     "P11-T011": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
       "evidence_path": "evidence/P11/P11-T011/manifest.json",
       "run_id": "20261115T024622.945865Z"
     },
     "XC-T001": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
       "evidence_path": "evidence/P15/scenarios/XC-T001/manifest.json",
       "run_id": "20261115T024622.945865Z"
@@ -44231,13 +44231,13 @@
       "run_id": "20261115T032221.674564Z"
     },
     "XC-T022": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
       "evidence_path": "evidence/P15/scenarios/XC-T022/manifest.json",
       "run_id": "20261115T145413.123974Z"
     },
     "P10-T025": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
       "evidence_path": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
       "run_id": "20261117T062742.665302Z",
@@ -44391,7 +44391,7 @@
       }
     },
     "P05-T004": {
-      "status": "passed",
+      "status": "out_of_date",
       "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
       "evidence_path": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
       "run_id": "20261117T062427.933888Z",
@@ -44445,7 +44445,7 @@
       }
     },
     "P05-T024": {
-      "status": "passed",
+      "status": "out_of_date",
       "evidence_path": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
       "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
       "run_id": "20261117T133034.447049Z",
@@ -44457,7 +44457,7 @@
       }
     },
     "P05-T029": {
-      "status": "passed",
+      "status": "out_of_date",
       "evidence_path": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
       "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
       "run_id": "20261117T133034.447049Z",
@@ -44469,7 +44469,7 @@
       }
     },
     "P08-T036": {
-      "status": "passed",
+      "status": "out_of_date",
       "evidence_path": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
       "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
       "run_id": "20261117T133034.447049Z",
@@ -44493,7 +44493,7 @@
       }
     },
     "P08-T032": {
-      "status": "passed",
+      "status": "out_of_date",
       "evidence_path": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
       "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
       "run_id": "20261117T133034.447049Z",
@@ -44505,7 +44505,7 @@
       }
     },
     "P08-T033": {
-      "status": "passed",
+      "status": "out_of_date",
       "evidence_path": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
       "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
       "run_id": "20261117T133034.447049Z",
@@ -44883,7 +44883,7 @@
       "previous_state": null
     },
     "P12-T029": {
-      "status": "passed",
+      "status": "out_of_date",
       "evidence_path": "evidence/P12/P12-T029/manifest.json",
       "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
       "run_id": "20261222T072503.107836Z",

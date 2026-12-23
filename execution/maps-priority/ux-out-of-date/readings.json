@@ -1,0 +1,290 @@
+{
+ "P03-T001": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T002": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T003": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T004": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T005": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T006": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T007": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T009": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T011": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T012": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T013": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T014": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T015": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T016": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T017": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T018": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P03-T020": {
+  "class": "bytes_only",
+  "why": "service, database, command-line or CI procedure; its receipt only pins the browser suite"
+ },
+ "P06-T001": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T002": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T003": {
+  "class": "bytes_only",
+  "why": "driven from a separate small client, not from this page"
+ },
+ "P06-T006": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T007": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T008": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T009": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T010": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T011": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T012": {
+  "class": "bytes_only",
+  "why": "driven from a separate small client, not from this page"
+ },
+ "P06-T014": {
+  "class": "bytes_only",
+  "why": "archive, tile or HTTP behaviour, checked on decoded bytes and headers"
+ },
+ "P06-T015": {
+  "class": "journey_changed",
+  "why": "styles and scripts were rendered on the old page, and phase 8 replaced the styles, fonts and icons"
+ },
+ "P06-T016": {
+  "class": "journey_changed",
+  "why": "the missing-glyph failure and its recovery were shown on the old page, with its own retry button"
+ },
+ "P06-T017": {
+  "class": "journey_changed",
+  "why": "the terrain and imagery states were read from the old layer panel"
+ },
+ "P06-T026": {
+  "class": "journey_changed",
+  "why": "the safe link came from \"Create public view link\", which is gone"
+ },
+ "P06-T033": {
+  "class": "bytes_only",
+  "why": "driven from a separate small client, not from this page"
+ },
+ "P07-T004": {
+  "class": "journey_changed",
+  "why": "the partial state was read in the old postal explorer"
+ },
+ "P07-T027": {
+  "class": "journey_changed",
+  "why": "the old postal explorer list was compared with the map"
+ },
+ "P07-T028": {
+  "class": "journey_changed",
+  "why": "the race ran in the old postal explorer"
+ },
+ "P07-T029": {
+  "class": "journey_changed",
+  "why": "the keyboard path went through the old postal explorer"
+ },
+ "P08-T014": {
+  "class": "bytes_only",
+  "why": "the saved-area tests it ran use only Studio controls that the page still has"
+ },
+ "P08-T020": {
+  "class": "bytes_only",
+  "why": "the saved-area tests it ran use only Studio controls that the page still has"
+ },
+ "P08-T024": {
+  "class": "bytes_only",
+  "why": "the saved-area tests it ran use only Studio controls that the page still has"
+ },
+ "P08-T027": {
+  "class": "bytes_only",
+  "why": "database and service identity sets; the browser only accompanied it"
+ },
+ "P08-T029": {
+  "class": "bytes_only",
+  "why": "database and service identity sets; the browser only accompanied it"
+ },
+ "P08-T031": {
+  "class": "journey_changed",
+  "why": "the publication was rendered on the old page"
+ },
+ "P11-T001": {
+  "class": "journey_changed",
+  "why": "the source was selected in the old search panel"
+ },
+ "P11-T004": {
+  "class": "journey_changed",
+  "why": "the result was selected in the old search panel"
+ },
+ "P11-T005": {
+  "class": "bytes_only",
+  "why": "the native search service answered it"
+ },
+ "P11-T010": {
+  "class": "journey_changed",
+  "why": "the typing and ambiguity cases ran in the old search panel"
+ },
+ "P11-T017": {
+  "class": "journey_changed",
+  "why": "places were found with the old category control"
+ },
+ "P11-T023": {
+  "class": "bytes_only",
+  "why": "the native search service answered it"
+ },
+ "P11-T025": {
+  "class": "journey_changed",
+  "why": "the stale selection was made in the old search and route panels"
+ },
+ "P11-T026": {
+  "class": "journey_changed",
+  "why": "the manual path used the old coordinate fields"
+ },
+ "P12-T006": {
+  "class": "journey_changed",
+  "why": "hillshade was switched on in the old layer panel"
+ },
+ "P12-T007": {
+  "class": "journey_changed",
+  "why": "elevation was shown and withdrawn with the old layer controls"
+ },
+ "P12-T008": {
+  "class": "journey_changed",
+  "why": "the unavailable imagery state was read in the old layer panel"
+ },
+ "P12-T025": {
+  "class": "journey_changed",
+  "why": "the touch, resize and turn journeys ran on the old layout"
+ },
+ "P12-T029": {
+  "class": "journey_changed",
+  "why": "the five-browser journeys ran on the old page"
+ },
+ "P12-T032": {
+  "class": "bytes_only",
+  "why": "elevation samples were compared with the source file, not read from the page"
+ },
+ "P13-T013": {
+  "class": "journey_changed",
+  "why": "the retained session drove the old search and route panels"
+ },
+ "P13-T014": {
+  "class": "bytes_only",
+  "why": "compiled services and the typed client were compared, not the page"
+ },
+ "P13-T020": {
+  "class": "bytes_only",
+  "why": "compiled services and the typed client were compared, not the page"
+ },
+ "P13-T022": {
+  "class": "bytes_only",
+  "why": "compiled services and the typed client were compared, not the page"
+ },
+ "P13-T023": {
+  "class": "bytes_only",
+  "why": "compiled services and the typed client were compared, not the page"
+ },
+ "P14-T014": {
+  "class": "journey_changed",
+  "why": "the usable-view time was measured on the old page"
+ },
+ "P14-T016": {
+  "class": "journey_changed",
+  "why": "the leak check repeated journeys of the old page"
+ },
+ "P15-T006": {
+  "class": "journey_changed",
+  "why": "the hostile text went through the old search and import screens"
+ },
+ "P15-T018": {
+  "class": "journey_changed",
+  "why": "the outage was seen from the old search and route panels"
+ },
+ "P15-T019": {
+  "class": "journey_changed",
+  "why": "the rollback was seen from the old search and route panels"
+ },
+ "P15-T028": {
+  "class": "bytes_only",
+  "why": "service canaries or an import under service load"
+ },
+ "XC-T007": {
+  "class": "bytes_only",
+  "why": "service canaries or an import under service load"
+ },
+ "XC-T009": {
+  "class": "bytes_only",
+  "why": "compiled services and the typed client were compared, not the page"
+ },
+ "XC-T014": {
+  "class": "journey_changed",
+  "why": "the retained styles were rendered in the old workspace"
+ },
+ "XC-T015": {
+  "class": "journey_changed",
+  "why": "the result was chosen in the old search panel"
+ }
+}

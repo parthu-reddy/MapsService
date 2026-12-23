@@ -20,9 +20,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       The seven new font files and the ten-font letter-shape address answer through Cloudflare with the expected bytes.
 - [x] **P8.7 · Opus** (after P4.12): Write the wording for `shell/copy.ts`: plain, kind and active, with the required
       procedure strings kept exactly.
-- [ ] **P8.8 · Sonnet** (after P8.7, P5.12, P6.9, P7.9): Move every visible string to `copy.ts`. Automatic theme, motion
+- [x] **P8.8 · Sonnet** (after P8.7, P5.12, P6.9, P7.9): Move every visible string to `copy.ts`. Automatic theme, motion
       fixes, hints, haptics and the offline message, tests first.
-- [ ] **P8.9 · Sonnet** (after P8.8): Run the main checks in `validation.md` once and take the pictures. List the rest as not tested.
+- [x] **P8.9 · Sonnet** (after P8.8): Run the main checks in `validation.md` once and take the pictures. List the rest as not tested.
 - [ ] **P8.10 · Opus** (after P8.6, P8.9): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
 
 ## P8.1 record
@@ -90,17 +90,26 @@ Two things later packages need:
 
 - **P8.7:** `shell/copy.ts` holds 111 messages for a visitor: search, PIN codes, directions, location and the map. What the old ones
   said about gaps, unchecked addresses and unknown areas is still said. The scenario files name only two texts of the page, and both are unchanged.
-- **P8.8 is built in part, and its line stays open:**
-  - Done: both hints, the offline message, a short buzz on a pin drop and on each sheet height, and no spring in the pin drop. The automatic
-    theme was already there. `tests/map/comfort.test.mjs` checks the wording, the 900 ms limit and reduced motion.
-  - **Not moved to `copy.ts`:** button names, headings, the long "about this data" notes, and the texts of sign-in, saved routes, Studio and
-    the editors. Moving them changes nothing a visitor sees and touches about 40 files; it is needed only for translation.
-  - **Not built:** requests do not pause while offline and resume after it. They fail with their usual message and can be tried again.
-- Seen in a browser in the main checks below. Browser specs that quote an old sentence inside a pattern still have to be updated there.
+- **P8.8 is finished:**
+  - Both hints, the offline message, a short buzz on a pin drop and on each sheet height, no spring in the pin drop, and the automatic theme.
+  - Button names, headings and status lines of the visitor screens are in `LABEL` in `shell/copy.ts`. The texts of the editors, sign-in,
+    Studio and saved routes stay with their panels, as P8.7 decided; so do the long data-source notes. A script compared 38 files before
+    and after the move: only `TerrainControl.tsx` differs, on purpose (it no longer matches the words of a message).
+  - **Offline:** a question (search, PIN, directions, place details) waits while the browser is offline and is asked again when it is back.
+    Its time limit pauses too. Saves never wait or resend. `apps/web/src/online.ts`, `tests/map/online.test.mjs`.
+  - **Two faults found on the way and fixed:** the PIN retry button could never appear since the rewording, and the two deploy checks
+    `web_search_check.mjs` and `web_directions_check.mjs` crashed when loaded. Each now has a test.
 
 ## Main checks for P8.9, 23 December 2026
 
-Its line stays open because it waits for P8.8.
+**After P8.8, 23 December 2026:** the new page and the new map bundle were opened together, on the live public data and with a stand-in account
+(`staging_main_checks.mjs --preview`). Desktop, dark, phone (WebKit), account, no type-ahead, remove, offline and Firefox pass. The first
+Firefox run failed because the check asked for an answer Playwright cannot unpack; only that visit was run again. Contrast passes on a bundle
+built with the live India source: lowest label 5.10:1. Built without that source the bundle has the small test style, which fails the check.
+**Not tested:** the other phones and browsers, one picture per Indian script on this page, and a real sign-in by us.
+
+Before that, on the parts then ready:
+
 
 - **Label contrast:** `liquid_glass_ux.py phase8 --bundle` passes on the built bundle; the lowest label is 5.10:1 over 258 pairs.
 - **The new map look** was photographed with `samples.mjs` on the India tiles at zooms 10, 14 and 17, light and dark, without an error (Chromium only).
