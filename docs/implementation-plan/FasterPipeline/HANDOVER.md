@@ -1,12 +1,18 @@
-# Handover, 23 December 2026, about 06:50 IST
+# Handover, 23 December 2026
 
-Phases 1 and 2 and the packages P3.3, P3.5, P5.2, P6.1 and P6.5 are finished, on `main` and shipped. No approved work remains and nothing of this plan is running.
-Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the [phase 2 lessons](Phase2_FastChecks/mistakes_and_improvements.md).
+Phases 1 and 2 are finished. Phase 3 is finished except for one real ship of a web-only change (P3.7). P5.2, P6.1, P6.4 and P6.5 are finished too. Nothing of this plan is running.
+Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and
+[phase 3](Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md).
+
+**To close phase 3:** after a ship that changes only web files, run `git fetch` and `python3 scripts/testing/pipeline_checks.py phase3 --run <its publish run>`. All five checks must pass and
+say that no image was built, and the ship receipt must have passed. Then fill in the last column of the phase 3 lessons and tick P3.7. Such a change is waiting: `95986afd0`, the page-start fix of the Liquid Glass
+session. It rebuilds none of the 14 images. It is on that session's branch, which must not reach `main` before its P4.9, and that session plans to ship at P4.12.
 
 Staging runs `8080496b7` (pins commit `34333d1a0`). The branches `claude/faster-pipeline`, `-p23` and `-p52` and their worktrees hold nothing that `main` lacks.
 
 ## What the user allowed
 
+- "go ahead with phase 3, if needed take new session" (23 December). This covered P3.6 and P3.7 only.
 - "yes, go ahead with P3.5, P5.2 and P6.1 too" (after P3.3). **Ask before any other package.**
 - "Open and ship", for one public window and one ship; both are used up. Every window and ship needs a new yes.
 
@@ -40,17 +46,19 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 | Phase | Remaining | Can start | What it needs from the user besides approval |
 | --- | --- | --- | --- |
 | 1, 2 | nothing | | |
-| 3 Build only what changed | P3.6 tests and checks for the new publish; P3.7 review with one Go ship and one web-only ship | now | a yes for each public window |
+| 3 Build only what changed | P3.7: one web-only ship | when a web-only change ships | a yes for that ship and its public window |
 | 5 Deploy only what changed | P5.3 one secrets pass; P5.4 checks side by side; P5.5 restart only what changed; P5.6 tests; P5.7 review with four real deploys | now | deploys and one rollback on staging |
 | 4 One run | P4.1 to P4.6, the whole phase | after phase 3 | public windows. The scan work in P4.3 stays on hold |
 | 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
 | 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
 
-Recommended order: 3 (short, and phases 4 and 6 wait for it), 5 (the deploy is now the longest part of a ship), 4, 6, 7.
+Recommended order: 5 (the deploy is now the longest part of a ship), 4, 6, 7.
 
 ## Not proven yet
 
-- The `gateway`, `mirror` and `join` jobs of the new publish workflow, and the 7-day refresh, have not run on GitHub.
+- The `gateway`, `mirror` and `join` jobs of the new publish workflow, and the 7-day refresh, have not run on GitHub. Since P3.6 their scripts, conditions and artifact names are tested here with
+  stubs. The first publish after 29 December 23:40 UTC refreshes eight images and runs `gateway` and `join`; look at that run.
+- A ship that builds no image has not run yet.
 - `--rollback` works again only for `tools`, `public` and `release`; it refuses the other images until each has been built once more.
 
 ## Notes for the next packages

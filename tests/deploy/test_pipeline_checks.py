@@ -4,7 +4,9 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -765,6 +767,421 @@ class Phase2Command(Hosted):
     def test_a_run_is_required(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
             checks.main(['phase2'])
+        self.assertEqual(stopped.exception.code, 2)
+
+
+# ---------------------------------------------------------------- phase 3
+
+PUBLISH_RUN = 700
+SYSTEM = {'postgis', 'valhalla', 'gateway'}
+OLD, NEW = '1' * 64, '9' * 64
+
+
+def phase3_config():
+    images = {}
+    for name in checks.pins.IMAGES:
+        entry = dict(platforms=['linux/arm64'], system_packages=name in SYSTEM, dockerfile=f'deploy/Dockerfile.{name}')
+        images[name] = entry
+    images['valhalla']['platforms'] = ['linux/arm64', 'linux/amd64']
+    images['gateway'] = dict(platforms=['linux/arm64'], system_packages=True,
+                             commits=dict(file='deploy/java-integration.json', repositories=['ApiGateway']))
+    images['martin'] = dict(platforms=['linux/arm64'], system_packages=False,
+                            mirror=dict(file='mirror.json', image='martin', platform='linux/arm64'))
+    return dict(refresh_days=7, go={}, images=images)
+
+
+def pin_of(name, commit, inputs=OLD):
+    values = dict(TAG=commit, DIGEST='sha256:' + 'b' * 64, SOURCE=f'MapsService@{commit}', COMMIT=commit, INPUTS=inputs,
+                  BUILT='2026-12-22T00:00:00Z')
+    return ''.join(f'{name.upper()}_{key}={value}\n' for key, value in values.items())
+
+
+class Published(unittest.TestCase):
+    """A git repository holding only what the phase 3 checks read, a publish run over its head, and stubbed fingerprints."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()/'checkout'
+        self.root.mkdir()
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+        self.git('init', '-q', '-b', 'main')
+        self.git('config', 'user.email', 't@example.invalid')
+        self.git('config', 'user.name', 't')
+        self.config = phase3_config()
+        self.write('config/deploy/images.json', json.dumps(self.config))
+        self.write('deploy/java-integration.json', json.dumps(dict(ApiGateway='d' * 40)))
+        self.base = self.commit('base')
+        for name in checks.pins.IMAGES:
+            self.write(f'deploy/pins/{name}.env', pin_of(name, self.base))
+        self.head = self.commit('pinned')
+        self.prints = {}  # commit -> {image: fingerprint} where it is not OLD
+        self.jobs = dict(gate='success', pins='success', cleanup='success', build='skipped', gateway='skipped',
+                         mirror='skipped', join='skipped')
+        self.gate_done, self.listed, self.run_head = '2026-12-23T00:00:00Z', [], None
+        for target, stub in (('fingerprints', self.fingerprints), ('images', self.images)):
+            patch = mock.patch.object(checks.image_inputs, target, stub)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def git(self, *args):
+        return subprocess.run(['git', *args], cwd=self.root, env=self.env, check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def write(self, path, text):
+        (self.root/path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root/path).write_text(text)
+
+    def commit(self, message):
+        self.git('add', '-A')
+        self.git('commit', '-q', '--allow-empty', '-m', message)
+        return self.git('rev-parse', 'HEAD')
+
+    def fingerprints(self, commit='HEAD', root=None):
+        return dict(dict.fromkeys(checks.pins.IMAGES, OLD), **self.prints.get(commit, {}))
+
+    def images(self, commit='HEAD', root=None):
+        prints = self.fingerprints(commit)
+        return {name: checks.image_inputs.Image(prints[name], entry, None, {})
+                for name, entry in self.config['images'].items()}
+
+    def changed(self, *names, built=()):
+        """The head's inputs of these images moved, and the run ran the jobs named."""
+        self.prints[self.head] = dict.fromkeys(names, NEW)
+        self.jobs.update(dict.fromkeys(built, 'success'))
+
+    def pin_commit(self, names, run=PUBLISH_RUN, **texts):
+        for name in names:
+            self.write(f'deploy/pins/{name}.env', texts.get(name, pin_of(name, self.head, NEW)))
+        sha = self.commit(f'Pin Maps images from publish-images run {run}\n\nBuilt from it.')
+        self.listed.append(dict(sha=sha, commit=dict(message=f'Pin Maps images from publish-images run {run}\n\nBuilt.')))
+        return sha
+
+    def ask(self, argv):
+        path = argv[1]
+        if '/commits?' in path:
+            self.assertIn('sha=main&path=deploy/pins&since=2026-12-22T23:59:00Z&per_page=100', path)
+            return json.dumps(self.listed)
+        if path.split('?')[0].endswith('/jobs'):
+            return json.dumps(dict(jobs=[dict(id=number, name=name, conclusion=conclusion, completed_at=self.gate_done)
+                                         for number, (name, conclusion) in enumerate(self.jobs.items())]))
+        return json.dumps(dict(status='completed', conclusion='success', head_sha=self.run_head or self.head,
+                               created_at='2026-12-22T23:59:00Z', run_started_at='2026-12-23T09:00:00Z'))
+
+    def judge(self, check, runs=(PUBLISH_RUN,)):
+        import argparse
+        args = argparse.Namespace(run=list(runs))
+        return checks.run_check(check, checks.Context(args, ask=self.ask, root=self.root))
+
+    def refuses(self, check, text, runs=(PUBLISH_RUN,)):
+        ok, reason = self.judge(check, runs)
+        self.assertFalse(ok, reason)
+        self.assertIn(text, reason)
+        return reason
+
+    def passes(self, check, runs=(PUBLISH_RUN,)):
+        ok, reason = self.judge(check, runs)
+        self.assertTrue(ok, reason)
+        return reason
+
+
+class FingerprintsCurrent(Published):
+    check = staticmethod(checks.fingerprints_current)
+
+    def test_every_pin_holds_the_fingerprint_of_its_own_commit(self):
+        self.assertIn('14 pins hold the fingerprint of their own commit (1 commits)', self.passes(self.check))
+
+    def test_each_commit_is_computed_once(self):
+        with mock.patch.object(checks.image_inputs, 'fingerprints', wraps=self.fingerprints) as computed:
+            self.passes(self.check)
+        self.assertEqual(computed.call_count, 1)
+
+    def test_other_inputs_than_the_commit_has_are_refused(self):
+        self.write('deploy/pins/app.env', pin_of('app', self.base, NEW))
+        self.refuses(self.check, 'own commit: app')
+
+    def test_a_pin_that_cannot_be_read_is_refused(self):
+        (self.root/'deploy/pins/redis.env').unlink()
+        self.refuses(self.check, 'redis: no pin')
+
+    def test_a_commit_that_is_not_here_is_refused(self):
+        self.write('deploy/pins/app.env', pin_of('app', 'e' * 40))
+        self.refuses(self.check, 'commit eeeeeeeee is not here; fetch it')
+
+    def test_a_fingerprint_that_cannot_be_computed_is_refused(self):
+        error = checks.image_inputs.InputError('cgo', 'x')
+        with mock.patch.object(checks.image_inputs, 'fingerprints', side_effect=error):
+            self.refuses(self.check, 'cannot be computed (cgo)')
+
+
+class OnlyChangedBuilt(Published):
+    check = staticmethod(checks.only_changed_built)
+
+    def refresh(self):
+        self.gate_done = '2026-12-29T00:00:00Z'
+        self.jobs.update({'postgis--linux-arm64': 'success', 'valhalla--linux-arm64': 'success',
+                          'valhalla--linux-amd64': 'success', 'join': 'success', 'gateway': 'success'})
+
+    def test_a_run_that_built_nothing_passes_with_the_matrix_job_skipped(self):
+        self.assertIn('built no image', self.passes(self.check))
+
+    def test_two_platforms_their_join_the_gateway_and_the_mirror_are_expected(self):
+        self.changed('valhalla', 'gateway', 'martin',
+                     built=('valhalla--linux-arm64', 'valhalla--linux-amd64', 'join', 'gateway', 'mirror'))
+        self.assertIn('built gateway, martin, valhalla', self.passes(self.check))
+
+    def test_one_single_platform_image_needs_no_join(self):
+        self.changed('app', built=('app--linux-arm64',))
+        self.passes(self.check)
+        self.jobs['join'] = 'success'
+        self.refuses(self.check, 'built more than its inputs and refresh explain: join')
+
+    def test_a_refresh_is_due_by_the_time_the_gate_job_ended(self):
+        self.refresh()
+        self.assertIn('built gateway, postgis, valhalla', self.passes(self.check))
+        self.gate_done = '2026-12-28T23:59:59Z'
+        self.refuses(self.check, 'an image asked for by hand or missing from the registry is also built')
+
+    def test_more_than_was_due_is_refused(self):
+        self.jobs['mirror'] = 'success'
+        self.refuses(self.check, 'built more than its inputs and refresh explain: mirror')
+
+    def test_less_than_was_due_is_refused(self):
+        self.changed('app', 'valhalla', built=('app--linux-arm64', 'valhalla--linux-arm64', 'join'))
+        self.refuses(self.check, 'did not build: valhalla--linux-amd64')
+
+    def test_a_build_job_that_did_not_succeed_is_refused(self):
+        self.changed('app')
+        self.jobs['app--linux-arm64'] = 'failure'
+        self.refuses(self.check, 'a build job did not succeed')
+
+    def test_gate_pins_and_cleanup_must_have_succeeded(self):
+        for name in ('pins', 'cleanup'):
+            with self.subTest(name):
+                self.jobs[name] = 'skipped'
+                self.refuses(self.check, f'{name} did not succeed exactly once')
+                self.jobs[name] = 'success'
+        self.jobs['gate'] = 'skipped'
+        self.refuses(self.check, 'no successful gate job')
+
+    def test_the_pins_are_those_at_the_head_of_the_run_not_the_working_copy(self):
+        self.write('deploy/pins/app.env', pin_of('app', self.base, NEW))
+        self.passes(self.check)
+
+    def test_a_head_that_is_not_here_is_refused(self):
+        self.run_head = 'e' * 40
+        self.refuses(self.check, 'fetch it')
+
+    def test_a_run_from_before_the_pins_recorded_inputs_is_refused(self):
+        self.write('deploy/pins/app.env', 'APP_TAG=old\n')
+        self.run_head = self.commit('old pins')
+        self.refuses(self.check, 'cannot be read (app: digest missing')
+        self.run_head = self.base
+        self.refuses(self.check, 'has no deploy/pins/app.env')
+
+    def test_exactly_one_positive_run_is_taken(self):
+        for runs in ((PUBLISH_RUN, PUBLISH_RUN + 1), (0,), (-3,)):
+            with self.subTest(runs=runs):
+                self.refuses(self.check, 'exactly one publish run ID', runs)
+
+
+class UnchangedPinsUntouched(Published):
+    check = staticmethod(checks.unchanged_pins_untouched)
+
+    def setUp(self):
+        super().setUp()
+        self.changed('app', built=('app--linux-arm64',))
+
+    def test_the_pin_commit_changed_only_what_was_built(self):
+        self.pin_commit(['app'])
+        self.assertIn('changed only app; the other 13 pins kept every byte', self.passes(self.check))
+
+    def test_nothing_built_has_no_pin_commit(self):
+        self.prints.clear()
+        self.jobs['app--linux-arm64'] = 'skipped'
+        self.pin_commit(['app'], run=PUBLISH_RUN * 10)  # another run whose number starts the same
+        self.assertIn('no pin commit', self.passes(self.check))
+        self.pin_commit(['app'], tools=pin_of('tools', self.head))
+        self.refuses(self.check, 'nothing to build but has 1 pin commits')
+
+    def test_no_pin_commit_and_two_are_refused(self):
+        self.refuses(self.check, 'has 0 pin commits')
+        self.pin_commit(['app'])
+        self.listed *= 2
+        self.refuses(self.check, 'has 2 pin commits')
+
+    def test_a_list_that_may_be_cut_is_refused(self):
+        self.pin_commit(['app'])
+        self.listed += [dict(sha=self.head, commit=dict(message='other'))] * 99
+        self.refuses(self.check, 'may be cut')
+
+    def test_a_pin_commit_that_is_not_here_is_refused(self):
+        self.pin_commit(['app'])
+        self.listed[0]['sha'] = 'e' * 40
+        self.refuses(self.check, 'fetch it')
+
+    def test_another_pin_in_the_commit_is_refused(self):
+        self.pin_commit(['app', 'tools'])
+        self.refuses(self.check, 'changed 2 pin files')
+
+    def test_a_built_image_left_out_of_the_commit_is_refused(self):
+        self.pin_commit([])
+        self.refuses(self.check, 'changed 0 pin files')
+
+    def test_a_pin_moved_between_the_run_and_its_commit_is_refused(self):
+        self.write('deploy/pins/caddy.env', pin_of('caddy', self.head))
+        self.commit('someone else')
+        self.pin_commit(['app'])
+        self.refuses(self.check, 'caddy was not built, but its pin differs')
+
+    def test_a_new_pin_of_another_commit_or_other_inputs_is_refused(self):
+        sha = self.pin_commit(['app'], app=pin_of('app', self.base, NEW))
+        self.refuses(self.check, 'new pin of app names another commit')
+        self.git('reset', '-q', '--hard', f'{sha}^')
+        self.listed.clear()
+        self.pin_commit(['app'], app=pin_of('app', self.head, OLD))
+        self.refuses(self.check, 'new pin of app holds other inputs')
+
+    def test_a_new_pin_that_is_not_valid_is_refused(self):
+        self.pin_commit(['app'], app='APP_TAG=x\n')
+        self.refuses(self.check, 'cannot be read (app: digest missing')
+
+
+class PinsFailClosed(Published):
+    check = staticmethod(checks.pins_fail_closed)
+    WORKFLOW = '.github/workflows/publish-images.yml'
+    PLAN = 'scripts/deploy/publish_plan.py'
+
+    def setUp(self):
+        super().setUp()
+        shutil.copytree(ROOT/'scripts/deploy', self.root/'scripts/deploy', ignore=shutil.ignore_patterns('__pycache__'))
+        self.write(self.WORKFLOW, (ROOT/self.WORKFLOW).read_text())
+
+    def change(self, path, old, new):
+        text = (ROOT/path).read_text()
+        self.assertEqual(text.count(old), 1, old)
+        self.write(path, text.replace(old, new))
+
+    def test_this_workflow_and_settle_fail_closed_for_every_image(self):
+        self.assertIn('settle refused 32 missing or empty answers over 14 images', self.passes(self.check))
+
+    def test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused(self):
+        for old, new, text in (
+                (" && !contains(needs.*.result, 'failure')", '', 'runs when build is failure'),
+                (" && !contains(needs.*.result, 'cancelled')", '', 'runs when build is cancelled'),
+                (" && needs.gate.result == 'success'", '', 'runs when gate is skipped'),
+                ("!cancelled() && needs.gate", 'needs.gate', 'does not run when the planned jobs succeed'),
+                ("!cancelled() && needs.gate", 'always() && needs.gate', 'cannot evaluate'),
+                ('needs: [gate, build, join, gateway, mirror]', 'needs: [build, join]', 'does not need gate')):
+            with self.subTest(old=old, new=new):
+                self.change(self.WORKFLOW, old, new)
+                self.refuses(self.check, text)
+
+    def test_a_missing_workflow_is_refused(self):
+        (self.root/self.WORKFLOW).unlink()
+        self.refuses(self.check, 'publish workflow is missing or unreadable')
+
+    def test_a_settle_that_fails_with_every_answer_is_refused(self):
+        self.change(self.PLAN, "    build = plan['build']\n", "    raise PlanError('never')\n")
+        self.refuses(self.check, 'did not change exactly its pin')
+
+    def test_a_settle_that_accepts_a_missing_answer_is_refused(self):
+        self.change(self.PLAN, '    if set(digests) != expected:', '    if set(digests) - expected:')
+        self.refuses(self.check, 'settle succeeds with the answer valhalla--linux-arm64 missing')
+
+    def test_a_settle_that_accepts_an_empty_answer_is_refused(self):
+        self.change(self.PLAN, '        digest = path.read_text().strip()\n',
+                    "        digest = path.read_text().strip() or 'sha256:' + 'e' * 64\n")
+        self.refuses(self.check, 'empty')
+
+    def test_a_refusal_that_wrote_a_pin_first_is_refused(self):
+        self.change(self.PLAN, "        raise PlanError(f'planned but not built",
+                    "        (Path(pins_dir)/'app.env').write_text('x')\n        raise PlanError(f'planned but not built")
+        self.refuses(self.check, 'settle wrote a pin')
+
+
+class RefreshDue(Published):
+    check = staticmethod(checks.refresh_due)
+
+    def test_the_refresh_starts_at_the_age_and_not_before(self):
+        self.assertIn('3 images with system packages at it', self.passes(self.check))
+
+    def test_an_image_planned_before_the_age_is_refused(self):
+        with mock.patch.object(checks.image_inputs, 'images', lambda *a, **k: self.images_with(app=NEW)):
+            self.refuses(self.check, 'already planned: app')
+
+    def test_another_set_at_the_age_is_refused(self):
+        for name, system in (('postgis', False), ('app', True)):
+            with self.subTest(name):
+                images = self.images(self.head)
+                entry = dict(images[name].entry, system_packages=system)
+                images[name] = checks.image_inputs.Image(OLD, entry, None, {})
+                with mock.patch.object(checks.image_inputs, 'images', lambda *a, **k: images):
+                    self.refuses(self.check, f'not exactly the images with system packages: {name}')
+
+    def images_with(self, **prints):
+        self.prints[self.head] = prints
+        found = self.images(self.head)
+        del self.prints[self.head]
+        return found
+
+
+class Conditions(unittest.TestCase):
+    """The evaluator of job conditions, only as far as publish-images writes them."""
+
+    def runs(self, condition, needs=('gate', 'build'), cancelled=False, outputs=None, **results):
+        job = dict(needs=list(needs))
+        if condition is not None:
+            job['if'] = condition
+        every = dict(dict.fromkeys(needs, 'success'), **results)
+        return checks.runs(job, every, outputs or {}, cancelled)
+
+    def test_without_a_status_function_every_needed_job_must_have_succeeded(self):
+        for condition in (None, "needs.gate.outputs.join != 'true'"):
+            self.assertTrue(self.runs(condition))
+            for result in ('failure', 'cancelled', 'skipped'):
+                with self.subTest(condition=condition, result=result):
+                    self.assertFalse(self.runs(condition, build=result))
+
+    def test_a_status_function_replaces_the_implicit_success(self):
+        self.assertTrue(self.runs('!cancelled()', build='skipped'))
+        self.assertFalse(self.runs('!cancelled()', cancelled=True))
+
+    def test_each_supported_part(self):
+        outputs = dict(gate=dict(join='True'))
+        self.assertTrue(self.runs("needs.gate.outputs.join == 'true'", outputs=outputs))
+        self.assertFalse(self.runs("needs.gate.outputs.join != 'true'", outputs=outputs))
+        self.assertTrue(self.runs("needs.gate.outputs.other == ''"))
+        self.assertTrue(self.runs("${{ !cancelled() && contains(needs.*.result, 'failure') }}", build='failure'))
+        self.assertFalse(self.runs("${{ !cancelled() && !contains(needs.*.result, 'failure') }}", build='failure'))
+        self.assertFalse(self.runs("!cancelled() && needs.build.result == 'success' && needs.gate.result == 'success'",
+                                   build='skipped'))
+        self.assertTrue(checks.runs({'needs': 'gate', 'if': "needs.gate.result == 'success'"}, dict(gate='success'), {}))
+
+    def test_anything_else_is_refused(self):
+        for condition in ('always()', 'success()', "needs.gate.result == 'x' || cancelled()", '(cancelled())',
+                          "needs.mirror.result == 'x'", 'github.ref == 1', "needs.gate.result == 'x", 'cancelled',
+                          "needs.gate.result = 'x'", '!cancelled() == \'true\'', '!cancelled() cancelled()',
+                          '!cancelled() &&', "contains(needs.*.result, needs.gate.result)", "env.X == 'y'"):
+            with self.subTest(condition=condition), self.assertRaises(checks.Fail):
+                self.runs(condition)
+        with self.assertRaises(checks.Fail):
+            checks.runs(dict(needs=['gate']), {}, {})
+
+
+class Phase3Command(Published):
+    def test_the_five_checks_run_in_order(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checks.main(['phase3', '--run', str(PUBLISH_RUN)], ask=self.ask, root=self.root, cache=None)
+        self.assertEqual(code, 1)  # no workflow here, and no pin commit was due
+        self.assertEqual([line.split(':')[0] for line in out.getvalue().splitlines()], [
+            'PASS fingerprints_current', 'PASS only_changed_built', 'PASS unchanged_pins_untouched', 'FAIL pins_fail_closed',
+            'PASS refresh_due'])
+
+    def test_a_run_is_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            checks.main(['phase3'])
         self.assertEqual(stopped.exception.code, 2)
 
 

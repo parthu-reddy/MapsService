@@ -5,6 +5,7 @@ only asked with GET.
     python3 scripts/testing/pipeline_checks.py phase1
     python3 scripts/testing/pipeline_checks.py phase1 --tree <checkout> --evidence <checkout>/evidence/deploy/oracle-staging
     python3 scripts/testing/pipeline_checks.py phase2 --run <ID> [--run <ID>] [--node-modules <checkout>/apps/web/node_modules]
+    python3 scripts/testing/pipeline_checks.py phase3 --run <publish run ID>
 
 Prints PASS or FAIL and a short reason for every check and exits 0 only when all pass. A missing input or a question
 GitHub does not answer is a FAIL, never a pass or a skip. Reasons hold names from this repository and numbers only.
@@ -14,8 +15,10 @@ A later phase adds its checks as functions `check(context) -> reason` (raise Fai
 import argparse
 import ast
 import collections
+import concurrent.futures
 import datetime as dt
 import functools
+import itertools
 import json
 import os
 import re
@@ -29,7 +32,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/dev')]
+import image_inputs  # noqa: E402
+import pins  # noqa: E402
 import pipeline_report as report  # noqa: E402
+import publish_plan  # noqa: E402
 import test_inventory as inventory  # noqa: E402
 
 SHIP_SOURCE = ROOT/'scripts/deploy/ship.py'
@@ -109,6 +115,7 @@ class Context:
     def __init__(self, args, ask=report.gh, root=ROOT, cache=None, fixtures=FIXTURES):
         self.args, self.ask, self.root, self.cache, self.fixtures = args, ask, root, cache, fixtures
         self.answers, self.logs, self.sources = {}, {}, {}  # what GitHub and git said, so each is asked once
+        self.fingerprints = {}
 
     @functools.cached_property
     def ship(self):
@@ -506,13 +513,13 @@ def same_tests(context):
     return f'{"; ".join(said)}; every recorded test or its named replacements ran, {len(stages)} stages once each'
 
 
-def workflow_jobs(context):
+def workflow_jobs(context, path=WORKFLOW):
     try:
         out = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.dump(YAML.load_file(ARGV[0]))',
-                              str(context.root/WORKFLOW)], capture_output=True, text=True, check=True, timeout=60).stdout
+                              str(context.root/path)], capture_output=True, text=True, check=True, timeout=60).stdout
         return dict(json.loads(out)['jobs'])
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
-        raise Fail('the foundation workflow is missing or unreadable')
+        raise Fail(f'the {Path(path).stem.split("-")[0]} workflow is missing or unreadable')
 
 
 def every_stage_once(context):
@@ -640,11 +647,334 @@ def phase2_arguments(parser):
     parser.add_argument('--node-modules', type=Path, help='apps/web packages for listing tests (default: this checkout\'s)')
 
 
+# ---------------------------------------------------------------- phase 3
+
+PUBLISH_WORKFLOW = '.github/workflows/publish-images.yml'
+PIN_COMMIT = 'Pin Maps images from publish-images run {}'
+ALWAYS = ('gate', 'pins', 'cleanup')  # jobs of every publish, whatever it builds
+CONDITION = re.compile(r"\s+|&&|!=|==|!|\(|\)|'[^']*'|needs\.\*\.result|needs\.[A-Za-z_][\w-]*\.(?:result|outputs\.[A-Za-z_]\w*)"
+                       r"|cancelled|contains|,")
+
+
+def runs(job, results, outputs, cancelled=False):
+    '''Whether GitHub runs a job with these results of the jobs it needs. Only what publish-images uses; anything else
+    refuses, so a new shape of condition cannot be read as something it is not.'''
+    unreadable = Fail('a job condition uses something this check cannot evaluate')
+    needs = job.get('needs', [])
+    needs = [needs] if isinstance(needs, str) else list(needs)
+    if not set(needs) <= set(results):
+        raise unreadable
+    text = str(job.get('if', '')).strip()
+    if text.startswith('${{') and text.endswith('}}'):
+        text = text[3:-2].strip()
+    tokens, at = [], 0
+    while at < len(text):
+        found = CONDITION.match(text, at)
+        if not found:
+            raise unreadable
+        at = found.end()
+        if not found[0].isspace():
+            tokens.append(found[0])
+    status = 'cancelled' in tokens
+    success = all(results[name] == 'success' for name in needs)
+    if not tokens:
+        return success
+
+    def take(expected=None):
+        if not tokens or expected not in (None, tokens[0]):
+            raise unreadable
+        return tokens.pop(0)
+
+    def primary():
+        token = take()
+        if token.startswith("'"):
+            return token[1:-1]
+        if token == 'cancelled':
+            take('(')
+            take(')')
+            return cancelled
+        if token == 'contains':
+            take('(')
+            take('needs.*.result')
+            take(',')
+            wanted = take()
+            take(')')
+            if not wanted.startswith("'"):
+                raise unreadable
+            return wanted[1:-1] in [results[name] for name in needs]
+        parts = token.split('.')
+        if len(parts) < 3 or parts[1] not in needs:
+            raise unreadable
+        return results[parts[1]] if parts[2] == 'result' else outputs.get(parts[1], {}).get(parts[3], '')
+
+    def comparison():
+        if tokens[:1] == ['!']:
+            take()
+            return not comparison()
+        value = primary()
+        if tokens[:1] not in (['=='], ['!=']):
+            return value
+        operator, other = take(), primary()
+        if not (isinstance(value, str) and isinstance(other, str)):
+            raise unreadable
+        return (value.casefold() == other.casefold()) == (operator == '==')  # GitHub ignores case
+
+    value = bool(comparison())
+    while tokens:
+        take('&&')
+        value = bool(comparison()) and value
+    return value and (status or success)
+
+
+def git_bytes(context, *argv):
+    return subprocess.run(['git', '-C', str(context.root), *argv], capture_output=True, check=True, timeout=60).stdout
+
+
+def here(context, commit):
+    if not pins.COMMIT.fullmatch(str(commit)):
+        raise Fail('not a full commit')
+    try:
+        git_bytes(context, 'cat-file', '-e', f'{commit}^{{commit}}')
+    except subprocess.CalledProcessError:
+        raise Fail(f'commit {commit[:9]} is not here; fetch it')
+    return commit
+
+
+def committed(context, commit, path):
+    try:
+        return git_bytes(context, 'show', f'{commit}:{path}')
+    except subprocess.CalledProcessError:
+        raise Fail(f'commit {commit[:9]} has no {path}')
+
+
+def fingerprints_at(context, commit):
+    if commit not in context.fingerprints:
+        here(context, commit)
+        try:
+            context.fingerprints[commit] = image_inputs.fingerprints(commit, context.root)
+        except image_inputs.InputError as failure:
+            raise Fail(f'the fingerprints of commit {commit[:9]} cannot be computed ({failure.code})')
+    return context.fingerprints[commit]
+
+
+def pin_at(context, commit, name):
+    try:
+        return pins.parse(name, committed(context, commit, f'deploy/pins/{name}.env').decode())
+    except pins.PinError as failure:
+        raise Fail(f'a pin at commit {commit[:9]} cannot be read ({failure})')
+
+
+def images_config(context, commit):
+    return json.loads(committed(context, commit, image_inputs.CONFIG))
+
+
+def fingerprints_current(context):
+    found, failures = pins.load(context.root/'deploy/pins')
+    if failures:
+        raise Fail('; '.join(failures))
+    stale = [name for name, pin in found.items() if fingerprints_at(context, pin['commit']).get(name) != pin['inputs']]
+    if stale:
+        raise Fail(f'inputs differ from the fingerprint of the pin\'s own commit: {", ".join(stale)}')
+    return f'{len(found)} pins hold the fingerprint of their own commit ({len({p["commit"] for p in found.values()})} commits)'
+
+
+def given_run(context):
+    if len(context.args.run) != 1 or context.args.run[0] <= 0:
+        raise Fail('--run takes exactly one publish run ID')
+    return context.args.run[0]
+
+
+def should_build(context, run_id):
+    '''(head commit, {image: its job names}) of what the run had to build, from the repository as the run saw it and not
+    from the plan or the log the run itself wrote.'''
+    run, jobs = raw_run(context, run_id)
+    head = here(context, run['head_sha'])
+    gate = [j for j in jobs if j['name'] == 'gate' and j['conclusion'] == 'success']
+    if len(gate) != 1:
+        raise Fail(f'run {run_id} has no successful gate job')
+    decided = dt.datetime.fromisoformat(gate[0]['completed_at'])
+    config, now = images_config(context, head), fingerprints_at(context, head)
+    built = {}
+    for name, entry in config['images'].items():
+        pin = pin_at(context, head, name)
+        age = decided - dt.datetime.fromisoformat(pin['built'])
+        due = entry['system_packages'] and not dt.timedelta(0) <= age < dt.timedelta(days=config['refresh_days'])
+        if now[name] == pin['inputs'] and not due:
+            continue
+        built[name] = (['gateway'] if 'commits' in entry else ['mirror'] if 'mirror' in entry else
+                       [publish_plan.part(name, platform) for platform in entry['platforms']])
+    return head, built
+
+
+def only_changed_built(context):
+    run_id = given_run(context)
+    head, built = should_build(context, run_id)
+    jobs = raw_run(context, run_id)[1]
+    for name in ALWAYS:
+        if [j['conclusion'] for j in jobs if j['name'] == name] != ['success']:
+            raise Fail(f'run {run_id}: {name} did not succeed exactly once')
+    expected = collections.Counter(job for names in built.values() for job in names)
+    if any(job.startswith(f'{name}--') for name, names in built.items() if len(names) > 1 for job in names):
+        expected['join'] = 1
+    ran = [j for j in jobs if j['conclusion'] != 'skipped' and j['name'] not in ALWAYS]
+    if any(j['conclusion'] != 'success' for j in ran):
+        raise Fail(f'run {run_id}: a build job did not succeed')
+    ran = collections.Counter(report.safe(j['name']) for j in ran)
+    more, less = ran - expected, expected - ran
+    if more:
+        raise Fail(f'run {run_id} built more than its inputs and refresh explain: {some(more.elements())} (an image asked '
+                   'for by hand or missing from the registry is also built)')
+    if less:
+        raise Fail(f'run {run_id} did not build: {some(less.elements())}')
+    return f'run {run_id} built {", ".join(sorted(built)) or "no image"}, as its inputs and refresh require'
+
+
+def unchanged_pins_untouched(context):
+    run_id = given_run(context)
+    head, built = should_build(context, run_id)
+    since = raw_run(context, run_id)[0]['created_at']  # run_started_at is the latest attempt's, maybe after the pins
+    rows = report.answer(context.ask, ['api', f'{report.API}/commits?sha=main&path=deploy/pins&since={since}&per_page=100'])
+    if len(rows) >= 100:
+        raise Fail('GitHub lists 100 commits of the pins since the run, so the list may be cut')
+    title = PIN_COMMIT.format(run_id)
+    mine = [row['sha'] for row in rows if row['commit']['message'].split('\n')[0] == title]
+    if not built:
+        if mine:
+            raise Fail(f'run {run_id} had nothing to build but has {len(mine)} pin commits')
+        return f'run {run_id} built no image and has no pin commit'
+    if len(mine) != 1:
+        raise Fail(f'run {run_id} has {len(mine)} pin commits, expected 1')
+    commit = here(context, mine[0])
+    changed = git_bytes(context, 'diff', '--name-only', '--no-renames', f'{commit}^', commit, '--',
+                        'deploy/pins').decode().split()
+    wanted = {f'deploy/pins/{name}.env' for name in built}
+    if set(changed) != wanted:
+        raise Fail(f'the pin commit changed {len(changed)} pin files, not exactly those of {some(built)}')
+    for name in pins.IMAGES:
+        path = f'deploy/pins/{name}.env'
+        if name not in built:
+            if committed(context, commit, path) != committed(context, head, path):
+                raise Fail(f'{name} was not built, but its pin differs from the one the run started with')
+            continue
+        pin = pin_at(context, commit, name)
+        if pin['commit'] != head:
+            raise Fail(f'the new pin of {name} names another commit than the run built')
+        if pin['inputs'] != fingerprints_at(context, head)[name]:
+            raise Fail(f'the new pin of {name} holds other inputs than the commit the run built')
+    return f'pin commit {commit[:9]} changed only {some(built)}; the other {len(pins.IMAGES) - len(built)} pins kept every byte'
+
+
+def pins_skipped_unless_all_succeeded(context):
+    jobs = workflow_jobs(context, PUBLISH_WORKFLOW)
+    job = jobs.get('pins') or {}
+    needs = job.get('needs', [])
+    if 'gate' not in needs:
+        raise Fail('the pins job does not need gate')
+    every = dict.fromkeys(needs, 'success')
+    for name in needs:
+        for result in ('failure', 'cancelled'):
+            if runs(job, dict(every, **{name: result}), {}):
+                raise Fail(f'the pins job runs when {report.safe(name)} is {result}')
+    if runs(job, dict(every, gate='skipped'), {}):
+        raise Fail('the pins job runs when gate is skipped')
+    others = [name for name in needs if name != 'gate']
+    for count in range(len(others) + 1):
+        for skipped in itertools.combinations(others, count):
+            if not runs(job, dict(every, **dict.fromkeys(skipped, 'skipped')), {}):
+                raise Fail(f'the pins job does not run when the planned jobs succeed and {some(skipped) or "none"} are skipped')
+    return len(needs)
+
+
+def settle_writes_nothing(context, name, platforms):
+    '''The real `publish_plan.py settle` on a copy, for one image planned alone. Returns how many answers were refused.'''
+    with tempfile.TemporaryDirectory(prefix='pipeline-checks-') as raw:
+        copy = Path(raw)
+        for folder in ('scripts/deploy', 'config/deploy', 'deploy/pins'):
+            shutil.copytree(context.root/folder, copy/folder, ignore=shutil.ignore_patterns('__pycache__'))
+        folder, digests = copy/'deploy/pins', copy/'digests'
+        digests.mkdir()
+
+        def held():
+            return {path.name: path.read_bytes() for path in sorted(folder.iterdir())}
+
+        before = held()
+        plan = dict(commit='c' * 40, built='2026-01-01T00:00:00Z', pins={n: (folder/f'{n}.env').read_text() for n in pins.IMAGES},
+                    build={name: dict(reason='check', tag='c' * 40, source='MapsService@' + 'c' * 40, inputs='d' * 64,
+                                      platforms=platforms)})
+        (copy/'plan.json').write_text(json.dumps(plan))
+        answers = [publish_plan.part(name, platform) for platform in platforms]
+        answers += [f'{name}--index'] if len(platforms) > 1 else []
+
+        def settle(given):
+            for path in digests.iterdir():
+                path.unlink()
+            for answer, text in given.items():
+                (digests/answer).write_text(text)
+            return subprocess.run([sys.executable, str(copy/'scripts/deploy/publish_plan.py'), 'settle', '--plan',
+                                   str(copy/'plan.json'), '--digests', str(digests)], capture_output=True, timeout=60,
+                                  env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1')).returncode
+
+        full = {answer: f'sha256:{"a" * 64}\n' for answer in answers}
+        code, after = settle(full), held()
+        if code or [path for path in before if after.get(path) != before[path]] != [f'{name}.env'] or set(after) != set(before):
+            raise Fail(f'settle with every answer of {name} did not change exactly its pin')
+        for path, content in before.items():
+            (folder/path).write_bytes(content)
+        for answer in answers:
+            for said, given in (('missing', {a: d for a, d in full.items() if a != answer}),
+                                ('empty', dict(full, **{answer: '\n'}))):
+                if settle(given) == 0:
+                    raise Fail(f'settle succeeds with the answer {answer} {said}')
+                if held() != before:
+                    raise Fail(f'settle wrote a pin with the answer {answer} {said}')
+        return 2 * len(answers)
+
+
+def pins_fail_closed(context):
+    needed = pins_skipped_unless_all_succeeded(context)
+    config = json.loads((context.root/image_inputs.CONFIG).read_text())['images']
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        refused = sum(pool.map(lambda name: settle_writes_nothing(context, name, config[name]['platforms']), pins.IMAGES))
+    return (f'pins is skipped when any of its {needed} needed jobs fails or is cancelled; settle refused {refused} missing or '
+            f'empty answers over {len(pins.IMAGES)} images and wrote nothing')
+
+
+def refresh_due(context):
+    commit = git_bytes(context, 'rev-parse', 'HEAD').decode().strip()
+    config, prints = images_config(context, commit), fingerprints_at(context, commit)
+    system = {name for name, entry in config['images'].items() if entry['system_packages']}
+    built = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+    due = built + dt.timedelta(days=config['refresh_days'])
+    with tempfile.TemporaryDirectory(prefix='pipeline-checks-') as raw:
+        for name in pins.IMAGES:
+            values = dict(TAG=commit, DIGEST='sha256:' + 'a' * 64, SOURCE=f'MapsService@{commit}', COMMIT=commit,
+                          INPUTS=prints[name], BUILT=built.strftime(publish_plan.TIME))
+            (Path(raw)/f'{name}.env').write_text(''.join(f'{name.upper()}_{key}={value}\n' for key, value in values.items()))
+
+        def planned(now):
+            plan = publish_plan.decide(commit, exists=lambda *_: True, now=now, root=context.root, pins_dir=Path(raw))
+            return set(plan['build'])
+
+        early, late = planned(due - dt.timedelta(seconds=1)), planned(due)
+    if early:
+        raise Fail(f'one second before {config["refresh_days"]} days these are already planned: {some(early)}')
+    if late != system:
+        raise Fail(f'at {config["refresh_days"]} days the plan is not exactly the images with system packages: '
+                   f'{some(late ^ system)} differ')
+    return f'nothing one second before {config["refresh_days"]} days; {len(system)} images with system packages at it'
+
+
+def phase3_arguments(parser):
+    parser.add_argument('--run', type=int, action='append', required=True, help='a hosted publish-images run ID')
+
+
 # phase name -> (adds its options, its checks in the order of its validation.md)
 PHASES = {
     'phase1': (phase1_arguments, (ship_receipt_complete, deploy_time_explained, report_matches_github,
                                   failures_are_counted, receipts_listed)),
     'phase2': (phase2_arguments, (same_tests, every_stage_once, verify_is_strict, no_new_skips, within_budget)),
+    'phase3': (phase3_arguments, (fingerprints_current, only_changed_built, unchanged_pins_untouched, pins_fail_closed,
+                                  refresh_due)),
 }
 
 

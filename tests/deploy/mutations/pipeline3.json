@@ -1,0 +1,613 @@
+[
+  {
+    "name": "cancelled_counted_as_unchanged",
+    "file": ".github/workflows/publish-images.yml",
+    "old": " && !contains(needs.*.result, 'cancelled')",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_this_workflow_and_settle_fail_closed_for_every_image"
+    ],
+    "expect": "test_this_workflow_and_settle_fail_closed_for_every_image"
+  },
+  {
+    "name": "unreadable_pin_ignored",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "context.root/'deploy/pins')\n    if failures:",
+    "new": "context.root/'deploy/pins')\n    if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.FingerprintsCurrent.test_a_pin_that_cannot_be_read_is_refused"
+    ],
+    "expect": "test_a_pin_that_cannot_be_read_is_refused"
+  },
+  {
+    "name": "stale_fingerprint_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if stale:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.FingerprintsCurrent.test_other_inputs_than_the_commit_has_are_refused"
+    ],
+    "expect": "test_other_inputs_than_the_commit_has_are_refused"
+  },
+  {
+    "name": "absent_commit_not_named",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        raise Fail(f'commit {commit[:9]} is not here; fetch it')\n",
+    "new": "        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.FingerprintsCurrent.test_a_commit_that_is_not_here_is_refused"
+    ],
+    "expect": "test_a_commit_that_is_not_here_is_refused"
+  },
+  {
+    "name": "commit_computed_per_pin",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if commit not in context.fingerprints:\n",
+    "new": "    if True:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.FingerprintsCurrent.test_each_commit_is_computed_once"
+    ],
+    "expect": "test_each_commit_is_computed_once"
+  },
+  {
+    "name": "several_runs_taken",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if len(context.args.run) != 1 or context.args.run[0] <= 0:",
+    "new": "if context.args.run[0] <= 0:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_exactly_one_positive_run_is_taken"
+    ],
+    "expect": "test_exactly_one_positive_run_is_taken"
+  },
+  {
+    "name": "refresh_not_expected",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if now[name] == pin['inputs'] and not due:",
+    "new": "if now[name] == pin['inputs']:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_a_refresh_is_due_by_the_time_the_gate_job_ended"
+    ],
+    "expect": "test_a_refresh_is_due_by_the_time_the_gate_job_ended"
+  },
+  {
+    "name": "refresh_judged_today",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "decided = dt.datetime.fromisoformat(gate[0]['completed_at'])",
+    "new": "decided = dt.datetime.now(dt.timezone.utc)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_a_refresh_is_due_by_the_time_the_gate_job_ended"
+    ],
+    "expect": "test_a_refresh_is_due_by_the_time_the_gate_job_ended"
+  },
+  {
+    "name": "pins_job_not_required",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "!= ['success']:\n            raise Fail(f'run {run_id}: {name} did not",
+    "new": "== ['x']:\n            raise Fail(f'run {run_id}: {name} did not",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_gate_pins_and_cleanup_must_have_succeeded"
+    ],
+    "expect": "test_gate_pins_and_cleanup_must_have_succeeded"
+  },
+  {
+    "name": "join_not_expected",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        expected['join'] = 1\n",
+    "new": "        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_two_platforms_their_join_the_gateway_and_the_mirror_are_expected"
+    ],
+    "expect": "test_two_platforms_their_join_the_gateway_and_the_mirror_are_expected"
+  },
+  {
+    "name": "failed_build_counted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if any(j['conclusion'] != 'success' for j in ran):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_a_build_job_that_did_not_succeed_is_refused"
+    ],
+    "expect": "test_a_build_job_that_did_not_succeed_is_refused"
+  },
+  {
+    "name": "extra_build_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if more:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_more_than_was_due_is_refused"
+    ],
+    "expect": "test_more_than_was_due_is_refused"
+  },
+  {
+    "name": "missing_build_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if less:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_less_than_was_due_is_refused"
+    ],
+    "expect": "test_less_than_was_due_is_refused"
+  },
+  {
+    "name": "cut_list_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if len(rows) >= 100:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_a_list_that_may_be_cut_is_refused"
+    ],
+    "expect": "test_a_list_that_may_be_cut_is_refused"
+  },
+  {
+    "name": "another_runs_pin_commit_taken",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "split('\\n')[0] == title]",
+    "new": "split('\\n')[0].startswith(title)]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_nothing_built_has_no_pin_commit"
+    ],
+    "expect": "test_nothing_built_has_no_pin_commit"
+  },
+  {
+    "name": "pin_commit_without_a_build_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        if mine:\n",
+    "new": "        if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_nothing_built_has_no_pin_commit"
+    ],
+    "expect": "test_nothing_built_has_no_pin_commit"
+  },
+  {
+    "name": "several_pin_commits_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if len(mine) != 1:\n        raise Fail(f'run",
+    "new": "if not mine:\n        raise Fail(f'run",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_no_pin_commit_and_two_are_refused"
+    ],
+    "expect": "test_no_pin_commit_and_two_are_refused"
+  },
+  {
+    "name": "other_pins_in_the_commit",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if set(changed) != wanted:",
+    "new": "if not wanted <= set(changed):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_another_pin_in_the_commit_is_refused"
+    ],
+    "expect": "test_another_pin_in_the_commit_is_refused"
+  },
+  {
+    "name": "moved_pin_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if committed(context, commit, path) != committed(context, head, path):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_a_pin_moved_between_the_run_and_its_commit_is_refused"
+    ],
+    "expect": "test_a_pin_moved_between_the_run_and_its_commit_is_refused"
+  },
+  {
+    "name": "new_pin_of_any_commit",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if pin['commit'] != head:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_a_new_pin_of_another_commit_or_other_inputs_is_refused"
+    ],
+    "expect": "test_a_new_pin_of_another_commit_or_other_inputs_is_refused"
+  },
+  {
+    "name": "new_pin_of_any_inputs",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if pin['inputs'] != fingerprints_at(context, head)[name]:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_a_new_pin_of_another_commit_or_other_inputs_is_refused"
+    ],
+    "expect": "test_a_new_pin_of_another_commit_or_other_inputs_is_refused"
+  },
+  {
+    "name": "gate_not_needed",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if 'gate' not in needs:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+    ],
+    "expect": "test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+  },
+  {
+    "name": "failed_need_not_tried",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if runs(job, dict(every, **{name: result}), {}):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+    ],
+    "expect": "test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+  },
+  {
+    "name": "skipped_gate_not_tried",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if runs(job, dict(every, gate='skipped'), {}):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+    ],
+    "expect": "test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+  },
+  {
+    "name": "skipped_builds_not_tried",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if not runs(job, dict(every, **dict.fromkeys(skipped",
+    "new": "if False and runs(job, dict(every, **dict.fromkeys(skipped",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+    ],
+    "expect": "test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+  },
+  {
+    "name": "full_answers_not_judged",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if code or [path",
+    "new": "if False and [path",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_settle_that_fails_with_every_answer_is_refused"
+    ],
+    "expect": "test_a_settle_that_fails_with_every_answer_is_refused"
+  },
+  {
+    "name": "accepting_settle_passes",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if settle(given) == 0:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_settle_that_accepts_a_missing_answer_is_refused"
+    ],
+    "expect": "test_a_settle_that_accepts_a_missing_answer_is_refused"
+  },
+  {
+    "name": "written_pin_unnoticed",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if held() != before:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_refusal_that_wrote_a_pin_first_is_refused"
+    ],
+    "expect": "test_a_refusal_that_wrote_a_pin_first_is_refused"
+  },
+  {
+    "name": "implicit_success_ignored",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "success = all(results[name] == 'success' for name in needs)",
+    "new": "success = True",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Conditions.test_without_a_status_function_every_needed_job_must_have_succeeded"
+    ],
+    "expect": "test_without_a_status_function_every_needed_job_must_have_succeeded"
+  },
+  {
+    "name": "early_refresh_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if early:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RefreshDue.test_an_image_planned_before_the_age_is_refused"
+    ],
+    "expect": "test_an_image_planned_before_the_age_is_refused"
+  },
+  {
+    "name": "any_refresh_set_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if late != system:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RefreshDue.test_another_set_at_the_age_is_refused"
+    ],
+    "expect": "test_another_set_at_the_age_is_refused"
+  },
+  {
+    "name": "gate_takes_a_short_commit",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "              assert re.fullmatch('[0-9a-f]{40}', pins[name]), name\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_gate_reads_the_java_commits"
+    ],
+    "expect": "test_the_gate_reads_the_java_commits"
+  },
+  {
+    "name": "mirror_gives_up_at_the_first_failure",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "[ \"$attempt\" = 2 ] && exit 1\n            sleep 10",
+    "new": "[ \"$attempt\" = 1 ] && exit 1\n            sleep 10",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_mirror_tries_a_failed_copy_once_more"
+    ],
+    "expect": "test_the_mirror_tries_a_failed_copy_once_more"
+  },
+  {
+    "name": "mirror_reports_a_digest_after_failing",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "[ \"$attempt\" = 2 ] && exit 1\n            sleep 10",
+    "new": "sleep 10",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_mirror_stops_after_two_failures_without_a_digest"
+    ],
+    "expect": "test_the_mirror_stops_after_two_failures_without_a_digest"
+  },
+  {
+    "name": "mirror_outputs_no_digest",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "echo \"digest=$digest\" >> \"$GITHUB_OUTPUT\"",
+    "new": "echo \"$digest\" >> \"$GITHUB_OUTPUT\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_mirror_copies_the_source_and_outputs_the_digest"
+    ],
+    "expect": "test_the_mirror_copies_the_source_and_outputs_the_digest"
+  },
+  {
+    "name": "join_answers_elsewhere",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "--out \"$RUNNER_TEMP/joined\"\n",
+    "new": "--out \"$RUNNER_TEMP/digests\"\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_join_writes_the_index_digest_which_settles"
+    ],
+    "expect": "test_the_join_writes_the_index_digest_which_settles"
+  },
+  {
+    "name": "build_answers_by_image_alone",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "ANSWER: ${{ matrix.answer }}",
+    "new": "ANSWER: ${{ matrix.image }}",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_each_job_hands_its_digest_over_as_settle_reads_it"
+    ],
+    "expect": "test_each_job_hands_its_digest_over_as_settle_reads_it"
+  },
+  {
+    "name": "gateway_answers_another_platform",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "ANSWER: gateway--linux-arm64",
+    "new": "ANSWER: gateway--linux-amd64",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_each_job_hands_its_digest_over_as_settle_reads_it"
+    ],
+    "expect": "test_each_job_hands_its_digest_over_as_settle_reads_it"
+  },
+  {
+    "name": "mirror_hands_over_no_digest",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "ANSWER: martin--linux-arm64\n          DIGEST: ${{ steps.push.outputs.digest }}\n        run: mkdir -p \"$RUNNER_TEMP/digests\" && echo \"$DIGEST\"",
+    "new": "ANSWER: martin--linux-arm64\n          DIGEST: ${{ steps.push.outputs.digest }}\n        run: mkdir -p \"$RUNNER_TEMP/digests\" && echo \"digest\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_each_job_hands_its_digest_over_as_settle_reads_it"
+    ],
+    "expect": "test_each_job_hands_its_digest_over_as_settle_reads_it"
+  },
+  {
+    "name": "mirror_runs_without_a_source",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "if: needs.gate.outputs.mirror_source != ''",
+    "new": "if: needs.gate.outputs.mirror_source != 'none'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_which_jobs_a_plan_runs"
+    ],
+    "expect": "test_which_jobs_a_plan_runs"
+  },
+  {
+    "name": "join_does_not_wait_for_builds",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "    needs: [gate, build]\n",
+    "new": "    needs: [gate]\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_every_digest_reaches_the_jobs_that_read_it"
+    ],
+    "expect": "test_every_digest_reaches_the_jobs_that_read_it"
+  },
+  {
+    "name": "index_artifact_never_collected",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "          name: digest--index\n",
+    "new": "          name: joined-index\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_every_digest_reaches_the_jobs_that_read_it"
+    ],
+    "expect": "test_every_digest_reaches_the_jobs_that_read_it"
+  },
+  {
+    "name": "gateway_artifact_never_collected",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "          name: digest--gateway--linux-arm64\n",
+    "new": "          name: gateway--linux-arm64\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_every_digest_reaches_the_jobs_that_read_it"
+    ],
+    "expect": "test_every_digest_reaches_the_jobs_that_read_it"
+  },
+  {
+    "name": "asked_images_ignored",
+    "file": ".github/workflows/publish-images.yml",
+    "old": " --ask \"$ASK\"",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_gate_passes_the_images_asked_for_to_the_plan"
+    ],
+    "expect": "test_the_gate_passes_the_images_asked_for_to_the_plan"
+  },
+  {
+    "name": "mirror_tag_of_the_gateway",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "martin:${{ needs.gate.outputs.mirror_tag }}",
+    "new": "martin:${{ needs.gate.outputs.gateway }}",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_gateway_and_the_mirror_push_the_tag_that_is_pinned"
+    ],
+    "expect": "test_the_gateway_and_the_mirror_push_the_tag_that_is_pinned"
+  },
+  {
+    "name": "gateway_tagged_by_this_commit",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "/gateway:${{ needs.gate.outputs.gateway }}",
+    "new": "/gateway:${{ github.sha }}",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.WorkflowScripts.test_the_gateway_and_the_mirror_push_the_tag_that_is_pinned"
+    ],
+    "expect": "test_the_gateway_and_the_mirror_push_the_tag_that_is_pinned"
+  },
+  {
+    "name": "since_the_last_attempt",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "[0]['created_at']",
+    "new": "[0]['run_started_at']",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.UnchangedPinsUntouched.test_the_pin_commit_changed_only_what_was_built"
+    ],
+    "expect": "test_the_pin_commit_changed_only_what_was_built"
+  }
+]

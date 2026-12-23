@@ -137,6 +137,8 @@ from prevention that still depends on following the instructions.
 | [CP-132](#cp-132-a-planted-defect-can-look-caught-when-no-test-noticed-it) | Planted-defect runs | Count a catch only from the failing test's own line, and check that the planted file still parses |
 | [CP-133](#cp-133-a-short-string-that-must-be-absent-can-appear-by-chance-in-an-id) | Privacy and log assertions | Assert whole phrases are absent, never two or three digits, when the text holds a random ID or a time |
 | [CP-134](#cp-134-mapisstyleloaded-is-false-while-tiles-load-not-only-before-the-style) | Map controls while loading | Remember `style.load`; do not gate a user's action on `isStyleLoaded()`. |
+| [CP-135](#cp-135-tests-started-with--ignore-the-interrupt-signal) | Running suites | Start side-by-side suites from Python, not with a shell `&`. |
+| [CP-136](#cp-136-each-job-is-tested-and-the-names-between-the-jobs-are-not) | CI workflows | Test what passes between jobs (artifact names, `needs`, tags, inputs), not only what each job does. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6080,3 +6082,15 @@ A deploy test that interrupts its own script failed (`0 != 130`) in a suite star
 control starts background commands with SIGINT ignored, and a program cannot trap a signal that was ignored when it started.
 
 Prevention rule: to run suites side by side, start them from Python (`subprocess.Popen`), which leaves SIGINT as it was. Do not use the shell's `&`.
+
+## CP-136: Each job is tested, and the names between the jobs are not
+
+**FasterPipeline Phase 3, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md)):
+40 planted defects in the publish workflow and its checks were all caught. Six further ones, in what joins the jobs, all survived: an artifact name the
+next job's pattern does not match (twice), a job that does not wait for its producer, a manual input that is not passed on, and a pushed tag other than
+the pinned one (twice). Five of them sat in jobs that had never run on GitHub, where the first real run would have failed or pinned a wrong tag.
+
+Prevention rule: for a workflow with several jobs, also assert each job's `needs`, every artifact's name and folder on both sides, the inputs passed to
+each script, and that the tag pushed is the tag recorded. Plant defects there as well as inside the scripts.
+
+Linked: CP-066.
