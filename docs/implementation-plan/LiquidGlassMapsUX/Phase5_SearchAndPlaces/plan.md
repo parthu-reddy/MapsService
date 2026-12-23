@@ -21,8 +21,11 @@ a purpose-built prefix index served by the existing search process (README decis
   value. Indic scripts are included.
 - Normalisation: NFKC, case fold, strip combining marks for Latin, collapse whitespace and punctuation. The keys are
   each name and each token suffix of a multi-word name ("mg road" also matches "road").
-- Output: one immutable file with front-coded sorted keys, a postings array, and a precomputed top-16 table for every
-  prefix of length 1–3 (where scanning would be unbounded). A JSON manifest records source SHA-256, recipe SHA-256,
+  Initials are also joined ("M G Road", as OSM has it, answers to "mg road"), and digits of any script become ASCII.
+- Output: one immutable file with front-coded sorted keys, a postings array, and a precomputed table for every prefix with
+  more than 32,768 postings, whatever its length: "road" or "mahatma gandhi road" is as unbounded nationally as "r". A table
+  holds the best 16 for the country and for each 0.5° cell, because a national list alone would hide local places. The
+  format is the package comment of `internal/suggest`. A JSON manifest records source SHA-256, recipe SHA-256,
   row count, byte size, build time and peak RSS. It is pinned and refused on mismatch like every other serving
   artifact.
 - The build is measured before it runs on the full country: first run on the Bengaluru extract and record RSS, time
@@ -35,7 +38,8 @@ a purpose-built prefix index served by the existing search process (README decis
 **Serve:** `GET /api/v1/suggest?q=&lon=&lat=&limit=8&lang=en`.
 
 - `q` is 1–64 bytes after normalisation. `lon`/`lat` (optional) bias ranking. `limit` is ≤ 10.
-- Ranking score = `prefix_quality × importance × distance_decay(lon,lat)`. Prefix quality ranks an exact name above a
+- Ranking score = `prefix_quality × (0.05 + importance) × distance_decay(lon,lat)`. Nominatim gives an ordinary POI an
+  importance of 0.00001, so without the 0.05 any distant street would outrank the POI beside the user. Prefix quality ranks an exact name above a
   word-start above a suffix token. Distance decay is `1 / (1 + d_km/25)`.
 - Six-digit numerics are also matched against the postal directory's PIN codes (`kind:"pin_code"`). Two numbers
   that read as coordinates inside India are returned as one `kind:"coordinate"` item, labelled in the user's order.
@@ -43,6 +47,8 @@ a purpose-built prefix index served by the existing search process (README decis
   item calls the existing `features/{id}` for the full canonical record, so provenance checks stay where they are.
 - The response carries the same `release` block as `SearchPage` (`checkSearchPage` reuses it) and
   `exhaustive:false`.
+- Duplicates are collapsed at build time: one item per OSM object, and one per name, category and context within 0.5° for a
+  street (it is many ways) or 0.05° for anything else.
 - Mounting: add `/suggest` to the release search adapter's allow-list (`internal/releasesearch/adapter.go:120`) and
   to `discoveryRequest`'s path allow-list (`apps/web/src/map/discovery.ts:60`). Contract: add the path to
   `contracts/openapi/discovery-candidate-v1.json` in place.
