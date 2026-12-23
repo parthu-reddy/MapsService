@@ -5,7 +5,7 @@ import type {Map as MapGL} from 'maplibre-gl';
 import {Account} from '../Account';
 import {useSession} from '../Session';
 import {AreaStudio} from '../areas/LazyAreaStudio';
-import {AnalysisPanel,RelationsPanel,SavedRoutePanel} from '../map/LazyPanels';
+import {AnalysisPanel,RelationsPanel,SavedRoutes} from '../map/LazyPanels';
 import type {RouteSelection} from '../map/analyses';
 import type {CountryMap} from '../map/country';
 import type {RouteCapabilities} from '../map/directions';
@@ -95,9 +95,9 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
    <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} pin={pin} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>showPlace({id,ref:{release,index}},'pointed')}
     onDirections={destination=>{setEndpointChoice({endpoint:{label:'Dropped pin',id:'coordinate',point:pin.point},destination,sequence:pin.sequence});open('directions');}}/>}</Panel>
    {hasPostal&&<Panel {...panel('pin-code')}><PinLevel onSearch={search} release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance}/></Panel>}
-   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/>{!release&&<><SavedRoutePanel calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><AnalysisPanel selection={routeCalculation} map={instance}/></>}</Panel>
+   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/>{!release&&<AnalysisPanel selection={routeCalculation} map={instance}/>}</Panel>
    <Panel {...panel('layers')}><LayersSheet map={instance} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>
-   {!publicOnly&&<Panel {...panel('account')}><Account/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}{!release&&<RelationsPanel/>}</Panel>}
+   {!publicOnly&&<Panel {...panel('account')}><Account/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}{!release&&<><SavedRoutes calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><RelationsPanel/></>}</Panel>}
    {!publicOnly&&<Panel {...panel('studio')}><RoadPanel map={instance} onPrivateFocus={camera.beginPrivateFocus} onPointPick={showMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={instance}/></Panel>}
    </div>
   </Sheet>;

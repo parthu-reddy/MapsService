@@ -50,7 +50,15 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Delete `RoutePanel.tsx` once moved.
 - [x] **P6.6 · Sonnet** (after P6.5): Steps level, route and alternative lines, draggable stop pins with a keyboard
       equivalent.
-- [ ] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
+- [x] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
       `SavedRoutePanel.tsx` once moved.
 - [ ] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P6.9 · Opus** (after P6.8): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+
+## P6.5 to P6.7 record, 23 December 2026
+
+- Unit tests, build and type check pass. **Nothing was seen in a browser yet:** that is P6.8.
+- **Your location is never a default.** The plan set it as the start wherever permission exists. It is now an option to press, so a position is never sent unasked.
+- **Saved routes** moved to the account level and road details to the steps. Both stay hidden on the live site: its directions carry no
+  `save_selection` (see the end of phase 7's checklist).
+- Motorcycle and transit are no longer listed: they were never available.

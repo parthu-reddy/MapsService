@@ -125,7 +125,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
    {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>Cancel directions</button></>}
    {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>Try again</button>}
    {active&&result&&<><RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label="Selected route summary">Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
-    {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}{!release&&(!mapsIdentity||session?.authenticated&&result.road_inspection?.includes(selected))&&<Inspector label="Calculated route road metadata" key={'inspection:'+(result.save_selection??result.id)+':'+selected} target={result.save_selection?`routes/${result.save_selection}/${selected}`:null}/>}</>}
+    {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
    {caps&&<details><summary>About these directions</summary>
     {(country||regional)&&<p>{country?'India development directions use the existing OSM extract. Source access is checked; complete coverage and road-law validation remain pending. Other routes are offered between two stops less than 50 km apart.':'Regional development directions show one verified route. Native alternatives are unavailable.'}</p>}
     {!none&&<p className="routing-disclosure">{country?'India development routing · static-model estimate. No live traffic. No timezone database. Complete legal and geographic validation pending.':regional?'Regional development routing · static-model time estimate. No live traffic. One verified route; stops keep their exact visit order.':'Synthetic routing preview · static-model time estimate. No live traffic. Alternatives are available for two stops; added stops keep their exact visit order.'}</p>}
@@ -133,6 +133,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
      <details><summary>Route data and identity</summary><p>Selected route: <output aria-label="Selected route identity">{active.id}</output></p><p>Graph: {active.graph_release}<br/>Profile: {active.profile_release}<br/>Coverage: {result.coverage_snapshot}</p><p>Exact directed walk retained for the selected path. Saving preserves this calculation and its ordered stops.</p></details></>}
    </details>}
   </div>
-  {steps&&active&&<Steps route={active} step={step} onStep={showStep} onBack={()=>{setSteps(false);setStep(null);focus.current='.route-steps-open';}}/>}
+  {steps&&active&&<Steps route={active} step={step} onStep={showStep} onBack={()=>{setSteps(false);setStep(null);focus.current='.route-steps-open';}}>
+   {result&&!release&&(!mapsIdentity||session?.authenticated&&result.road_inspection?.includes(selected))&&<Inspector label="Calculated route road metadata" key={'inspection:'+(result.save_selection??result.id)+':'+selected} target={result.save_selection?`routes/${result.save_selection}/${selected}`:null}/>}</Steps>}
  </section>;
 }
