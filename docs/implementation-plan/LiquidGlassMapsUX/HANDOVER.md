@@ -10,6 +10,13 @@ copy. Delete this file when phase 4 is done or a newer handover replaces it.
 - Leave two worktrees in place: `.claude/worktrees/liquid-glass-phase2-6b177c` (its git-ignored `evidence/P03/liquid-glass-phase3/` holds the phase 3
   staging reports) and `.claude/worktrees/epic-wilson-404829` (`evidence/P06/map-runs/` holds the P4.2 runs and screenshots).
 
+## One phase, one session
+
+Relayed from the user on 23 December 2026: finish a whole phase in one session, because too many sessions also waste tokens. After a phase, update
+this file and move the next phase to one fresh session, once the user has approved that phase. Switch mid-phase only when the session truly cannot
+continue, and only at a committed clean point. Keep a session small: Sonnet subagents build, run long tests and read logs; long output stays in
+files; message the CI/CD session only when one of you must act or wait. This approves nothing: still ask before a public window, a ship or a download.
+
 ## State
 
 - **Phases 1 to 3** are built and on `main`. **P3.9 is open**: `liquid_glass_ux.py phase3 --report` passes 3 of 6 checks on staging.
