@@ -13,10 +13,11 @@ python3 scripts/deploy/ship.py
 ```
 
 It resolves the full commit sha, dispatches `publish-images` for exactly that commit, and follows that one run by its ID.
-The checks run inside the run, beside the builds. It goes on as soon as the `pins` job succeeds (about 5 minutes to the pins
-(estimate until measured); deadline 30 min), fast-forwards local `main` to the pins commit, runs `stack.py deploy`, and fails
+The checks run inside the run, beside the builds, and `stack.py web` builds the web app on the Mac meanwhile. It goes on as soon
+as the `pins` job succeeds (deadline 30 min), fast-forwards local `main` to the pins commit, runs `stack.py deploy`, and fails
 unless `features.postal/routing/search` are `available` in `https://maps.labouffe.in/api/v1/capabilities`. The first failed
-job cancels the run and ends the ship. Every stage logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
+job cancels the run and ends the ship. A ship that would change nothing ends early (`--plan` says beforehand what one would
+build, restart and carry; it reads the server and changes nothing). Every stage logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
 
 - Before anything starts on GitHub, `scripts/deploy/preflight.py` runs the guard, the foundation and deploy tests,
   contracts-check and the address scan on a clean copy of the commit (about 1 to 2 minutes). A pass is reused for the same
@@ -36,8 +37,19 @@ job cancels the run and ends the ship. Every stage logs one JSON line (`operatio
   `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again once the pins are fetched and the
   run's `cleanup` job has finished its checkout, when ship.py ends for any reason, or after 40 minutes. The deploy does not wait for this.
 - Ships do not start the vulnerability scan: it is on hold (user, 23 December 2026). Do not start it without the user's yes.
-- Run it in the background; about 5 minutes to the pins (estimate until measured), then the deploy. Do not hand-chain
-  `gh run list`/`gh run watch` (CP-099).
+- Run it in the background. Do not hand-chain `gh run list`/`gh run watch` (CP-099).
+- At the end it prints `over budget: ...` for each stage over `config/deploy/pipeline-budgets.json` (checks 4 min, on
+  `--skip-publish` only; dispatch to pins 5 min; app-only deploy 2.5 min; whole ship 8 min). A warning only: the exit code
+  does not change. Report the lines. `budgets not checked: ...` means the file is missing or malformed.
+
+## After a ship that passed
+
+```bash
+node scripts/testing/staging_main_checks.mjs <new output folder>
+```
+
+Checks the main journeys on the live site once, with pictures and `report.json`; exit 1 on any failure. It only reads public
+pages and signs nobody in. It needs the Playwright packages in `tests/e2e/node_modules`.
 
 ## On failure
 
@@ -48,6 +60,7 @@ job cancels the run and ends the ship. Every stage logs one JSON line (`operatio
 | `measurement_running` | A staging measurement runs (`mac`: a p14 controller; `server`: a p13, p14 or national build container) | Wait for it to end; do not stop it |
 | `measurement_unknown` | That could not be read for the named side, so nothing was started or deployed | Fix what the message names (target, ssh, run folder) and ship again |
 | `local_ahead_of_origin` | Unpushed local commits | Report; pushing is the user's call |
+| `command_failed` | A local `git` or `gh` command failed | Read the private stderr file the log line names |
 | `preflight_failed` | A local check failed on the exact commit; nothing was started | Read the named tests and the private log it prints; fix, push, ship again |
 | `pins_not_committed` | The publish passed but a pin on `main` is not of this commit | Read the publish run's `gate` and `pins` jobs; report the named images |
 | `publish_images_failed` | A job of the publish run failed, was cancelled, or the run ended without `pins`; the message names the job | `gh run view <id> --log-failed`; report the failing job and test |

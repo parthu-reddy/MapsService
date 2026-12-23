@@ -18,7 +18,8 @@ On 5 December 2026 a hand-written shell chain looked up the foundation run with 
 only the full 40-hex sha, the lookup returned nothing forever and the chain waited four hours with no output. Here every
 commit is resolved to its full sha first, every wait has a deadline, and each stage logs one structured line
 (operation, stage, run_id, elapsed_ms, error_kind) and fails with a named error_kind instead of waiting silently.
-Every ship, however it ends, leaves a receipt of its stages under evidence/deploy/oracle-staging/ship/.
+Every ship, however it ends, leaves a receipt of its stages under evidence/deploy/oracle-staging/ship/. Then each stage
+over its budget (config/deploy/pipeline-budgets.json) is printed; that warns and never changes the outcome.
 """
 import argparse
 import calendar
@@ -33,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -49,6 +51,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SHA = re.compile('[0-9a-f]{40}')
 RUN_URL = re.compile(r'/actions/runs/([0-9]+)')  # what `gh workflow run` prints
 RECEIPTS = ROOT/'evidence/deploy/oracle-staging/ship'
+DEPLOYS = ROOT/'evidence/deploy/oracle-staging/stack'  # where stack.py writes its deploy receipts
+BUDGETS = ROOT/'config/deploy/pipeline-budgets.json'
+# `checks` is the foundation stage of --skip-publish. A publishing ship's checks run inside publish-images and have no
+# stage of their own: dispatch to pins bounds them.
+BUDGET_NAMES = ('checks_seconds', 'dispatch_to_pins_seconds', 'app_only_deploy_seconds', 'whole_ship_seconds')
 CAPABILITIES = 'https://maps.labouffe.in/api/v1/capabilities'
 # Live capabilities a healthy staging deploy reports today. map/editing/terrain stay false until release admin, private
 # areas/routing and terrain are composed on staging (see the Oracle staging README gap list).
@@ -123,6 +130,7 @@ class Receipt:
         self.started, self.clock = utc(), time.monotonic()
         self.running, self.written = None, False
         self.folder, self.run_id, self.ended = progress, None, None
+        self.document, self.deploys_before = None, None
         self.progress()
 
     def progress(self):
@@ -170,6 +178,7 @@ class Receipt:
                             skip_publish=self.skip_publish, nothing_to_ship=self.nothing_to_ship,
                             passed=error_kind is None, error_kind=error_kind,
                             stages=self.stages)
+            self.document = document
             keep_receipt(finished, 'ship', document)
             self.written = True
             self.ended = dict(finished=finished, passed=error_kind is None, error_kind=error_kind)
@@ -518,6 +527,58 @@ def capabilities(fetch=fetch_capabilities):
     return features
 
 
+def deploy_receipts():
+    return {path.name for path in DEPLOYS.glob('*-deploy.json')}
+
+
+def deployed_kind(before):
+    """no-change, app-only or other: what the one deploy receipt written since `before` says changed, judged by the same
+    rule as the phase 5 checks."""
+    written = deploy_receipts() - before
+    if len(written) != 1:
+        raise LookupError('not one new deploy receipt')
+    sys.path.append(str(ROOT/'scripts/testing'))
+    import pipeline_checks
+    services = pipeline_checks.compose_services(types.SimpleNamespace(root=ROOT))
+    document = json.loads((DEPLOYS/written.pop()).read_text())
+    return pipeline_checks.deploy_kind(document, services, pipeline_checks.rollout(document, services))
+
+
+def over_budget(receipt):
+    """One line for each budget the ship went over, judged on the times its receipt holds."""
+    budgets = json.loads(BUDGETS.read_text())
+    if not isinstance(budgets, dict) or sorted(budgets) != sorted(BUDGET_NAMES) or \
+            any(type(value) is not int or value <= 0 for value in budgets.values()):
+        raise ValueError('not the budgets')
+    took = {s['name']: s['elapsed_ms'] for s in receipt.document['stages']}
+    lines = []
+
+    def judge(label, milliseconds, budget):
+        if milliseconds > budgets[budget]*1000:
+            lines.append(f'over budget: {label} {milliseconds/1000:.0f} s, budget {budgets[budget]} s')
+    if 'foundation' in took:
+        judge('checks', took['foundation'], 'checks_seconds')
+    if 'publish' in took:
+        judge('dispatch to pins', took['dispatch'] + took['publish'], 'dispatch_to_pins_seconds')
+    if took.get('deploy', 0) > budgets['app_only_deploy_seconds']*1000:  # only then does its kind matter
+        try:
+            if deployed_kind(receipt.deploys_before) == 'app-only':
+                judge('app-only deploy', took['deploy'], 'app_only_deploy_seconds')
+        except Exception as failure:  # a failed deploy's receipt cannot say what kind it was
+            lines.append(f'app-only deploy budget not checked: {type(failure).__name__}')
+    judge('whole ship', receipt.document['elapsed_ms'], 'whole_ship_seconds')
+    return lines
+
+
+def warn_over_budget(receipt):
+    """Print what over_budget() found. It never raises, so a ship ends as it would have."""
+    try:
+        for line in over_budget(receipt):
+            print(line, file=sys.stderr)
+    except Exception as failure:
+        print(f'budgets not checked: {type(failure).__name__}', file=sys.stderr)
+
+
 def stage(receipt, name, fn, *args, waits=False):
     """Run one timed stage. `waits`: fn waits for a GitHub run and returns its ID."""
     run_id, started = secrets.token_hex(8), time.monotonic()
@@ -570,6 +631,7 @@ def ship(skip_publish, receipt=None):
             pass  # stage() logged it; the deploy builds a web app that is not current and reports its own failure
         stage(receipt, 'fetch_pins', fetch_pins, sha)
     stage(receipt, 'fast_forward', run, ['git', 'merge', '--ff-only', '-q', 'origin/main'])
+    receipt.deploys_before = deploy_receipts()
     stage(receipt, 'deploy', deploy)
     # The vulnerability scan is on hold (user, 23 December 2026); start it by hand: gh workflow run supply-chain.yml --ref main
     return stage(receipt, 'capabilities', capabilities)
@@ -690,6 +752,7 @@ def main():
         raise
     finally:
         receipt.write(error_kind)
+        warn_over_budget(receipt)
         signal.signal(signal.SIGTERM, previous)
         os.close(LOCK)
         LOCK = None

@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'scripts/deploy'))
+sys.path[:0] = [str(Path(__file__).resolve().parents[2]/folder) for folder in ('scripts/deploy', 'scripts/testing')]
 import ship  # noqa: E402
 
 SHA = 'd291e50cc4ea21c536370541cf11a1a5e934da1a'
@@ -677,6 +677,7 @@ class ShipReceipt(unittest.TestCase):
         def child(command, **kwargs):
             if 'deploy' in command:
                 self.clock.sleep(100)
+                getattr(self, 'on_deploy', lambda: None)()  # stack.py writes its deploy receipt
                 return ship.subprocess.CompletedProcess(command, deploy_code)
             return ship.subprocess.CompletedProcess(command, 0)
         with mock.patch.object(ship, 'RECEIPTS', folder or self.folder), \
@@ -854,6 +855,106 @@ class ShipReceipt(unittest.TestCase):
         self.assertIn('ship receipt not written', self.err.getvalue())
         self.assertEqual(self.ship(deploy_code=2, folder=blocked/'ship'), 1)
         self.assertIn('ship failed: deploy_failed', self.err.getvalue())
+
+
+class Budgets(unittest.TestCase):
+    """A stage over its budget is printed when the ship ends. It is a warning: the exit code stays what it was.
+    The harness gives: dispatch 1 s, publish 10 s, foundation 11 s, deploy 100 s."""
+    ship, only, receipts = ShipReceipt.ship, ShipReceipt.only, ShipReceipt.receipts
+    PLAN = dict(checks_seconds=240, dispatch_to_pins_seconds=300, app_only_deploy_seconds=150, whole_ship_seconds=480)
+
+    def setUp(self):
+        ShipReceipt.setUp(self)
+        self.budgets = self.folder.parent/'budgets.json'
+        self.deploys = self.folder.parent/'stack'
+        self.deploys.mkdir()
+        for name, value in (('BUDGETS', self.budgets), ('DEPLOYS', self.deploys)):
+            patch = mock.patch.object(ship, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def limits(self, **changed):
+        self.budgets.write_text(json.dumps(dict(self.PLAN, **changed)))
+
+    def deployment(self, app_only=True):
+        """Make the fake deploy leave a receipt: the app image's services, or the database, got a new definition."""
+        import pipeline_checks
+        services = pipeline_checks.compose_services(mock.Mock(root=ship.ROOT))
+        changed = [n for n, s in services.items() if 'MAPS_APP_IMAGE' in s['image']] if app_only else ['database']
+        self.assertTrue(changed and set(changed) <= set(services))
+        ids = {name: f'id-{name}' for name in services}
+        after = {name: f'new-{name}' if name in changed else ids[name] for name in services}
+        rows = lambda of: {n: dict(now=dict(definition=of(n)), started=dict(definition='old')) for n in services}
+        document = dict(stages=dict(configure='done', pull='done', up='done'),
+                        containers_before={f'/maps-staging-{n}-1': i for n, i in ids.items()},
+                        containers_after={f'/maps-staging-{n}-1': i for n, i in after.items()},
+                        inputs_before=rows(lambda n: 'old'),
+                        inputs_after=rows(lambda n: 'new' if n in changed else 'old'))
+        self.on_deploy = lambda: (self.deploys/'20261223T000000Z-deploy.json').write_text(json.dumps(document))
+
+    def warnings(self):
+        return [line for line in self.err.getvalue().splitlines() if 'budget' in line]
+
+    def test_the_committed_budgets_are_those_of_the_plan(self):
+        committed = Path(__file__).resolve().parents[2]/'config/deploy/pipeline-budgets.json'
+        self.assertEqual(json.loads(committed.read_text()), self.PLAN)
+
+    def test_a_ship_under_every_budget_says_nothing_even_at_the_limit(self):
+        self.deployment()
+        self.limits(dispatch_to_pins_seconds=11, app_only_deploy_seconds=100)
+        self.assertEqual(self.ship(), 0)
+        self.assertEqual(self.warnings(), [])
+
+    def test_every_stage_over_its_budget_is_printed_and_the_ship_still_succeeds(self):
+        self.deployment()
+        self.limits(dispatch_to_pins_seconds=10, app_only_deploy_seconds=99, whole_ship_seconds=60)
+        self.assertEqual(self.ship(), 0)
+        total = round(self.only()['elapsed_ms']/1000)
+        self.assertEqual(self.warnings(), ['over budget: dispatch to pins 11 s, budget 10 s',
+                                           'over budget: app-only deploy 100 s, budget 99 s',
+                                           f'over budget: whole ship {total} s, budget 60 s'])
+        self.assertIs(self.only()['passed'], True)
+
+    def test_the_checks_budget_is_judged_on_the_foundation_stage(self):
+        self.limits(checks_seconds=10)
+        self.assertEqual(self.ship(['--skip-publish']), 0)
+        self.assertEqual(self.warnings(), ['over budget: checks 11 s, budget 10 s'])
+
+    def test_the_app_only_budget_leaves_other_deploys_alone(self):
+        self.deployment(app_only=False)
+        self.limits(app_only_deploy_seconds=1)
+        self.assertEqual(self.ship(), 0)
+        self.assertEqual(self.warnings(), [])
+
+    def test_a_deploy_whose_kind_cannot_be_read_is_said_to_be_unjudged(self):
+        self.limits(app_only_deploy_seconds=1)  # no deploy receipt appears
+        self.assertEqual(self.ship(), 0)
+        self.assertEqual(self.warnings(), ['app-only deploy budget not checked: LookupError'])
+
+    def test_a_failed_ship_is_judged_too_and_keeps_its_exit_code_and_error(self):
+        self.limits(dispatch_to_pins_seconds=10, app_only_deploy_seconds=1)
+        self.assertEqual(self.ship(deploy_code=2), 1)
+        self.assertEqual(self.warnings(), ['over budget: dispatch to pins 11 s, budget 10 s',
+                                           'app-only deploy budget not checked: LookupError'])
+        self.assertEqual(self.only()['error_kind'], 'deploy_failed')
+
+    def test_a_missing_or_malformed_budget_file_warns_and_changes_nothing_else(self):
+        cases = [None, '{not json', '[]', '{}', json.dumps(dict(self.PLAN, checks_seconds='240')),
+                 json.dumps(dict(self.PLAN, whole_ship_seconds=0)), json.dumps(dict(self.PLAN, checks_seconds=True)),
+                 json.dumps(dict(self.PLAN, another=1))]
+        for number, text in enumerate(cases):
+            for code, expected in ((0, 0), (2, 1)):
+                with self.subTest(text=text, code=code):
+                    self.folder = self.folder.parent/f'bad{number}-{code}'
+                    self.budgets.unlink(missing_ok=True)
+                    if text is not None:
+                        self.budgets.write_text(text)
+                    self.err.seek(0)
+                    self.err.truncate()
+                    self.assertEqual(self.ship(deploy_code=code), expected)
+                    self.assertEqual(len(self.warnings()), 1)
+                    self.assertRegex(self.warnings()[0], r'^budgets not checked: \w+$')
+                    self.assertIs(self.only()['passed'], code == 0)
 
 
 class PinsPaths(unittest.TestCase):
