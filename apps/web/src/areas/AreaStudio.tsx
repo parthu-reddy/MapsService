@@ -137,7 +137,11 @@ export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverla
  const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,getRepair:()=>acceptedRepair.current?.after===inputJSON()?acceptedRepair.current:null,loadDraft:loadSaved,onPrivateClear:clearSavedDraft,map:workspaceMap});
  useEffect(()=>onOverlayStatus(savedControls.overlayStatus),[savedControls.overlayStatus,onOverlayStatus]);
  function close(){invalidate();resources.current.dispose();finishDrawing();setOpen(false);queueMicrotask(()=>opener.current?.focus());}
- return <>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDownCapture={e=>{
+ return <>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDown={e=>{
+  // The dialog lives inside the sheet, which closes a level on Escape. Here Escape belongs to the studio alone.
+  if(e.key!=='Escape')return;
+  e.stopPropagation();if(pending.current){e.preventDefault();cancel();}
+ }} onKeyDownCapture={e=>{
   if(e.key!=='Tab')return;
   // Explicitly wrap the modal boundary. Firefox can leave Tab stuck on the
   // final MapLibre attribution summary instead of wrapping its native dialog.

@@ -392,7 +392,7 @@ FILES = {
     'apps/web/src/main.tsx': "import {Shell} from './Shell';\nimport type {Area} from './areas/AreaStudio';\n"
                              "import 'react';\nconst studio=()=>import('./areas/AreaStudio');\n",
     'apps/web/src/Shell.tsx': 'export const Shell=1;\n',
-    'apps/web/src/map/Workspace.tsx': 'export const Workspace=1;\n',
+    'apps/web/src/shell/Shell.tsx': 'export const Shell=1;\n',
     'apps/web/dist/assets/workspace.js': 'export const w=1;',
     'apps/web/dist/assets/maplibre-gl-worker.mjs': 'export const m=1;',
     'apps/web/dist/index.html': '<script type="module" src="/assets/index.js"></script>'
@@ -413,7 +413,7 @@ def manifest():
     return {'index.html': {'file': 'assets/index.js', 'src': 'index.html', 'isEntry': True, 'imports': ['_shared.js'],
                            'dynamicImports': ['src/areas/AreaStudio.tsx']},
             '_shared.js': {'file': 'assets/shared.js', 'name': 'shared'},
-            'src/map/Workspace.tsx': {'file': 'assets/workspace.js', 'src': 'src/map/Workspace.tsx',
+            'src/shell/Shell.tsx': {'file': 'assets/workspace.js', 'src': 'src/shell/Shell.tsx',
                                       'isDynamicEntry': True, 'imports': ['_shared.js']},
             'src/areas/AreaStudio.tsx': {'file': 'assets/studio.js', 'src': 'src/areas/AreaStudio.tsx',
                                          'isDynamicEntry': True}}
@@ -563,12 +563,12 @@ class Phase3(unittest.TestCase):
         self.assertNotIn('initial_js_compressed is', self.output)
 
     def test_a_studio_import_inside_a_preloaded_chunk_fails_bundle_budget(self):
-        self.write('apps/web/src/map/Workspace.tsx', "import {AreaStudio} from '../areas/AreaStudio';\n")
+        self.write('apps/web/src/shell/Shell.tsx', "import {AreaStudio} from '../areas/AreaStudio';\n")
         self.assert_only_fails('startup code imports private areas/AreaStudio.tsx statically', 'bundle_budget')
 
     def test_a_workspace_that_is_not_preloaded_fails_bundle_budget(self):
         self.write('apps/web/dist/index.html', '<script type="module" src="/assets/index.js"></script>')
-        self.assert_only_fails('map/Workspace.tsx is neither imported by the entry nor preloaded', 'bundle_budget')
+        self.assert_only_fails('shell/Shell.tsx is neither imported by the entry nor preloaded', 'bundle_budget')
         self.write('apps/web/dist/index.html', '<link rel="modulepreload" href="/assets/unknown.js">')
         self.assert_only_fails('which the manifest does not describe', 'bundle_budget')
 

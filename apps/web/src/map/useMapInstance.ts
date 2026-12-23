@@ -3,9 +3,9 @@ import {addProtocol,AttributionControl,LngLat,Map as MapGL,NavigationControl,Sca
 import {countryStyle} from '../countryStyle';
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
-import {viewOf} from './camera';
+import {madeRoom,viewOf} from './camera';
 import {approvedResource,mapRelease,type MapSource} from './map-release';
-import {RequestEpoch,type MapScope} from './model';
+import {INDIA,RequestEpoch,type MapScope} from './model';
 import {observeMapResources} from './resource-observer';
 import type {useCamera} from './useCamera';
 import type {useLocation} from './useLocation';
@@ -14,7 +14,6 @@ import type {useMapStyle} from './useMapStyle';
 import type {useSelection} from './useSelection';
 
 addProtocol('verified',loadVerified);
-export const INDIA:[[number,number],[number,number]]=[[67,5],[99,38]];
 
 /** Builds the map, wires its events to the other hooks and takes it down. The map is rebuilt for another source,
  * coverage or theme and on Retry; its events call the functions of the render that built it, which read refs only. */
@@ -24,18 +23,20 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
  place:ReturnType<typeof useLocation>;gestures:ReturnType<typeof useMapGestures>}){
  const {releaseURL,release,countryURL,terrainURL,isCountry,assets}=source,{theme}=style;
  const [instance,setInstance]=useState<MapGL|null>(null),[country,setCountry]=useState<CountryMap|null>(null);
- const [status,setStatus]=useState('Checking public map resources…'),[ready,setReady]=useState(false),[attempt,setAttempt]=useState(0);
+ const [status,setStatus]=useState('Checking public map resources…'),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const epoch=useRef(new RequestEpoch());
  useEffect(()=>{
-  const token=epoch.current.next(),abort=new AbortController(),live=()=>epoch.current.current(token);let m:MapGL|undefined,verified:VerifiedAssets|undefined,failed=false;
-  selection.mapReplaced();setReady(false);setStatus('Checking public map resources…');camera.setShare('');
+  const token=epoch.current.next(),abort=new AbortController(),live=()=>epoch.current.current(token);let m:MapGL|undefined,verified:VerifiedAssets|undefined,broken=false;
+  // What the visitor must act on: the status is then shown, with Retry, and not only read out.
+  const fail=(message:string)=>{setReady(false);setFailed(true);setStatus(message);};
+  selection.mapReplaced();setReady(false);setFailed(false);setStatus('Checking public map resources…');camera.setShare('');
   void(async()=>{
    try{
     const from=await mapRelease(source,abort.signal,setCountry);if(!live())return;
     const {regionalBounds}=from;
     selection.release.current=from.revision;
     const v=camera.viewRef.current;
-    const unavailable=()=>{if(live()){failed=true;verified?.mapLoad('resources_unavailable');setReady(false);setStatus('Map resources could not be loaded. Check the release and retry.');}};
+    const unavailable=()=>{if(live()){broken=true;verified?.mapLoad('resources_unavailable');fail('Map resources could not be loaded. Check the release and retry.');}};
     const checked=verified=new VerifiedAssets(from.assets,unavailable,from.inSet);
     let mapStyle:string|StyleSpecification=from.assetPrefix+'styles/'+theme+'.json';
     if(isCountry)mapStyle=countryStyle(JSON.parse(new TextDecoder().decode(await checked.bytes('styles/'+theme+'.json',abort.signal))));
@@ -51,28 +52,28 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
      // at runtime so same-origin public maps also send no account cookies.
      transformRequest:raw=>{const url=approvedResource(raw,from);return {url:checked.owns(url)?checked.url(url):url,credentials:'omit'} as unknown as RequestParameters;}});}catch{checked.mapLoad('graphics_unavailable');throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
     const current=m;
-    current.once('load',()=>{if(live()&&!failed)checked.mapLoad(null);});
+    current.once('load',()=>{if(live()&&!broken)checked.mapLoad(null);});
     observeMapResources(current,'workspace');map.current=current;setInstance(current);current.addControl(new NavigationControl({visualizePitch:true}));current.addControl(new ScaleControl({unit:'metric'}));current.addControl(new AttributionControl({compact:false}));
     current.getCanvas().setAttribute('aria-label','Interactive public map');current.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     if(isCountry&&fitCountry.current){fitCountry.current=false;current.once('load',()=>{if(live())current.fitBounds(INDIA,{padding:35,duration:0});});}
     let interactive=false,graphicsLost=false,refreshStates=true;
     current.on('style.load',()=>{if(live())style.styleLoaded(current);});
     current.on('error',event=>{if('sourceId' in event&&typeof event.sourceId==='string'&&event.sourceId.startsWith('maps-elevation'))return;unavailable();});
-    current.on('webglcontextlost',()=>{if(live()){graphicsLost=true;interactive=false;setReady(false);setStatus('Map graphics were interrupted. Forms and results are retained. Restore graphics or Retry map.');}});
-    current.on('webglcontextrestored',()=>{if(live()){graphicsLost=false;setStatus('Restoring map graphics…');}});
+    current.on('webglcontextlost',()=>{if(live()){graphicsLost=true;interactive=false;fail('Map graphics were interrupted. Forms and results are retained. Restore graphics or Retry map.');}});
+    current.on('webglcontextrestored',()=>{if(live()){graphicsLost=false;setFailed(false);setStatus('Restoring map graphics…');}});
     current.on('idle',()=>{
-     if(!live()||failed||graphicsLost)return;
+     if(!live()||broken||graphicsLost)return;
      interactive=true;camera.setView(viewOf(current,theme));setReady(true);setStatus((theme==='dark'?'Dark':'Streets')+' map ready.');
      if(refreshStates&&current.getSource('basemap')){refreshStates=false;style.readStates(current);}
      selection.restore(current);
     });
-    current.on('movestart',()=>{if(live()){interactive=false;setReady(false);setStatus('Updating map view…');selection.moved();}});
+    current.on('movestart',event=>{if(live()&&!madeRoom(event)){interactive=false;setReady(false);setStatus('Updating map view…');selection.moved();}});
     current.on('moveend',()=>{if(!live())return;refreshStates=true;camera.setView(viewOf(current,theme));camera.setShare('');});
     current.on('click',event=>{if(live())gestures.press(current,event,interactive);});
     // Permission is requested only by the Locate button. No watchPosition.
-   }catch(error){if(live()&&!abort.signal.aborted){setReady(false);setStatus(error instanceof Error?error.message:'Map unavailable. Retry map.');}}
+   }catch(error){if(live()&&!abort.signal.aborted)fail(error instanceof Error?error.message:'Map unavailable. Retry map.');}
   })();
   return ()=>{epoch.current.next();abort.abort();place.detach();m?.remove();verified?.close();map.current=null;style.styled.current=null;setInstance(null);};
  },[releaseURL,release,countryURL,scope,theme,attempt,terrainURL,assets]);
- return {instance,country,status,ready,retry:()=>setAttempt(n=>n+1)};
+ return {instance,country,status,failed,ready,retry:()=>setAttempt(n=>n+1)};
 }

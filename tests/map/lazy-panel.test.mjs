@@ -51,9 +51,9 @@ test('a chunk that has already arrived is drawn at once, without the fallback Re
 const chunk=(fileName,imports=[],extra={})=>({type:'chunk',fileName,imports,dynamicImports:[],isEntry:false,facadeModuleId:null,...extra});
 const bundle=chunks=>Object.fromEntries(chunks.map(c=>[c.fileName,c]));
 const built=()=>bundle([
-  chunk('assets/index-a.js',['assets/react-b.js'],{isEntry:true,dynamicImports:['assets/Workspace-c.js','assets/AreaStudio-e.js']}),
+  chunk('assets/index-a.js',['assets/react-b.js'],{isEntry:true,dynamicImports:['assets/Shell-c.js','assets/AreaStudio-e.js']}),
   chunk('assets/react-b.js'),
-  chunk('assets/Workspace-c.js',['assets/react-b.js','assets/maplibre-d.js'],{facadeModuleId:'/repo/apps/web/src/map/Workspace.tsx'}),
+  chunk('assets/Shell-c.js',['assets/react-b.js','assets/maplibre-d.js'],{facadeModuleId:'/repo/apps/web/src/shell/Shell.tsx'}),
   chunk('assets/maplibre-d.js',['assets/react-b.js']),
   chunk('assets/AreaStudio-e.js',['assets/maplibre-d.js','assets/terra-f.js']),
   chunk('assets/terra-f.js'),
@@ -65,7 +65,7 @@ test('the page preloads the workspace chunks the entry does not already bring, a
   for(const base of ['/','/maps/']){
     const found=tags(base,built());
     assert.deepEqual(found.map(t=>t.attrs.href),
-      ['assets/Workspace-c.js','assets/maplibre-d.js','assets/maplibre-gl-worker.mjs?v='+version].map(f=>base+f));
+      ['assets/Shell-c.js','assets/maplibre-d.js','assets/maplibre-gl-worker.mjs?v='+version].map(f=>base+f));
     for(const tag of found){assert.equal(tag.tag,'link');assert.equal(tag.attrs.rel,'modulepreload');assert.equal(tag.injectTo,'head');}
   }
 });
@@ -78,6 +78,6 @@ test('the worker URL is the one MapLibre builds beside its own module',async()=>
 });
 
 test('a build without the workspace chunk fails instead of shipping a page that preloads nothing',()=>{
-  const files=built();delete files['assets/Workspace-c.js'];
+  const files=built();delete files['assets/Shell-c.js'];
   assert.throws(()=>tags('/',files),{message:'MAPS_STARTUP_PRELOAD_CHUNK_MISSING'});
 });

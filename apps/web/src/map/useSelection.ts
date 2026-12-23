@@ -19,12 +19,17 @@ export function useSelection(start:PublicSelection|undefined,isCountry:boolean){
   /** A new map is being built: its first idle may restore the remembered feature once. */
   mapReplaced(){restored.current=false;setSelection(null);setVisible([]);},
   filtersChanged(first:boolean){
-   if(!first){wanted.current=undefined;setTile(undefined);}
+   if(first)return;
+   wanted.current=undefined;setTile(undefined);
    setVisible([]);setSelection(null);setMessage('Filters changed. Select a visible feature.');
   },
-  moved(){restored.current=true;wanted.current=undefined;setTile(undefined);setVisible([]);setSelection(null);setMessage('View changed. Select a feature in the current view.');},
-  // Rehydrate at most once for this map instance. Later idles must never
-  // restore a selection cleared by user movement or presentation changes.
+  /** The visitor moved the map. What is selected stays selected; the list described the old view. A move before the first
+   * idle means the visitor has gone elsewhere, so the remembered feature is no longer looked for. */
+  moved(){
+   if(!restored.current){restored.current=true;wanted.current=undefined;setTile(undefined);}
+   setVisible([]);
+  },
+  // Rehydrate at most once for this map instance.
   restore(map:MapGL){
    if(restored.current)return;restored.current=true;
    const ref=wanted.current;if(!ref)return;
@@ -33,11 +38,13 @@ export function useSelection(start:PublicSelection|undefined,isCountry:boolean){
    else{setTile(undefined);setMessage('The selected tile feature is unavailable in this view or release. Select it again.');}
   },
   notReady(){setMessage('The view is updating. Select a feature when it is ready.');},
-  press(map:MapGL,point:{x:number;y:number}){
+  /** Returns whether there was a feature to select. */
+  press(map:MapGL,point:{x:number;y:number}):boolean{
    const layers=map.getStyle().layers.filter(layer=>'source-layer' in layer&&SELECTABLE_LAYERS.includes(String(layer['source-layer']))).map(layer=>layer.id);
    const hit=firstSelection(map.queryRenderedFeatures([[point.x-4,point.y-4],[point.x+4,point.y+4]],{layers}),release.current);
    if(hit)choose(hit);
    else{setTile(undefined);setSelection(null);setMessage('No public feature at this point in this release.');}
+   return !!hit;
   },
   browse(map:MapGL){const {items,message:found}=visibleSelections(map.queryRenderedFeatures(),release.current,isCountry);setVisible(items);setMessage(found);},
  };

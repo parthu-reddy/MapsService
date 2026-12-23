@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Workspace} from './LazyWorkspace';
+import {Shell} from '../shell/LazyShell';
 import {releaseStartup,type Startup} from './startup';
 import {countryOption} from './country';
 
@@ -7,7 +7,7 @@ import {countryOption} from './country';
  * retries. `initial` is the document the caller already read; a connection retry reads it again. */
 export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?:Startup;terrainURL?:string}){
  const [found,setFound]=useState<Startup|undefined>(initial);
- const [connected,setConnected]=useState(false),[attempt,setAttempt]=useState(0),[message,setMessage]=useState('Checking map availability…');
+ const [connected,setConnected]=useState(false),[attempt,setAttempt]=useState(0),[message,setMessage]=useState('Checking map availability…'),[failed,setFailed]=useState(false);
  const [countryURL,setCountryURL]=useState<string>();
  useEffect(()=>{
   const abort=new AbortController();let client:Startup['client']|undefined;
@@ -16,8 +16,8 @@ export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?
    if(!doc)throw Error('startup_unavailable');
    if(abort.signal.aborted)return;
    client=doc.client;let hasCountry=false,hasRouting=false,hasSearch=false;
-   client.onRecovery=()=>setMessage(hasSearch?'India development place search recovered. PIN boundary availability follows the selected source; nearby POIs remain regional.':hasRouting?'India routing recovered. Search and postal data remain Bengaluru-only.':hasCountry?'Regional services recovered. India basemap uses its separate pinned archive.':'The map service recovered. Map, search and directions share this map version.');
-   client.onFailure=code=>setMessage(code==='RELEASE_RELOAD_REQUIRED'?'This map version is no longer available. Reload the current map to continue.':'A map service request failed. You can retry or reload the current map.');
+   client.onRecovery=()=>{setFailed(false);setMessage(hasSearch?'India development place search recovered. PIN boundary availability follows the selected source; nearby POIs remain regional.':hasRouting?'India routing recovered. Search and postal data remain Bengaluru-only.':hasCountry?'Regional services recovered. India basemap uses its separate pinned archive.':'The map service recovered. Map, search and directions share this map version.');};
+   client.onFailure=code=>{setFailed(true);setMessage(code==='RELEASE_RELOAD_REQUIRED'?'This map version is no longer available. Reload the current map to continue.':'A map service request failed. You can retry or reload the current map.');};
    const country=client.pin!.synthetic?undefined:await countryOption(new URL(base,location.href).href,abort.signal);
    if(abort.signal.aborted)return;
    hasCountry=!!country;hasRouting=hasCountry&&doc.routing;hasSearch=hasCountry&&doc.search;
@@ -26,5 +26,6 @@ export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?
   })().catch(()=>{if(!abort.signal.aborted)setMessage('A map service request failed. You can retry or reload the current map.');});
   return()=>{abort.abort();if(client){client.onFailure=undefined;client.onRecovery=undefined;}};
  },[base,initial,attempt]);
- return <><div className="map-notice release-notice"><p role="status" aria-label="Map version status">{message}</p>{!connected&&<button onClick={()=>setAttempt(n=>n+1)}>Retry map connection</button>}<button onClick={()=>location.reload()}>Reload current map</button></div>{connected&&found&&<Workspace releaseURL="" release={found.client} countryURL={countryURL} countryRouting={!!countryURL&&found.routing} countrySearch={!!countryURL&&found.search} assets={found.assets} terrainURL={terrainURL}/>}</>;
+ if(!connected||!found)return <div className="release-notice"><p role="status" aria-label="Map version status">{message}</p><button onClick={()=>setAttempt(n=>n+1)}>Retry map connection</button><button onClick={()=>location.reload()}>Reload current map</button></div>;
+ return <Shell connection={{message,failed}} releaseURL="" release={found.client} countryURL={countryURL} countryRouting={!!countryURL&&found.routing} countrySearch={!!countryURL&&found.search} assets={found.assets} terrainURL={terrainURL}/>;
 }

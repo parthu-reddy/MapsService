@@ -67,3 +67,4 @@ export class RequestEpoch {
   next(){return ++this.value;}
   current(token:number){return token===this.value;}
 }
+export const INDIA:[[number,number],[number,number]]=[[67,5],[99,38]];

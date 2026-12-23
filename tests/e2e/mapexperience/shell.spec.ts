@@ -1,0 +1,74 @@
+import {test,expect,type Page} from '@playwright/test';
+// The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
+// sheet scrolls. What the panels do is tested where it always was.
+const url=process.env.MAPS_ASSET_CLIENT!;
+const sheet=(p:Page)=>p.getByRole('region',{name:'Map panel'}),title=(p:Page)=>sheet(p).getByRole('heading',{level:1});
+const status=(p:Page)=>p.getByRole('status',{name:'Map status'});
+const ready=(p:Page)=>expect(status(p)).toHaveText('Streets map ready.',{timeout:25000});
+async function raise(p:Page){const grip=p.getByRole('button',{name:'Expand panel'});if(await grip.count()&&await grip.getAttribute('aria-expanded')==='false')await grip.click();}
+/** The page is exactly the screen, and at most four parts of it are glass. */
+async function calm(p:Page){
+ const {over,glass}=await p.evaluate(()=>{const page=document.scrollingElement!;
+  return {over:[page.scrollWidth-innerWidth,page.scrollHeight-innerHeight],glass:[...document.querySelectorAll('*')].filter(e=>e.checkVisibility({visibilityProperty:true})&&getComputedStyle(e).backdropFilter!=='none'&&(getComputedStyle(e).backdropFilter??'')!=='').length};});
+ expect(Math.max(...over),'the page scrolls').toBeLessThanOrEqual(0);expect(glass,'glass surfaces').toBeLessThanOrEqual(4);expect(glass).toBeGreaterThan(0);
+}
+type Entry={name:string;heading:string;holds:string};
+const FROM_ANYWHERE:Entry[]=[
+ {name:'Search places or PIN codes',heading:'Search',holds:'.search-panel'},
+ {name:'Directions',heading:'Directions',holds:'.directions-panel'},
+ {name:'Layers',heading:'Layers',holds:'.style-options'},
+ {name:'Account',heading:'Your account',holds:'[data-level=account] p >> nth=0'}];
+const FROM_HOME:Entry[]=[{name:'PIN codes',heading:'PIN codes',holds:'.postal-explorer'},{name:'Studio',heading:'Studio',holds:'.road-panel'}];
+
+test('every level opens, holds its panel, and closes with focus back where it was',async({page},info)=>{
+ await page.goto(url);await ready(page);await expect(title(page)).toHaveText('Explore');await calm(page);
+ await page.screenshot({path:info.outputPath('home.png')});
+ for(const {name,heading,holds} of [...FROM_ANYWHERE,...FROM_HOME]){
+  if(FROM_HOME.some(e=>e.name===name))await raise(page);
+  const opener=page.getByRole('button',{name,exact:true});await opener.focus();await page.keyboard.press('Enter');
+  await expect(title(page)).toHaveText(heading);await expect(title(page)).toBeFocused();
+  await expect(sheet(page).locator(holds)).toBeVisible();await expect(sheet(page).locator('[data-level]:visible')).toHaveCount(1);
+  // The spring has come to rest.
+  await page.waitForTimeout(600);await calm(page);await page.screenshot({path:info.outputPath(heading.toLowerCase().replaceAll(' ','-')+'.png')});
+  await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');await expect(opener).toBeFocused();
+ }
+ await expect(sheet(page).getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
+});
+test('Back, Escape on the map and the browser each close one level, and a reload keeps the place',async({page})=>{
+ await page.goto(url);await ready(page);
+ const open=async(name:string)=>page.getByRole('button',{name,exact:true}).click(),deep=async()=>{await open('Search places or PIN codes');await open('Directions');await open('Layers');await expect(title(page)).toHaveText('Layers');};
+ await deep();await sheet(page).getByRole('button',{name:'Back',exact:true}).click();await expect(title(page)).toHaveText('Directions');
+ await page.locator('.map-canvas canvas').focus();await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Search');
+ await page.goBack();await expect(title(page)).toHaveText('Explore');
+ await page.goForward();await expect(title(page)).toHaveText('Search');
+ await open('Layers');await page.reload();await ready(page);await expect(title(page)).toHaveText('Layers');
+ await page.goBack();await expect(title(page)).toHaveText('Search');await page.goBack();await expect(title(page)).toHaveText('Explore');
+ expect(page.url()).toBe(url);
+ // The area studio is a dialog inside the sheet: Escape is the studio's there, and the level under it stays.
+ await raise(page);await open('Studio');await open('Open area studio');const studio=page.getByRole('dialog',{name:'Area studio'});await expect(studio).toBeVisible();
+ await page.keyboard.press('Escape');await expect(studio).toHaveCount(0);await expect(title(page)).toHaveText('Studio');
+});
+test('a tapped place opens over the map, survives a pan and is dismissed by an empty tap',async({page},info)=>{
+ await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);
+ // The link's centre is drawn in the middle of the part of the map that nothing covers.
+ const canvas=page.locator('.map-canvas canvas'),card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768;
+ const free=wide?{x:(card.x+card.width+size.width)/2,y:size.height/2}:{x:size.width/2,y:(84+card.y)/2};
+ await page.mouse.click(free.x,free.y);await expect(title(page)).toHaveText('Place details');
+ const place=sheet(page).locator('[data-level=place]');await expect(place).toContainText('osm:way:1');
+ await page.waitForTimeout(600);await calm(page);await page.screenshot({path:info.outputPath('place.png')});
+ const view=page.getByLabel('Map view'),before=await view.textContent();
+ await canvas.focus();await page.keyboard.press('ArrowRight');await expect(view).not.toHaveText(before!);await ready(page);
+ await expect(place).toContainText('osm:way:1');
+ // Between the fixture's roads there is nothing to select.
+ await page.mouse.click(free.x,free.y-110);await expect(title(page)).toHaveText('Explore');
+});
+test('the picture stays still when a sheet opens, and the centre moves into what is left of the map',async({page})=>{
+ await page.goto(url+'?lon=77.6&lat=12.975&z=15');await ready(page);
+ const wide=page.viewportSize()!.width>=768,view=page.getByLabel('Map view');await expect(view).toContainText('77.600000, 12.975000');
+ await page.getByRole('button',{name:'Layers',exact:true}).click();await expect(title(page)).toHaveText('Layers');await ready(page);
+ // A card leaves the same part free. Over a rising sheet the middle of the free part is a point further north.
+ if(wide)await expect(view).toContainText('77.600000, 12.975000');
+ else await expect.poll(async()=>Number((await view.textContent())!.split(/[ ,]+/)[1])).toBeGreaterThan(12.9755);
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');
+ await expect.poll(async()=>(await view.textContent())!.split(/[ ,]+/).slice(0,2).map(n=>Number(n).toFixed(5))).toEqual(['77.60000','12.97500']);
+});

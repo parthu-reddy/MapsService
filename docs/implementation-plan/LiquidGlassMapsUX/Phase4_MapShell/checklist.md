@@ -7,7 +7,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.1 · Opus** (after P2.9, P3.9): Split `Workspace.tsx` into the hooks of plan §2 with **no visible change**.
       Unit tests first for the camera, selection, location and gesture logic. All existing specs pass unedited. Commit
       alone.
-- [ ] **P4.2 · Opus** (after P4.1): Build `Shell.tsx` and `navigation.ts`, with the sheet, camera padding, history and
+- [x] **P4.2 · Opus** (after P4.1): Build `Shell.tsx` and `navigation.ts`, with the sheet, camera padding, history and
       focus rules. Put today's search, postal, directions, private and Studio panels into sheet levels unchanged. This
       sets the pattern the next packages copy.
 - [ ] **P4.3 · Sonnet** (after P4.2): `useMapStyle`: switch theme and coverage with `setStyle`, no map rebuild; overlays
@@ -18,8 +18,8 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
       address and PIN lookups with skeleton rows.
 - [ ] **P4.7 · Sonnet** (after P4.2): `PlaceCard` and `InThisView`, with the required disclosures from phase 1.
-- [ ] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `Workspace.tsx`, `workspace.css`, `style.css` and the
-      placeholder screen. Rename "Atlas" to "labouffe Maps". Keep `:where(.app)` scoping (CP-104).
+- [ ] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `workspace.css`, `style.css` and the placeholder
+      screen (`Workspace.tsx` went in P4.2). Rename "Atlas" to "labouffe Maps". Keep `:where(.app)` scoping (CP-104).
 - [ ] **P4.9 · Sonnet** (after P4.8): Update every affected spec and fixture from the interaction map. Change selectors,
       never weaken an assertion. No new browser test unless the brief names it. Typecheck.
 - [ ] **P4.10 · Sonnet** (after P4.8): Write the `phase4` checks, including `a11y_clean`, `glass_budget` and
@@ -39,3 +39,21 @@ area studio (11) pass; map and start-up page also on the iPhone profile.
 
 First failures kept: roads and saved areas were marked failed by "unrelated resources missing" with every test passing, because two suites ran at once and
 each removes its own containers. One workflow test ran out of its 35 s under the same load, and passed in 22 s alone. Run Docker suites one at a time.
+
+## P4.2, 23 December 2026
+
+`apps/web/src/shell/` replaces `Workspace.tsx`: `Shell.tsx` (map, search pill, map status), `Levels.tsx` (the sheet and every panel, in its own chunk),
+`navigation.ts`, `useNavigation.ts`, `space.ts`, `shell.css`. The pattern the next packages follow:
+
+- A level is a name in `navigation.ts`, a title in `Levels.tsx` and a `<Panel>`. Panels stay mounted; only the current one is shown.
+- The browser's history holds level names only, and a reload takes the stack up again. A dialog inside the sheet must stop its own Escape.
+- `keepClear` gives the map its free part as MapLibre padding. No panel sets its own padding for the sheet. `madeRoom(event)` tells that move from the visitor's.
+- `shell.css` uses package tokens only. The shell is not `.app`: the old page's rules (one hid the last button of any `nav` on phones) do not reach it.
+- Startup JavaScript is 379.5 KiB of the 410 KiB budget. Putting the sheet in the first chunk made it 452 KiB, because of the animation library.
+
+Verified: 213 map unit tests; 18 of 18 planted defects in `navigation`, `space` and `keepClear` caught; `mapexperience/shell.spec.ts` (4 tests) on
+Chromium desktop, Chromium Android and WebKit iPhone emulation; two planted defects (studio Escape, selection lost on a pan) caught in the browser;
+screenshots of every level looked at on desktop and phone. Not run: the older browser suites, which still look for the sidebar (P4.9).
+
+First failures kept: the account level was empty where sign-in is unavailable; the Account button was hidden on phones; the other failed runs were
+mistakes in the new test. `liquid_glass_plan.py` still reports "P4.1 ticked before P3.9": P3.9 is open and the user started phase 4 knowing it.

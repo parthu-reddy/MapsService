@@ -25,7 +25,7 @@ export function maplibrePreload(){
         if(start&&!seen.has(start.fileName)){seen.add(start.fileName);for(const name of start.imports)closure(bundle[name],seen);}
         return seen;
       };
-      const entry=chunks.find(chunk=>chunk.isEntry),workspace=chunks.find(chunk=>chunk.facadeModuleId?.replaceAll('\\','/').endsWith('/src/map/Workspace.tsx'));
+      const entry=chunks.find(chunk=>chunk.isEntry),workspace=chunks.find(chunk=>chunk.facadeModuleId?.replaceAll('\\','/').endsWith('/src/shell/Shell.tsx'));
       if(!entry||!workspace)throw Error('MAPS_STARTUP_PRELOAD_CHUNK_MISSING');
       // Vite already preloads what the entry imports; only the rest of the workspace is added.
       const already=closure(entry);

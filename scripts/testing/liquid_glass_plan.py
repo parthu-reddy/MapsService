@@ -28,7 +28,7 @@ CREATES = {
     'scripts/testing/goenum.go': 'P6.8', 'tests/deploy/test_mapassets_build.py': 'P8.2',
 }
 DELETES = {
-    'apps/web/src/map/Workspace.tsx': 'P4.8', 'apps/web/src/map/national.ts': 'P3.4',
+    'apps/web/src/map/Workspace.tsx': 'P4.2', 'apps/web/src/map/national.ts': 'P3.4',
     'apps/web/src/countryStyle.ts': 'P8.2',
 }
 
