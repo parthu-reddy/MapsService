@@ -317,3 +317,13 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     together used 0.34 core on average.
   - Host busy 52% on average. Tiles p95 18 ms, short routes 203 ms, place search 178 ms: all inside their targets.
   - The soak of record starts next, from the commit that holds this note.
+- **S25. The second run of record is 20261223T225301Z, started from commit b0ae51b2d (24 December 2026).**
+  - Load from 04:26:07 to 12:26:37 IST, then the read-back. `validation.md` SHA-256 starts 837f610b8261, as committed.
+  - Before the start: no other run or drill on the server, 19.9 GB memory and 37 GB disk free, every service healthy.
+  - At 120 s: 26,421 offers, 0 dropped, 0 failed, worst event-loop delay 32 ms.
+  - The stage has parent process 1, its own session and no terminal on the server, so it continues without the Mac. The
+    controller also runs on the Mac (log `evidence/P14/P14-T007/controller-logs/soak-20261224.log`) and collects by itself
+    if the Mac stays awake. Otherwise follow [COLLECT.md](COLLECT.md).
+  - The server's own package update runs at about 12:01 IST, inside the window. Docker's packages are held, so it should
+    not restart containers. If latency rises then, look there first.
+  - Watch: Valhalla's anonymous memory moved between 1,415 and 1,703 MiB in the calibration, against a 2,048 MiB limit.
