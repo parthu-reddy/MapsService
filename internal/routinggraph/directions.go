@@ -53,10 +53,10 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 	}
 	ctx, cancel := context.WithTimeout(parent, l.directionsTimeout(points))
 	defer cancel()
-	started, attempts, readinessReused, avoidReused := time.Now(), 0, false, false
+	started, attempts, avoided, readinessReused, avoidReused, openRoad := time.Now(), 0, 0, false, false, false
 	if l.pool.countryBudget {
 		defer func() {
-			logCountryDirections(started, attempts, len(opt.sourceAvoid), readinessReused, avoidReused, err)
+			logCountryDirections(started, attempts, avoided, readinessReused, avoidReused, openRoad, err)
 		}()
 	}
 	// One readiness proof covers every engine call of this request, including
@@ -65,6 +65,41 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 	if _, readinessReused, e = l.checkShared(ctx); e != nil {
 		return nil, e
 	}
+	native := nativeRoute{costing: costing, mode: mode, kind: kind, controls: controls, requested: points}
+	search := func(points []Point) ([]Direction, error) {
+		out, used, reused, n, e := l.directionsSearch(ctx, points, opt, native, alternatives)
+		attempts, avoided, avoidReused = attempts+n, used, avoidReused || reused
+		return out, e
+	}
+	out, err = search(points)
+	if !l.pool.countryBudget || opt.policy != nil || !needsOpenRoad(err) {
+		return out, err
+	}
+	// No route from the roads beside the stops. Try again from the nearest open ones. A further search never makes the
+	// answer worse: the first refusal stands unless one succeeds or the request runs out of time.
+	for _, class := range openRoadClasses {
+		moved, e := l.openRoads(ctx, points, opt, native, class)
+		if e == nil {
+			var found []Direction
+			if found, e = search(moved); e == nil {
+				openRoad = true
+				return found, nil
+			}
+		}
+		if ctx.Err() != nil {
+			return nil, ErrUnavailable
+		}
+		if errors.Is(e, ErrBusy) {
+			return nil, ErrBusy
+		}
+	}
+	return nil, err
+}
+
+// directionsSearch asks for routes between points, and again without the roads that the original source denies. It also
+// tells how many roads it avoided, whether it knew them already, and how many searches it made.
+func (l Lease) directionsSearch(ctx context.Context, points []Point, opt ProfileOptions, native nativeRoute, alternatives bool) (out []Direction, avoided int, avoidReused bool, attempts int, err error) {
+	defer func() { avoided = len(opt.sourceAvoid) }()
 	// A repeated country request starts where the previous one's source-policy
 	// retries ended, so it does not rediscover the same denied edges.
 	key := ""
@@ -74,7 +109,6 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 			opt.sourceAvoid, opt.sourceAttempts, alternatives, avoidReused = s.edges, s.attempts, false, true
 		}
 	}
-	native := nativeRoute{costing: costing, mode: mode, kind: kind, controls: controls}
 	for {
 		attempts++
 		out, denied, e := l.directionsAttempt(ctx, points, opt, native, alternatives)
@@ -82,13 +116,13 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 			if e == nil && key != "" && opt.sourceAttempts > 0 {
 				l.pool.rememberAvoid(key, avoidState{edges: opt.sourceAvoid, attempts: opt.sourceAttempts})
 			}
-			return out, e
+			return out, 0, avoidReused, attempts, e
 		}
 		// Valhalla does not know the original-source access policy. A country route
 		// that used denied ways is searched again without them, at most three times
 		// and 64 avoided edges, after which the denial is the answer.
 		if !l.pool.countryBudget || opt.sourceAttempts >= 3 {
-			return nil, ErrRouteAccess
+			return nil, 0, avoidReused, attempts, ErrRouteAccess
 		}
 		added := false
 		for _, id := range denied.edges {
@@ -104,7 +138,7 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 			}
 		}
 		if !added || len(opt.sourceAvoid) > 64 {
-			return nil, ErrRouteAccess
+			return nil, 0, avoidReused, attempts, ErrRouteAccess
 		}
 		opt.sourceAttempts++
 		alternatives = false
@@ -114,6 +148,7 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 type nativeRoute struct {
 	costing, mode, kind string
 	controls            map[string]any
+	requested           []Point // the stops as asked for; the points searched may be the nearest open roads
 }
 
 // directionsAttempt runs one native search and checks every returned path. A
@@ -209,7 +244,7 @@ func (l Lease) checkedDirection(ctx context.Context, candidate json.RawMessage, 
 	}
 	route.GraphRelease, route.ProfileRelease = l.GraphRelease, release
 	route.Profile, route.ETAModel = opt.Profile, "static_model"
-	route.Requested = append([]Point(nil), points...)
+	route.Requested = append([]Point(nil), native.requested...)
 	d := Direction{ProfileRoute: ProfileRoute{Route: route, NativeMode: native.mode, NativeType: native.kind, UsesFerry: ferry, ManeuverModes: modes}, EdgeWalks: walks}
 	identity, _ := json.Marshal(d)
 	sum := sha256.Sum256(identity)
@@ -220,9 +255,9 @@ func (l Lease) checkedDirection(ctx context.Context, candidate json.RawMessage, 
 
 // logCountryDirections records one line per country directions request. It names
 // counts and a finite cause only: no coordinates, way or edge identifiers.
-func logCountryDirections(started time.Time, attempts, avoided int, readinessReused, avoidReused bool, err error) {
+func logCountryDirections(started time.Time, attempts, avoided int, readinessReused, avoidReused, openRoad bool, err error) {
 	slog.Info("country_directions", "operation", "country_directions", "stage", "response", "attempts", attempts,
-		"avoided_edges", avoided, "readiness_reused", readinessReused, "avoid_reused", avoidReused, "duration_seconds", time.Since(started).Seconds(), "error_kind", directionErrorKind(err))
+		"avoided_edges", avoided, "readiness_reused", readinessReused, "avoid_reused", avoidReused, "open_road", openRoad, "duration_seconds", time.Since(started).Seconds(), "error_kind", directionErrorKind(err))
 }
 func directionErrorKind(err error) string {
 	switch {

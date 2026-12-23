@@ -10,8 +10,8 @@
 // --preview opens the same live address and gives the browser the new page's own files from apps/web/dist, and this checkout's map bundle
 // (styles, fonts, icons) under the live bundle's address: page and bundle ship together, and the page refuses a bundle with another list of
 // files. The bundle needs the glyph files (scripts/mapassets/glyphs.py). Everything else public (tiles, search, PIN, directions) is answered
-// by the live site. Nothing private reaches it: the session, saved places and areas are answered here, by a
-// stand-in, and so are suggestions and the promise of up to three routes, for as long as the live site has neither. So it proves the page,
+// by the live site, except directions when MAPS_DIRECTIONS names a route service of this checkout. Nothing private reaches it: the session, saved places and areas are answered here, by a
+// stand-in, and so are suggestions. So it proves the page,
 // not those services.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -76,10 +76,10 @@ async function answers(context,state){
    const live=await ask(route),value=await live.json();
    return route.fulfill({response:live,json:{...value,assets:bundle.release,route_capabilities:{...value.route_capabilities,alternatives_supported:true},suggest:{available:state.suggest,reason:state.suggest?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'}}});
   }
-  // The live service gives one route; the new one says that two stops may have others.
-  if(at.includes('/graph/')&&request.method()==='POST'){
-   const live=await ask(route,{postData:{...request.postDataJSON(),alternatives:false}}),value=await live.json();
-   return live.ok()&&value.routes?route.fulfill({response:live,json:{...value,alternatives_supported:request.postDataJSON().locations.length===2}}):route.fulfill({response:live});
+  // A route service of this checkout, when its address is given: MAPS_DIRECTIONS=http://127.0.0.1:PORT
+  if(at.endsWith('/graph/directions')&&process.env.MAPS_DIRECTIONS){
+   const live=await ask(route),own=await fetch(process.env.MAPS_DIRECTIONS+'/directions',{method:'POST',headers:{'content-type':'application/json'},body:request.postData()});
+   return route.fulfill({response:live,status:own.status,json:await own.json()});
   }
   if(at.endsWith('/search/features/'+OVERTURE.id)){
    const search=new URL(url);search.pathname=at.replace(/features\/[^/]+$/,'search');search.search=new URLSearchParams({q:'Bengaluru',limit:'1',lang:'en'});
@@ -161,10 +161,11 @@ const route=async(p,check)=>{
  await check('two-stops-give-a-route',async()=>{
   await loads(p);await button(p,'Directions').click();await raise(p);
   const boxes=p.locator('.route-stops').getByRole('combobox');
-  // Beside a road: the centre of a park is more than 50 metres from one, and the route service refuses it.
-  await pick(p,boxes.nth(0),'Chinnaswamy Mudaliar');await p.getByLabel('Stop 1 source').waitFor({state:'attached'});
+  // The middle of the stadium is 110 metres from the nearest open road, so the page tells where the route starts.
+  await pick(p,boxes.nth(0),'M Chinnaswamy Stadium');await p.getByLabel('Stop 1 source').waitFor({state:'attached'});
   await boxes.nth(1).fill('lonlat:77.6408,12.9784');await boxes.nth(1).press('Enter');
   await status(p,'Directions status','Directions ready.');
+  await seen(p.getByRole('list',{name:'Away from your stops'}).getByText(/^Starts at the nearest open road, 1\d\d m from M Chinnaswamy Stadium\.$/));
   need(!await p.getByRole('button',{name:/calculate/i}).count(),'a Calculate button is shown');await p.waitForTimeout(1500);
   return p.getByRole('radio',{name:/^Route 1/}).getAttribute('aria-label');
  });

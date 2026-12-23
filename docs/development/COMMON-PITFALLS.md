@@ -6177,3 +6177,16 @@ Prevention rule: never put a push after a check in one command unless the check'
 new place id that the gateway does not admit gives suggestions that cannot be opened. Noticed before the merge.
 
 Prevention rule: merge a new data pin only together with its ship. Order: gateway, data push, ship.
+
+
+## CP-146: Raising the engine's search limit does not find a road that people may use
+
+Observed 23 Dec 2026. The middle of a stadium, park or airport is often more than 50 m from a road, and the route service refused it.
+Raising `search_cutoff` to 2 km looked like the whole fix. On the real India graph, 81 of 216 routes to 54 well-known places still failed:
+the nearest road was a private driveway, which our source rules refuse after the engine has chosen it, or a piece of airport road joined to nothing.
+
+Prevention rules:
+
+- The engine does not know the original-source access rules. Ask it for candidates (`/locate`) and choose among them with those rules.
+- Try a routing change on the pinned India graph with real places before trusting it. The fixtures have no private grounds.
+- A further attempt must not replace a clear refusal with an outage code (`TestAFurtherSearchNeverMakesTheAnswerWorse`).

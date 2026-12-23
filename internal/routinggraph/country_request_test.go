@@ -32,6 +32,11 @@ type countryEngine struct {
 	protobufFails, protobufAlternate atomic.Bool
 	// offers answers a search that asks for alternates with two of them.
 	offers bool
+	// refuses answers that many first searches with "no road near a stop"; locates holds the nearest-road answers in turn
+	// (the last one repeats; without any, no road is near) and asked what each question was.
+	refuses atomic.Int32
+	locates []string
+	asked   [][]byte
 }
 
 func (f *countryEngine) serve(t *testing.T) *httptest.Server {
@@ -68,6 +73,11 @@ func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 				<-f.hold
 			}
 			f.inFlight.Add(-1)
+			if f.refuses.Add(-1) >= 0 {
+				w.WriteHeader(400)
+				_, _ = w.Write([]byte(`{"error_code":171}`))
+				return
+			}
 			protobuf := r.Header.Get("Content-Type") == "application/x-protobuf"
 			switch {
 			case protobuf && f.protobufFails.Load():
@@ -80,6 +90,19 @@ func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 			default:
 				_, _ = w.Write([]byte(body))
 			}
+		case r.URL.Path == "/locate":
+			f.mu.Lock()
+			answer := `[{"edges":[]},{"edges":[]}]`
+			if len(f.locates) > 0 {
+				answer = f.locates[min(len(f.asked), len(f.locates)-1)]
+			}
+			f.asked = append(f.asked, raw)
+			f.mu.Unlock()
+			if answer == "" {
+				w.WriteHeader(500)
+				return
+			}
+			_, _ = w.Write([]byte(answer))
 		default:
 			t.Errorf("unexpected engine call %s", r.URL.Path)
 			w.WriteHeader(404)

@@ -39,6 +39,10 @@ PIN_SAMPLE, PLACE_SAMPLE = 36, 30
 ROUTE_TOLERANCE = 0.005
 # Three of the 29 October source samples (auto profile, the browser's car), besides the interstate route.
 ROUTE_SAMPLES = ('chennai_auto', 'kolkata_auto', 'mumbai_auto')
+# Points that search gives for large places whose middle has no open road within 50 m, and one with none within 2 km.
+LARGE_PLACES = {'chinnaswamy_stadium': (77.599569, 12.9788285), 'golconda_fort': (78.4009086, 17.3835672),
+                'hyderabad_airport': (78.4318122, 17.2316904), 'mysuru': (76.6553609, 12.3051828)}
+OFF_ROAD = {'lon': 93.2892572, 'lat': 26.6443959}
 COMPOSE = ROOT/'deploy/compose.production.json'
 HOST_AVAILABLE_MIB = 4096
 # Route latency on the VM through Caddy on loopback (routing-speed Phase 3): the browser's car profile on the four city
@@ -49,7 +53,7 @@ LATENCY_SHORT = [{'lon': 77.592, 'lat': 12.97}, {'lon': 77.608, 'lat': 12.97}]
 LATENCY = dict(warmup=5, sequential=60, paced=60, rate=5.0, p95_ms=300, p99_ms=800)
 SEARCH_CORPUS = ROOT/'config/deploy/national-search-corpus.json'
 CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'poi_search', 'overture_places',
-          'browser_accepts_search', 'route_interstate', 'browser_accepts_route', 'release_headers', 'capabilities', 'attribution',
+          'browser_accepts_search', 'route_interstate', 'browser_accepts_route', 'route_large_places', 'release_headers', 'capabilities', 'attribution',
           'limits', 'route_latency', 'artifacts', 'memory', 'restarts')
 
 
@@ -179,6 +183,22 @@ def place_sample(config):
     counts = collections.Counter(key(r['name']) for r in rows)
     eligible = [r for r in rows if key(r['name']) and counts[key(r['name'])] == 1 and len(r['name']) <= 128]
     return random.Random(SEED).sample(eligible, PLACE_SAMPLE)
+
+
+def large_places(route, distance):
+    """A route to and from each large place starts and ends away from its middle, but within the 2 km reach."""
+    ok, seen = True, {}
+    for name, (lon, lat) in LARGE_PLACES.items():
+        for back in (False, True):
+            stops = [{'lon': lon, 'lat': lat}, {'lon': lon - 0.04, 'lat': lat + 0.02}]
+            code, answer = route(stops[::-1] if back else stops)
+            away = None
+            if code == 200:
+                line = [point for leg in answer['routes'][0]['legs'] for point in leg['coordinates']]
+                away = distance((lon, lat), tuple(line[-1 if back else 0]))
+            ok = ok and away is not None and 50 < away <= 2000
+            seen[name + ('_to' if back else '_from')] = dict(status=code, away_m=None if away is None else round(away))
+    return ok, seen
 
 
 def metres(a, b):
@@ -353,10 +373,12 @@ def public_checks(origin, config, results, details, carry=None):
         far_code, far = route([{'lon': 77.5385, 'lat': 8.0883}, {'lon': 94.9120, 'lat': 27.4728}])
         far_ok = far_code == 200 and sum(len(leg['coordinates']) for leg in far['routes'][0]['legs']) <= 32000 \
             or far_code == 422 and (far or {}).get('error', {}).get('code') == 'TOO_COMPLEX'
-        # A stop with no road within the 50 m cutoff (inside Mysuru Palace grounds, the settlement point search returns for
-        # "Mysuru") is the caller's input: 422 NO_NEARBY_ROAD. Until 3 Dec 2026 it answered 503 GRAPH_UNAVAILABLE.
-        off_code, off = route([{'lon': 76.6554, 'lat': 12.3052}, config['routing']['interstate']['to']])
+        # Kaziranga National Park's point in search has no road within the 2 km reach. That is the caller's input: 422
+        # NO_NEARBY_ROAD. Until 3 Dec 2026 it answered 503 GRAPH_UNAVAILABLE.
+        off_code, off = route([OFF_ROAD, config['routing']['interstate']['to']])
         off_ok = off_code == 422 and (off or {}).get('error', {}).get('code') == 'NO_NEARBY_ROAD'
+        # The middle of a large place has no open road within 50 m: the route starts and ends at the nearest one.
+        results['route_large_places'], routes['large_places'] = large_places(route, metres)
         results['limits'] = code == 400 and (refused or {}).get('error', {}).get('code') == 'MALFORMED_REQUEST' and far_ok and off_ok
         routes['limits'] = dict(stops17=code, far=far_code, far_code=(far or {}).get('error', {}).get('code'), off_road=off_code,
                                 off_road_code=(off or {}).get('error', {}).get('code'))

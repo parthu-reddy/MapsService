@@ -15,7 +15,7 @@ import {usePrivateScope,useSession} from '../Session';
 import {createCalculator,type RouteState} from './calculate';
 import {dropIndex,failureHint,MODES,stopName,unavailableModes} from './options';
 import {hintDone,hintWanted} from '../shell/hints';
-import {RouteCards} from './RouteCards';
+import {RoadGaps,RouteCards} from './RouteCards';
 import {StopField} from './StopField';
 import {Steps} from './Steps';
 import {addStop,dragged,emptyStops,MAX_STOPS,moveStop,removeStop,setStop,swapStops,typeStop,type StopRow} from './stops';
@@ -129,7 +129,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
    {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>{LABEL.tryAgain}</button>}
    {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>{LABEL.cancelDirections}</button></>}
    {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>{LABEL.tryAgain}</button>}
-   {active&&result&&<>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
+   {active&&result&&<><RoadGaps route={active} names={rows.map((row,i)=>row.endpoint?.label.split(',')[0]??stopName(i,rows.length))}/>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
     {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
    {caps&&<details><summary>{LABEL.aboutTheseDirections}</summary>
     {rows.map((row,i)=>row.endpoint&&<p key={rowID(row)} aria-label={'Stop '+(i+1)+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>)}

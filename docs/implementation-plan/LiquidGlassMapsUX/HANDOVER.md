@@ -17,7 +17,8 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
    `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`, the seven timed
    interactions of `scripts/testing/ux_baseline.mjs` (`--loads-only` leaves them out), and `interaction-map.json` of phase 1. No hosted check runs any of them.
 5. **Failing since phase 4, cause not found:** `compatibility/client.spec.ts:128`, `workflows/flows.spec.ts:23` (a slow memory leak is possible), `areapublication`.
-6. **Directions to large places fail** (Cubbon Park, Vidhana Soudha, Chinnaswamy Stadium): their centre is more than 50 m from a road. Suggestions list such places first, so this is met more often since P5.7. Fix this next.
+6. **Directions to large places: built 23 December 2026, not shipped.** When no route starts within 50 m of a stop, the release service asks the engine for roads near it and takes the
+   nearest one that is open and joined to others, up to 2 km away (`internal/routinggraph/open_road.go`). The page says how far from the stop that is and draws a dotted line. The ship changes the release image and the page only.
 7. Saved routes and analyses stay hidden on the live site: the national directions service issues no `save_selection` ticket (`internal/nationalrelease`).
 8. **One nearby-places search timed out** (504 `UPSTREAM_TIMEOUT`) about 90 s after an earlier deploy, cause not found. 27 later ones passed, slowest 2.4 s. On 23 December a settlement search timed out the same way after the ship of P5.7; the next run was clean.
 9. **First tile on the phone:** 3.4 s on a first visit against a limit of 3.0 s, in one measurement. Measure again before changing anything.

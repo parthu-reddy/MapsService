@@ -6,7 +6,7 @@ Ledger **407/507 passed, 100 remaining**, unchanged.
 - **Checked:** 32 of 32 example searches on the real index, the Go, page and deploy tests, and an Overture place opened on the live site.
 - **Records:** 43 receipts rebound after the drive came back. CI/CD plan closed: a ship takes 6 to 8 minutes, 23 before. Liquid Glass phase 9 closed.
 - **Live on maps.labouffe.in** (`298dc7a98`, 460 s): all 19 data checks and every browser visit pass. The first run had one search time out and a route check that chose a stadium.
-- **Open:** directions to large places fail when their centre is more than 50 m from a road, and suggestions now list such places first. Both plans are finished.
+- **Built after the ship, not live yet:** directions to stadiums, parks and airports start or end at the nearest open road within 2 km, and the page says so. Both plans are finished.
 
 ## Maps page: offline searches, one wording file, and an honest acceptance count — 23 December 2026
 

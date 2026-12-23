@@ -1,7 +1,7 @@
 import type {Direction,Maneuver,RouteCapabilities} from '../map/directions';
 import type {SearchFeature,Suggestion} from '../map/discovery';
 import type {Recent} from '../search/recents';
-import {addressLine,searchOptions,type Option} from '../search/results';
+import {addressLine,metres,searchOptions,type Option} from '../search/results';
 import {COPY,LABEL} from '../shell/copy';
 
 export type StopOption=Option|{id:'here';group:undefined;label:string;secondary:string;category:null;choice:{type:'here'}};
@@ -40,5 +40,16 @@ export function unavailableModes(capabilities:RouteCapabilities):string{
 export const stepStreets=(maneuver:Maneuver)=>maneuver.street_names.filter(name=>!maneuver.instruction.includes(name)).join(', ');
 export const lineFeatures=(routes:readonly Direction[],selected:number)=>routes.flatMap((route,i)=>route.legs.map(leg=>(
  {type:'Feature' as const,properties:{selected:i===selected,route_id:route.id},geometry:{type:'LineString' as const,coordinates:leg.coordinates}})));
+// The ordinary search takes any road within 50 metres of a stop, and that gap needs no word.
+const BESIDE_M=60;
+export type RoadGap={stop:number;metres:number;text:string;line:[number,number][]};
+/** The stops that this route does not reach, each with the straight line from the stop to where the route is. */
+export function roadGaps(route:Direction):RoadGap[]{
+ const last=route.legs.length;
+ return route.requested_locations.flatMap(({lon,lat},stop)=>{
+  const at:[number,number]=[lon,lat],road=stop<last?route.legs[stop].coordinates[0]:route.legs[last-1].coordinates.at(-1)!,away=metres(at,road);
+  return away>BESIDE_M?[{stop,metres:away,text:stop===0?LABEL.startsAway:stop===last?LABEL.endsAway:LABEL.passesAway,line:[at,road]}]:[];
+ });
+}
 /** A failure about reaching a road can be answered by moving a pin. */
 export const failureHint=(message:string)=>message===COPY.route.offRoad||message===COPY.route.blocked?COPY.route.dragHint:'';

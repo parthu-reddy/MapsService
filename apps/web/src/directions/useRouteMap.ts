@@ -3,7 +3,7 @@ import {createMapPin,type MapPinTone} from '@labouffe/ui';
 import {Marker,type ExpressionSpecification,type GeoJSONSource,type Map as MapGL,type MapMouseEvent} from 'maplibre-gl';
 import type {DirectionSet} from '../map/directions';
 import {otherRouteAt} from '../map/gestures';
-import {keyMove,lineFeatures} from './options';
+import {keyMove,lineFeatures,roadGaps} from './options';
 
 export type Step=[number,number]|null;
 /** The calculated routes on the map, the chosen step's dot, and a press on a grey line to choose that route. */
@@ -13,13 +13,14 @@ export function useRouteMap(map:MapGL|null,result:DirectionSet|null,selected:num
  function update(m:MapGL){
   const {result:set,selected:index,step:focus}=latest.current,route=set?.routes[index],leg=focus&&route?.legs[focus[0]];
   (m.getSource('directions-lines') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:lineFeatures(set?.routes??[],index)});
+  (m.getSource('directions-gaps') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:(route?roadGaps(route):[]).map(gap=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:gap.line}}))});
   const at=leg&&leg.coordinates[leg.maneuvers[focus![1]].begin_shape_index];
   (m.getSource('directions-step') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:at?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:at}}]:[]});
   // Each newly selected route is brought into view once; a change of style only draws it again.
   const key=route?set!.id+' '+route.id:'';
   if(!route){fitted.current='';return;}
   if(!m.getSource('directions-lines')||fitted.current===key)return;
-  fitted.current=key;const points=route.legs.flatMap(l=>l.coordinates),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  fitted.current=key;const points=[...route.legs.flatMap(l=>l.coordinates),...roadGaps(route).flatMap(gap=>gap.line)],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   // fitBounds adds this to the padding the sheet already keeps on the map.
   m.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:16,duration:0});
  }
@@ -36,6 +37,8 @@ export function useRouteMap(map:MapGL|null,result:DirectionSet|null,selected:num
     map.addLayer({id:'directions-glow',type:'line',source:'directions-lines',filter:chosen,layout,paint:{'line-color':mark,'line-width':18,'line-blur':8,'line-opacity':.35}});
     map.addLayer({id:'directions-selected-casing',type:'line',source:'directions-lines',filter:chosen,layout,paint:{'line-color':rim,'line-width':9}});
     map.addLayer({id:'directions-selected',type:'line',source:'directions-lines',filter:chosen,layout,paint:{'line-color':mark,'line-width':5}});
+    map.addSource('directions-gaps',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'directions-gaps',type:'line',source:'directions-gaps',layout,paint:{'line-color':mark,'line-width':4,'line-dasharray':[0,2]}});
     map.addSource('directions-step',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     map.addLayer({id:'directions-step',type:'circle',source:'directions-step',paint:{'circle-color':token('--color-warning'),'circle-radius':7,'circle-stroke-color':rim,'circle-stroke-width':2}});
    }update(map);};

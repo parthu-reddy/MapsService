@@ -118,6 +118,7 @@ body:has(.shell){overflow:hidden}
 .shell [data-level]>:first-child{border-top:0;margin-top:0;padding-top:0}
 .shell [data-level]>:first-child>h2:first-child{margin-top:4px}
 .shell [data-level][hidden]{display:none}
+.shell .route-gaps{margin:0;padding:0;list-style:none;font-size:14px;color:var(--color-ink-2)}
 .shell .level-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .shell .workspace ul[aria-label="Visible public features"]{list-style:none;padding:0;margin:12px 0}
 .shell .workspace ul[aria-label="Visible public features"] li{margin:6px 0}

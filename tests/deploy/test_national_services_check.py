@@ -120,6 +120,29 @@ class OverturePlaces(unittest.TestCase):
         self.assertFalse(self.run_with(features=dict(features=[dict(id=self.CASE['id'], geometry=dict(coordinates=[77.6, 12.97]))])))
 
 
+class LargePlaces(unittest.TestCase):
+    """Directions to the middle of a stadium or an airport start and end at the nearest open road."""
+    def run_with(self, status=200, north=0.003):
+        def route(stops):
+            if status != 200:
+                return status, {'error': {'code': 'NO_NEARBY_ROAD'}}
+            middles = set(check.LARGE_PLACES.values())
+            line = [[s['lon'], s['lat'] + (north if (s['lon'], s['lat']) in middles else 0)] for s in stops]
+            return 200, {'routes': [{'legs': [{'coordinates': line}]}]}
+        return check.large_places(route, check.metres)
+
+    def test_each_place_is_asked_for_both_ways(self):
+        ok, seen = self.run_with()
+        self.assertTrue(ok)
+        self.assertEqual(len(seen), 2 * len(check.LARGE_PLACES))
+        self.assertEqual({row['away_m'] for row in seen.values()}, {334})
+
+    def test_a_refusal_a_far_road_or_a_route_from_the_middle_fails(self):
+        self.assertFalse(self.run_with(status=422)[0])
+        self.assertFalse(self.run_with(north=0.02)[0])
+        self.assertFalse(self.run_with(north=0)[0])
+
+
 class MemoryLimits(unittest.TestCase):
     def test_limits_are_the_compose_memory_limits(self):
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']

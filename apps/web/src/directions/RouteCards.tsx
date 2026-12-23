@@ -1,5 +1,12 @@
 import {routeDistance,routeTime,type Direction} from '../map/directions';
 import {LABEL} from '../shell/copy';
+import {roadGaps} from './options';
+
+/** Where the route cannot reach a stop itself, as in the middle of a park, how far from it the route starts or ends. */
+export function RoadGaps({route,names}:{route:Direction;names:readonly string[]}){
+ const gaps=roadGaps(route);
+ return gaps.length?<ul className="route-gaps" aria-label={LABEL.awayFromStops}>{gaps.map(gap=><li key={gap.stop}>{gap.text}, {routeDistance(gap.metres)} from {names[gap.stop]}.</li>)}</ul>:null;
+}
 
 /** The routes of one answer, to choose between. The steps of the chosen one open from its card. */
 export function RouteCards({routes,selected,onChoose,onSteps}:{routes:readonly Direction[];selected:number;onChoose:(index:number)=>void;onSteps:()=>void}){
