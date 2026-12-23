@@ -10,7 +10,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.2 · Opus** (after P4.1): Build `Shell.tsx` and `navigation.ts`, with the sheet, camera padding, history and
       focus rules. Put today's search, postal, directions, private and Studio panels into sheet levels unchanged. This
       sets the pattern the next packages copy.
-- [ ] **P4.3 · Sonnet** (after P4.2): `useMapStyle`: switch theme and coverage with `setStyle`, no map rebuild; overlays
+- [x] **P4.3 · Sonnet** (after P4.2): `useMapStyle`: switch theme and coverage with `setStyle`, no map rebuild; overlays
       return on `style.load` (CP-012 test).
 - [ ] **P4.4 · Sonnet** (after P4.2): `ControlCluster` and `KeyboardHelp`, with every shortcut in plan §2.
 - [ ] **P4.5 · Sonnet** (after P4.3): `LayersSheet`: style, coverage, elevation, roads, POIs, areas, states, highway
@@ -57,3 +57,18 @@ screenshots of every level looked at on desktop and phone. Not run: the older br
 
 First failures kept: the account level was empty where sign-in is unavailable; the Account button was hidden on phones; the other failed runs were
 mistakes in the new test. `liquid_glass_plan.py` still reports "P4.1 ticked before P3.9": P3.9 is open and the user started phase 4 knowing it.
+
+## P4.3, 23 December 2026
+
+A theme change restyles the living map: `useMapInstance.ts` reads the style through the same verified assets and calls `setStyle` with `diff:false`,
+because only a full replacement fires `style.load`, on which filters and overlays return. The latest theme wins. A map that is still being built, has
+failed or has lost its graphics is built again in the chosen theme.
+
+Deviation from the line above: a **coverage** change still builds a new map. Each coverage has its own release, asset checks and bounds.
+
+Verified: type check; 213 map unit tests; the new browser test "a style change keeps the map, the selection and the filters" and two older shell tests
+on Chromium desktop and WebKit iPhone emulation. Two planted defects caught in the browser: the map rebuilt on a theme change, and filters not put back.
+
+Not covered: a theme change while a tile request is held. `workspace.spec.ts` has that case ("late tile response…") but still looks for the sidebar, so
+P4.9 must bring it back. First failures kept: the first version of the test changed a filter after selecting, which drops the selection by design; on
+the phone profile it tapped before the sheet had come to rest.

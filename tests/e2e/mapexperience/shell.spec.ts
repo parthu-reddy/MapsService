@@ -72,3 +72,28 @@ test('the picture stays still when a sheet opens, and the centre moves into what
  await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');
  await expect.poll(async()=>(await view.textContent())!.split(/[ ,]+/).slice(0,2).map(n=>Number(n).toFixed(5))).toEqual(['77.60000','12.97500']);
 });
+test('a style change keeps the map, the selection and the filters',async({page})=>{
+ await page.addInitScript(()=>{
+  const made=new Set<HTMLCanvasElement>(),get=HTMLCanvasElement.prototype.getContext as (this:HTMLCanvasElement,...a:unknown[])=>unknown;
+  Object.assign(window,{mapContexts:made});
+  HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,...a:unknown[]){const context=get.apply(this,a);if(a[0]==='webgl2'&&context)made.add(this);return context;} as typeof HTMLCanvasElement.prototype.getContext;
+ });
+ const contexts=()=>page.evaluate(()=>(window as unknown as {mapContexts:Set<unknown>}).mapContexts.size);
+ await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);
+ const open=()=>page.getByRole('button',{name:'Layers',exact:true}).click(),pois=page.getByLabel('Places of interest',{exact:true}),dark=page.getByRole('button',{name:'Dark',exact:true});
+ // The filter comes first: changing one drops the selection.
+ await open();await pois.uncheck();await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');
+ // The spring has come to rest.
+ await page.waitForTimeout(600);await ready(page);
+ const card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768;
+ await page.mouse.click(wide?(card.x+card.width+size.width)/2:size.width/2,wide?size.height/2:(84+card.y)/2);
+ const place=sheet(page).locator('[data-level=place]');await expect(title(page)).toHaveText('Place details');await expect(place).toContainText('osm:way:1');expect(await contexts()).toBe(1);
+ await open();await raise(page);await dark.click();
+ await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await contexts()).toBe(1);await expect(pois).not.toBeChecked();
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Place details');await expect(place).toContainText('osm:way:1');
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');await raise(page);
+ await page.getByRole('button',{name:'Browse visible features'}).click();const listed=page.getByRole('list',{name:'Visible public features'});
+ await expect(listed.getByRole('button',{name:'Inspect osm:way:1',exact:true})).toBeVisible();await expect(listed.getByRole('button',{name:'Inspect osm:node:2',exact:true})).toHaveCount(0);
+ await open();await page.getByRole('button',{name:'Streets',exact:true}).click();await dark.click();
+ await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(dark).toHaveAttribute('aria-pressed','true');expect(await contexts()).toBe(1);
+});
