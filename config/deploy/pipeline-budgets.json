@@ -1,0 +1,6 @@
+{
+  "checks_seconds": 240,
+  "dispatch_to_pins_seconds": 300,
+  "app_only_deploy_seconds": 150,
+  "whole_ship_seconds": 480
+}
