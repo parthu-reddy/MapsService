@@ -1,0 +1,67 @@
+[
+ {
+  "name": "vault_check_installs",
+  "file": "scripts/deploy/vault_secrets.sh",
+  "old": "if [ \"$CHECK\" = 1 ]; then\n",
+  "new": "if [ \"$CHECK\" = 2 ]; then\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.Vault.test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+  ],
+  "expect": "test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+ },
+ {
+  "name": "vault_check_leaves_out_secrets_env",
+  "file": "scripts/deploy/vault_secrets.sh",
+  "old": "relay-dsn areas-dsn areas-config.json secrets.env\"",
+  "new": "relay-dsn areas-dsn areas-config.json\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.Vault.test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+  ],
+  "expect": "test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+ },
+ {
+  "name": "vault_check_creates_an_absent_value",
+  "file": "scripts/deploy/vault_secrets.sh",
+  "old": "    [ \"$CHECK\" != 1 ] || { printf 'absent secret: %s\\n' \"$1\" >&2; exit 1; }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.Vault.test_a_check_fails_on_an_absent_or_unreadable_value_and_creates_none"
+  ],
+  "expect": "test_a_check_fails_on_an_absent_or_unreadable_value_and_creates_none"
+ },
+ {
+  "name": "ca_check_issues_a_ca",
+  "file": "scripts/deploy/internal_ca.sh",
+  "old": "  [ \"${MAPS_SECRETS_CHECK:-}\" != 1 ] || { echo due; exit 0; }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.InternalCA.test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+  ],
+  "expect": "test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+ },
+ {
+  "name": "ca_check_issues_leaves",
+  "file": "scripts/deploy/internal_ca.sh",
+  "old": "[ \"$renew\" = 1 ] || exit 0\n[ \"${MAPS_SECRETS_CHECK:-}\" != 1 ] || { echo due; exit 0; }\n",
+  "new": "[ \"$renew\" = 1 ] || exit 0\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.InternalCA.test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+  ],
+  "expect": "test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+ }
+]

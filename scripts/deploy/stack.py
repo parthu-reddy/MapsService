@@ -1494,14 +1494,22 @@ def backup(target, local=False):
     return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800, retain_stderr=False).strip()
 
 
+def schedule_files(target, settings):
+    """server path -> text of what the hourly backup is made of; nothing when the switch is off."""
+    if not settings['enabled']:
+        return {}
+    unit = f'/etc/systemd/system/{operate.BACKUP_NAME}'
+    return {f'{BACKUPS}/backup.sh': backup_script(target, settings),
+            f'{unit}.service': operate.render(operate.BACKUP_UNIT, backups=BACKUPS),
+            f'{unit}.timer': operate.render(operate.BACKUP_TIMER, calendar=settings['on_calendar'])}
+
+
 def schedule_script(target, settings):
     """Installs the hourly timer when the switch is on; removes it when off."""
     if not settings['enabled']:
         return operate.render(operate.BACKUP_OFF_SCRIPT, name=operate.BACKUP_NAME, backups=BACKUPS)
-    encode = lambda text: base64.b64encode(text.encode()).decode()
-    return operate.render(operate.BACKUP_ON_SCRIPT, name=operate.BACKUP_NAME, backups=BACKUPS, run=encode(backup_script(target, settings)),
-                          unit=encode(operate.render(operate.BACKUP_UNIT, backups=BACKUPS)),
-                          timer=encode(operate.render(operate.BACKUP_TIMER, calendar=settings['on_calendar'])))
+    run, unit, timer = (base64.b64encode(text.encode()).decode() for text in schedule_files(target, settings).values())
+    return operate.render(operate.BACKUP_ON_SCRIPT, name=operate.BACKUP_NAME, backups=BACKUPS, run=run, unit=unit, timer=timer)
 
 
 def backup_status(target, settings):

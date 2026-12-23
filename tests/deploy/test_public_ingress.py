@@ -213,6 +213,31 @@ esac
         self.assertEqual(sorted((self.root/'created.finished').read_text().split()), sorted(fetched.read_text().split()))
         self.assertFalse(list(self.private.glob('.vault.*')))
 
+    def test_a_check_names_what_a_run_would_replace_and_changes_nothing(self):
+        self.assertEqual(self.run_fetch().returncode, 0)
+        before = self.files()
+        same = self.run_fetch(MAPS_SECRETS_CHECK='1')
+        self.assertEqual((same.returncode, same.stdout), (0, ''))
+        key = self.run_fetch(MAPS_SECRETS_CHECK='1', RELAY_VALUE=base64.b64encode(RELAY_BYTES[::-1]).decode())
+        self.assertEqual((key.returncode, key.stdout), (0, 'differs:relay-aes-key\n'))
+        passwords = self.run_fetch(MAPS_SECRETS_CHECK='1', PASSWORD_VALUE='f' * 64)
+        self.assertEqual(passwords.returncode, 0)
+        self.assertEqual({line.removeprefix('differs:') for line in passwords.stdout.split()},
+                         {'store_password', 'database_password', 'relay_password', 'client_key_secret', 'martin_password',
+                          'areas_password', 'relay-dsn', 'areas-dsn', 'secrets.env'})
+        self.assertNotIn('f' * 64, passwords.stdout + passwords.stderr)
+        self.assertEqual(self.files(), before)
+        (self.private/'secrets.env').unlink()
+        self.assertEqual(self.run_fetch(MAPS_SECRETS_CHECK='1').stdout, 'differs:secrets.env\n')
+
+    def test_a_check_fails_on_an_absent_or_unreadable_value_and_creates_none(self):
+        self.assertEqual(self.run_fetch().returncode, 0)
+        absent = self.run_fetch(MAPS_SECRETS_CHECK='1', ABSENT='maps-client-key-secret')
+        self.assertNotEqual(absent.returncode, 0)
+        self.assertIn('absent secret: maps-client-key-secret', absent.stderr)
+        self.assertFalse((self.root/'created').exists())
+        self.assertNotEqual(self.run_fetch(MAPS_SECRETS_CHECK='1', FAIL_SECRET='1').returncode, 0)
+
     def test_missing_secret_preserves_previous_files(self):
         self.assertEqual(self.run_fetch().returncode, 0)
         before = self.files()
@@ -284,9 +309,9 @@ class InternalCA(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def run_ca(self, days=365, renew=30, ca_days=3650, check=True):
+    def run_ca(self, days=365, renew=30, ca_days=3650, check=True, env=None):
         return subprocess.run([str(ROOT/'scripts/deploy/internal_ca.sh'), str(self.private), str(days), str(renew), str(ca_days)],
-                              env=self.ENV, check=check, capture_output=True, text=True)
+                              env=env or self.ENV, check=check, capture_output=True, text=True)
 
     def snapshot(self):
         return {str(p.relative_to(self.private)): p.read_bytes() for p in self.private.rglob('*') if p.is_file()}
@@ -325,6 +350,19 @@ class InternalCA(unittest.TestCase):
         self.assertTrue(self.verified())
         for copy in ('gateway-ca', 'edge-ca', 'database-ca'):
             self.assertEqual((self.private/f'{copy}.pem').read_bytes(), (self.private/'ca.pem').read_bytes())
+
+    def test_a_check_says_when_a_run_would_issue_and_changes_nothing(self):
+        def check(**days):
+            before = self.snapshot()
+            answer = self.run_ca(**days, env=dict(self.ENV, MAPS_SECRETS_CHECK='1')).stdout.strip()
+            self.assertEqual(self.snapshot(), before)
+            return answer
+        self.assertEqual(check(), 'due')  # no CA yet
+        self.run_ca()
+        self.assertEqual(check(), '')
+        self.assertEqual(check(renew=366), 'due')  # every leaf is inside the renewal window, the CA is not
+        (self.private/'edge-ca.pem').write_text('another')
+        self.assertEqual(check(), 'due')
 
     def test_labouffe_identity_ca_is_never_touched(self):
         # identity-ca.pem is labouffe's server CA (stack.py configure); the VM CA must neither replace it nor renew
