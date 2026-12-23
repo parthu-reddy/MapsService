@@ -1,0 +1,44 @@
+import {useCallback,useEffect,useLayoutEffect,useReducer,useRef,type RefObject} from 'react';
+import type {Detent} from '@labouffe/ui';
+import {historyStep,HOME,levelOf,navigate,readEntry,type Level} from './navigation';
+
+/** The sheet's levels, mirrored in the browser's history so that a phone's Back button closes one, and the focus that
+ * goes to a level's heading when it opens and back to whatever opened it when it closes. */
+export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>){
+ const [state,dispatch]=useReducer(navigate,start,level=>navigate(HOME,{type:'open',level}));
+ const {stack}=state,latest=useRef(stack);latest.current=stack;
+ // The stack in the browser's current entry, and whether a step back that was asked for has yet to arrive.
+ const written=useRef(HOME.stack),returning=useRef(false);
+ const mirror=useCallback(()=>{
+  // history.go() is not immediate: an entry pushed before it arrives would be the one it steps back from.
+  if(returning.current)return;
+  const step=historyStep(written.current,latest.current);
+  if(!step)return;
+  if('back' in step){returning.current=true;history.go(-step.back);return;}
+  written.current=step.push;history.pushState({sheet:step.push},'');
+ },[]);
+ useEffect(()=>{
+  history.replaceState({sheet:HOME.stack},'');
+  const arrived=(event:PopStateEvent)=>{
+   const entry=readEntry(event.state),asked=returning.current;returning.current=false;
+   if(!entry)return;
+   written.current=entry;
+   if(asked)mirror();else dispatch({type:'restored',stack:entry});
+  };
+  window.addEventListener('popstate',arrived);return()=>window.removeEventListener('popstate',arrived);
+ },[mirror]);
+ useEffect(mirror,[stack,mirror]);
+
+ const openers=useRef(new Map<Level,Element|null>()),shown=useRef(stack);
+ useLayoutEffect(()=>{
+  const before=shown.current;shown.current=stack;
+  if(before===stack)return;
+  const opened=stack.length>before.length,closed=before[stack.length],opener=closed&&openers.current.get(closed);
+  if(!opened&&opener instanceof HTMLElement&&opener.isConnected&&opener.checkVisibility()){opener.focus({preventScroll:true});return;}
+  heading.current?.focus({preventScroll:true});
+ },[stack,heading]);
+ const open=useCallback((level:Level)=>{if(!latest.current.includes(level))openers.current.set(level,document.activeElement);dispatch({type:'open',level});},[]);
+ return {level:levelOf(state),depth:stack.length,detent:state.detent,open,
+  back:useCallback(()=>dispatch({type:'back'}),[]),home:useCallback(()=>dispatch({type:'home'}),[]),
+  setDetent:useCallback((detent:Detent)=>dispatch({type:'detent',detent}),[])};
+}

@@ -84,3 +84,27 @@ Medians of five visits from this Mac, all 20 visits good. The host was quiet exc
 
 Not judged: a first run stopped when leaving the page took over 6 s, and a second was stopped by hand. Test suites of another session were running
 on the Mac. The timeout did not recur in five tries and one full run; its cause is not known.
+
+### Second measurement, 23 December 2026, 00:32 UTC
+
+The user chose to ship the `basemap.json` fix with phase 4, so staging still ran `cc3bb479e`. The recorder now loads desktop pages with the browser's
+default graphics (`451a142a0`). All 20 visits good. `fileproviderd` again used one processor.
+
+| Five visits, lowest to highest | First tile request | Map load event | Ready |
+|---|---|---|---|
+| Desktop, first visit | 2.6, 3.0, 3.1, 3.3, 3.5 s | 4.2 to 5.3 s | 4.3 to 5.4 s |
+| Desktop, repeat visit | 0.9 to 1.0 s | 1.6 to 1.7 s | 1.7 to 1.8 s |
+| iPhone profile, first visit | 2.2 to 3.0 s | 2.8 to 3.8 s | 2.8 to 3.9 s |
+| iPhone profile, repeat visit | 0.9 to 1.1 s | 1.1 to 1.2 s | 1.1 to 1.3 s |
+
+**3 of 6 pass.** The desktop miss is smaller than with SwiftShader but real: three of five visits are over 3.0 s and one map load is over 5.0 s.
+
+- **Cause found, fixed, not deployed.** After the startup answer the page waited about 0.35 s with nothing to load. React holds back content for
+  300 ms after showing a Suspense fallback, and the workspace went through one although its chunk had arrived. It is now drawn at once. On the
+  live site with only the web files replaced, four visits each: 355 to 382 ms before, 43 to 62 ms after. This alone may not bring the slowest visit
+  under 3.0 s.
+- **`single_round_trip`** fails for one of 20 visits. On the iPhone profile the account check is cut off once and starts again 1 ms to 0.3 s later;
+  this time it began just after the startup answer. The map does not wait for it. Why WebKit cuts off the first one is not known.
+- **`compressed`** waits for the ship.
+- Pan, zoom and rotate ran at 30 frames a second, against 60 in the 23:53 UTC run of the same build, so the
+  difference is the Mac and not the site. Phase 4 must measure this again before it judges its frame floor.

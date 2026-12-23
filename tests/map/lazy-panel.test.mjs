@@ -39,6 +39,15 @@ test('a panel loads its own component, and a failed load is what the retry answe
   assert.ok(run_id&&elapsed_ms>=0);assert.ok(!JSON.stringify(failed.logs).includes('secret'));
 });
 
+test('a chunk that has already arrived is drawn at once, without the fallback React would hold for 300 ms',async()=>{
+  let asked=0;const Name=({name})=>createElement('b',null,name);
+  const panel=loaded=>lazyLoad(async()=>{asked++;return Name;},()=>null,()=>createElement('i',null,'waiting'),loaded);
+  const present=await render(panel(()=>Name));
+  // React marks a Suspense boundary with <!--$-->: none may be left between the page and the map.
+  assert.equal(present.html,'<b>owned</b>');assert.equal(asked,0);
+  assert.match((await render(panel(()=>null))).html,/<!--\$-->/);assert.equal(asked,1);
+});
+
 const chunk=(fileName,imports=[],extra={})=>({type:'chunk',fileName,imports,dynamicImports:[],isEntry:false,facadeModuleId:null,...extra});
 const bundle=chunks=>Object.fromEntries(chunks.map(c=>[c.fileName,c]));
 const built=()=>bundle([

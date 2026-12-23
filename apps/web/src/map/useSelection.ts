@@ -1,0 +1,44 @@
+import {useRef,useState} from 'react';
+import type {Map as MapGL} from 'maplibre-gl';
+import type {PublicSelection} from './model';
+import {firstSelection,restoredSelection,SELECTABLE_LAYERS,visibleSelections,type Selection} from './selection';
+
+const ATTRIBUTES='Display attributes from the pinned public tile release.';
+/** The selected map feature and the public references a link carries. The functions the map's events call read refs only,
+ * because the map keeps the ones it was built with. */
+export function useSelection(start:PublicSelection|undefined,isCountry:boolean){
+ const [pin,setPin]=useState<PublicSelection['pin']>(start?.pin),[search,setSearch]=useState<PublicSelection['search']>(start?.search),[tile,setTile]=useState<PublicSelection['tile']>(start?.tile);
+ const wanted=useRef(tile);wanted.current=tile;
+ const [selection,setSelection]=useState<Selection|null>(null),[message,setMessage]=useState('Select a road or place on the map.');
+ const [visible,setVisible]=useState<Selection[]>([]);
+ const release=useRef(''),restored=useRef(false);
+ function choose(found:Selection){setSelection(found);setTile({id:found.ref,release:found.release});setMessage(ATTRIBUTES);}
+ return {
+  references:{pin,search,tile} as PublicSelection,setPin,setSearch,selection,message,visible,release,choose,
+  forgetReferences(){setPin(undefined);setSearch(undefined);setTile(undefined);},
+  /** A new map is being built: its first idle may restore the remembered feature once. */
+  mapReplaced(){restored.current=false;setSelection(null);setVisible([]);},
+  filtersChanged(first:boolean){
+   if(!first){wanted.current=undefined;setTile(undefined);}
+   setVisible([]);setSelection(null);setMessage('Filters changed. Select a visible feature.');
+  },
+  moved(){restored.current=true;wanted.current=undefined;setTile(undefined);setVisible([]);setSelection(null);setMessage('View changed. Select a feature in the current view.');},
+  // Rehydrate at most once for this map instance. Later idles must never
+  // restore a selection cleared by user movement or presentation changes.
+  restore(map:MapGL){
+   if(restored.current)return;restored.current=true;
+   const ref=wanted.current;if(!ref)return;
+   const hit=restoredSelection(()=>map.queryRenderedFeatures(),ref,release.current);
+   if(hit){setSelection(hit);setMessage('Public tile selection restored from the pinned release.');}
+   else{setTile(undefined);setMessage('The selected tile feature is unavailable in this view or release. Select it again.');}
+  },
+  notReady(){setMessage('The view is updating. Select a feature when it is ready.');},
+  press(map:MapGL,point:{x:number;y:number}){
+   const layers=map.getStyle().layers.filter(layer=>'source-layer' in layer&&SELECTABLE_LAYERS.includes(String(layer['source-layer']))).map(layer=>layer.id);
+   const hit=firstSelection(map.queryRenderedFeatures([[point.x-4,point.y-4],[point.x+4,point.y+4]],{layers}),release.current);
+   if(hit)choose(hit);
+   else{setTile(undefined);setSelection(null);setMessage('No public feature at this point in this release.');}
+  },
+  browse(map:MapGL){const {items,message:found}=visibleSelections(map.queryRenderedFeatures(),release.current,isCountry);setVisible(items);setMessage(found);},
+ };
+}
