@@ -80,8 +80,8 @@
   {
     "name": "report_not_compared_with_github",
     "file": "scripts/testing/pipeline_checks.py",
-    "old": "if headline != mine:",
-    "new": "if False:",
+    "old": "    if said != held:\n",
+    "new": "    if False:\n",
     "command": [
       "python3",
       "-m",

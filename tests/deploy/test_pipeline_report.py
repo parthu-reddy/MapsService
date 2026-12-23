@@ -133,7 +133,11 @@ class CleanShip(Case):
         ship = self.build(self.github(), last=1)['ships'][-1]
         self.assertEqual((ship['checks_seconds'], ship['publish_seconds'], ship['deploy_seconds']), (623, 296, 339.5))
         self.assertEqual(ship['runs'][0]['jobs'], {'verify': 617})
-        self.assertEqual(ship['waits'], dict(checks_to_publish_seconds=16, publish_to_deploy_seconds=7))
+        # The deploy waits for the pins (09:30:12), not for the end of the run (09:31:51).
+        self.assertEqual((ship['pins_seconds'], ship['waits']),
+                         (197, dict(checks_to_publish_seconds=16, publish_to_deploy_seconds=106)))
+        self.assertEqual((ship['checks_in_publish'], ship['runs'][1]['checks_seconds'], ship['runs'][1]['setup_seconds']),
+                         (False, None, {}))
         self.assertEqual(ship['deploy_stage_seconds'], {'pull': 61, 'up': 120.5})
         self.assertEqual((ship['published'], ship['commit'], ship['refused_runs'], ship['failed_runs']), (True, HEAD, 0, 0))
 
@@ -302,6 +306,108 @@ class ParallelRuns(Case):
         expected = self.run_of('parallel_clean')['span_seconds']
         run = self.run_of('parallel_clean', lambda jobs: jobs['go'].update(started_at='2026-12-23T08:00:00Z'))
         self.assertEqual(run['span_seconds'], expected)
+
+
+def published_with_checks(edit=None):
+    """A publish run whose `checks` job called foundation-checks: the gate, a build, pins and cleanup of the recorded
+    publish run moved to the hour of the hand-made parallel checks, whose jobs it lists as `checks / <name>`."""
+    held = recorded('clean_publish')
+    times = dict(gate=('10:00:04', '10:00:15'), app=('10:00:20', '10:01:48'), pins=('10:03:33', '10:03:45'),
+                 cleanup=('10:03:48', '10:05:00'))
+    held['run'].update(run_started_at='2026-12-23T10:00:00Z', updated_at='2026-12-23T10:05:02Z')
+    for job in held['jobs']['jobs']:
+        start, end = (f'2026-12-23T{t}Z' for t in times[job['name']])
+        job.update(started_at=start, completed_at=end)
+        for step in job['steps']:
+            step['started_at'] = start
+    held['jobs']['jobs'] += [dict(j, name='checks / ' + j['name']) for j in recorded('parallel_clean')['jobs']['jobs']]
+    if edit:
+        edit(held['run'], {j['name']: j for j in held['jobs']['jobs']})
+    listed = dict(databaseId=PARALLEL, status=held['run']['status'], conclusion=held['run']['conclusion'], headSha=HEAD,
+                  createdAt=held['run']['run_started_at'], attempt=1)
+    return listed, [held]
+
+
+class ChecksInsideThePublishRun(Case):
+    def ship(self, edit=None, checks=(), **options):
+        self.deploy('20261223T100352Z', '20261223T100900Z', 'new')
+        self.github = GitHub(checks=checks, publish=[published_with_checks(edit)])
+        return self.build(self.github, last=1, **options)['ships'][-1]
+
+    def test_the_checks_of_a_publish_run_are_read_like_a_checks_run(self):
+        run = self.ship()['runs'][0]
+        self.assertEqual(sorted(run['stage_seconds']), sorted(s for group in GROUPS for s in STAGES[group]))
+        self.assertEqual((run['stage_seconds']['go-race'], run['stages'], run['unreported']), (62, [], []))
+        self.assertEqual(sorted(run['setup_seconds']), sorted(GROUPS))  # `verify` only judges the groups
+        self.assertEqual(run['setup_seconds']['quick'], 60)
+        self.assertEqual((run['checks_seconds'], run['pins_seconds'], run['seconds'], run['span_seconds']),
+                         (209, 225, 302, 205))
+        self.assertEqual((run['jobs']['checks / go'], run['jobs']['pins']), (193, 12))
+        self.assertNotIn('unprintable', run['jobs'])
+
+    def test_a_ship_takes_its_checks_time_from_it_and_waits_from_pins(self):
+        ship = self.ship()
+        self.assertEqual((ship['checks_seconds'], ship['pins_seconds'], ship['publish_seconds'], ship['checks_in_publish']),
+                         (209, 225, 302, True))
+        self.assertEqual(ship['waits'], dict(checks_to_publish_seconds=None, publish_to_deploy_seconds=7))
+        text = report.table(dict(ships=[ship], problems=[], unreadable_receipts=[]))
+        head, row = (line.split('  ') for line in text.splitlines()[:2])
+        cells = dict(zip(filter(None, map(str.strip, head)), filter(None, map(str.strip, row))))
+        self.assertEqual((cells['checks s'], cells['pins s'], cells['wait pub s'], cells['wait dep s']),
+                         ('209', '225', '-', '7'))
+        self.assertIn('first job to verify 205 s', text)
+
+    def test_a_checks_run_of_the_ships_own_is_preferred(self):
+        ship = self.ship(checks=[row(CHECKS, '2026-12-23T09:00:00Z', ['clean_checks'])])
+        self.assertEqual((ship['checks_seconds'], ship['checks_in_publish'], ship['pins_seconds']), (623, False, 225))
+
+    def test_a_run_that_failed_after_pins_still_gives_the_times_up_to_them(self):
+        def cleanup_failed(run, jobs):
+            run['conclusion'] = jobs['cleanup']['conclusion'] = 'failure'
+        ship = self.ship(cleanup_failed)
+        self.assertEqual((ship['checks_seconds'], ship['pins_seconds'], ship['publish_seconds']), (209, 225, None))
+        self.assertEqual(ship['waits']['publish_to_deploy_seconds'], 7)
+
+    def test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt(self):
+        def cleanup_failed(run, jobs):
+            run['conclusion'] = jobs['cleanup']['conclusion'] = 'failure'
+        (self.evidence/'ship').mkdir(exist_ok=True)
+        for passed, skipped, expected in (
+                (True, False, (True, HEAD)), (False, False, (False, HEAD)), (True, True, (False, HEAD))):
+            with self.subTest(passed=passed, skip_publish=skipped):
+                (self.evidence/'ship/20261223T101000Z-ship.json').write_text(json.dumps(dict(
+                    schema_version=1, kind='ship', started='20261223T095800Z', finished='20261223T101000Z', elapsed_ms=720000,
+                    commit=HEAD, skip_publish=skipped, passed=passed, error_kind=None if passed else 'deploy_failed', stages=[])))
+                ship = self.ship(cleanup_failed)
+                self.assertEqual((ship['published'], ship['commit']), expected)
+
+    def test_a_run_still_cleaning_up_has_its_pins_and_is_read_again(self):
+        def running(run, jobs):
+            run.update(status='in_progress', conclusion=None)
+            jobs['cleanup'].update(conclusion=None, completed_at=None)
+        cache = self.tmp/'cache'
+        ship = self.ship(running, cache=cache)
+        self.assertEqual((ship['runs'][0]['outcome'], ship['pins_seconds'], ship['checks_seconds']), ('running', 225, 209))
+        self.assertEqual(list(cache.glob('*.json')), [])
+
+    def test_a_failed_check_names_its_job_and_stage_and_there_are_no_pins(self):
+        def failed(run, jobs):
+            run['conclusion'] = 'failure'
+            held = {j['name']: j for j in recorded('parallel_failed')['jobs']['jobs']}
+            for name, job in held.items():
+                jobs[f'checks / {name}'].update(job, name=f'checks / {name}')
+            jobs['pins']['conclusion'] = jobs['cleanup']['conclusion'] = 'skipped'
+        ship = self.ship(failed)
+        run = ship['runs'][0]
+        self.assertEqual((run['outcome'], run['stages'], run['pins_seconds']), ('failed', ['go-race'], None))
+        self.assertEqual([f['job'] for f in run['failed']], ['checks / go', 'checks / verify'])
+        self.assertEqual((ship['pins_seconds'], ship['checks_seconds']), (None, None))
+
+    def test_pins_carried_over_from_an_earlier_attempt_are_not_this_attempts(self):
+        def carried(run, jobs):
+            run['run_started_at'] = '2026-12-23T11:00:00Z'
+        run = self.ship(carried)['runs'][0]
+        self.assertEqual((run['pins_seconds'], run['checks_seconds']), (None, None))
 
 
 class NoPublish(Case):

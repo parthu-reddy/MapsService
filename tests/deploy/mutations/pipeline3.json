@@ -275,8 +275,8 @@
   {
     "name": "gate_not_needed",
     "file": "scripts/testing/pipeline_checks.py",
-    "old": "if 'gate' not in needs:",
-    "new": "if False:",
+    "old": "        if name not in needs:\n",
+    "new": "        if name not in needs and name != 'gate':\n",
     "command": [
       "python3",
       "-m",
@@ -301,8 +301,8 @@
   {
     "name": "skipped_gate_not_tried",
     "file": "scripts/testing/pipeline_checks.py",
-    "old": "if runs(job, dict(every, gate='skipped'), {}):",
-    "new": "if False:",
+    "old": "        if runs(job, dict(every, **{name: 'skipped'}), {}):\n",
+    "new": "        if name != 'gate' and runs(job, dict(every, **{name: 'skipped'}), {}):\n",
     "command": [
       "python3",
       "-m",
