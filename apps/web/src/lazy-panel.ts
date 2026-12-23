@@ -15,7 +15,9 @@ export class LoadBoundary extends Component<{failed:(retry:()=>void)=>ReactNode;
  }
 }
 
-export function lazyLoad<P extends object>(load:()=>Promise<ComponentType<P>>,failed:(retry:()=>void)=>ReactNode,fallback:(props:P)=>ReactNode=()=>null){
+/** `loaded` gives the component when its chunk has already arrived. It is then drawn at once: React holds back content for
+ * 300 ms after it has shown a fallback, even one that was needed for no time at all. */
+export function lazyLoad<P extends object>(load:()=>Promise<ComponentType<P>>,failed:(retry:()=>void)=>ReactNode,fallback:(props:P)=>ReactNode=()=>null,loaded:()=>ComponentType<P>|null=()=>null){
  // React keeps a rejected import for good, so a retry needs a new one.
  const request=()=>lazy(async()=>{
   const started=performance.now();
@@ -27,8 +29,9 @@ export function lazyLoad<P extends object>(load:()=>Promise<ComponentType<P>>,fa
  });
  let Loaded=request();
  return function LazyPanel(props:P){
-  const [attempt,setAttempt]=useState(0);
+  const [Present]=useState(loaded),[attempt,setAttempt]=useState(0);
   const retry=()=>{Loaded=request();setAttempt(n=>n+1);};
+  if(Present)return createElement(Present,props);
   return createElement(LoadBoundary,{key:attempt,failed,retry},createElement(Suspense,{fallback:fallback(props)},createElement(Loaded,props)));
  };
 }
