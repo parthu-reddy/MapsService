@@ -30,7 +30,7 @@ if(!out||preview&&!existsSync(DIST+'index.html')){console.error('usage: staging_
 if(preview&&!readdirSync(DIST+'assets').some(f=>f.endsWith('.js')&&readFileSync(DIST+'assets/'+f,'utf8').includes(ORIGIN+'/assets/'))){
  console.error('this build names no live map: build it with VITE_PUBLIC_MAP_RELEASE as above');process.exit(2);
 }
-const {chromium,webkit,devices}=createRequire(new URL('../../tests/e2e/package.json',import.meta.url))('@playwright/test');
+const {chromium,firefox,webkit,devices}=createRequire(new URL('../../tests/e2e/package.json',import.meta.url))('@playwright/test');
 mkdirSync(out,{recursive:true});
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json'};
 const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,AT='2026-12-23T10:00:00.000000Z',csrf='c'.repeat(43);
@@ -226,6 +226,20 @@ if(preview)await visit('remove',chromium,desktop,{signedIn:true,places:[{id:uuid
 });
 await visit('iphone',webkit,devices['iPhone 13'],{},async(p,check)=>{
  await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);
+});
+await visit('firefox',firefox,desktop,{},async(p,check)=>{
+ await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);
+});
+await visit('offline',chromium,desktop,{suggest:false},async(p,check)=>{
+ await check('map',()=>loads(p));
+ const box=field(p,'Search places, addresses, PIN codes'),found=p.getByLabel('Search PIN result').or(p.getByRole('heading',{name:/PIN 560001/}));
+ await check('a-search-waits-while-offline',async()=>{
+  await button(p,'Search places or PIN codes').click();await p.context().setOffline(true);await status(p,'Connection status','You\'re offline.');
+  await box.fill('560001');await box.press('Enter');
+  // Longer than the eight seconds a search may take with a connection.
+  await p.waitForTimeout(10000);await status(p,'Search status','Searching…',1000);need(!await found.count(),'it answered without a connection');
+ });
+ await check('and-goes-on-when-back',async()=>{await p.context().setOffline(false);await seen(found);need(!await p.getByText('You\'re offline.').count(),'the note stayed');});
 });
 if(preview)console.log('map files used: '+[...bundle.used].filter(n=>/^(styles|fonts)/.test(n)).sort().join(', '));
 writeFileSync(path.join(out,'report'+(only?'-'+only:'')+'.json'),JSON.stringify({origin:ORIGIN,finished_at_utc:new Date().toISOString(),results},null,2)+'\n');

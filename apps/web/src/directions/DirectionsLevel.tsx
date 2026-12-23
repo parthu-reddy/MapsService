@@ -20,13 +20,13 @@ import {StopField} from './StopField';
 import {Steps} from './Steps';
 import {addStop,dragged,emptyStops,MAX_STOPS,moveStop,removeStop,setStop,swapStops,typeStop,type StopRow} from './stops';
 import {useRouteMap,useStopPins,type Step,type StopPin} from './useRouteMap';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 type Props={map:MapGL|null;release?:ReleaseClient;routes?:RouteCapabilities;shown:boolean;suggest:boolean;endpointChoice?:EndpointChoice|null;
  locate:()=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
-const WAITING:RouteState={phase:'waiting',message:'Choose a start and a destination.',request:null,result:null,retryable:false};
-const DIMENSIONS=['Height (m)','Width (m)','Length (m)','Weight (kg)'];
+const WAITING:RouteState={phase:'waiting',message:LABEL.chooseAStartAnd,request:null,result:null,retryable:false};
+const DIMENSIONS=[LABEL.heightM,LABEL.widthM,LABEL.lengthM,LABEL.weightKg];
 // The sheet drags by a finger on its content; a finger on a drag handle is the handle's.
 const keepTouch=(event:Event)=>event.stopPropagation();
 
@@ -89,13 +89,13 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  const truck=profile==='truck',usable=(mode:string)=>!caps||caps.modes.some(m=>m.profile===mode&&m.available),missing=caps?unavailableModes(caps):'';
  const commit=()=>{if(draft.some((value,i)=>value!==vehicle[i]))setVehicle(draft);};
  const none=caps&&!caps.modes.some(m=>m.available);
- const message=note||(!caps&&seen?asked.error??'Checking routing availability…':none?COPY.route.notReady
-  :route.phase==='ready'?'Directions ready.':route.phase==='failed'?[route.message,failureHint(route.message)].filter(Boolean).join(' '):route.message);
+ const message=note||(!caps&&seen?asked.error??LABEL.checkingRoutingAvailability:none?COPY.route.notReady
+  :route.phase==='ready'?LABEL.directionsReady:route.phase==='failed'?[route.message,failureHint(route.message)].filter(Boolean).join(' '):route.message);
  const country=caps?.scope==='country_development',regional=caps?.scope==='regional_development';
- return <section ref={root} className="directions-panel" aria-label="Directions">
+ return <section ref={root} className="directions-panel" aria-label={LABEL.directions}>
   <div hidden={steps&&!!active}>
    <div className="stops">
-    <ol className="route-stops" aria-label="Ordered stops">{rows.map((row,i)=>{const n=i+1,name=stopName(i,rows.length);return <li key={rowID(row)} data-stop={row.key} data-over={over===i||undefined}>
+    <ol className="route-stops" aria-label={LABEL.orderedStops}>{rows.map((row,i)=>{const n=i+1,name=stopName(i,rows.length);return <li key={rowID(row)} data-stop={row.key} data-over={over===i||undefined}>
      <button type="button" className="stop-handle" data-handle={row.key} aria-label={'Reorder stop '+n} ref={el=>{el?.addEventListener('touchstart',keepTouch);}}
       onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current=i;}}
       onPointerMove={e=>{if(drag.current!==null)setOver(dragOver(e,drag.current));}}
@@ -110,36 +110,36 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
      </div>
     </li>;})}</ol>
     <div className="stop-actions">
-     <IconButton surface="none" label="Swap start and destination" onClick={()=>setRows(swapStops)}><ArrowUpDown size={20}/></IconButton>
+     <IconButton surface="none" label={LABEL.swapStartAndDestination} onClick={()=>setRows(swapStops)}><ArrowUpDown size={20}/></IconButton>
      <button type="button" disabled={rows.length>=MAX_STOPS} onClick={addOne}><Plus size={16} aria-hidden="true"/> Add stop</button>
-     <button type="button" onClick={()=>{setCleared(c=>c+1);setRows(emptyStops());}}>Clear route</button>
+     <button type="button" onClick={()=>{setCleared(c=>c+1);setRows(emptyStops());}}>{LABEL.clearRoute}</button>
     </div>
    </div>
    <div role="group" aria-describedby={missing?'route-modes-missing':undefined}>
-    <SegmentedControl label="Travel mode" value={profile} onChange={setProfile} options={MODES.map(m=>({...m,disabled:!usable(m.value)}))}/>
+    <SegmentedControl label={LABEL.travelMode} value={profile} onChange={setProfile} options={MODES.map(m=>({...m,disabled:!usable(m.value)}))}/>
    </div>
    {missing&&<p id="route-modes-missing" className="search-secondary">{missing}</p>}
-   <details><summary>More options</summary>
+   <details><summary>{LABEL.moreOptions}</summary>
     <Switch label="Truck" checked={truck} disabled={!truck&&!usable('truck')} onChange={on=>setProfile(on?'truck':MODES.find(m=>usable(m.value))?.value??'car')}>Truck</Switch>
-    {truck&&<fieldset><legend>Truck dimensions · SI units</legend>{DIMENSIONS.map((label,i)=><label key={label}>{label}<input aria-label={label} inputMode="decimal" maxLength={16} value={draft[i]}
+    {truck&&<fieldset><legend>{LABEL.truckDimensionsSiUnits}</legend>{DIMENSIONS.map((label,i)=><label key={label}>{label}<input aria-label={label} inputMode="decimal" maxLength={16} value={draft[i]}
       onChange={e=>setDraft(old=>old.map((v,j)=>i===j?e.target.value:v))} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter')commit();}}/></label>)}</fieldset>}
     <label><input type="checkbox" checked={ferry} disabled={!caps?.ferry_exclusion} onChange={e=>setFerry(e.target.checked)}/>Exclude ferries</label>
    </details>
-   <p role="status" aria-label="Directions status" aria-live="polite">{message}</p>
-   {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>Try again</button>}
-   {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>Cancel directions</button></>}
-   {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>Try again</button>}
-   {active&&result&&<>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>Got it</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label="Selected route summary">Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
+   <p role="status" aria-label={LABEL.directionsStatus} aria-live="polite">{message}</p>
+   {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>{LABEL.tryAgain}</button>}
+   {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>{LABEL.cancelDirections}</button></>}
+   {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>{LABEL.tryAgain}</button>}
+   {active&&result&&<>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
     {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
-   {caps&&<details><summary>About these directions</summary>
+   {caps&&<details><summary>{LABEL.aboutTheseDirections}</summary>
     {rows.map((row,i)=>row.endpoint&&<p key={rowID(row)} aria-label={'Stop '+(i+1)+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>)}
     {(country||regional)&&<p>{country?'India development directions use the existing OSM extract. Source access is checked; complete coverage and road-law validation remain pending. Other routes are offered between two stops less than 50 km apart.':'Regional development directions show one verified route. Native alternatives are unavailable.'}</p>}
     {!none&&<p className="routing-disclosure">{country?'India development routing · static-model estimate. No live traffic. No timezone database. Complete legal and geographic validation pending.':regional?'Regional development routing · static-model time estimate. No live traffic. One verified route; stops keep their exact visit order.':'Synthetic routing preview · static-model time estimate. No live traffic. Alternatives are available for two stops; added stops keep their exact visit order.'}</p>}
-    {active&&result&&<><div aria-label="Route endpoint snapping">{active.legs.map((l,i)=><p key={i}>Leg {i+1}: requested {active.requested_locations[i].lon}, {active.requested_locations[i].lat} → {active.requested_locations[i+1].lon}, {active.requested_locations[i+1].lat}. Routed path starts {l.coordinates[0].join(', ')} and ends {l.coordinates.at(-1)!.join(', ')}.</p>)}</div>
-     <details><summary>Route data and identity</summary><p>Selected route: <output aria-label="Selected route identity">{active.id}</output></p><p>Graph: {active.graph_release}<br/>Profile: {active.profile_release}<br/>Coverage: {result.coverage_snapshot}</p><p>Exact directed walk retained for the selected path. Saving preserves this calculation and its ordered stops.</p></details></>}
+    {active&&result&&<><div aria-label={LABEL.routeEndpointSnapping}>{active.legs.map((l,i)=><p key={i}>Leg {i+1}: requested {active.requested_locations[i].lon}, {active.requested_locations[i].lat} → {active.requested_locations[i+1].lon}, {active.requested_locations[i+1].lat}. Routed path starts {l.coordinates[0].join(', ')} and ends {l.coordinates.at(-1)!.join(', ')}.</p>)}</div>
+     <details><summary>{LABEL.routeDataAndIdentity}</summary><p>Selected route: <output aria-label={LABEL.selectedRouteIdentity}>{active.id}</output></p><p>Graph: {active.graph_release}<br/>Profile: {active.profile_release}<br/>Coverage: {result.coverage_snapshot}</p><p>Exact directed walk retained for the selected path. Saving preserves this calculation and its ordered stops.</p></details></>}
    </details>}
   </div>
   {steps&&active&&<Steps route={active} step={step} onStep={showStep} onBack={()=>{setSteps(false);setStep(null);focus.current='.route-steps-open';}}>
-   {result&&!release&&(!mapsIdentity||session?.authenticated&&result.road_inspection?.includes(selected))&&<Inspector label="Calculated route road metadata" key={'inspection:'+(result.save_selection??result.id)+':'+selected} target={result.save_selection?`routes/${result.save_selection}/${selected}`:null}/>}</Steps>}
+   {result&&!release&&(!mapsIdentity||session?.authenticated&&result.road_inspection?.includes(selected))&&<Inspector label={LABEL.calculatedRouteRoadMetadata} key={'inspection:'+(result.save_selection??result.id)+':'+selected} target={result.save_selection?`routes/${result.save_selection}/${selected}`:null}/>}</Steps>}
  </section>;
 }

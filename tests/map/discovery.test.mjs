@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(s==='../shell/copy'?'../shell/copy.ts':s==='./model'&&c.parentURL?.endsWith('/discovery.ts')?'./model.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {checkCountryPostcodeObservation,checkSearchPage,checkSuggestPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText,telephone}=await import('../../apps/web/src/map/discovery.ts');
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
 const feature={id:'osm:node:9007199254740993',osm_type:'node',osm_id:'9007199254740993',name:'<img onerror=alert(1)>',label:{text:'Second place',language:'en',basis:'source_name'},category:null,address:{street:'Literal text'},geometry:{type:'Point',coordinates:[77.602,12.97]},geometry_status:'available',supported_coverage:true};

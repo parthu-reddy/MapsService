@@ -3,7 +3,7 @@ import {checkPostalPoint,postalRequest,type PostalPoint} from '../map/postal';
 import type {ReleaseClient} from '../map/release';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {pointMessage} from './pin';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 const CHECKING=COPY.postal.checking;
@@ -31,13 +31,13 @@ export function PostalAtPoint({point,release,onPIN}:{point:[number,number];relea
   })();
   return ()=>{current=false;endTimer();controller.abort();};
  },[lon,lat,release,retry]);
- return <section className="postal-at-point" aria-label="Postal boundaries at this point"><h3>Postal boundaries at this point</h3>
-  <p role="status" aria-label="Postal boundary lookup status">{message}</p>
+ return <section className="postal-at-point" aria-label={LABEL.postalBoundariesAtThis}><h3>{LABEL.postalBoundariesAtThis}</h3>
+  <p role="status" aria-label={LABEL.postalBoundaryLookupStatus}>{message}</p>
   {message===CHECKING&&<SkeletonRows/>}
-  {result&&result.matches.length>0&&<ul aria-label="Postal boundary candidates">{result.matches.map(match=><li key={match.postal_code}>
+  {result&&result.matches.length>0&&<ul aria-label={LABEL.postalBoundaryCandidates}>{result.matches.map(match=><li key={match.postal_code}>
    <span>PIN {match.postal_code}{match.on_boundary&&' · on the boundary'}</span>
-   {onPIN&&<button aria-label={'Show boundary of PIN '+match.postal_code} onClick={()=>onPIN(match.postal_code)}>Show boundary</button>}
+   {onPIN&&<button aria-label={'Show boundary of PIN '+match.postal_code} onClick={()=>onPIN(match.postal_code)}>{LABEL.showBoundary}</button>}
   </li>)}</ul>}
-  {message===COPY.postal.lookupFailed&&<button onClick={()=>setRetry(n=>n+1)}>Retry postal boundary lookup</button>}
+  {message===COPY.postal.lookupFailed&&<button onClick={()=>setRetry(n=>n+1)}>{LABEL.retryPostalBoundaryLookup}</button>}
  </section>;
 }

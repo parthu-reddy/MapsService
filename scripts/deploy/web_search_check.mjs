@@ -5,7 +5,7 @@
 import {registerHooks} from 'node:module';
 import {fileURLToPath} from 'node:url';
 registerHooks({resolve(specifier, context, next) {
-  return next(['./model', './release'].includes(specifier) && context.parentURL?.endsWith('/discovery.ts') ? specifier + '.ts' : specifier, context);
+  return next(/^\.\.?\/[\w/-]+$/.test(specifier) && context.parentURL?.includes('/apps/web/src/') ? specifier + '.ts' : specifier, context);
 }});
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const {checkSearchPage, sameFeature} = await import(root + 'apps/web/src/map/discovery.ts');

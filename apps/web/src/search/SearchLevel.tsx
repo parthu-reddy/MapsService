@@ -17,7 +17,7 @@ import {createTypeahead} from './typeahead';
 import {useResultPins,type ResultPin} from './useResultPins';
 import {PrivateAreaCard,useYourStuff} from './useYourStuff';
 import type {Wanted} from './useFoundPlace';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 /** A nearby search another level asks for. `sequence` tells a repeated request from the last one. */
@@ -44,7 +44,7 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  const point=(next:[number,number]|null)=>{if(postalBoundaries)setLookup(previous=>({point:next,sequence:previous.sequence+1}));};
  /** `keep` leaves the found place as it is: a search for what is near it is not a new subject. */
  function clear(text:string,keep=false){point(null);if(!keep)onDrop();epoch.current.next();abort.current?.abort();timer.current?.();ahead.current?.stop();own.store.stop();setSuggestions([]);setBusy(false);setListed(null);setEndpoint(null);setPin(null);setObservedPIN(null);setAsked([]);setRaised(null);setMessage(text);}
- async function run(work:(signal:AbortSignal,token:number)=>Promise<void>,keep=false){clear('Searching…',keep);own.store.close();const c=new AbortController();abort.current=c;const token=epoch.current.next();setBusy(true);timer.current=onlineTimeout(()=>{if(epoch.current.current(token))clear(COPY.search.timedOut,keep);},8000);
+ async function run(work:(signal:AbortSignal,token:number)=>Promise<void>,keep=false){clear(LABEL.searching,keep);own.store.close();const c=new AbortController();abort.current=c;const token=epoch.current.next();setBusy(true);timer.current=onlineTimeout(()=>{if(epoch.current.current(token))clear(COPY.search.timedOut,keep);},8000);
   try{await work(c.signal,token);}catch(e){if(epoch.current.current(token))setMessage(e instanceof Error?e.message:COPY.search.unavailable);}finally{if(epoch.current.current(token)){timer.current?.();setBusy(false);}}
  }
  const active=(token:number)=>epoch.current.current(token);
@@ -60,7 +60,7 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  function submit(text:string){const next=entered(text);if('ask' in next){clear(COPY.search.twoWays);setAsked(next.ask);}else void search(next.query);}
  async function pois(category:string,centre:[number,number],radius:number,clamped:boolean,keep=false){await run(async(signal,token)=>{
   const v=await discoveryRequest<SearchPage>('pois',new URLSearchParams({category,lon:String(centre[0]),lat:String(centre[1]),radius_m:String(radius),limit:'10',lang:'en'}),signal,release);if(!active(token))return;
-  accept(v);if(clamped&&v.features.length)setMessage('Showing nearest. Zoom in for more.');
+  accept(v);if(clamped&&v.features.length)setMessage(LABEL.showingNearestZoomIn);
  },keep);}
  /** The category, searched around the middle of the part of the map the sheet leaves free. */
  function visible(category:string){
@@ -73,7 +73,7 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  }
  useEffect(()=>{if(request){setQuery('');void pois(request.category,request.point,1000,false,true);}},[request?.sequence]);
  function change(text:string){
-  const next=text.slice(0,128);setQuery(next);clear(next?COPY.search.changed:'Search cleared.');
+  const next=text.slice(0,128);setQuery(next);clear(next?COPY.search.changed:LABEL.searchCleared);
   const centre=map?.getCenter().wrap();ahead.current?.type(next,centre?[centre.lng,centre.lat]:null);
   if(privateContent)own.store.type(next);
  }
@@ -96,28 +96,28 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  // The field has its own button of this name while it holds text.
  const clearable=!query&&(busy||!!(listed||endpoint||pin||observedPIN||asked.length));
  // Last in the list, so an answer that arrives late moves no public suggestion.
- const mine=own.items.map(item=>({item,id:'yours:'+item.id,group:'Your stuff',label:item.label.slice(0,200),secondary:'Private area',category:null}));
+ const mine=own.items.map(item=>({item,id:'yours:'+item.id,group:LABEL.yourStuff,label:item.label.slice(0,200),secondary:LABEL.privateArea,category:null}));
  const postal=postalBoundaries&&lookup.point&&<PostalAtPoint key={lookup.sequence} point={lookup.point} release={release} onPIN={onPIN}/>;
- if(!available)return <section className="search-level" aria-label="Location search"><p role="status">{COPY.search.notYet}</p></section>;
- return <><section className="search-level" aria-label="Location search">
-  <div data-search-field><SearchField className="search-box" label="Search places, addresses, PIN codes" placeholder="Search places or PIN codes" value={query} onChange={change} optionsLabel="Suggestions" onSubmit={submit}
+ if(!available)return <section className="search-level" aria-label={LABEL.locationSearch}><p role="status">{COPY.search.notYet}</p></section>;
+ return <><section className="search-level" aria-label={LABEL.locationSearch}>
+  <div data-search-field><SearchField className="search-box" label={LABEL.searchPlacesAddressesPin} placeholder={LABEL.searchPlacesOrPin} value={query} onChange={change} optionsLabel="Suggestions" onSubmit={submit}
    onSelect={id=>{const option=options.find(o=>o.id===id),saved=mine.find(o=>o.id===id);if(option)choose(option);else if(saved)openOwn(saved.item);}}
    options={[...options,...mine].map(o=>({id:o.id,group:o.group,content:<OptionRow option={o}/>}))}
-   trailing={<IconButton surface="none" label="Search" onClick={()=>submit(query)}><Search size={20}/></IconButton>}/></div>
-  {!query.trim()&&options.length>0&&<button onClick={()=>{forget();setForgotten(n=>n+1);}}>Clear recent searches</button>}
-  <ChipRow label="Place categories">{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} disabled={!map} onClick={()=>visible(c.value)}>{c.label}</Chip>)}</ChipRow>
-  {busy&&<button onClick={()=>clear(COPY.search.cancelled)}>Cancel search</button>}
-  {clearable&&<button onClick={()=>clear('Search cleared.')}>Clear search</button>}
-  <p role="status" aria-label="Search status" aria-live="polite">{message}</p>
+   trailing={<IconButton surface="none" label={LABEL.search} onClick={()=>submit(query)}><Search size={20}/></IconButton>}/></div>
+  {!query.trim()&&options.length>0&&<button onClick={()=>{forget();setForgotten(n=>n+1);}}>{LABEL.clearRecentSearches}</button>}
+  <ChipRow label={LABEL.placeCategories}>{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} disabled={!map} onClick={()=>visible(c.value)}>{c.label}</Chip>)}</ChipRow>
+  {busy&&<button onClick={()=>clear(COPY.search.cancelled)}>{LABEL.cancelSearch}</button>}
+  {clearable&&<button onClick={()=>clear(LABEL.searchCleared)}>{LABEL.clearSearch}</button>}
+  <p role="status" aria-label={LABEL.searchStatus} aria-live="polite">{message}</p>
   {own.area&&<PrivateAreaCard area={own.area} onClose={own.store.close}/>}
   {asked.length>0&&<div className="level-links">{asked.map(r=><button key={r.order} onClick={()=>void search(r.query)}>{r.label}</button>)}</div>}
-  {pin&&<div><p aria-label="Search PIN result">IN:{pin.postal_code} · {pin.state}</p><p aria-label="PIN source">{pin.release.source_kind==='synthetic'?'Synthetic postal directory':'Selected postal office directory'} · source review pending; coverage unverified.</p><ul aria-label="PIN offices">{pin.offices.map(o=><li key={o.source_office_id}>{o.name} · status {o.status}</li>)}</ul>{pin.geometry_available&&onPIN&&<button onClick={()=>onPIN(pin.postal_code)}>Show boundary</button>}</div>}
-  {observedPIN&&<p aria-label="Search PIN result">IN:{observedPIN} · OSM observation · coverage incomplete</p>}
-  {listed&&<><ul className="result-list" aria-label="Search results">{listed.page.features.map((f,i)=>{const Icon=categoryIcon(f.category),at=featurePoint(f),about='search-result-'+i;return <li key={f.id}>
+  {pin&&<div><p aria-label={LABEL.searchPinResult}>IN:{pin.postal_code} · {pin.state}</p><p aria-label={LABEL.pinSource}>{pin.release.source_kind==='synthetic'?LABEL.syntheticPostalDirectory:LABEL.selectedPostalOfficeDirectory} · source review pending; coverage unverified.</p><ul aria-label={LABEL.pinOffices}>{pin.offices.map(o=><li key={o.source_office_id}>{o.name} · status {o.status}</li>)}</ul>{pin.geometry_available&&onPIN&&<button onClick={()=>onPIN(pin.postal_code)}>{LABEL.showBoundary}</button>}</div>}
+  {observedPIN&&<p aria-label={LABEL.searchPinResult}>IN:{observedPIN} · OSM observation · coverage incomplete</p>}
+  {listed&&<><ul className="result-list" aria-label={LABEL.searchResults}>{listed.page.features.map((f,i)=>{const Icon=categoryIcon(f.category),at=featurePoint(f),about='search-result-'+i;return <li key={f.id}>
     <button onClick={()=>select(f)} aria-label={'Select '+f.id} aria-describedby={about} onPointerEnter={()=>setRaised(f.id)} onPointerLeave={()=>setRaised(null)} onFocus={()=>setRaised(f.id)} onBlur={()=>setRaised(null)}>
      <Icon size={20} aria-hidden="true"/><span className="search-line"><span>{f.label.text}</span><span id={about} className="search-secondary">{addressLine(f.address)}{at&&listed.centre&&<> · {distanceText(metres(listed.centre,at))}<span className="visually-hidden"> from the map centre</span></>}</span></span></button></li>;})}</ul>
    {listed.page.next_cursor&&<p>{COPY.search.more}</p>}
-   <details><summary>About these results</summary><SearchProvenance page={listed.page} release={release} countrySearch={countrySearch}/></details></>}
-  {endpoint&&<div aria-label="Search route endpoint" role="group"><p>{endpoint.label} · {endpoint.point.join(', ')}</p><div className="place-actions"><button onClick={()=>onEndpoint({endpoint,destination:true,sequence:++choice.current})}>Directions to here</button><button onClick={()=>onEndpoint({endpoint,destination:false,sequence:++choice.current})}>Directions from here</button><button onClick={()=>onWhatsHere(endpoint.point)}>What&apos;s here</button></div></div>}
+   <details><summary>{LABEL.aboutTheseResults}</summary><SearchProvenance page={listed.page} release={release} countrySearch={countrySearch}/></details></>}
+  {endpoint&&<div aria-label={LABEL.searchRouteEndpoint} role="group"><p>{endpoint.label} · {endpoint.point.join(', ')}</p><div className="place-actions"><button onClick={()=>onEndpoint({endpoint,destination:true,sequence:++choice.current})}>{LABEL.directionsToHere}</button><button onClick={()=>onEndpoint({endpoint,destination:false,sequence:++choice.current})}>{LABEL.directionsFromHere}</button><button onClick={()=>onWhatsHere(endpoint.point)}>What&apos;s here</button></div></div>}
  </section>{postal}</>;
 }

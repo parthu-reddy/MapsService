@@ -8,7 +8,7 @@ import {PrivateBoundaryLookup} from '../map/PrivateBoundaryLookup';
 import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
-import {COPY} from './copy';
+import {COPY,LABEL} from './copy';
 import {onlineTimeout} from '../online';
 
 type Props={save?:(target:Target)=>ReactNode;pin:Pin;release?:ReleaseClient;countrySearch:boolean;addressAvailable:boolean;postalAvailable:boolean;privateAreas:boolean;
@@ -17,12 +17,12 @@ type Props={save?:(target:Target)=>ReactNode;pin:Pin;release?:ReleaseClient;coun
 /** Everything about one dropped pin. The address and the PIN are asked for at once and answer on their own, so one that
  * fails never hides the other. Give it a key per pin: a newer pin then cancels what the older one asked for. */
 export function WhatsHere({pin,release,countrySearch,addressAvailable,postalAvailable,privateAreas,onDirections,onPIN,onPlace,save}:Props){
- return <section className="whats-here" aria-label="What's here">
+ return <section className="whats-here" aria-label={LABEL.whatsHere}>
   <Coordinates point={pin.point}/>
-  <div className="level-links"><button onClick={()=>onDirections(true)}>Directions to here</button><button onClick={()=>onDirections(false)}>Directions from here</button></div>
-  {save?.({point:pin.point,name:'Dropped pin'})}
-  {addressAvailable?<Address point={pin.point} release={release} countrySearch={countrySearch} onPlace={onPlace}/>:<section aria-label="Address"><h3>Address or nearest place</h3><p>Place search is not available yet.</p></section>}
-  <section aria-label="PIN code">{postalAvailable?<PostalAtPoint point={pin.point} release={release} onPIN={onPIN}/>:<><h3>PIN code</h3><p>{COPY.postal.notHere}</p></>}</section>
+  <div className="level-links"><button onClick={()=>onDirections(true)}>{LABEL.directionsToHere}</button><button onClick={()=>onDirections(false)}>{LABEL.directionsFromHere}</button></div>
+  {save?.({point:pin.point,name:LABEL.droppedPin})}
+  {addressAvailable?<Address point={pin.point} release={release} countrySearch={countrySearch} onPlace={onPlace}/>:<section aria-label={LABEL.address}><h3>{LABEL.addressOrNearestPlace}</h3><p>{LABEL.placeSearchIsNot}</p></section>}
+  <section aria-label={LABEL.pinCode}>{postalAvailable?<PostalAtPoint point={pin.point} release={release} onPIN={onPIN}/>:<><h3>{LABEL.pinCode}</h3><p>{COPY.postal.notHere}</p></>}</section>
   {privateAreas&&<PrivateBoundaryLookup point={pin.point} sequence={pin.sequence}/>}
  </section>;
 }
@@ -33,9 +33,9 @@ function Coordinates({point:[lon,lat]}:{point:[number,number]}){
   try{await navigator.clipboard.writeText(value);setMessage('Copied '+order+'.');}
   catch{setMessage(COPY.search.copyByHand);}
  }
- return <section aria-label="Coordinates"><dl>{[['longitude, latitude',lon+', '+lat],['latitude, longitude',lat+', '+lon]].map(([order,value])=>
-  <div key={order} className="coordinate-row"><dt>{order[0].toUpperCase()+order.slice(1)}</dt><dd><span>{value}</span><button aria-label={'Copy '+order} onClick={()=>void copy(order,value)}>Copy</button></dd></div>)}</dl>
-  <p role="status" aria-label="Copy status">{message}</p>
+ return <section aria-label={LABEL.coordinates}><dl>{[['longitude, latitude',lon+', '+lat],['latitude, longitude',lat+', '+lon]].map(([order,value])=>
+  <div key={order} className="coordinate-row"><dt>{order[0].toUpperCase()+order.slice(1)}</dt><dd><span>{value}</span><button aria-label={'Copy '+order} onClick={()=>void copy(order,value)}>{LABEL.copy}</button></dd></div>)}</dl>
+  <p role="status" aria-label={LABEL.copyStatus}>{message}</p>
  </section>;
 }
 
@@ -58,12 +58,12 @@ function Address({point:[lon,lat],release,countrySearch,onPlace}:{point:[number,
  },[lon,lat,release,retry]);
  const {page,error}=found,nearest=page?.features[0],others=page?.features.slice(1)??[];
  const show=(id:string)=>page&&onPlace({id,release:page.release.release_id,index:page.release.index_release});
- return <section aria-label="Address"><h3>Address or nearest place</h3>
-  <p role="status" aria-label="Address lookup status">{error??(!page?'Looking up the address…':nearest?COPY.search.nearest:COPY.search.none)}</p>
+ return <section aria-label={LABEL.address}><h3>{LABEL.addressOrNearestPlace}</h3>
+  <p role="status" aria-label={LABEL.addressLookupStatus}>{error??(!page?LABEL.lookingUpTheAddress:nearest?COPY.search.nearest:COPY.search.none)}</p>
   {!page&&!error&&<SkeletonRows/>}
-  {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry address lookup</button>}
-  {nearest&&<><h4>{nearest.label.text}</h4><p>{nearest.id} · {nearest.geometry_status}</p><AddressList address={nearest.address}/><button onClick={()=>show(nearest.id)} aria-label={'Select '+nearest.id}>Select</button></>}
-  {others.length>0&&<ul aria-label="Other places near this point">{others.map(f=><li key={f.id}><span>{f.label.text}<small>{f.id} · {f.address['addr:state']??'State unknown'}</small></span><button onClick={()=>show(f.id)} aria-label={'Select '+f.id}>Select</button></li>)}</ul>}
+  {error&&<button onClick={()=>setRetry(n=>n+1)}>{LABEL.retryAddressLookup}</button>}
+  {nearest&&<><h4>{nearest.label.text}</h4><p>{nearest.id} · {nearest.geometry_status}</p><AddressList address={nearest.address}/><button onClick={()=>show(nearest.id)} aria-label={'Select '+nearest.id}>{LABEL.select}</button></>}
+  {others.length>0&&<ul aria-label={LABEL.otherPlacesNearThis}>{others.map(f=><li key={f.id}><span>{f.label.text}<small>{f.id} · {f.address['addr:state']??LABEL.stateUnknown}</small></span><button onClick={()=>show(f.id)} aria-label={'Select '+f.id}>{LABEL.select}</button></li>)}</ul>}
   {page&&<SearchProvenance page={page} release={release} countrySearch={countrySearch}/>}
  </section>;
 }

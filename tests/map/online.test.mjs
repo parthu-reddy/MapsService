@@ -45,5 +45,5 @@ test('a pinned release waits with its question, and the start of the page does n
 test('only questions wait: nothing that saves is sent later, unseen',async()=>{
  const src=new URL('../../apps/web/src/',import.meta.url),users=[];
  for(const file of (await readdir(src,{recursive:true})).filter(f=>/\.tsx?$/.test(f)))if(/\bsendOnline\(/.test(await readFile(new URL(file,src),'utf8')))users.push(file);
- assert.deepEqual(users.sort(),['map/directions.ts','map/discovery.ts','map/postal.ts','map/release.ts','online.ts']);
+ assert.deepEqual(users.sort(),['map/directions.ts','map/discovery.ts','map/postal.ts','map/release.ts']);
 });

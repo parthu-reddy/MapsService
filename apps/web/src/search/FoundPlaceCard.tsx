@@ -13,7 +13,7 @@ import {ShareView} from '../shell/ShareView';
 import {CATEGORIES,categoryWords} from './categories';
 import {detailRows,featurePoint,placeHeading} from './results';
 import type {Found} from './useFoundPlace';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 
 type Props={save?:(target:Target)=>ReactNode;map:MapGL|null;found:Found|null;shown:boolean;release?:ReleaseClient;countrySearch:boolean;postalAvailable:boolean;sharing:ComponentProps<typeof ShareView>;
  onDirections:(choice:EndpointChoice)=>void;onPIN?:(code:string)=>void;onNearby:(category:string,point:[number,number])=>void;onCancel:()=>void;onSearch:()=>void};
@@ -48,31 +48,31 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
  const choice=useRef(0),[copied,setCopied]=useState({sequence:0,message:''});
  if(!found)return null;
  const {place,loading,sequence}=found;
- const status=<p role="status" aria-label="Search status" aria-live="polite">{found.message}</p>;
- if(!place)return <section className="found-place" aria-label="Selected search detail">{status}{loading?<><SkeletonRows/><button onClick={onCancel}>Cancel search</button></>:<button onClick={onSearch}>Search again</button>}</section>;
+ const status=<p role="status" aria-label={LABEL.searchStatus} aria-live="polite">{found.message}</p>;
+ if(!place)return <section className="found-place" aria-label={LABEL.selectedSearchDetail}>{status}{loading?<><SkeletonRows/><button onClick={onCancel}>{LABEL.cancelSearch}</button></>:<button onClick={onSearch}>{LABEL.searchAgain}</button>}</section>;
  const {feature,page,ref}=place,endpoint=featureEndpoint(feature,page.release),centre=featurePoint(feature),rows=detailRows(feature.details),kind=categoryWords(feature.category),{title,where}=placeHeading(feature);
  const directions=(destination:boolean)=>endpoint&&onDirections({endpoint,destination,sequence:++choice.current});
  async function copy(){const [lon,lat]=endpoint!.point;
   try{await navigator.clipboard.writeText(lat+', '+lon);setCopied({sequence,message:COPY.search.copied});}
   catch{setCopied({sequence,message:COPY.search.copyFailed});}
  }
- return <section className="found-place" aria-label="Selected search detail">
+ return <section className="found-place" aria-label={LABEL.selectedSearchDetail}>
   <h3>{title}</h3>
   {kind&&<p className="found-kind">{kind}</p>}
   {where&&<p className="found-where">{where}</p>}
   {!endpoint&&<p>{COPY.search.noPoint}</p>}
-  <div className="place-actions" role="group" aria-label="Search route endpoint">
-   {endpoint&&<><Button variant="secondary" onClick={()=>directions(true)}>Directions to here</Button><Button variant="secondary" onClick={()=>directions(false)}>Directions from here</Button><Button variant="secondary" onClick={()=>void copy()}>Copy</Button></>}
+  <div className="place-actions" role="group" aria-label={LABEL.searchRouteEndpoint}>
+   {endpoint&&<><Button variant="secondary" onClick={()=>directions(true)}>{LABEL.directionsToHere}</Button><Button variant="secondary" onClick={()=>directions(false)}>{LABEL.directionsFromHere}</Button><Button variant="secondary" onClick={()=>void copy()}>{LABEL.copy}</Button></>}
    {shown&&<ShareView {...sharing}/>}
   </div>
   {endpoint&&save?.({point:endpoint.point,name:title,ref:feature.id})}
-  <p role="status" aria-label="Copy status">{copied.sequence===sequence?copied.message:''}</p>
+  <p role="status" aria-label={LABEL.copyStatus}>{copied.sequence===sequence?copied.message:''}</p>
   {status}
-  {rows.length>0&&<section aria-label="From OpenStreetMap"><h4>From OpenStreetMap</h4><dl>{rows.map(row=><div key={row.key}><dt>{row.term}</dt><dd>{
+  {rows.length>0&&<section aria-label={LABEL.fromOpenstreetmap}><h4>{LABEL.fromOpenstreetmap}</h4><dl>{rows.map(row=><div key={row.key}><dt>{row.term}</dt><dd>{
    row.href?<a href={row.href} {...row.key==='website'?{target:'_blank',rel:'noopener noreferrer nofollow'}:{}}>{row.lines[0]}</a>:row.lines.map((line,i)=><span key={i}>{line}</span>)}</dd></div>)}</dl></section>}
-  {postalAvailable&&endpoint&&<section aria-label="PIN code"><PostalAtPoint key={sequence} point={endpoint.point} release={release} onPIN={onPIN}/></section>}
-  {centre&&<section aria-label="Nearby"><h4>Nearby</h4><ChipRow label="Place categories">{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} onClick={()=>onNearby(c.value,centre)}>{c.label}</Chip>)}</ChipRow></section>}
-  <details key={feature.id}><summary>About this data</summary>
+  {postalAvailable&&endpoint&&<section aria-label={LABEL.pinCode}><PostalAtPoint key={sequence} point={endpoint.point} release={release} onPIN={onPIN}/></section>}
+  {centre&&<section aria-label={LABEL.nearby}><h4>{LABEL.nearby}</h4><ChipRow label={LABEL.placeCategories}>{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} onClick={()=>onNearby(c.value,centre)}>{c.label}</Chip>)}</ChipRow></section>}
+  <details key={feature.id}><summary>{LABEL.aboutThisData}</summary>
    <AddressList address={feature.address}/>
    <p>{feature.id} · {feature.geometry_status}</p>
    {endpoint&&<p>Latitude, longitude: {endpoint.point[1]}, {endpoint.point[0]}</p>}

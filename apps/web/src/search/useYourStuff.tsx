@@ -4,6 +4,7 @@ import type {SavedArea} from '../areas/saved';
 import {boundsOf} from '../map/uncover';
 import {usePrivateScope,useSession} from '../Session';
 import {areaText,YourStuff} from './private-suggest';
+import {LABEL} from '../shell/copy';
 
 const SOURCE='found-private-area',FILL=SOURCE+'-fill',LINE=SOURCE+'-line';
 /** The lookup of the account's saved areas, registered as private content, with the opened area drawn on the map. */
@@ -38,5 +39,5 @@ export function useYourStuff(map:MapGL|null,onPrivateFocus:()=>void,onShowMap:()
 }
 
 export function PrivateAreaCard({area,onClose}:{area:SavedArea;onClose:()=>void}){
- return <article aria-label="Private area"><h3>{area.document.name}</h3><p>Private</p>{area.summary&&<p>Area {areaText(area.summary.area_m2)}</p>}<button onClick={onClose}>Close</button></article>;
+ return <article aria-label={LABEL.privateArea}><h3>{area.document.name}</h3><p>{LABEL.private}</p>{area.summary&&<p>Area {areaText(area.summary.area_m2)}</p>}<button onClick={onClose}>{LABEL.close}</button></article>;
 }

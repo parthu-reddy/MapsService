@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {readFile} from 'node:fs/promises';
-registerHooks({resolve(specifier,context,nextResolve){return nextResolve(specifier==='../shell/copy'?'../shell/copy.ts':specifier==='../areas/response'&&context.parentURL?.endsWith('/analyses.ts')?specifier+'.ts':['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {MANEUVER_TYPES,checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
 const {ReleaseClient}=await import('../../apps/web/src/map/release.ts');
 const hash=c=>'sha256:'+c.repeat(64);

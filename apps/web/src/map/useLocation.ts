@@ -5,9 +5,9 @@ import {headingOf,locationFix,outsideCoverage} from './location';
 import {locationMarker} from './location-marker';
 import {RequestEpoch} from './model';
 import {forgetView} from './view-state';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 
-const HELD='View sharing is paused to protect your location.';
+const HELD=LABEL.viewSharingIsPaused;
 const STOPPED='Following stopped. Your location stays shown in this tab. '+HELD;
 const REVOKED=COPY.location.revoked;
 /** How far, in screen pixels, another camera move may leave the fix from the middle before following ends. */
@@ -18,7 +18,7 @@ const refused=(error:{code:number})=>error.code===1?COPY.location.denied:error.c
  * `sensitive` stays true after a fix, so that the camera is never remembered or shared again in this tab. Coordinates
  * live only in the marker and the camera. */
 export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL|null>;isCountry:boolean;onAsked:()=>void;onShown:()=>void}){
- const [message,setMessage]=useState('Your location is used only when you choose Locate me.'),[locating,setLocating]=useState(false);
+ const [message,setMessage]=useState(LABEL.yourLocationIsUsed),[locating,setLocating]=useState(false);
  // `problem` is a request that failed: its message is then seen, and not only read out.
  const [shown,setShown]=useState(false),[following,setFollowing]=useState(false),[problem,setProblem]=useState(false);
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),epoch=useRef(new RequestEpoch()),marker=useRef<ReturnType<typeof locationMarker>|null>(null),sensitive=useRef(false);

@@ -2,7 +2,7 @@ import {telephone,type PlaceDetails,type SearchFeature,type Suggestion} from '..
 import {boundsOf} from '../map/uncover';
 import {readings,type Reading} from './readings';
 import type {Recent} from './recents';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 
 export const NO_MATCHES=COPY.search.none;
 export type Choice={type:'recent';recent:Recent}|{type:'coordinate';reading:Reading}|{type:'pin';code:string}|{type:'place';id:string};
@@ -10,11 +10,11 @@ export type Option={id:string;group:'Recent'|'Coordinates'|'PIN codes'|'Places';
 /** An empty field offers what was searched before; text offers its coordinate readings, then the server's suggestions.
  * Coordinates are answered here, so the server's own are dropped. */
 export function searchOptions(query:string,recent:readonly Recent[],suggestions:readonly Suggestion[]):Option[]{
- if(!query.trim())return recent.map((entry,i):Option=>({id:'recent:'+i,group:'Recent',label:entry.place?.label??entry.text,secondary:entry.place?.secondary??'Search again',category:null,choice:{type:'recent',recent:entry}}));
+ if(!query.trim())return recent.map((entry,i):Option=>({id:'recent:'+i,group:'Recent',label:entry.place?.label??entry.text,secondary:entry.place?.secondary??LABEL.searchAgain,category:null,choice:{type:'recent',recent:entry}}));
  const group=(kind:Suggestion['kind'],name:'PIN codes'|'Places',choice:(s:Suggestion)=>Choice)=>suggestions.filter(s=>s.kind===kind)
   .map((s):Option=>({id:s.kind+':'+s.id,group:name,label:s.label,secondary:s.secondary,category:s.category||null,choice:choice(s)}));
  return [
-  ...readings(query).map((reading):Option=>({id:'coordinate:'+reading.order,group:'Coordinates',label:reading.label,secondary:'Coordinate',category:null,choice:{type:'coordinate',reading}})),
+  ...readings(query).map((reading):Option=>({id:'coordinate:'+reading.order,group:'Coordinates',label:reading.label,secondary:LABEL.coordinate,category:null,choice:{type:'coordinate',reading}})),
   ...group('pin_code','PIN codes',s=>({type:'pin',code:s.id.slice(4)})),
   ...group('place','Places',s=>({type:'place',id:s.id})),
  ];
@@ -49,10 +49,10 @@ export function placeHeading({name,label}:Pick<SearchFeature,'name'|'label'>):{t
  return name&&full.startsWith(name+', ')?{title:name,where:full.slice(name.length+2)}:{title:full,where:''};
 }
 export function addressLine(address:SearchFeature['address']):string{
- return ['addr:housenumber','addr:street','addr:city','addr:state'].map(k=>address[k]).filter(Boolean).join(', ')||'State unknown';
+ return ['addr:housenumber','addr:street','addr:city','addr:state'].map(k=>address[k]).filter(Boolean).join(', ')||LABEL.stateUnknown;
 }
 export type DetailRow={key:keyof PlaceDetails;term:string;lines:string[];href?:string};
-const ACCESS:Record<string,string>={yes:'Wheelchair accessible',no:'Not wheelchair accessible',limited:'Limited wheelchair access',designated:'Designated for wheelchair users'};
+const ACCESS:Record<string,string>={yes:LABEL.wheelchairAccessible,no:LABEL.notWheelchairAccessible,limited:LABEL.limitedWheelchairAccess,designated:LABEL.designatedForWheelchairUsers};
 const list=(v:string)=>v.split(';').map(part=>part.trim()).filter(Boolean);
 /** A link only for an https address without credentials; anything else stays text. */
 function site(value:string):{text:string;href?:string}{
@@ -63,12 +63,12 @@ function site(value:string):{text:string;href?:string}{
 export function detailRows(details:PlaceDetails={}):DetailRow[]{
  const rows:DetailRow[]=[];
  const add=(key:keyof PlaceDetails,term:string,make:(value:string)=>Omit<DetailRow,'key'|'term'>)=>{const value=details[key];if(value)rows.push({key,term,...make(value)});};
- add('opening_hours','Opening hours',v=>({lines:list(v)}));
- add('phone','Phone',v=>({lines:[v],href:telephone(v)}));
- add('website','Website',v=>{const {text,href}=site(v);return {lines:[text],href};});
- add('wheelchair','Wheelchair access',v=>({lines:[Object.hasOwn(ACCESS,v)?ACCESS[v]:v]}));
- add('cuisine','Cuisine',v=>({lines:[list(v).map(part=>part.replace(/_/g,' ')).join(', ')]}));
- add('brand','Brand',v=>({lines:[v]}));
- add('operator','Operator',v=>({lines:[v]}));
+ add('opening_hours',LABEL.openingHours,v=>({lines:list(v)}));
+ add('phone',LABEL.phone,v=>({lines:[v],href:telephone(v)}));
+ add('website',LABEL.website,v=>{const {text,href}=site(v);return {lines:[text],href};});
+ add('wheelchair',LABEL.wheelchairAccess,v=>({lines:[Object.hasOwn(ACCESS,v)?ACCESS[v]:v]}));
+ add('cuisine',LABEL.cuisine,v=>({lines:[list(v).map(part=>part.replace(/_/g,' ')).join(', ')]}));
+ add('brand',LABEL.brand,v=>({lines:[v]}));
+ add('operator',LABEL.operator,v=>({lines:[v]}));
  return rows;
 }

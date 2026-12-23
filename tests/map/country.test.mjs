@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(s==='./release'&&c.parentURL?.endsWith('/country.ts')?'./release.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {countryMap,countryOption}=await import('../../apps/web/src/map/country.ts');
 test('country discovery is optional and its independent archive remains local, bounded and credential free',async()=>{
  const oldFetch=globalThis.fetch,oldLocation=globalThis.location;

@@ -1,5 +1,6 @@
 import {coordinate} from '../map/model';
 import type {Endpoint} from '../map/discovery';
+import {LABEL} from '../shell/copy';
 
 export type StopRow={key:number;endpoint:Endpoint|null;text:string};
 export const MAX_STOPS=16;
@@ -29,5 +30,5 @@ export const swapStops=(rows:Rows):Rows=>[...rows].reverse();
 export const complete=(rows:Rows)=>rows.every(r=>r.endpoint!==null);
 /** A stop moved on the map. One that began at a saved place still tells where that is. */
 export function dragged(point:readonly [number,number],from?:Endpoint|null):Endpoint{
- return {label:'Dropped pin',id:'coordinate',point:coordinate(point[0].toFixed(7),point[1].toFixed(7)),...(from?.saved?{saved:true}:{})};
+ return {label:LABEL.droppedPin,id:'coordinate',point:coordinate(point[0].toFixed(7),point[1].toFixed(7)),...(from?.saved?{saved:true}:{})};
 }

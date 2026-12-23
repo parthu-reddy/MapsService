@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(s==='./release'&&c.parentURL?.endsWith('/terrain.ts')?'./release.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {parseTerrain,terrainPrefix,terrainSource,terrainIdentity,loadTerrain}=await import('../../apps/web/src/map/terrain.ts');
 
 const origin='https://maps.example',url=origin+'/maps-service/api/v1/terrain/capabilities.json',release='sha256:'+'a'.repeat(64);

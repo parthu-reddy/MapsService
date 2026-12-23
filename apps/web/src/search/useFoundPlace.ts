@@ -4,7 +4,7 @@ import {RequestEpoch,type PublicSelection} from '../map/model';
 import type {ReleaseClient} from '../map/release';
 import {addressLine} from './results';
 import {remember} from './recents';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 /** A place to open: its id, and what it was when the visitor saw it, where they did. */
@@ -25,7 +25,7 @@ export function useFoundPlace(release:ReleaseClient|undefined,onSelection:(value
  async function open({id,ref,same}:Wanted,how:How){
   const token=stop(),c=new AbortController(),shown={sequence:token,id,fit:how==='chosen'||how==='pointed',saved:how==='saved'};abort.current=c;onSelection(undefined);
   const end=(message:string,place?:Found['place'])=>setFound({...shown,loading:false,message,place});
-  setFound({...shown,loading:true,message:'Searching…'});
+  setFound({...shown,loading:true,message:LABEL.searching});
   timer.current=onlineTimeout(()=>{if(epoch.current.current(token)){stop();end(COPY.search.timedOut);}},8000);
   try{
    const page=checkSearchPage(await discoveryRequest<SearchPage>('features/'+id,new URLSearchParams({lang:'en'}),c.signal,release),same?.release);

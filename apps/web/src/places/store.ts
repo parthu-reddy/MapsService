@@ -1,5 +1,6 @@
 import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {PlaceFailure,archiveWrite,createWrite,listPlaces,placeInput,replaceWrite,writePlace,type Place,type PlaceInput,type PlaceKind,type PlaceReceipt,type PlaceWrite} from './api';
+import {LABEL} from '../shell/copy';
 
 /** What the store needs of the session controller. */
 export type PlacesPort={
@@ -13,11 +14,11 @@ export type PlacesState={status:'idle'|'loading'|'ready'|'failed'|'denied';place
  notice:{text:string;about:string}|null;busy:boolean;retry:boolean;removed:Removed|null;ask:{input:PlaceInput;about:string}|null};
 type Command={write:PlaceWrite;about:string;stage:'create'|'replace'|'archive'|'restore';input?:PlaceInput;subject:string};
 const EMPTY:PlacesState={status:'idle',places:[],problem:'',notice:null,busy:false,retry:false,removed:null,ask:null};
-const DENIED='Saved places are not available for this account.';
-const UNAVAILABLE='Your places are not available right now. Try again.';
+const DENIED=LABEL.savedPlacesAreNot;
+const UNAVAILABLE=LABEL.yourPlacesAreNot;
 // A refresh of the session has three seconds for every private panel together.
 const REVALIDATE_MS=2000;
-export const kindName=(kind:PlaceKind)=>kind==='home'?'Home':kind==='work'?'Work':'Starred';
+export const kindName=(kind:PlaceKind)=>kind==='home'?LABEL.home:kind==='work'?LABEL.work:LABEL.starred;
 export const pointKey=(point:[number,number])=>point.map(n=>n.toFixed(6)).join(',');
 export const aboutOf=(point:[number,number],ref?:string)=>ref??pointKey(point);
 /** The saved place that is this one: the same map feature, or else the same point to 6 decimals. */
@@ -25,12 +26,12 @@ export function findSaved(places:readonly Place[],point:[number,number],ref?:str
  return (ref?places.find(p=>p.feature_ref===ref):undefined)??places.find(p=>pointKey(p.point)===pointKey(point));
 }
 function sentence(failure:PlaceFailure,command?:Command):string{
- const slot=command?.input?.kind==='work'?'Work':'Home';
- if(failure.code==='PLACE_KIND_TAKEN')return command?.stage==='restore'?'You already have a place there. Remove it to put this one back.':`You already have a ${slot}. Replace it?`;
- if(failure.code==='PLACE_LIMIT')return 'You have 500 saved places. Remove one to save another.';
- if(failure.code==='STALE_REVISION')return 'This place changed somewhere else. Your list is up to date now.';
- if(failure.status===401)return 'Sign in again to save places.';
- if(failure.status===429)return 'Too many requests. Wait a moment and try again.';
+ const slot=command?.input?.kind==='work'?LABEL.work:LABEL.home;
+ if(failure.code==='PLACE_KIND_TAKEN')return command?.stage==='restore'?LABEL.youAlreadyHaveA:`You already have a ${slot}. Replace it?`;
+ if(failure.code==='PLACE_LIMIT')return LABEL.youHave500Saved;
+ if(failure.code==='STALE_REVISION')return LABEL.thisPlaceChangedSomewhere;
+ if(failure.status===401)return LABEL.signInAgainTo;
+ if(failure.status===429)return LABEL.tooManyRequestsWait;
  // Only the collection says whether the account has access; an ID that is gone answers 404 too.
  if((failure.status===403||failure.status===404)&&(!command||command.stage==='create'))return DENIED;
  return UNAVAILABLE;
@@ -126,14 +127,14 @@ export class PlacesStore{
   if(this.state.busy)return;
   let csrf:string;
   try{if(subject===null)throw Error();csrf=this.port.mutationProof();}
-  catch{this.set({notice:{text:'Sign in again to save places.',about:next.about}});return;}
+  catch{this.set({notice:{text:LABEL.signInAgainTo,about:next.about}});return;}
   const command:Command={...next,subject},current=this.ticket(),started=performance.now();
   this.pending=command;this.set({busy:true,retry:false,notice:null,ask:null});
   try{
    const receipt:PlaceReceipt=await writePlace(command.write,csrf,this.abort.signal);
    if(!current())return;
    this.pending=null;
-   if(command.stage==='archive')this.set({removed:{id:receipt.resource_id,revision:receipt.revision,about:command.about},notice:{text:'Removed from your places.',about:command.about}});
+   if(command.stage==='archive')this.set({removed:{id:receipt.resource_id,revision:receipt.revision,about:command.about},notice:{text:LABEL.removedFromYourPlaces,about:command.about}});
    else this.set({removed:null});
    await this.load();
   }catch(error){

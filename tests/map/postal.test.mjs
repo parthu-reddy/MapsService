@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(s==='../shell/copy'?'../shell/copy.ts':s==='./release'&&c.parentURL?.endsWith('/postal.ts')?'./release.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {borderLength,checkCode,checkGeometry,checkPage,checkPostalPoint,validPIN,bounds}=await import('../../apps/web/src/map/postal.ts');
 const release={release_id:'00000000-0000-4000-8000-000000000701',boundary_release_id:'00000000-0000-4000-8000-000000000701',country_iso:'IN',sources:[]};
 const target={country_iso:'IN',postal_code:'123456',release,offices:[],state:'AVAILABLE',geometry_available:true,dataset_complete:true};

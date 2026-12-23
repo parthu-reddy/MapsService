@@ -11,7 +11,7 @@ import {addressLine,NO_MATCHES,type Option} from '../search/results';
 import {createTypeahead} from '../search/typeahead';
 import {placeOptions,stopOptions,type StopOption} from './options';
 import type {StopRow} from './stops';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 type Props={name:string;row:StopRow;map:MapGL|null;release?:ReleaseClient;suggest:boolean;
@@ -33,7 +33,7 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
  // The package closes its list on Enter; an arrow opens it again on what Enter found.
  useEffect(()=>{if(reopen&&input.current===document.activeElement)input.current!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));},[reopen]);
  async function run(work:(signal:AbortSignal,current:()=>boolean)=>Promise<void>){
-  const token=clear('Searching…'),c=new AbortController(),current=()=>epoch.current.current(token);abort.current=c;
+  const token=clear(LABEL.searching),c=new AbortController(),current=()=>epoch.current.current(token);abort.current=c;
   timer.current=onlineTimeout(()=>{if(current())clear(COPY.search.timedOut);},8000);
   try{await work(c.signal,current);}catch(e){if(current())setMessage(e instanceof Error?e.message:COPY.search.unavailable);}
   finally{if(current())timer.current?.();}
@@ -52,7 +52,7 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
  }
  function here(){
   const token=clear(COPY.location.waiting),current=()=>epoch.current.current(token);
-  locate!().then(point=>{if(current()){setMessage('');onSet({label:'Your location',id:'coordinate',point});}},(e:Error)=>{if(current())setMessage(e.message);});
+  locate!().then(point=>{if(current()){setMessage('');onSet({label:LABEL.yourLocation,id:'coordinate',point});}},(e:Error)=>{if(current())setMessage(e.message);});
  }
  function choose({choice,label}:StopOption){
   if(choice.type==='here')here();

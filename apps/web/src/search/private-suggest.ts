@@ -1,5 +1,6 @@
 import {areaRequest,savedSnapshot,type SavedArea} from '../areas/saved';
 import {resourceMatches,type ResourceMatches} from '../map/private-boundaries';
+import {LABEL} from '../shell/copy';
 
 export const PRIVATE_DEBOUNCE_MS=300,PRIVATE_ROWS=5;
 // Inside the controller's three seconds: its deadline would hide every private panel, not only this one.
@@ -24,7 +25,7 @@ function log(stage:string,started:number){
 }
 async function activeArea(id:string,revision:number,signal:AbortSignal){
  const area=await savedSnapshot(await areaRequest('/'+id,signal));
- if(area.id!==id||area.revision!==revision||area.lifecycle!=='active')throw Error('Saved area changed.');
+ if(area.id!==id||area.revision!==revision||area.lifecycle!=='active')throw Error(LABEL.savedAreaChanged);
  return area;
 }
 

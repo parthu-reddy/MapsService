@@ -2,7 +2,7 @@ import {test,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 const {hintDone,hintWanted}=await import('../../apps/web/src/shell/hints.ts');
-const {COPY}=await import('../../apps/web/src/shell/copy.ts');
+const {COPY,LABEL}=await import('../../apps/web/src/shell/copy.ts');
 const SRC=new URL('../../apps/web/src/',import.meta.url);
 const files=async()=>(await readdir(SRC,{recursive:true})).filter(f=>/\.(css|tsx?)$/.test(f));
 let kept;
@@ -22,6 +22,11 @@ test('every sentence for a visitor is finished, short and free of engineering wo
   assert.match(text,/^[A-Z][^]*[.…]$/,name);assert.ok(text.length<=130,name);
   assert.doesNotMatch(text,/\b(release|admitted|candidate|canonical|source-backed|payload|engine|fixture|geometry|UTF-8|ASCII)\b/i,name);
  }
+});
+test('every name on a screen is used, said once and written for a visitor',async()=>{
+ const code=(await Promise.all((await files()).filter(f=>f!=='shell/copy.ts').map(f=>readFile(new URL(f,SRC),'utf8')))).join('\n');
+ assert.equal(new Set(Object.values(LABEL)).size,Object.keys(LABEL).length);
+ for(const [key,text] of Object.entries(LABEL)){assert.ok(new RegExp('LABEL\\.'+key+'\\b').test(code),key);assert.match(text,/^[A-Z][^<>{}]*$/,key);assert.equal(text,text.trim(),key);}
 });
 test('no control waits for the exact words of a message, which may be reworded',async()=>{
  for(const file of await files())assert.doesNotMatch(await readFile(new URL(file,SRC),'utf8'),/[mM]essage\.(startsWith|includes)\('[A-Z]/,file);

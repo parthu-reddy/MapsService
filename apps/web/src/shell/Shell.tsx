@@ -28,7 +28,7 @@ import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,underSheet,WIDE} from '
 import {useMediaQuery} from './useMediaQuery';
 import {useNavigation} from './useNavigation';
 import {keepSingleKeys,singleKeys,useShortcuts} from './shortcuts';
-import {COPY} from './copy';
+import {COPY,LABEL} from './copy';
 import {hintDone,hintWanted} from './hints';
 import {useOnline} from './useOnline';
 // The typeface the shared tokens name, served from Maps itself.
@@ -115,24 +115,24 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // The hint waits for a map that is ready and for a toast with nothing else to say.
  const urgent=failed||!!place.problem||!!hidden||offline,hint=hinting&&ready&&level==='home'&&!urgent,toast=urgent||hint;
  return <div className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
-  <nav className="skip-links" aria-label="Skip links"><a href="#map-viewport">Skip to map</a><a href="#map-search">Skip to search</a><a href="#map-panel">Skip to panel</a></nav>
-  <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
-  <Surface as="nav" variant="glass-float" radius="full" elevation={3} className="search-pill" data-covered={!wide&&detent==='full'||undefined} aria-label="Search and account">
+  <nav className="skip-links" aria-label={LABEL.skipLinks}><a href="#map-viewport">{LABEL.skipToMap}</a><a href="#map-search">{LABEL.skipToSearch}</a><a href="#map-panel">{LABEL.skipToPanel}</a></nav>
+  <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label={LABEL.publicMap}><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label={LABEL.mapView}>{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
+  <Surface as="nav" variant="glass-float" radius="full" elevation={3} className="search-pill" data-covered={!wide&&detent==='full'||undefined} aria-label={LABEL.searchAndAccount}>
    <a className="brand-home" href={import.meta.env.BASE_URL} aria-label="labouffe Maps home"><MapPin size={20} aria-hidden="true"/></a>
-   <button id="map-search" type="button" onClick={search}><Search size={20} aria-hidden="true"/><span>Search places or PIN codes</span></button>
-   <IconButton surface="none" label="Directions" disabled={!!unavailable} onClick={()=>open('directions')}><CornerUpRight size={20}/></IconButton>
-   {!publicOnly&&<IconButton surface="none" label={accountMessage?'Account, needs attention':'Account'} data-attention={!!accountMessage||undefined} onClick={()=>open('account')}><CircleUser size={22}/></IconButton>}
+   <button id="map-search" type="button" onClick={search}><Search size={20} aria-hidden="true"/><span>{LABEL.searchPlacesOrPin}</span></button>
+   <IconButton surface="none" label={LABEL.directions} disabled={!!unavailable} onClick={()=>open('directions')}><CornerUpRight size={20}/></IconButton>
+   {!publicOnly&&<IconButton surface="none" label={accountMessage?LABEL.accountNeedsAttention:LABEL.account} data-attention={!!accountMessage||undefined} onClick={()=>open('account')}><CircleUser size={22}/></IconButton>}
   </Surface>
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} pitch={view.pitch} isCountry={isCountry} wide={wide} place={place} openLayers={()=>open('layers')} openHelp={()=>setHelp(true)}/>
   <p id="map-keyboard-help" className="visually-hidden">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
   {/* One toast for the map, the location, hidden private content, the connection and the first hint: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
   <div className={toast?'map-toast':'visually-hidden'} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
-   <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>Retry map</Button>}</div>
-   <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
-   <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label="Private content status">{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>Check access</Button>}</div>
-   <div className={offline?undefined:'visually-hidden'}><span role="status" aria-label="Connection status">{offline?COPY.map.offline:''}</span></div>
-   {hint&&<div><span>{COPY.map.pressHold}</span><Button variant="secondary" onClick={()=>{endHint();mapStage.current?.focus();}}>Got it</Button></div>}
+   <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.mapStatus}>{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>{LABEL.retryMap}</Button>}</div>
+   <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.locationStatus}>{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>{LABEL.dismiss}</Button>}</div>
+   <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.privateContentStatus}>{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>{LABEL.checkAccess}</Button>}</div>
+   <div className={offline?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.connectionStatus}>{offline?COPY.map.offline:''}</span></div>
+   {hint&&<div><span>{COPY.map.pressHold}</span><Button variant="secondary" onClick={()=>{endHint();mapStage.current?.focus();}}>{LABEL.gotIt}</Button></div>}
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin:()=>setPin(null),

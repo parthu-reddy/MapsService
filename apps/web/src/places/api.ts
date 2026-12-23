@@ -1,4 +1,5 @@
 import {boundedResponse} from '../areas/response';
+import {LABEL} from '../shell/copy';
 
 /** Saved places as the contract has them: requests, and validators that refuse anything it does not declare. */
 export type PlaceKind='home'|'work'|'starred';
@@ -32,14 +33,14 @@ export const validRef=(ref:unknown):ref is string=>typeof ref==='string'&&featur
 export const validPoint=(p:unknown):p is [number,number]=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90;
 const validLabel=(v:unknown)=>typeof v==='string'&&v.trim()!==''&&bytes(v)<=LABEL_BYTES&&!/[\p{Cc}\p{Cs}]/u.test(v);
 /** A label the server takes: no control characters, and at most 64 bytes without splitting a character. */
-export function cutLabel(text:string,fallback='Saved place'):string{
+export function cutLabel(text:string,fallback=LABEL.savedPlace):string{
  let cut='',size=0;
  for(const c of text.replace(/[\p{Cc}\p{Cs}]/gu,' ').trim()){size+=bytes(c);if(size>LABEL_BYTES)break;cut+=c;}
  return cut.trim()||fallback;
 }
 /** The whole value of a place. A feature reference that the contract does not allow is left out. */
 export function placeInput(kind:PlaceKind,label:string,point:[number,number],ref?:string):PlaceInput{
- if(!validPoint(point))throw Error('This point cannot be saved.');
+ if(!validPoint(point))throw Error(LABEL.thisPointCannotBe);
  return {label:cutLabel(label),kind,...(validRef(ref)?{feature_ref:ref}:{}),point:[point[0],point[1]]};
 }
 export function checkPlace(value:unknown):Place{

@@ -1,11 +1,12 @@
 import {Coffee,GraduationCap,Hospital,Landmark,Library,MapPin,Pill,ShoppingCart,Trees,type LucideIcon} from 'lucide-react';
+import {LABEL} from '../shell/copy';
 export type Category={value:string;label:string;one:string;icon:LucideIcon};
 const of=(value:string,label:string,one:string,icon:LucideIcon):Category=>({value,label,one,icon});
 /** The categories the nearby search offers. `label` names the chip, `one` a single place of the kind. */
 export const CATEGORIES:readonly Category[]=[
- of('amenity:cafe','Cafés','Café',Coffee),of('amenity:library','Libraries','Library',Library),of('amenity:hospital','Hospitals','Hospital',Hospital),
- of('amenity:school','Schools','School',GraduationCap),of('amenity:pharmacy','Pharmacies','Pharmacy',Pill),of('shop:supermarket','Supermarkets','Supermarket',ShoppingCart),
- of('tourism:museum','Museums','Museum',Landmark),of('leisure:park','Parks','Park',Trees),
+ of('amenity:cafe',LABEL.cafes,LABEL.cafe,Coffee),of('amenity:library',LABEL.libraries,LABEL.library,Library),of('amenity:hospital',LABEL.hospitals,LABEL.hospital,Hospital),
+ of('amenity:school',LABEL.schools,LABEL.school,GraduationCap),of('amenity:pharmacy',LABEL.pharmacies,LABEL.pharmacy,Pill),of('shop:supermarket',LABEL.supermarkets,LABEL.supermarket,ShoppingCart),
+ of('tourism:museum',LABEL.museums,LABEL.museum,Landmark),of('leisure:park',LABEL.parks,LABEL.park,Trees),
 ];
 const known=(category:string|null)=>CATEGORIES.find(c=>c.value===category);
 export const categoryIcon=(category:string|null):LucideIcon=>known(category)?.icon??MapPin;

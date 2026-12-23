@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ReleaseClient,publicJSON} from '../../apps/web/src/map/release.ts';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
+const {ReleaseClient,publicJSON}=await import('../../apps/web/src/map/release.ts');
 const base='https://maps.example/maps-service/';
 function context(c='a'){const release=c.repeat(64);return {contract:1,release,synthetic:true,expires_at_utc:new Date(Date.now()+60000).toISOString(),services:Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+`v1/sets/${release}/${s}/`]))};}
 const json=(body,status=200,release='a'.repeat(64))=>new Response(JSON.stringify(body),{status,headers:{'X-Maps-Release':release,'X-Maps-Contract':'1'}});
@@ -61,4 +63,11 @@ test('recovery clears only after every failed public service returns a successfu
  const original=globalThis.fetch;let response=json(context()),recovered=0;globalThis.fetch=async()=>response;
  try{const c=new ReleaseClient(base);await c.connect();c.onRecovery=()=>recovered++;response=json({},503);await assert.rejects(c.fetch('graph','capabilities'));await assert.rejects(c.fetch('search','search?q=test'));response=json({});await c.fetch('tiles','map.json');assert.equal(recovered,0);await c.fetch('graph','capabilities');assert.equal(recovered,0);response=json({error:{code:'OUT_OF_COVERAGE'}},422);await c.fetch('search','search?q=test');assert.equal(recovered,0);response=json({});await c.fetch('search','search?q=test');assert.equal(recovered,1);await c.fetch('graph','capabilities');assert.equal(recovered,1);
  }finally{globalThis.fetch=original;}
+});
+test('the deploy checks still load the browser\'s own checkers',async()=>{
+ const {spawnSync}=await import('node:child_process'),{fileURLToPath}=await import('node:url');
+ for(const [name,input,answer] of [['web_search_check',{pages:[{}]},'refused page 0'],['web_directions_check',{request:{},response:{}},'refused']]){
+  const run=spawnSync(process.execPath,[fileURLToPath(new URL('../../scripts/deploy/'+name+'.mjs',import.meta.url))],{input:JSON.stringify(input),encoding:'utf8'});
+  assert.equal(run.stderr,'',name);assert.match(run.stdout,new RegExp('^'+answer),name);
+ }
 });

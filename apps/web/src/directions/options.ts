@@ -2,17 +2,17 @@ import type {Direction,Maneuver,RouteCapabilities} from '../map/directions';
 import type {SearchFeature,Suggestion} from '../map/discovery';
 import type {Recent} from '../search/recents';
 import {addressLine,searchOptions,type Option} from '../search/results';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 
 export type StopOption=Option|{id:'here';group:undefined;label:string;secondary:string;category:null;choice:{type:'here'}};
 /** What a stop field offers: the device's own place in an empty field, then what search offers. A PIN has no exact point,
  * so it is never offered, and a recent search is offered only where it named a place. */
 export function stopOptions(query:string,recent:readonly Recent[],suggestions:readonly Suggestion[],locate:boolean):StopOption[]{
  const found=searchOptions(query,recent.filter(entry=>entry.place),suggestions).filter(option=>option.choice.type!=='pin');
- return locate&&!query?[{id:'here',group:undefined,label:'Your location',secondary:'Asks this device once',category:null,choice:{type:'here'}},...found]:found;
+ return locate&&!query?[{id:'here',group:undefined,label:LABEL.yourLocation,secondary:LABEL.asksThisDeviceOnce,category:null,choice:{type:'here'}},...found]:found;
 }
 export const placeOptions=(features:readonly SearchFeature[]):Option[]=>features.map(f=>({id:'place:'+f.id,group:'Places',label:f.label.text,secondary:addressLine(f.address),category:f.category,choice:{type:'place',id:f.id}}));
-export const stopName=(index:number,count:number)=>index===0?'From':index===count-1?'To':'Stop '+(index+1);
+export const stopName=(index:number,count:number)=>index===0?LABEL.from:index===count-1?LABEL.to:'Stop '+(index+1);
 
 const ARROWS:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 /** Where an arrow key puts a pin, in screen pixels, or null for any other key. */
@@ -23,7 +23,7 @@ export function keyMove({x,y}:{x:number;y:number},key:string,shift:boolean):{x:n
 /** Where a dragged row lands: after every other row whose middle is above the pointer. */
 export const dropIndex=(middles:readonly number[],from:number,y:number)=>middles.filter((middle,i)=>i!==from&&middle<y).length;
 
-export const MODES=[{value:'car',label:'Car'},{value:'bicycle',label:'Bike'},{value:'pedestrian',label:'Walk'}] as const;
+export const MODES=[{value:'car',label:LABEL.car},{value:'bicycle',label:LABEL.bike},{value:'pedestrian',label:LABEL.walk}] as const;
 const and=(names:string[])=>names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0];
 /** Which travel modes cannot be used here and why, as one line; empty where all can. */
 export function unavailableModes(capabilities:RouteCapabilities):string{

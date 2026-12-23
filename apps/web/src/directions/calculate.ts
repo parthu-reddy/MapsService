@@ -1,7 +1,7 @@
 import {checkDirections,routeRequest,type DirectionSet,type Mode,type RouteCapabilities,type RouteRequest} from '../map/directions';
 import {RequestEpoch} from '../map/model';
 import {complete,type StopRow} from './stops';
-import {COPY} from '../shell/copy';
+import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 export type RoutePlan={stops:readonly StopRow[];profile:Mode;ferry:boolean;vehicle:string[]};
@@ -31,18 +31,18 @@ export function createCalculator({ask,capabilities,onChange}:{ask:(request:Route
  return {
   plan(p:RoutePlan){
    if(stopped)return;
-   if(!complete(p.stops)){cancel();emit('waiting','Choose a start and a destination.');return;}
+   if(!complete(p.stops)){cancel();emit('waiting',LABEL.chooseAStartAnd);return;}
    let request:RouteRequest;
    try{request=routeRequest(p.stops.map(r=>[String(r.endpoint!.point[0]),String(r.endpoint!.point[1])]),p.profile,capabilities,p.ferry,p.vehicle);}
    catch(e){cancel();emit('failed',(e as Error).message);return;}
    const next=JSON.stringify(request);if(next===key)return;
    const atOnce=phase==='waiting';cancel();key=next;
    if(atOnce)void send(request);else wait=setTimeout(()=>void send(request),SETTLE_MS);
-   emit('calculating','Finding your route…',request);
+   emit('calculating',LABEL.findingYourRoute,request);
   },
   retry(){
    if(stopped||!last?.retryable||!last.request)return;
-   const request=last.request;void send(request);emit('calculating','Finding your route…',request);
+   const request=last.request;void send(request);emit('calculating',LABEL.findingYourRoute,request);
   },
   stop(){stopped=true;cancel();},
  };
