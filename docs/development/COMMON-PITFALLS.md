@@ -137,6 +137,11 @@ from prevention that still depends on following the instructions.
 | [CP-132](#cp-132-a-planted-defect-can-look-caught-when-no-test-noticed-it) | Planted-defect runs | Count a catch only from the failing test's own line, and check that the planted file still parses |
 | [CP-133](#cp-133-a-short-string-that-must-be-absent-can-appear-by-chance-in-an-id) | Privacy and log assertions | Assert whole phrases are absent, never two or three digits, when the text holds a random ID or a time |
 | [CP-134](#cp-134-mapisstyleloaded-is-false-while-tiles-load-not-only-before-the-style) | Map controls while loading | Remember `style.load`; do not gate a user's action on `isStyleLoaded()`. |
+| [CP-135](#cp-135-tests-started-with--ignore-the-interrupt-signal) | Running suites | Start side-by-side suites from Python, not with a shell `&`. |
+| [CP-136](#cp-136-each-job-is-tested-and-the-names-between-the-jobs-are-not) | CI workflows | Test what passes between jobs (artifact names, `needs`, tags, inputs), not only what each job does. |
+| [CP-137](#cp-137-a-rollback-that-asks-the-registry-fails-once-the-registry-is-cleaned) | Rollback | Pull only images the server lacks, and do a real rollback after changing retention or deploy code. |
+| [CP-138](#cp-138-tests-that-pass-can-still-break-the-time-limit-of-their-group) | Adding tests | Run the whole preflight before a push that adds tests; a group over its limit refuses every ship. |
+| [CP-139](#cp-139-two-subagents-with-one-scratch-folder-run-each-others-scripts) | Subagents | Give each subagent a scratch folder of its own, and check the diff of every worktree afterwards. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6080,3 +6085,42 @@ A deploy test that interrupts its own script failed (`0 != 130`) in a suite star
 control starts background commands with SIGINT ignored, and a program cannot trap a signal that was ignored when it started.
 
 Prevention rule: to run suites side by side, start them from Python (`subprocess.Popen`), which leaves SIGINT as it was. Do not use the shell's `&`.
+
+## CP-136: Each job is tested, and the names between the jobs are not
+
+**FasterPipeline Phase 3, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md)):
+40 planted defects in the publish workflow and its checks were all caught. Six further ones, in what joins the jobs, all survived: an artifact name the
+next job's pattern does not match (twice), a job that does not wait for its producer, a manual input that is not passed on, and a pushed tag other than
+the pinned one (twice). Five of them sat in jobs that had never run on GitHub, where the first real run would have failed or pinned a wrong tag.
+
+Prevention rule: for a workflow with several jobs, also assert each job's `needs`, every artifact's name and folder on both sides, the inputs passed to
+each script, and that the tag pushed is the tag recorded. Plant defects there as well as inside the scripts.
+
+Linked: CP-066.
+
+## CP-137: A rollback that asks the registry fails once the registry is cleaned
+
+**FasterPipeline Phase 5, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)):
+The first real `deploy --rollback public` stopped at the pull with "not found". The publish run's clean-up had deleted the earlier image from the
+registry. The server still held it, but `docker compose pull` asks the registry even for an image that is already there. A comment in the same file
+promised that a rollback never waits for the registry, and every test passed.
+
+Prevention rules: pull with `--policy missing` when images are pinned by digest. In tests, let the registry hold nothing. A rollback counts as working only after a
+real one.
+
+## CP-138: Tests that pass can still break the time limit of their group
+
+**FasterPipeline Phase 5, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)):
+New deploy tests passed file by file. Run as one group, as the preflight does, they went over its 240 s limit, which would have refused every ship.
+The group had already grown from about 85 s to 171 s without anyone noticing.
+
+Prevention rule: before pushing new tests, run `python3 scripts/deploy/preflight.py --commit <sha>` alone on a quiet Mac and compare its seconds with the last record.
+Most of the time goes to starting processes, so prefer one process that does more.
+
+## CP-139: Two subagents with one scratch folder run each other's scripts
+
+**FasterPipeline Phase 5, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)):
+One subagent left `tests.py` and `edit.py` in the shared scratch folder. Another one's Python imported that `tests.py` instead of the repository's `tests`
+package, which ran the edit and rewrote a file in the wrong worktree.
+
+Prevention rule: name a separate scratch folder in each subagent's brief, never call a helper `tests.py`, and check `git status` in every worktree after each subagent.

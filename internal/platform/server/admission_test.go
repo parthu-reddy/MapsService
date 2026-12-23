@@ -1,14 +1,19 @@
 package server
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
@@ -271,5 +276,45 @@ func TestMutualTLSListenerOpensOnlyAfterReadiness(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("signal before readiness did not stop the wait")
+	}
+}
+
+// A service that cannot open its listener says why, without the address the error holds.
+func TestAnUnexpectedStopNamesItsCause(t *testing.T) {
+	taken, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer taken.Close()
+	occupied := (&http.Server{Addr: taken.Addr().String()}).ListenAndServe()
+	previous := slog.Default()
+	defer slog.SetDefault(previous)
+	for _, c := range []struct {
+		err   error
+		cause string
+	}{
+		{occupied, "address_in_use"},
+		{&net.OpError{Op: "listen", Err: syscall.EADDRNOTAVAIL}, "address_unavailable"},
+		{&net.OpError{Op: "listen", Err: syscall.EACCES}, "permission_denied"},
+		{fmt.Errorf("accept on %s", taken.Addr()), "serve_error"},
+	} {
+		var out bytes.Buffer
+		slog.SetDefault(slog.New(slog.NewJSONHandler(&out, nil)))
+		logStopped("spatial", time.Now().Add(-2*time.Second), c.err)
+		var row struct {
+			Service, Operation, Stage string
+			RunID                     string  `json:"run_id"`
+			Duration                  float64 `json:"duration_seconds"`
+			Cause                     string  `json:"error_kind"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &row); err != nil {
+			t.Fatal(err)
+		}
+		if row.Service != "spatial" || row.Operation != "service_run" || row.Stage != "serve" || row.RunID == "" || row.Duration < 2 || row.Cause != c.cause {
+			t.Errorf("%v logged as %+v, want %s", c.err, row, c.cause)
+		}
+		if strings.Contains(out.String(), "127.0.0.1") {
+			t.Errorf("the address is in the log: %s", out.String())
+		}
 	}
 }

@@ -159,18 +159,32 @@ class StackWiring(unittest.TestCase):
         self.assertNotRegex(block, r'GRANT maps_(relay|migrator|routing|martin|ingest)')
         # After migrate (maps_spatial exists) and before any service that connects starts.
         self.assertLess(script.index('bootstrap migrate'), script.index('areas=$(cat'))
-        self.assertLess(script.index('unset areas'), script.index('$R martin'))
+        self.assertLess(script.index('unset areas'), script.index('start 240 martin'))
 
     def test_secrets_step_passes_the_coverage_release_and_checks_the_new_files(self):
         sent = {}
-        with mock.patch.object(stack.remote, 'run', side_effect=lambda t, script, *a, **k: sent.setdefault('script', script) and 'secrets_ok'), \
-                mock.patch.object(stack, 'area_coverage', return_value=MANIFEST):
-            stack.maintain_secrets({'certificate_days': 1, 'certificate_renew_days': 1, 'certificate_ca_days': 1},
-                                   dict(maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k'), check=True)
-        self.assertIn(f"export MAPS_AREAS_COVERAGE_RELEASE={MANIFEST['release_id']}\n", sent['script'])
-        self.assertIn('export MAPS_AREAS_COVERAGE_KIND=admitted\n', sent['script'])
-        for name in ('areas_password', 'areas-dsn', 'areas-config.json'):
-            self.assertIn(f' {name} ', sent['script'])
+
+        def run(target, script, operation, stage, **kwargs):
+            sent[stage] = script
+            return 'ca_key_copies=1\nsecrets_ok'
+        config = {'certificate_days': 1, 'certificate_renew_days': 1, 'certificate_ca_days': 1}
+        target = dict(maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')
+        with mock.patch.object(stack.remote, 'run', side_effect=run), mock.patch.object(stack, 'area_coverage', return_value=MANIFEST):
+            stack.maintain_secrets(config, target)
+            self.assertEqual(list(sent), ['vault', 'certificates', 'ca_key_search'])
+            self.assertIn(f"export MAPS_AREAS_COVERAGE_RELEASE={MANIFEST['release_id']}\n", sent['vault'])
+            self.assertIn('export MAPS_AREAS_COVERAGE_KIND=admitted\n', sent['vault'])
+            self.assertIn('internal_ca.sh', sent['certificates'])
+            for name in ('areas_password', 'areas-dsn', 'areas-config.json'):
+                self.assertIn(f' {name} ', sent['certificates'])
+            # `secrets --check` changes nothing: the file checks and the search only.
+            checks, sent = sent['certificates'], {}
+            with mock.patch.object(stack, 'RUNTIME', Path('/nonexistent')):
+                stack.maintain_secrets(config, target, check=True)
+        self.assertEqual(list(sent), ['certificates', 'ca_key_search'])
+        self.assertNotIn('internal_ca.sh', sent['certificates'])
+        self.assertNotIn('vault_secrets.sh', ''.join(sent.values()))
+        self.assertIn(sent['certificates'].split('bad=""')[1], checks)
 
     def test_martin_verifies_the_database_name_with_its_ca(self):
         vault = (ROOT/'scripts/deploy/vault_secrets.sh').read_text()

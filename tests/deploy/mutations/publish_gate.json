@@ -1,28 +1,67 @@
 [
  {
-  "name": "any_run_counts",
+  "name": "checks_not_awaited",
   "file": ".github/workflows/publish-images.yml",
-  "old": "select(.conclusion == \"success\")",
-  "new": "select(true)",
+  "old": "needs: [checks, gate, build, join, gateway, mirror]\n    if: ${{ !cancelled() && needs.checks.result == 'success' && ",
+  "new": "needs: [gate, build, join, gateway, mirror]\n    if: ${{ !cancelled() && ",
   "command": [
    "python3",
    "-m",
    "unittest",
-   "tests.deploy.test_publish_gate"
+   "tests.deploy.test_registry.WorkflowScripts"
   ],
-  "expect": "test_without_a_successful_run"
+  "expect": "test_pins_are_written_only_when_the_checks_succeeded"
  },
  {
-  "name": "gate_ignores_the_count",
+  "name": "condition_names_no_checks_result",
   "file": ".github/workflows/publish-images.yml",
-  "old": "[ \"${passed}\" -gt 0 ]",
-  "new": "[ \"${passed}\" -ge 0 ]",
+  "old": " needs.checks.result == 'success' &&",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_registry.WorkflowScripts"
+  ],
+  "expect": "test_pins_are_written_only_when_the_checks_succeeded"
+ },
+ {
+  "name": "any_commit_accepted",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "[ \"${COMMIT}\" = \"${GITHUB_SHA}\" ]",
+  "new": "true",
   "command": [
    "python3",
    "-m",
    "unittest",
    "tests.deploy.test_publish_gate"
   ],
-  "expect": "test_without_a_successful_run"
+  "expect": "test_any_other_commit_is_refused"
+ },
+ {
+  "name": "any_branch_accepted",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "[ \"${GITHUB_REF}\" = refs/heads/main ]",
+  "new": "true",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_publish_gate"
+  ],
+  "expect": "test_only_main_publishes"
+ },
+ {
+  "name": "checks_inherit_all_secrets",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "    secrets:\n      CHECKOUT_TOKEN: ${{ secrets.CHECKOUT_TOKEN }}\n",
+  "new": "    secrets: inherit\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_registry.Workflow"
+  ],
+  "expect": "test_secrets_reach_only"
  }
 ]

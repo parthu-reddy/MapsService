@@ -11,8 +11,7 @@ script turns one into what `stack.py configure --fixtures` consumes, reusing the
 and <out>/national.json, and a receipt under evidence/deploy/oracle-staging/national/. It refuses a build whose source
 is not the H6-admitted extract (stack_build.H6_ADMITTED_SOURCES): a newer extract needs a new H6 decision first
 (scripts/deploy/national_rebuild.py check sizes and admits a new extract before any build).
-The 3.3 GB archive is never put in the managed runtime trees (stack.place builds them in memory and the rollout
-generation hashes them); it lives on the VM at /opt/maps/data/basemap/basemap.mbtiles, which Martin mounts read-only.
+The 3.3 GB archive is never put in the managed runtime trees (stack.place builds them in memory); it lives on the VM at /opt/maps/data/basemap/basemap.mbtiles, which Martin mounts read-only.
 """
 import argparse
 import gzip

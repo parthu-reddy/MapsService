@@ -81,7 +81,8 @@ class UnittestStagesTest(unittest.TestCase):
         self.assertEqual(ci.UNITTEST_STAGES,('foundation','maintenance','deploy','performance'))
         for stage in ci.UNITTEST_STAGES:
             self.assertIn(stage,ci.STAGES)
-            self.assertIn(f"['python3','scripts/dev/unittest_outcomes.py','tests/{stage}',str(run/'{stage}-outcomes.json')]",source)
+            jobs="'--jobs=4'," if stage=='deploy' else ''
+            self.assertIn(f"['python3','scripts/dev/unittest_outcomes.py',{jobs}'tests/{stage}',str(run/'{stage}-outcomes.json')]",source)
         self.assertNotIn("'unittest','discover'",source)
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -168,6 +169,34 @@ class Whole(unittest.TestCase):
             self.assertEqual(json.loads(ci.times_line('foundation',Path(folder),ROOT))['skipped'],[])
             path.write_text(json.dumps({'tests':{'setUpClass (PRIVATE value)':{'outcome':'skipped'},'t.C.test_x':{'outcome':'skipped','seconds':0}}}))
             self.assertEqual(ci.python_skips(path),['t.C.test_x'])
+
+class SideBySideTest(unittest.TestCase):
+    """--jobs: every file of the folder in a process of its own, and one record that hides none of them."""
+    def outcomes(self,**files):
+        with tempfile.TemporaryDirectory() as folder:
+            for name,source in files.items():(Path(folder)/f'{name}.py').write_text(source)
+            destination=Path(folder)/'deploy-outcomes.json'
+            done=subprocess.run([sys.executable,str(ROOT/'scripts/dev/unittest_outcomes.py'),'--jobs=2',folder,str(destination)],capture_output=True,text=True,timeout=60)
+            return done,json.loads(destination.read_text())
+
+    CASE='import os,unittest\nclass C(unittest.TestCase):\n    def test_x(self):{}\n'
+
+    def test_the_record_holds_every_file(self):
+        slow='import time,unittest\nclass C(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):time.sleep(0.2)\n    def test_x(self):self.skipTest("reason")\n'
+        done,record=self.outcomes(test_a=self.CASE.format('pass'),test_b=slow,test_c=self.CASE.format('pass'),helper='raise SystemExit(1)')
+        self.assertEqual((done.returncode,{name:row['outcome'] for name,row in record['tests'].items()}),
+                         (0,{'test_a.C.test_x':'ok','test_b.C.test_x':'skipped','test_c.C.test_x':'ok'}),done.stderr)
+        self.assertGreaterEqual(record['fixtures']['test_b.C'],0.19)
+
+    def test_one_file_that_fails_dies_or_holds_no_test_fails_the_run_and_the_others_are_kept(self):
+        for name,source in {'fails':self.CASE.format('self.fail("why")'),'dies':self.CASE.format('os._exit(0)'),'empty':'','broken':'import nothing_here'}.items():
+            with self.subTest(name):
+                done,record=self.outcomes(test_a=self.CASE.format('pass'),test_b=source)
+                self.assertEqual((done.returncode,record['tests']['test_a.C.test_x']['outcome']),(1,'ok'))
+                if name=='fails':self.assertIn('why',done.stderr);self.assertEqual(record['tests']['test_b.C.test_x']['outcome'],'failed')
+
+    def test_a_folder_without_tests_fails(self):
+        self.assertEqual(self.outcomes()[0].returncode,1)
 
 class NodeTimesTest(unittest.TestCase):
     def test_skipped_tests_are_given_by_place_and_the_list_is_there_when_empty(self):

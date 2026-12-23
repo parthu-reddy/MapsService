@@ -4,6 +4,7 @@ import base64
 import contextlib
 import hashlib
 import http.server
+import importlib.util
 import io
 import json
 import os
@@ -61,7 +62,7 @@ class Workflow(unittest.TestCase):
 
     def steps(self):
         for job in self.workflow['jobs'].values():
-            yield from job['steps']
+            yield from job.get('steps', [])  # `checks` calls a workflow and has none of its own
 
     def test_manual_dispatch_is_the_only_trigger(self):
         trigger = self.workflow.get('on') or self.workflow.get('true')  # Psych reads the key `on` as true
@@ -74,6 +75,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(sorted(local), ['./.github/actions/push-image', './MapsService/.github/actions/push-image'])
         uses = [u for u in uses if u not in local]
         self.assertEqual([u for u in uses if not re.fullmatch(r'[\w.-]+/[\w.-]+@[0-9a-f]{40}', u)], [])
+        called = {name: job['uses'] for name, job in self.workflow['jobs'].items() if 'uses' in job}
+        self.assertEqual(called, dict(checks='./.github/workflows/foundation.yml'))  # at the commit that runs
 
     def test_only_maps_paths_and_never_labouffe_pins(self):
         # The ApiGateway workflow pushes food-delivery/api-gateway and rewrites labouffe's Deployment pin; nothing here may.
@@ -89,7 +92,11 @@ class Workflow(unittest.TestCase):
     def test_secrets_reach_only_the_jobs_that_need_them(self):
         used = {name: set(re.findall(r'secrets\.(\w+)', json.dumps(job))) for name, job in self.workflow['jobs'].items()}
         registry = {'OCIR_USERNAME', 'OCIR_TOKEN'}
-        self.assertEqual(used, dict(gate=registry, build=registry, join=registry, mirror=registry, cleanup=registry, pins=set(),
+        # A called workflow is handed exactly the one secret it declares, never `inherit`, and waits for nothing.
+        self.assertEqual(self.workflow['jobs']['checks'], dict(uses='./.github/workflows/foundation.yml',
+                         secrets=dict(CHECKOUT_TOKEN='${{ secrets.CHECKOUT_TOKEN }}')))
+        self.assertEqual(used, dict(checks={'CHECKOUT_TOKEN'}, gate=registry, build=registry, join=registry, mirror=registry,
+                                    cleanup=registry, pins=set(),
                                     gateway=registry | {'CHECKOUT_TOKEN', 'PACKAGES_TOKEN'}))
 
     def test_a_job_that_was_not_planned_is_skipped_and_a_failed_one_stops_the_pins(self):
@@ -98,8 +105,8 @@ class Workflow(unittest.TestCase):
             build="needs.gate.outputs.builds != '[]'", join="needs.gate.outputs.join == 'true'",
             gateway="needs.gate.outputs.build_gateway == 'true'", mirror="needs.gate.outputs.mirror_source != ''"))
         self.assertEqual(set(jobs['pins']['needs']), set(jobs)-{'pins', 'cleanup'})
-        self.assertEqual(jobs['pins']['if'], "${{ !cancelled() && needs.gate.result == 'success' && "
-                         "!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}")
+        self.assertEqual(jobs['pins']['if'], "${{ !cancelled() && needs.checks.result == 'success' && "
+                         "needs.gate.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}")
         self.assertEqual(jobs['cleanup']['if'], "${{ !cancelled() && needs.pins.result == 'success' }}")
         for name, job in jobs.items():
             self.assertNotIn('continue-on-error', json.dumps(job), name)
@@ -607,6 +614,204 @@ class PinsJob(unittest.TestCase):
                 self.assertNotEqual(run['proc'].returncode, 0, run['output'])
                 self.assertIn('FAIL ', run['output'])
                 self.assertEqual(run['after'], run['before'])
+
+
+class WorkflowScripts(unittest.TestCase):
+    """The other run scripts of publish-images, each taken from the workflow and run by bash with docker and sleep stubbed,
+    and which of its jobs a plan runs."""
+    @classmethod
+    def setUpClass(cls):
+        cls.jobs = load_workflow()['jobs']
+        spec = importlib.util.spec_from_file_location('pipeline_checks', ROOT/'scripts/testing/pipeline_checks.py')
+        cls.checks = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.checks)
+
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.tools, self.runner, self.output = self.folder/'bin', self.folder/'runner', self.folder/'output'
+        self.tools.mkdir()
+        self.runner.mkdir()
+        self.output.write_text('')
+        self.stub('sleep', 'exit 0')
+
+    def stub(self, name, body):
+        (self.tools/name).write_text(f'#!/bin/sh\n{body}\n')
+        (self.tools/name).chmod(0o755)
+
+    def step(self, job, key, value):
+        found = [step for step in self.jobs[job]['steps'] if step.get(key) == value]
+        self.assertEqual(len(found), 1, (job, key, value))
+        return found[0]
+
+    def bash(self, script, cwd=None, **env):
+        env = dict(os.environ, RUNNER_TEMP=str(self.runner), GITHUB_OUTPUT=str(self.output), PYTHONDONTWRITEBYTECODE='1',
+                   PATH=f'{self.tools}{os.pathsep}{os.environ["PATH"]}', **env)
+        return subprocess.run(['bash', '-e', '-c', script], cwd=cwd or self.folder, env=env, capture_output=True, text=True,
+                              timeout=120)
+
+    def test_the_gate_reads_the_java_commits(self):
+        (self.folder/'deploy').mkdir()
+        held = self.folder/'deploy/java-integration.json'
+        held.write_text(json.dumps(dict(ApiGateway='1' * 40, Deployment='2' * 40)))
+        script = self.step('gate', 'id', 'java')['run']
+        proc = self.bash(script)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(self.output.read_text(), f'gateway={"1" * 40}\ndeployment={"2" * 40}\n')
+        self.output.write_text('')
+        held.write_text(json.dumps(dict(ApiGateway='1' * 40, Deployment='2' * 12)))
+        self.assertNotEqual(self.bash(script).returncode, 0)
+        self.assertNotIn('deployment=', self.output.read_text())
+
+    def mirror(self, failures):
+        """The mirror's push with a docker whose first `failures` creates fail."""
+        self.stub('docker', f'echo "$@" >> "{self.folder}/calls"\n'
+                  f'if [ "$3" = create ]; then [ "$(grep -c create "{self.folder}/calls")" -gt {failures} ]; exit; fi\n'
+                  f'echo \'{{"digest": "{DIGEST}"}}\'')
+        step = self.step('mirror', 'id', 'push')
+        self.assertEqual(set(step['env']), {'TARGET', 'SOURCE'})
+        proc = self.bash(step['run'], TARGET='registry/martin:tag', SOURCE=f'up/martin@{DIGEST}')
+        return proc, (self.folder/'calls').read_text().splitlines()
+
+    def test_the_mirror_copies_the_source_and_outputs_the_digest(self):
+        proc, calls = self.mirror(failures=0)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(calls[0], f'buildx imagetools create --tag registry/martin:tag up/martin@{DIGEST}')
+        self.assertEqual(len(calls), 2)
+        self.assertIn('inspect registry/martin:tag', calls[1])
+        self.assertEqual(self.output.read_text(), f'digest={DIGEST}\n')
+
+    def test_the_mirror_tries_a_failed_copy_once_more(self):
+        proc, calls = self.mirror(failures=1)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual([call.split()[2] for call in calls], ['create', 'create', 'inspect'])
+        self.assertEqual(self.output.read_text(), f'digest={DIGEST}\n')
+
+    def test_the_mirror_stops_after_two_failures_without_a_digest(self):
+        proc, calls = self.mirror(failures=2)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual([call.split()[2] for call in calls], ['create', 'create'])
+        self.assertEqual(self.output.read_text(), '')
+
+    def join(self, held):
+        """The join job's script with a docker whose index holds these platforms. Returns (process, plan, platform digests)."""
+        platforms = ['linux/arm64', 'linux/amd64']
+        digests = {publish_plan.part('valhalla', p): _digest(p) for p in platforms}
+        plan = dict(commit=COMMIT, built=BUILT, pins={name: (pins.PINS/f'{name}.env').read_text() for name in pins.IMAGES},
+                    build=dict(valhalla=dict(reason='x', tag=COMMIT, source=f'MapsService@{COMMIT}', inputs=INPUTS,
+                                             platforms=platforms)))
+        for name, text in {'plan/plan.json': json.dumps(plan), **{f'digests/{n}': d + '\n' for n, d in digests.items()}}.items():
+            (self.runner/name).parent.mkdir(exist_ok=True)
+            (self.runner/name).write_text(text)
+        index = json.dumps(dict(manifests=[dict(platform=dict(zip(('os', 'architecture'), p.split('/')))) for p in held]))
+        self.stub('docker', f'echo "$@" >> "{self.folder}/calls"\n'
+                  f'case "$3 $4" in "create "*) ;; *@sha256:*) echo \'{index}\' ;; '
+                  f'*) echo \'{{"digest": "{_digest("index")}"}}\' ;; esac')
+        found = [step['run'] for step in self.jobs['join']['steps'] if 'run' in step]
+        self.assertEqual(len(found), 1)
+        return self.bash(found[0], cwd=ROOT), plan, digests
+
+    def test_the_join_writes_the_index_digest_which_settles(self):
+        proc, plan, digests = self.join(['linux/amd64', 'linux/arm64'])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        joined = publish_plan.read_digests(self.runner/'joined')
+        self.assertEqual(joined, {'valhalla--index': _digest('index')})
+        created = (self.folder/'calls').read_text().splitlines()[0]
+        for digest in digests.values():
+            self.assertIn(f'/valhalla@{digest}', created)
+        (self.folder/'pins').mkdir()
+        for name, text in plan['pins'].items():
+            (self.folder/f'pins/{name}.env').write_text(text)
+        self.assertEqual(publish_plan.settle(plan, {**digests, **joined}, pins_dir=self.folder/'pins'), ['valhalla'])
+        self.assertEqual(pins.parse('valhalla', (self.folder/'pins/valhalla.env').read_text())['digest'], _digest('index'))
+
+    def test_an_index_without_a_platform_writes_nothing(self):
+        proc, _, _ = self.join(['linux/arm64'])
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn('the index holds', proc.stderr)
+        self.assertEqual(list((self.runner/'joined').iterdir()), [])
+
+    def test_each_job_hands_its_digest_over_as_settle_reads_it(self):
+        for job, answer in (('build', 'app--linux-arm64'), ('gateway', publish_plan.part('gateway', 'linux/arm64')),
+                            ('mirror', publish_plan.part('martin', 'linux/arm64'))):
+            step = self.step(job, 'name', 'Hand the digest over')
+            self.assertEqual(step['env']['DIGEST'], '${{ steps.push.outputs.digest }}')
+            self.assertEqual(step['env']['ANSWER'], '${{ matrix.answer }}' if job == 'build' else answer)
+            for digest in (DIGEST, ''):
+                with self.subTest(job=job, digest=digest):
+                    shutil.rmtree(self.runner/'digests', ignore_errors=True)
+                    proc = self.bash(step['run'], ANSWER=answer, DIGEST=digest)
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertEqual([path.name for path in (self.runner/'digests').iterdir()], [answer])
+                    if digest:
+                        self.assertEqual(publish_plan.read_digests(self.runner/'digests'), {answer: DIGEST})
+                    else:
+                        with self.assertRaisesRegex(publish_plan.PlanError, 'no digest'):
+                            publish_plan.read_digests(self.runner/'digests')
+
+    def test_every_digest_reaches_the_jobs_that_read_it(self):
+        """An artifact under another name, or a job that does not wait, would stop only the first run that needs it."""
+        self.assertEqual({name: job.get('needs') for name, job in self.jobs.items() if name != 'pins'}, dict(
+            checks=None, gate=None, build='gate', join=['gate', 'build'], gateway='gate', mirror='gate', cleanup='pins'))
+        sent, read = {}, {}
+        for name, job in self.jobs.items():
+            for step in job.get('steps', []):
+                if step.get('uses', '').startswith('actions/upload-artifact@'):
+                    self.assertNotIn(name, sent)
+                    sent[name] = (step['with']['name'], step['with']['path'])
+                elif step.get('uses', '').startswith('actions/download-artifact@'):
+                    read.setdefault(name, []).append(step['with'])
+        held = '${{ runner.temp }}'
+        self.assertEqual(sent, dict(
+            gate=('plan', f'{held}/plan.json'), build=('digest--${{ matrix.answer }}', f'{held}/digests/'),
+            join=('digest--index', f'{held}/joined/'), gateway=('digest--gateway--linux-arm64', f'{held}/digests/'),
+            mirror=('digest--martin--linux-arm64', f'{held}/digests/')))
+        both = [dict(name='plan', path=f'{held}/plan'),
+                {'pattern': 'digest--*', 'merge-multiple': True, 'path': f'{held}/digests'}]
+        self.assertEqual(read, dict(join=both, pins=both))
+
+    def test_the_gate_passes_the_images_asked_for_to_the_plan(self):
+        self.stub('python3', f'printf "%s\\n" "$@" > "{self.folder}/calls"')
+        step = self.step('gate', 'id', 'plan')
+        self.assertEqual(step['env']['ASK'], '${{ inputs.images }}')
+        self.assertEqual(self.bash(step['run'], ASK='app tools', GITHUB_SHA=COMMIT).returncode, 0)
+        self.assertEqual((self.folder/'calls').read_text().splitlines(), [
+            'scripts/deploy/publish_plan.py', 'decide', '--commit', COMMIT, '--ask', 'app tools', '--out', f'{self.runner}/plan.json'])
+
+    def test_the_gateway_and_the_mirror_push_the_tag_that_is_pinned(self):
+        """publish_plan.identity pins the ApiGateway commit and the plan's mirror tag."""
+        self.assertEqual(self.step('gateway', 'id', 'push')['with']['tags'],
+                         '${{ env.REGISTRY }}/gateway:${{ needs.gate.outputs.gateway }}')
+        self.assertEqual(self.step('mirror', 'id', 'push')['env'], dict(
+            TARGET='${{ env.REGISTRY }}/martin:${{ needs.gate.outputs.mirror_tag }}',
+            SOURCE='${{ needs.gate.outputs.mirror_source }}'))
+
+    def ran(self, names):
+        """The jobs GitHub runs for a plan of these images, every job that runs succeeding."""
+        config = json.loads((ROOT/'config/deploy/images.json').read_text())['images']
+        plan = dict(build={n: dict(tag='t', source='s', platforms=config[n]['platforms']) for n in names}, pins={})
+        written = publish_plan.outputs(plan)
+        gate = {key: written[re.fullmatch(r'\$\{\{ steps\.plan\.outputs\.(\w+) \}\}', value)[1]]
+                for key, value in self.jobs['gate']['outputs'].items() if 'steps.plan.' in value}
+        results = dict(checks='success', gate='success')
+        for name in ('build', 'join', 'gateway', 'mirror', 'pins', 'cleanup'):
+            results[name] = 'success' if self.checks.runs(self.jobs[name], results, dict(gate=gate)) else 'skipped'
+        self.assertEqual(set(results), set(self.jobs))
+        return {name for name, result in results.items() if result == 'success'} - {'checks', 'gate'}
+
+    def test_pins_are_written_only_when_the_checks_succeeded(self):
+        pins_job = self.jobs['pins']
+        every = dict.fromkeys(pins_job['needs'], 'success')
+        self.assertTrue(self.checks.runs(pins_job, every, {}))
+        for result in ('failure', 'cancelled', 'skipped'):
+            with self.subTest(result):
+                self.assertFalse(self.checks.runs(pins_job, dict(every, checks=result), {}))
+
+    def test_which_jobs_a_plan_runs(self):
+        config = json.loads((ROOT/'config/deploy/images.json').read_text())['images']
+        refresh = [name for name, entry in config.items() if entry['system_packages']]
+        self.assertEqual(self.ran(refresh), {'build', 'join', 'gateway', 'pins', 'cleanup'})
+        self.assertEqual(self.ran([]), {'pins', 'cleanup'})
+        self.assertEqual(self.ran(['martin']), {'mirror', 'pins', 'cleanup'})
 
 
 class RegistryLogin(unittest.TestCase):

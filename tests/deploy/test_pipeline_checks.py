@@ -4,7 +4,9 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -29,9 +31,8 @@ import ship  # noqa: E402  (pipeline_checks put scripts/deploy on the path)
 
 COMMIT = recorded_tests.HEAD
 CHECKS, PUBLISH = recorded_tests.CHECKS, recorded_tests.PUBLISH
-STAGES = ['fetch', 'preflight', 'foundation_run', 'foundation', 'dispatch', 'publish', 'fetch_pins', 'supply_chain_scan',
-          'fast_forward', 'deploy', 'capabilities']
-SKIP_STAGES = ['fetch', 'preflight', 'foundation_run', 'foundation', 'fast_forward', 'deploy', 'capabilities']
+STAGES = ['fetch', 'preflight', 'dispatch', 'publish', 'web_build', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities']
+SKIP_STAGES = ['fetch', 'preflight', 'foundation', 'fast_forward', 'deploy', 'capabilities']
 
 
 class GitHub(recorded_tests.GitHub):
@@ -120,8 +121,12 @@ class Stages(unittest.TestCase):
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=['a' * 40, 'b' * 40]), \
                 mock.patch.object(ship, 'tested_base', return_value='c' * 40), \
-                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
-                mock.patch.object(ship, 'wait', return_value=7), \
+                mock.patch.object(ship, 'proven_checks', return_value=7), \
+                mock.patch.object(ship, 'dispatch', return_value=7), \
+                mock.patch.object(ship, 'follow', return_value=7), \
+                mock.patch.object(ship.subprocess, 'Popen', **{'return_value.wait.return_value': 0,
+                                                               'return_value.poll.return_value': 0,
+                                                               'return_value.returncode': 0}), \
                 mock.patch.object(ship, 'capabilities', return_value={}), \
                 contextlib.redirect_stderr(io.StringIO()):
             ship.ship(skip_publish, receipt)
@@ -153,9 +158,9 @@ class ShipReceipt(Case):
 
     def test_a_complete_receipt_passes_in_both_modes(self):
         self.ship()
-        self.assertIn('all 11 stages', self.passes(self.check))
+        self.assertIn('all 9 stages', self.passes(self.check))
         path = self.ship(SKIP_STAGES, skip_publish=True)
-        self.assertIn('all 7 stages', self.passes(self.check, '--ship', str(path)))
+        self.assertIn('all 6 stages', self.passes(self.check, '--ship', str(path)))
 
     def test_a_missing_stage_is_refused(self):
         self.ship([n for n in STAGES if n != 'fetch_pins'])
@@ -168,7 +173,7 @@ class ShipReceipt(Case):
     def test_a_missing_run_id_is_refused(self):
         path = self.ship()
         document = json.loads(path.read_text())
-        document['stages'][5]['run_id'] = None
+        document['stages'][3]['run_id'] = None
         path.write_text(json.dumps(document))
         self.refuses(self.check, 'stage publish has no run ID')
 
@@ -183,7 +188,7 @@ class ShipReceipt(Case):
         self.ship()
         self.ship([], finished='20261222T100000Z', passed=False, error_kind='x')
         self.ship(SKIP_STAGES, finished='20261222T110000Z', skip_publish=True)
-        self.assertIn('all 11 stages', self.passes(self.check))
+        self.assertIn('all 9 stages', self.passes(self.check))
         (self.evidence/'ship/20261222T120000Z-ship.json').write_text('{')
         self.refuses(self.check, 'unreadable')
 
@@ -247,7 +252,47 @@ class MatchesGitHub(Case):
         self.deploy()
 
     def test_the_report_agrees_with_the_raw_times(self):
-        self.assertEqual(self.passes(self.check), 'checks 623 s, publish 296 s equal GitHub')
+        self.assertEqual(self.passes(self.check), 'checks 623 s, pins 197 s, publish 296 s equal GitHub')
+
+    def inside_the_publish_run(self):
+        """No foundation-checks run: the publish run lists the checks as its own jobs."""
+        listed, attempts = recorded_tests.published_with_checks()
+        held = attempts[0]
+        held['run']['run_attempt'] = 1
+        self.github.lists = {'foundation.yml': [], 'publish-images.yml': [listed]}
+        self.github.attempts = {(listed['databaseId'], 1): held}
+        self.github.raw = {listed['databaseId']: held}
+        self.ship(finished='20261223T101000Z', started='20261223T095900Z', stages=[
+            dict(name=n, elapsed_ms=1000, run_id=listed['databaseId'] if n == 'publish' else None, error_kind=None)
+            for n in STAGES])
+        self.deploy(finished='20261223T100900Z', started='20261223T100352Z')
+        return held
+
+    def test_checks_inside_the_publish_run_agree(self):
+        self.inside_the_publish_run()
+        self.assertEqual(self.passes(self.check), 'checks 209 s, pins 225 s, publish 302 s equal GitHub')
+
+    def test_another_time_of_a_job_inside_the_publish_run_is_refused(self):
+        for name, text in (('pins', 'job times'), ('checks / verify', 'job times'), ('checks / go', 'job times')):
+            with self.subTest(name):
+                self.github = GitHub()
+                held = self.inside_the_publish_run()
+                told = json.loads(json.dumps(held))
+                next(j for j in told['jobs']['jobs'] if j['name'] == name)['completed_at'] = '2026-12-23T10:04:00Z'
+                self.github.raw = {recorded_tests.PARALLEL: told}
+                self.refuses(self.check, text)
+
+    def test_a_ship_without_a_publish_rests_on_a_publish_or_a_checks_run(self):
+        self.ship(SKIP_STAGES, skip_publish=True)
+        path = self.evidence/'ship/20261222T093800Z-ship.json'
+        self.assertEqual(self.passes(self.check, '--ship', str(path)),
+                         'checks 623 s equal GitHub (no publish in this ship)')
+        self.github = GitHub()
+        self.inside_the_publish_run()
+        path = self.ship(SKIP_STAGES, finished='20261223T101000Z', started='20261223T095900Z', skip_publish=True, stages=[
+            dict(name='foundation', elapsed_ms=1000, run_id=recorded_tests.PARALLEL, error_kind=None)])
+        self.assertEqual(self.passes(self.check, '--ship', str(path)),
+                         'checks 209 s equal GitHub (no publish in this ship)')
 
     def test_a_different_run_time_is_refused(self):
         self.github.raw[PUBLISH]['run']['updated_at'] = '2026-12-22T09:31:52Z'
@@ -268,6 +313,9 @@ class MatchesGitHub(Case):
     def test_a_missing_run_id_is_refused(self):
         self.ship([n for n in STAGES if n != 'publish'])
         self.refuses(self.check, 'no run ID for publish')
+        self.github.raw[PUBLISH]['jobs']['jobs'][2]['conclusion'] = 'skipped'
+        self.ship()
+        self.refuses(self.check, 'no successful pins job')
 
     def test_a_ship_without_a_deploy_is_refused(self):
         next((self.evidence/'stack').iterdir()).unlink()
@@ -766,6 +814,945 @@ class Phase2Command(Hosted):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
             checks.main(['phase2'])
         self.assertEqual(stopped.exception.code, 2)
+
+
+# ---------------------------------------------------------------- phase 3
+
+PUBLISH_RUN = 700
+SYSTEM = {'postgis', 'valhalla', 'gateway'}
+OLD, NEW = '1' * 64, '9' * 64
+
+
+def phase3_config():
+    images = {}
+    for name in checks.pins.IMAGES:
+        entry = dict(platforms=['linux/arm64'], system_packages=name in SYSTEM, dockerfile=f'deploy/Dockerfile.{name}')
+        images[name] = entry
+    images['valhalla']['platforms'] = ['linux/arm64', 'linux/amd64']
+    images['gateway'] = dict(platforms=['linux/arm64'], system_packages=True,
+                             commits=dict(file='deploy/java-integration.json', repositories=['ApiGateway']))
+    images['martin'] = dict(platforms=['linux/arm64'], system_packages=False,
+                            mirror=dict(file='mirror.json', image='martin', platform='linux/arm64'))
+    return dict(refresh_days=7, go={}, images=images)
+
+
+def pin_of(name, commit, inputs=OLD):
+    values = dict(TAG=commit, DIGEST='sha256:' + 'b' * 64, SOURCE=f'MapsService@{commit}', COMMIT=commit, INPUTS=inputs,
+                  BUILT='2026-12-22T00:00:00Z')
+    return ''.join(f'{name.upper()}_{key}={value}\n' for key, value in values.items())
+
+
+class Published(unittest.TestCase):
+    """A git repository holding only what the phase 3 checks read, a publish run over its head, and stubbed fingerprints."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()/'checkout'
+        self.root.mkdir()
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+        self.git('init', '-q', '-b', 'main')
+        self.git('config', 'user.email', 't@example.invalid')
+        self.git('config', 'user.name', 't')
+        self.config = phase3_config()
+        self.write('config/deploy/images.json', json.dumps(self.config))
+        self.write('deploy/java-integration.json', json.dumps(dict(ApiGateway='d' * 40)))
+        self.base = self.commit('base')
+        for name in checks.pins.IMAGES:
+            self.write(f'deploy/pins/{name}.env', pin_of(name, self.base))
+        self.head = self.commit('pinned')
+        self.prints = {}  # commit -> {image: fingerprint} where it is not OLD
+        self.jobs = dict(gate='success', pins='success', cleanup='success', build='skipped', gateway='skipped',
+                         mirror='skipped', join='skipped', **{'checks / go': 'success', 'checks / verify': 'success'})
+        self.gate_done, self.listed, self.run_head = '2026-12-23T00:00:00Z', [], None
+        for target, stub in (('fingerprints', self.fingerprints), ('images', self.images)):
+            patch = mock.patch.object(checks.image_inputs, target, stub)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def git(self, *args):
+        return subprocess.run(['git', *args], cwd=self.root, env=self.env, check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def write(self, path, text):
+        (self.root/path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root/path).write_text(text)
+
+    def commit(self, message):
+        self.git('add', '-A')
+        self.git('commit', '-q', '--allow-empty', '-m', message)
+        return self.git('rev-parse', 'HEAD')
+
+    def fingerprints(self, commit='HEAD', root=None):
+        return dict(dict.fromkeys(checks.pins.IMAGES, OLD), **self.prints.get(commit, {}))
+
+    def images(self, commit='HEAD', root=None):
+        prints = self.fingerprints(commit)
+        return {name: checks.image_inputs.Image(prints[name], entry, None, {})
+                for name, entry in self.config['images'].items()}
+
+    def changed(self, *names, built=()):
+        """The head's inputs of these images moved, and the run ran the jobs named."""
+        self.prints[self.head] = dict.fromkeys(names, NEW)
+        self.jobs.update(dict.fromkeys(built, 'success'))
+
+    def pin_commit(self, names, run=PUBLISH_RUN, **texts):
+        for name in names:
+            self.write(f'deploy/pins/{name}.env', texts.get(name, pin_of(name, self.head, NEW)))
+        sha = self.commit(f'Pin Maps images from publish-images run {run}\n\nBuilt from it.')
+        self.listed.append(dict(sha=sha, commit=dict(message=f'Pin Maps images from publish-images run {run}\n\nBuilt.')))
+        return sha
+
+    def ask(self, argv):
+        path = argv[1]
+        if '/commits?' in path:
+            self.assertIn('sha=main&path=deploy/pins&since=2026-12-22T23:59:00Z&per_page=100', path)
+            return json.dumps(self.listed)
+        if path.split('?')[0].endswith('/jobs'):
+            return json.dumps(dict(jobs=[dict(id=number, name=name, conclusion=conclusion, completed_at=self.gate_done)
+                                         for number, (name, conclusion) in enumerate(self.jobs.items())]))
+        return json.dumps(dict(status='completed', conclusion='success', head_sha=self.run_head or self.head,
+                               created_at='2026-12-22T23:59:00Z', run_started_at='2026-12-23T09:00:00Z'))
+
+    def judge(self, check, runs=(PUBLISH_RUN,)):
+        import argparse
+        args = argparse.Namespace(run=list(runs))
+        return checks.run_check(check, checks.Context(args, ask=self.ask, root=self.root))
+
+    def refuses(self, check, text, runs=(PUBLISH_RUN,)):
+        ok, reason = self.judge(check, runs)
+        self.assertFalse(ok, reason)
+        self.assertIn(text, reason)
+        return reason
+
+    def passes(self, check, runs=(PUBLISH_RUN,)):
+        ok, reason = self.judge(check, runs)
+        self.assertTrue(ok, reason)
+        return reason
+
+
+class FingerprintsCurrent(Published):
+    check = staticmethod(checks.fingerprints_current)
+
+    def test_every_pin_holds_the_fingerprint_of_its_own_commit(self):
+        self.assertIn('14 pins hold the fingerprint of their own commit (1 commits)', self.passes(self.check))
+
+    def test_each_commit_is_computed_once(self):
+        with mock.patch.object(checks.image_inputs, 'fingerprints', wraps=self.fingerprints) as computed:
+            self.passes(self.check)
+        self.assertEqual(computed.call_count, 1)
+
+    def test_other_inputs_than_the_commit_has_are_refused(self):
+        self.write('deploy/pins/app.env', pin_of('app', self.base, NEW))
+        self.refuses(self.check, 'own commit: app')
+
+    def test_a_pin_that_cannot_be_read_is_refused(self):
+        (self.root/'deploy/pins/redis.env').unlink()
+        self.refuses(self.check, 'redis: no pin')
+
+    def test_a_commit_that_is_not_here_is_refused(self):
+        self.write('deploy/pins/app.env', pin_of('app', 'e' * 40))
+        self.refuses(self.check, 'commit eeeeeeeee is not here; fetch it')
+
+    def test_a_fingerprint_that_cannot_be_computed_is_refused(self):
+        error = checks.image_inputs.InputError('cgo', 'x')
+        with mock.patch.object(checks.image_inputs, 'fingerprints', side_effect=error):
+            self.refuses(self.check, 'cannot be computed (cgo)')
+
+
+class OnlyChangedBuilt(Published):
+    check = staticmethod(checks.only_changed_built)
+
+    def refresh(self):
+        self.gate_done = '2026-12-29T00:00:00Z'
+        self.jobs.update({'postgis--linux-arm64': 'success', 'valhalla--linux-arm64': 'success',
+                          'valhalla--linux-amd64': 'success', 'join': 'success', 'gateway': 'success'})
+
+    def test_a_run_that_built_nothing_passes_with_the_matrix_job_skipped(self):
+        self.assertIn('built no image', self.passes(self.check))
+
+    def test_two_platforms_their_join_the_gateway_and_the_mirror_are_expected(self):
+        self.changed('valhalla', 'gateway', 'martin',
+                     built=('valhalla--linux-arm64', 'valhalla--linux-amd64', 'join', 'gateway', 'mirror'))
+        self.assertIn('built gateway, martin, valhalla', self.passes(self.check))
+
+    def test_one_single_platform_image_needs_no_join(self):
+        self.changed('app', built=('app--linux-arm64',))
+        self.passes(self.check)
+        self.jobs['join'] = 'success'
+        self.refuses(self.check, 'built more than its inputs and refresh explain: join')
+
+    def test_a_refresh_is_due_by_the_time_the_gate_job_ended(self):
+        self.refresh()
+        self.assertIn('built gateway, postgis, valhalla', self.passes(self.check))
+        self.gate_done = '2026-12-28T23:59:59Z'
+        self.refuses(self.check, 'an image asked for by hand or missing from the registry is also built')
+
+    def test_more_than_was_due_is_refused(self):
+        self.jobs['mirror'] = 'success'
+        self.refuses(self.check, 'built more than its inputs and refresh explain: mirror')
+
+    def test_less_than_was_due_is_refused(self):
+        self.changed('app', 'valhalla', built=('app--linux-arm64', 'valhalla--linux-arm64', 'join'))
+        self.refuses(self.check, 'did not build: valhalla--linux-amd64')
+
+    def test_a_build_job_that_did_not_succeed_is_refused(self):
+        self.changed('app')
+        self.jobs['app--linux-arm64'] = 'failure'
+        self.refuses(self.check, 'a build job did not succeed')
+
+    def test_gate_pins_and_cleanup_must_have_succeeded(self):
+        for name in ('checks / verify', 'pins', 'cleanup'):
+            with self.subTest(name):
+                self.jobs[name] = 'skipped'
+                self.refuses(self.check, f'{name} did not succeed exactly once')
+                self.jobs[name] = 'success'
+        self.jobs['gate'] = 'skipped'
+        self.refuses(self.check, 'no successful gate job')
+
+    def test_the_pins_are_those_at_the_head_of_the_run_not_the_working_copy(self):
+        self.write('deploy/pins/app.env', pin_of('app', self.base, NEW))
+        self.passes(self.check)
+
+    def test_a_head_that_is_not_here_is_refused(self):
+        self.run_head = 'e' * 40
+        self.refuses(self.check, 'fetch it')
+
+    def test_a_run_from_before_the_pins_recorded_inputs_is_refused(self):
+        self.write('deploy/pins/app.env', 'APP_TAG=old\n')
+        self.run_head = self.commit('old pins')
+        self.refuses(self.check, 'cannot be read (app: digest missing')
+        self.run_head = self.base
+        self.refuses(self.check, 'has no deploy/pins/app.env')
+
+    def test_exactly_one_positive_run_is_taken(self):
+        for runs in ((PUBLISH_RUN, PUBLISH_RUN + 1), (0,), (-3,)):
+            with self.subTest(runs=runs):
+                self.refuses(self.check, 'exactly one publish run ID', runs)
+
+
+class UnchangedPinsUntouched(Published):
+    check = staticmethod(checks.unchanged_pins_untouched)
+
+    def setUp(self):
+        super().setUp()
+        self.changed('app', built=('app--linux-arm64',))
+
+    def test_the_pin_commit_changed_only_what_was_built(self):
+        self.pin_commit(['app'])
+        self.assertIn('changed only app; the other 13 pins kept every byte', self.passes(self.check))
+
+    def test_nothing_built_has_no_pin_commit(self):
+        self.prints.clear()
+        self.jobs['app--linux-arm64'] = 'skipped'
+        self.pin_commit(['app'], run=PUBLISH_RUN * 10)  # another run whose number starts the same
+        self.assertIn('no pin commit', self.passes(self.check))
+        self.pin_commit(['app'], tools=pin_of('tools', self.head))
+        self.refuses(self.check, 'nothing to build but has 1 pin commits')
+
+    def test_no_pin_commit_and_two_are_refused(self):
+        self.refuses(self.check, 'has 0 pin commits')
+        self.pin_commit(['app'])
+        self.listed *= 2
+        self.refuses(self.check, 'has 2 pin commits')
+
+    def test_a_list_that_may_be_cut_is_refused(self):
+        self.pin_commit(['app'])
+        self.listed += [dict(sha=self.head, commit=dict(message='other'))] * 99
+        self.refuses(self.check, 'may be cut')
+
+    def test_a_pin_commit_that_is_not_here_is_refused(self):
+        self.pin_commit(['app'])
+        self.listed[0]['sha'] = 'e' * 40
+        self.refuses(self.check, 'fetch it')
+
+    def test_another_pin_in_the_commit_is_refused(self):
+        self.pin_commit(['app', 'tools'])
+        self.refuses(self.check, 'changed 2 pin files')
+
+    def test_a_built_image_left_out_of_the_commit_is_refused(self):
+        self.pin_commit([])
+        self.refuses(self.check, 'changed 0 pin files')
+
+    def test_a_pin_moved_between_the_run_and_its_commit_is_refused(self):
+        self.write('deploy/pins/caddy.env', pin_of('caddy', self.head))
+        self.commit('someone else')
+        self.pin_commit(['app'])
+        self.refuses(self.check, 'caddy was not built, but its pin differs')
+
+    def test_a_new_pin_of_another_commit_or_other_inputs_is_refused(self):
+        sha = self.pin_commit(['app'], app=pin_of('app', self.base, NEW))
+        self.refuses(self.check, 'new pin of app names another commit')
+        self.git('reset', '-q', '--hard', f'{sha}^')
+        self.listed.clear()
+        self.pin_commit(['app'], app=pin_of('app', self.head, OLD))
+        self.refuses(self.check, 'new pin of app holds other inputs')
+
+    def test_a_new_pin_that_is_not_valid_is_refused(self):
+        self.pin_commit(['app'], app='APP_TAG=x\n')
+        self.refuses(self.check, 'cannot be read (app: digest missing')
+
+
+class PinsFailClosed(Published):
+    check = staticmethod(checks.pins_fail_closed)
+    WORKFLOW = '.github/workflows/publish-images.yml'
+    PLAN = 'scripts/deploy/publish_plan.py'
+
+    def setUp(self):
+        super().setUp()
+        shutil.copytree(ROOT/'scripts/deploy', self.root/'scripts/deploy', ignore=shutil.ignore_patterns('__pycache__'))
+        self.write(self.WORKFLOW, (ROOT/self.WORKFLOW).read_text())
+
+    def change(self, path, old, new):
+        text = (ROOT/path).read_text()
+        self.assertEqual(text.count(old), 1, old)
+        self.write(path, text.replace(old, new))
+
+    def test_this_workflow_and_settle_fail_closed_for_every_image(self):
+        self.assertIn('settle refused 32 missing or empty answers over 14 images', self.passes(self.check))
+
+    def test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused(self):
+        needs = 'needs: [checks, gate, build, join, gateway, mirror]'
+        for old, new, text in (
+                (" && !contains(needs.*.result, 'failure')", '', 'runs when build is failure'),
+                (" && !contains(needs.*.result, 'cancelled')", '', 'runs when build is cancelled'),
+                (" && needs.gate.result == 'success'", '', 'runs when gate is skipped'),
+                (" && needs.checks.result == 'success'", '', 'runs when checks is skipped'),
+                ("!cancelled() && needs.checks", 'needs.checks', 'does not run when the planned jobs succeed'),
+                ("!cancelled() && needs.checks", 'always() && needs.checks', 'cannot evaluate'),
+                (needs, 'needs: [gate, build, join, gateway, mirror]', 'does not need checks'),
+                (needs, 'needs: [checks, build, join]', 'does not need gate')):
+            with self.subTest(old=old, new=new):
+                self.change(self.WORKFLOW, old, new)
+                self.refuses(self.check, text)
+
+    def test_a_missing_workflow_is_refused(self):
+        (self.root/self.WORKFLOW).unlink()
+        self.refuses(self.check, 'publish workflow is missing or unreadable')
+
+    def test_a_settle_that_fails_with_every_answer_is_refused(self):
+        self.change(self.PLAN, "    build = plan['build']\n", "    raise PlanError('never')\n")
+        self.refuses(self.check, 'did not change exactly its pin')
+
+    def test_a_settle_that_accepts_a_missing_answer_is_refused(self):
+        self.change(self.PLAN, '    if set(digests) != expected:', '    if set(digests) - expected:')
+        self.refuses(self.check, 'settle succeeds with the answer valhalla--linux-arm64 missing')
+
+    def test_a_settle_that_accepts_an_empty_answer_is_refused(self):
+        self.change(self.PLAN, '        digest = path.read_text().strip()\n',
+                    "        digest = path.read_text().strip() or 'sha256:' + 'e' * 64\n")
+        self.refuses(self.check, 'empty')
+
+    def test_a_refusal_that_wrote_a_pin_first_is_refused(self):
+        self.change(self.PLAN, "        raise PlanError(f'planned but not built",
+                    "        (Path(pins_dir)/'app.env').write_text('x')\n        raise PlanError(f'planned but not built")
+        self.refuses(self.check, 'settle wrote a pin')
+
+
+class RefreshDue(Published):
+    check = staticmethod(checks.refresh_due)
+
+    def test_the_refresh_starts_at_the_age_and_not_before(self):
+        self.assertIn('3 images with system packages at it', self.passes(self.check))
+
+    def test_an_image_planned_before_the_age_is_refused(self):
+        with mock.patch.object(checks.image_inputs, 'images', lambda *a, **k: self.images_with(app=NEW)):
+            self.refuses(self.check, 'already planned: app')
+
+    def test_another_set_at_the_age_is_refused(self):
+        for name, system in (('postgis', False), ('app', True)):
+            with self.subTest(name):
+                images = self.images(self.head)
+                entry = dict(images[name].entry, system_packages=system)
+                images[name] = checks.image_inputs.Image(OLD, entry, None, {})
+                with mock.patch.object(checks.image_inputs, 'images', lambda *a, **k: images):
+                    self.refuses(self.check, f'not exactly the images with system packages: {name}')
+
+    def images_with(self, **prints):
+        self.prints[self.head] = prints
+        found = self.images(self.head)
+        del self.prints[self.head]
+        return found
+
+
+class Conditions(unittest.TestCase):
+    """The evaluator of job conditions, only as far as publish-images writes them."""
+
+    def runs(self, condition, needs=('gate', 'build'), cancelled=False, outputs=None, **results):
+        job = dict(needs=list(needs))
+        if condition is not None:
+            job['if'] = condition
+        every = dict(dict.fromkeys(needs, 'success'), **results)
+        return checks.runs(job, every, outputs or {}, cancelled)
+
+    def test_without_a_status_function_every_needed_job_must_have_succeeded(self):
+        for condition in (None, "needs.gate.outputs.join != 'true'"):
+            self.assertTrue(self.runs(condition))
+            for result in ('failure', 'cancelled', 'skipped'):
+                with self.subTest(condition=condition, result=result):
+                    self.assertFalse(self.runs(condition, build=result))
+
+    def test_a_status_function_replaces_the_implicit_success(self):
+        self.assertTrue(self.runs('!cancelled()', build='skipped'))
+        self.assertFalse(self.runs('!cancelled()', cancelled=True))
+
+    def test_each_supported_part(self):
+        outputs = dict(gate=dict(join='True'))
+        self.assertTrue(self.runs("needs.gate.outputs.join == 'true'", outputs=outputs))
+        self.assertFalse(self.runs("needs.gate.outputs.join != 'true'", outputs=outputs))
+        self.assertTrue(self.runs("needs.gate.outputs.other == ''"))
+        self.assertTrue(self.runs("${{ !cancelled() && contains(needs.*.result, 'failure') }}", build='failure'))
+        self.assertFalse(self.runs("${{ !cancelled() && !contains(needs.*.result, 'failure') }}", build='failure'))
+        self.assertFalse(self.runs("!cancelled() && needs.build.result == 'success' && needs.gate.result == 'success'",
+                                   build='skipped'))
+        self.assertTrue(checks.runs({'needs': 'gate', 'if': "needs.gate.result == 'success'"}, dict(gate='success'), {}))
+
+    def test_anything_else_is_refused(self):
+        for condition in ('always()', 'success()', "needs.gate.result == 'x' || cancelled()", '(cancelled())',
+                          "needs.mirror.result == 'x'", 'github.ref == 1', "needs.gate.result == 'x", 'cancelled',
+                          "needs.gate.result = 'x'", '!cancelled() == \'true\'', '!cancelled() cancelled()',
+                          '!cancelled() &&', "contains(needs.*.result, needs.gate.result)", "env.X == 'y'"):
+            with self.subTest(condition=condition), self.assertRaises(checks.Fail):
+                self.runs(condition)
+        with self.assertRaises(checks.Fail):
+            checks.runs(dict(needs=['gate']), {}, {})
+
+
+class Phase3Command(Published):
+    def test_the_five_checks_run_in_order(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checks.main(['phase3', '--run', str(PUBLISH_RUN)], ask=self.ask, root=self.root, cache=None)
+        self.assertEqual(code, 1)  # no workflow here, and no pin commit was due
+        self.assertEqual([line.split(':')[0] for line in out.getvalue().splitlines()], [
+            'PASS fingerprints_current', 'PASS only_changed_built', 'PASS unchanged_pins_untouched', 'FAIL pins_fail_closed',
+            'PASS refresh_due'])
+
+    def test_a_run_is_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            checks.main(['phase3'])
+        self.assertEqual(stopped.exception.code, 2)
+
+
+# ---------------------------------------------------------------- phase 4
+
+PHASE4_NAMES = ['pins_need_everything', 'exact_commit', 'first_failure_stops', 'deploy_after_pins', 'within_budget',
+                'private_again']
+PINS_ENDED = '2026-12-22T09:30:12Z'  # of the recorded publish run, created at 09:26:55
+
+
+class Phase4(Case):
+    def context(self, *argv, **options):
+        import argparse
+        parser = argparse.ArgumentParser()
+        checks.phase4_arguments(parser)
+        given = [] if '--run' in argv else ['--run', str(PUBLISH)]
+        args = parser.parse_args([*given, '--evidence', str(self.evidence), *argv])
+        return checks.Context(args, ask=self.github, **options)
+
+
+class Workflow(Phase4):
+    PATH = '.github/workflows/publish-images.yml'
+
+    def changed(self, old=None, new=None):
+        text = (ROOT/self.PATH).read_text()
+        if old is not None:
+            self.assertEqual(text.count(old), 1, old)
+            text = text.replace(old, new)
+        (self.tmp/self.PATH).parent.mkdir(parents=True, exist_ok=True)
+        (self.tmp/self.PATH).write_text(text)
+        return dict(root=self.tmp)
+
+    def test_this_workflow_needs_everything_and_takes_only_its_commit(self):
+        self.assertIn('only pins can write', self.passes(checks.pins_need_everything))
+        self.assertIn('only for the commit of its run', self.passes(checks.exact_commit))
+
+    def test_a_job_pins_does_not_wait_for_is_refused(self):
+        needs = 'needs: [checks, gate, build, join, gateway, mirror]'
+        for old, new, text in (
+                (needs, 'needs: [gate, build, join, gateway, mirror]', 'does not need checks'),
+                (needs, 'needs: [checks, gate, build, join, mirror]', 'does not need gateway'),
+                (" && needs.checks.result == 'success'", '', 'runs when checks is skipped'),
+                ('uses: ./.github/workflows/foundation.yml', 'uses: ./.github/workflows/other.yml', 'does not call')):
+            with self.subTest(new=new):
+                self.refuses(checks.pins_need_everything, text, **self.changed(old, new))
+
+    def test_another_job_that_can_write_is_refused(self):
+        for old, new, text in (
+                ('permissions:\n  contents: read\nconcurrency', 'concurrency', 'read permissions only'),
+                ('permissions:\n  contents: read\nconcurrency', 'permissions: write-all\nconcurrency', 'read permissions'),
+                ('  cleanup:\n    needs: pins\n', '  cleanup:\n    permissions:\n      packages: write\n    needs: pins\n',
+                 'these have one: cleanup, pins'),
+                ('      contents: write\n', '      contents: read\n', 'these have one: none')):
+            with self.subTest(new=new):
+                self.refuses(checks.pins_need_everything, text, **self.changed(old, new))
+
+    def test_a_gate_that_takes_any_other_commit_or_branch_is_refused(self):
+        commit = '[ "${COMMIT}" = "${GITHUB_SHA}" ] ||'
+        branch = '[ "${GITHUB_REF}" = refs/heads/main ] ||'
+        for old, new, text in (
+                (commit, 'true ||', 'passes with another commit'),
+                (commit, '[[ "${GITHUB_SHA}" == "${COMMIT}"* ]] ||', 'passes with a short commit'),
+                (commit, '[ -z "${COMMIT}" ] || [ "${COMMIT}" = "${GITHUB_SHA}" ] ||', 'passes with an empty commit'),
+                (branch, 'true ||', 'passes with another branch'),
+                (commit, 'false ||', 'refuses the commit of its own run'),
+                ('COMMIT: ${{ inputs.commit }}', 'COMMIT: ${{ github.sha }}', 'no one script'),
+                ('      - name: Publish only the commit that was asked for, from main\n',
+                 '      - name: Publish only the commit that was asked for, from main\n        if: false\n', 'passed over')):
+            with self.subTest(new=new):
+                self.refuses(checks.exact_commit, text, **self.changed(old, new))
+
+
+class Follow(Phase4):
+    def changed(self, old, new):
+        text = (ROOT/'scripts/deploy/ship.py').read_text()
+        self.assertEqual(text.count(old), 1, old)
+        (self.tmp/'scripts/deploy').mkdir(parents=True, exist_ok=True)
+        (self.tmp/'scripts/deploy/ship.py').write_text(text.replace(old, new))
+        return dict(root=self.tmp)
+
+    def test_this_ship_stops_at_the_first_failure_and_goes_on_at_pins(self):
+        reason = self.passes(checks.first_failure_stops)
+        self.assertIn('named and the run cancelled 5 s after it', reason)
+        self.assertIn('goes on 5 s after pins', reason)
+
+    def test_the_recorded_lists_can_tell(self):
+        for name in ('follow_passed', 'follow_failed'):
+            held = json.loads((checks.FIXTURES/f'{name}.json').read_text())
+            self.assertIn('Constructed', held['constructed'])
+            jobs = {j['name']: j for j in held['jobs']}
+            if name == 'follow_passed':
+                self.assertGreater(jobs['cleanup']['completedAt'], '2026-12-23T01:04:00Z')
+                self.assertEqual(jobs['pins']['completedAt'], '2026-12-23T01:03:18Z')
+            else:
+                failed = sorted((j['completedAt'], j['name']) for j in held['jobs'] if j['conclusion'] == 'failure')
+                self.assertEqual([n for _, n in failed[:2]], ['checks / go', 'checks / web'])
+                self.assertLess(held['jobs'].index(jobs['checks / web']), held['jobs'].index(jobs['checks / go']))
+
+    def test_a_follow_that_is_late_quiet_or_careless_is_refused(self):
+        found = '        if pins_passed(jobs):\n'
+        cancel = "            cancel(run_id)\n            raise Failed('publish_images_failed'"
+        for old, new, text in (
+                (found, "        if pins_passed(jobs) and seen['status'] == 'completed':\n", 'went on 105 s after pins succeeded'),
+                ("key=lambda j: j['completedAt'])", "key=lambda j: j['name'], reverse=True)", 'does not name'),
+                (cancel, "            raise Failed('publish_images_failed'", 'cancelled the run 0 times'),
+                ('        jobs = seen[\'jobs\']\n', "        jobs, late = locals().get('late', []), seen['jobs']\n",
+                 'over one poll')):
+            with self.subTest(new=new):
+                self.refuses(checks.first_failure_stops, text, **self.changed(old, new))
+
+    def test_a_missing_ship_is_refused(self):
+        self.refuses(checks.first_failure_stops, 'is missing', root=self.tmp)
+
+
+class Timed(Phase4):
+    def setUp(self):
+        super().setUp()
+        self.github.raw[PUBLISH]['run']['created_at'] = '2026-12-22T09:26:55Z'
+        self.ship()
+
+    def job(self, name):
+        return next(j for j in self.github.raw[PUBLISH]['jobs']['jobs'] if j['name'] == name)
+
+    def started(self, clock):
+        for path in (self.evidence/'stack').iterdir():
+            path.unlink()
+        self.deploy(started=f'20261222T{clock}Z')
+
+    def test_a_deploy_within_30_s_of_pins_passes(self):
+        for clock, said in (('093007', '-5 s'), ('093020', '8 s'), ('093042', '30 s')):
+            with self.subTest(clock):
+                self.started(clock)
+                self.assertIn(f'started {said} after', self.passes(checks.deploy_after_pins))
+
+    def test_a_late_or_early_deploy_is_refused(self):
+        for clock, text in (('093043', '31 s after pins ended, over 30 s'), ('093006', '6 s before pins ended')):
+            with self.subTest(clock):
+                self.started(clock)
+                self.refuses(checks.deploy_after_pins, text)
+
+    def test_a_run_still_cleaning_up_is_judged(self):
+        self.started('093020')
+        self.github.raw[PUBLISH]['run'].update(status='in_progress', conclusion=None)
+        self.passes(checks.deploy_after_pins)
+        self.passes(checks.within_budget_pins)
+
+    def test_the_run_must_be_the_ships_and_have_pins(self):
+        self.started('093020')
+        self.refuses(checks.deploy_after_pins, 'not the publish run of that ship', '--run', str(CHECKS))
+        self.refuses(checks.deploy_after_pins, 'exactly one', '--run', str(PUBLISH), '--run', str(CHECKS))
+        self.job('pins')['conclusion'] = 'skipped'
+        self.refuses(checks.deploy_after_pins, 'no successful pins job')
+        self.refuses(checks.within_budget_pins, 'no successful pins job')
+        path = self.ship(SKIP_STAGES, skip_publish=True)
+        self.refuses(checks.deploy_after_pins, 'published nothing', '--ship', str(path))
+
+    def test_300_s_from_creation_to_pins_pass_and_301_do_not(self):
+        self.assertEqual(self.job('pins')['completed_at'], PINS_ENDED)
+        self.assertIn('197 s', self.passes(checks.within_budget_pins))
+        self.job('pins')['completed_at'] = '2026-12-22T09:31:55Z'
+        self.assertIn('300 s', self.passes(checks.within_budget_pins))
+        self.job('pins')['completed_at'] = '2026-12-22T09:31:56Z'
+        self.refuses(checks.within_budget_pins, '301 s to the end of pins, over 300 s')
+
+    def test_a_second_attempt_is_not_within_budget(self):
+        self.github.raw[PUBLISH]['run']['run_attempt'] = 2
+        self.refuses(checks.within_budget_pins, 'no first attempt')
+
+
+class Window(Phase4):
+    check = staticmethod(checks.private_again)
+
+    def setUp(self):
+        super().setUp()
+        self.ship()
+
+    def window(self, **changes):
+        document = dict(schema_version=1, kind='window', opened='2026-12-22T09:15:30Z', closed='2026-12-22T09:31:00Z',
+                        closed_by='cleanup', confirmed_private=True)
+        document.update(changes)
+        path = self.tmp/'window.json'
+        path.write_text(json.dumps(document))
+        return ('--window', str(path))
+
+    def test_a_window_read_back_as_private_passes(self):
+        self.assertIn('930 s after', self.passes(self.check, *self.window()))
+
+    def test_no_window_receipt_fails(self):
+        self.refuses(self.check, 'no window receipt given')
+        self.refuses(self.check, 'window receipt not found', '--window', str(self.tmp/'absent.json'))
+
+    def test_a_window_not_read_back_as_private_is_refused(self):
+        for changes in (dict(confirmed_private=False), dict(confirmed_private='false'), dict(closed=None)):
+            with self.subTest(changes=changes):
+                self.refuses(self.check, 'no time read back as private', *self.window(**changes))
+        self.refuses(self.check, 'bad_time', *self.window(closed='soon'))
+        self.refuses(self.check, 'not a window receipt', *self.window(kind='ship'))
+
+    def test_a_window_of_another_ship_is_refused(self):
+        for changes in (dict(opened='2026-12-22T09:16:01Z'),
+                        dict(opened='2026-12-22T08:00:00Z', closed='2026-12-22T09:15:59Z')):
+            with self.subTest(changes=changes):
+                self.refuses(self.check, 'does not belong', *self.window(**changes))
+
+
+class Phase4Command(Phase4):
+    def test_the_six_checks_run_in_order_and_a_missing_window_fails(self):
+        self.github.raw[PUBLISH]['run']['created_at'] = '2026-12-22T09:26:55Z'
+        self.ship()
+        self.deploy(started='20261222T093020Z')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checks.main(['phase4', '--run', str(PUBLISH), '--evidence', str(self.evidence)], ask=self.github)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(code, 1)
+        self.assertEqual([line.split(':')[0] for line in lines],
+                         [f'{"FAIL" if n == "private_again" else "PASS"} {n}' for n in PHASE4_NAMES], lines)
+
+    def test_a_run_is_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            checks.main(['phase4'])
+        self.assertEqual(stopped.exception.code, 2)
+
+
+# ---------------------------------------------------------------- phase 5
+
+SERVICES = ('assets', 'database', 'edge', 'gateway', 'martin', 'nominatim', 'proxy', 'public', 'release', 'routing',
+            'secrets-init', 'spatial', 'valhalla')
+APP = ('edge', 'routing', 'spatial')
+# What an application change restarts: the three, the gateway that calls them and the proxy that depends on the gateway.
+APP_MOVED = ('edge', 'gateway', 'proxy', 'routing', 'spatial')
+BASELINE = json.loads((ROOT/checks.PLAN5/'deploy-before.json').read_text())['checks']
+
+
+def container(service):
+    return f'/maps-staging-{service}-1'
+
+
+def inputs(service, definition='d1'):
+    found = {'definition': definition, '/run/maps': 'm1'}
+    return dict(found, **{'after:edge': 'edge-1'}) if service == 'gateway' else found
+
+
+def deploy_receipt(changes=(), moved=(), reused=False, elapsed=100000):
+    '''A passed deploy of the real compose services. `changes` is {service: {input: new value}}; `moved` were replaced.'''
+    changes, ran, needs = dict(changes), {}, {}
+    for name in SERVICES:
+        now = dict(inputs(name), **changes.get(name, {}))
+        if name == 'gateway' and 'edge' in moved:
+            now['after:edge'] = 'edge-2'
+        ran[name], needs[name] = dict(now=inputs(name), started=inputs(name)), dict(now=now, started=dict(now))
+    before = {container(n): f'{n}-1' for n in SERVICES}
+    after = dict(before, **{container(n): f'{n}-2' for n in moved})
+    held = dict.fromkeys([*BASELINE, 'migrations_applied', *(f'inputs:{n}' for n in SERVICES),
+                          *(f'mounts:{n}' for n in SERVICES if n != 'secrets-init')], True)
+    step = 'reused' if reused else 'done'
+    parts = dict(secrets_vault=10000, secrets_certificates=10000, ca_key_search_wait=0, up=elapsed - 20000)
+    return dict(schema_version=1, kind='deploy', passed=True, stages=dict(configure=step, pull=step, up=step),
+                containers_before=before, containers_after=after, inputs_before=ran, inputs_after=needs,
+                recreated=sorted(map(container, moved)), restart_reasons={n: ['definition'] for n in moved},
+                mounts_differ={}, secrets_passes=1, ca_key_copies=1, beside_ms=dict(ca_key_search=900), checks=held,
+                elapsed_ms=elapsed, stage_ms=parts)
+
+
+def app_only(elapsed=150000, moved=APP_MOVED):
+    return deploy_receipt({n: dict(definition='d2') for n in APP}, moved, elapsed=elapsed)
+
+
+def no_change(elapsed=60000):
+    return deploy_receipt(reused=True, elapsed=elapsed)
+
+
+def proxy_change(elapsed=200000):
+    return deploy_receipt({'proxy': {'/run/maps': 'm2'}}, ('proxy',), elapsed=elapsed)
+
+
+class Phase5(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tmp = Path(folder.name)
+
+    def written(self, *documents):
+        paths = []
+        for number, document in enumerate(documents):
+            paths.append(self.tmp/f'{number}-deploy.json')
+            paths[-1].write_text(document if isinstance(document, str) else json.dumps(document))
+        return paths
+
+    def judge(self, check, *documents, **options):
+        import argparse
+        args = argparse.Namespace(receipt=self.written(*documents))
+        return checks.run_check(check, checks.Context(args, **options))
+
+    def refuses(self, check, text, *documents, **options):
+        ok, reason = self.judge(check, *documents, **options)
+        self.assertFalse(ok, reason)
+        self.assertIn(text, reason)
+        return reason
+
+    def passes(self, check, *documents):
+        ok, reason = self.judge(check, *documents)
+        self.assertTrue(ok, reason)
+        return reason
+
+
+class DeployReceipts(Phase5):
+    check = staticmethod(checks.mounts_are_current)
+
+    def test_an_empty_failed_unreadable_or_other_receipt_is_refused_by_name(self):
+        for document, text in (({}, 'is not a deploy receipt'), ([], 'is not a deploy receipt'),
+                               (dict(app_only(), kind='ship'), 'is not a deploy receipt'),
+                               (dict(app_only(), passed=False), 'the deploy did not pass'),
+                               (dict(app_only(), passed=1), 'the deploy did not pass'), ('{', 'receipt unreadable')):
+            with self.subTest(text=text, document=str(document)[:40]):
+                self.assertIn('1-deploy.json', self.refuses(self.check, text, app_only(), document))
+
+    def test_a_missing_receipt_is_refused(self):
+        import argparse
+        args = argparse.Namespace(receipt=[self.tmp/'absent.json'])
+        self.assertEqual(checks.run_check(self.check, checks.Context(args)), (False, 'absent.json receipt not found'))
+
+
+class RestartsMatch(Phase5):
+    check = staticmethod(checks.restarts_match)
+
+    def test_each_kind_passes_and_says_what_restarted(self):
+        said = self.passes(self.check, app_only(), no_change(), proxy_change())
+        self.assertIn('0-deploy.json restarted edge, gateway, proxy, routing, spatial; 1-deploy.json restarted nothing', said)
+
+    def test_a_service_restarted_without_cause_is_refused(self):
+        self.refuses(self.check, 'should not: database;', app_only(moved=(*APP_MOVED, 'database')))
+
+    def test_a_service_that_should_have_restarted_is_refused(self):
+        self.refuses(self.check, 'did not: edge', app_only(moved=[n for n in APP_MOVED if n != 'edge']))
+
+    def test_a_missed_follower_is_refused(self):
+        self.refuses(self.check, 'did not: proxy', app_only(moved=[n for n in APP_MOVED if n != 'proxy']))
+
+    def test_a_container_replaced_before_the_deploy_restarts_what_follows_it(self):
+        # By hand, or by a rollout that stopped there: the gateway still names the old edge, though no own input changed.
+        document = deploy_receipt(moved=('gateway', 'proxy'))
+        document['containers_before'][container('edge')] = document['containers_after'][container('edge')] = 'edge-9'
+        for held in document['inputs_after']['gateway'].values():
+            held['after:edge'] = 'edge-9'
+        self.passes(self.check, document)
+        document['containers_before'] = dict(document['containers_after'])
+        self.refuses(self.check, 'did not: gateway, proxy', dict(document, recreated=[], restart_reasons={}))
+
+    def test_no_label_or_no_container_means_a_restart(self):
+        unlabelled = no_change()
+        unlabelled['inputs_before']['martin']['started'] = None
+        self.refuses(self.check, 'did not: gateway, martin, proxy and 1 more', unlabelled)
+        absent = no_change()
+        del absent['containers_before'][container('assets')]
+        absent.update(recreated=[container('assets')], restart_reasons=dict(assets=['no_label']))
+        self.refuses(self.check, 'did not: gateway, proxy', absent)
+
+    def test_what_the_receipt_says_was_recreated_must_agree(self):
+        self.refuses(self.check, 'recreated differs', dict(app_only(), recreated=[container('edge')]))
+        self.refuses(self.check, 'restart_reasons names other', dict(app_only(), restart_reasons=dict(edge=['definition'])))
+
+    def test_a_label_that_is_not_what_is_needed_after_the_deploy_is_refused(self):
+        document = app_only()
+        document['inputs_after']['martin']['started'] = inputs('martin', 'd0')
+        self.refuses(self.check, 'label is not what is needed now: martin', document)
+
+    def test_a_wrong_name_or_a_missing_field_is_refused_without_printing_it(self):
+        for name in ('maps-staging-edge-1', '/other-edge-1', '/maps-staging-edge-2', '/maps-staging-10.0.0.1-1'):
+            document = app_only()
+            document['containers_after'][name] = 'x'
+            self.assertNotIn(name, self.refuses(self.check, 'not a container of a compose service', document))
+        for name in ('containers_before', 'containers_after', 'inputs_before', 'inputs_after', 'recreated',
+                     'restart_reasons'):
+            document = app_only()
+            del document[name]
+            self.refuses(self.check, f'0-deploy.json: no usable {name}', document)
+        document = app_only()
+        del document['containers_after'][container('edge')]
+        self.refuses(self.check, 'containers_after lacks edge', document)
+        document = app_only()
+        del document['inputs_after']['edge']
+        self.refuses(self.check, 'does not hold exactly the compose services', document)
+        document = app_only()
+        del document['inputs_before']['edge']['started']
+        self.refuses(self.check, 'without its inputs', document)
+
+
+class MountsAreCurrent(Phase5):
+    check = staticmethod(checks.mounts_are_current)
+
+    def test_every_service_but_the_installer_has_a_passing_check(self):
+        self.assertIn('all 12 services', self.passes(self.check, app_only()))
+        for value in (None, False, 1):
+            document = app_only()
+            document['checks']['mounts:proxy'] = value
+            self.refuses(self.check, 'no passing mounts check for proxy', document)
+        document = app_only()
+        del document['checks']['mounts:martin']
+        self.refuses(self.check, 'for martin', document)
+
+    def test_a_differing_mount_is_refused(self):
+        self.refuses(self.check, 'mounts_differ is not empty', dict(app_only(), mounts_differ=dict(edge=['/x'])))
+
+
+class DatabaseKept(Phase5):
+    check = staticmethod(checks.database_kept)
+
+    def test_an_app_only_deploy_keeps_the_database_and_migrates(self):
+        self.assertIn('app-only 1-deploy.json', self.passes(self.check, no_change(), app_only()))
+
+    def test_a_replaced_database_is_refused_unless_its_own_inputs_changed(self):
+        self.refuses(self.check, 'database was replaced', app_only(moved=(*APP_MOVED, 'database')))
+        own = deploy_receipt(dict(database=dict(definition='d2')), ('database', 'edge', 'gateway', 'proxy'))
+        self.passes(self.check, app_only(), own)
+
+    def test_an_app_only_deploy_without_up_or_migrations_is_refused(self):
+        document = app_only()
+        document['stages']['up'] = 'reused'
+        self.refuses(self.check, 'up stage is not done', document)
+        document = app_only()
+        document['checks']['migrations_applied'] = False
+        self.refuses(self.check, 'without migrations_applied', document)
+
+    def test_only_what_changed_makes_a_deploy_app_only(self):
+        mount = deploy_receipt({'edge': {'/run/maps': 'm2'}}, ('edge', 'gateway', 'proxy'))
+        other = deploy_receipt({n: dict(definition='d2') for n in (*APP, 'public')}, (*APP_MOVED, 'public'))
+        for document in (mount, other, no_change(), proxy_change()):
+            self.refuses(self.check, 'no app-only deploy', dict(document, kind_of_deploy='app-only'))
+
+
+class SameChecks(Phase5):
+    check = staticmethod(checks.same_checks)
+
+    def test_every_baseline_check_is_present_and_passing(self):
+        self.assertIn(f'all {len(BASELINE)} baseline checks', self.passes(self.check, app_only(), no_change()))
+
+    def test_a_missing_baseline_check_is_named(self):
+        document = app_only()
+        del document['checks']['map:tile']
+        self.refuses(self.check, '1 checks of the baseline deploy are missing: map:tile', document)
+
+    def test_a_failing_check_is_refused_and_an_unknown_name_is_not_printed(self):
+        document = app_only()
+        document['checks']['inputs:edge'] = False
+        self.refuses(self.check, '1 checks did not pass: inputs:edge', document)
+        document = app_only()
+        document['checks']['10.0.0.1'] = False
+        self.assertNotIn('10.0.0.1', self.refuses(self.check, '1 checks did not pass', document))
+
+    def test_an_absent_or_empty_baseline_is_refused(self):
+        self.refuses(self.check, 'deploy-before.json', app_only(), root=self.tmp/'absent')
+
+
+class OneSecretsPass(Phase5):
+    check = staticmethod(checks.one_secrets_pass)
+
+    def test_one_pass_and_one_search_beside_the_pull_pass(self):
+        self.passes(self.check, app_only(), no_change())
+
+    def test_anything_but_the_number_one_is_refused(self):
+        for name in ('secrets_passes', 'ca_key_copies'):
+            for value, text in ((2, 'is not 1'), (0, 'is not 1'), (True, 'no usable'), (None, 'no usable')):
+                with self.subTest(name=name, value=value):
+                    self.refuses(self.check, text, dict(app_only(), **{name: value}))
+
+    def test_the_search_must_have_run_beside_the_pull(self):
+        for beside in ({}, dict(ca_key_search=-1), dict(ca_key_search=True)):
+            self.refuses(self.check, 'no time beside the pull', dict(app_only(), beside_ms=beside))
+
+    def test_the_parts_show_one_pass(self):
+        for name in ('secrets_vault', 'secrets_certificates', 'ca_key_search_wait'):
+            document = app_only()
+            del document['stage_ms'][name]
+            self.refuses(self.check, f'stage_ms lacks {name}', document)
+        document = app_only()
+        document['stage_ms']['up_secrets'] = 0
+        self.refuses(self.check, 'up_secrets', document)
+
+
+class DeployBudget(Phase5):
+    check = staticmethod(checks.within_budget_ms)
+
+    def test_exactly_the_limits_pass_and_other_deploys_are_named(self):
+        said = self.passes(self.check, app_only(), no_change(), proxy_change())
+        self.assertEqual(said, '0-deploy.json app-only 150000 ms; 1-deploy.json no-change 60000 ms; '
+                               '2-deploy.json other 200000 ms')
+
+    def test_one_millisecond_over_is_refused(self):
+        self.refuses(self.check, '(app-only) took 150001 ms', app_only(), no_change(), app_only(150001))
+        self.refuses(self.check, '(no-change) took 60001 ms', app_only(), no_change(60001))
+
+    def test_a_missing_kind_is_named(self):
+        self.refuses(self.check, 'no no-change deploy', app_only())
+        self.refuses(self.check, 'no app-only deploy', no_change())
+        self.refuses(self.check, 'no app-only and no no-change deploy', proxy_change())
+
+    def test_a_deploy_that_replaced_a_container_is_not_no_change(self):
+        document = no_change()
+        document['containers_after'][container('assets')] = 'assets-2'
+        self.refuses(self.check, 'no no-change deploy', app_only(), document)
+
+    def test_the_parts_must_explain_the_time(self):
+        for parts, text in ((dict(up=94999), 'under 95%'), (dict(up=100001), 'more than the whole'), ({}, 'stage_ms')):
+            self.refuses(self.check, text, dict(app_only(100000), stage_ms=parts))
+        self.refuses(self.check, 'no elapsed_ms', dict(app_only(), elapsed_ms=True))
+
+
+class Phase5Command(Phase5):
+    def test_the_command_reports_each_check_by_name(self):
+        app, noop = self.written(app_only(), no_change())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checks.main(['phase5', '--receipt', str(app), '--receipt', str(noop)], cache=None)
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertEqual([line.split(':')[0] for line in out.getvalue().splitlines()], [
+            f'PASS {name}' for name in ('restarts_match', 'mounts_are_current', 'database_kept', 'same_checks',
+                                        'one_secrets_pass', 'within_budget')])
+
+    def test_a_receipt_is_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            checks.main(['phase5'])
 
 
 if __name__ == '__main__':

@@ -4,8 +4,9 @@ Pitfalls to read first: CP-099, CP-102, CP-111.
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P4.1 · Opus** (after P2.7, P3.7): In an ordinary public window, find out whether a running and a queued job survive the switch to private. Fix the job graph and
+- [x] **P4.1 · Opus** (after P2.7, P3.7): In an ordinary public window, find out whether a running and a queued job survive the switch to private. Fix the job graph and
       the closing rule from the answer.
+      Done 23 December, run 51232475305: running jobs survive, a job that starts later is refused for billing. Graph and rule: [plan.md](plan.md#result-and-decision).
 - [ ] **P4.2 · Sonnet** (after P4.1): Join checks, builds and pins in the publish workflow with the exact-commit gate. Rewrite `tests/deploy/test_publish_gate.py` for the
       new rule and delete the API lookup.
 - [ ] **P4.3 · Sonnet** (after P4.2): Move cleanup and the scan behind `pins`, with the scan limited to the images just built and a weekly full scan. Update

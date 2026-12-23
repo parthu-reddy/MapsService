@@ -16,6 +16,12 @@ in one job (also named `verify`). Both are read. Stage seconds are measured insi
 by side add up to more than the run took: `span_seconds` is the wall time, from the first job's start to the end of
 `verify`. `setup_seconds` is per job, from its start to its first check. `unreported` names the group jobs whose stages
 the report does not have.
+
+publish-images calls foundation-checks as its job `checks`, so a publish run also lists jobs `checks / <name>`. They are
+read the same way, with the names without that prefix. `pins_seconds` runs from the run's start to the end of its `pins`
+job, the moment a ship goes on; `checks_seconds` of a publish run to the end of `checks / verify`. A ship with no
+foundation-checks run of its own takes its checks time from its publish run. Runs from before have neither and are read
+as they are.
 """
 import argparse
 import concurrent.futures
@@ -36,7 +42,7 @@ LEDGER = 'execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json'
 STATE = 'execution/STATE.json'
 WORKFLOWS = {'checks': 'foundation.yml', 'publish': 'publish-images.yml'}
 LIST_LIMIT = 300
-CACHE_FORMAT = 2  # raise when what an attempt record holds changes
+CACHE_FORMAT = 3  # raise when what an attempt record holds changes
 PARALLEL = 8
 API = 'repos/{owner}/{repo}'  # gh fills these from the checkout
 SAFE = re.compile(r'[A-Za-z0-9_.:-]{1,80}')
@@ -46,6 +52,8 @@ CI_STEP = 'Run python3 scripts/dev/ci.py'  # in a group job followed by ` --grou
 # The checks foundation-checks runs as steps of their own. What a job does before its first check is its setup.
 CHECK_STEPS = ('Verify concurrent relay admission on disposable PostgreSQL', 'Run npm --prefix tests/e2e run typecheck')
 VERDICT_JOB = 'verify'
+CALLED = 'checks / '  # how GitHub names the jobs of the called foundation-checks workflow in a publish run
+PINS_JOB = 'pins'
 # Folders whose change reaches the server (approximate: judged by folder). Without a publish the images stay, and only
 # what the deploy itself builds or copies can go live.
 SERVED = ('cmd/', 'internal/', 'proxy/', 'contracts/', 'go.mod', 'go.sum')
@@ -98,6 +106,12 @@ def safe(value):
     if value is None:
         return None
     return value if isinstance(value, str) and SAFE.fullmatch(value) else 'unprintable'
+
+
+def job_name(name):
+    if isinstance(name, str) and name.startswith(CALLED):
+        return CALLED + safe(name[len(CALLED):])
+    return safe(name)
 
 
 def answer(ask, argv):
@@ -172,10 +186,21 @@ def read_checks(ask, jobs):
     return dict(stage_seconds=None if lost else seconds, stages=failed, setup_seconds=setup, unreported=unreported)
 
 
+def own(job, run_started):
+    """Whether this attempt ran the job. One carried over (only failed jobs were run again) started before it."""
+    return bool(job['started_at']) and when(job['started_at']) >= when(run_started)
+
+
+def to_end_of(run_started, jobs, name, results=('success',)):
+    """Seconds from the attempt's start to the end of its job `name`, or None when it did not end that way."""
+    ends = [j['completed_at'] for j in jobs if j['name'] == name and j['conclusion'] in results and own(j, run_started)]
+    return between(run_started, ends[0]) if ends else None
+
+
 def span_seconds(run_started, jobs):
     """Wall time from the first job's start to the end of `verify`, or None when `verify` did not finish. A job carried
     over from an earlier attempt (only failed jobs were run again) started before this attempt and does not count."""
-    starts = [j['started_at'] for j in jobs if j['steps'] and when(j['started_at']) >= when(run_started)]
+    starts = [j['started_at'] for j in jobs if j['steps'] and own(j, run_started)]
     ends = [j['completed_at'] for j in jobs
             if j['name'] == VERDICT_JOB and j['steps'] and j['conclusion'] in ('success', 'failure')]
     return between(min(starts), ends[0]) if starts and ends else None
@@ -189,11 +214,17 @@ def read_attempt(ask, kind, run_id, number):
         status, conclusion = run['status'], run['conclusion']
         record = dict(kind=kind, run_id=run_id, attempt=number, commit=run['head_sha'], created=run['run_started_at'],
                       seconds=None, queued_seconds=None, outcome=None, jobs={}, failed=[], stages=[],
-                      stage_seconds={}, refused_reason=None, span_seconds=None, setup_seconds={}, unreported=[])
+                      stage_seconds={}, refused_reason=None, span_seconds=None, setup_seconds={}, unreported=[],
+                      checks_seconds=None, pins_seconds=None)
         jobs = listed['jobs']
+        called = []
+        if kind == 'publish':
+            called = [dict(j, name=j['name'][len(CALLED):]) for j in jobs if j['name'].startswith(CALLED)]
+            record['pins_seconds'] = to_end_of(run['run_started_at'], jobs, PINS_JOB)
+            record['checks_seconds'] = to_end_of(run['run_started_at'], called, VERDICT_JOB)
         ran = [j for j in jobs if j['conclusion'] != 'skipped']
         for job in ran:
-            record['jobs'][safe(job['name'])] = between(job['started_at'], job['completed_at'])
+            record['jobs'][job_name(job['name'])] = between(job['started_at'], job['completed_at'])
         if status != 'completed':
             record['outcome'] = 'running'
             return record
@@ -219,10 +250,12 @@ def read_attempt(ask, kind, run_id, number):
         for job in ran:
             if record['outcome'] == 'failed' and job['conclusion'] not in ('success', 'cancelled'):
                 step = next((s for s in job['steps'] if s['conclusion'] == 'failure'), None)
-                record['failed'].append(dict(job=safe(job['name']), step=step and int(step['number'])))
+                record['failed'].append(dict(job=job_name(job['name']), step=step and int(step['number'])))
         if kind == 'checks':
-            record.update(read_checks(ask, jobs))
-            record['span_seconds'] = span_seconds(run['run_started_at'], jobs)
+            called = jobs
+        if called:
+            record.update(read_checks(ask, called))
+            record['span_seconds'] = span_seconds(run['run_started_at'], called)
         return record
     except (KeyError, TypeError, ValueError, AttributeError):
         raise Unknown('malformed')
@@ -246,7 +279,7 @@ def read_run(ask, kind, row, cache):
             attempts.append(dict(kind=kind, run_id=row['id'], attempt=number, commit=row['sha'], created=row['created'],
                                  outcome='unknown', seconds=None, queued_seconds=None, jobs={}, failed=[], stages=[],
                                  stage_seconds={}, refused_reason=None, span_seconds=None, setup_seconds={},
-                                 unreported=[]))
+                                 unreported=[], checks_seconds=None, pins_seconds=None))
     if held and row['status'] == 'completed' and \
             all(a['outcome'] not in ('unknown', 'running') and a['stage_seconds'] is not None for a in attempts):
         cache.mkdir(parents=True, exist_ok=True)
@@ -324,15 +357,19 @@ def inside(moment, after, upto):
     return (after is None or moment > after) and (upto is None or moment <= upto)
 
 
-def facts(deploys, listed):
-    """Per window: whether it published and which commit it served, from the run list alone."""
+def facts(deploys, listed, ships):
+    """Per window: whether it published and which commit it served. A publish run still at its cleanup, or that failed there,
+    did not pass as a whole; a ship that went on from its pins says so in its receipt."""
     out, pins = [], None
     for after, upto, deploy in windows(deploys):
         rows = {k: None if v is None else [r for r in v if inside(r['_'], after, upto)] for k, v in listed.items()}
         published = [r for r in rows['publish'] or [] if r['status'] == 'completed' and r['conclusion'] == 'success']
         changed = deploy is not None and pins is not None and deploy['pins'] != pins
         commit = max(published, key=lambda r: r['_'])['sha'] if published else None
-        out.append(dict(after=after, upto=upto, deploy=deploy, rows=rows, publishing=bool(published) or changed,
+        shipped = [s['commit'] for s in ships if s['passed'] and not s['skip_publish'] and inside(s['_'], after, upto)]
+        if not published and shipped:
+            commit = shipped[-1]
+        out.append(dict(after=after, upto=upto, deploy=deploy, rows=rows, publishing=bool(published or shipped) or changed,
                         publish_commit=commit))
         pins = deploy['pins'] if deploy else pins
     return out
@@ -353,7 +390,7 @@ def build(evidence, ask=gh, run_git=git, cache=None, last=None):
         except Unknown as failure:
             listed[kind] = None
             problems.append(f'{workflow} runs unknown: {failure}')
-    groups = facts(deploys, listed)
+    groups = facts(deploys, listed, ships)
     if not groups[-1]['deploy'] and not any(groups[-1]['rows'].values()) and \
             not any(inside(s['_'], groups[-1]['after'], None) for s in ships):
         groups.pop()
@@ -381,6 +418,11 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
     failed_deploys = [d for d in deploys if not d['passed'] and inside(d['_'][0], after, upto)]
     good = {k: next((a for a in reversed(runs) if a['kind'] == k and a['outcome'] == 'passed'), None) for k in WORKFLOWS}
     published = group['publishing']
+    # The publish run whose pins this ship could take: the newest whose `pins` succeeded, whatever happened to it later.
+    pinned = next((a for a in reversed(runs) if a['kind'] == 'publish' and a['pins_seconds'] is not None),
+                  good['publish'])
+    checked_in_publish = not any(a['kind'] == 'checks' for a in runs) and bool(pinned) and \
+        pinned['checks_seconds'] is not None
     commit = group['publish_commit']
     if not published:
         commit = next((s['commit'] for s in reversed(mine) if s['commit']), None) or \
@@ -394,6 +436,8 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
         except (Unknown, ValueError, IndexError):
             pass
     end = {k: good[k] and after_seconds(good[k]) for k in WORKFLOWS}
+    pins_seconds = pinned and pinned['pins_seconds']
+    taken = end['publish'] if pins_seconds is None else later(pinned['created'], pins_seconds)
     return dict(
         deploy_started=deploy and deploy['started'], deploy_finished=deploy and deploy['finished'],
         deployed=deploy is not None, published=published, commit=commit,
@@ -401,13 +445,15 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
         commit_to_live_seconds=oldest and deploy and int(when(deploy['finished']).timestamp()) - oldest[1],
         refused_runs=sum(a['outcome'] == 'refused' for a in runs) if complete else None,
         failed_runs=sum(a['outcome'] == 'failed' for a in runs) if complete else None,
-        checks_seconds=good['checks'] and good['checks']['seconds'],
+        checks_seconds=pinned['checks_seconds'] if checked_in_publish else good['checks'] and good['checks']['seconds'],
+        checks_in_publish=checked_in_publish,
         publish_seconds=good['publish'] and good['publish']['seconds'],
+        pins_seconds=pins_seconds,
         deploy_seconds=deploy and deploy['seconds'],
         deploy_stage_seconds=deploy and deploy['stage_seconds'],
         recreated=deploy and deploy['recreated'],
         waits=dict(checks_to_publish_seconds=between(end['checks'], good['publish'] and good['publish']['created']),
-                   publish_to_deploy_seconds=between(end['publish'], deploy and deploy['started'])),
+                   publish_to_deploy_seconds=between(taken, deploy and deploy['started'])),
         runs=runs if known else None,
         failed_deploys=[dict(started=d['started'], stage=d['failed_stage'], seconds=d['seconds']) for d in failed_deploys],
         ship_receipts=[{k: v for k, v in s.items() if k != '_'} for s in mine])
@@ -415,24 +461,28 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
 
 def after_seconds(attempt):
     """The GitHub time an attempt finished."""
-    if attempt['seconds'] is None:
-        return None
-    return (when(attempt['created']) + dt.timedelta(seconds=attempt['seconds'])).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return None if attempt['seconds'] is None else later(attempt['created'], attempt['seconds'])
+
+
+def later(moment, seconds):
+    return (when(moment) + dt.timedelta(seconds=seconds)).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def table(report):
     def cell(value):
         return '?' if value is None else str(round(value))
-    head = ['deployed (UTC)', 'commit', 'pub', 'refused', 'failed', 'checks s', 'publish s', 'deploy s',
+    head = ['deployed (UTC)', 'commit', 'pub', 'refused', 'failed', 'checks s', 'pins s', 'publish s', 'deploy s',
             'wait pub s', 'wait dep s', 'to live h']
     rows = [head]
     for ship in report['ships']:
         live = ship['commit_to_live_seconds']
         rows.append([ship['deploy_started'] or 'not yet', (ship['commit'] or '?')[:9], 'yes' if ship['published'] else 'no',
                      cell(ship['refused_runs']), cell(ship['failed_runs']),
-                     cell(ship['checks_seconds']), cell(ship['publish_seconds']) if ship['published'] else '-',
+                     cell(ship['checks_seconds']), cell(ship['pins_seconds']) if ship['published'] else '-',
+                     cell(ship['publish_seconds']) if ship['published'] else '-',
                      cell(ship['deploy_seconds']) if ship['deployed'] else '-',
-                     cell(ship['waits']['checks_to_publish_seconds']) if ship['published'] else '-',
+                     cell(ship['waits']['checks_to_publish_seconds'])
+                     if ship['published'] and not ship['checks_in_publish'] else '-',
                      cell(ship['waits']['publish_to_deploy_seconds']) if ship['published'] and ship['deployed'] else '-',
                      f'{live / 3600:.1f}' if live is not None else '-' if ship['oldest_commit_status'] == 'none' else '?'])
     widths = [max(len(r[i]) for r in rows) for i in range(len(head))]
@@ -452,7 +502,7 @@ def table(report):
             if run['outcome'] == 'passed':
                 lines.append(f'  latest {run["kind"]} run {run["run_id"]}: {run["seconds"]} s; jobs ' +
                              ', '.join(f'{k} {v}' for k, v in run['jobs'].items()))
-                if run['kind'] == 'checks':
+                if run['kind'] == 'checks' or run['setup_seconds']:
                     lines.append(f'    first job to verify {"?" if run["span_seconds"] is None else run["span_seconds"]} s; '
                                  'setup ' + ', '.join(f'{k} {"?" if v is None else v}'
                                                       for k, v in run['setup_seconds'].items()))
@@ -463,7 +513,8 @@ def table(report):
         if ship['deploy_stage_seconds']:
             lines.append('    deploy parts ' + ', '.join(f'{k} {v:.0f}' for k, v in ship['deploy_stage_seconds'].items()))
     lines += report['problems'] + [f'unreadable receipt: {n}' for n in report['unreadable_receipts']]
-    lines.append('"wait pub" is checks done to publish started; "wait dep" is publish done to deploy started.')
+    lines.append('"pins s" is publish run start to the end of its pins job. "wait pub" is checks done to publish started '
+                 '("-" when the checks ran inside it); "wait dep" is pins done to deploy started.')
     lines.append('"to live" runs from the oldest commit that changed a served folder (approximate) to the deploy receipt.')
     return '\n'.join(lines)
 

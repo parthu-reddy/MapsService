@@ -1,4 +1,5 @@
 # Cloudflare is the only public proxy. The Origin CA key stays in the VM's root-only private directory.
+# A deploy that changes only this file restarts only the proxy (scripts/deploy/service_inputs.py).
 {
  auto_https off
  servers {

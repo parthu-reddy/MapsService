@@ -5,6 +5,9 @@ only asked with GET.
     python3 scripts/testing/pipeline_checks.py phase1
     python3 scripts/testing/pipeline_checks.py phase1 --tree <checkout> --evidence <checkout>/evidence/deploy/oracle-staging
     python3 scripts/testing/pipeline_checks.py phase2 --run <ID> [--run <ID>] [--node-modules <checkout>/apps/web/node_modules]
+    python3 scripts/testing/pipeline_checks.py phase3 --run <publish run ID>
+    python3 scripts/testing/pipeline_checks.py phase4 --run <publish run ID of the ship> --window <window receipt>
+    python3 scripts/testing/pipeline_checks.py phase5 --receipt <deploy receipt> [--receipt <deploy receipt> ...]
 
 Prints PASS or FAIL and a short reason for every check and exits 0 only when all pass. A missing input or a question
 GitHub does not answer is a FAIL, never a pass or a skip. Reasons hold names from this repository and numbers only.
@@ -14,8 +17,10 @@ A later phase adds its checks as functions `check(context) -> reason` (raise Fai
 import argparse
 import ast
 import collections
+import concurrent.futures
 import datetime as dt
 import functools
+import itertools
 import json
 import os
 import re
@@ -29,7 +34,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/dev')]
+import image_inputs  # noqa: E402
+import pins  # noqa: E402
 import pipeline_report as report  # noqa: E402
+import publish_plan  # noqa: E402
 import test_inventory as inventory  # noqa: E402
 
 SHIP_SOURCE = ROOT/'scripts/deploy/ship.py'
@@ -109,6 +117,21 @@ class Context:
     def __init__(self, args, ask=report.gh, root=ROOT, cache=None, fixtures=FIXTURES):
         self.args, self.ask, self.root, self.cache, self.fixtures = args, ask, root, cache, fixtures
         self.answers, self.logs, self.sources = {}, {}, {}  # what GitHub and git said, so each is asked once
+        self.fingerprints = {}
+
+    @functools.cached_property
+    def receipts(self):
+        """[(file name, document)] of every --receipt, each of a deploy that passed."""
+        found = []
+        for path in self.args.receipt:
+            name = report.safe(path.name)
+            document = load(path, lambda held: json.loads(held.read_text()), name)
+            if not isinstance(document, dict) or document.get('kind') != 'deploy':
+                raise Fail(f'{name} is not a deploy receipt')
+            if document.get('passed') is not True:
+                raise Fail(f'{name}: the deploy did not pass')
+            found.append((name, document))
+        return found
 
     @functools.cached_property
     def ship(self):
@@ -173,7 +196,11 @@ def ship_receipt_complete(context):
 
 
 def deploy_time_explained(context):
-    document = json.loads(context.deploy['path'].read_text())
+    return explained(json.loads(context.deploy['path'].read_text()))
+
+
+def explained(document):
+    """Whether the parts of a deploy receipt add up to its time."""
     elapsed, parts = document.get('elapsed_ms'), document.get('stage_ms')
     if type(elapsed) is not int or elapsed <= 0:
         raise Fail('the deploy receipt has no elapsed_ms')
@@ -194,27 +221,43 @@ def seconds_between(first, last):
 
 
 def github_times(ask, run_id):
-    """(attempt, seconds, {job: seconds}) of a passed run's latest attempt, from the raw run and job answers."""
+    """(attempt, {seconds, jobs, pins_seconds, checks_seconds, pins_ended}) of a passed run's latest attempt, from the raw
+    run and job answers."""
     path = f'{report.API}/actions/runs/{int(run_id)}'
     run = report.answer(ask, ['api', path])
     jobs = report.answer(ask, ['api', f'{path}/jobs?per_page=100'])['jobs']
     if (run['status'], run['conclusion']) != ('completed', 'success'):
         raise Fail(f'run {int(run_id)} did not pass on GitHub')
-    ran = {report.safe(j['name']): seconds_between(j['started_at'], j['completed_at'])
+    ran = {report.job_name(j['name']): seconds_between(j['started_at'], j['completed_at'])
            for j in jobs if j['conclusion'] != 'skipped'}
     if not ran:
         raise Fail(f'GitHub lists no job of run {int(run_id)}')
-    return run['run_attempt'], seconds_between(run['run_started_at'], run['updated_at']), ran
+    started = run['run_started_at']
+
+    def ended(name):
+        """When this attempt's job of that name succeeded, or None."""
+        found = [j['completed_at'] for j in jobs if j['name'] == name and j['conclusion'] == 'success'
+                 and seconds_between(started, j['started_at']) >= 0]
+        return found[0] if found else None
+
+    pins_ended, verified = ended('pins'), ended('checks / verify')
+    return run['run_attempt'], dict(
+        seconds=seconds_between(started, run['updated_at']), jobs=ran, pins_ended=pins_ended,
+        pins_seconds=pins_ended and seconds_between(started, pins_ended),
+        checks_seconds=verified and seconds_between(started, verified))
+
+
+def agrees(what, said, held, run_id):
+    if said != held:
+        raise Fail(f'{what}: report says {said} s, GitHub run {int(run_id)} gives {held} s')
 
 
 def report_matches_github(context):
     ship = context.ship
-    wanted = {'checks': 'foundation'} if ship['skip_publish'] else {'checks': 'foundation', 'publish': 'publish'}
-    run_ids = {}
-    for kind, name in wanted.items():
-        run_ids[kind] = next((s['run_id'] for s in ship['stages'] if s['name'] == name), None)
-        if not run_ids[kind]:
-            raise Fail(f'the ship receipt has no run ID for {name}')
+    name = 'foundation' if ship['skip_publish'] else 'publish'
+    run_id = next((s['run_id'] for s in ship['stages'] if s['name'] == name), None)
+    if not run_id:
+        raise Fail(f'the ship receipt has no run ID for {name}')
     if not (context.args.evidence/'stack').is_dir():
         raise Fail('no deploy receipts under --evidence')
     result = report.build(context.args.evidence, ask=context.ask, cache=context.cache)
@@ -224,17 +267,54 @@ def report_matches_github(context):
                if any((r['started'], r['commit']) == (ship['started'], ship['commit']) for r in e['ship_receipts'])]
     if len(entries) != 1 or not entries[0]['deployed']:
         raise Fail('the report has no deployed ship holding this ship receipt')
-    entry, said = entries[0], []
-    for kind, run_id in run_ids.items():
-        attempt, seconds, jobs = github_times(context.ask, run_id)
-        headline, mine = entry[f'{kind}_seconds'], seconds
-        if headline != mine:
-            raise Fail(f'{kind}: report says {headline} s, GitHub run {run_id} gives {mine} s')
-        listed = [r for r in entry['runs'] or [] if (r['run_id'], r['attempt']) == (run_id, attempt)]
-        if len(listed) != 1 or (listed[0]['seconds'], listed[0]['jobs']) != (seconds, jobs):
-            raise Fail(f'{kind}: job times of run {run_id} differ from GitHub')
-        said.append(f'{kind} {seconds} s')
-    return f'{", ".join(said)} equal GitHub' + (' (no publish in this ship)' if ship['skip_publish'] else '')
+    entry = entries[0]
+
+    def held_like_github(run_id, among):
+        """(the report's attempt, GitHub's times of it)."""
+        attempt, raw = github_times(context.ask, run_id)
+        found = [r for r in among if (r['run_id'], r['attempt']) == (run_id, attempt)]
+        if len(found) != 1:
+            raise Fail(f'the report does not hold run {int(run_id)} as this ship ran it')
+        return found[0], raw
+
+    def same_jobs(held, raw, run_id):
+        fields = ['seconds', 'jobs'] + (['pins_seconds', 'checks_seconds'] if held['kind'] == 'publish' else [])
+        if any(held[f] != raw[f] for f in fields):
+            raise Fail(f'{held["kind"]}: job times of run {int(run_id)} differ from GitHub')
+
+    if ship['skip_publish']:
+        # Without a publish the ship may rest on a run made before an earlier ship, so it is looked for under every ship.
+        held, raw = held_like_github(run_id, [r for e in result['ships'] for r in e['runs'] or []])
+        checked = raw['seconds' if held['kind'] == 'checks' else 'checks_seconds']
+        if checked is None:
+            raise Fail(f'run {int(run_id)} holds no checks that passed')
+        if held['kind'] == 'checks' and held in (entry['runs'] or []):
+            agrees('checks', entry['checks_seconds'], checked, run_id)
+        same_jobs(held, raw, run_id)
+        return f'checks {checked} s equal GitHub (no publish in this ship)'
+    held, raw = held_like_github(run_id, entry['runs'] or [])
+    if raw['pins_ended'] is None:
+        raise Fail(f'run {int(run_id)} has no successful pins job')
+    agrees('publish', entry['publish_seconds'], raw['seconds'], run_id)
+    same_jobs(held, raw, run_id)
+    agrees('pins', entry['pins_seconds'], raw['pins_seconds'], run_id)
+    agrees('wait for the deploy', entry['waits']['publish_to_deploy_seconds'],
+           seconds_between(raw['pins_ended'], entry['deploy_started']), run_id)
+    # A foundation-checks run of this ship's own is what the report takes; else the checks inside the publish run.
+    if any(r['kind'] == 'checks' for r in entry['runs']):
+        own = [r for r in entry['runs'] if r['kind'] == 'checks' and r['outcome'] == 'passed']
+        if not own:
+            raise Fail('no foundation-checks run of this ship passed')
+        checks_held, checks_raw = held_like_github(own[-1]['run_id'], entry['runs'])
+        checked = checks_raw['seconds']
+        agrees('checks', entry['checks_seconds'], checked, own[-1]['run_id'])
+        same_jobs(checks_held, checks_raw, own[-1]['run_id'])
+    else:
+        checked = raw['checks_seconds']
+        if checked is None:
+            raise Fail('this ship has no checks time')
+        agrees('checks', entry['checks_seconds'], checked, run_id)
+    return f'checks {checked} s, pins {raw["pins_seconds"]} s, publish {raw["seconds"]} s equal GitHub'
 
 
 # The recorded runs of tests/deploy/fixtures/pipeline: their real run IDs, the workflow, and one file per attempt.
@@ -328,18 +408,22 @@ def given_runs(context):
     return runs
 
 
-def checked_ci(context):
-    """scripts/dev/ci.py of the checkout under test. Compiled here, so no cached bytecode can stand in for it."""
-    path = context.root/'scripts/dev/ci.py'
+def checked_module(context, relative, name):
+    """A script of the checkout under test. Compiled here, so no cached bytecode can stand in for it."""
+    path = context.root/relative
     if not path.is_file():
-        raise Fail('scripts/dev/ci.py is missing')
-    module, saved = types.ModuleType('ci_checked'), list(sys.path)
+        raise Fail(f'{relative} is missing')
+    module, saved = types.ModuleType(name), list(sys.path)
     module.__file__ = str(path)
     try:
         exec(compile(path.read_text(), str(path), 'exec'), module.__dict__)
     finally:
         sys.path[:] = saved
     return module
+
+
+def checked_ci(context):
+    return checked_module(context, 'scripts/dev/ci.py', 'ci_checked')
 
 
 def recorded_tests(context):
@@ -506,13 +590,19 @@ def same_tests(context):
     return f'{"; ".join(said)}; every recorded test or its named replacements ran, {len(stages)} stages once each'
 
 
-def workflow_jobs(context):
+def workflow(context, path):
     try:
         out = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.dump(YAML.load_file(ARGV[0]))',
-                              str(context.root/WORKFLOW)], capture_output=True, text=True, check=True, timeout=60).stdout
-        return dict(json.loads(out)['jobs'])
+                              str(context.root/path)], capture_output=True, text=True, check=True, timeout=60).stdout
+        document = dict(json.loads(out))
+        dict(document['jobs'])
+        return document
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
-        raise Fail('the foundation workflow is missing or unreadable')
+        raise Fail(f'the {Path(path).stem.split("-")[0]} workflow is missing or unreadable')
+
+
+def workflow_jobs(context, path=WORKFLOW):
+    return workflow(context, path)['jobs']
 
 
 def every_stage_once(context):
@@ -640,11 +730,757 @@ def phase2_arguments(parser):
     parser.add_argument('--node-modules', type=Path, help='apps/web packages for listing tests (default: this checkout\'s)')
 
 
+# ---------------------------------------------------------------- phase 3
+
+PUBLISH_WORKFLOW = '.github/workflows/publish-images.yml'
+PIN_COMMIT = 'Pin Maps images from publish-images run {}'
+ALWAYS = ('gate', 'checks / verify', 'pins', 'cleanup')  # jobs of every publish, whatever it builds
+REQUIRED_NEEDS = ('checks', 'gate')  # pins never run without these, not even when they are skipped
+CONDITION = re.compile(r"\s+|&&|!=|==|!|\(|\)|'[^']*'|needs\.\*\.result|needs\.[A-Za-z_][\w-]*\.(?:result|outputs\.[A-Za-z_]\w*)"
+                       r"|cancelled|contains|,")
+
+
+def runs(job, results, outputs, cancelled=False):
+    '''Whether GitHub runs a job with these results of the jobs it needs. Only what publish-images uses; anything else
+    refuses, so a new shape of condition cannot be read as something it is not.'''
+    unreadable = Fail('a job condition uses something this check cannot evaluate')
+    needs = job.get('needs', [])
+    needs = [needs] if isinstance(needs, str) else list(needs)
+    if not set(needs) <= set(results):
+        raise unreadable
+    text = str(job.get('if', '')).strip()
+    if text.startswith('${{') and text.endswith('}}'):
+        text = text[3:-2].strip()
+    tokens, at = [], 0
+    while at < len(text):
+        found = CONDITION.match(text, at)
+        if not found:
+            raise unreadable
+        at = found.end()
+        if not found[0].isspace():
+            tokens.append(found[0])
+    status = 'cancelled' in tokens
+    success = all(results[name] == 'success' for name in needs)
+    if not tokens:
+        return success
+
+    def take(expected=None):
+        if not tokens or expected not in (None, tokens[0]):
+            raise unreadable
+        return tokens.pop(0)
+
+    def primary():
+        token = take()
+        if token.startswith("'"):
+            return token[1:-1]
+        if token == 'cancelled':
+            take('(')
+            take(')')
+            return cancelled
+        if token == 'contains':
+            take('(')
+            take('needs.*.result')
+            take(',')
+            wanted = take()
+            take(')')
+            if not wanted.startswith("'"):
+                raise unreadable
+            return wanted[1:-1] in [results[name] for name in needs]
+        parts = token.split('.')
+        if len(parts) < 3 or parts[1] not in needs:
+            raise unreadable
+        return results[parts[1]] if parts[2] == 'result' else outputs.get(parts[1], {}).get(parts[3], '')
+
+    def comparison():
+        if tokens[:1] == ['!']:
+            take()
+            return not comparison()
+        value = primary()
+        if tokens[:1] not in (['=='], ['!=']):
+            return value
+        operator, other = take(), primary()
+        if not (isinstance(value, str) and isinstance(other, str)):
+            raise unreadable
+        return (value.casefold() == other.casefold()) == (operator == '==')  # GitHub ignores case
+
+    value = bool(comparison())
+    while tokens:
+        take('&&')
+        value = bool(comparison()) and value
+    return value and (status or success)
+
+
+def git_bytes(context, *argv):
+    return subprocess.run(['git', '-C', str(context.root), *argv], capture_output=True, check=True, timeout=60).stdout
+
+
+def here(context, commit):
+    if not pins.COMMIT.fullmatch(str(commit)):
+        raise Fail('not a full commit')
+    try:
+        git_bytes(context, 'cat-file', '-e', f'{commit}^{{commit}}')
+    except subprocess.CalledProcessError:
+        raise Fail(f'commit {commit[:9]} is not here; fetch it')
+    return commit
+
+
+def committed(context, commit, path):
+    try:
+        return git_bytes(context, 'show', f'{commit}:{path}')
+    except subprocess.CalledProcessError:
+        raise Fail(f'commit {commit[:9]} has no {path}')
+
+
+def fingerprints_at(context, commit):
+    if commit not in context.fingerprints:
+        here(context, commit)
+        try:
+            context.fingerprints[commit] = image_inputs.fingerprints(commit, context.root)
+        except image_inputs.InputError as failure:
+            raise Fail(f'the fingerprints of commit {commit[:9]} cannot be computed ({failure.code})')
+    return context.fingerprints[commit]
+
+
+def pin_at(context, commit, name):
+    try:
+        return pins.parse(name, committed(context, commit, f'deploy/pins/{name}.env').decode())
+    except pins.PinError as failure:
+        raise Fail(f'a pin at commit {commit[:9]} cannot be read ({failure})')
+
+
+def images_config(context, commit):
+    return json.loads(committed(context, commit, image_inputs.CONFIG))
+
+
+def fingerprints_current(context):
+    found, failures = pins.load(context.root/'deploy/pins')
+    if failures:
+        raise Fail('; '.join(failures))
+    stale = [name for name, pin in found.items() if fingerprints_at(context, pin['commit']).get(name) != pin['inputs']]
+    if stale:
+        raise Fail(f'inputs differ from the fingerprint of the pin\'s own commit: {", ".join(stale)}')
+    return f'{len(found)} pins hold the fingerprint of their own commit ({len({p["commit"] for p in found.values()})} commits)'
+
+
+def given_run(context):
+    if len(context.args.run) != 1 or context.args.run[0] <= 0:
+        raise Fail('--run takes exactly one publish run ID')
+    return context.args.run[0]
+
+
+def should_build(context, run_id):
+    '''(head commit, {image: its job names}) of what the run had to build, from the repository as the run saw it and not
+    from the plan or the log the run itself wrote.'''
+    run, jobs = raw_run(context, run_id)
+    head = here(context, run['head_sha'])
+    gate = [j for j in jobs if j['name'] == 'gate' and j['conclusion'] == 'success']
+    if len(gate) != 1:
+        raise Fail(f'run {run_id} has no successful gate job')
+    decided = dt.datetime.fromisoformat(gate[0]['completed_at'])
+    config, now = images_config(context, head), fingerprints_at(context, head)
+    built = {}
+    for name, entry in config['images'].items():
+        pin = pin_at(context, head, name)
+        age = decided - dt.datetime.fromisoformat(pin['built'])
+        due = entry['system_packages'] and not dt.timedelta(0) <= age < dt.timedelta(days=config['refresh_days'])
+        if now[name] == pin['inputs'] and not due:
+            continue
+        built[name] = (['gateway'] if 'commits' in entry else ['mirror'] if 'mirror' in entry else
+                       [publish_plan.part(name, platform) for platform in entry['platforms']])
+    return head, built
+
+
+def only_changed_built(context):
+    run_id = given_run(context)
+    head, built = should_build(context, run_id)
+    jobs = raw_run(context, run_id)[1]
+    for name in ALWAYS:
+        if [j['conclusion'] for j in jobs if j['name'] == name] != ['success']:
+            raise Fail(f'run {run_id}: {name} did not succeed exactly once')
+    expected = collections.Counter(job for names in built.values() for job in names)
+    if any(job.startswith(f'{name}--') for name, names in built.items() if len(names) > 1 for job in names):
+        expected['join'] = 1
+    # The other `checks / ` jobs are the foundation checks, not builds; `checks / verify` above judges them.
+    ran = [j for j in jobs if j['conclusion'] != 'skipped' and j['name'] not in ALWAYS
+           and not j['name'].startswith(report.CALLED)]
+    if any(j['conclusion'] != 'success' for j in ran):
+        raise Fail(f'run {run_id}: a build job did not succeed')
+    ran = collections.Counter(report.safe(j['name']) for j in ran)
+    more, less = ran - expected, expected - ran
+    if more:
+        raise Fail(f'run {run_id} built more than its inputs and refresh explain: {some(more.elements())} (an image asked '
+                   'for by hand or missing from the registry is also built)')
+    if less:
+        raise Fail(f'run {run_id} did not build: {some(less.elements())}')
+    return f'run {run_id} built {", ".join(sorted(built)) or "no image"}, as its inputs and refresh require'
+
+
+def unchanged_pins_untouched(context):
+    run_id = given_run(context)
+    head, built = should_build(context, run_id)
+    since = raw_run(context, run_id)[0]['created_at']  # run_started_at is the latest attempt's, maybe after the pins
+    rows = report.answer(context.ask, ['api', f'{report.API}/commits?sha=main&path=deploy/pins&since={since}&per_page=100'])
+    if len(rows) >= 100:
+        raise Fail('GitHub lists 100 commits of the pins since the run, so the list may be cut')
+    title = PIN_COMMIT.format(run_id)
+    mine = [row['sha'] for row in rows if row['commit']['message'].split('\n')[0] == title]
+    if not built:
+        if mine:
+            raise Fail(f'run {run_id} had nothing to build but has {len(mine)} pin commits')
+        return f'run {run_id} built no image and has no pin commit'
+    if len(mine) != 1:
+        raise Fail(f'run {run_id} has {len(mine)} pin commits, expected 1')
+    commit = here(context, mine[0])
+    changed = git_bytes(context, 'diff', '--name-only', '--no-renames', f'{commit}^', commit, '--',
+                        'deploy/pins').decode().split()
+    wanted = {f'deploy/pins/{name}.env' for name in built}
+    if set(changed) != wanted:
+        raise Fail(f'the pin commit changed {len(changed)} pin files, not exactly those of {some(built)}')
+    for name in pins.IMAGES:
+        path = f'deploy/pins/{name}.env'
+        if name not in built:
+            if committed(context, commit, path) != committed(context, head, path):
+                raise Fail(f'{name} was not built, but its pin differs from the one the run started with')
+            continue
+        pin = pin_at(context, commit, name)
+        if pin['commit'] != head:
+            raise Fail(f'the new pin of {name} names another commit than the run built')
+        if pin['inputs'] != fingerprints_at(context, head)[name]:
+            raise Fail(f'the new pin of {name} holds other inputs than the commit the run built')
+    return f'pin commit {commit[:9]} changed only {some(built)}; the other {len(pins.IMAGES) - len(built)} pins kept every byte'
+
+
+def pins_skipped_unless_all_succeeded(context):
+    jobs = workflow_jobs(context, PUBLISH_WORKFLOW)
+    job = jobs.get('pins') or {}
+    needs = job.get('needs', [])
+    for name in REQUIRED_NEEDS:
+        if name not in needs:
+            raise Fail(f'the pins job does not need {name}')
+    every = dict.fromkeys(needs, 'success')
+    for name in needs:
+        for result in ('failure', 'cancelled'):
+            if runs(job, dict(every, **{name: result}), {}):
+                raise Fail(f'the pins job runs when {report.safe(name)} is {result}')
+    for name in REQUIRED_NEEDS:
+        if runs(job, dict(every, **{name: 'skipped'}), {}):
+            raise Fail(f'the pins job runs when {name} is skipped')
+    others = [name for name in needs if name not in REQUIRED_NEEDS]
+    for count in range(len(others) + 1):
+        for skipped in itertools.combinations(others, count):
+            if not runs(job, dict(every, **dict.fromkeys(skipped, 'skipped')), {}):
+                raise Fail(f'the pins job does not run when the planned jobs succeed and {some(skipped) or "none"} are skipped')
+    return len(needs)
+
+
+def settle_writes_nothing(context, name, platforms):
+    '''The real `publish_plan.py settle` on a copy, for one image planned alone. Returns how many answers were refused.'''
+    with tempfile.TemporaryDirectory(prefix='pipeline-checks-') as raw:
+        copy = Path(raw)
+        for folder in ('scripts/deploy', 'config/deploy', 'deploy/pins'):
+            shutil.copytree(context.root/folder, copy/folder, ignore=shutil.ignore_patterns('__pycache__'))
+        folder, digests = copy/'deploy/pins', copy/'digests'
+        digests.mkdir()
+
+        def held():
+            return {path.name: path.read_bytes() for path in sorted(folder.iterdir())}
+
+        before = held()
+        plan = dict(commit='c' * 40, built='2026-01-01T00:00:00Z', pins={n: (folder/f'{n}.env').read_text() for n in pins.IMAGES},
+                    build={name: dict(reason='check', tag='c' * 40, source='MapsService@' + 'c' * 40, inputs='d' * 64,
+                                      platforms=platforms)})
+        (copy/'plan.json').write_text(json.dumps(plan))
+        answers = [publish_plan.part(name, platform) for platform in platforms]
+        answers += [f'{name}--index'] if len(platforms) > 1 else []
+
+        def settle(given):
+            for path in digests.iterdir():
+                path.unlink()
+            for answer, text in given.items():
+                (digests/answer).write_text(text)
+            return subprocess.run([sys.executable, str(copy/'scripts/deploy/publish_plan.py'), 'settle', '--plan',
+                                   str(copy/'plan.json'), '--digests', str(digests)], capture_output=True, timeout=60,
+                                  env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1')).returncode
+
+        full = {answer: f'sha256:{"a" * 64}\n' for answer in answers}
+        code, after = settle(full), held()
+        if code or [path for path in before if after.get(path) != before[path]] != [f'{name}.env'] or set(after) != set(before):
+            raise Fail(f'settle with every answer of {name} did not change exactly its pin')
+        for path, content in before.items():
+            (folder/path).write_bytes(content)
+        for answer in answers:
+            for said, given in (('missing', {a: d for a, d in full.items() if a != answer}),
+                                ('empty', dict(full, **{answer: '\n'}))):
+                if settle(given) == 0:
+                    raise Fail(f'settle succeeds with the answer {answer} {said}')
+                if held() != before:
+                    raise Fail(f'settle wrote a pin with the answer {answer} {said}')
+        return 2 * len(answers)
+
+
+def pins_fail_closed(context):
+    needed = pins_skipped_unless_all_succeeded(context)
+    config = json.loads((context.root/image_inputs.CONFIG).read_text())['images']
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        refused = sum(pool.map(lambda name: settle_writes_nothing(context, name, config[name]['platforms']), pins.IMAGES))
+    return (f'pins is skipped when any of its {needed} needed jobs fails or is cancelled; settle refused {refused} missing or '
+            f'empty answers over {len(pins.IMAGES)} images and wrote nothing')
+
+
+def refresh_due(context):
+    commit = git_bytes(context, 'rev-parse', 'HEAD').decode().strip()
+    config, prints = images_config(context, commit), fingerprints_at(context, commit)
+    system = {name for name, entry in config['images'].items() if entry['system_packages']}
+    built = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+    due = built + dt.timedelta(days=config['refresh_days'])
+    with tempfile.TemporaryDirectory(prefix='pipeline-checks-') as raw:
+        for name in pins.IMAGES:
+            values = dict(TAG=commit, DIGEST='sha256:' + 'a' * 64, SOURCE=f'MapsService@{commit}', COMMIT=commit,
+                          INPUTS=prints[name], BUILT=built.strftime(publish_plan.TIME))
+            (Path(raw)/f'{name}.env').write_text(''.join(f'{name.upper()}_{key}={value}\n' for key, value in values.items()))
+
+        def planned(now):
+            plan = publish_plan.decide(commit, exists=lambda *_: True, now=now, root=context.root, pins_dir=Path(raw))
+            return set(plan['build'])
+
+        early, late = planned(due - dt.timedelta(seconds=1)), planned(due)
+    if early:
+        raise Fail(f'one second before {config["refresh_days"]} days these are already planned: {some(early)}')
+    if late != system:
+        raise Fail(f'at {config["refresh_days"]} days the plan is not exactly the images with system packages: '
+                   f'{some(late ^ system)} differ')
+    return f'nothing one second before {config["refresh_days"]} days; {len(system)} images with system packages at it'
+
+
+def phase3_arguments(parser):
+    parser.add_argument('--run', type=int, action='append', required=True, help='a hosted publish-images run ID')
+
+
+# ---------------------------------------------------------------- phase 4
+
+# validation.md also lists scan_reported. It is left out: the vulnerability scan is on hold by the user's decision.
+CALLED_CHECKS = './' + WORKFLOW
+PINS_BUDGET_SECONDS = 300
+DEPLOY_GAP_SECONDS = 30
+CLOCK_SKEW_SECONDS = 5  # the deploy receipt's time is this Mac's, the end of `pins` GitHub's
+RECORDED_RUN = 700  # the run ID ship.follow is given over the recorded job lists
+PASSING_COMMIT = 'a' * 40
+
+
+def read_only(permissions):
+    if isinstance(permissions, dict):
+        return all(value in ('read', 'none') for value in permissions.values())
+    return permissions == 'read-all'
+
+
+def pins_need_everything(context):
+    document = workflow(context, PUBLISH_WORKFLOW)
+    jobs = document['jobs']
+    if (jobs.get('checks') or {}).get('uses') != CALLED_CHECKS:
+        raise Fail('the checks job does not call the foundation checks')
+    needs = (jobs.get('pins') or {}).get('needs', [])
+    missing = set(jobs) - set(needs) - {'pins', 'cleanup'}
+    if missing:
+        raise Fail(f'the pins job does not need {some(report.safe(name) for name in missing)}')
+    pins_skipped_unless_all_succeeded(context)  # being needed is not enough: its result must also be asked for
+    top = document.get('permissions')
+    if not read_only(top):
+        raise Fail('the workflow does not give its jobs read permissions only')
+    writers = [report.safe(name) for name, job in jobs.items() if not read_only(job.get('permissions', top))]
+    if writers != ['pins']:
+        raise Fail(f'only pins may have a write permission, and these have one: {some(writers) or "none"}')
+    return f'pins needs checks and all {len(needs) - 1} other jobs before it; only pins can write'
+
+
+def exact_commit(context):
+    gate = workflow_jobs(context, PUBLISH_WORKFLOW).get('gate') or {}
+    found = [step for step in gate.get('steps', []) if (step.get('env') or {}).get('COMMIT') == '${{ inputs.commit }}']
+    if len(found) != 1 or 'run' not in found[0]:
+        raise Fail('the gate job has no one script that is given the commit input')
+    if 'if' in found[0] or 'continue-on-error' in found[0] or 'continue-on-error' in gate:
+        raise Fail('the commit check of the gate job can be passed over')
+
+    def passed(commit, ref='refs/heads/main'):
+        env = dict(os.environ, COMMIT=commit, GITHUB_SHA=PASSING_COMMIT, GITHUB_REF=ref)
+        return subprocess.run(['bash', '-e', '-c', found[0]['run']], cwd=context.root, env=env, capture_output=True,
+                              timeout=60).returncode == 0
+
+    if not passed(PASSING_COMMIT):
+        raise Fail('the gate refuses the commit of its own run on main')
+    for what, given in (('another commit', ('b' * 40,)), ('a short commit', (PASSING_COMMIT[:9],)),
+                        ('an empty commit', ('',)), ('another branch', (PASSING_COMMIT, 'refs/heads/other'))):
+        if passed(*given):
+            raise Fail(f'the gate passes with {what}')
+    return 'the gate passes only for the commit of its run on main, not another, short or empty one or another branch'
+
+
+def followed(context, name):
+    """ship.follow of the checkout under test over the recorded job list `name`, on a clock that only its sleeps move.
+    Returns (jobs, offset of a job's time, seconds it took, its answer, its failure, poll, cancel times)."""
+    ship = checked_module(context, 'scripts/deploy/ship.py', 'ship_checked')
+    jobs = json.loads((context.fixtures/f'{name}.json').read_text())['jobs']
+    start = min(dt.datetime.fromisoformat(job['startedAt']) for job in jobs)
+
+    def offset(stamp):
+        return (dt.datetime.fromisoformat(stamp) - start).total_seconds()
+
+    now, cancelled = [0.0], []
+
+    def view():
+        """What `gh run view` says now: the jobs that have started, those still running without a conclusion."""
+        seen = []
+        for job in jobs:
+            if offset(job['startedAt']) > now[0]:
+                continue
+            done = offset(job['completedAt']) <= now[0]
+            seen.append(job if done else dict(job, status='in_progress', conclusion='', completedAt=None))
+        over = len(seen) == len(jobs) and all(job['status'] == 'completed' for job in seen)
+        failed = any(job['conclusion'] == 'failure' for job in jobs)
+        return dict(status='completed' if over else 'in_progress', jobs=seen,
+                    conclusion=('failure' if failed else 'success') if over else '')
+
+    def command(argv, check=True):
+        if argv[:4] == ['gh', 'run', 'view', str(RECORDED_RUN)]:
+            return json.dumps(view())
+        if argv == ['gh', 'run', 'cancel', str(RECORDED_RUN)]:
+            cancelled.append(now[0])
+            return ''
+        raise Fail('follow ran a command other than viewing or cancelling its run')
+
+    def sleep(seconds):
+        now[0] += seconds
+        if now[0] > 24 * 3600:
+            raise Fail('follow never ends')
+
+    ship.run = command
+    try:
+        answer, failure = ship.follow(RECORDED_RUN, sleep=sleep, clock=lambda: now[0]), None
+    except ship.Failed as stopped:
+        answer, failure = None, stopped
+    return jobs, offset, now[0], answer, failure, ship.POLL, cancelled
+
+
+def first_failure_stops(context):
+    jobs, offset, took, _, failure, poll, cancelled = followed(context, 'follow_failed')
+    first = min((job for job in jobs if job['conclusion'] == 'failure'), key=lambda job: offset(job['completedAt']))
+    failed_at = offset(first['completedAt'])
+    if not failure or failure.kind != 'publish_images_failed':
+        raise Fail('follow does not fail the publish when a job fails')
+    if not failed_at <= took <= failed_at + poll:
+        raise Fail(f'follow ended {took - failed_at:.0f} s after the first failed job, over one poll of {poll} s')
+    if f'{first["name"]} in run' not in str(failure):
+        raise Fail('follow does not name the first failed job')
+    if len(cancelled) != 1:
+        raise Fail(f'follow cancelled the run {len(cancelled)} times, not once')
+    said = f'the first failed job is named and the run cancelled {took - failed_at:.0f} s after it'
+
+    jobs, offset, took, answer, failure, poll, cancelled = followed(context, 'follow_passed')
+    pinned_at = offset(next(job for job in jobs if job['name'] == 'pins')['completedAt'])
+    if failure or answer != RECORDED_RUN or cancelled:
+        raise Fail('follow does not go on with the run when pins succeeded')
+    if not pinned_at <= took <= pinned_at + poll:
+        raise Fail(f'follow went on {took - pinned_at:.0f} s after pins succeeded, over one poll of {poll} s')
+    return f'{said}; it goes on {took - pinned_at:.0f} s after pins, while cleanup still runs'
+
+
+def pins_job(context, run_id):
+    """The `pins` job of the run's latest attempt, succeeded. The run itself may still be at its cleanup."""
+    jobs = report.answer(context.ask, ['api', f'{report.API}/actions/runs/{run_id}/jobs?per_page=100'])['jobs']
+    found = [job for job in jobs if job['name'] == 'pins' and job['conclusion'] == 'success']
+    if len(found) != 1:
+        raise Fail(f'run {run_id} has no successful pins job')
+    return found[0]
+
+
+def deploy_after_pins(context):
+    run_id, ship = given_run(context), context.ship
+    if ship['skip_publish']:
+        raise Fail('that ship published nothing')
+    if next((s['run_id'] for s in ship['stages'] if s['name'] == 'publish'), None) != run_id:
+        raise Fail('--run is not the publish run of that ship')
+    deploy = context.deploy
+    gap = seconds_between(pins_job(context, run_id)['completed_at'], deploy['started'])
+    if gap < -CLOCK_SKEW_SECONDS:
+        raise Fail(f'the deploy started {-gap} s before pins ended')
+    if gap > DEPLOY_GAP_SECONDS:
+        raise Fail(f'the deploy started {gap} s after pins ended, over {DEPLOY_GAP_SECONDS} s')
+    return f'the deploy started {gap} s after pins ended'
+
+
+def within_budget_pins(context):
+    run_id = given_run(context)
+    run = report.answer(context.ask, ['api', f'{report.API}/actions/runs/{run_id}'])
+    attempt = run['run_attempt']
+    if attempt != 1:
+        raise Fail(f'run {run_id} was run again, so it is no first attempt')
+    seconds = seconds_between(run['created_at'], pins_job(context, run_id)['completed_at'])
+    if seconds > PINS_BUDGET_SECONDS:
+        raise Fail(f'run {run_id} took {seconds} s to the end of pins, over {PINS_BUDGET_SECONDS} s')
+    return f'{seconds} s from the creation of run {run_id} to the end of pins, first attempt'
+
+
+within_budget_pins.__name__ = 'within_budget'  # the printed name; phase 2 holds the function of that name
+
+
+def private_again(context):
+    if not context.args.window:
+        raise Fail('no window receipt given')
+    window = load(context.args.window, lambda path: json.loads(path.read_text()), 'window')
+    if not isinstance(window, dict) or (window.get('schema_version'), window.get('kind')) != (1, 'window'):
+        raise Fail('that is not a window receipt')
+    if window.get('confirmed_private') is not True or not window.get('closed'):
+        raise Fail('the window receipt has no time read back as private')
+    opened, closed = report.when(window.get('opened')), report.when(window['closed'])
+    if not opened <= context.ship['_'] <= closed:
+        raise Fail('that window does not belong to the ship: the ship did not start while it was open')
+    return f'read back as private {int((closed - opened).total_seconds())} s after the window opened'
+
+
+def phase4_arguments(parser):
+    parser.add_argument('--run', type=int, action='append', required=True, help="the ship's publish-images run ID")
+    parser.add_argument('--evidence', type=Path, default=ROOT/report.EVIDENCE, help='the folder holding stack/ and ship/')
+    parser.add_argument('--ship', type=Path, help='a ship receipt (default: the newest passed publishing one)')
+    parser.add_argument('--deploy', type=Path, help='a deploy receipt (default: the one belonging to that ship)')
+    parser.add_argument('--window', type=Path, help='the window receipt of that ship (ship_public.py)')
+
+
+# ---------------------------------------------------------------- phase 5
+
+PLAN5 = 'docs/implementation-plan/FasterPipeline/Phase5_DeployOnlyWhatChanged'
+COMPOSE_FILES = ('compose.production.json', 'compose.cloudflare.json')
+CONTAINER = re.compile(r'/maps-staging-([a-z0-9-]+)-1')
+INSTALLER = 'secrets-init'  # copies the secrets and exits on every rollout: nothing follows it, and it has no mounts check
+BUDGETS_MS = {'app-only': 150_000, 'no-change': 60_000}
+
+
+def compose_services(context):
+    '''service -> dict(image, after: the services it follows). Read here from the compose files, not through
+    service_inputs, which decided the restarts these checks judge.'''
+    found = {}
+    for file in COMPOSE_FILES:
+        for name, spec in json.loads((context.root/'deploy'/file).read_text())['services'].items():
+            held = found.setdefault(name, dict(image='', after=set()))
+            held['image'] = spec.get('image') or held['image']
+            held['after'].update(spec.get('depends_on') or {})
+            for value in (spec.get('environment') or {}).values():
+                held['after'].update(re.findall(r'//(?:[^/@\s]*@)?([A-Za-z0-9_.-]+)', str(value or '')))
+    for name, held in found.items():
+        held['after'] = held['after'] & set(found) - {name, INSTALLER}
+    return found
+
+
+def field(document, name, kind):
+    value = document.get(name)
+    if type(value) is not kind:
+        raise Fail(f'no usable {name}')
+    return value
+
+
+def container_ids(document, name, services):
+    '''{service: container ID}'''
+    found = {}
+    for container, held in field(document, name, dict).items():
+        match = CONTAINER.fullmatch(container)
+        if not match or match[1] not in services or not isinstance(held, str) or not held:
+            raise Fail(f'{name} holds something that is not a container of a compose service')
+        found[match[1]] = held
+    return found
+
+
+def labels(document, name, services):
+    '''{service: dict(now, started)}: the inputs it needs, and those in the label it was started with.'''
+    rows = field(document, name, dict)
+    if set(rows) != set(services):
+        raise Fail(f'{name} does not hold exactly the compose services')
+    for row in rows.values():
+        if not (isinstance(row, dict) and isinstance(row.get('now'), dict) and 'definition' in row['now']
+                and isinstance(row.get('started', False), (dict, type(None)))):
+            raise Fail(f'{name} has a service without its inputs')
+    return rows
+
+
+def rollout(document, services):
+    '''What the deploy found and did. `changes` is service -> its own inputs that differ between the label it ran with
+    and what the deploy needed. Of `after:*` only what was stale before the deploy counts: who follows a restart made by it
+    is worked out from the compose files.'''
+    before = container_ids(document, 'containers_before', services)
+    after = container_ids(document, 'containers_after', services)
+    if set(after) != set(services):
+        raise Fail(f'containers_after lacks {some(set(services) - set(after))}')
+    ran, needs = labels(document, 'inputs_before', services), labels(document, 'inputs_after', services)
+    changes = {}
+    for name in services:
+        started, now = ran[name]['started'], needs[name]['now']
+        keys = ({'no_label'} if name not in before or not started else
+                {key for key in {*started, *now} if not key.startswith('after:') and started.get(key) != now.get(key)}
+                # A container it follows was already replaced before this deploy, by hand or by a rollout that stopped.
+                | {key for key in started if key.startswith('after:')
+                   and started[key] != before.get(key.removeprefix('after:'), 'absent')[:12]})
+        if keys:
+            changes[name] = keys
+    moved = {name for name in services if before.get(name) != after[name]}
+    return types.SimpleNamespace(before=before, after=after, needs=needs, changes=changes, moved=moved)
+
+
+def deploy_kind(document, services, found):
+    '''no-change, app-only or other, from what changed: nothing a receipt says about itself names its kind.'''
+    stages = field(document, 'stages', dict)
+    if not found.changes and not found.moved and all(stages.get(n) == 'reused' for n in ('configure', 'pull', 'up')):
+        return 'no-change'
+    if found.changes and all(keys == {'definition'} and re.match(r'\$\{MAPS_APP_IMAGE[:}]', services[name]['image'])
+                             for name, keys in found.changes.items()):
+        return 'app-only'
+    return 'other'
+
+
+def each_receipt(context, judge):
+    '''[(file name, judge(document))] over every receipt; whatever one lacks is refused under its name.'''
+    found = []
+    for name, document in context.receipts:
+        try:
+            found.append((name, judge(document)))
+        except Fail as failure:
+            raise Fail(f'{name}: {failure}')
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise Fail(f'{name}: lacks a field this check needs')
+    return found
+
+
+def restarts_match(context):
+    services = compose_services(context)
+
+    def judge(document):
+        found = rollout(document, services)
+        must = set(found.changes)
+        while more := {n for n in services if n not in must and services[n]['after'] & must}:
+            must |= more
+        if found.moved != must:
+            raise Fail(f'restarted but should not: {some(found.moved - must) or "none"}; '
+                       f'should have and did not: {some(must - found.moved) or "none"}')
+        if field(document, 'recreated', list) != sorted(f'/maps-staging-{name}-1' for name in found.moved):
+            raise Fail('recreated differs from the containers whose ID changed')
+        if set(field(document, 'restart_reasons', dict)) != found.moved:
+            raise Fail('restart_reasons names other services than the containers whose ID changed')
+        behind = [name for name, row in found.needs.items() if row['started'] != row['now']]
+        if behind:
+            raise Fail(f'after the deploy the label is not what is needed now: {some(behind)}')
+        return ', '.join(sorted(found.moved)) or 'nothing'
+
+    return '; '.join(f'{name} restarted {said}' for name, said in each_receipt(context, judge)) + ', as the inputs require'
+
+
+def mounts_are_current(context):
+    wanted = sorted(set(compose_services(context)) - {INSTALLER})
+
+    def judge(document):
+        held = field(document, 'checks', dict)
+        bad = [name for name in wanted if held.get(f'mounts:{name}') is not True]
+        if bad:
+            raise Fail(f'no passing mounts check for {some(bad)}')
+        if field(document, 'mounts_differ', dict):
+            raise Fail('mounts_differ is not empty')
+
+    return f'{len(each_receipt(context, judge))} receipts: all {len(wanted)} services see the deployed files'
+
+
+def database_kept(context):
+    services = compose_services(context)
+
+    def judge(document):
+        found = rollout(document, services)
+        if 'database' not in found.changes and found.before.get('database') != found.after['database']:
+            raise Fail('the database was replaced though its own inputs did not change')
+        if deploy_kind(document, services, found) != 'app-only':
+            return False
+        if document['stages'].get('up') != 'done':
+            raise Fail('an app-only deploy whose up stage is not done')
+        if field(document, 'checks', dict).get('migrations_applied') is not True:
+            raise Fail('an app-only deploy without migrations_applied')
+        return True
+
+    app = [name for name, app_only in each_receipt(context, judge) if app_only]
+    if not app:
+        raise Fail('no app-only deploy among the receipts')
+    return f'same database container, up done and migrations applied in the app-only {", ".join(app)}'
+
+
+def same_checks(context):
+    try:
+        baseline = json.loads((context.root/PLAN5/'deploy-before.json').read_text())['checks']
+        if not baseline or not all(isinstance(name, str) for name in baseline):
+            raise ValueError
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Fail('deploy-before.json is missing or unreadable')
+    services = compose_services(context)
+    known = {*baseline, 'migrations_applied', *(f'{kind}:{name}' for kind in ('inputs', 'mounts') for name in services)}
+
+    def judge(document):
+        held = field(document, 'checks', dict)
+        missing = set(baseline) - set(held)
+        if missing:
+            raise Fail(f'{len(missing)} checks of the baseline deploy are missing: {some(missing)}')
+        failing = [name for name, value in held.items() if value is not True]
+        if failing:
+            named = [name for name in failing if name in known]
+            raise Fail(f'{len(failing)} checks did not pass: {some(named) or "none that this repository names"}')
+
+    return f'{len(each_receipt(context, judge))} receipts have all {len(baseline)} baseline checks, and every check passed'
+
+
+def one_secrets_pass(context):
+    def judge(document):
+        for name in ('secrets_passes', 'ca_key_copies'):
+            if field(document, name, int) != 1:
+                raise Fail(f'{name} is not 1')
+        searched = field(document, 'beside_ms', dict).get('ca_key_search')
+        if type(searched) is not int or searched < 0:
+            raise Fail('the CA key search has no time beside the pull')
+        parts = field(document, 'stage_ms', dict)
+        missing = [p for p in ('secrets_vault', 'secrets_certificates', 'ca_key_search_wait') if p not in parts]
+        if missing:
+            raise Fail(f'stage_ms lacks {", ".join(missing)}')
+        if 'up_secrets' in parts:
+            raise Fail('up made its own secrets pass (up_secrets)')
+
+    return f'{len(each_receipt(context, judge))} receipts: one secrets pass, one CA key copy, searched beside the pull'
+
+
+def within_budget_ms(context):
+    services = compose_services(context)
+
+    def judge(document):
+        explained(document)
+        return deploy_kind(document, services, rollout(document, services)), document['elapsed_ms']
+
+    found = each_receipt(context, judge)
+    over = [f'{name} ({kind}) took {ms} ms, over {BUDGETS_MS[kind]} ms' for name, (kind, ms) in found
+            if kind in BUDGETS_MS and ms > BUDGETS_MS[kind]]
+    if over:
+        raise Fail('; '.join(over))
+    missing = [kind for kind in BUDGETS_MS if kind not in [held for _, (held, _) in found]]
+    if missing:
+        raise Fail(f'no {" and no ".join(missing)} deploy among the receipts')
+    return '; '.join(f'{name} {kind} {ms} ms' for name, (kind, ms) in found)
+
+
+within_budget_ms.__name__ = 'within_budget'  # the printed name; phase 2 holds the function of that name
+
+
+def phase5_arguments(parser):
+    parser.add_argument('--receipt', type=Path, action='append', required=True, help='a deploy receipt of stack.py deploy')
+
+
 # phase name -> (adds its options, its checks in the order of its validation.md)
 PHASES = {
     'phase1': (phase1_arguments, (ship_receipt_complete, deploy_time_explained, report_matches_github,
                                   failures_are_counted, receipts_listed)),
     'phase2': (phase2_arguments, (same_tests, every_stage_once, verify_is_strict, no_new_skips, within_budget)),
+    'phase3': (phase3_arguments, (fingerprints_current, only_changed_built, unchanged_pins_untouched, pins_fail_closed,
+                                  refresh_due)),
+    'phase4': (phase4_arguments, (pins_need_everything, exact_commit, first_failure_stops, deploy_after_pins,
+                                  within_budget_pins, private_again)),
+    'phase5': (phase5_arguments, (restarts_match, mounts_are_current, database_kept, same_checks, one_secrets_pass,
+                                  within_budget_ms)),
 }
 
 

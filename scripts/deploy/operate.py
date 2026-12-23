@@ -345,7 +345,7 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 """
-# Installed outside repo/deploy: that folder is part of the rollout generation, so a file there recreates every service.
+# Installed outside repo/deploy: configure removes every file there that it did not send.
 BACKUP_ON_SCRIPT = r"""set -euo pipefail
 install -d -m 0700 __BACKUPS__
 put() { echo "$2" | base64 -d > "$1.tmp"; chmod "$3" "$1.tmp"; mv "$1.tmp" "$1"; }

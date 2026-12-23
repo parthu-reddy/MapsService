@@ -33,7 +33,9 @@ STDERR_DIR = ROOT/'evidence/deploy/remote-stderr'
 STDERR_TAIL = 8192
 SHARE_READY_SECONDS = 15  # the ConnectTimeout of every call
 SHARE_CLOSE_SECONDS = 5
-_share = None  # the one _Share in use; a deploy makes its calls from one thread
+# The one _Share in use. A deploy also calls from one worker thread (stack.py's CA key search). The share is started
+# without a lock by the first call, and a deploy has made several calls before that thread exists.
+_share = None
 
 
 class RemoteError(Exception):
@@ -79,7 +81,7 @@ def log(operation, stage, run_id, started, error_kind=None, stderr_path=None):
                   elapsed_ms=round((time.monotonic()-started)*1000), error_kind=error_kind)
     if stderr_path:
         record['stderr_path'] = stderr_path
-    print(json.dumps(record), file=sys.stderr)
+    sys.stderr.write(json.dumps(record) + '\n')  # one write: two threads never split each other's line
 
 
 def _direct_argv(target):

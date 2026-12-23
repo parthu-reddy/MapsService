@@ -17,7 +17,7 @@ ROOT=${1:-/opt/maps/runtime/private}
 mkdir -p "$ROOT"
 chmod 0700 "$ROOT"
 stage=$(mktemp -d "$ROOT/.vault.XXXXXX")
-trap 'rm -rf "$stage"' EXIT HUP INT TERM
+trap 'wait; rm -rf "$stage"' EXIT HUP INT TERM  # wait first: no fetch job may still be writing into the stage
 fetch() { # fetch <secret-ocid> <private-filename>
   case "$1" in ocid1.vaultsecret.*) ;; *) printf 'missing secret: %s\n' "$2" >&2; exit 1 ;; esac  # OCI Vault secret OCID form
   encoded=$(oci secrets secret-bundle get --secret-id "$1" --auth instance_principal --query 'data."secret-bundle-content".content' --raw-output)
@@ -50,25 +50,36 @@ ensure() { # ensure <vault-name>: absent values are generated on the VM, never s
   fi
   printf '%s' "$id"
 }
-# Names are resolved by the OCI CLI from the explicit Vault and compartment.
+one() { # one <vault-name> <private-filename>: a job of its own, so `exit 1` in ensure, fetch or hex64 ends only it
+  id=$(ensure "$1")
+  fetch "$id" "$2"
+  case "$1" in maps-relay-aes-key|maps-security-journal-key) ;; *) hex64 "$2" ;; esac
+}
+collect() { # collect <pid>...: wait for every job, then fail if any did (set -e does not see a background failure)
+  status=0
+  for pid in "$@"; do wait "$pid" || status=$?; done
+  [ "$status" = 0 ] || exit "$status"
+}
+# Names are resolved by the OCI CLI from the explicit Vault and compartment. Four at a time: each value costs two or
+# more CLI calls. Relay AES and journal keys are binary; the relay DSN is derived only on the VM.
+pids=""
+running=0
 for pair in \
   maps-store-password:store_password \
   maps-database-password:database_password \
   maps-relay-password:relay_password \
   maps-client-key-secret:client_key_secret \
   maps-martin-password:martin_password \
-  maps-areas-password:areas_password
+  maps-areas-password:areas_password \
+  maps-relay-aes-key:relay-aes-key \
+  maps-security-journal-key:security-journal-key
  do
-  name=${pair%%:*}; file=${pair#*:}
-  id=$(ensure "$name")
-  fetch "$id" "$file"
-  hex64 "$file"
+  one "${pair%%:*}" "${pair#*:}" &
+  pids="$pids $!"
+  running=$((running + 1))
+  [ "$running" -lt 4 ] || { collect $pids; pids=""; running=0; }
 done
-# Relay AES and journal keys are binary; the relay DSN is derived only on the VM.
-id=$(ensure maps-relay-aes-key)
-fetch "$id" relay-aes-key
-id=$(ensure maps-security-journal-key)
-fetch "$id" security-journal-key
+collect $pids
 # The relay contract is 32 key bytes as unpadded Base64URL. A Vault value in standard or URL alphabet, padded or not,
 # is decoded to its bytes and re-encoded; anything that is not exactly 32 bytes is refused.
 relay_key=$(tr '_-' '/+' < "$stage/relay-aes-key" | tr -d '=')

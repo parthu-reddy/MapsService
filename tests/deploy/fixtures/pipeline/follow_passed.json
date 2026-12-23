@@ -1,0 +1,22 @@
+{"constructed": "Constructed: the shape and the gate, build, pins and cleanup names of publish-images run 51213855266, with the `checks / ` jobs of foundation.yml added and their times and results made up. No such run existed on GitHub.",
+ "status": "completed", "conclusion": "success",
+ "jobs": [
+  {"name": "gate", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:53Z", "completedAt": "2026-12-23T01:00:14Z"},
+  {"name": "tools--linux-arm64", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T01:00:18Z", "completedAt": "2026-12-23T01:01:03Z"},
+  {"name": "release--linux-arm64", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T01:00:19Z", "completedAt": "2026-12-23T01:01:12Z"},
+  {"name": "public--linux-arm64", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T01:00:19Z", "completedAt": "2026-12-23T01:01:04Z"},
+  {"name": "mirror", "status": "completed", "conclusion": "skipped", "startedAt": "2026-12-23T01:00:14Z", "completedAt": "2026-12-23T01:00:14Z"},
+  {"name": "gateway", "status": "completed", "conclusion": "skipped", "startedAt": "2026-12-23T01:00:15Z", "completedAt": "2026-12-23T01:00:15Z"},
+  {"name": "join", "status": "completed", "conclusion": "skipped", "startedAt": "2026-12-23T01:01:12Z", "completedAt": "2026-12-23T01:01:12Z"},
+  {"name": "checks / web", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:57Z", "completedAt": "2026-12-23T01:02:00Z"},
+  {"name": "checks / quick", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:56Z", "completedAt": "2026-12-23T01:01:20Z"},
+  {"name": "checks / go", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:56Z", "completedAt": "2026-12-23T01:01:58Z"},
+  {"name": "checks / performance", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:56Z", "completedAt": "2026-12-23T01:02:10Z"},
+  {"name": "checks / performance-node-1", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:57Z", "completedAt": "2026-12-23T01:02:30Z"},
+  {"name": "checks / performance-node-2", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:57Z", "completedAt": "2026-12-23T01:02:48Z"},
+  {"name": "checks / performance-node-3", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:57Z", "completedAt": "2026-12-23T01:02:20Z"},
+  {"name": "checks / performance-node-4", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T00:59:57Z", "completedAt": "2026-12-23T01:02:37Z"},
+  {"name": "checks / verify", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T01:02:52Z", "completedAt": "2026-12-23T01:02:58Z"},
+  {"name": "pins", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T01:03:02Z", "completedAt": "2026-12-23T01:03:18Z"},
+  {"name": "cleanup", "status": "completed", "conclusion": "success", "startedAt": "2026-12-23T01:03:21Z", "completedAt": "2026-12-23T01:04:55Z"}
+ ]}

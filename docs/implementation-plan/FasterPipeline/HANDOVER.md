@@ -1,14 +1,18 @@
-# Handover, 23 December 2026, about 06:50 IST
+# Handover, 23 December 2026
 
-Phases 1 and 2 and the packages P3.3, P3.5, P5.2, P6.1 and P6.5 are finished, on `main` and shipped. No approved work remains and nothing of this plan is running.
-Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the [phase 2 lessons](Phase2_FastChecks/mistakes_and_improvements.md).
+Phases 1, 2 and 3 are finished, and so are P6.1, P6.4 and P6.5. Phase 5 is finished except for one app-only deploy (P5.7). Phase 4 runs in a session of its own since 23 December.
+Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and
+[phase 3](Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md).
 
-Staging runs `8080496b7` (pins commit `34333d1a0`). The branches `claude/faster-pipeline`, `-p23` and `-p52` and their worktrees hold nothing that `main` lacks.
+Staging runs `6b6c45366`; the images are those of pins commit `34333d1a0`. The branches `claude/faster-pipeline`, `-p23` and `-p52` and their worktrees hold nothing that `main` lacks.
 
 ## What the user allowed
 
+- "go ahead with phase 3, if needed take new session" (23 December). This covered P3.6 and P3.7 only.
 - "yes, go ahead with P3.5, P5.2 and P6.1 too" (after P3.3). **Ask before any other package.**
-- "Open and ship", for one public window and one ship; both are used up. Every window and ship needs a new yes.
+- "go ahead with phase 5 in a new session" (23 December), for P5.3 to P5.7, and "Yes, six deploys" for its staging deploys. Five are done; the app-only one is left.
+- "go ahead with phase 4 in a new session" (23 December), for P4.1 to P4.6; "Yes, one window" for its experiment, used up; "Yes, stop it" for ships starting the scan.
+- "Open and ship", for one public window and one ship; both are used up. Every ship needs a new yes.
 
 ## The first ship with everything
 
@@ -24,9 +28,10 @@ From the command to the end the last ship took 896 s, longer than the 822 s befo
 
 ## Where the time is now
 
-1. **Deploy, 280 s.** `secrets` 72 s and `up_secrets` 29 s (P5.3), public and map checks 117 s (P5.4), restarts 49 s (P5.5). P5.3 is ready.
-2. **Preflight.** Splitting the deploy tests into three groups side by side took 51 s instead of about 85 s here, with every test. That would meet the 75 s target.
-3. **Cleanup, 94 s.** The ship waits for it although the pins are already written. P4.3 and P4.4 end that wait.
+1. **Deploy.** 42 s with no change, 57 s for a Caddyfile change, 77 s for one image, 121 s when everything restarts, against 238 to 280 s
+   ([phase 5](Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)).
+2. **Preflight, 89 s on a quiet Mac.** The deploy tests run four files at a time since phase 5 (79 s). `foundation` is now the longest group (84 s).
+3. **Cleanup, 94 s,** no longer holds up the ship since phase 4: it goes on when the pins are written. Not yet seen on a real ship.
 
 ## How to split the work into sessions
 
@@ -39,19 +44,21 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 
 | Phase | Remaining | Can start | What it needs from the user besides approval |
 | --- | --- | --- | --- |
-| 1, 2 | nothing | | |
-| 3 Build only what changed | P3.6 tests and checks for the new publish; P3.7 review with one Go ship and one web-only ship | now | a yes for each public window |
-| 5 Deploy only what changed | P5.3 one secrets pass; P5.4 checks side by side; P5.5 restart only what changed; P5.6 tests; P5.7 review with four real deploys | now | deploys and one rollback on staging |
-| 4 One run | P4.1 to P4.6, the whole phase | after phase 3 | public windows. The scan work in P4.3 stays on hold |
+| 1, 2, 3 | nothing | | |
+| 5 Deploy only what changed | P5.7: one app-only deploy, then `pipeline_checks.py phase5` with the receipts its checklist names | when an app image is built | a yes for building that image |
+| 4 One run | built and tested on this Mac; one real ship (P4.6) | now, together with the app-only deploy of phase 5 | a yes for that ship. The scan work in P4.3 stays on hold |
 | 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
 | 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
 
-Recommended order: 3 (short, and phases 4 and 6 wait for it), 5 (the deploy is now the longest part of a ship), 4, 6, 7.
+Recommended order: 4, 6, 7.
 
 ## Not proven yet
 
-- The `gateway`, `mirror` and `join` jobs of the new publish workflow, and the 7-day refresh, have not run on GitHub.
-- `--rollback` works again only for `tools`, `public` and `release`; it refuses the other images until each has been built once more.
+- The `gateway`, `mirror` and `join` jobs of the new publish workflow, and the 7-day refresh, have not run on GitHub. Since P3.6 their scripts, conditions and artifact names are tested here with
+  stubs. The first publish after 29 December 23:40 UTC refreshes eight images and runs `gateway` and `join`; look at that run.
+- `--rollback` works for `tools`, `public` and `release`; it refuses the other images until each has been built once more. It was tried for `public` on 23 December.
+- An app-only deploy: the target is 150 s, with the database kept. The first one after phase 5 shows it.
+- A rotated Vault value restarting only its readers is tested in the sandbox, not on staging.
 
 ## Notes for the next packages
 
@@ -64,18 +71,16 @@ Recommended order: 3 (short, and phases 4 and 6 wait for it), 5 (the deploy is n
 
 ## Rules and permissions that matter here
 
-- **The vulnerability scan is on hold** (user). Leave it as it is. `ship.py` still starts it, it fails, and that blocks nothing.
-- GitHub refuses private runs for billing (D1), so a hosted run needs the repository public. Ask the user before each window: no message giving standing permission was found, and
-  the ship skill asks for a confirmation each time. On 22 December another session relayed these words of the user: "Inform both sessions that they are authorized to make the repo
-  public when ever needed." The user did not confirm that directly in this session, so confirm it once with them. Scan for secrets first, keep the window short, confirm it is
-  private again, and report the times. `repository_guard.py` checks the files; for the commits since the last scan (`8080496b7`; its one hit was this command itself) this must print 0:
+- **The vulnerability scan is on hold** (user). Do no scan work and start no scan. Ships no longer start it (user, 23 December): in a public repository it would really run and
+  others could read its report. The workflow and `scripts/security` stay as they are.
+- **The repository stays public until this plan and LiquidGlassMapsUX are finished** (user, 23 December; the rule is in `AGENTS.md`). Ask for no public window, do not make it
+  private and do not use `ship_public.py`. Every push is public at once, so before each push run `repository_guard.py`, `validate_plan.py` in the main checkout, and this scan of
+  the commits since the last one, which must print 0 (scanned up to `d8a59ffdf`; the two hits before it are made-up values in phase 5's tests):
 
   ```bash
-  git diff 8080496b7..origin/main -- . ':!docs/implementation-plan/FasterPipeline/HANDOVER.md' | grep '^+' | grep -cEi 'BEGIN [A-Z ]*PRIVATE KEY|ghp_|github_pat_|AKIA[0-9A-Z]{12}|ocid1\.[a-z]|postgres(ql)?://[^ ]*:[^ ]*@|eyJ[A-Za-z0-9_-]{20,}'
+  git diff d8a59ffdf..HEAD -- . ':!docs/implementation-plan/FasterPipeline/HANDOVER.md' | grep '^+' | grep -cEi 'BEGIN [A-Z ]*PRIVATE KEY|ghp_|github_pat_|AKIA[0-9A-Z]{12}|ocid1\.[a-z]|postgres(ql)?://[^ ]*:[^ ]*@|eyJ[A-Za-z0-9_-]{20,}'
   ```
-- Windows opened for this phase, both approved by the user and both confirmed private afterwards: 15:43:49 to 15:46:56 and 16:05:27 to 16:08:24 UTC.
-- For hosted checks without a ship: `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`, in the main checkout. It opens the window, runs `foundation-checks`
-  twice and closes it.
+- For hosted checks without a ship: `gh workflow run foundation.yml --ref main`. GitHub refuses private runs for billing (D1); that matters again once the repository is private.
 - D2 (refresh age): 7 days, accepted by the user on 23 December; one setting in `config/deploy/images.json`.
 - The UI/UX work (since 23 December in `local_12be6285-7a0f-45df-a905-981538017ea0`, "Liquid Glass phase 4") uses the same `main` and ships from it. Message that session and wait for its answer before a push, ship, deploy or public window.
 - Do not touch these in the main checkout; they belong to others: `execution/maps-priority/p14-t020-oracle/Phase4_InFlightWrite/checklist.md`,

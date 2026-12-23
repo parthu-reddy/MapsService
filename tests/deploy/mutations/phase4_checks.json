@@ -1,0 +1,210 @@
+[
+  {
+    "name": "pins_does_not_need_checks",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "needs: [checks, gate, build, join, gateway, mirror]",
+    "new": "needs: [gate, build, join, gateway, mirror]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Workflow.test_this_workflow_needs_everything_and_takes_only_its_commit"
+    ],
+    "expect": "test_this_workflow_needs_everything_and_takes_only_its_commit"
+  },
+  {
+    "name": "checks_not_required_of_pins",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "REQUIRED_NEEDS = ('checks', 'gate')",
+    "new": "REQUIRED_NEEDS = ('gate',)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+    ],
+    "expect": "test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+  },
+  {
+    "name": "skipped_checks_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        if runs(job, dict(every, **{name: 'skipped'}), {}):\n",
+    "new": "        if name != 'checks' and runs(job, dict(every, **{name: 'skipped'}), {}):\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.PinsFailClosed.test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+    ],
+    "expect": "test_a_condition_that_lets_the_pins_run_or_stops_them_is_refused"
+  },
+  {
+    "name": "any_commit_accepted",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "[ \"${COMMIT}\" = \"${GITHUB_SHA}\" ] ||",
+    "new": "true ||",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Workflow.test_this_workflow_needs_everything_and_takes_only_its_commit"
+    ],
+    "expect": "test_this_workflow_needs_everything_and_takes_only_its_commit"
+  },
+  {
+    "name": "another_writer_not_seen",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if writers != ['pins']:\n",
+    "new": "    if 'pins' not in writers:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Workflow.test_another_job_that_can_write_is_refused"
+    ],
+    "expect": "test_another_job_that_can_write_is_refused"
+  },
+  {
+    "name": "follow_waits_for_the_whole_run",
+    "file": "scripts/deploy/ship.py",
+    "old": "        if pins_passed(jobs):\n",
+    "new": "        if pins_passed(jobs) and seen['status'] == 'completed':\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Follow.test_this_ship_stops_at_the_first_failure_and_goes_on_at_pins"
+    ],
+    "expect": "test_this_ship_stops_at_the_first_failure_and_goes_on_at_pins"
+  },
+  {
+    "name": "failure_noticed_one_poll_late",
+    "file": "scripts/deploy/ship.py",
+    "old": "            cancel(run_id)\n            raise Failed('publish_images_failed'",
+    "new": "            sleep(POLL)\n            cancel(run_id)\n            raise Failed('publish_images_failed'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Follow.test_this_ship_stops_at_the_first_failure_and_goes_on_at_pins"
+    ],
+    "expect": "test_this_ship_stops_at_the_first_failure_and_goes_on_at_pins"
+  },
+  {
+    "name": "late_deploy_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if gap > DEPLOY_GAP_SECONDS:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Timed.test_a_late_or_early_deploy_is_refused"
+    ],
+    "expect": "test_a_late_or_early_deploy_is_refused"
+  },
+  {
+    "name": "second_attempt_within_budget",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if attempt != 1:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Timed.test_a_second_attempt_is_not_within_budget"
+    ],
+    "expect": "test_a_second_attempt_is_not_within_budget"
+  },
+  {
+    "name": "missing_window_passes",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        raise Fail('no window receipt given')\n",
+    "new": "        return 'no window receipt given'\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Window.test_no_window_receipt_fails"
+    ],
+    "expect": "test_no_window_receipt_fails"
+  },
+  {
+    "name": "window_not_read_back_passes",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if window.get('confirmed_private') is not True or not window.get('closed'):\n",
+    "new": "    if not window.get('closed'):\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Window.test_a_window_not_read_back_as_private_is_refused"
+    ],
+    "expect": "test_a_window_not_read_back_as_private_is_refused"
+  },
+  {
+    "name": "checks_jobs_counted_as_builds",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "           and not j['name'].startswith(report.CALLED)]\n",
+    "new": "]\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OnlyChangedBuilt.test_a_run_that_built_nothing_passes_with_the_matrix_job_skipped"
+    ],
+    "expect": "test_a_run_that_built_nothing_passes_with_the_matrix_job_skipped"
+  },
+  {
+    "name": "wait_counted_from_the_end_of_the_run",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "    taken = end['publish'] if pins_seconds is None else later(pinned['created'], pins_seconds)\n",
+    "new": "    taken = end['publish']\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report.ChecksInsideThePublishRun.test_a_ship_takes_its_checks_time_from_it_and_waits_from_pins"
+    ],
+    "expect": "test_a_ship_takes_its_checks_time_from_it_and_waits_from_pins"
+  },
+  {
+    "name": "checks_job_names_unprintable",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "        return CALLED + safe(name[len(CALLED):])\n",
+    "new": "        return safe(name)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report.ChecksInsideThePublishRun.test_the_checks_of_a_publish_run_are_read_like_a_checks_run"
+    ],
+    "expect": "test_the_checks_of_a_publish_run_are_read_like_a_checks_run"
+  },
+  {
+    "name": "checks_of_the_publish_run_not_taken",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "        checks_seconds=pinned['checks_seconds'] if checked_in_publish else good['checks'] and good['checks']['seconds'],\n",
+    "new": "        checks_seconds=good['checks'] and good['checks']['seconds'],\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report.ChecksInsideThePublishRun.test_a_ship_takes_its_checks_time_from_it_and_waits_from_pins"
+    ],
+    "expect": "test_a_ship_takes_its_checks_time_from_it_and_waits_from_pins"
+  },
+  {
+    "name": "commit_of_a_ship_with_failed_cleanup_unknown",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "        if not published and shipped:\n",
+    "new": "        if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report"
+    ],
+    "expect": "test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt"
+  }
+]

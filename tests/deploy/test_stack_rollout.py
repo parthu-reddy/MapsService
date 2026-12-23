@@ -1,13 +1,18 @@
 """Rollout decisions in scripts/deploy/stack.py: the up script, service status and exposure.
 No host or Docker daemon is contacted."""
+import contextlib
+import hashlib
+import json
 import subprocess
 import sys
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import service_inputs  # noqa: E402
 import stack  # noqa: E402
 
 TOOLS_IMAGE = 'hyd.ocir.io/axboggo7hxqm/maps/tools:abc@sha256:' + 'ab' * 32
@@ -28,9 +33,8 @@ class UpScript(unittest.TestCase):
     def test_up_script_is_valid_bash_and_orders_database_before_everything(self):
         script = stack.up_script(TOOLS_IMAGE)
         subprocess.run(['bash', '-n'], input=script.encode(), check=True)
-        first = script.index('up --detach --pull never --wait --wait-timeout 240 $R database')
-        self.assertLess(first, script.index('bootstrap migrate'))
-        self.assertLess(script.index('bootstrap migrate'), script.rindex('up --detach --pull never --wait --wait-timeout 300'))
+        self.assertLess(script.index('start 240 database'), script.index('bootstrap migrate'))
+        self.assertLess(script.index('bootstrap migrate'), script.index('start 300 $wave'))
         self.assertNotIn('__', script)  # every placeholder substituted
 
     def test_secrets_never_appear_as_command_arguments(self):
@@ -41,50 +45,14 @@ class UpScript(unittest.TestCase):
             if STATE['relay_password'] in line:
                 self.assertTrue(line.startswith('ALTER ROLE'), line)
 
-    def test_changed_mounted_configuration_recreates_services(self):
-        # Compose ignores changes to bind-mounted files, and a bind mount pins the source inode. The script must force
-        # recreation when any mounted source's content or inode differs from the last applied generation, and only
-        # then. Run its generation logic against scratch runtime and repo trees.
-        import os
-        import tempfile
-        script = stack.up_script(TOOLS_IMAGE)
-        head = 'set -euo pipefail\n' + script[script.index('C="'):script.index('$C pull')]  # without the VM lock
-        with tempfile.TemporaryDirectory() as runtime, tempfile.TemporaryDirectory() as repo:
-            for directory in ('private', 'web/assets'):
-                Path(runtime, directory).mkdir(parents=True)
-            Path(repo, 'deploy').mkdir()
-            files = {Path(runtime, 'private/java-adapter.json'): '{}', Path(runtime, 'private/origin.crt'): 'cert',
-                     Path(runtime, 'compose.env'): 'A=1\n', Path(runtime, 'Caddyfile'): 'caddy', Path(runtime, 'web/index.html'): 'x',
-                     Path(runtime, 'private/identity-ca.pem'): 'labouffe ca', Path(repo, 'deploy/install-secrets.sh'): 'sh'}
-            for path, text in files.items():
-                path.write_text(text)
-            probe = (head.replace(stack.SERVER_RUNTIME, runtime).replace(stack.SERVER_REPO, repo)
-                     + 'echo "R=$R"; printf "%s\\n" "$generation" > ' + runtime + '/applied-generation\n')
-            run = lambda: subprocess.run(['bash', '-c', probe], capture_output=True, text=True, check=True).stdout.strip()
-            self.assertEqual(run(), 'R=--force-recreate')  # never applied
-            self.assertEqual(run(), 'R=')  # unchanged
-            for path in files:
-                with self.subTest(content=path.name):
-                    path.write_text(path.read_text() + 'changed')
-                    self.assertEqual(run(), 'R=--force-recreate')
-                    self.assertEqual(run(), 'R=')
-                with self.subTest(inode=path.name):  # same bytes, replaced by rename the way place() and the cert install do
-                    replacement = path.with_name(path.name + '.new')
-                    replacement.write_text(path.read_text())
-                    os.replace(replacement, path)
-                    self.assertEqual(run(), 'R=--force-recreate')
-                    self.assertEqual(run(), 'R=')
-
     def test_final_up_starts_only_services_not_already_started(self):
+        graph = dict.fromkeys(stack.expected_services(), [])
+        rest = [name for wave in service_inputs.waves(graph, set(stack.STARTED_FIRST)) for name in wave]
+        self.assertEqual(rest, sorted(stack.expected_services() - set(stack.STARTED_FIRST)))
         script = stack.up_script(TOOLS_IMAGE)
-        final = script[script.index('rest=$($C config --services'):]
-        services = 'database\nsecrets-init\nmartin\nedge\ngateway\nproxy\n'
-        rest = subprocess.run(['bash', '-c', final.split('\n', 1)[0].replace('$C config --services', f"printf '{services}'")
-                               + '; echo $rest'], capture_output=True, text=True, check=True).stdout.split()
-        self.assertEqual(rest, ['edge', 'gateway', 'proxy'])
-        for name in stack.STARTED_FIRST:
-            if name != 'secrets-init':  # started as database's dependency
-                self.assertIn(f' {name}', script[:script.index('rest=$(')])
+        self.assertIn(f"waves '{'|'.join(stack.STARTED_FIRST)}' $C", script)
+        for name in stack.STARTED_FIRST:  # each has its own start before the waves
+            self.assertRegex(script[:script.index('waves=$(')], rf'(start 240|--no-deps) {name}\b')
 
     def test_overlapping_rollouts_are_refused(self):
         import shutil
@@ -129,7 +97,7 @@ class UpScript(unittest.TestCase):
 
     def test_bootstrap_password_is_reconciled_before_it_is_used(self):
         script = stack.up_script(TOOLS_IMAGE)
-        database = script.index('up --detach --pull never --wait --wait-timeout 240 $R database')
+        database = script.index('start 240 database')
         altered = script.index("ALTER ROLE maps_bootstrap PASSWORD '$database_password'")
         self.assertLess(database, altered)
         self.assertLess(altered, script.index('operator="postgres://maps_bootstrap'))
@@ -159,6 +127,52 @@ class UpScript(unittest.TestCase):
             self.assertNotIn(name, stack.STARTED_FIRST)
             self.assertNotRegex(script, rf'(?<![\w-]){name}(?![\w-])')
         self.assertNotRegex(script, r'identity_db_password|identity_local|identity_password')
+
+
+class Rollout(unittest.TestCase):
+    """What `up` reports, and what a deploy asks the server before and after it. The restart rule itself is run for real in
+    test_service_inputs.py."""
+    def up(self, output):
+        with mock.patch.object(stack, 'tools_image', return_value=TOOLS_IMAGE), \
+                mock.patch.object(stack.remote, 'run', return_value=output):
+            return stack.up({}, {}, {})
+
+    def test_up_reports_what_the_script_recreated_and_refuses_a_script_that_stopped(self):
+        self.assertEqual(self.up('x\nrecreated=edge gateway\n'), dict(recreated=['edge', 'gateway']))
+        self.assertEqual(self.up('recreated=\n'), dict(recreated=[]))
+        for text in ('', 'database started\n'):  # exit 0 without the last line
+            with self.subTest(text), self.assertRaisesRegex(stack.CheckFailed, 'rollout_unconfirmed'):
+                self.up(text)
+
+    def test_the_state_names_each_service_and_whether_the_pinned_migrations_were_applied(self):
+        state = {name: dict(current=name != 'edge', inputs={'definition': 'd'}, started=None) for name in ('proxy', 'edge')}
+        for applied, expected in ((TOOLS_IMAGE, True), ('tools@sha256:older', False), ('none', False)):
+            with self.subTest(applied), mock.patch.object(stack, 'tools_image', return_value=TOOLS_IMAGE), \
+                    mock.patch.object(stack.remote, 'run', return_value=f'{json.dumps(state)}\n{applied}\n') as run:
+                checks, inputs = stack.rollout_state({})
+            self.assertEqual(checks, {'inputs:edge': False, 'inputs:proxy': True, 'migrations_applied': expected})
+            self.assertEqual(inputs['edge'], dict(now={'definition': 'd'}, started=None))
+            self.assertIn(f'{stack.SERVICE_INPUTS} state {stack.COMPOSE}', run.call_args.args[1])
+
+    def test_restart_reasons_name_the_inputs_that_differ(self):
+        row = lambda **started: dict(now={}, started=started or None)
+        before = dict(edge=row(definition='a', gone='1', same='s'), proxy=row(definition='p'), martin=row(), new=None)
+        after = dict(edge=row(definition='b', added='2', same='s'), proxy=row(definition='p'), martin=row(definition='m'),
+                     new=row(definition='n'))
+        self.assertEqual(stack.restart_reasons(before, after),
+                         dict(edge=['added', 'definition', 'gone'], martin=['no_label'], new=['no_label']))
+
+    def test_mount_checks_name_every_long_running_service_and_fail_one_with_no_answer(self):
+        found = {name: [] for name in stack.expected_services() - {'secrets-init', 'valhalla'}}
+        found['edge'] = ['/opt/maps/runtime/private/java-adapter.json']
+        files = {'/opt/maps/runtime/Caddyfile': (b'caddy', 0, 0o644)}
+        with mock.patch.object(stack.remote, 'run', return_value=json.dumps(found)) as run:
+            checks, differ = stack.mount_checks({}, files)
+        self.assertEqual(set(checks), {f'mounts:{name}' for name in stack.expected_services() - {'secrets-init'}})
+        self.assertEqual({name for name, ok in checks.items() if not ok}, {'mounts:edge', 'mounts:valhalla'})
+        self.assertEqual(differ, dict(edge=found['edge']))
+        sent = json.loads(run.call_args.args[1].split("<<'SENT'\n")[1].split('\nSENT')[0])
+        self.assertEqual(sent, {'/opt/maps/runtime/Caddyfile': hashlib.sha256(b'caddy').hexdigest()})
 
 
 class Status(unittest.TestCase):
@@ -201,6 +215,22 @@ class Access(unittest.TestCase):
         self.assertFalse(closed)
         self.assertEqual(public, ['0.0.0.0:5432->5432/tcp'])
 
+    def test_every_port_is_tried_side_by_side_and_open_ones_are_reported_in_order(self):
+        together = threading.Barrier(len(stack.SERVER_PORTS), timeout=5)  # one after another would never fill it
+        tried = []
+
+        def connect(address, timeout):
+            tried.append((address, timeout))
+            together.wait()
+            if address[1] not in (443, 8780):
+                raise TimeoutError
+            return contextlib.nullcontext()
+
+        with mock.patch.object(stack.remote, 'run', return_value=''), mock.patch('socket.create_connection', connect):
+            closed, opened, _ = stack.exposure({'host': '192.0.2.1'}, {})
+        self.assertEqual((closed, opened), (False, [443, 8780]))
+        self.assertEqual(sorted(tried), [(('192.0.2.1', port), 4) for port in sorted(stack.SERVER_PORTS)])
+
 
 class BootOrder(unittest.TestCase):
     """reboot-check 20261203T050311Z: the daemon restarted every container at once, ignoring depends_on."""
@@ -226,7 +256,7 @@ class BootOrder(unittest.TestCase):
         script = stack.up_script(TOOLS_IMAGE)
         encoded = re.search(r'echo ([A-Za-z0-9+/=]+) \| base64 -d \| cmp', script).group(1)
         self.assertEqual(base64.b64decode(encoded).decode(), stack.BOOT_UNIT)
-        written = script.index('> __RUNTIME__/applied-generation'.replace('__RUNTIME__', stack.SERVER_RUNTIME))
+        written = script.index('done <<<"$waves"')
         for step in ('systemctl daemon-reload', f'systemctl enable --quiet {stack.BOOT_NAME}',
                      f'systemctl start {stack.BOOT_NAME}'):
             self.assertGreater(script.find(step, written), written, step)
@@ -253,7 +283,7 @@ class BootOrder(unittest.TestCase):
         removal = script.index(f'systemctl disable --now --quiet {stack.RETIRED_UNIT}')
         self.assertLess(script.index('flock -n 9'), removal)
         self.assertLess(removal, script.index(f'rm -f /etc/systemd/system/{stack.RETIRED_UNIT}'))
-        self.assertLess(removal, script.index('$C up'))
+        self.assertLess(removal, script.index('$C -f'))
         self.assertNotIn('__RETIRED_UNIT__', script)
         self.assertEqual(subprocess.run(['bash', '-n'], input=script, text=True).returncode, 0)
 

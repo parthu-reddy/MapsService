@@ -1,0 +1,103 @@
+{
+ "kind": "window_experiment",
+ "started": "2026-12-23T02:51:34Z",
+ "at_switch": {
+  "performance": "in_progress",
+  "web": "completed",
+  "performance-node-2": "in_progress",
+  "performance-node-4": "in_progress",
+  "performance-node-3": "in_progress",
+  "quick": "in_progress",
+  "go": "in_progress",
+  "performance-node-1": "in_progress"
+ },
+ "asked_private": "2026-12-23T02:55:11Z",
+ "ship_public_exit": 130,
+ "public": "2026-12-23T02:54:01Z",
+ "private": "2026-12-23T02:55:13Z",
+ "run_id": 51232475305,
+ "conclusion": "failure",
+ "jobs": [
+  {
+   "name": "performance",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:14Z",
+   "completed": "2026-12-23T02:55:42Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "web",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:14Z",
+   "completed": "2026-12-23T02:54:55Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "performance-node-2",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:14Z",
+   "completed": "2026-12-23T02:55:53Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "performance-node-4",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:15Z",
+   "completed": "2026-12-23T02:55:51Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "performance-node-3",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:15Z",
+   "completed": "2026-12-23T02:55:56Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "quick",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:14Z",
+   "completed": "2026-12-23T02:56:52Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "go",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:14Z",
+   "completed": "2026-12-23T02:56:26Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "performance-node-1",
+   "conclusion": "success",
+   "created": "2026-12-23T02:54:12Z",
+   "started": "2026-12-23T02:54:15Z",
+   "completed": "2026-12-23T02:55:56Z",
+   "had_runner": true,
+   "billing": false
+  },
+  {
+   "name": "verify",
+   "conclusion": "failure",
+   "created": "2026-12-23T02:56:52Z",
+   "started": "2026-12-23T02:56:52Z",
+   "completed": "2026-12-23T02:56:54Z",
+   "had_runner": false,
+   "billing": true
+  }
+ ]
+}
