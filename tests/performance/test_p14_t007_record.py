@@ -256,6 +256,21 @@ class Recordable(Fixture):
         self.refused('one start instant')
 
 
+class SecondRunOfRecord(unittest.TestCase):
+    def test_a_recorded_failure_is_replaced_and_a_pass_is_not(self):
+        folder = ROOT/'phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity'
+        failed = '- [ ] `P14-T007` — Soak; all variants. **Failed on staging** (no_429, full_window_covered) — [receipt](../a.json).'
+        self.assertEqual(record.unmarked(failed), '- [ ] `P14-T007` — Soak; all variants.')
+        self.assertEqual(record.unmarked('- [ ] `P14-T007` — Soak.'), '- [ ] `P14-T007` — Soak.')
+        line = next(x for x in (folder/'checklist.md').read_text().splitlines() if '`P14-T007`' in x)
+        self.assertNotIn('Failed on staging', record.unmarked(line), 'the real checklist line')
+        new = '**Status:** passed on staging, run R ([receipt](x)).'
+        for old in ('**Status:** planned / not run.', '**Status:** failed on staging, run 20261217T081025Z ([receipt](../m.json)).'):
+            self.assertEqual(record.restated(old + ' **Category:** performance.', new), new + ' **Category:** performance.')
+        with self.assertRaises(AssertionError):
+            record.restated('**Status:** passed on staging, run R ([receipt](x)). **Category:** performance.', new)
+
+
 class EachGate(Fixture):
     def test_workload_or_mix(self):
         self.assertEqual(self.failing(rep=dict(report(self.rows), workload_sha256='other')), ['workload_adopted_and_mix_is_small_pilot'])

@@ -25,6 +25,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -639,6 +640,18 @@ def summary_of(run, derived, gates):
                            for n, e in derived['endpoints'].items()})
 
 
+def unmarked(line):
+    """A checklist line without the verdict an earlier failed run of record added to its end."""
+    return re.sub(r' \*\*Failed on staging\*\* \([a-z0-9_, ]+\) — \[receipt\]\([^)]*\)\.$', '', line)
+
+
+def restated(line, status):
+    """The procedure's status line with its verdict replaced; only an unrun or a failed procedure may be recorded."""
+    out, n = re.subn(r'^\*\*Status:\*\* (planned / not run\.|failed on staging, run \w+ \(\[receipt\]\([^)]*\)\)\.)', lambda _: status, line)
+    assert n == 1, 'unexpected validation status'
+    return out
+
+
 def main(run, *flags):
     if flags not in ((), ('--check',), ('--check', '--scaled')):
         raise SystemExit('usage: record.py <run id> [--check [--scaled]]')
@@ -652,7 +665,10 @@ def main(run, *flags):
     passed_rows = sum(r['status'] == 'passed' for r in ledger['rows'])
     assert ledger['new_passed'] == passed_rows and ledger['current_passed'] == ledger['baseline_passed'] + passed_rows, 'ledger counts disagree'
     row = next(r for r in ledger['rows'] if r['scenario_id'] == SID)
-    assert row['status'] not in ('passed', 'failed_on_staging'), 'already recorded'
+    assert row['status'] != 'passed', 'already recorded'
+    # A second run of record (S23) follows a recorded failure, whose own folder and git history keep it whole.
+    earlier = load(EVIDENCE/'eight-hour-soak-report.json') if row['status'] == 'failed_on_staging' else None
+    assert not earlier or earlier['run_id'] != run, 'this run is already recorded'
     folder = RUNS/run
     report_path = EVIDENCE/'eight-hour-soak-report.json'
     dump(report_path, dict(
@@ -714,16 +730,16 @@ def main(run, *flags):
     body = checklist.read_text()
     assert body.count(old) == 1, 'checklist entry not found once'
     line = next(item for item in body.splitlines() if item.startswith(old))
+    plain = unmarked(line)
     mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
-    checklist.write_text(body.replace(line, line.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + str(manifest_path) + ').'))
+    checklist.write_text(body.replace(line, plain.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + str(manifest_path) + ').'))
     body = validation.read_text()
     head = '### ' + SID + ' '
     section = body[body.index(head):]
     status_line = next(item for item in section.splitlines() if item.startswith('**Status:**'))
-    assert status_line.startswith('**Status:** planned / not run.'), 'unexpected validation status'
     verdict = 'passed on staging' if passed else 'failed on staging'
-    validation.write_text(body[:body.index(head)] + section.replace(status_line, status_line.replace(
-        '**Status:** planned / not run.', f'**Status:** {verdict}, run {run} ([receipt](../../../{manifest_path})).', 1), 1))
+    validation.write_text(body[:body.index(head)] + section.replace(status_line, restated(
+        status_line, f'**Status:** {verdict}, run {run} ([receipt](../../../{manifest_path})).'), 1))
     print(json.dumps({'recorded': SID, 'verdict': summary['verdict'], 'failing_gates': failing, 'receipt': str(manifest_path),
                       'counts': {k: ledger[k] for k in ('current_passed', 'new_passed', 'remaining')}}))
 
