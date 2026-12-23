@@ -1024,6 +1024,6 @@ Not tested: the new paths through a running gateway.
 
 ## Overture places through the gateway — 23 December 2026
 
-Written and tested on `codex/maps-production-integration`, **not committed or pushed yet**: `MapsRoutes` admits `GET` on the release set's `/search/features/overture:<uuid>` in the
+ApiGateway `bae227a` on `codex/maps-production-integration`, [PR #14](https://github.com/parthu-reddy/ApiGateway/pull/14), merged on the user's word: `MapsRoutes` admits `GET` on the release set's `/search/features/overture:<uuid>` in the
 `release-search` class, lowercase 36-character UUIDs only. The regional path keeps OpenStreetMap ids. `MapsGatewayConfigurationTest` passes (20), with the new path admitted and
-three malformed ones refused. It has to be live before the MapsService ship of Liquid Glass P5.7, and `deploy/java-integration.json` must then pin it.
+three malformed ones refused. `deploy/java-integration.json` pins it; it goes live with the MapsService ship of Liquid Glass P5.7.
