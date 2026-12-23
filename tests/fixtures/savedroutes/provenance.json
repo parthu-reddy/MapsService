@@ -1,6 +1,6 @@
 {
   "kind": "replay_of_retained_native_synthetic_directions",
-  "source": "evidence/P09/directions-runs/20261218T070514.901603Z/results/directions.json",
-  "sha256": "c1dfc56411e86cec16528f4f39d5c39b52f1a78fafd45a7404f9ca2b0628fffe",
+  "source": "evidence/P09/directions-runs/20261223T083635.005181Z/results/directions.json",
+  "sha256": "3edb608e3dfcd2e94da7fc868c061c9a33680ed17d7f5af24cc64211b4ef7f92",
   "limitations": "Not a fresh engine calculation or current source admission; only persistence compatibility with the exact prerequisite response."
 }

@@ -27,6 +27,16 @@ describes one bounded result set with `id`, `routes`, `coverage_snapshot`,
 route carries the W04 geometry/SI/narrative/native-mode fields plus per-leg
 `edge_walks`; IDs are strings and preserve values above JavaScript's safe integer.
 
+Each instruction also carries `type`, a fixed word such as `right` or
+`roundabout_enter`; `street_names`, at most four names of at most 256 bytes each
+(a longer, blank or repeated name is left out, never cut); and, when the engine
+gives one from 1 to 99, `roundabout_exit_count`. Each route has `summary.via`: up
+to two street names, counted by the first name of each instruction, that cover
+the longest distance. An engine type this build does not know becomes
+`continue`, and one warning with `error_kind` `unknown_maneuver_type` is logged
+for that route answer, without instructions, names or coordinates. A selected
+route without valid details cannot be saved or restored.
+
 At most two native alternatives are requested for two stops. Multipoint routes
 have one result and retain the exact requested order, including non-adjacent
 repeated stops. This follows the pinned engine's supported API; see the

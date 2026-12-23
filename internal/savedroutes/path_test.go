@@ -25,14 +25,14 @@ func signed(d routinggraph.Direction) routinggraph.Direction {
 func fixtureDirection(offset float64, stops int) (routinggraph.Direction, routinggraph.ProfileOptions, Context) {
 	o := routinggraph.ProfileOptions{Profile: "car"}
 	release, _ := o.Release("fixture-graph-1")
-	d := routinggraph.Direction{ProfileRoute: routinggraph.ProfileRoute{Route: routinggraph.Route{GraphRelease: "fixture-graph-1", ProfileRelease: release, Profile: "car", ETAModel: "static_model"}, NativeMode: "drive", NativeType: "car"}}
+	d := routinggraph.Direction{ProfileRoute: routinggraph.ProfileRoute{Route: routinggraph.Route{GraphRelease: "fixture-graph-1", ProfileRelease: release, Profile: "car", ETAModel: "static_model", Summary: routinggraph.RouteSummary{Via: []string{"Kept Road"}}}, NativeMode: "drive", NativeType: "car"}}
 	for i := 0; i < stops; i++ {
 		d.Requested = append(d.Requested, routinggraph.Point{Lon: 77.5 + float64(i%3)*.01, Lat: 12.9})
 	}
 	for i := 0; i < stops-1; i++ {
 		a, b := d.Requested[i], d.Requested[i+1]
 		g := [][2]float64{{a.Lon, a.Lat}, {(a.Lon + b.Lon) / 2, 12.901 + offset}, {b.Lon, b.Lat}}
-		m := []routinggraph.Maneuver{{Instruction: "Keep the selected path", Begin: 0, End: 2, Distance: 100, Duration: 10}}
+		m := []routinggraph.Maneuver{{Type: "continue", StreetNames: []string{"Kept Road"}, Instruction: "Keep the selected path", Begin: 0, End: 2, Distance: 100, Duration: 10}}
 		d.Legs = append(d.Legs, routinggraph.Leg{Index: i, Geometry: g, Distance: 100, Duration: 10, Maneuvers: m})
 		d.ManeuverModes = append(d.ManeuverModes, []routinggraph.NativeManeuverMode{{Mode: "drive", Type: "car"}})
 		d.EdgeWalks = append(d.EdgeWalks, []routinggraph.ProfileEdge{{ID: "18446744073709551615", Way: "9007199254740993", Forward: true, Begin: 0, End: 2}})
@@ -193,6 +193,22 @@ func TestPathPinsIntegrityAndMalformedInputs(t *testing.T) {
 			d.Distance += 100
 			*d = signed(*d)
 		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.Legs[0].Maneuvers[0].Type = "hover"
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.Legs[0].Maneuvers[0].StreetNames = []string{"Kept Road", strings.Repeat("x", 257)}
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.Legs[0].Maneuvers[0].RoundaboutExitCount = 100
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.Summary.Via = []string{"Another Road"}
+			*d = signed(*d)
+		},
 	} {
 		d, o, c := fixtureDirection(0, 2)
 		mutate(&d, &o, &c)
@@ -205,6 +221,32 @@ func TestPathPinsIntegrityAndMalformedInputs(t *testing.T) {
 	}
 	if _, e := restore([]byte(strings.Repeat("x", MaxPathBytes+1))); !errors.Is(e, ErrComplex) {
 		t.Fatal(e)
+	}
+}
+
+// A path saved before maneuver details existed is refused whole, not shown with holes.
+func TestSavedPathKeepsManeuverDetailsAndRefusesOnesWithoutThem(t *testing.T) {
+	d, o, c := fixtureDirection(0, 2)
+	d.Legs[0].Maneuvers[0].Type, d.Legs[0].Maneuvers[0].RoundaboutExitCount = "roundabout_enter", 3
+	p, e := Select(signed(d), o, c)
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := restore(p.JSON())
+	if e != nil {
+		t.Fatal(e)
+	}
+	got, _ := q.Native()
+	if m := got.Legs[0].Maneuvers[0]; m.Type != "roundabout_enter" || m.RoundaboutExitCount != 3 || len(m.StreetNames) != 1 || m.StreetNames[0] != "Kept Road" || len(got.Summary.Via) != 1 {
+		t.Fatalf("%+v", got)
+	}
+	for _, field := range []string{`"type":"roundabout_enter",`, `"street_names":["Kept Road"],`, `"summary":{"via":["Kept Road"]},`} {
+		if strings.Count(string(p.JSON()), field) != 1 {
+			t.Fatal("saved path does not carry ", field)
+		}
+		if _, e := restore([]byte(strings.Replace(string(p.JSON()), field, "", 1))); e == nil {
+			t.Fatal("restored without ", field)
+		}
 	}
 }
 

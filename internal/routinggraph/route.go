@@ -52,11 +52,14 @@ const RouteLocationLimit = 16
 const RouteVertexLimit = 1000
 
 type Maneuver struct {
-	Instruction string  `json:"instruction"`
-	Begin       int     `json:"begin_shape_index"`
-	End         int     `json:"end_shape_index"`
-	Distance    float64 `json:"distance_m"`
-	Duration    float64 `json:"duration_s"`
+	Type                string   `json:"type"`
+	StreetNames         []string `json:"street_names"`
+	RoundaboutExitCount int      `json:"roundabout_exit_count,omitempty"`
+	Instruction         string   `json:"instruction"`
+	Begin               int      `json:"begin_shape_index"`
+	End                 int      `json:"end_shape_index"`
+	Distance            float64  `json:"distance_m"`
+	Duration            float64  `json:"duration_s"`
 }
 type Leg struct {
 	Index     int          `json:"index"`
@@ -66,18 +69,19 @@ type Leg struct {
 	Maneuvers []Maneuver   `json:"maneuvers"`
 }
 type Route struct {
-	ID                 string  `json:"id"`
-	GraphRelease       string  `json:"graph_release"`
-	ProfileRelease     string  `json:"profile_release"`
-	Profile            string  `json:"profile"`
-	ETAModel           string  `json:"eta_model"`
-	ComputedAt         string  `json:"computed_at_utc"`
-	ProductionAdmitted bool    `json:"production_admitted"`
-	CoverageValidated  bool    `json:"coverage_validated"`
-	Requested          []Point `json:"requested_locations"`
-	Distance           float64 `json:"distance_m"`
-	Duration           float64 `json:"duration_s"`
-	Legs               []Leg   `json:"legs"`
+	ID                 string       `json:"id"`
+	GraphRelease       string       `json:"graph_release"`
+	ProfileRelease     string       `json:"profile_release"`
+	Profile            string       `json:"profile"`
+	ETAModel           string       `json:"eta_model"`
+	ComputedAt         string       `json:"computed_at_utc"`
+	ProductionAdmitted bool         `json:"production_admitted"`
+	CoverageValidated  bool         `json:"coverage_validated"`
+	Requested          []Point      `json:"requested_locations"`
+	Summary            RouteSummary `json:"summary"`
+	Distance           float64      `json:"distance_m"`
+	Duration           float64      `json:"duration_s"`
+	Legs               []Leg        `json:"legs"`
 }
 
 // RouteAuto is an inactive candidate operation. The frozen smoke profile is the
@@ -127,7 +131,7 @@ func (l Lease) RouteAuto(parent context.Context, points []Point) (Route, error) 
 		}
 		return Route{}, engineFailure(response.StatusCode, raw)
 	}
-	result, err := parseRoute(raw, points)
+	result, err := parseRoute(ctx, raw, points)
 	if err != nil {
 		return Route{}, err
 	}
@@ -154,10 +158,11 @@ type nativeSummary struct {
 func (s nativeSummary) valid() bool {
 	return s.Length != nil && s.Time != nil && finite(*s.Length*1000) && finite(*s.Time) && *s.Length >= 0 && *s.Time >= 0
 }
-func parseRoute(raw []byte, requested []Point) (Route, error) {
-	return parseRouteLimit(raw, requested, RouteVertexLimit)
+func parseRoute(ctx context.Context, raw []byte, requested []Point) (Route, error) {
+	return parseRouteLimit(ctx, raw, requested, RouteVertexLimit)
 }
-func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, error) {
+func parseRouteLimit(ctx context.Context, raw []byte, requested []Point, vertexLimit int) (Route, error) {
+	started := time.Now()
 	var native struct {
 		Trip struct {
 			Status    *int          `json:"status"`
@@ -173,13 +178,16 @@ func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, err
 				Shape     string        `json:"shape"`
 				Summary   nativeSummary `json:"summary"`
 				Maneuvers []struct {
+					Type        *int64   `json:"type"`
+					StreetNames []string `json:"street_names"`
+					ExitCount   int      `json:"roundabout_exit_count"`
 					Instruction string   `json:"instruction"`
 					Begin       *int     `json:"begin_shape_index"`
 					End         *int     `json:"end_shape_index"`
 					Length      *float64 `json:"length"`
 					Time        *float64 `json:"time"`
 					Mode        string   `json:"travel_mode"`
-					Type        string   `json:"travel_type"`
+					TravelType  string   `json:"travel_type"`
 				} `json:"maneuvers"`
 			} `json:"legs"`
 		} `json:"trip"`
@@ -198,6 +206,7 @@ func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, err
 	}
 	out := Route{Distance: *t.Summary.Length * 1000, Duration: *t.Summary.Time, Legs: make([]Leg, 0, len(t.Legs))}
 	vertices, distance, duration := 0, 0.0, 0.0
+	unknown, firstUnknown := 0, int64(0)
 	for i, leg := range t.Legs {
 		shape, err := routeShapeLimit(leg.Shape, vertexLimit)
 		vertices += len(shape)
@@ -213,13 +222,21 @@ func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, err
 		v := Leg{Index: i, Geometry: shape, Distance: *leg.Summary.Length * 1000, Duration: *leg.Summary.Time, Maneuvers: make([]Maneuver, 0, len(leg.Maneuvers))}
 		end, maneuverDistance, maneuverDuration := 0, 0.0, 0.0
 		for _, m := range leg.Maneuvers {
-			if m.Begin == nil || m.End == nil || *m.Begin != end || *m.End < *m.Begin || *m.End >= len(shape) || m.Instruction == "" || len(m.Instruction) > 1024 || !(nativeSummary{Length: m.Length, Time: m.Time}).valid() || m.Mode != "drive" || m.Type != "car" {
+			if m.Type == nil || m.Begin == nil || m.End == nil || *m.Begin != end || *m.End < *m.Begin || *m.End >= len(shape) || m.Instruction == "" || len(m.Instruction) > 1024 || !(nativeSummary{Length: m.Length, Time: m.Time}).valid() || m.Mode != "drive" || m.TravelType != "car" {
 				return Route{}, ErrResponse
 			}
 			end = *m.End
 			maneuverDistance += *m.Length * 1000
 			maneuverDuration += *m.Time
-			v.Maneuvers = append(v.Maneuvers, Maneuver{m.Instruction, *m.Begin, *m.End, *m.Length * 1000, *m.Time})
+			kind, known := maneuverType(*m.Type)
+			if !known {
+				if unknown == 0 {
+					firstUnknown = *m.Type
+				}
+				unknown++
+			}
+			v.Maneuvers = append(v.Maneuvers, Maneuver{Type: kind, StreetNames: streetNames(m.StreetNames), RoundaboutExitCount: exitCount(m.ExitCount),
+				Instruction: m.Instruction, Begin: *m.Begin, End: *m.End, Distance: *m.Length * 1000, Duration: *m.Time})
 		}
 		if end != len(shape)-1 || math.Abs(maneuverDistance-v.Distance) > float64(len(v.Maneuvers)+1) || math.Abs(maneuverDuration-v.Duration) > 0.01*float64(len(v.Maneuvers)+1) {
 			return Route{}, ErrResponse
@@ -231,6 +248,10 @@ func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, err
 	// Native summaries round kilometres to three decimals, independently per leg.
 	if math.Abs(distance-out.Distance) > float64(len(t.Legs)+1) || math.Abs(duration-out.Duration) > 0.01*float64(len(t.Legs)+1) {
 		return Route{}, ErrResponse
+	}
+	out.Summary = RouteSummary{Via: routeVia(out.Legs)}
+	if unknown > 0 {
+		logUnknownManeuvers(ctx, unknown, firstUnknown, started)
 	}
 	return out, nil
 }

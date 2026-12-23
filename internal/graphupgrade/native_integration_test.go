@@ -810,9 +810,9 @@ func savedPath(t *testing.T, g string) savedroutes.Path {
 	t.Helper()
 	o := routinggraph.ProfileOptions{Profile: "car"}
 	pr, _ := o.Release(g)
-	d := routinggraph.Direction{ProfileRoute: routinggraph.ProfileRoute{Route: routinggraph.Route{GraphRelease: g, ProfileRelease: pr, Profile: "car", ETAModel: "static_model"}, NativeMode: "drive", NativeType: "car"}}
+	d := routinggraph.Direction{ProfileRoute: routinggraph.ProfileRoute{Route: routinggraph.Route{GraphRelease: g, ProfileRelease: pr, Profile: "car", ETAModel: "static_model", Summary: routinggraph.RouteSummary{Via: []string{}}}, NativeMode: "drive", NativeType: "car"}}
 	d.Requested = []routinggraph.Point{{Lon: 77, Lat: 12}, {Lon: 77.001, Lat: 12}}
-	d.Legs = []routinggraph.Leg{{Index: 0, Geometry: [][2]float64{{77, 12}, {77.001, 12}}, Distance: 100, Duration: 10, Maneuvers: []routinggraph.Maneuver{{Instruction: "Continue", Begin: 0, End: 1, Distance: 100, Duration: 10}}}}
+	d.Legs = []routinggraph.Leg{{Index: 0, Geometry: [][2]float64{{77, 12}, {77.001, 12}}, Distance: 100, Duration: 10, Maneuvers: []routinggraph.Maneuver{{Type: "continue", StreetNames: []string{}, Instruction: "Continue", Begin: 0, End: 1, Distance: 100, Duration: 10}}}}
 	d.ManeuverModes = [][]routinggraph.NativeManeuverMode{{{Mode: "drive", Type: "car"}}}
 	d.EdgeWalks = [][]routinggraph.ProfileEdge{{{ID: "9007199254740993", Way: "9007199254740995", Forward: true, Begin: 0, End: 1}}}
 	d.Distance = 100

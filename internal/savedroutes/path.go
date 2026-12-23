@@ -85,7 +85,7 @@ func nativeID(s string) bool {
 }
 
 func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) (Path, error) {
-	if !identifier.MatchString(c.SetID) || c.Alternative < 0 || c.Alternative > 2 || !identifier.MatchString(c.ProfileGate) || !identifier.MatchString(c.Coverage) || !identifier.MatchString(c.CoverageSource) || !identifier.MatchString(d.GraphRelease) || !identifier.MatchString(d.ID) || !d.CoverageValidated || d.ProductionAdmitted || d.ETAModel != "static_model" {
+	if !identifier.MatchString(c.SetID) || c.Alternative < 0 || c.Alternative > 2 || !identifier.MatchString(c.ProfileGate) || !identifier.MatchString(c.Coverage) || !identifier.MatchString(c.CoverageSource) || !identifier.MatchString(d.GraphRelease) || !identifier.MatchString(d.ID) || !d.DetailsValid() || !d.CoverageValidated || d.ProductionAdmitted || d.ETAModel != "static_model" {
 		return Path{}, ErrInput
 	}
 	release, e := o.Release(d.GraphRelease)
