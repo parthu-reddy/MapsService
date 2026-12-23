@@ -76,6 +76,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  function dropPin(at:{wrap():{lng:number;lat:number}}){const {lng,lat}=at.wrap();navigator.vibrate?.(10);setPin(droppedPin(lng,lat,++pins.current));open('pin');}
  const dropAtCentre=()=>{if(map.current&&canDrop())dropPin(map.current.getCenter());};
  useDropGestures(instance,canDrop,dropPin);
+ const dropPinAt=([lng,lat]:[number,number])=>dropPin({wrap:()=>({lng,lat})});
  useEffect(()=>{if(!pinned)setPin(null);},[pinned]);
  // A reload or the browser's Forward can name the level when there is no pin to show.
  useEffect(()=>{if(level==='pin'&&!pin)back();},[level,pin,back]);
@@ -120,7 +121,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
-  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
+  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin:()=>setPin(null),
    instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }

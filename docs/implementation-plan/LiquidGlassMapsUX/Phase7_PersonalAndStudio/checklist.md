@@ -73,3 +73,13 @@ Read in the source, not tried on the live site. `Levels.tsx` hides all three beh
   field. A Save action on the live route card needs a server change first.
 - **Analyses: the same.** They are served by `internal/routing`; `internal/nationalrelease` has no analysis route.
 - **Relations: the service is mounted** in `internal/edge/areas.go` for a signed-in caller. The plan keeps it where its scopes allow, in Studio.
+
+## P7.5 record, 23 December 2026
+
+Built and reviewed. Its line stays open because it waits for P7.4 and the shared ship (P5.12); the plan check refuses an earlier tick.
+
+- Unit tests, build and type check pass. **Not seen in a browser, and not tried against the real service:** that is P7.8.
+- **Signing out also takes a saved place out of the directions, the place card and the dropped pin.** A tab that is only hidden keeps
+  them, so that a phone put away does not lose the way home. This wiring has no unit test: P7.8 must check it.
+- Opening a saved place without a map feature drops a pin there, so its position goes to the address and PIN lookups, as for any pin.
+- The account name is not shown: the browser session carries only the account's ID.

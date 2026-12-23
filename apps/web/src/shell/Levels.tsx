@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
-import {ArrowLeft} from 'lucide-react';
-import {IconButton,Sheet} from '@labouffe/ui';
+import {ArrowLeft,Briefcase,House} from 'lucide-react';
+import {Chip,ChipRow,IconButton,Sheet} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {Account} from '../Account';
-import {useSession} from '../Session';
+import {usePrivateScope,useSession} from '../Session';
+import {discardsAccountWork} from '../session-controller';
 import {AreaStudio} from '../areas/LazyAreaStudio';
 import {AnalysisPanel,RelationsPanel,SavedRoutes} from '../map/LazyPanels';
 import type {RouteSelection} from '../map/analyses';
@@ -18,6 +19,12 @@ import type {useCamera} from '../map/useCamera';
 import type {useLocation} from '../map/useLocation';
 import type {useMapStyle} from '../map/useMapStyle';
 import type {useSelection} from '../map/useSelection';
+import type {Place} from '../places/api';
+import {SavePlace,type Target} from '../places/SavePlace';
+import {pointKey} from '../places/store';
+import {usePlacePins} from '../places/usePlacePins';
+import {usePlaces} from '../places/usePlaces';
+import {Settings,YourPlaces} from '../places/YourPlaces';
 import {RoadPanel} from '../roads/LazyRoadPanel';
 import {FoundPlaceCard} from '../search/FoundPlaceCard';
 import {PinLevel} from '../search/PinLevel';
@@ -38,7 +45,7 @@ export type Connection={message:string;failed:boolean};
 const TITLES:Record<Level,string>={home:'Explore',results:'Search',place:'Place details',pin:"What's here",'pin-code':'PIN codes',directions:'Directions',layers:'Layers',account:'Your account',studio:'Studio'};
 type Props={releaseURL:string;release?:ReleaseClient;countryURL?:string;countryRouting:boolean;countrySearch:boolean;terrainURL?:string;searchAvailable:boolean;suggest:boolean;notices:string[];connection?:Connection;
  start:{selection?:PublicSelection;error:string};scope:MapScope;changeScope:(next:MapScope)=>void;browseFeatures:()=>void;
- pin:Pin|null;dropAtCentre:()=>void;
+ pin:Pin|null;dropAtCentre:()=>void;dropPinAt:(point:[number,number])=>void;removePin:()=>void;
  instance:MapGL|null;country:CountryMap|null;ready:boolean;
  place:ReturnType<typeof useLocation>;selected:ReturnType<typeof useSelection>;style:ReturnType<typeof useMapStyle>;camera:ReturnType<typeof useCamera>;
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
@@ -48,7 +55,7 @@ type Props={releaseURL:string;release?:ReleaseClient;countryURL?:string;countryR
 /** The sheet and every level in it. Its own chunk, which arrives after the map has been asked for: the map must not wait
  * for the panels. Every panel stays mounted and only the current level is shown, so moving between levels loses no
  * half-finished search, route or edit. */
-export function Levels({releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
+export function Levels({releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin,
  instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
  const {session}=useSession();
  const {level,depth,detent,open,back,setDetent}=navigation;
@@ -71,7 +78,32 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
  // A link that also names a map feature shows that feature.
  useEffect(()=>{const wanted=start.selection?.search;if(wanted&&!start.selection?.tile)void openPlace({id:wanted.id,ref:wanted},'restored');},[]);
  const directions=(choice:EndpointChoice)=>{setEndpointChoice(choice);open('directions');};
- return <Sheet label="Map panel" detent={detent} onDetentChange={setDetent} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
+ const places=usePlaces();usePlacePins(instance,places.store,places.signedIn&&places.shown);
+ const [signInAsked,setSignInAsked]=useState(0),placeTrips=useRef(0);
+ // Where a saved place went: the directions, the place card or the pin. A tab that is only hidden keeps them, so that a
+ // phone put away does not lose the way home; another account, or none, never finds them.
+ const lent=useRef<{trip:boolean;pin:string}>({trip:false,pin:''}),[trips,setTrips]=useState(0);
+ usePrivateScope({validate:async()=>{},clear:reason=>{
+  if(!discardsAccountWork(reason))return;
+  const was=lent.current;lent.current={trip:false,pin:''};
+  if(was.trip){setEndpointChoice(null);setTrips(n=>n+1);}
+  if(found?.saved)drop();
+  if(pin&&pointKey(pin.point)===was.pin)removePin();
+ }},'saved_places');
+ const save=publicOnly||session&&!session.available?undefined:(target:Target)=><SavePlace key={target.ref??target.point.join()} places={places} target={target} onSignIn={()=>{setSignInAsked(n=>n+1);open('account');}}/>;
+ // A saved place is private: the public view is kept first, so no link or remembered view takes its position.
+ function directionsToPlace(to:Place){camera.beginPrivateFocus();lent.current.trip=true;directions({endpoint:{label:to.label,id:'coordinate',point:[...to.point]},destination:true,sequence:++placeTrips.current});}
+ function openSaved(to:Place){
+  camera.beginPrivateFocus();
+  if(to.feature_ref)showPlace({id:to.feature_ref},'saved');else{lent.current.pin=pointKey(to.point);dropPinAt(to.point);}
+  // Three frames: the level has opened, the map knows what the sheet leaves free, and a new pin has made its own move,
+  // which this one replaces.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>instance?.easeTo({center:to.point,zoom:Math.max(instance.getZoom(),15),duration:800}))));
+ }
+ const shortcuts=level==='home'&&(wide||detent!=='full')?[{place:places.home,text:'Directions home',Icon:House},{place:places.work,text:'Directions to work',Icon:Briefcase}].filter(s=>s.place):[];
+ return <>
+  {shortcuts.length>0&&<section className="place-shortcuts"><ChipRow label="Your shortcuts">{shortcuts.map(({place:to,text,Icon})=><Chip key={text} icon={<Icon size={16}/>} onClick={()=>directionsToPlace(to!)}>{text}</Chip>)}</ChipRow></section>}
+  <Sheet label="Map panel" detent={detent} onDetentChange={setDetent} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
    header={<div className="sheet-header">{depth>1&&<IconButton surface="none" label="Back" onClick={back}><ArrowLeft size={20}/></IconButton>}<h1 id="map-panel" ref={heading} tabIndex={-1}>{TITLES[level]}</h1></div>}>
    <div className="workspace">
    {start.error&&<p className="view-error" role="alert">{start.error}</p>}
@@ -91,14 +123,15 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
    </Panel>
    <Panel {...panel('results')}><SearchLevel available={searchAvailable||!!release} privateBoundaries={!publicOnly} postalBoundaries={!release||!!release.pin?.services.postal} shown={level==='results'} request={nearby} onPlace={wanted=>showPlace(wanted,'chosen')} onDrop={drop} onPIN={openPIN} map={instance} onEndpoint={directions} {...{suggest,countrySearch,release}}/></Panel>
    <Panel {...panel('place')}>{!found&&<PlaceCard map={instance} styled={style.styled} shown={level==='place'} onDirections={directions} {...{selection,release,releaseURL,isCountry,sharing}}/>}
-    <FoundPlaceCard map={instance} found={found} shown={level==='place'} postalAvailable={hasPostal} onDirections={directions} onPIN={openPIN} onCancel={cancel} onSearch={()=>open('results')} onNearby={(category,point)=>{setNearby({category,point,sequence:(nearby?.sequence??0)+1});open('results');}} {...{release,countrySearch,sharing}}/></Panel>
-   <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} pin={pin} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>showPlace({id,ref:{release,index}},'pointed')}
+    <FoundPlaceCard map={instance} found={found} shown={level==='place'} postalAvailable={hasPostal} onDirections={directions} onPIN={openPIN} onCancel={cancel} save={save} onSearch={()=>open('results')} onNearby={(category,point)=>{setNearby({category,point,sequence:(nearby?.sequence??0)+1});open('results');}} {...{release,countrySearch,sharing}}/></Panel>
+   <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} save={save} pin={pin} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>showPlace({id,ref:{release,index}},'pointed')}
     onDirections={destination=>{setEndpointChoice({endpoint:{label:'Dropped pin',id:'coordinate',point:pin.point},destination,sequence:pin.sequence});open('directions');}}/>}</Panel>
    {hasPostal&&<Panel {...panel('pin-code')}><PinLevel onSearch={search} release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance}/></Panel>}
-   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/>{!release&&<AnalysisPanel selection={routeCalculation} map={instance}/>}</Panel>
-   <Panel {...panel('layers')}><LayersSheet map={instance} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>
-   {!publicOnly&&<Panel {...panel('account')}><Account/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}{!release&&<><SavedRoutes calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><RelationsPanel/></>}</Panel>}
+   <Panel {...panel('directions')}><DirectionsLevel key={trips} shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/>{!release&&<AnalysisPanel selection={routeCalculation} map={instance}/>}</Panel>
+   <Panel {...panel('layers')}><LayersSheet map={instance} yourPlaces={places.signedIn?places:undefined} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>
+   {!publicOnly&&<Panel {...panel('account')}><Account ask={signInAsked}/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}<YourPlaces places={places} onSet={search} onOpen={openSaved} onDirections={directionsToPlace}/>{!release&&<><SavedRoutes calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><RelationsPanel/></>}<Settings openStyle={()=>open('layers')}/></Panel>}
    {!publicOnly&&<Panel {...panel('studio')}><RoadPanel map={instance} onPrivateFocus={camera.beginPrivateFocus} onPointPick={showMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={instance}/></Panel>}
    </div>
-  </Sheet>;
+  </Sheet>
+ </>;
 }

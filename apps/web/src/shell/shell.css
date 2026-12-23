@@ -25,6 +25,20 @@ body:has(.shell){overflow:hidden}
 .shell .map-controls{position:fixed;z-index:10;top:calc(var(--below-pill) + var(--safe-top));right:var(--edge);display:flex;flex-direction:column;gap:2px;padding:2px}
 .shell[data-shape=card] .map-controls{top:calc(var(--edge) + var(--safe-top))}
 
+/* The shortcuts to Home and Work: under the pill and clear of the controls on a phone; beside the card on a desktop,
+   where the card holds the room under the pill. A toast stands over them. */
+.shell .place-shortcuts{position:fixed;z-index:1;top:calc(var(--below-pill) + var(--safe-top));left:var(--edge);max-width:calc(100% - 2*var(--edge) - 60px)}
+.shell[data-shape=card] .place-shortcuts{top:calc(var(--edge) + var(--safe-top));left:calc(2*var(--edge) + var(--card-width));max-width:calc(100% - var(--card-width) - 4*var(--edge) - 48px)}
+/* The chip's pill is what shows, and over the map it needs an opaque ground. */
+.shell .place-shortcuts [data-pill]{background:var(--color-paper)!important;box-shadow:var(--elevation-2)}
+.shell .place-pin{pointer-events:none}
+.shell .place-pin>*{border-color:var(--color-white)!important}
+.shell .your-places ul{list-style:none;padding:0}
+.shell .your-places li{margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--color-paper-line)}
+.shell .workspace .your-places .place-open{display:block;width:100%;text-align:start;overflow-wrap:anywhere}
+.shell .workspace .your-places .place-open small{display:block;margin:0}
+.shell .save-place{margin:8px 0}
+
 /* MapLibre places the outer element, so the pin inside it is what drops. */
 .shell .pin-marker{pointer-events:none}
 /* The package's pin rims itself with the paper colour, which is nearly the ground of the dark map. */

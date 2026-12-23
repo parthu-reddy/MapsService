@@ -1,22 +1,24 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {checkSearchPage,discoveryRequest,type PlaceRequest,type SearchPage} from '../map/discovery';
 import type {Pin} from '../map/gestures';
 import {RequestEpoch} from '../map/model';
 import {PostalAtPoint} from '../search/PostalAtPoint';
+import type {Target} from '../places/SavePlace';
 import {PrivateBoundaryLookup} from '../map/PrivateBoundaryLookup';
 import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
 
-type Props={pin:Pin;release?:ReleaseClient;countrySearch:boolean;addressAvailable:boolean;postalAvailable:boolean;privateAreas:boolean;
+type Props={save?:(target:Target)=>ReactNode;pin:Pin;release?:ReleaseClient;countrySearch:boolean;addressAvailable:boolean;postalAvailable:boolean;privateAreas:boolean;
  onDirections:(destination:boolean)=>void;onPIN?:(code:string)=>void;onPlace:(place:PlaceRequest)=>void};
 
 /** Everything about one dropped pin. The address and the PIN are asked for at once and answer on their own, so one that
  * fails never hides the other. Give it a key per pin: a newer pin then cancels what the older one asked for. */
-export function WhatsHere({pin,release,countrySearch,addressAvailable,postalAvailable,privateAreas,onDirections,onPIN,onPlace}:Props){
+export function WhatsHere({pin,release,countrySearch,addressAvailable,postalAvailable,privateAreas,onDirections,onPIN,onPlace,save}:Props){
  return <section className="whats-here" aria-label="What's here">
   <Coordinates point={pin.point}/>
   <div className="level-links"><button onClick={()=>onDirections(true)}>Directions to here</button><button onClick={()=>onDirections(false)}>Directions from here</button></div>
+  {save?.({point:pin.point,name:'Dropped pin'})}
   {addressAvailable?<Address point={pin.point} release={release} countrySearch={countrySearch} onPlace={onPlace}/>:<section aria-label="Address"><h3>Address or nearest place</h3><p>Place search is not available yet.</p></section>}
   <section aria-label="PIN code">{postalAvailable?<PostalAtPoint point={pin.point} release={release} onPIN={onPIN}/>:<><h3>PIN code</h3><p>Postal boundaries are not available here.</p></>}</section>
   {privateAreas&&<PrivateBoundaryLookup point={pin.point} sequence={pin.sequence}/>}

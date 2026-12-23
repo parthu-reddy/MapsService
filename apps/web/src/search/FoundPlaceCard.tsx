@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type ComponentProps} from 'react';
+import {useEffect,useRef,useState,type ComponentProps,type ReactNode} from 'react';
 import {Button,Chip,ChipRow} from '@labouffe/ui';
 import type {GeoJSONSource,Map as MapGL} from 'maplibre-gl';
 import {CanonicalFeature} from '../map/CanonicalFeature';
@@ -8,12 +8,13 @@ import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {boundsOf} from '../map/uncover';
+import type {Target} from '../places/SavePlace';
 import {ShareView} from '../shell/ShareView';
 import {CATEGORIES,categoryWords} from './categories';
 import {detailRows,featurePoint} from './results';
 import type {Found} from './useFoundPlace';
 
-type Props={map:MapGL|null;found:Found|null;shown:boolean;release?:ReleaseClient;countrySearch:boolean;postalAvailable:boolean;sharing:ComponentProps<typeof ShareView>;
+type Props={save?:(target:Target)=>ReactNode;map:MapGL|null;found:Found|null;shown:boolean;release?:ReleaseClient;countrySearch:boolean;postalAvailable:boolean;sharing:ComponentProps<typeof ShareView>;
  onDirections:(choice:EndpointChoice)=>void;onPIN?:(code:string)=>void;onNearby:(category:string,point:[number,number])=>void;onCancel:()=>void;onSearch:()=>void};
 
 /** The found place drawn on the map in the colours of the current theme. Each new one that asks for it is brought into
@@ -41,7 +42,7 @@ function useShape(map:MapGL|null,found:Found|null){
 
 /** A place found by a search: what it is, what can be done with it, what the source says about it, and where that came
  * from. It also draws the place, and so stays mounted while there is none. */
-export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvailable,sharing,onDirections,onPIN,onNearby,onCancel,onSearch}:Props){
+export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvailable,sharing,onDirections,onPIN,onNearby,onCancel,onSearch,save}:Props){
  useShape(map,found);
  const choice=useRef(0),[copied,setCopied]=useState({sequence:0,message:''});
  if(!found)return null;
@@ -63,6 +64,7 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
    {endpoint&&<><Button variant="secondary" onClick={()=>directions(true)}>Directions to here</Button><Button variant="secondary" onClick={()=>directions(false)}>Directions from here</Button><Button variant="secondary" onClick={()=>void copy()}>Copy</Button></>}
    {shown&&<ShareView {...sharing}/>}
   </div>
+  {endpoint&&save?.({point:endpoint.point,name:feature.label.text,ref:feature.id})}
   <p role="status" aria-label="Copy status">{copied.sequence===sequence?copied.message:''}</p>
   {status}
   {rows.length>0&&<section aria-label="From OpenStreetMap"><h4>From OpenStreetMap</h4><dl>{rows.map(row=><div key={row.key}><dt>{row.term}</dt><dd>{

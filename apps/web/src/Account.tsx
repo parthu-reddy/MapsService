@@ -7,11 +7,13 @@ import {useMapsSignIn} from './signin/useMapsSignIn';
 // same code as labouffe.in's login) as a full-screen sheet; Maps keeps its own cookie and CSRF session behind it.
 // The sheet loads on the first open and then stays mounted, so its closing animation still plays.
 const SignInSheet=lazyPanel(()=>import('./signin/Sheet').then(m=>m.default),'Sign-in');
-export function Account(){
+/** `ask` counts the presses elsewhere that need an account, such as Save on a place card: each opens the sign-in. */
+export function Account({ask=0}:{ask?:number}){
  const {session,message,controller}=useSession();
  const signIn=useMapsSignIn(controller);
  const authenticated=!!session?.authenticated;
  const [sheetLoaded,setSheetLoaded]=useState(false);
+ useEffect(()=>{if(ask&&mapsIdentity&&session?.available&&!authenticated)signIn.start();},[ask]);
  useEffect(()=>{if(signIn.open)setSheetLoaded(true);},[signIn.open]);
  useEffect(()=>{if(authenticated)signIn.dismiss();},[authenticated,signIn.dismiss]);
  return <div className="account" aria-label="Account">

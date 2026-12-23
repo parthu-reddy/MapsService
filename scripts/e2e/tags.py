@@ -114,6 +114,8 @@ OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'internal/terrain/|apps/web/src/map/(TerrainControl|terrain)\.', 'terrain'),
     (r'internal/metadata/|apps/web/src/metadata/', 'metadata'),
     (r'apps/web/src/(signin/|signin-device\.)', 'session'),
+    # An account's own places: shown, cleared and hidden with its session.
+    (r'internal/savedplaces/|apps/web/src/places/', 'session'),
 )]
 UNRELATED = re.compile(r'(docs|execution|phased-plan|evidence|\.agents|\.claude)/|(.*/)?[^/]+\.md$|tests/(?!e2e/|fixtures/)|scripts/e2e/(tags|videos)\.py$|.*_test\.go$|.*\.test\.tsx?$')
 
