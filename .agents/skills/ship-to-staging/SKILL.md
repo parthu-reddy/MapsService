@@ -12,24 +12,28 @@ conversation: it dispatches a workflow and changes the live host.
 python3 scripts/deploy/ship.py
 ```
 
-It resolves the full commit sha, waits for `foundation-checks` (deadline 25 min), dispatches `publish-images`
-(deadline 30 min), fast-forwards local `main` to the pins commit the workflow writes, runs `stack.py deploy`, and fails
-unless `features.postal/routing/search` are `available` in `https://maps.labouffe.in/api/v1/capabilities`. Every stage
-logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
+It resolves the full commit sha, dispatches `publish-images` for exactly that commit, and follows that one run by its ID.
+The checks run inside the run, beside the builds. It goes on as soon as the `pins` job succeeds (about 5 minutes to the pins
+(estimate until measured); deadline 30 min), fast-forwards local `main` to the pins commit, runs `stack.py deploy`, and fails
+unless `features.postal/routing/search` are `available` in `https://maps.labouffe.in/api/v1/capabilities`. The first failed
+job cancels the run and ends the ship. Every stage logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
 
 - Before anything starts on GitHub, `scripts/deploy/preflight.py` runs the guard, the foundation and deploy tests,
   contracts-check and the address scan on a clean copy of the commit (about 1 to 2 minutes). A pass is reused for the same
   commit; `ship_public.py` runs it before it opens the repository. There is no flag to skip it.
 - `publish-images` builds only the images whose inputs changed, or whose 7-day refresh is due; its `gate` job prints why for each. A publish
-  that builds nothing is a success and leaves `main` where it was.
-- Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It still waits for
-  foundation-checks to pass on the newest commit that is not a publish-images pins commit, and refuses to deploy otherwise.
+  that builds nothing is a success and leaves `main` where it was. A failed `cleanup` job after the pins does not stop the ship.
+- Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It needs proof that the
+  checks passed on the newest commit that is not a publish-images pins commit: a `publish-images` run of it whose `pins` job
+  succeeded, else a passed `foundation-checks` run, which it starts and waits for (deadline 25 min) when that commit is the tip.
 - **The repository is public until the CI/CD and UI/UX plans are finished** (user, 23 December 2026; see `AGENTS.md`). Use `ship.py` as above.
   Do not make it private, and do not use `ship_public.py`. The next point applies only after it is private again.
 - Runs refused for billing ("recent account payments have failed"): ask the user for this one public window, then
-  `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again when publishing ends, on any
-  failure, or after 40 minutes. The vulnerability scan ship.py starts afterwards is then refused; it does not block the deploy.
-- Run it in the background; it takes 15–20 minutes. Do not hand-chain `gh run list`/`gh run watch` (CP-099).
+  `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again once the pins are fetched and the
+  run's `cleanup` job has finished its checkout, when ship.py ends for any reason, or after 40 minutes. The deploy does not wait for this.
+  The vulnerability scan ship.py starts at the very end is then refused; it does not fail the ship.
+- Run it in the background; about 5 minutes to the pins (estimate until measured), then the deploy. Do not hand-chain
+  `gh run list`/`gh run watch` (CP-099).
 
 ## On failure
 
@@ -38,8 +42,11 @@ logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
 | `local_ahead_of_origin` | Unpushed local commits | Report; pushing is the user's call |
 | `preflight_failed` | A local check failed on the exact commit; nothing was started | Read the named tests and the private log it prints; fix, push, ship again |
 | `pins_not_committed` | The publish passed but a pin on `main` is not of this commit | Read the publish run's `gate` and `pins` jobs; report the named images |
-| `foundation_failed` / `publish_images_failed` | CI job failed | `gh run view <id> --log-failed`; report the failing job and test |
-| `*_missing` / `*_timeout` | Run never appeared / never finished | `gh run list -w <workflow> -L 5`; report |
+| `publish_images_failed` | A job of the publish run failed, was cancelled, or the run ended without `pins`; the message names the job | `gh run view <id> --log-failed`; report the failing job and test |
+| `publish_images_timeout` | No `pins` within 30 min; the run was cancelled | `gh run view <id>`; report |
+| `publish_images_missing` | The dispatch printed no run | `gh run list -w publish-images.yml -L 5`; report, and cancel a run it did start |
+| `publish_images_unobservable` | The run could not be read; it was left running | `gh run view <id>`; report before shipping again |
+| `foundation_failed` / `foundation_missing` / `foundation_timeout` / `foundation_unobservable` | `--skip-publish` only: the checks of the commit are not proven | `gh run list -w foundation.yml -L 5`; report |
 | `deploy_failed` | `stack.py deploy` failed | Use the `diagnose-staging` skill |
 | `capability_unavailable` | Deployed, but a feature is down | Use the `diagnose-staging` skill |
 | `capabilities_http` / `capabilities_unreachable` | The capabilities request itself failed | `curl -s https://maps.labouffe.in/api/v1/capabilities`; the deploy may still be fine |

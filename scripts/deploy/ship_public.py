@@ -5,8 +5,13 @@
     python3 scripts/deploy/ship_public.py --user-confirmed --checks 2   # foundation-checks twice on main; ships nothing
 
 Before the repository is made public, origin/main must pass the local preflight (preflight.py); ship.py then reuses its
-record. The repository is private again as soon as publish-images ends, when the command stops for any reason, or at WINDOW
-(CHECKS_WINDOW for the checks) at the latest. A detached watchdog closes it if this process is killed. Exit 3 means it could not be confirmed private.
+record. The window closes at the first of these:
+- once ship.py has fetched the pins, when the publish run's `cleanup` job has finished its checkout (or it, or the run, has
+  ended): GitHub lets a running job finish in a private repository and refuses a job that starts later, and `cleanup` is
+  the last job of that run. Three minutes without an answer from GitHub close it too;
+- ship.py's output ends (success or any failure) or the command is interrupted;
+- WINDOW (CHECKS_WINDOW for the checks).
+A detached watchdog closes it if this process is killed. Exit 3 means it could not be confirmed private.
 """
 import argparse
 import json
@@ -26,6 +31,8 @@ CHECKS_WINDOW = 20*60
 CHECKS = 'foundation.yml'
 TRIES = 5
 SETTLE = 3*60
+CLEANUP_POLL = 5
+CLEANUP_PATIENCE = 3*60
 
 
 def gh(*argv):
@@ -51,15 +58,6 @@ def change(target, call=gh, sleep=time.sleep):
     return False
 
 
-def publish_ended(line):
-    """ship.py logs the `publish` stage once, when publish-images has succeeded or failed."""
-    try:
-        record = json.loads(line)
-    except ValueError:
-        return False
-    return isinstance(record, dict) and record.get('operation') == 'ship' and record.get('stage') == 'publish'
-
-
 def reachable(wait=SETTLE, pause=5, run=subprocess.run, sleep=time.sleep, clock=time.monotonic):
     """True once git can read the repository. GitHub answers "Your repository is disabled" for a while after a
     visibility change, and ship.py's first fetch then fails and wastes the window (20 December 2026)."""
@@ -76,23 +74,72 @@ def reachable(wait=SETTLE, pause=5, run=subprocess.run, sleep=time.sleep, clock=
         sleep(pause)
 
 
-def supervise(lines, close, window=WINDOW):
-    """Echo ship.py's output and call `close` once: when publishing ends, at the deadline, or when the output stops."""
-    lock, closed = threading.Lock(), []
+def ship_record(line):
+    """The JSON record of a line ship.py logged, else {}."""
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return {}
+    return record if isinstance(record, dict) and record.get('operation') == 'ship' else {}
+
+
+def cleanup_under_way(seen):
+    """True once nothing more of the run needs a public repository: `cleanup` has checked out, or it or the run ended."""
+    if seen['status'] == 'completed':
+        return True
+    return any(job['name'] == 'cleanup' and (job['status'] == 'completed' or any(
+        step['name'].startswith('Run actions/checkout') and step['conclusion'] == 'success' for step in job['steps']))
+        for job in seen['jobs'])
+
+
+def await_cleanup(run_id, done, call=gh, clock=time.monotonic):
+    """Poll the publish run until the window may close (True), or until `done` is set by another closer (False)."""
+    answered = clock()
+    while not done.is_set():
+        try:
+            if cleanup_under_way(json.loads(call('run', 'view', str(run_id), '--json', 'status,conclusion,jobs').stdout)):
+                return True
+            answered = clock()
+        except Exception as failure:  # whatever it is, an unreadable run must not hold the repository public
+            if clock()-answered >= CLEANUP_PATIENCE:
+                print(json.dumps({'operation': 'ship_public', 'stage': 'cleanup_unobservable', 'github_run_id': run_id,
+                                  'error_kind': type(failure).__name__}), flush=True)
+                return True
+        done.wait(CLEANUP_POLL)
+    return False
+
+
+def supervise(lines, close, window=WINDOW, watch=await_cleanup):
+    """Echo ship.py's output and call `close` once: when `watch` says the publish run no longer needs the window, at the
+    deadline, or when the output stops. `watch` runs beside the echo, so it holds up neither the output nor the others."""
+    lock, closed, done = threading.Lock(), [], threading.Event()
 
     def once():
         with lock:
             if not closed:
                 closed.append(close())
+                done.set()
+
+    def after_cleanup(run_id):
+        if watch(run_id, done):
+            once()
     timer = threading.Timer(window, once)
     timer.daemon = True
     timer.start()
+    run_id = None
     try:
         for line in lines:
             print(line, end='', flush=True)
-            if publish_ended(line):
-                once()
+            record = ship_record(line)
+            if record.get('stage') == 'publish_run':
+                run_id = record.get('github_run_id')
+            elif record.get('stage') == 'fetch_pins' and record.get('error_kind') is None:
+                if run_id is None:  # no run to watch: private is the safe side
+                    once()
+                else:
+                    threading.Thread(target=after_cleanup, args=(run_id,), daemon=True).start()
     finally:
+        done.set()
         timer.cancel()
         once()
     return closed[0]

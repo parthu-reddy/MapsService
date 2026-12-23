@@ -47,11 +47,11 @@ def gh(sequence):
 
 
 class Wait(unittest.TestCase):
-    def call(self, sequence, deadline=600, after=None):
+    def call(self, sequence, deadline=600):
         clock = Clock()
         fake, calls = gh(sequence)
         with mock.patch.object(ship, 'run', fake):
-            return ship.wait('foundation.yml', SHA, deadline, after, clock.sleep, clock), calls
+            return ship.wait('foundation.yml', SHA, deadline, clock.sleep, clock), calls
 
     def test_a_short_sha_is_refused_before_gh_is_asked(self):
         with self.assertRaises(AssertionError):
@@ -80,12 +80,6 @@ class Wait(unittest.TestCase):
             self.call([failed])
         self.assertEqual(caught.exception.kind, 'foundation_failed')
 
-    def test_runs_before_the_dispatch_are_ignored(self):
-        old = {'databaseId': 1, 'status': 'completed', 'conclusion': 'success', 'createdAt': '2026-12-05T23:18:16Z'}
-        new = {'databaseId': 2, 'status': 'completed', 'conclusion': 'success', 'createdAt': '2026-12-06T04:00:00Z'}
-        run_id, _ = self.call([[old], [old, new]], after='2026-12-06T03:59:00Z')
-        self.assertEqual(run_id, 2)
-
     def test_a_failed_poll_is_retried_not_fatal(self):
         # 7 Dec 2026: one failed `gh run list` while publish-images 47765037117 was running ended the ship; the run
         # itself went on to succeed.
@@ -98,7 +92,7 @@ class Wait(unittest.TestCase):
                 raise ship.Failed('command_failed', 'gh run list')
             return json.dumps(done)
         with mock.patch.object(ship, 'run', flaky):
-            self.assertEqual(ship.wait('publish-images.yml', SHA, 600, None, clock.sleep, clock), 5)
+            self.assertEqual(ship.wait('foundation.yml', SHA, 600, clock.sleep, clock), 5)
         self.assertEqual(len(calls), ship.POLL_FAILURES+1)
 
     def test_polls_that_keep_failing_end_as_unobservable(self):
@@ -108,8 +102,8 @@ class Wait(unittest.TestCase):
             raise ship.Failed('command_failed', 'gh run list')
         with mock.patch.object(ship, 'run', broken):
             with self.assertRaises(ship.Failed) as caught:
-                ship.wait('publish-images.yml', SHA, 600, None, clock.sleep, clock)
-        self.assertEqual(caught.exception.kind, 'publish_images_unobservable')
+                ship.wait('foundation.yml', SHA, 600, clock.sleep, clock)
+        self.assertEqual(caught.exception.kind, 'foundation_unobservable')
         self.assertEqual(clock.now, ship.POLL*ship.POLL_FAILURES)
 
 
@@ -151,6 +145,161 @@ def history(commits):
 BOT, HUMAN = ship.PINS_AUTHOR, 'parthu@example.invalid'
 PINS = ['deploy/pins/app.env', 'config/toolchain/stack-images.json', 'internal/nationaltiles/planetiler_pin.go']
 A, B, C, D = ('a'*40, 'b'*40, 'c'*40, 'd'*40)
+
+
+def job(name, conclusion='', status=None, at=''):
+    return dict(name=name, conclusion=conclusion, status=status or ('completed' if conclusion else 'in_progress'),
+                completedAt=at, steps=[])
+
+
+def seen(*jobs, status='in_progress', conclusion=''):
+    return dict(status=status, conclusion=conclusion, jobs=list(jobs))
+
+
+RUNNING = seen(job('checks / quick'), job('gate', 'success'), job('pins', status='queued'))
+PASSED = seen(job('checks / quick', 'success'), job('join', 'skipped'), job('pins', 'success'), job('cleanup'))
+URL = 'https://github.com/o/r/actions/runs/77\n'
+
+
+class Actions:
+    """A fake `ship.run` for one publish run: `views` answer `gh run view` in turn (the last one repeats)."""
+
+    def __init__(self, *views, cancel_fails=False, printed=URL):
+        self.views, self.calls, self.cancel_fails, self.printed = list(views), [], cancel_fails, printed
+
+    def __call__(self, argv, check=True):
+        self.calls.append(argv)
+        if argv[:3] == ['gh', 'run', 'view']:
+            answer = self.views.pop(0) if len(self.views) > 1 else self.views[0]
+            if isinstance(answer, Exception):
+                raise answer
+            return json.dumps(answer)
+        if argv[:3] == ['gh', 'run', 'cancel'] and self.cancel_fails:
+            raise ship.Failed('command_failed', 'gh run cancel')
+        if argv[:4] == ['gh', 'workflow', 'run', 'publish-images.yml']:
+            return self.printed
+        if argv[:3] == ['gh', 'run', 'list']:  # a newer run of the same workflow than the one started here
+            return json.dumps([dict(databaseId=99, status='in_progress', conclusion='', createdAt='2026-12-23T12:00:00Z')])
+        return ''
+
+    def of(self, *head):
+        return [c for c in self.calls if c[:len(head)] == list(head)]
+
+
+class Follow(unittest.TestCase):
+    def follow(self, actions):
+        self.clock = Clock()
+        with mock.patch.object(ship, 'run', actions):
+            return ship.follow(77, self.clock.sleep, self.clock)
+
+    def fails(self, actions):
+        with self.assertRaises(ship.Failed) as caught:
+            self.follow(actions)
+        self.assertEqual(caught.exception.run_id, 77)
+        return caught.exception
+
+    def test_the_ship_goes_on_as_soon_as_pins_succeeds(self):
+        actions = Actions(RUNNING, PASSED)
+        self.assertEqual(self.follow(actions), 77)
+        self.assertEqual(self.clock.now, ship.POLL)
+        self.assertFalse(actions.of('gh', 'run', 'cancel'))
+
+    def test_a_failed_cleanup_does_not_stop_the_ship(self):
+        actions = Actions(seen(job('pins', 'success'), job('cleanup', 'failure'), status='completed', conclusion='failure'))
+        self.assertEqual(self.follow(actions), 77)
+        self.assertFalse(actions.of('gh', 'run', 'cancel'))
+
+    def test_the_first_failed_job_ends_the_ship_within_one_poll(self):
+        failed = seen(job('gateway', 'cancelled', at='2026-12-23T10:03:00Z'),
+                      job('checks / web', 'failure', at='2026-12-23T10:02:00Z'), job('checks / verify'))
+        actions = Actions(RUNNING, failed)
+        caught = self.fails(actions)
+        self.assertEqual((caught.kind, str(caught)), ('publish_images_failed', 'publish_images_failed: checks / web in run 77'))
+        self.assertEqual(self.clock.now, ship.POLL)
+        self.assertEqual(actions.of('gh', 'run', 'cancel'), [['gh', 'run', 'cancel', '77']])
+
+    def test_a_run_that_ends_without_pins_fails(self):
+        for ended in (seen(job('pins', 'skipped'), job('cleanup')),
+                      seen(job('gate', 'success'), status='completed', conclusion='success')):
+            with self.subTest(ended=ended):
+                actions = Actions(ended)
+                self.assertEqual(self.fails(actions).kind, 'publish_images_failed')
+                self.assertEqual(self.clock.now, 0)
+                self.assertTrue(actions.of('gh', 'run', 'cancel'))
+
+    def test_the_deadline_cancels_the_run(self):
+        actions = Actions(RUNNING)
+        self.assertEqual(self.fails(actions).kind, 'publish_images_timeout')
+        self.assertEqual(self.clock.now, ship.PUBLISH_DEADLINE+ship.POLL)
+        self.assertEqual(len(actions.of('gh', 'run', 'cancel')), 1)
+
+    def test_a_cancel_that_fails_keeps_the_first_failure(self):
+        for view, kind in ((seen(job('gate', 'failure')), 'publish_images_failed'), (RUNNING, 'publish_images_timeout')):
+            with self.subTest(kind=kind):
+                actions = Actions(view, cancel_fails=True)
+                self.assertEqual(self.fails(actions).kind, kind)
+                self.assertTrue(actions.of('gh', 'run', 'cancel'))
+
+    def test_a_few_failed_polls_are_tolerated(self):
+        down = ship.Failed('command_failed', 'gh run view')
+        actions = Actions(*[down]*ship.POLL_FAILURES, RUNNING, *[down]*ship.POLL_FAILURES, PASSED)
+        self.assertEqual(self.follow(actions), 77)
+
+    def test_too_many_failed_polls_are_unobservable_and_the_run_is_left_alone(self):
+        actions = Actions(ship.Failed('command_failed', 'gh run view'))
+        self.assertEqual(self.fails(actions).kind, 'publish_images_unobservable')
+        self.assertEqual(len(actions.of('gh', 'run', 'view')), ship.POLL_FAILURES+1)
+        self.assertFalse(actions.of('gh', 'run', 'cancel'))
+
+
+class Publishing(unittest.TestCase):
+    """ship() as a whole with only GitHub, git and the host faked."""
+
+    def ship(self, actions):
+        self.children, clock = [], Clock()
+
+        def child(argv, **_):
+            self.children.append(argv)
+            return ship.subprocess.CompletedProcess(argv, 0)
+        out = io.StringIO()
+        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), \
+                mock.patch.object(ship.subprocess, 'run', child), mock.patch.object(ship.time, 'sleep', clock.sleep), \
+                mock.patch.object(ship, 'full_sha', return_value=A), mock.patch.object(ship, 'capabilities', return_value={}), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            ship.ship(skip_publish=False)
+        return out.getvalue()
+
+    def deployed(self):
+        return any('scripts/deploy/stack.py' in argv for argv in self.children)
+
+    def test_the_commit_is_passed_and_the_run_is_announced(self):
+        actions = Actions(PASSED)
+        out = self.ship(actions)
+        self.assertEqual(actions.of('gh', 'workflow', 'run', 'publish-images.yml'),
+                         [['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main', '-f', f'commit={A}']])
+        self.assertIn(dict(operation='ship', stage='publish_run', github_run_id=77), [json.loads(x) for x in out.splitlines()])
+        self.assertTrue(self.deployed())
+
+    def test_the_run_gh_printed_is_followed_although_a_newer_one_exists(self):
+        actions = Actions(PASSED)
+        self.ship(actions)
+        self.assertEqual({c[3] for c in actions.of('gh', 'run', 'view')}, {'77'})
+
+    def test_a_dispatch_that_prints_no_run_fails_by_name(self):
+        with self.assertRaises(ship.Failed) as caught:
+            self.ship(Actions(PASSED, printed=''))
+        self.assertEqual(caught.exception.kind, 'publish_images_missing')
+        self.assertFalse(self.deployed())
+
+    def test_skipped_or_cancelled_checks_and_pins_never_deploy(self):
+        for jobs in ([job('checks / quick', 'skipped'), job('pins', 'skipped')], [job('checks / quick', 'cancelled')],
+                     [job('pins', 'cancelled')], [job('pins', 'skipped')]):
+            with self.subTest(jobs=jobs):
+                actions = Actions(seen(*jobs, status='completed', conclusion='success'))
+                with self.assertRaises(ship.Failed) as caught:
+                    self.ship(actions)
+                self.assertEqual(caught.exception.kind, 'publish_images_failed')
+                self.assertFalse(self.deployed())
 
 
 class EnsureFoundation(unittest.TestCase):
@@ -200,25 +349,30 @@ class SupplyChainAfterPublish(unittest.TestCase):
         order = []
 
         def run(argv, check=True):
-            order.append(argv[:3])
-            if scan_fails and argv[:3] == ['gh', 'workflow', 'run'] and argv[3] == 'supply-chain.yml':
+            order.append(argv[:4])
+            if scan_fails and argv[:4] == ['gh', 'workflow', 'run', 'supply-chain.yml']:
                 raise ship.Failed('command_failed', 'gh')
             return ''
         with mock.patch.object(ship, 'run', run), preflight(), pinned(), \
-                mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
+                mock.patch.object(ship.subprocess, 'run', side_effect=lambda argv, **_: order.append(list(argv[1:]))
+                                  or ship.subprocess.CompletedProcess(argv, 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
-                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
-                mock.patch.object(ship, 'wait', return_value=1), \
-                mock.patch.object(ship, 'capabilities', return_value={}):
-            ship.ship(skip_publish=False)
-        return order
+                mock.patch.object(ship, 'dispatch', return_value=1), \
+                mock.patch.object(ship, 'follow', return_value=1), \
+                mock.patch.object(ship, 'capabilities', side_effect=lambda: order.append('capabilities') or {'x': 1}), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return ship.ship(skip_publish=False), order
 
-    def test_the_scan_starts_after_a_publish_and_before_the_deploy(self):
-        calls = [c for c in self.ship(False) if c[:2] == ['gh', 'workflow']]
-        self.assertEqual(len(calls), 2)
+    def test_the_scan_is_started_last(self):
+        _, order = self.ship(False)
+        self.assertEqual(order[-3:], [['scripts/deploy/stack.py', 'deploy'], 'capabilities',
+                                      ['gh', 'workflow', 'run', 'supply-chain.yml']])
+        self.assertEqual(order.count(['gh', 'workflow', 'run', 'supply-chain.yml']), 1)
 
     def test_a_scan_that_cannot_start_does_not_stop_the_deploy(self):
-        self.assertTrue(self.ship(True))
+        features, order = self.ship(True)
+        self.assertEqual(features, {'x': 1})
+        self.assertIn(['scripts/deploy/stack.py', 'deploy'], order)
 
 
 class PinsOfTheCommit(unittest.TestCase):
@@ -266,33 +420,66 @@ class TestedBase(unittest.TestCase):
 
 
 class SkipPublish(unittest.TestCase):
-    def test_skip_publish_waits_for_foundation_on_the_tested_base_before_deploying(self):
-        order = []
-        with mock.patch.object(ship, 'run', lambda argv, check=True: order.append(argv[:2]) or ''), preflight(), \
-                mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
+    def ship(self, publish_runs=(), wait=None):
+        """`publish_runs`: (run ID, jobs) of each publish-images run of the tested commit, oldest first."""
+        self.order, self.asked = [], []
+        jobs = dict(publish_runs)
+
+        def run(argv, check=True):
+            self.order.append(argv[:2])
+            if argv[:3] == ['gh', 'run', 'list']:
+                self.asked.append((argv[argv.index('-w')+1], argv[argv.index('--commit')+1]))
+                return json.dumps([dict(databaseId=n, status='completed', conclusion='failure', createdAt=f'{i}')
+                                   for i, (n, _) in enumerate(publish_runs)])
+            if argv[:3] == ['gh', 'run', 'view']:
+                return json.dumps(seen(*jobs[int(argv[3])], status='completed', conclusion='failure'))
+            return ''
+
+        def child(argv, **_):
+            self.order.append(list(argv[1:]))
+            return ship.subprocess.CompletedProcess(argv, 0)
+        with mock.patch.object(ship, 'run', run), preflight(), \
+                mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', return_value=A), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
-                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
-                mock.patch.object(ship, 'wait', side_effect=lambda w, s, d: order.append(('wait', w, s))) as waited, \
-                mock.patch.object(ship, 'capabilities', return_value={}):
-            ship.ship(skip_publish=True)
-        self.assertIn(('wait', 'foundation.yml', C), order)
-        self.assertLess(order.index(('wait', 'foundation.yml', C)), order.index(['git', 'merge']))
-        waited.assert_called_once()
+                mock.patch.object(ship, 'ensure_foundation', return_value='existing') as ensure, \
+                mock.patch.object(ship, 'wait', side_effect=wait or (lambda w, s, d: self.order.append(('wait', w, s)) or 5)), \
+                mock.patch.object(ship, 'capabilities', return_value={}), contextlib.redirect_stderr(io.StringIO()):
+            receipt = ship.Receipt(True)
+            try:
+                ship.ship(skip_publish=True, receipt=receipt)
+            finally:
+                self.ensured = ensure.called
+                self.proof = [s['run_id'] for s in receipt.stages if s['name'] == 'foundation']
+
+    def deployed(self):
+        return ['scripts/deploy/stack.py', 'deploy'] in self.order
+
+    def test_skip_publish_waits_for_foundation_on_the_tested_base_before_deploying(self):
+        self.ship()
+        waited = ('wait', 'foundation.yml', C)
+        self.assertEqual(self.order.count(waited), 1)
+        self.assertLess(self.order.index(waited), self.order.index(['git', 'merge']))
+        self.assertEqual((self.ensured, self.proof, self.asked), (True, [5], [('publish-images.yml', C)]))
 
     def test_a_failed_foundation_run_stops_the_deploy(self):
-        deploys = []
-        with mock.patch.object(ship, 'run', lambda argv, check=True: ''), preflight(), \
-                mock.patch.object(ship.subprocess, 'run', side_effect=lambda argv, **k: deploys.append(argv) or
-                                  ship.subprocess.CompletedProcess(argv, 0)), \
-                mock.patch.object(ship, 'full_sha', return_value=A), \
-                mock.patch.object(ship, 'tested_base', return_value=C), \
-                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
-                mock.patch.object(ship, 'wait', side_effect=ship.Failed('foundation_failed', '1')):
-            with self.assertRaises(ship.Failed) as caught:
-                ship.ship(skip_publish=True)
+        with self.assertRaises(ship.Failed) as caught:
+            self.ship(wait=ship.Failed('foundation_failed', '1'))
         self.assertEqual(caught.exception.kind, 'foundation_failed')
-        self.assertFalse([argv for argv in deploys if 'stack.py' in ' '.join(map(str, argv))])
+        self.assertFalse(self.deployed())
+
+    def test_a_publish_run_whose_pins_passed_proves_the_checks_although_cleanup_failed(self):
+        self.ship([(3, [job('pins', 'success'), job('cleanup', 'failure')])])
+        self.assertEqual((self.ensured, self.proof), (False, [3]))
+        self.assertTrue(self.deployed())
+
+    def test_a_publish_run_whose_pins_did_not_pass_proves_nothing(self):
+        for conclusion in ('failure', 'skipped', 'cancelled'):
+            with self.subTest(conclusion=conclusion):
+                with self.assertRaises(ship.Failed):
+                    self.ship([(3, [job('pins', conclusion)])], wait=ship.Failed('foundation_failed', '1'))
+                self.assertTrue(self.ensured)
+                self.assertFalse(self.deployed())
 
 
 class Capabilities(unittest.TestCase):
@@ -324,8 +511,8 @@ class Capabilities(unittest.TestCase):
 
 class ShipReceipt(unittest.TestCase):
     """Every ship leaves a receipt with the seconds of each stage, however it ends."""
-    ORDER = ['fetch', 'preflight', 'foundation_run', 'foundation', 'dispatch', 'publish', 'fetch_pins', 'supply_chain_scan',
-             'fast_forward', 'deploy', 'capabilities']
+    ORDER = ['fetch', 'preflight', 'dispatch', 'publish', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities',
+             'supply_chain_scan']
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -336,7 +523,7 @@ class ShipReceipt(unittest.TestCase):
     def ship(self, argv=(), wait=None, deploy_code=0, folder=None, checked=True, stale=()):
         def run(command, check=True):
             self.clock.sleep(1)
-            return ''
+            return URL if command[:4] == ['gh', 'workflow', 'run', 'publish-images.yml'] else ''
 
         def waited(workflow, *args):
             self.clock.sleep(10)
@@ -356,6 +543,7 @@ class ShipReceipt(unittest.TestCase):
                 mock.patch.object(ship, 'tested_base', return_value=C), \
                 mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
                 mock.patch.object(ship, 'wait', wait or waited), \
+                mock.patch.object(ship, 'follow', lambda run_id: (wait or waited)('publish-images.yml', run_id)), \
                 mock.patch.object(ship, 'capabilities', return_value={}), \
                 contextlib.redirect_stderr(self.err), contextlib.redirect_stdout(io.StringIO()):
             return ship.main()
@@ -379,9 +567,9 @@ class ShipReceipt(unittest.TestCase):
             self.assertRegex(doc[when], r'^[0-9]{8}T[0-9]{6}Z$')
         self.assertEqual([s['name'] for s in doc['stages']], self.ORDER)
         self.assertEqual({s['name']: s['run_id'] for s in doc['stages'] if s['run_id'] is not None},
-                         {'foundation': 11, 'publish': 22})
+                         {'publish': 22})
         times = {s['name']: s['elapsed_ms'] for s in doc['stages']}
-        self.assertEqual((times['fetch'], times['foundation'], times['publish'], times['deploy']), (1000, 10000, 10000, 100000))
+        self.assertEqual((times['fetch'], times['publish'], times['deploy']), (1000, 10000, 100000))
         self.assertEqual(doc['elapsed_ms'], sum(times.values()))
         self.assertTrue(all(s['error_kind'] is None for s in doc['stages']))
         self.assertTrue(list(self.folder.iterdir())[0].name.endswith('-ship.json'))
@@ -391,7 +579,7 @@ class ShipReceipt(unittest.TestCase):
         doc = self.only()
         self.assertIs(doc['skip_publish'], True)
         self.assertEqual([s['name'] for s in doc['stages']],
-                         ['fetch', 'preflight', 'foundation_run', 'foundation', 'fast_forward', 'deploy', 'capabilities'])
+                         ['fetch', 'preflight', 'foundation', 'fast_forward', 'deploy', 'capabilities'])
 
     def test_a_failed_preflight_is_the_last_stage_in_both_modes(self):
         for argv in ((), ('--skip-publish',)):
@@ -412,17 +600,17 @@ class ShipReceipt(unittest.TestCase):
         def fail(*args):
             self.clock.sleep(10)
             raise ship.Failed('foundation_failed', '33', run_id=33)
-        self.assertEqual(self.ship(wait=fail), 1)
+        self.assertEqual(self.ship(['--skip-publish'], wait=fail), 1)
         doc = self.only()
         self.assertEqual((doc['passed'], doc['error_kind']), (False, 'foundation_failed'))
-        self.assertEqual(doc['stages'][-1], dict(name='foundation', elapsed_ms=10000, run_id=33, error_kind='foundation_failed'))
+        self.assertEqual(doc['stages'][-1], dict(name='foundation', elapsed_ms=11000, run_id=33, error_kind='foundation_failed'))
 
     def test_wait_names_the_run_it_gave_up_on(self):
         for status, deadline, kind in (('completed', 600, 'foundation_failed'), ('in_progress', 60, 'foundation_timeout')):
             clock = Clock()
             fake, _ = gh([[{'databaseId': 9, 'status': status, 'conclusion': 'failure', 'createdAt': 'x'}]])
             with mock.patch.object(ship, 'run', fake), self.assertRaises(ship.Failed) as caught:
-                ship.wait('foundation.yml', SHA, deadline, None, clock.sleep, clock)
+                ship.wait('foundation.yml', SHA, deadline, clock.sleep, clock)
             self.assertEqual((caught.exception.kind, caught.exception.run_id), (kind, 9))
 
     def test_a_failed_deploy_is_recorded(self):
@@ -445,7 +633,7 @@ class ShipReceipt(unittest.TestCase):
             raise KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
             self.ship(wait=interrupt)
-        self.assertEqual((self.only()['error_kind'], self.only()['stages'][-1]['name']), ('KeyboardInterrupt', 'foundation'))
+        self.assertEqual((self.only()['error_kind'], self.only()['stages'][-1]['name']), ('KeyboardInterrupt', 'publish'))
 
     def test_sigterm_leaves_a_receipt_and_still_ends_by_the_signal(self):
         previous, sent = signal.getsignal(signal.SIGTERM), []
@@ -464,7 +652,7 @@ class ShipReceipt(unittest.TestCase):
             self.ship(wait=terminate)
         self.assertEqual(sent, [(signal.SIGTERM, signal.SIG_DFL, 1)])  # written first, then the default kill
         doc = self.only()
-        self.assertEqual((doc['passed'], doc['error_kind'], doc['stages'][-1]['name']), (False, 'Terminated', 'foundation'))
+        self.assertEqual((doc['passed'], doc['error_kind'], doc['stages'][-1]['name']), (False, 'Terminated', 'publish'))
         self.assertEqual(signal.getsignal(signal.SIGTERM), previous)
 
     def test_two_ships_in_one_second_keep_both_receipts(self):

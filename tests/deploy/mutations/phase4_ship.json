@@ -1,0 +1,132 @@
+[
+  {
+    "name": "waits_for_the_whole_run",
+    "file": "scripts/deploy/ship.py",
+    "old": "        if pins_passed(jobs):\n            return run_id\n",
+    "new": "        if pins_passed(jobs) and seen['status'] == 'completed':\n            return run_id\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_the_ship_goes_on_as_soon_as_pins_succeeds"
+  },
+  {
+    "name": "failed_job_ignored",
+    "file": "scripts/deploy/ship.py",
+    "old": "        if failed or skipped or ",
+    "new": "        if skipped or ",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_the_first_failed_job_ends_the_ship"
+  },
+  {
+    "name": "no_cancel",
+    "file": "scripts/deploy/ship.py",
+    "old": "        run(['gh', 'run', 'cancel', str(run_id)])\n",
+    "new": "        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_the_deadline_cancels_the_run"
+  },
+  {
+    "name": "newest_run_followed",
+    "file": "scripts/deploy/ship.py",
+    "old": "    run_id = int(found.group(1))\n",
+    "new": "    run_id = max(r['databaseId'] for r in runs('publish-images.yml', sha))\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_the_run_gh_printed_is_followed"
+  },
+  {
+    "name": "window_closed_at_fetch_pins",
+    "file": "scripts/deploy/ship_public.py",
+    "old": "threading.Thread(target=after_cleanup, args=(run_id,), daemon=True).start()",
+    "new": "once()",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship_public"
+    ],
+    "expect": "test_not_closed_before_cleanup_has_checked_out"
+  },
+  {
+    "name": "cleanup_wait_has_no_limit",
+    "file": "scripts/deploy/ship_public.py",
+    "old": "            if clock()-answered >= CLEANUP_PATIENCE:",
+    "new": "            if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship_public"
+    ],
+    "expect": "test_closes_after_three_minutes_without_an_answer"
+  },
+  {
+    "name": "window_has_no_limit",
+    "file": "scripts/deploy/ship_public.py",
+    "old": "    timer.start()\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship_public"
+    ],
+    "expect": "test_the_deadline_and_an_interrupt_close_while_waiting"
+  },
+  {
+    "name": "skip_publish_takes_failed_pins",
+    "file": "scripts/deploy/ship.py",
+    "old": "        if pins_passed(view(found['databaseId'])['jobs']):",
+    "new": "        if view(found['databaseId'])['jobs']:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_a_publish_run_whose_pins_did_not_pass_proves_nothing"
+  },
+  {
+    "name": "skipped_pins_is_success",
+    "file": "scripts/deploy/ship.py",
+    "old": "job['conclusion'] == 'success' for job in jobs)",
+    "new": "job['conclusion'] in ('success', 'skipped') for job in jobs)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_skipped_or_cancelled_checks_and_pins_never_deploy"
+  },
+  {
+    "name": "scan_before_the_deploy",
+    "file": "scripts/deploy/ship.py",
+    "old": "    stage(receipt, 'deploy', deploy)\n",
+    "new": "    run(['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])\n    stage(receipt, 'deploy', deploy)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_the_scan_is_started_last"
+  }
+]
