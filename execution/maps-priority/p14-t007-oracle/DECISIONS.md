@@ -311,3 +311,9 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     limits, the new search data). One bounded calibration on it comes first. The soak starts only if that calibration
     passes every scaled gate.
   - **Run of record:** the first `soak` stage started after the commit that holds this note, whatever its result (S3).
+- **S24. Calibration on the live release, run 20261223T223717Z (24 December 2026, 600 s bounded): every scaled gate holds.**
+  - 138,600 offers: all 2xx and correct, 0 dropped, 0 lost writes, cleanup left 0. All controller assertions held.
+  - The generator's worst event-loop delay was 28-39 ms a shard, against 290 ms in calibration 3 at 0.3 CPU. The shards
+    together used 0.34 core on average.
+  - Host busy 52% on average. Tiles p95 18 ms, short routes 203 ms, place search 178 ms: all inside their targets.
+  - The soak of record starts next, from the commit that holds this note.
