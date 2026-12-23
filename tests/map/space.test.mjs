@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BELOW_PILL,CARD_WIDTH,EDGE,PILL_HEIGHT,freeSpace} from '../../apps/web/src/shell/space.ts';
+import {BELOW_PILL,CARD_WIDTH,EDGE,PILL_HEIGHT,freeSpace,underSheet} from '../../apps/web/src/shell/space.ts';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(s.startsWith('.')&&!/\.[a-z]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {keepClear,madeRoom}=await import('../../apps/web/src/map/camera.ts');
@@ -14,6 +14,13 @@ test('over a bottom sheet the free part ends at the sheet, but never above the m
   assert.deepEqual(freeSpace(false,112,800),{top:BELOW_PILL,left:0,right:0,bottom:112});
   assert.equal(freeSpace(false,400,800).bottom,400);
   assert.equal(freeSpace(false,792,800).bottom,400);
+});
+
+test('a place is under the sheet below the free part of a phone, or beside the card of a wide screen',()=>{
+  const bottom=freeSpace(false,400,800),card=freeSpace(true,400,800);
+  // Half a pin (16) and the source line (24) above the sheet's edge at 400.
+  assert.equal(underSheet({x:200,y:361},bottom,800),true);assert.equal(underSheet({x:200,y:360},bottom,800),false);
+  assert.equal(underSheet({x:EDGE+CARD_WIDTH+15,y:100},card,800),true);assert.equal(underSheet({x:EDGE+CARD_WIDTH+16,y:790},card,800),false);
 });
 
 // A flat map of one unit per pixel, whose centre is drawn in the middle of its free part, as MapLibre does.

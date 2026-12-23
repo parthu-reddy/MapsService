@@ -15,7 +15,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.4 · Sonnet** (after P4.2): `ControlCluster` and `KeyboardHelp`, with every shortcut in plan §2.
 - [x] **P4.5 · Sonnet** (after P4.3): `LayersSheet`: style, coverage, elevation, roads, POIs, areas, states, highway
       classes.
-- [ ] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
+- [x] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
       address and PIN lookups with skeleton rows.
 - [ ] **P4.7 · Sonnet** (after P4.2): `PlaceCard` and `InThisView`, with the required disclosures from phase 1.
 - [ ] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `workspace.css`, `style.css` and the placeholder
@@ -119,3 +119,19 @@ eleven checks of validation.md. Sources are parsed by `liquid_glass_source.mjs`,
 
 Verified: 82 tests of the gate; the guard. 37 of 37 planted defects caught, run again after the last edit.
 On the tree of that day 2 of 11 pass, as expected before P4.8: the old styles, "Atlas", two components and the browser evidence are still missing.
+
+## P4.6, 23 December 2026
+
+A pin drops by long press (touch and pen, 500 ms, 8 px), right-click, `P` or "Drop pin at map centre" and opens the level "What's here": coordinates in both
+orders with Copy, directions to and from, and the address and PIN lookups, which run side by side so that one failure never hides the other.
+
+- One gesture drops one pin, also where Android reports its own long press; the click that ends it is no tap. No pin while a directions stop is being picked
+  or in the studio. The pin lives in memory only: not in the link, history or storage. It outlives a change of style.
+- It replaces "Pick on map", "Reverse lookup", "Reverse on map" and "Find PIN on map". "Postal boundary candidates" in the card stands for the explorer's
+  "Postal point candidates" (interaction map updated). "Reverse lookup and nearby places" is now "Nearby places".
+- Review: the card had lost the way to select a found place. Its places open in the search level again, with highlight and exact point (`PlaceRequest`).
+
+Verified: types; 225 unit tests; 95 foundation tests and the guard; `shell.spec.ts` on phone 9 of 9, on desktop 8 of 9, where "controls and keyboard" timed
+out at load 46 and passed alone; after the review the pin and place tests on both browsers. Planted and caught: a second drop per gesture, a click that still
+taps, a card that does not start afresh for a newer pin. Startup JS 383.6 of 410 KiB before the review changes.
+Not tested in a browser: signed-in area matches, a coverage change, real phones. Older specs that use the removed controls fail until P4.9.

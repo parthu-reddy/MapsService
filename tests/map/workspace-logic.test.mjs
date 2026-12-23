@@ -5,7 +5,7 @@ registerHooks({resolve(s,c,next){return next(s.startsWith('.')&&!/\.[a-z]+$/.tes
 const at=name=>import('../../apps/web/src/map/'+name+'.ts');
 const {cameraIsPublic,coordinateMessage,viewOf}=await at('camera');
 const {firstSelection,restoredSelection,visibleSelections}=await at('selection');
-const {pressMeaning}=await at('gestures');
+const {dropGesture,droppedPin}=await at('gestures');
 const {outsideCoverage}=await at('location');
 const {applyFilters,listedStates,stateBoundary}=await at('filters');
 const {approvedResource}=await at('map-release');
@@ -51,10 +51,53 @@ test('visible features are listed once each, and only the country map cuts the l
   assert.deepEqual(visibleSelections([{...feature(1),sourceLayer:'labels'},{...feature(1),sourceLayer:'buildings'}],release,false).items.map(i=>i.layer),['labels']);
   assert.deepEqual(visibleSelections([feature(2),feature(1)],release,true).items.map(i=>i.ref),['osm:node:1','osm:node:2']);
 });
-test('a press waits while the map moves, then belongs to the coordinate form or the selection',()=>{
-  for(const picker of [null,'coordinates','search',0])assert.equal(pressMeaning(false,picker),'wait');
-  assert.equal(pressMeaning(true,'coordinates'),'coordinate');
-  for(const picker of [null,'search',0,3])assert.equal(pressMeaning(true,picker),'select');
+// A clock the test turns by hand.
+function held(){
+  let at=0,timers=[];
+  const clock={set:(run,ms)=>{const timer={run,due:at+ms};timers.push(timer);return timer;},clear:timer=>{timers=timers.filter(t=>t!==timer);}};
+  const pass=ms=>{at+=ms;for(const t of timers.filter(t=>t.due<=at)){clock.clear(t);t.run();}};
+  const drops=[];let open=true;
+  const gesture=dropGesture(where=>drops.push(where),()=>open,clock);
+  return {gesture,pass,drops,allow:value=>{open=value;}};
+}
+const finger=(more={})=>({pointerId:1,pointerType:'touch',isPrimary:true,button:0,clientX:100,clientY:100,...more});
+test('a finger or pen held for half a second drops one pin, and that press is then no tap',()=>{
+  for(const pointerType of ['touch','pen']){
+    const {gesture,pass,drops}=held();
+    gesture.down(finger({pointerType}),'here');pass(499);assert.deepEqual(drops,[]);assert.equal(gesture.swallowsClick(),false);
+    pass(1);assert.deepEqual(drops,['here']);assert.equal(gesture.swallowsClick(),true);
+    gesture.up(finger());pass(1000);assert.equal(drops.length,1);
+    gesture.down(finger(),'next');assert.equal(gesture.swallowsClick(),false);
+  }
+});
+test('8 px of jitter keeps the press; more movement, a lift or a second finger ends it',()=>{
+  const still=held();still.gesture.down(finger(),'here');still.gesture.move(finger({clientX:108}));still.pass(500);assert.deepEqual(still.drops,['here']);
+  for(const [name,end] of [['moved',g=>g.move(finger({clientX:106,clientY:106}))],['lifted or cancelled',g=>g.up(finger())],['second finger',g=>g.down(finger({pointerId:2,isPrimary:false}),'there')]]){
+    const {gesture,pass,drops}=held();gesture.down(finger(),'here');pass(200);end(gesture);pass(1000);assert.deepEqual(drops,[],name);assert.equal(gesture.swallowsClick(),false,name);
+  }
+  const other=held();other.gesture.down(finger(),'here');other.gesture.up(finger({pointerId:9}));other.gesture.move(finger({pointerId:9,clientX:500}));other.pass(500);assert.deepEqual(other.drops,['here']);
+});
+test('a held mouse button, another button or a press off the map starts nothing',()=>{
+  for(const [name,pointer,where] of [['mouse',finger({pointerType:'mouse'}),'here'],['barrel button',finger({pointerType:'pen',button:2}),'here'],['elsewhere',finger(),null]]){
+    const {gesture,pass,drops}=held();gesture.down(pointer,where);pass(1000);assert.deepEqual(drops,[],name);
+  }
+});
+test('the context menu and the long press of one gesture make one pin, whichever comes first',()=>{
+  const late=held();late.gesture.down(finger(),'press');late.pass(500);late.gesture.contextmenu('menu');late.gesture.up(finger());late.gesture.contextmenu('again');assert.deepEqual(late.drops,['press']);
+  const early=held();early.gesture.down(finger(),'press');early.pass(300);early.gesture.contextmenu('menu');early.pass(1000);assert.deepEqual(early.drops,['menu']);assert.equal(early.gesture.swallowsClick(),true);
+  // A right-click, twice, then the keyboard's own menu key.
+  const mouse=held(),right=finger({pointerType:'mouse',button:2});
+  mouse.gesture.down(right,'x');mouse.gesture.contextmenu('one');mouse.gesture.down(right,'x');mouse.gesture.contextmenu('two');mouse.gesture.key();assert.equal(mouse.gesture.swallowsClick(),false);mouse.gesture.contextmenu('three');
+  assert.deepEqual(mouse.drops,['one','two','three']);
+});
+test('where no pin is wanted a press stays a tap',()=>{
+  const {gesture,pass,drops,allow}=held();allow(false);
+  gesture.down(finger(),'here');pass(1000);gesture.contextmenu('menu');assert.deepEqual(drops,[]);assert.equal(gesture.swallowsClick(),false);
+  // Asked again when the time is up: a panel may have started waiting while the finger was down.
+  allow(true);gesture.down(finger(),'here');allow(false);pass(500);assert.deepEqual(drops,[]);assert.equal(gesture.swallowsClick(),false);
+});
+test('a dropped pin is rounded and numbered',()=>{
+  assert.deepEqual(droppedPin(77.60800049,12.97499951,3),{point:[77.608,12.975],sequence:3});
 });
 test('a fix outside the coverage is refused; on its edge, or on a map without limits, it is shown',()=>{
   for(const point of [[66.9,20],[99.1,20],[80,4.9],[80,38.1]])assert.match(outsideCoverage(point,true),/India basemap/);

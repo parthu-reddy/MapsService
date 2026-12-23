@@ -10,7 +10,9 @@ import {startChoice,type StyleChoice} from '../map/theme';
 import {recalledView} from '../map/view-state';
 import {useCamera} from '../map/useCamera';
 import {useLocation} from '../map/useLocation';
-import {useMapGestures} from '../map/useMapGestures';
+import {droppedPin,type Pin} from '../map/gestures';
+import {pinMarker} from '../map/pin-marker';
+import {useDropGestures,useMapGestures} from '../map/useMapGestures';
 import {useMapInstance} from '../map/useMapInstance';
 import {useMapStyle} from '../map/useMapStyle';
 import {useSelection} from '../map/useSelection';
@@ -21,7 +23,7 @@ import {KeyboardHelp} from './LazyKeyboardHelp';
 import type {Connection} from './Levels';
 import {Levels} from './LazyLevels';
 import type {Level} from './navigation';
-import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,WIDE} from './space';
+import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,underSheet,WIDE} from './space';
 import {useMediaQuery} from './useMediaQuery';
 import {useNavigation} from './useNavigation';
 import {keepSingleKeys,singleKeys,useShortcuts} from './shortcuts';
@@ -57,19 +59,39 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const camera=useCamera({map,start:{...start.view,theme},theme,filters,selection:references,scope:countryURL?scope:undefined,isCountry,sensitiveLocation:place.sensitive,locating}),{view}=camera;
  // The map keeps the first functions it is given, so what a tap opens is read through a ref.
  const tapped=useRef((_hit:boolean)=>{});
- const gestures=useMapGestures({wait:selected.notReady,coordinate:camera.pickCoordinate,select:(at,point)=>tapped.current(selected.press(at,point))}),{picker,setPicker}=gestures;
+ const gestures=useMapGestures({wait:selected.notReady,select:(at,point)=>tapped.current(selected.press(at,point))}),{picker,setPicker}=gestures;
  const {instance,country,status,failed,ready,retry}=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
- function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
+ function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();setPin(null);fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
  function browseFeatures(){const current=map.current;if(current&&style.styled.current===current)selected.browse(current);}
- const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,detent,open,back,setDetent}=navigation;
+ const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,stack,detent,open,back,setDetent}=navigation;
+ // The dropped pin lives here and nowhere else: history holds only the level's name, and nothing of it is stored.
+ const [pin,setPin]=useState<Pin|null>(null),pins=useRef(0),pinned=stack.includes('pin');
+ // No pin where a panel waits for a point, or where the studio draws on the map.
+ const canDrop=()=>picker===null&&level!=='studio';
+ function dropPin(at:{wrap():{lng:number;lat:number}}){const {lng,lat}=at.wrap();navigator.vibrate?.(10);setPin(droppedPin(lng,lat,++pins.current));open('pin');}
+ const dropAtCentre=()=>{if(map.current&&canDrop())dropPin(map.current.getCenter());};
+ useDropGestures(instance,canDrop,dropPin);
+ useEffect(()=>{if(!pinned)setPin(null);},[pinned]);
+ // A reload or the browser's Forward can name the level when there is no pin to show.
+ useEffect(()=>{if(level==='pin'&&!pin)back();},[level,pin,back]);
+ useEffect(()=>{if(!instance||!pin)return;const marker=pinMarker(instance,pin.point);return()=>{marker.remove();};},[instance,pin]);
+ // The camera moves only for a pin the opening sheet would cover, once the map has been told what is free.
+ useEffect(()=>{
+  if(!pin)return;
+  let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
+   const current=map.current,height=window.innerHeight,space=freeSpace(window.matchMedia(WIDE).matches,height/2,height);
+   if(current&&underSheet(current.project(pin.point),space,height))current.easeTo({center:pin.point,duration:600});
+  });});
+  return()=>cancelAnimationFrame(frame);
+ },[pin]);
  const [help,setHelp]=useState(false),[single,setSingle]=useState(singleKeys),helpNeeded=useOnceNeeded(()=>help);
  const chooseSingle=(on:boolean)=>{keepSingleKeys(on);setSingle(on);};
  // Search opens its level and then takes the field, after the level's heading has taken focus.
  const [searching,setSearching]=useState(0);
  useEffect(()=>{if(searching)document.getElementById('place-query')?.focus();},[searching]);
- useShortcuts({search:()=>{open('results');setSearching(n=>n+1);},layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},help:()=>setHelp(true)},single);
+ useShortcuts({search:()=>{open('results');setSearching(n=>n+1);},layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
  // A panel that is waiting for a point owns the next tap, so a tap opens the place only where no panel can be waiting.
- tapped.current=hit=>{if(picker!==null)return;if(hit){if(['home','results','place','layers'].includes(level))open('place');}else if(level==='place')back();};
+ tapped.current=hit=>{if(picker!==null)return;if(hit){if(['home','results','place','pin','layers'].includes(level))open('place');}else if(level==='place')back();};
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
  const showMap=()=>{if(detent==='full')setDetent('half');};
  const pick=(next:Parameters<typeof setPicker>[0])=>{setPicker(next);if(next!==null)showMap();};
@@ -94,7 +116,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    <div className={place.problem?undefined:'sr-only'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button size="sm" variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
-  <div className="levels"><Levels {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,browseFeatures,
+  <div className="levels"><Levels {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
    instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }

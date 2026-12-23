@@ -27,7 +27,7 @@ function Fixture(){
  const {controller}=useSession();
  const params=location.hash?new URLSearchParams(location.hash.slice(1)):new URL(location.href).searchParams;
  const kind=params.get('projection');
- const canvas=useRef<HTMLDivElement>(null),[map,setMap]=useState<MapGL|null>(null),[ready,setReady]=useState(false),[picking,setPicking]=useState(false);
+ const canvas=useRef<HTMLDivElement>(null),[map,setMap]=useState<MapGL|null>(null),[ready,setReady]=useState(false);
  const [saveCallbacks,setSaveCallbacks]=useState(0),[savedRequest,setSavedRequest]=useState<{id:string;sequence:number}|null>(null);
  const [accessChecks,setAccessChecks]=useState(0);
  const realMap=params.get('map')==='1';
@@ -41,7 +41,7 @@ function Fixture(){
   <button onClick={()=>void controller.refresh().then(()=>setAccessChecks(n=>n+1))}>Check fixture access</button><output aria-label="Completed fixture access checks">{accessChecks}</output>
   <p aria-label="Public fixture">Public map availability is independent.</p>
   {realMap&&<><div ref={canvas} aria-label="Projection test map" style={{width:640,height:480}}/><p role="status" aria-label="Projection map status">{ready?'Map ready.':'Starting map…'}</p><button disabled={!ready} onClick={()=>map?.setStyle(style(),{diff:false})}>Switch fixture map style</button></>}
-  {kind==='export-job'?<ResourceExport id={id} revision={1}/>:kind==='overlay'?<PrivateAreas map={map}/>:kind==='save'?<><SaveSelection set={{...directionsFixture[0].body,save_selection:'a'.repeat(64)} as DirectionSet} alternative={0} onSaved={id=>{setSaveCallbacks(n=>n+1);setSavedRequest(old=>({id,sequence:(old?.sequence??0)+1}));}}/><output aria-label="Saved route callback count">{saveCallbacks}</output><SavedRoutePanel map={map} requested={savedRequest}/></>:kind==='boundaries'?<BoundarySearch privateBoundaries postalBoundaries map={map} picking={picking} onPick={setPicking} onEndpoint={()=>{}} countrySearch/>:kind==='route'?<SavedRoutePanel map={map}/>:kind==='road'?<RoadPanel map={map}/>:kind==='area'?<Areas map={map}/>:kind==='editor'?<Metadata/>:<Inspector target={'areas/'+id+'/1'}/>}
+  {kind==='export-job'?<ResourceExport id={id} revision={1}/>:kind==='overlay'?<PrivateAreas map={map}/>:kind==='save'?<><SaveSelection set={{...directionsFixture[0].body,save_selection:'a'.repeat(64)} as DirectionSet} alternative={0} onSaved={id=>{setSaveCallbacks(n=>n+1);setSavedRequest(old=>({id,sequence:(old?.sequence??0)+1}));}}/><output aria-label="Saved route callback count">{saveCallbacks}</output><SavedRoutePanel map={map} requested={savedRequest}/></>:kind==='boundaries'?<BoundarySearch privateBoundaries postalBoundaries map={map} onEndpoint={()=>{}} countrySearch/>:kind==='route'?<SavedRoutePanel map={map}/>:kind==='road'?<RoadPanel map={map}/>:kind==='area'?<Areas map={map}/>:kind==='editor'?<Metadata/>:<Inspector target={'areas/'+id+'/1'}/>}
  </main>;
 }
 createRoot(document.getElementById('root')!).render(<SessionProvider><Fixture/></SessionProvider>);

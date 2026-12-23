@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page,type Route} from '@playwright/test';
 // The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
 // sheet scrolls. What the panels do is tested where it always was.
 const url=process.env.MAPS_ASSET_CLIENT!;
@@ -59,6 +59,68 @@ test('Back, Escape on the map and the browser each close one level, and a reload
  // The area studio is a dialog inside the sheet: Escape is the studio's there, and the level under it stays.
  await raise(page);await open('Studio');await open('Open area studio');const studio=page.getByRole('dialog',{name:'Area studio'});await expect(studio).toBeVisible();
  await page.keyboard.press('Escape');await expect(studio).toHaveCount(0);await expect(title(page)).toHaveText('Studio');
+});
+/** The fixture has no search or postal service. A release document names both, and the test answers for them. */
+async function releasedServices(p:Page){
+ const base=new URL('api/v1/release/',url).pathname,release='a'.repeat(64),set=base+'v1/sets/'+release+'/',id='00000000-0000-4000-8000-000000000001',on={available:true,reason:'RELEASE_ACTIVE'};
+ await p.route('**'+base+'bootstrap',r=>r.fulfill({json:{version:1,base,context:{contract:1,release,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:Object.fromEntries(['graph','tiles','search','postal'].map(s=>[s,set+s+'/']))},
+  route_capabilities:{production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:false,modes:[]},search_options:null,attribution:null,assets:null,features:{map:on,postal:on,routing:on,editing:on,search:on,terrain:on}}}));
+ const headers={'X-Maps-Release':release,'X-Maps-Contract':'1'};
+ const answers={
+  address:{headers,json:{release:{release_id:id,index_release:'sha256:'+release,source_id:'fixture-source',source_sha256:release,prepared_sha256:release,coverage_release_id:id,source_effective_at:null,production_admitted:false},
+   features:[{id:'osm:node:2',osm_type:'node',osm_id:'2',name:'Fixture cafe',label:{text:'Fixture cafe',language:null,basis:'name'},category:null,address:{'addr:street':'Fixture Road'},geometry:{type:'Point',coordinates:[77.608,12.975]},geometry_status:'available',supported_coverage:true}],
+   next_cursor:null,exhaustive:false,interpretation:{confidence:'unassessed',address_verified:false,ambiguity:'not_resolved',coverage_rule:'full_canonical_geometry'}}},
+  pin:{headers,json:{state:'MATCH',supported_coverage:true,dataset_complete:true,ambiguous:false,release:{country_iso:'IN',release_id:id,boundary_release_id:id,sources:[]},matches:[{country_iso:'IN',postal_code:'560001',on_boundary:false}]}}};
+ // Every lookup is held until the test answers it.
+ const held={address:[] as Route[],pin:[] as Route[]},cancelled:string[]=[];
+ await p.route('**'+set+'search/reverse?**',r=>{held.address.push(r);});await p.route('**'+set+'postal/at-point?**',r=>{held.pin.push(r);});
+ await p.route('**'+set+'search/features/osm:node:2?**',r=>r.fulfill(answers.address));
+ p.on('requestfailed',request=>{if(request.url().includes(set))cancelled.push(new URL(request.url()).pathname.split('/').at(-1)!);});
+ return {answers,held,cancelled,unavailable:{status:503,headers,json:{error:{code:'SEARCH_UNAVAILABLE'}}}};
+}
+test('a pin dropped by press, right-click or key shows what is here',async({page},info)=>{
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ const {answers,held,cancelled,unavailable}=await releasedServices(page),asked=()=>[held.address.length,held.pin.length];
+ await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);await page.waitForTimeout(600);
+ const card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768,x=wide?(card.x+card.width+size.width)/2:size.width/2,y=wide?size.height/2:(84+card.y)/2;
+ const canvas=page.locator('.map-canvas canvas'),marker=page.locator('.maplibregl-marker.pin-marker'),panel=sheet(page).locator('[data-level=pin]');
+ const finger={pointerId:7,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y};
+ if(wide)await page.mouse.click(x,y,{button:'right'});
+ else{
+  // A finger held still, then Android's own long press of the same gesture.
+  await canvas.dispatchEvent('pointerdown',finger);await expect(marker).toHaveCount(1);
+  await canvas.dispatchEvent('contextmenu',{button:2,clientX:x,clientY:y});await canvas.dispatchEvent('pointerup',finger);
+ }
+ await expect(title(page)).toHaveText("What's here");await expect(marker).toHaveCount(1);
+ if(!wide){
+  // The camera has brought the pin out from under the sheet. The click some engines add on it is no tap on its road.
+  await expect.poll(async()=>(await sheet(page).boundingBox())!.y-(await marker.boundingBox())!.y-(await marker.boundingBox())!.height).toBeGreaterThan(8);await ready(page);
+  const pinned=(await marker.boundingBox())!;await canvas.dispatchEvent('click',{clientX:pinned.x+pinned.width/2,clientY:pinned.y+pinned.height/2});
+  await expect(title(page)).toHaveText("What's here");
+ }
+ // Both are asked for before either has answered.
+ await expect.poll(asked).toEqual([1,1]);await expect(panel.locator('.skeleton-rows')).toHaveCount(2);await panel.locator('.skeleton-rows').last().scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('whats-here-loading.png')});
+ const point=new URL(held.address[0].request().url()).searchParams;expect(Number(point.get('lon'))).toBeCloseTo(77.608,3);expect(Number(point.get('lat'))).toBeCloseTo(12.975,3);
+ await held.address[0].fulfill(unavailable);await held.pin[0].fulfill(answers.pin);
+ await expect(panel.getByRole('button',{name:'Explore PIN 560001',exact:true})).toBeVisible();await expect(panel.getByRole('status',{name:'Address lookup status'})).toContainText('unavailable');await panel.getByRole('button',{name:'Retry address lookup'}).evaluate(e=>e.scrollIntoView({block:'center'}));await calm(page);await page.screenshot({path:info.outputPath('whats-here-one-failed.png')});
+ await panel.getByRole('button',{name:'Retry address lookup'}).click();await expect.poll(asked).toEqual([2,1]);await held.address[1].fulfill(answers.address);
+ await expect(panel.getByRole('region',{name:'Address',exact:true})).toContainText('Fixture Road');await expect(panel).toContainText('address unverified');await page.screenshot({path:info.outputPath('whats-here-loaded.png')});
+ await expect(panel.getByRole('region',{name:'Coordinates'})).toContainText(point.get('lat')+', '+point.get('lon'));
+ // A found place opens as a search result, with its own point for directions, and Back returns to the pin.
+ await panel.getByRole('button',{name:'Select osm:node:2',exact:true}).click();await expect(title(page)).toHaveText('Search');
+ await expect(sheet(page).locator('[data-level=results]').getByLabel('Search route endpoint')).toContainText('77.608, 12.975');
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText("What's here");await expect(marker).toHaveCount(1);
+ // Explicit platform fault: the clipboard refuses.
+ await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('refused'))}});});
+ await panel.getByRole('button',{name:'Copy latitude, longitude'}).click();await expect(panel.getByRole('status',{name:'Copy status'})).toContainText('Could not copy');
+ await panel.getByRole('button',{name:'Directions to here'}).click();await expect(title(page)).toHaveText('Directions');await expect(page.getByLabel('Stop 2 longitude')).toHaveValue(point.get('lon')!);await expect(marker).toHaveCount(1);
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText("What's here");await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');await expect(marker).toHaveCount(0);
+ // By key, at the centre of the free part; a newer pin cancels what the older one asked for.
+ await canvas.focus();await page.keyboard.press('p');await expect(title(page)).toHaveText("What's here");await expect.poll(asked).toEqual([3,2]);
+ await ready(page);await canvas.focus();await page.keyboard.press('p');await expect.poll(asked).toEqual([4,3]);await expect.poll(()=>cancelled.sort()).toEqual(['at-point','reverse']);await expect(marker).toHaveCount(1);
+ // The pin outlives a change of style.
+ await page.emulateMedia({colorScheme:'dark'});await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(marker).toHaveCount(1);
+ await page.reload();await expect(title(page)).toHaveText('Explore');await expect(marker).toHaveCount(0);
 });
 test('a tapped place opens over the map, survives a pan and is dismissed by an empty tap',async({page},info)=>{
  await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);

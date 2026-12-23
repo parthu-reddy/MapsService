@@ -55,7 +55,7 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
   heading.current?.focus({preventScroll:true});
  },[stack,heading]);
  const open=useCallback((level:Level)=>{if(!latest.current.includes(level))openers.current.set(level,document.activeElement);dispatch({type:'open',level});},[]);
- return {level:levelOf(state),depth:stack.length,detent:state.detent,open,
+ return {level:levelOf(state),stack,depth:stack.length,detent:state.detent,open,
   back:useCallback(()=>dispatch({type:'back'}),[]),home:useCallback(()=>dispatch({type:'home'}),[]),
   setDetent:useCallback((detent:Detent)=>dispatch({type:'detent',detent}),[])};
 }

@@ -1,13 +1,13 @@
 import {useEffect,useRef} from 'react';
 
-export type Shortcut='search'|'layers'|'locate'|'help';
-const KEYS=new Map<string,Shortcut>([['/','search'],['l','layers'],['g','locate'],['?','help']]);
+export type Shortcut='search'|'layers'|'locate'|'pin'|'help';
+const KEYS=new Map<string,Shortcut>([['/','search'],['l','layers'],['g','locate'],['p','pin'],['?','help']]);
 type Target={tagName?:string;isContentEditable?:boolean}|null;
 export type Press={key:string;ctrlKey:boolean;metaKey:boolean;altKey:boolean;repeat:boolean;isComposing:boolean;defaultPrevented:boolean;target:Target};
 
 /** Whether a key press there is typing. */
 export const typing=(target:Target)=>!!target&&(target.isContentEditable===true||['INPUT','TEXTAREA','SELECT'].includes(target.tagName??''));
-/** What a key press asks for, or null. All four are single characters, so all four can be switched off (WCAG 2.1.4).
+/** What a key press asks for, or null. All are single characters, so all can be switched off (WCAG 2.1.4).
  * Arrows, + and - belong to the map itself, and Escape to the sheet's levels. */
 export function shortcut(press:Press,enabled:boolean,dialogOpen:boolean):Shortcut|null{
  if(!enabled||dialogOpen||press.ctrlKey||press.metaKey||press.altKey||press.repeat||press.isComposing||press.defaultPrevented||typing(press.target))return null;

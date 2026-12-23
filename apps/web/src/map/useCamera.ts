@@ -42,10 +42,9 @@ export function useCamera({map,start,theme,filters,selection,scope,isCountry,sen
  useEffect(()=>{if(shareable())rememberView(view,filters,selection,scope);setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
  function createLink(){if(shareable())setShare(viewLink(location.origin+location.pathname,view,filters,selection,scope));}
  function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p,...(isCountry?{zoom:Math.max(14,map.current.getZoom())}:{})});setCoordMessage(coordinateMessage(p[1]));}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
- function pickCoordinate(point:{lng:number;lat:number}){setCoords([String(point.lng),String(point.lat)]);setCoordMessage('Picked longitude and latitude.');}
  /** Starts again at `next`, forgetting any private camera: the map is about to be built for another coverage. */
  function reset(next:View){viewRef.current=next;publicCamera.current=null;setPrivateFocus(false);setView(next);setCoords([String(next.lon),String(next.lat)]);}
  const roomy=useRef<MapGL|null>(null);
  const keepClear=useCallback((m:MapGL,space:Space)=>{makeRoom(m,space,roomy.current!==m);roomy.current=m;},[]);
- return {view,viewRef,keepClear,setView,share,setShare,createLink,privateFocus,beginPrivateFocus,returnToPublicView,coords,setCoords,coordMessage,goToCoordinate,pickCoordinate,reset};
+ return {view,viewRef,keepClear,setView,share,setShare,createLink,privateFocus,beginPrivateFocus,returnToPublicView,coords,setCoords,coordMessage,goToCoordinate,reset};
 }

@@ -3,7 +3,10 @@ import {coordinate,publicFeatureID} from './model';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
 export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean};
 export type SearchPage={release:SearchRelease;features:SearchFeature[];next_cursor:string|null;exhaustive:false;interpretation:{confidence:'unassessed';address_verified:false;ambiguity:'not_resolved';coverage_rule:'full_canonical_geometry'}};
-export type Endpoint={label:string;id:string;release:string;point:[number,number]};
+/** `release` is absent where the point came from no search result, such as a dropped pin. */
+export type Endpoint={label:string;id:string;release?:string;point:[number,number]};
+/** A place another panel asks the search to open. `sequence` tells a repeated request from the last one. */
+export type PlaceRequest={id:string;release:string;index:string;sequence:number};
 export type EndpointChoice={endpoint:Endpoint;destination:boolean;sequence:number};
 const uuid=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
 const hash=(s:unknown)=>typeof s==='string'&&/^sha256:[a-f0-9]{64}$/.test(s);

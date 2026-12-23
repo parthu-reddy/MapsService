@@ -1,7 +1,39 @@
-/** Which tool the next press on the map belongs to: the coordinate form, the search, or a directions stop by its index.
- * Only one can wait at a time, so it is one value. */
-export type Picker=null|'coordinates'|'search'|number;
-/** What a press on the map means. While the view moves, the features under the finger are not the ones on screen. */
-export function pressMeaning(interactive:boolean,picker:Picker):'wait'|'coordinate'|'select'{
- return !interactive?'wait':picker==='coordinates'?'coordinate':'select';
+/** Which directions stop the next press on the map belongs to, by its index. Only one can wait at a time. */
+export type Picker=null|number;
+
+export const LONG_PRESS_MS=500,SLOP=8;
+export type Pointer={pointerId:number;pointerType:string;isPrimary:boolean;button:number;clientX:number;clientY:number};
+type Clock={set:(run:()=>void,ms:number)=>unknown;clear:(timer:unknown)=>void};
+const CLOCK:Clock={set:(run,ms)=>setTimeout(run,ms),clear:timer=>clearTimeout(timer as ReturnType<typeof setTimeout>)};
+
+/** Both ways a press asks for a pin, as one: a held finger or pen, and the browser's context menu (a right-click, or the
+ * long press that Android reports itself). One gesture drops one pin, and is then no tap. A held mouse button is left
+ * alone, so a slow click still selects. */
+export function dropGesture<At>(drop:(at:At)=>void,allowed:()=>boolean,clock:Clock=CLOCK){
+ let press:{id:number;x:number;y:number;timer:unknown}|null=null,dropped=false;
+ const stop=()=>{if(press)clock.clear(press.timer);press=null;};
+ const once=(at:At)=>{stop();if(dropped||!allowed())return;dropped=true;drop(at);};
+ return {
+  stop,
+  /** `at` is the place under the pointer, or null for a press elsewhere. A second finger ends the first one's press. */
+  down(p:Pointer,at:At|null){
+   stop();if(!p.isPrimary)return;
+   dropped=false;
+   if(at===null||p.pointerType==='mouse'||p.button!==0||!allowed())return;
+   press={id:p.pointerId,x:p.clientX,y:p.clientY,timer:clock.set(()=>once(at),LONG_PRESS_MS)};
+  },
+  move(p:Pointer){if(press&&p.pointerId===press.id&&Math.hypot(p.clientX-press.x,p.clientY-press.y)>SLOP)stop();},
+  /** The finger lifted, or the browser took the gesture over. */
+  up(p:Pointer){if(press&&p.pointerId===press.id)stop();},
+  contextmenu:once,
+  /** A key starts a gesture of its own, such as the context menu key or a click by Enter. */
+  key(){dropped=false;},
+  swallowsClick:()=>dropped
+ };
+}
+
+export type Pin={point:[number,number];sequence:number};
+/** A dropped pin, to about a tenth of a metre. `sequence` tells a newer pin from an older one at the same place. */
+export function droppedPin(lng:number,lat:number,sequence:number):Pin{
+ return {point:[Number(lng.toFixed(6)),Number(lat.toFixed(6))],sequence};
 }
