@@ -22,7 +22,10 @@ import type {useMapStyle} from '../map/useMapStyle';
 import type {useSelection} from '../map/useSelection';
 import {RoadPanel} from '../roads/LazyRoadPanel';
 import {LayersSheet} from './LayersSheet';
+import {InThisView} from './InThisView';
 import {Panel} from './Panel';
+import {PlaceCard} from './PlaceCard';
+import {ShareView} from './ShareView';
 import type {Level} from './navigation';
 import {BELOW_PILL} from './space';
 import type {useNavigation} from './useNavigation';
@@ -46,7 +49,8 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
  const {session}=useSession();
  const {level,depth,detent,open,back,setDetent}=navigation;
  const national=!!release&&!!releaseURL,publicOnly=!!release&&!releaseURL,isCountry=scope==='india',picking=picker==='coordinates';
- const {locating}=place,{selection,references}=selected,{share,coords,setCoords,privateFocus}=camera;
+ const {locating}=place,{selection,references}=selected,{coords,setCoords,privateFocus}=camera;
+ const shareView=<ShareView {...{camera,ready,locating}} sensitiveLocation={place.sensitive.current}/>;
  const [routeCalculation,setRouteCalculation]=useState<RouteSelection|null>(null);
  const [savedSelection,setSavedSelection]=useState<{id:string;sequence:number}|null>(null);
  const [endpointChoice,setEndpointChoice]=useState<EndpointChoice|null>(null);
@@ -61,15 +65,17 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
    <p role="status" aria-label="Selection status" hidden={level!=='home'&&level!=='place'}>{selected.message}</p>
    <Panel {...panel('home')}>
     <div className="level-links">{hasPostal&&<button onClick={()=>open('pin-code')}>PIN codes</button>}{!publicOnly&&<button onClick={()=>open('studio')}>Studio</button>}</div>
-    <button disabled={!ready} onClick={browseFeatures}>Browse visible features</button><ul aria-label="Visible public features">{selected.visible.map(f=><li key={f.ref}><button onClick={()=>{selected.choose(f);open('place');}} aria-label={'Inspect '+f.ref}>{String(f.properties.name??'Unknown name')}<small>{f.ref}</small></button></li>)}</ul>
+    <InThisView ready={ready} browse={browseFeatures} items={selected.visible} inspect={f=>{selected.choose(f);open('place');}}/>
    <button disabled={!locating&&!place.sensitive.current&&!place.marker.current} onClick={()=>place.clear()}>Clear location</button>
    <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();camera.goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button aria-pressed={picking} disabled={!ready} onClick={()=>{pick(picking?null:'coordinates');}}>Pick on map</button><p role="status" aria-label="Coordinate status">{camera.coordMessage}</p></fieldset>
-   <button disabled={!ready||privateFocus||place.sensitive.current||locating} onClick={camera.createLink}>Create public view link</button>{share&&<label>Public view link<input aria-label="Public view link" readOnly value={share} onFocus={e=>e.target.select()}/></label>}
+   {level==='home'&&shareView}
+    {(national||release?.pin?.synthetic===false)&&<details><summary>About search and coverage</summary>
     {national?<p aria-label="National services scope">India address, place and nearby-place search, PIN lookup with neighbours and road directions come from the national release. Results identify their OpenStreetMap source; source and address review remain pending.</p>:release?.pin?.synthetic===false&&<p aria-label="Regional map scope">{countrySearch?(countryRouting?'India development directions and place search. Results identify their source; PIN boundary availability follows the selected source; nearby POIs remain regional. Complete addresses and source quality review remain pending.':'India development place search. Results identify their source; PIN boundary availability follows the selected source; nearby POIs remain regional. Complete addresses and source quality review remain pending.'):countryRouting?'India development directions · source access checked. Coverage and road-law review pending. Search and postal data remain Bengaluru-only.':'Bengaluru local development region · source admission pending. Search and directions use this region; postal data is incomplete.'}</p>}
+    </details>}
     <button onClick={event=>{event.currentTarget.focus();openHelp();}}>Keyboard shortcuts</button>
    </Panel>
    <Panel {...panel('results')}><BoundarySearch available={searchAvailable||!!release} privateBoundaries={!publicOnly} postalBoundaries={!release||!!release.pin?.services.postal} countrySearch={countrySearch} release={release} restore={start.selection?.search} onSelection={selected.setSearch} onPIN={!release||release.pin?.services.postal?code=>{setRequestedPIN({code,sequence:(requestedPIN?.sequence??0)+1});open('pin-code');}:undefined} map={instance} picking={picker==='search'} onPick={active=>pick(active?'search':null)} onEndpoint={choice=>{setEndpointChoice(choice);open('directions');}}/>{references.search&&<CanonicalFeature release={release} id={references.search.id} expected={references.search}/>}</Panel>
-   <Panel {...panel('place')}><h3>{selection?String(selection.properties.name??'Unknown name'):'Discover this place'}</h3>{selection&&<dl><dt>Reference</dt><dd>{selection.ref}</dd><dt>Source</dt><dd>{isCountry||national?'OpenStreetMap · India basemap extract':release?.pin?.synthetic===false?'OpenStreetMap · regional development source':'OpenStreetMap-shaped synthetic fixture'}</dd><dt>Type</dt><dd>{String(selection.properties.osm_type)}</dd><dt>Layer</dt><dd>{selection.layer}</dd><dt>Release</dt><dd>{selection.release}</dd><dt>Address</dt><dd>{String(selection.properties.address??'Unknown')}</dd><dt>Class</dt><dd>{String(selection.properties.class??'Unknown')}</dd></dl>}{publicOnly&&selection&&!isCountry&&<CanonicalFeature release={release} id={selection.ref}/>}{isCountry&&selection&&<p>Canonical source detail is not yet indexed for the India basemap. Display attributes above come from its separate archive.</p>}<p className="inspector-note">Details describe the selected display feature. Missing attributes stay unknown. Features outside loaded tiles may be unavailable; tile selection does not establish a deletion.</p></Panel>
+   <Panel {...panel('place')}><PlaceCard map={instance} styled={style.styled} shown={level==='place'} onDirections={choice=>{setEndpointChoice(choice);open('directions');}} {...{selection,release,releaseURL,isCountry}}>{level==='place'&&shareView}</PlaceCard></Panel>
    {hasPostal&&<Panel {...panel('pin-code')}><PostalExplorer release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance} coordinatePicking={picker!==null} onStartPointPick={letGo}/></Panel>}
    <Panel {...panel('directions')}><RoutePanel release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice} pickIndex={typeof picker==='number'?picker:null} onPick={pick}/>{!release&&<><SavedRoutePanel calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><AnalysisPanel selection={routeCalculation} map={instance}/></>}</Panel>
    <Panel {...panel('layers')}><LayersSheet map={instance} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>

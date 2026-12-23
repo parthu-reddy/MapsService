@@ -45,7 +45,7 @@ SPECS = {
     'identity/login': {'session'},
     'independent/client': {'map'},
     'mapexperience/workspace': {'map', 'links', 'location', 'search'},
-    'mapexperience/shell': {'map', 'search', 'postal', 'routes', 'areas', 'session', 'location'},
+    'mapexperience/shell': {'map', 'search', 'postal', 'routes', 'areas', 'session', 'location', 'links'},
     'maps-session/lifecycle': {'session'},
     'metadata/metadata': {'metadata', 'areas'},
     'postalexplorer/explorer': {'postal'},

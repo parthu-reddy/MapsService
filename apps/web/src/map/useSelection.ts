@@ -1,7 +1,7 @@
 import {useRef,useState} from 'react';
 import type {Map as MapGL} from 'maplibre-gl';
 import type {PublicSelection} from './model';
-import {firstSelection,restoredSelection,SELECTABLE_LAYERS,visibleSelections,type Selection} from './selection';
+import {firstSelection,HIGHLIGHT,restoredSelection,SELECTABLE_LAYERS,visibleSelections,type Selection} from './selection';
 
 const ATTRIBUTES='Display attributes from the pinned public tile release.';
 /** The selected map feature and the public references a link carries. The functions the map's events call read refs only,
@@ -40,9 +40,10 @@ export function useSelection(start:PublicSelection|undefined,isCountry:boolean){
   notReady(){setMessage('The view is updating. Select a feature when it is ready.');},
   /** Returns whether there was a feature to select. */
   press(map:MapGL,point:{x:number;y:number}):boolean{
-   const layers=map.getStyle().layers.filter(layer=>'source-layer' in layer&&SELECTABLE_LAYERS.includes(String(layer['source-layer']))).map(layer=>layer.id);
+   const layers=map.getStyle().layers.filter(layer=>!layer.id.startsWith(HIGHLIGHT)&&'source-layer' in layer&&SELECTABLE_LAYERS.includes(String(layer['source-layer']))).map(layer=>layer.id);
    const hit=firstSelection(map.queryRenderedFeatures([[point.x-4,point.y-4],[point.x+4,point.y+4]],{layers}),release.current);
-   if(hit)choose(hit);
+   // A line or an area has no point of its own, so the tapped spot serves.
+   if(hit){if(!hit.at){const at=map.unproject([point.x,point.y]).wrap();hit.at=[at.lng,at.lat];}choose(hit);}
    else{setTile(undefined);setSelection(null);setMessage('No public feature at this point in this release.');}
    return !!hit;
   },
