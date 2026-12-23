@@ -76,4 +76,8 @@ export async function directionRequest<T>(path:string,signal:AbortSignal,body?:R
  if(!response.ok)throw Error(messages[value?.error?.code]??'Directions are unavailable. Check availability and try again.');return value as T;
 }
 export const routeDistance=(m:number)=>m>=1000?(m/1000).toFixed(2)+' km':m.toFixed(0)+' m';
-export const routeTime=(s:number)=>s<60?Math.ceil(s)+' sec':Math.ceil(s/60)+' min';
+export function routeTime(s:number){
+ if(s<60)return Math.ceil(s)+' sec';
+ const minutes=Math.ceil(s/60),rest=minutes%60;
+ return minutes<60?minutes+' min':(minutes-rest)/60+' hr'+(rest?' '+rest+' min':'');
+}

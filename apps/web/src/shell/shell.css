@@ -40,6 +40,10 @@ body:has(.shell){overflow:hidden}
 .shell .result-pin.raised>*{scale:1.3}
 @media (prefers-reduced-motion:reduce){.shell .result-pin>*{transition:none}}
 
+/* A stop's pin is a button, so that the arrow keys can move it. */
+.shell .stop-pin{padding:0;border:0;border-radius:50%;background:none;cursor:grab;font-family:var(--font-sans);font-size:13px;font-weight:700;touch-action:none}
+.shell .stop-pin>*{border-color:var(--color-white)!important}
+
 /* The dot is the fix; the circle around it is how sure the device is. */
 .shell .location-dot{width:16px;height:16px;border:3px solid var(--color-white);border-radius:50%;background:var(--color-maps-accent);box-shadow:var(--elevation-2);pointer-events:none}
 .shell .location-dot i{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1px solid var(--color-maps-accent);border-radius:50%;background:color-mix(in srgb,var(--color-maps-accent) 14%,transparent)}

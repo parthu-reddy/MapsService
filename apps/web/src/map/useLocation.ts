@@ -11,8 +11,9 @@ const STOPPED='Following stopped. Your location stays shown in this tab. '+HELD;
 const REVOKED='Location permission denied or revoked. Location cleared; pick coordinates to continue.';
 /** How far, in screen pixels, another camera move may leave the fix from the middle before following ends. */
 const LET_GO=40;
+const refused=(error:{code:number})=>error.code===1?'Location permission denied. You can still browse and pick coordinates.':error.code===3?'Location timed out. Try again or pick coordinates.':'Location unavailable. You can still browse and pick coordinates.';
 
-/** A location fix, asked for only by the Locate button; asked again while one is shown, it follows the device.
+/** A location fix, asked for only by a press: the Locate button or a directions stop (`once`); asked again while one is shown, it follows the device.
  * `sensitive` stays true after a fix, so that the camera is never remembered or shared again in this tab. Coordinates
  * live only in the marker and the camera. */
 export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL|null>;isCountry:boolean;onAsked:()=>void;onShown:()=>void}){
@@ -80,9 +81,32 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
     sensitive.current=true;removeMarker();
     if(current&&!outside){marker.current=locationMarker(current,fix.point,fix.accuracy);fixed.current=fix.point;setShown(true);current.flyTo({center:fix.point,zoom:14,duration:900});onShown();}
    }
-  },error=>{finish(error.code===1?'Location permission denied. You can still browse and pick coordinates.':error.code===3?'Location timed out. Try again or pick coordinates.':'Location unavailable. You can still browse and pick coordinates.',true);},{enableHighAccuracy:false,timeout:8000,maximumAge:0});
+  },error=>{finish(refused(error),true);},{enableHighAccuracy:false,timeout:8000,maximumAge:0});
  }
- return {message,locating,shown,following,problem,sensitive,marker,locate,clear,
+ /** One fix for a directions stop, asked for by a press. Nothing is drawn or followed: the caller keeps the point, and
+  * the tab is as sensitive as after Locate. A refusal is said in the caller's own place, so it raises no toast here. */
+ function once():Promise<[number,number]>{
+  return new Promise((resolve,reject)=>{
+   let waiting:ReturnType<typeof setTimeout>|undefined,settled=false;
+   const fail=(text:string)=>{if(settled)return;settled=true;clearTimeout(waiting);say(text);reject(Error(text));};
+   forgetView();used.current=true;
+   if(!window.isSecureContext)return fail('Location requires a secure connection. You can still browse and pick coordinates.');
+   if(!navigator.geolocation)return fail('Location is unsupported. You can still browse and pick coordinates.');
+   onAsked();say('Waiting for location permission…');
+   // The platform's own limit does not cover a permission question left open.
+   waiting=setTimeout(()=>fail('Location timed out. Try again or pick coordinates.'),10000);
+   navigator.geolocation.getCurrentPosition(position=>{
+    try{
+     const fix=locationFix(position);sensitive.current=true;
+     const outside=outsideCoverage(fix.point,isCountry,map.current?.getMaxBounds());
+     if(outside)return fail(outside);
+     if(settled)return;
+     settled=true;clearTimeout(waiting);say('Your location is a stop in this tab. '+HELD);resolve(fix.point);
+    }catch(error){fail((error as Error).message);}
+   },error=>fail(refused(error)),{enableHighAccuracy:false,timeout:8000,maximumAge:0});
+  });
+ }
+ return {message,locating,shown,following,problem,sensitive,marker,locate,once,clear,
   dismiss(){setProblem(false);},
   /** The map is going away, and the marker with it. The message stays. */
   detach};

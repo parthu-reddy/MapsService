@@ -1,16 +1,17 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ExpressionSpecification,GeoJSONSource,Map as MapGL} from 'maplibre-gl';
+import {otherRouteAt} from '../map/gestures';
 import {type PublicSelection,RequestEpoch} from '../map/model';
 import {borderLength,bounds,checkCode,checkGeometry,checkPage,PAGE_SIZE,postalMessages,postalRequest,validPIN,type PostalCode,type PostalFeature,type PostalPage} from '../map/postal';
 import type {ReleaseClient} from '../map/release';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {neighboursMessage,NO_PIN,officeName,splitOffices} from './pin';
 
-type Props={map:MapGL|null;release?:ReleaseClient;coordinatePicking:boolean;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null;onSearch:()=>void};
+type Props={map:MapGL|null;release?:ReleaseClient;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null;onSearch:()=>void};
 
 /** One PIN: its offices, boundary, neighbours and sources. It has no field of its own; a PIN is opened from a search, a
  * place or a shared link, or by tapping a neighbour. */
-export function PinLevel({map,coordinatePicking,onSelection,restore,requestedPIN,release,onSearch}:Props){
+export function PinLevel({map,onSelection,restore,requestedPIN,release,onSearch}:Props){
  const [corners,setCorners]=useState(!!restore?.corners),[busy,setBusy]=useState(false);
  const [message,setMessage]=useState(NO_PIN),[target,setTarget]=useState<PostalCode|null>(null),[geometry,setGeometry]=useState<PostalFeature|null>(null),[page,setPage]=useState<PostalPage|null>(null),[features,setFeatures]=useState<PostalFeature[]>([]);
  const epoch=useRef(new RequestEpoch()),controller=useRef<AbortController|null>(null),current=useRef({geometry,features}),actions=useRef({select:(_code:string)=>{}}),fit=useRef(false),asked=useRef('');
@@ -61,7 +62,7 @@ export function PinLevel({map,coordinatePicking,onSelection,restore,requestedPIN
  useEffect(()=>{if(!map?.getSource('postal-explorer'))return;const data=geometry?[{...geometry,properties:{...geometry.properties,relation:'SELECTED'}},...features]:[];(map.getSource('postal-explorer') as GeoJSONSource).setData({type:'FeatureCollection',features:data});
   if(geometry&&fit.current){fit.current=false;map.fitBounds(bounds([geometry,...features]),{padding:35,maxZoom:14,duration:0});}
  },[map,geometry,features]);
- useEffect(()=>{if(!map)return;const click=(event:{point:{x:number;y:number}})=>{if(coordinatePicking)return;if(!map.getLayer('postal-fill'))return;const hit=map.queryRenderedFeatures([event.point.x,event.point.y],{layers:['postal-fill']})[0];if(hit&&validPIN(hit.properties.postal_code))actions.current.select(hit.properties.postal_code);};map.on('click',click);return ()=>{map.off('click',click);};},[map,coordinatePicking]);
+ useEffect(()=>{if(!map)return;const click=(event:{point:{x:number;y:number}})=>{if(!map.getLayer('postal-fill')||otherRouteAt(map,event.point)!==null)return;const hit=map.queryRenderedFeatures([event.point.x,event.point.y],{layers:['postal-fill']})[0];if(hit&&validPIN(hit.properties.postal_code))actions.current.select(hit.properties.postal_code);};map.on('click',click);return ()=>{map.off('click',click);};},[map]);
  const offices=target&&splitOffices(target.offices);
  return <section className="pin-level" aria-label="Postal explorer">
   {target&&<><h3>PIN {target.postal_code}</h3><p>{target.status} · {target.offices.length} offices</p></>}

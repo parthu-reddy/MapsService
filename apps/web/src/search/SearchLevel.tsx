@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Clock,Mail,MapPin,Search} from 'lucide-react';
+import {Search} from 'lucide-react';
 import {Chip,ChipRow,IconButton,SearchField} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {checkCountryPostcodeObservation,checkSearchPage,coordinateEndpoint,discoveryRequest,searchText,type Endpoint,type EndpointChoice,type SearchFeature,type SearchPage,type SuggestPage} from '../map/discovery';
@@ -11,9 +11,10 @@ import {PrivateContentSearch} from '../map/PrivateContentSearch';
 import type {ReleaseClient} from '../map/release';
 import {SearchProvenance} from '../map/SearchResult';
 import {CATEGORIES,categoryIcon} from './categories';
+import {OptionRow} from './OptionRow';
 import type {Reading} from './readings';
 import {forget,recents,remember} from './recents';
-import {addressLine,distanceText,entered,featurePoint,metres,nearbyRadius,searchOptions,type Option} from './results';
+import {addressLine,distanceText,entered,featurePoint,metres,nearbyRadius,NO_MATCHES,searchOptions,type Option} from './results';
 import {createTypeahead} from './typeahead';
 import {useResultPins,type ResultPin} from './useResultPins';
 import type {Wanted} from './useFoundPlace';
@@ -44,7 +45,7 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
   try{await work(c.signal,token);}catch(e){if(epoch.current.current(token))setMessage(e instanceof Error?e.message:'Search is unavailable. Try again.');}finally{if(epoch.current.current(token)){clearTimeout(timer.current);setBusy(false);}}
  }
  const active=(token:number)=>epoch.current.current(token);
- function accept(p:SearchPage){checkSearchPage(p);const centre=map?.getCenter().wrap();setListed({page:p,centre:centre?[centre.lng,centre.lat]:null});setMessage(p.features.length?'Choose a source result. Similar names may refer to different places.':'No source-backed matches in this candidate. This is not an exhaustive inventory.');}
+ function accept(p:SearchPage){checkSearchPage(p);const centre=map?.getCenter().wrap();setListed({page:p,centre:centre?[centre.lng,centre.lat]:null});setMessage(p.features.length?'Choose a source result. Similar names may refer to different places.':NO_MATCHES);}
  async function search(text:string){let q:string;try{q=searchText(text);}catch(e){clear((e as Error).message);return;}await run(async(signal,token)=>{
   const v=await discoveryRequest<any>('search',new URLSearchParams({q,limit:'10',lang:'en'}),signal,release);if(!active(token))return;
   if(v.kind==='postcode_observation'){setObservedPIN(checkCountryPostcodeObservation(v,q.trim().replace(/^pin:/i,'').trim(),countrySearch));setMessage('This PIN is observed in the OSM index. Official directory coverage and postal boundaries are not established.');}
@@ -93,7 +94,7 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  return <><section className="search-level" aria-label="Location search">
   <div data-search-field><SearchField className="search-box" label="Search places, addresses, PIN codes" placeholder="Search places or PIN codes" value={query} onChange={change} optionsLabel="Suggestions" onSubmit={submit}
    onSelect={id=>{const option=options.find(o=>o.id===id);if(option)choose(option);}}
-   options={options.map(o=>{const Icon=o.group==='Recent'?Clock:o.group==='PIN codes'?Mail:o.group==='Places'?categoryIcon(o.category):MapPin;return {id:o.id,group:o.group,content:<><Icon size={18} aria-hidden="true"/><span className="search-line"><span>{o.label}</span>{o.secondary&&<span className="search-secondary">{o.secondary}</span>}</span></>};})}
+   options={options.map(o=>({id:o.id,group:o.group,content:<OptionRow option={o}/>}))}
    trailing={<IconButton surface="none" label="Search" onClick={()=>submit(query)}><Search size={20}/></IconButton>}/></div>
   {!query.trim()&&options.length>0&&<button onClick={()=>{forget();setForgotten(n=>n+1);}}>Clear recent searches</button>}
   <ChipRow label="Place categories">{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} disabled={!map} onClick={()=>visible(c.value)}>{c.label}</Chip>)}</ChipRow>

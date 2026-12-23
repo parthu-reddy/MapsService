@@ -1,4 +1,5 @@
 import type {ReleaseClient} from '../map/release';
+import type {RouteCapabilities} from '../map/directions';
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react';
 import {CircleUser,CornerUpRight,MapPin,Search} from 'lucide-react';
 import {Button,IconButton,Surface,surfaceStyle} from '@labouffe/ui';
@@ -44,7 +45,7 @@ function initial():ReturnType<typeof parseView>&{choice:StyleChoice;error:string
  * With a static releaseURL the basemap comes from the public map services; an attached national release then serves
  * search, postal and directions only, beside it. Without a releaseURL the release serves the whole map, and with
  * `unavailable` there is nothing to build a map from: the shell says so. */
-export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,suggest=false,notices=[],assets:startupAssets,connection,unavailable}:{releaseURL:string;unavailable?:{checking:boolean;retry:()=>void};release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;suggest?:boolean;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
+export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,suggest=false,routes,notices=[],assets:startupAssets,connection,unavailable}:{releaseURL:string;unavailable?:{checking:boolean;retry:()=>void};release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;suggest?:boolean;routes?:RouteCapabilities;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
  const publicOnly=!!release&&!releaseURL;
  const [start]=useState(initial);
  const [scope,setScope]=useState<MapScope>(start.mapScope??(countryURL?'india':'regional'));
@@ -57,7 +58,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const camera=useCamera({map,start:{...start.view,theme},theme,filters,selection:references,scope:countryURL?scope:undefined,isCountry,sensitiveLocation:place.sensitive,locating}),{view}=camera;
  // The map keeps the first functions it is given, so what a tap opens is read through a ref.
  const tapped=useRef((_hit:boolean)=>{});
- const gestures=useMapGestures({wait:selected.notReady,select:(at,point)=>tapped.current(selected.press(at,point))}),{picker,setPicker}=gestures;
+ const gestures=useMapGestures({wait:selected.notReady,select:(at,point)=>tapped.current(selected.press(at,point))});
  const built=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
  const {instance,country,ready}=built;
  // Without a release the same toast carries the news and the way to ask again, in the middle of the empty map. It gives no
@@ -70,8 +71,8 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,stack,detent,open,back,setDetent}=navigation;
  // The dropped pin lives here and nowhere else: history holds only the level's name, and nothing of it is stored.
  const [pin,setPin]=useState<Pin|null>(null),pins=useRef(0),pinned=stack.includes('pin');
- // No pin where a panel waits for a point, or where the studio draws on the map.
- const canDrop=()=>picker===null&&level!=='studio';
+ // No pin where the studio draws on the map.
+ const canDrop=()=>level!=='studio';
  function dropPin(at:{wrap():{lng:number;lat:number}}){const {lng,lat}=at.wrap();navigator.vibrate?.(10);setPin(droppedPin(lng,lat,++pins.current));open('pin');}
  const dropAtCentre=()=>{if(map.current&&canDrop())dropPin(map.current.getCenter());};
  useDropGestures(instance,canDrop,dropPin);
@@ -95,12 +96,9 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  useEffect(()=>{if(searching)document.querySelector<HTMLInputElement>('[data-search-field] input')?.focus();},[searching]);
  const search=()=>{open('results');setSearching(n=>n+1);};
  useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
- // A panel that is waiting for a point owns the next tap, so a tap opens the place only where no panel can be waiting.
- tapped.current=hit=>{if(picker!==null)return;if(hit){if(['home','results','place','pin','layers'].includes(level))open('place');}else if(level==='place')back();};
+ tapped.current=hit=>{if(hit){if(['home','results','place','pin','layers'].includes(level))open('place');}else if(level==='place')back();};
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
  const showMap=()=>{if(detent==='full')setDetent('half');};
- const pick=(next:Parameters<typeof setPicker>[0])=>{setPicker(next);if(next!==null)showMap();};
- const letGo=()=>{setPicker(null);showMap();};
  const wide=useMediaQuery(WIDE),[sheetHeight,setSheetHeight]=useState(0),{keepClear}=camera;
  useEffect(()=>{if(instance&&sheetHeight)keepClear(instance,freeSpace(wide,sheetHeight,window.innerHeight));},[instance,wide,sheetHeight,keepClear]);
  const {message:accountMessage}=useSession(),hasPostal=!unavailable&&(!release||!!release.pin?.services.postal);
@@ -123,6 +121,6 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
-   instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
+   instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }

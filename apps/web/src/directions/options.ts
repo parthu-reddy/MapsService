@@ -1,0 +1,43 @@
+import type {Direction,Maneuver,RouteCapabilities} from '../map/directions';
+import type {SearchFeature,Suggestion} from '../map/discovery';
+import type {Recent} from '../search/recents';
+import {addressLine,searchOptions,type Option} from '../search/results';
+
+export type StopOption=Option|{id:'here';group:undefined;label:string;secondary:string;category:null;choice:{type:'here'}};
+/** What a stop field offers: the device's own place in an empty field, then what search offers. A PIN has no exact point,
+ * so it is never offered, and a recent search is offered only where it named a place. */
+export function stopOptions(query:string,recent:readonly Recent[],suggestions:readonly Suggestion[],locate:boolean):StopOption[]{
+ const found=searchOptions(query,recent.filter(entry=>entry.place),suggestions).filter(option=>option.choice.type!=='pin');
+ return locate&&!query?[{id:'here',group:undefined,label:'Your location',secondary:'Asks this device once',category:null,choice:{type:'here'}},...found]:found;
+}
+export const placeOptions=(features:readonly SearchFeature[]):Option[]=>features.map(f=>({id:'place:'+f.id,group:'Places',label:f.label.text,secondary:addressLine(f.address),category:f.category,choice:{type:'place',id:f.id}}));
+export const stopName=(index:number,count:number)=>index===0?'From':index===count-1?'To':'Stop '+(index+1);
+
+const ARROWS:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+/** Where an arrow key puts a pin, in screen pixels, or null for any other key. */
+export function keyMove({x,y}:{x:number;y:number},key:string,shift:boolean):{x:number;y:number}|null{
+ const by=Object.hasOwn(ARROWS,key)?ARROWS[key]:null,step=shift?50:10;
+ return by&&{x:x+by[0]*step,y:y+by[1]*step};
+}
+/** Where a dragged row lands: after every other row whose middle is above the pointer. */
+export const dropIndex=(middles:readonly number[],from:number,y:number)=>middles.filter((middle,i)=>i!==from&&middle<y).length;
+
+export const MODES=[{value:'car',label:'Car'},{value:'bicycle',label:'Bike'},{value:'pedestrian',label:'Walk'}] as const;
+const and=(names:string[])=>names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0];
+/** Which travel modes cannot be used here and why, as one line; empty where all can. */
+export function unavailableModes(capabilities:RouteCapabilities):string{
+ const reasons=new Map<string,string[]>();
+ for(const {value,label} of [...MODES,{value:'truck',label:'Truck'}]){
+  const mode=capabilities.modes.find(m=>m.profile===value);
+  if(mode?.available)continue;
+  const why=mode?.reason?mode.reason.toLowerCase().replace(/_/g,' '):'not offered here';
+  reasons.set(why,[...reasons.get(why)??[],label]);
+ }
+ return [...reasons].map(([why,names])=>and(names)+(names.length>1?' are':' is')+' unavailable: '+why+'.').join(' ');
+}
+/** The street names a step's instruction does not already say. */
+export const stepStreets=(maneuver:Maneuver)=>maneuver.street_names.filter(name=>!maneuver.instruction.includes(name)).join(', ');
+export const lineFeatures=(routes:readonly Direction[],selected:number)=>routes.flatMap((route,i)=>route.legs.map(leg=>(
+ {type:'Feature' as const,properties:{selected:i===selected,route_id:route.id},geometry:{type:'LineString' as const,coordinates:leg.coordinates}})));
+/** A failure about reaching a road can be answered by moving a pin. */
+export const failureHint=(message:string)=>/\broad\b|snap/i.test(message)?'Drag the pin of that stop to a nearby road.':'';

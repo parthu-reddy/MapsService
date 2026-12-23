@@ -6,11 +6,12 @@ import {Account} from '../Account';
 import {useSession} from '../Session';
 import {AreaStudio} from '../areas/LazyAreaStudio';
 import {AnalysisPanel,RelationsPanel,SavedRoutePanel} from '../map/LazyPanels';
-import {RoutePanel} from '../map/RoutePanel';
 import type {RouteSelection} from '../map/analyses';
 import type {CountryMap} from '../map/country';
+import type {RouteCapabilities} from '../map/directions';
+import {DirectionsLevel} from '../directions/DirectionsLevel';
 import type {EndpointChoice} from '../map/discovery';
-import type {Picker,Pin} from '../map/gestures';
+import type {Pin} from '../map/gestures';
 import type {MapScope,PublicSelection} from '../map/model';
 import type {ReleaseClient} from '../map/release';
 import type {useCamera} from '../map/useCamera';
@@ -40,15 +41,15 @@ type Props={releaseURL:string;release?:ReleaseClient;countryURL?:string;countryR
  pin:Pin|null;dropAtCentre:()=>void;
  instance:MapGL|null;country:CountryMap|null;ready:boolean;
  place:ReturnType<typeof useLocation>;selected:ReturnType<typeof useSelection>;style:ReturnType<typeof useMapStyle>;camera:ReturnType<typeof useCamera>;
- /** `pick` asks for the next tap on the map, or stops asking; `letGo` leaves the map to a panel that listens to it itself. */
- picker:Picker;pick:(next:Picker)=>void;letGo:()=>void;
+ /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
+ showMap:()=>void;routes?:RouteCapabilities;
  heading:RefObject<HTMLHeadingElement|null>;navigation:ReturnType<typeof useNavigation>;wide:boolean;setSheetHeight:(height:number)=>void;hasPostal:boolean;openHelp:()=>void;search:()=>void;unavailable:boolean};
 
 /** The sheet and every level in it. Its own chunk, which arrives after the map has been asked for: the map must not wait
  * for the panels. Every panel stays mounted and only the current level is shown, so moving between levels loses no
  * half-finished search, route or edit. */
 export function Levels({releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
- instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
+ instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
  const {session}=useSession();
  const {level,depth,detent,open,back,setDetent}=navigation;
  const national=!!release&&!!releaseURL,publicOnly=!!release&&!releaseURL,isCountry=scope==='india';
@@ -81,7 +82,7 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
     <div className="level-links">{!publicOnly&&!unavailable&&<button onClick={()=>open('studio')}>Studio</button>}</div>
     <InThisView ready={ready} browse={browseFeatures} items={selected.visible} inspect={f=>{selected.choose(f);open('place');}}/>
    <button disabled={!locating&&!place.sensitive.current&&!place.marker.current} onClick={()=>place.clear()}>Clear location</button>
-   <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();camera.goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button disabled={!ready||picker!==null} onClick={dropAtCentre}>Drop pin at map centre</button><p role="status" aria-label="Coordinate status">{camera.coordMessage}</p></fieldset>
+   <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();camera.goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button disabled={!ready} onClick={dropAtCentre}>Drop pin at map centre</button><p role="status" aria-label="Coordinate status">{camera.coordMessage}</p></fieldset>
    {level==='home'&&<ShareView {...sharing}/>}
    {(national||release?.pin?.synthetic===false)&&<details><summary>About search and coverage</summary>
     {national?<p aria-label="National services scope">India address, place and nearby-place search, PIN lookup with neighbours and road directions come from the national release. Results identify their OpenStreetMap source; source and address review remain pending.</p>:release?.pin?.synthetic===false&&<p aria-label="Regional map scope">{countrySearch?(countryRouting?'India development directions and place search. Results identify their source; PIN boundary availability follows the selected source; nearby POIs remain regional. Complete addresses and source quality review remain pending.':'India development place search. Results identify their source; PIN boundary availability follows the selected source; nearby POIs remain regional. Complete addresses and source quality review remain pending.'):countryRouting?'India development directions · source access checked. Coverage and road-law review pending. Search and postal data remain Bengaluru-only.':'Bengaluru local development region · source admission pending. Search and directions use this region; postal data is incomplete.'}</p>}
@@ -93,11 +94,11 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
     <FoundPlaceCard map={instance} found={found} shown={level==='place'} postalAvailable={hasPostal} onDirections={directions} onPIN={openPIN} onCancel={cancel} onSearch={()=>open('results')} onNearby={(category,point)=>{setNearby({category,point,sequence:(nearby?.sequence??0)+1});open('results');}} {...{release,countrySearch,sharing}}/></Panel>
    <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} pin={pin} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>showPlace({id,ref:{release,index}},'pointed')}
     onDirections={destination=>{setEndpointChoice({endpoint:{label:'Dropped pin',id:'coordinate',point:pin.point},destination,sequence:pin.sequence});open('directions');}}/>}</Panel>
-   {hasPostal&&<Panel {...panel('pin-code')}><PinLevel onSearch={search} release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance} coordinatePicking={picker!==null}/></Panel>}
-   <Panel {...panel('directions')}><RoutePanel release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice} pickIndex={typeof picker==='number'?picker:null} onPick={pick}/>{!release&&<><SavedRoutePanel calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><AnalysisPanel selection={routeCalculation} map={instance}/></>}</Panel>
+   {hasPostal&&<Panel {...panel('pin-code')}><PinLevel onSearch={search} release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance}/></Panel>}
+   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/>{!release&&<><SavedRoutePanel calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><AnalysisPanel selection={routeCalculation} map={instance}/></>}</Panel>
    <Panel {...panel('layers')}><LayersSheet map={instance} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>
    {!publicOnly&&<Panel {...panel('account')}><Account/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}{!release&&<RelationsPanel/>}</Panel>}
-   {!publicOnly&&<Panel {...panel('studio')}><RoadPanel map={instance} onPrivateFocus={camera.beginPrivateFocus} onPointPick={letGo}/><AreaStudio releaseURL={releaseURL} workspaceMap={instance}/></Panel>}
+   {!publicOnly&&<Panel {...panel('studio')}><RoadPanel map={instance} onPrivateFocus={camera.beginPrivateFocus} onPointPick={showMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={instance}/></Panel>}
    </div>
   </Sheet>;
 }

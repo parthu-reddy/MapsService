@@ -46,9 +46,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       - Page and server must go out together: each refuses the other's old shape.
 - [x] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
       requests, validation of the new fields, icon for every `type`.
-- [ ] **P6.5 · Sonnet** (after P6.3, P6.4): Directions level: stops, mode control, truck and ferry options, route cards.
+- [x] **P6.5 · Sonnet** (after P6.3, P6.4): Directions level: stops, mode control, truck and ferry options, route cards.
       Delete `RoutePanel.tsx` once moved.
-- [ ] **P6.6 · Sonnet** (after P6.5): Steps level, route and alternative lines, draggable stop pins with a keyboard
+- [x] **P6.6 · Sonnet** (after P6.5): Steps level, route and alternative lines, draggable stop pins with a keyboard
       equivalent.
 - [ ] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
       `SavedRoutePanel.tsx` once moved.
