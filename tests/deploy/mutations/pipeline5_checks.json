@@ -1,0 +1,262 @@
+[
+  {
+    "name": "receipt_that_did_not_pass_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if document.get('passed') is not True:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DeployReceipts.test_an_empty_failed_unreadable_or_other_receipt_is_refused_by_name"
+    ],
+    "expect": "test_an_empty_failed_unreadable_or_other_receipt_is_refused_by_name"
+  },
+  {
+    "name": "other_receipt_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if not isinstance(document, dict) or document.get('kind') != 'deploy':",
+    "new": "if not isinstance(document, dict):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DeployReceipts.test_an_empty_failed_unreadable_or_other_receipt_is_refused_by_name"
+    ],
+    "expect": "test_an_empty_failed_unreadable_or_other_receipt_is_refused_by_name"
+  },
+  {
+    "name": "restarts_not_compared",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if found.moved != must:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_a_service_restarted_without_cause_is_refused"
+    ],
+    "expect": "test_a_service_restarted_without_cause_is_refused"
+  },
+  {
+    "name": "followers_not_followed",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "            must |= more\n",
+    "new": "            break\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_a_missed_follower_is_refused"
+    ],
+    "expect": "test_a_missed_follower_is_refused"
+  },
+  {
+    "name": "missing_label_ignored",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if name not in before or not started else",
+    "new": "if name not in before else",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_no_label_or_no_container_means_a_restart"
+    ],
+    "expect": "test_no_label_or_no_container_means_a_restart"
+  },
+  {
+    "name": "recreated_not_compared",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if field(document, 'recreated', list) != sorted(",
+    "new": "if False and sorted(",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_what_the_receipt_says_was_recreated_must_agree"
+    ],
+    "expect": "test_what_the_receipt_says_was_recreated_must_agree"
+  },
+  {
+    "name": "stale_label_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        if behind:\n            raise Fail(f'after the deploy",
+    "new": "        if False:\n            raise Fail(f'after the deploy",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_a_label_that_is_not_what_is_needed_after_the_deploy_is_refused"
+    ],
+    "expect": "test_a_label_that_is_not_what_is_needed_after_the_deploy_is_refused"
+  },
+  {
+    "name": "wrong_container_name_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "match = CONTAINER.fullmatch(container)",
+    "new": "match = re.search(r\"-([a-z]+)-\\d\", container)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_a_wrong_name_or_a_missing_field_is_refused_without_printing_it"
+    ],
+    "expect": "test_a_wrong_name_or_a_missing_field_is_refused_without_printing_it"
+  },
+  {
+    "name": "mount_check_not_required",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if held.get(f'mounts:{name}') is not True]",
+    "new": "if held.get(f'mounts:{name}') is False]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.MountsAreCurrent.test_every_service_but_the_installer_has_a_passing_check"
+    ],
+    "expect": "test_every_service_but_the_installer_has_a_passing_check"
+  },
+  {
+    "name": "differing_mounts_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if field(document, 'mounts_differ', dict):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.MountsAreCurrent.test_a_differing_mount_is_refused"
+    ],
+    "expect": "test_a_differing_mount_is_refused"
+  },
+  {
+    "name": "replaced_database_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if 'database' not in found.changes and found.before.get('database') != found.after['database']:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DatabaseKept.test_a_replaced_database_is_refused_unless_its_own_inputs_changed"
+    ],
+    "expect": "test_a_replaced_database_is_refused_unless_its_own_inputs_changed"
+  },
+  {
+    "name": "skipped_migrations_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if field(document, 'checks', dict).get('migrations_applied') is not True:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DatabaseKept.test_an_app_only_deploy_without_up_or_migrations_is_refused"
+    ],
+    "expect": "test_an_app_only_deploy_without_up_or_migrations_is_refused"
+  },
+  {
+    "name": "any_change_counts_as_app_only",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if found.changes and all(keys == {'definition'} and",
+    "new": "if found.changes and any(keys == {'definition'} and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DatabaseKept.test_only_what_changed_makes_a_deploy_app_only"
+    ],
+    "expect": "test_only_what_changed_makes_a_deploy_app_only"
+  },
+  {
+    "name": "missing_baseline_check_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        if missing:\n            raise Fail(f'{len(missing)} checks",
+    "new": "        if False:\n            raise Fail(f'{len(missing)} checks",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameChecks.test_a_missing_baseline_check_is_named"
+    ],
+    "expect": "test_a_missing_baseline_check_is_named"
+  },
+  {
+    "name": "two_secrets_passes_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if field(document, name, int) != 1:",
+    "new": "if field(document, name, int) < 1:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OneSecretsPass.test_anything_but_the_number_one_is_refused"
+    ],
+    "expect": "test_anything_but_the_number_one_is_refused"
+  },
+  {
+    "name": "search_not_required_beside",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if type(searched) is not int or searched < 0:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OneSecretsPass.test_the_search_must_have_run_beside_the_pull"
+    ],
+    "expect": "test_the_search_must_have_run_beside_the_pull"
+  },
+  {
+    "name": "second_pass_in_up_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if 'up_secrets' in parts:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.OneSecretsPass.test_the_parts_show_one_pass"
+    ],
+    "expect": "test_the_parts_show_one_pass"
+  },
+  {
+    "name": "budget_not_enforced",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if kind in BUDGETS_MS and ms > BUDGETS_MS[kind]]",
+    "new": "if kind in BUDGETS_MS and ms > BUDGETS_MS[kind] + 1]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DeployBudget.test_one_millisecond_over_is_refused"
+    ],
+    "expect": "test_one_millisecond_over_is_refused"
+  },
+  {
+    "name": "missing_kind_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if missing:\n        raise Fail(f'no {",
+    "new": "    if False:\n        raise Fail(f'no {",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DeployBudget.test_a_missing_kind_is_named"
+    ],
+    "expect": "test_a_missing_kind_is_named"
+  },
+  {
+    "name": "container_replaced_before_the_deploy_ignored",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "before.get(key.removeprefix('after:'), 'absent')[:12]})",
+    "new": "started[key]})",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.RestartsMatch.test_a_container_replaced_before_the_deploy_restarts_what_follows_it"
+    ],
+    "expect": "test_a_container_replaced_before_the_deploy_restarts_what_follows_it"
+  }
+]

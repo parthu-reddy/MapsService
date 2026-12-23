@@ -6,6 +6,7 @@ only asked with GET.
     python3 scripts/testing/pipeline_checks.py phase1 --tree <checkout> --evidence <checkout>/evidence/deploy/oracle-staging
     python3 scripts/testing/pipeline_checks.py phase2 --run <ID> [--run <ID>] [--node-modules <checkout>/apps/web/node_modules]
     python3 scripts/testing/pipeline_checks.py phase3 --run <publish run ID>
+    python3 scripts/testing/pipeline_checks.py phase5 --receipt <deploy receipt> [--receipt <deploy receipt> ...]
 
 Prints PASS or FAIL and a short reason for every check and exits 0 only when all pass. A missing input or a question
 GitHub does not answer is a FAIL, never a pass or a skip. Reasons hold names from this repository and numbers only.
@@ -118,6 +119,20 @@ class Context:
         self.fingerprints = {}
 
     @functools.cached_property
+    def receipts(self):
+        """[(file name, document)] of every --receipt, each of a deploy that passed."""
+        found = []
+        for path in self.args.receipt:
+            name = report.safe(path.name)
+            document = load(path, lambda held: json.loads(held.read_text()), name)
+            if not isinstance(document, dict) or document.get('kind') != 'deploy':
+                raise Fail(f'{name} is not a deploy receipt')
+            if document.get('passed') is not True:
+                raise Fail(f'{name}: the deploy did not pass')
+            found.append((name, document))
+        return found
+
+    @functools.cached_property
     def ship(self):
         """--ship, or the newest passed publishing one."""
         if self.args.ship:
@@ -180,7 +195,11 @@ def ship_receipt_complete(context):
 
 
 def deploy_time_explained(context):
-    document = json.loads(context.deploy['path'].read_text())
+    return explained(json.loads(context.deploy['path'].read_text()))
+
+
+def explained(document):
+    """Whether the parts of a deploy receipt add up to its time."""
     elapsed, parts = document.get('elapsed_ms'), document.get('stage_ms')
     if type(elapsed) is not int or elapsed <= 0:
         raise Fail('the deploy receipt has no elapsed_ms')
@@ -968,6 +987,232 @@ def phase3_arguments(parser):
     parser.add_argument('--run', type=int, action='append', required=True, help='a hosted publish-images run ID')
 
 
+# ---------------------------------------------------------------- phase 5
+
+PLAN5 = 'docs/implementation-plan/FasterPipeline/Phase5_DeployOnlyWhatChanged'
+COMPOSE_FILES = ('compose.production.json', 'compose.cloudflare.json')
+CONTAINER = re.compile(r'/maps-staging-([a-z0-9-]+)-1')
+INSTALLER = 'secrets-init'  # copies the secrets and exits on every rollout: nothing follows it, and it has no mounts check
+BUDGETS_MS = {'app-only': 150_000, 'no-change': 60_000}
+
+
+def compose_services(context):
+    '''service -> dict(image, after: the services it follows). Read here from the compose files, not through
+    service_inputs, which decided the restarts these checks judge.'''
+    found = {}
+    for file in COMPOSE_FILES:
+        for name, spec in json.loads((context.root/'deploy'/file).read_text())['services'].items():
+            held = found.setdefault(name, dict(image='', after=set()))
+            held['image'] = spec.get('image') or held['image']
+            held['after'].update(spec.get('depends_on') or {})
+            for value in (spec.get('environment') or {}).values():
+                held['after'].update(re.findall(r'//(?:[^/@\s]*@)?([A-Za-z0-9_.-]+)', str(value or '')))
+    for name, held in found.items():
+        held['after'] = held['after'] & set(found) - {name, INSTALLER}
+    return found
+
+
+def field(document, name, kind):
+    value = document.get(name)
+    if type(value) is not kind:
+        raise Fail(f'no usable {name}')
+    return value
+
+
+def container_ids(document, name, services):
+    '''{service: container ID}'''
+    found = {}
+    for container, held in field(document, name, dict).items():
+        match = CONTAINER.fullmatch(container)
+        if not match or match[1] not in services or not isinstance(held, str) or not held:
+            raise Fail(f'{name} holds something that is not a container of a compose service')
+        found[match[1]] = held
+    return found
+
+
+def labels(document, name, services):
+    '''{service: dict(now, started)}: the inputs it needs, and those in the label it was started with.'''
+    rows = field(document, name, dict)
+    if set(rows) != set(services):
+        raise Fail(f'{name} does not hold exactly the compose services')
+    for row in rows.values():
+        if not (isinstance(row, dict) and isinstance(row.get('now'), dict) and 'definition' in row['now']
+                and isinstance(row.get('started', False), (dict, type(None)))):
+            raise Fail(f'{name} has a service without its inputs')
+    return rows
+
+
+def rollout(document, services):
+    '''What the deploy found and did. `changes` is service -> its own inputs that differ between the label it ran with
+    and what the deploy needed. Of `after:*` only what was stale before the deploy counts: who follows a restart made by it
+    is worked out from the compose files.'''
+    before = container_ids(document, 'containers_before', services)
+    after = container_ids(document, 'containers_after', services)
+    if set(after) != set(services):
+        raise Fail(f'containers_after lacks {some(set(services) - set(after))}')
+    ran, needs = labels(document, 'inputs_before', services), labels(document, 'inputs_after', services)
+    changes = {}
+    for name in services:
+        started, now = ran[name]['started'], needs[name]['now']
+        keys = ({'no_label'} if name not in before or not started else
+                {key for key in {*started, *now} if not key.startswith('after:') and started.get(key) != now.get(key)}
+                # A container it follows was already replaced before this deploy, by hand or by a rollout that stopped.
+                | {key for key in started if key.startswith('after:')
+                   and started[key] != before.get(key.removeprefix('after:'), 'absent')[:12]})
+        if keys:
+            changes[name] = keys
+    moved = {name for name in services if before.get(name) != after[name]}
+    return types.SimpleNamespace(before=before, after=after, needs=needs, changes=changes, moved=moved)
+
+
+def deploy_kind(document, services, found):
+    '''no-change, app-only or other, from what changed: nothing a receipt says about itself names its kind.'''
+    stages = field(document, 'stages', dict)
+    if not found.changes and not found.moved and all(stages.get(n) == 'reused' for n in ('configure', 'pull', 'up')):
+        return 'no-change'
+    if found.changes and all(keys == {'definition'} and re.match(r'\$\{MAPS_APP_IMAGE[:}]', services[name]['image'])
+                             for name, keys in found.changes.items()):
+        return 'app-only'
+    return 'other'
+
+
+def each_receipt(context, judge):
+    '''[(file name, judge(document))] over every receipt; whatever one lacks is refused under its name.'''
+    found = []
+    for name, document in context.receipts:
+        try:
+            found.append((name, judge(document)))
+        except Fail as failure:
+            raise Fail(f'{name}: {failure}')
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise Fail(f'{name}: lacks a field this check needs')
+    return found
+
+
+def restarts_match(context):
+    services = compose_services(context)
+
+    def judge(document):
+        found = rollout(document, services)
+        must = set(found.changes)
+        while more := {n for n in services if n not in must and services[n]['after'] & must}:
+            must |= more
+        if found.moved != must:
+            raise Fail(f'restarted but should not: {some(found.moved - must) or "none"}; '
+                       f'should have and did not: {some(must - found.moved) or "none"}')
+        if field(document, 'recreated', list) != sorted(f'/maps-staging-{name}-1' for name in found.moved):
+            raise Fail('recreated differs from the containers whose ID changed')
+        if set(field(document, 'restart_reasons', dict)) != found.moved:
+            raise Fail('restart_reasons names other services than the containers whose ID changed')
+        behind = [name for name, row in found.needs.items() if row['started'] != row['now']]
+        if behind:
+            raise Fail(f'after the deploy the label is not what is needed now: {some(behind)}')
+        return ', '.join(sorted(found.moved)) or 'nothing'
+
+    return '; '.join(f'{name} restarted {said}' for name, said in each_receipt(context, judge)) + ', as the inputs require'
+
+
+def mounts_are_current(context):
+    wanted = sorted(set(compose_services(context)) - {INSTALLER})
+
+    def judge(document):
+        held = field(document, 'checks', dict)
+        bad = [name for name in wanted if held.get(f'mounts:{name}') is not True]
+        if bad:
+            raise Fail(f'no passing mounts check for {some(bad)}')
+        if field(document, 'mounts_differ', dict):
+            raise Fail('mounts_differ is not empty')
+
+    return f'{len(each_receipt(context, judge))} receipts: all {len(wanted)} services see the deployed files'
+
+
+def database_kept(context):
+    services = compose_services(context)
+
+    def judge(document):
+        found = rollout(document, services)
+        if 'database' not in found.changes and found.before.get('database') != found.after['database']:
+            raise Fail('the database was replaced though its own inputs did not change')
+        if deploy_kind(document, services, found) != 'app-only':
+            return False
+        if document['stages'].get('up') != 'done':
+            raise Fail('an app-only deploy whose up stage is not done')
+        if field(document, 'checks', dict).get('migrations_applied') is not True:
+            raise Fail('an app-only deploy without migrations_applied')
+        return True
+
+    app = [name for name, app_only in each_receipt(context, judge) if app_only]
+    if not app:
+        raise Fail('no app-only deploy among the receipts')
+    return f'same database container, up done and migrations applied in the app-only {", ".join(app)}'
+
+
+def same_checks(context):
+    try:
+        baseline = json.loads((context.root/PLAN5/'deploy-before.json').read_text())['checks']
+        if not baseline or not all(isinstance(name, str) for name in baseline):
+            raise ValueError
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Fail('deploy-before.json is missing or unreadable')
+    services = compose_services(context)
+    known = {*baseline, 'migrations_applied', *(f'{kind}:{name}' for kind in ('inputs', 'mounts') for name in services)}
+
+    def judge(document):
+        held = field(document, 'checks', dict)
+        missing = set(baseline) - set(held)
+        if missing:
+            raise Fail(f'{len(missing)} checks of the baseline deploy are missing: {some(missing)}')
+        failing = [name for name, value in held.items() if value is not True]
+        if failing:
+            named = [name for name in failing if name in known]
+            raise Fail(f'{len(failing)} checks did not pass: {some(named) or "none that this repository names"}')
+
+    return f'{len(each_receipt(context, judge))} receipts have all {len(baseline)} baseline checks, and every check passed'
+
+
+def one_secrets_pass(context):
+    def judge(document):
+        for name in ('secrets_passes', 'ca_key_copies'):
+            if field(document, name, int) != 1:
+                raise Fail(f'{name} is not 1')
+        searched = field(document, 'beside_ms', dict).get('ca_key_search')
+        if type(searched) is not int or searched < 0:
+            raise Fail('the CA key search has no time beside the pull')
+        parts = field(document, 'stage_ms', dict)
+        missing = [p for p in ('secrets_vault', 'secrets_certificates', 'ca_key_search_wait') if p not in parts]
+        if missing:
+            raise Fail(f'stage_ms lacks {", ".join(missing)}')
+        if 'up_secrets' in parts:
+            raise Fail('up made its own secrets pass (up_secrets)')
+
+    return f'{len(each_receipt(context, judge))} receipts: one secrets pass, one CA key copy, searched beside the pull'
+
+
+def within_budget_ms(context):
+    services = compose_services(context)
+
+    def judge(document):
+        explained(document)
+        return deploy_kind(document, services, rollout(document, services)), document['elapsed_ms']
+
+    found = each_receipt(context, judge)
+    over = [f'{name} ({kind}) took {ms} ms, over {BUDGETS_MS[kind]} ms' for name, (kind, ms) in found
+            if kind in BUDGETS_MS and ms > BUDGETS_MS[kind]]
+    if over:
+        raise Fail('; '.join(over))
+    missing = [kind for kind in BUDGETS_MS if kind not in [held for _, (held, _) in found]]
+    if missing:
+        raise Fail(f'no {" and no ".join(missing)} deploy among the receipts')
+    return '; '.join(f'{name} {kind} {ms} ms' for name, (kind, ms) in found)
+
+
+within_budget_ms.__name__ = 'within_budget'  # the printed name; phase 2 holds the function of that name
+
+
+def phase5_arguments(parser):
+    parser.add_argument('--receipt', type=Path, action='append', required=True, help='a deploy receipt of stack.py deploy')
+
+
 # phase name -> (adds its options, its checks in the order of its validation.md)
 PHASES = {
     'phase1': (phase1_arguments, (ship_receipt_complete, deploy_time_explained, report_matches_github,
@@ -975,6 +1220,8 @@ PHASES = {
     'phase2': (phase2_arguments, (same_tests, every_stage_once, verify_is_strict, no_new_skips, within_budget)),
     'phase3': (phase3_arguments, (fingerprints_current, only_changed_built, unchanged_pins_untouched, pins_fail_closed,
                                   refresh_due)),
+    'phase5': (phase5_arguments, (restarts_match, mounts_are_current, database_kept, same_checks, one_secrets_pass,
+                                  within_budget_ms)),
 }
 
 

@@ -1185,5 +1185,305 @@ class Phase3Command(Published):
         self.assertEqual(stopped.exception.code, 2)
 
 
+# ---------------------------------------------------------------- phase 5
+
+SERVICES = ('assets', 'database', 'edge', 'gateway', 'martin', 'nominatim', 'proxy', 'public', 'release', 'routing',
+            'secrets-init', 'spatial', 'valhalla')
+APP = ('edge', 'routing', 'spatial')
+# What an application change restarts: the three, the gateway that calls them and the proxy that depends on the gateway.
+APP_MOVED = ('edge', 'gateway', 'proxy', 'routing', 'spatial')
+BASELINE = json.loads((ROOT/checks.PLAN5/'deploy-before.json').read_text())['checks']
+
+
+def container(service):
+    return f'/maps-staging-{service}-1'
+
+
+def inputs(service, definition='d1'):
+    found = {'definition': definition, '/run/maps': 'm1'}
+    return dict(found, **{'after:edge': 'edge-1'}) if service == 'gateway' else found
+
+
+def deploy_receipt(changes=(), moved=(), reused=False, elapsed=100000):
+    '''A passed deploy of the real compose services. `changes` is {service: {input: new value}}; `moved` were replaced.'''
+    changes, ran, needs = dict(changes), {}, {}
+    for name in SERVICES:
+        now = dict(inputs(name), **changes.get(name, {}))
+        if name == 'gateway' and 'edge' in moved:
+            now['after:edge'] = 'edge-2'
+        ran[name], needs[name] = dict(now=inputs(name), started=inputs(name)), dict(now=now, started=dict(now))
+    before = {container(n): f'{n}-1' for n in SERVICES}
+    after = dict(before, **{container(n): f'{n}-2' for n in moved})
+    held = dict.fromkeys([*BASELINE, 'migrations_applied', *(f'inputs:{n}' for n in SERVICES),
+                          *(f'mounts:{n}' for n in SERVICES if n != 'secrets-init')], True)
+    step = 'reused' if reused else 'done'
+    parts = dict(secrets_vault=10000, secrets_certificates=10000, ca_key_search_wait=0, up=elapsed - 20000)
+    return dict(schema_version=1, kind='deploy', passed=True, stages=dict(configure=step, pull=step, up=step),
+                containers_before=before, containers_after=after, inputs_before=ran, inputs_after=needs,
+                recreated=sorted(map(container, moved)), restart_reasons={n: ['definition'] for n in moved},
+                mounts_differ={}, secrets_passes=1, ca_key_copies=1, beside_ms=dict(ca_key_search=900), checks=held,
+                elapsed_ms=elapsed, stage_ms=parts)
+
+
+def app_only(elapsed=150000, moved=APP_MOVED):
+    return deploy_receipt({n: dict(definition='d2') for n in APP}, moved, elapsed=elapsed)
+
+
+def no_change(elapsed=60000):
+    return deploy_receipt(reused=True, elapsed=elapsed)
+
+
+def proxy_change(elapsed=200000):
+    return deploy_receipt({'proxy': {'/run/maps': 'm2'}}, ('proxy',), elapsed=elapsed)
+
+
+class Phase5(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tmp = Path(folder.name)
+
+    def written(self, *documents):
+        paths = []
+        for number, document in enumerate(documents):
+            paths.append(self.tmp/f'{number}-deploy.json')
+            paths[-1].write_text(document if isinstance(document, str) else json.dumps(document))
+        return paths
+
+    def judge(self, check, *documents, **options):
+        import argparse
+        args = argparse.Namespace(receipt=self.written(*documents))
+        return checks.run_check(check, checks.Context(args, **options))
+
+    def refuses(self, check, text, *documents, **options):
+        ok, reason = self.judge(check, *documents, **options)
+        self.assertFalse(ok, reason)
+        self.assertIn(text, reason)
+        return reason
+
+    def passes(self, check, *documents):
+        ok, reason = self.judge(check, *documents)
+        self.assertTrue(ok, reason)
+        return reason
+
+
+class DeployReceipts(Phase5):
+    check = staticmethod(checks.mounts_are_current)
+
+    def test_an_empty_failed_unreadable_or_other_receipt_is_refused_by_name(self):
+        for document, text in (({}, 'is not a deploy receipt'), ([], 'is not a deploy receipt'),
+                               (dict(app_only(), kind='ship'), 'is not a deploy receipt'),
+                               (dict(app_only(), passed=False), 'the deploy did not pass'),
+                               (dict(app_only(), passed=1), 'the deploy did not pass'), ('{', 'receipt unreadable')):
+            with self.subTest(text=text, document=str(document)[:40]):
+                self.assertIn('1-deploy.json', self.refuses(self.check, text, app_only(), document))
+
+    def test_a_missing_receipt_is_refused(self):
+        import argparse
+        args = argparse.Namespace(receipt=[self.tmp/'absent.json'])
+        self.assertEqual(checks.run_check(self.check, checks.Context(args)), (False, 'absent.json receipt not found'))
+
+
+class RestartsMatch(Phase5):
+    check = staticmethod(checks.restarts_match)
+
+    def test_each_kind_passes_and_says_what_restarted(self):
+        said = self.passes(self.check, app_only(), no_change(), proxy_change())
+        self.assertIn('0-deploy.json restarted edge, gateway, proxy, routing, spatial; 1-deploy.json restarted nothing', said)
+
+    def test_a_service_restarted_without_cause_is_refused(self):
+        self.refuses(self.check, 'should not: database;', app_only(moved=(*APP_MOVED, 'database')))
+
+    def test_a_service_that_should_have_restarted_is_refused(self):
+        self.refuses(self.check, 'did not: edge', app_only(moved=[n for n in APP_MOVED if n != 'edge']))
+
+    def test_a_missed_follower_is_refused(self):
+        self.refuses(self.check, 'did not: proxy', app_only(moved=[n for n in APP_MOVED if n != 'proxy']))
+
+    def test_a_container_replaced_before_the_deploy_restarts_what_follows_it(self):
+        # By hand, or by a rollout that stopped there: the gateway still names the old edge, though no own input changed.
+        document = deploy_receipt(moved=('gateway', 'proxy'))
+        document['containers_before'][container('edge')] = document['containers_after'][container('edge')] = 'edge-9'
+        for held in document['inputs_after']['gateway'].values():
+            held['after:edge'] = 'edge-9'
+        self.passes(self.check, document)
+        document['containers_before'] = dict(document['containers_after'])
+        self.refuses(self.check, 'did not: gateway, proxy', dict(document, recreated=[], restart_reasons={}))
+
+    def test_no_label_or_no_container_means_a_restart(self):
+        unlabelled = no_change()
+        unlabelled['inputs_before']['martin']['started'] = None
+        self.refuses(self.check, 'did not: gateway, martin, proxy and 1 more', unlabelled)
+        absent = no_change()
+        del absent['containers_before'][container('assets')]
+        absent.update(recreated=[container('assets')], restart_reasons=dict(assets=['no_label']))
+        self.refuses(self.check, 'did not: gateway, proxy', absent)
+
+    def test_what_the_receipt_says_was_recreated_must_agree(self):
+        self.refuses(self.check, 'recreated differs', dict(app_only(), recreated=[container('edge')]))
+        self.refuses(self.check, 'restart_reasons names other', dict(app_only(), restart_reasons=dict(edge=['definition'])))
+
+    def test_a_label_that_is_not_what_is_needed_after_the_deploy_is_refused(self):
+        document = app_only()
+        document['inputs_after']['martin']['started'] = inputs('martin', 'd0')
+        self.refuses(self.check, 'label is not what is needed now: martin', document)
+
+    def test_a_wrong_name_or_a_missing_field_is_refused_without_printing_it(self):
+        for name in ('maps-staging-edge-1', '/other-edge-1', '/maps-staging-edge-2', '/maps-staging-10.0.0.1-1'):
+            document = app_only()
+            document['containers_after'][name] = 'x'
+            self.assertNotIn(name, self.refuses(self.check, 'not a container of a compose service', document))
+        for name in ('containers_before', 'containers_after', 'inputs_before', 'inputs_after', 'recreated',
+                     'restart_reasons'):
+            document = app_only()
+            del document[name]
+            self.refuses(self.check, f'0-deploy.json: no usable {name}', document)
+        document = app_only()
+        del document['containers_after'][container('edge')]
+        self.refuses(self.check, 'containers_after lacks edge', document)
+        document = app_only()
+        del document['inputs_after']['edge']
+        self.refuses(self.check, 'does not hold exactly the compose services', document)
+        document = app_only()
+        del document['inputs_before']['edge']['started']
+        self.refuses(self.check, 'without its inputs', document)
+
+
+class MountsAreCurrent(Phase5):
+    check = staticmethod(checks.mounts_are_current)
+
+    def test_every_service_but_the_installer_has_a_passing_check(self):
+        self.assertIn('all 12 services', self.passes(self.check, app_only()))
+        for value in (None, False, 1):
+            document = app_only()
+            document['checks']['mounts:proxy'] = value
+            self.refuses(self.check, 'no passing mounts check for proxy', document)
+        document = app_only()
+        del document['checks']['mounts:martin']
+        self.refuses(self.check, 'for martin', document)
+
+    def test_a_differing_mount_is_refused(self):
+        self.refuses(self.check, 'mounts_differ is not empty', dict(app_only(), mounts_differ=dict(edge=['/x'])))
+
+
+class DatabaseKept(Phase5):
+    check = staticmethod(checks.database_kept)
+
+    def test_an_app_only_deploy_keeps_the_database_and_migrates(self):
+        self.assertIn('app-only 1-deploy.json', self.passes(self.check, no_change(), app_only()))
+
+    def test_a_replaced_database_is_refused_unless_its_own_inputs_changed(self):
+        self.refuses(self.check, 'database was replaced', app_only(moved=(*APP_MOVED, 'database')))
+        own = deploy_receipt(dict(database=dict(definition='d2')), ('database', 'edge', 'gateway', 'proxy'))
+        self.passes(self.check, app_only(), own)
+
+    def test_an_app_only_deploy_without_up_or_migrations_is_refused(self):
+        document = app_only()
+        document['stages']['up'] = 'reused'
+        self.refuses(self.check, 'up stage is not done', document)
+        document = app_only()
+        document['checks']['migrations_applied'] = False
+        self.refuses(self.check, 'without migrations_applied', document)
+
+    def test_only_what_changed_makes_a_deploy_app_only(self):
+        mount = deploy_receipt({'edge': {'/run/maps': 'm2'}}, ('edge', 'gateway', 'proxy'))
+        other = deploy_receipt({n: dict(definition='d2') for n in (*APP, 'public')}, (*APP_MOVED, 'public'))
+        for document in (mount, other, no_change(), proxy_change()):
+            self.refuses(self.check, 'no app-only deploy', dict(document, kind_of_deploy='app-only'))
+
+
+class SameChecks(Phase5):
+    check = staticmethod(checks.same_checks)
+
+    def test_every_baseline_check_is_present_and_passing(self):
+        self.assertIn(f'all {len(BASELINE)} baseline checks', self.passes(self.check, app_only(), no_change()))
+
+    def test_a_missing_baseline_check_is_named(self):
+        document = app_only()
+        del document['checks']['map:tile']
+        self.refuses(self.check, '1 checks of the baseline deploy are missing: map:tile', document)
+
+    def test_a_failing_check_is_refused_and_an_unknown_name_is_not_printed(self):
+        document = app_only()
+        document['checks']['inputs:edge'] = False
+        self.refuses(self.check, '1 checks did not pass: inputs:edge', document)
+        document = app_only()
+        document['checks']['10.0.0.1'] = False
+        self.assertNotIn('10.0.0.1', self.refuses(self.check, '1 checks did not pass', document))
+
+    def test_an_absent_or_empty_baseline_is_refused(self):
+        self.refuses(self.check, 'deploy-before.json', app_only(), root=self.tmp/'absent')
+
+
+class OneSecretsPass(Phase5):
+    check = staticmethod(checks.one_secrets_pass)
+
+    def test_one_pass_and_one_search_beside_the_pull_pass(self):
+        self.passes(self.check, app_only(), no_change())
+
+    def test_anything_but_the_number_one_is_refused(self):
+        for name in ('secrets_passes', 'ca_key_copies'):
+            for value, text in ((2, 'is not 1'), (0, 'is not 1'), (True, 'no usable'), (None, 'no usable')):
+                with self.subTest(name=name, value=value):
+                    self.refuses(self.check, text, dict(app_only(), **{name: value}))
+
+    def test_the_search_must_have_run_beside_the_pull(self):
+        for beside in ({}, dict(ca_key_search=-1), dict(ca_key_search=True)):
+            self.refuses(self.check, 'no time beside the pull', dict(app_only(), beside_ms=beside))
+
+    def test_the_parts_show_one_pass(self):
+        for name in ('secrets_vault', 'secrets_certificates', 'ca_key_search_wait'):
+            document = app_only()
+            del document['stage_ms'][name]
+            self.refuses(self.check, f'stage_ms lacks {name}', document)
+        document = app_only()
+        document['stage_ms']['up_secrets'] = 0
+        self.refuses(self.check, 'up_secrets', document)
+
+
+class DeployBudget(Phase5):
+    check = staticmethod(checks.within_budget_ms)
+
+    def test_exactly_the_limits_pass_and_other_deploys_are_named(self):
+        said = self.passes(self.check, app_only(), no_change(), proxy_change())
+        self.assertEqual(said, '0-deploy.json app-only 150000 ms; 1-deploy.json no-change 60000 ms; '
+                               '2-deploy.json other 200000 ms')
+
+    def test_one_millisecond_over_is_refused(self):
+        self.refuses(self.check, '(app-only) took 150001 ms', app_only(), no_change(), app_only(150001))
+        self.refuses(self.check, '(no-change) took 60001 ms', app_only(), no_change(60001))
+
+    def test_a_missing_kind_is_named(self):
+        self.refuses(self.check, 'no no-change deploy', app_only())
+        self.refuses(self.check, 'no app-only deploy', no_change())
+        self.refuses(self.check, 'no app-only and no no-change deploy', proxy_change())
+
+    def test_a_deploy_that_replaced_a_container_is_not_no_change(self):
+        document = no_change()
+        document['containers_after'][container('assets')] = 'assets-2'
+        self.refuses(self.check, 'no no-change deploy', app_only(), document)
+
+    def test_the_parts_must_explain_the_time(self):
+        for parts, text in ((dict(up=94999), 'under 95%'), (dict(up=100001), 'more than the whole'), ({}, 'stage_ms')):
+            self.refuses(self.check, text, dict(app_only(100000), stage_ms=parts))
+        self.refuses(self.check, 'no elapsed_ms', dict(app_only(), elapsed_ms=True))
+
+
+class Phase5Command(Phase5):
+    def test_the_command_reports_each_check_by_name(self):
+        app, noop = self.written(app_only(), no_change())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checks.main(['phase5', '--receipt', str(app), '--receipt', str(noop)], cache=None)
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertEqual([line.split(':')[0] for line in out.getvalue().splitlines()], [
+            f'PASS {name}' for name in ('restarts_match', 'mounts_are_current', 'database_kept', 'same_checks',
+                                        'one_secrets_pass', 'within_budget')])
+
+    def test_a_receipt_is_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            checks.main(['phase5'])
+
+
 if __name__ == '__main__':
     unittest.main()
