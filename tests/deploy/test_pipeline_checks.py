@@ -29,9 +29,9 @@ import ship  # noqa: E402  (pipeline_checks put scripts/deploy on the path)
 
 COMMIT = recorded_tests.HEAD
 CHECKS, PUBLISH = recorded_tests.CHECKS, recorded_tests.PUBLISH
-STAGES = ['fetch', 'foundation_run', 'foundation', 'dispatch', 'publish', 'fetch_pins', 'supply_chain_scan',
+STAGES = ['fetch', 'preflight', 'foundation_run', 'foundation', 'dispatch', 'publish', 'fetch_pins', 'supply_chain_scan',
           'fast_forward', 'deploy', 'capabilities']
-SKIP_STAGES = ['fetch', 'foundation_run', 'foundation', 'fast_forward', 'deploy', 'capabilities']
+SKIP_STAGES = ['fetch', 'preflight', 'foundation_run', 'foundation', 'fast_forward', 'deploy', 'capabilities']
 
 
 class GitHub(recorded_tests.GitHub):
@@ -115,6 +115,8 @@ class Stages(unittest.TestCase):
         """The receipt stages of a real ship() with everything outside it faked."""
         receipt = ship.Receipt(skip_publish)
         with mock.patch.object(ship, 'run', return_value=''), \
+                mock.patch.object(ship.preflight, 'preflight', return_value=True), \
+                mock.patch.object(ship, 'stale_pins', return_value=[]), \
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=['a' * 40, 'b' * 40]), \
                 mock.patch.object(ship, 'tested_base', return_value='c' * 40), \
@@ -133,8 +135,8 @@ class Stages(unittest.TestCase):
 
     def test_a_new_stage_in_ship_is_expected_at_once(self):
         changed = self.SOURCE.replace("    stage(receipt, 'deploy', deploy)\n",
-                                      "    stage(receipt, 'preflight', deploy)\n    stage(receipt, 'deploy', deploy)\n")
-        self.assertIn(('preflight', False), checks.ship_stages(changed, True))
+                                      "    stage(receipt, 'smoke', deploy)\n    stage(receipt, 'deploy', deploy)\n")
+        self.assertIn(('smoke', False), checks.ship_stages(changed, True))
 
     def test_a_shape_that_cannot_be_read_refuses(self):
         line = "    stage(receipt, 'deploy', deploy)\n"
@@ -151,9 +153,9 @@ class ShipReceipt(Case):
 
     def test_a_complete_receipt_passes_in_both_modes(self):
         self.ship()
-        self.assertIn('all 10 stages', self.passes(self.check))
+        self.assertIn('all 11 stages', self.passes(self.check))
         path = self.ship(SKIP_STAGES, skip_publish=True)
-        self.assertIn('all 6 stages', self.passes(self.check, '--ship', str(path)))
+        self.assertIn('all 7 stages', self.passes(self.check, '--ship', str(path)))
 
     def test_a_missing_stage_is_refused(self):
         self.ship([n for n in STAGES if n != 'fetch_pins'])
@@ -166,7 +168,7 @@ class ShipReceipt(Case):
     def test_a_missing_run_id_is_refused(self):
         path = self.ship()
         document = json.loads(path.read_text())
-        document['stages'][4]['run_id'] = None
+        document['stages'][5]['run_id'] = None
         path.write_text(json.dumps(document))
         self.refuses(self.check, 'stage publish has no run ID')
 
@@ -181,7 +183,7 @@ class ShipReceipt(Case):
         self.ship()
         self.ship([], finished='20261222T100000Z', passed=False, error_kind='x')
         self.ship(SKIP_STAGES, finished='20261222T110000Z', skip_publish=True)
-        self.assertIn('all 10 stages', self.passes(self.check))
+        self.assertIn('all 11 stages', self.passes(self.check))
         (self.evidence/'ship/20261222T120000Z-ship.json').write_text('{')
         self.refuses(self.check, 'unreadable')
 

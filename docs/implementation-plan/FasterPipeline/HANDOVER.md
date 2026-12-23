@@ -1,32 +1,26 @@
-# Handover, 22 December 2026, about 21:45 IST
+# Handover, 23 December 2026, about 06:10 IST
 
-Phases 1 and 2 are finished, and so is P6.5. Hosted checks take 157 s instead of 663 s, with the same tests. Nothing of this plan is running.
+Phases 1 and 2, P6.5 and P3.3 are finished and on `main`. P3.5, P5.2 and P6.1 are finished on the branch `claude/faster-pipeline-p23` and **not pushed**.
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the [phase 2 lessons](Phase2_FastChecks/mistakes_and_improvements.md).
 
-Everything is on `main`. The worktrees `.claude/worktrees/faster-pipeline` and `.claude/worktrees/faster-pipeline-p23` hold nothing that `main` lacks.
-
-The user stopped the work here on 22 December and will have another agent continue. **Ask the user before starting phases 3 to 7.** Ready: P3.3, P5.2 and P6.1 (all Sonnet).
-Recommended first: P3.3, because P3.5 waits for it and images took 304 s of the last ship (22.9 min).
+The user approved P3.3, P3.5, P5.2 and P6.1 on 23 December. **Ask before starting any other package.**
 
 ## Do first
 
-1. Ask the UI/UX session (`local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77`) whether its Maps phase 3 ship and the ApiGateway deploy after it have finished. They had not started when
-   this was written. Until then do not push, ship or open a window, and leave no unpushed commit on local `main`: `ship.py` refuses it (`local_ahead_of_origin`).
-2. That is the first ship with the parallel checks. Compare its `foundation-checks` run with the 157 s here, and the whole ship with the baseline, using
-   `python3 scripts/deploy/pipeline_report.py --last 1` in the main checkout (the receipts are only there). Write the result into the phase 2 lessons, which list it as unproven.
+1. Ask the UI/UX session (`local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77`) whether its map compression fix has shipped. It ships first, with the old workflow. Do not push before it answers.
+2. Merge `origin/main` into the branch, rerun the affected suites, scan for secrets, run `validate_plan.py` in the main checkout, then push to `main`.
+3. Watch the first ship after that. It is the first run on GitHub of the new publish workflow and of `.github/actions/push-image`, and the first deploy over one shared connection.
+   Read the `gate` job's reasons, compare the images built with what changed, and compare the times with the ship of `cc3bb479e` (checks 206 s, publish 300 s, deploy 282 s). None of
+   the three packages has a measured gain yet.
 
 ## Notes for the next packages
 
-- **P6.5:** done and ticked. All specs were run once with the new runner: 570 of 571 defects under `tests/`, 184 of the seven split load-test specs (after two fixes) and 77 Go
-  defects were caught; the one miss was a broken planted file, now fixed. **For P6.7:** the Go specs are `internal/**/*_mutations.json` and `proxy/**/*_mutations.json`, easy to
-  miss when listing `tests/`. Six `p14_phase1` defects need `target.json` and were not run; read what they do first, because they may contact the staging server.
+- **P6.7:** the Go specs are `internal/**/*_mutations.json` and `proxy/**/*_mutations.json`, easy to miss when listing `tests/`. Six `p14_phase1` defects need `target.json` and
+  were not run; read what they do first, because they may contact the staging server.
 - A Python test removed with its code needs an entry under `replaced` in `Phase2_FastChecks/tests-before.json`, or `same_tests` fails.
 - Small improvement not started: print a failed Python test's message in the hosted log. Today it names only the test.
-- **P3.3 (Sonnet), then P3.5 (Opus).** Notes from the P3.2 review:
-  - a pin without `_INPUTS` means "build", because the commits behind today's pins may lack a matching recipe;
-  - P3.5 must replace `RecipeMatchesWorkflow` and the builder check in `PushAction` (`tests/deploy/test_image_inputs.py`), and the `file: deploy/...` checks in `test_registry.py`;
-  - the gateway job checks this repository out in a subfolder, and registry login stays in the calling job;
-  - `.github/actions/push-image` has never run on GitHub.
+- **The preflight misses its 75 s target by about 4 s.** The deploy tests are one process. Run as three groups side by side they took 51 s instead of about 85 s here, with every test.
+- `pipeline_checks.py` refuses ship receipts from before P6.1, because they have no `preflight` stage.
 - `python3 scripts/testing/pipeline_plan.py --next` lists what is ready.
 
 ## Rules and permissions that matter here
@@ -43,7 +37,7 @@ Recommended first: P3.3, because P3.5 waits for it and images took 304 s of the 
 - Windows opened for this phase, both approved by the user and both confirmed private afterwards: 15:43:49 to 15:46:56 and 16:05:27 to 16:08:24 UTC.
 - For hosted checks without a ship: `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`, in the main checkout. It opens the window, runs `foundation-checks`
   twice and closes it.
-- D2 (refresh age) is unanswered; 7 days is used as one setting in `config/deploy/images.json`.
+- D2 (refresh age): 7 days, accepted by the user on 23 December; one setting in `config/deploy/images.json`.
 - The session "UI/UX: Liquid Glass Maps phase 2" works on the same `main` and ships from it. Message it and wait for its answer before a push, ship, deploy or public window.
 - Do not touch these in the main checkout; they belong to others: `execution/maps-priority/p14-t020-oracle/Phase4_InFlightWrite/checklist.md`,
   `MapsService-workspace.code-workspace`, `scripts/performance/compare_runs.py`.

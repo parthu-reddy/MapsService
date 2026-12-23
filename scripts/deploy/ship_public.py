@@ -4,7 +4,8 @@
     python3 scripts/deploy/ship_public.py --user-confirmed   # each window needs the user's own yes, in the moment
     python3 scripts/deploy/ship_public.py --user-confirmed --checks 2   # foundation-checks twice on main; ships nothing
 
-The repository is private again as soon as publish-images ends, when the command stops for any reason, or at WINDOW
+Before the repository is made public, origin/main must pass the local preflight (preflight.py); ship.py then reuses its
+record. The repository is private again as soon as publish-images ends, when the command stops for any reason, or at WINDOW
 (CHECKS_WINDOW for the checks) at the latest. A detached watchdog closes it if this process is killed. Exit 3 means it could not be confirmed private.
 """
 import argparse
@@ -16,6 +17,7 @@ import threading
 import time
 from pathlib import Path
 
+import preflight
 import ship
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -134,6 +136,10 @@ def main():
         parser.error('ask the user first; a public window shows the whole repository and its history')
     if visibility() != 'PRIVATE':
         raise SystemExit('expected a private repository; nothing changed')
+    ship.run(['git', 'fetch', '-q', 'origin'])
+    if not preflight.preflight(ship.full_sha('origin/main')):
+        print('preflight failed: the repository was not made public', file=sys.stderr, flush=True)
+        return 1
 
     window = CHECKS_WINDOW if args.checks else WINDOW
     command = [__file__, '--run-checks', str(args.checks)] if args.checks else ['scripts/deploy/ship.py']

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Ship main to staging in one bounded, logged command: wait for foundation-checks on the exact commit, dispatch
-publish-images, fast-forward to the pins commit it writes, run `stack.py deploy`, then read the live capabilities.
+"""Ship main to staging in one bounded, logged command: run the local preflight (preflight.py) on the exact commit, wait
+for foundation-checks on it, dispatch publish-images, fast-forward to the pins commit it writes, run `stack.py deploy`,
+then read the live capabilities. A failed preflight stops the ship before anything is started on GitHub.
 
     python3 scripts/deploy/ship.py                 # ship origin/main
     python3 scripts/deploy/ship.py --skip-publish  # pins already current: no publish, but foundation must still pass
@@ -26,6 +27,9 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import image_inputs  # noqa: E402
+import pins  # noqa: E402
+import preflight  # noqa: E402
 import remote  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -160,6 +164,32 @@ def tested_base(sha):
     raise Failed('pins_walk_exceeded', sha)
 
 
+def passed_preflight(sha):
+    if not preflight.preflight(sha):
+        raise Failed('preflight_failed', sha)
+
+
+def stale_pins(sha):
+    """The images whose pin on origin/main was not built from what `sha` holds."""
+    inputs, stale = image_inputs.fingerprints(sha, ROOT), []
+    for name in sorted(inputs):
+        try:
+            pin = pins.parse(name, run(['git', 'show', f'origin/main:deploy/pins/{name}.env']))
+        except pins.PinError:
+            pin = {}
+        if pin.get('inputs') != inputs[name]:
+            stale.append(name)
+    return stale
+
+
+def fetch_pins(sha):
+    """A publish that had nothing to build leaves main where it was, so the pins themselves are judged."""
+    run(['git', 'fetch', '-q', 'origin'])
+    stale = stale_pins(sha)
+    if stale:
+        raise Failed('pins_not_committed', 'publish-images succeeded but these pins are not of this commit: ' + ', '.join(stale))
+
+
 def ensure_foundation(sha, tip, sleep=time.sleep, clock=time.monotonic):
     """foundation-checks no longer runs on a push (it is manual), so start it for `sha` when it has no run. gh can only
     dispatch a branch, so only the tip of main can be started; any older commit must already have its run."""
@@ -261,6 +291,7 @@ def ship(skip_publish, receipt=None):
     if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'], cwd=ROOT).returncode:
         raise Failed('local_ahead_of_origin', 'push first: publish-images builds origin/main only')
     sha = receipt.commit = full_sha('origin/main')
+    stage(receipt, 'preflight', passed_preflight, sha)
     if skip_publish:
         # 7 Dec 2026: a --skip-publish deploy shipped 55db62a5d, whose foundation run would have failed the repository
         # guard; nothing had run it. Deploying now needs foundation to pass on the newest non-pins commit.
@@ -273,9 +304,7 @@ def ship(skip_publish, receipt=None):
         dispatched = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time()-5))
         stage(receipt, 'dispatch', run, ['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main'])
         stage(receipt, 'publish', wait, 'publish-images.yml', sha, PUBLISH_DEADLINE, dispatched, waits=True)
-        stage(receipt, 'fetch_pins', run, ['git', 'fetch', '-q', 'origin'])
-        if full_sha('origin/main') == sha:
-            raise Failed('pins_not_committed', 'publish-images succeeded but origin/main did not move')
+        stage(receipt, 'fetch_pins', fetch_pins, sha)
         # The vulnerability scan used to follow every publish by itself; it is manual now, so ship starts it here, at the
         # same moment. A scan that cannot be started never blocks a deploy: the failure is logged by stage().
         try:

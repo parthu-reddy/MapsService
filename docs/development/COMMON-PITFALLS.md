@@ -6072,3 +6072,11 @@ Prevention rules:
 - To ask "may I change this style?", remember the `style.load` event for that map. Keep `isStyleLoaded()` for "has everything arrived?".
 - When a control's action cannot run yet, queue it or say so. Never return silently.
 - When startup gets faster, rerun the tests that act while the map is still loading, several times, and compare with the old commit.
+
+## CP-135: Tests started with `&` ignore the interrupt signal
+
+**FasterPipeline Phase 3, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase3_BuildOnlyWhatChanged/checklist.md)):
+A deploy test that interrupts its own script failed (`0 != 130`) in a suite started as `( ... ) & wait`, and passed alone. A shell without job
+control starts background commands with SIGINT ignored, and a program cannot trap a signal that was ignored when it started.
+
+Prevention rule: to run suites side by side, start them from Python (`subprocess.Popen`), which leaves SIGINT as it was. Do not use the shell's `&`.

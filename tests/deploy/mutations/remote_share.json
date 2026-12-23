@@ -1,0 +1,171 @@
+[
+ {
+  "name": "unshared_argv_changed",
+  "file": "scripts/deploy/remote.py",
+  "old": "shared = _share.options(target) if _share else []",
+  "new": "shared = _share.options(target) if _share else ['-o', 'ControlMaster=auto']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Argv.test_without_sharing_the_argv_is_todays"
+  ],
+  "expect": "test_without_sharing_the_argv_is_todays"
+ },
+ {
+  "name": "any_target_gets_the_socket",
+  "file": "scripts/deploy/remote.py",
+  "old": "if any(target.get(key) != self.target.get(key) for key in ('host', 'user', 'ssh_key_path')):",
+  "new": "if not target:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Argv.test_only_the_shared_target_gets_the_socket"
+  ],
+  "expect": "test_only_the_shared_target_gets_the_socket"
+ },
+ {
+  "name": "started_before_the_first_call",
+  "file": "scripts/deploy/remote.py",
+  "old": "share = _share = _Share(target)\n",
+  "new": "share = _share = _Share(target)\n    share.options(target)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Deploy.test_a_refusing_gate_starts_no_ssh"
+  ],
+  "expect": "test_a_refusing_gate_starts_no_ssh"
+ },
+ {
+  "name": "asked_again_every_call",
+  "file": "scripts/deploy/remote.py",
+  "old": "self.tried = True  # once",
+  "new": "self.tried = False  # once",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_a_server_that_will_not_share_is_asked_once_and_the_calls_go_on"
+  ],
+  "expect": "test_a_server_that_will_not_share_is_asked_once_and_the_calls_go_on"
+ },
+ {
+  "name": "unready_master_kept",
+  "file": "scripts/deploy/remote.py",
+  "old": "            if not ready:\n                self.stop()\n",
+  "new": "            pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_a_server_that_will_not_share_is_asked_once_and_the_calls_go_on"
+  ],
+  "expect": "test_a_server_that_will_not_share_is_asked_once_and_the_calls_go_on"
+ },
+ {
+  "name": "socket_folder_readable",
+  "file": "scripts/deploy/remote.py",
+  "old": "            argv = _direct_argv(self.target)\n",
+  "new": "            os.chmod(self.folder, 0o755)\n            argv = _direct_argv(self.target)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_several_calls_use_one_master_and_it_is_closed_after_them"
+  ],
+  "expect": "test_several_calls_use_one_master_and_it_is_closed_after_them"
+ },
+ {
+  "name": "dropped_call_run_again",
+  "file": "scripts/deploy/remote.py",
+  "old": "    if result.returncode != 0:\n        kind",
+  "new": "    if result.returncode == 255:\n        result = subprocess.run([*ssh_argv(target), wrapper(root)], input=b'', capture_output=True)\n    if result.returncode != 0:\n        kind",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_a_dropped_call_is_ssh_unavailable_and_runs_once"
+  ],
+  "expect": "test_a_dropped_call_is_ssh_unavailable_and_runs_once"
+ },
+ {
+  "name": "left_open_after_an_exception",
+  "file": "scripts/deploy/remote.py",
+  "old": "    try:\n        yield\n    finally:\n        _share = None\n        share.close()\n",
+  "new": "    yield\n    _share = None\n    share.close()\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_an_exception_still_closes_and_is_the_one_that_comes_out"
+  ],
+  "expect": "test_an_exception_still_closes_and_is_the_one_that_comes_out"
+ },
+ {
+  "name": "close_failure_replaces_the_result",
+  "file": "scripts/deploy/remote.py",
+  "old": "except Exception:  # never in place",
+  "new": "except ValueError:  # never in place",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_a_failure_while_closing_hides_neither_the_result_nor_the_exception"
+  ],
+  "expect": "test_a_failure_while_closing_hides_neither_the_result_nor_the_exception"
+ },
+ {
+  "name": "master_not_tied_to_this_process",
+  "file": "scripts/deploy/remote.py",
+  "old": "argv[-1], 'cat >/dev/null'],",
+  "new": "argv[-1], 'sleep 86400'],",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_the_master_ends_when_its_parent_is_killed"
+  ],
+  "expect": "test_the_master_ends_when_its_parent_is_killed"
+ },
+ {
+  "name": "stuck_master_left_running",
+  "file": "scripts/deploy/remote.py",
+  "old": "                master.terminate()\n",
+  "new": "                return kind\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_a_master_that_will_not_end_is_terminated"
+  ],
+  "expect": "test_a_master_that_will_not_end_is_terminated"
+ },
+ {
+  "name": "deploy_does_not_share",
+  "file": "scripts/deploy/stack.py",
+  "old": "with remote.shared_connection(target):",
+  "new": "if True:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Deploy.test_the_calls_of_a_deploy_share_and_its_record_is_unchanged"
+  ],
+  "expect": "test_the_calls_of_a_deploy_share_and_its_record_is_unchanged"
+ },
+ {
+  "name": "share_outlives_its_deploy",
+  "file": "scripts/deploy/remote.py",
+  "old": "        _share = None\n        share.close()",
+  "new": "        share.close()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_remote_share.Lifetime.test_a_second_deploy_in_the_same_process_shares_again"
+  ],
+  "expect": "test_a_second_deploy_in_the_same_process_shares_again"
+ }
+]
