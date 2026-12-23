@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from email.message import Message
 from pathlib import Path
@@ -79,6 +80,18 @@ case "$1 $2 $3" in
     [ -z "${FAIL_SECRET:-}" ] || exit 1
     short=${secret#ocid1.vaultsecret.oc1.ap-hyderabad-1.}
     printf '%s\n' "$short" >> "$STATE.fetched"
+    if [ -n "${BARRIER:-}" ]; then  # hold each fetch until four are in flight (or 2 s), then note how many there are
+      : > "$BARRIER/$short"
+      for ((n=0; n<40; n++)); do [ "$(ls "$BARRIER" | wc -l)" -ge 4 ] && break; sleep 0.05; done
+      sleep 0.3; echo $(ls "$BARRIER" | wc -l) >> "$STATE.inflight"; rm "$BARRIER/$short"
+    fi
+    if [ "$short" = "${BROKEN:-}" ]; then
+      case "$BREAK" in fail) exit 7 ;; empty) echo null ;; format) printf 'x' | base64 ;; esac
+      exit 0
+    fi
+    if [ -n "${BROKEN:-}" ]; then  # a slow job notes its end, and whether the stage it feeds was still there
+      sleep 0.5; [ -n "$(ls -d "$ROOT_UNDER_TEST"/.vault.* 2>/dev/null)" ] && echo "$short" >> "$STATE.finished"
+    fi
     if [ -f "$STATE.$short" ]; then cat "$STATE.$short"
     elif [ "$short" = maps-relay-aes-key ]; then printf '%s' "$RELAY_VALUE" | base64
     elif [ "$short" = maps-security-journal-key ]; then printf 'am91cm5hbA=='
@@ -92,7 +105,8 @@ esac
         self.env = {**os.environ, 'PATH': f"{self.bin}:{OPENSSL}:{os.environ['PATH']}", 'MAPS_VAULT_OCID': 'vault',
                     'MAPS_COMPARTMENT_OCID': 'compartment', 'MAPS_KEY_OCID': 'key', 'STATE': str(self.root/'created'),
                     'PASSWORD_VALUE': HEX, 'RELAY_VALUE': base64.b64encode(RELAY_BYTES).decode(), 'ABSENT': '', 'CHOWN_LOG': str(self.root/'chown.log'),
-                    'MAPS_AREAS_COVERAGE_RELEASE': AREAS_RELEASE, 'MAPS_AREAS_COVERAGE_KIND': 'admitted'}
+                    'MAPS_AREAS_COVERAGE_RELEASE': AREAS_RELEASE, 'MAPS_AREAS_COVERAGE_KIND': 'admitted',
+                    'ROOT_UNDER_TEST': str(self.root/'private')}
         self.private = self.root/'private'
 
     def tearDown(self):
@@ -150,6 +164,49 @@ esac
                 self.assertIn(message.rsplit(' ', 1)[0] if message.endswith(('upper', 'quote')) else message, failed.stderr)
                 self.assertEqual(self.files(), before)
                 self.assertFalse(list(self.private.glob('.vault.*')))
+
+    def test_values_are_fetched_four_at_a_time(self):
+        (self.root/'barrier').mkdir()
+        result = self.run_fetch(BARRIER=str(self.root/'barrier'))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len((self.root/'created.fetched').read_text().split()), 8)
+        self.assertEqual(max(map(int, (self.root/'created.inflight').read_text().split())), 4)
+
+    def test_one_failing_value_fails_the_run_after_the_others_finish_and_moves_nothing(self):
+        self.assertEqual(self.run_fetch().returncode, 0)
+        before = self.files()
+        cases = [(name, how, message) for name, file in (('maps-store-password', 'store_password'),
+                                                         ('maps-client-key-secret', 'client_key_secret'),
+                                                         ('maps-areas-password', 'areas_password'))
+                 for how, message in (('fail', ''), ('empty', f'empty secret: {file}'), ('format', f'bad secret format: {file}'))]
+        cases.append(('maps-security-journal-key', 'fail', ''))
+        for name, how, message in cases:
+            with self.subTest(name=name, how=how):
+                (self.root/'created.finished').write_text('')
+                (self.root/'created.fetched').write_text('')
+                # Another password, so anything moved into place would show. Output goes to a file, not a pipe: a pipe would
+                # make this wait for a job the script had abandoned.
+                with (self.root/'stderr').open('w') as stderr:
+                    code = subprocess.run([str(ROOT/'scripts/deploy/vault_secrets.sh'), str(self.private)], stderr=stderr,
+                                          env={**self.env, 'PASSWORD_VALUE': 'f' * 64, 'BROKEN': name, 'BREAK': how}).returncode
+                finished = (self.root/'created.finished').read_text().split()
+                fetched = (self.root/'created.fetched').read_text().split()
+                self.assertEqual(code, 7 if how == 'fail' else 1)
+                self.assertIn(message, (self.root/'stderr').read_text())
+                self.assertEqual(sorted(finished), sorted(set(fetched) - {name}))
+                self.assertEqual(self.files(), before)
+                self.assertFalse(list(self.private.glob('.vault.*')))
+
+    def test_a_signal_removes_the_stage_only_after_every_fetch_job_has_ended(self):
+        process = subprocess.Popen([str(ROOT/'scripts/deploy/vault_secrets.sh'), str(self.private)], stderr=subprocess.DEVNULL,
+                                   env={**self.env, 'BROKEN': 'none'})  # every fetch takes 0.5 s and notes its end
+        fetched, deadline = self.root/'created.fetched', time.monotonic() + 10
+        while not (fetched.exists() and len(fetched.read_text().split()) == 4) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        process.terminate()
+        self.assertNotEqual(process.wait(10), 0)
+        self.assertEqual(sorted((self.root/'created.finished').read_text().split()), sorted(fetched.read_text().split()))
+        self.assertFalse(list(self.private.glob('.vault.*')))
 
     def test_missing_secret_preserves_previous_files(self):
         self.assertEqual(self.run_fetch().returncode, 0)

@@ -3,7 +3,7 @@
 
   python3 scripts/deploy/stack.py configure [--check|--expect-noop] [--fixtures DIR]
                                             # send non-secret configuration, the map-data fixtures and the web build
-  python3 scripts/deploy/stack.py up        # pull the pinned images, copy maps-db out of the tools image, start
+  python3 scripts/deploy/stack.py up        # one secrets pass; pull the pinned images, copy maps-db out of the tools image, start
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
   python3 scripts/deploy/stack.py verify [--phone N]  # through https://<public_hostname>: Cloudflare edge, origin lock;
                                             # on the VM: labouffe identity reachable over mTLS, strangers refused, no stand-in
@@ -17,6 +17,7 @@ scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed
 """
 import argparse
 import base64
+import concurrent.futures
 import contextlib
 import datetime
 import hashlib
@@ -73,7 +74,7 @@ class Timings:
 
     def __init__(self):
         self.started = self.mark = time.monotonic()
-        self.seconds, self.inside = {}, []
+        self.seconds, self.inside, self.beside_ms = {}, [], {}
 
     def _charge(self):
         now = time.monotonic()
@@ -92,9 +93,20 @@ class Timings:
             self._charge()
             self.inside.pop()
 
+    def beside(self, name, work, *args):
+        """Run `work` in a thread other than the parts' own: its duration is kept apart from them, so their sum still never
+        exceeds the whole."""
+        started = time.monotonic()
+        try:
+            return work(*args)
+        finally:
+            self.beside_ms[name] = round((time.monotonic() - started) * 1000)
+
     def record(self):
-        return dict(elapsed_ms=round((time.monotonic() - self.started) * 1000),
-                    stage_ms={name: int(seconds * 1000) for name, seconds in self.seconds.items()})
+        """Read once every thread given to `beside` has been joined."""
+        found = dict(elapsed_ms=round((time.monotonic() - self.started) * 1000),
+                     stage_ms={name: int(seconds * 1000) for name, seconds in self.seconds.items()})
+        return dict(found, beside_ms=dict(self.beside_ms)) if self.beside_ms else found
 
 
 # ---------------------------------------------------------------- Phase 4: configuration, secrets and certificates
@@ -583,58 +595,95 @@ def area_coverage():
     return document
 
 
-def maintain_secrets(config, target, check=False):
-    """Fetch Vault values and maintain VM-local certificates; checks return only names and safe metadata."""
+secrets_passes = []  # one entry per pass that reached the VM; a deploy's receipt counts its own
+
+
+def vault_environment(target):
+    """The exports vault_secrets.sh reads; refused before anything is sent."""
     identifiers = {name: target.get(name) for name in ('maps_vault_ocid', 'maps_compartment_ocid', 'maps_key_ocid')}
     if not all(identifiers.values()):
         raise CheckFailed('vault_identifiers_missing')
     coverage = area_coverage()
+    return f'''export MAPS_VAULT_OCID={identifiers['maps_vault_ocid']}
+export MAPS_COMPARTMENT_OCID={identifiers['maps_compartment_ocid']}
+export MAPS_KEY_OCID={identifiers['maps_key_ocid']}
+export MAPS_AREAS_COVERAGE_RELEASE={coverage['release_id']}
+export MAPS_AREAS_COVERAGE_KIND={coverage['source_kind']}'''
+
+
+def secrets_step(target, stage, body):
+    """One part of a secrets pass, as its own remote call; `body` ends by printing secrets_ok or `failed: <names>`."""
     script = f'''set -euo pipefail
 # Any other failing step names its line and exit code instead of a bare remote_failed (4 Dec 2026: the second fetch
 # of a deploy failed twice in a row while the same script passed on its own, with no cause left to read).
 trap 'echo "failed: secrets_line_${{LINENO}}_rc_$?"; exit 0' ERR
-export MAPS_VAULT_OCID={identifiers['maps_vault_ocid']}
-export MAPS_COMPARTMENT_OCID={identifiers['maps_compartment_ocid']}
-export MAPS_KEY_OCID={identifiers['maps_key_ocid']}
-export MAPS_AREAS_COVERAGE_RELEASE={coverage['release_id']}
-export MAPS_AREAS_COVERAGE_KIND={coverage['source_kind']}
-if [ {str(check).lower()} = false ]; then
-  # remote.run keeps no stderr, so each step names itself and its exit code on failure (3 Dec 2026: a bare
-  # remote_failed at this stage cleared on rerun with no cause left to read).
-  rc=0; {SERVER_REPO}/deploy/vault_secrets.sh {SERVER_RUNTIME}/private || rc=$?
-  [ "$rc" = 0 ] || {{ echo "failed: vault_fetch_rc_$rc"; exit 0; }}
-  {SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']} {config['certificate_ca_days']} || rc=$?
-  [ "$rc" = 0 ] || {{ echo "failed: internal_ca_rc_$rc"; exit 0; }}
-fi
-bad=""
+{body}
+'''
+    result = remote.run(target, script, 'stack_secrets', stage, timeout=300, root=True, retain_stderr=False)
+    if 'secrets_ok' not in result.splitlines():
+        # Only file names and counts are printed; never a value.
+        raise CheckFailed(' '.join(line for line in result.splitlines() if line.startswith('failed:')) or 'secrets_unconfirmed')
+    return result
+
+
+def secrets_vault(target):
+    """Fetch the Vault values into the VM's private directory."""
+    exports = vault_environment(target)
+    secrets_passes.append(None)
+    # remote.run keeps no stderr, so each step names itself and its exit code on failure (3 Dec 2026: a bare
+    # remote_failed at this stage cleared on rerun with no cause left to read).
+    secrets_step(target, 'vault', f'''{exports}
+rc=0; {SERVER_REPO}/deploy/vault_secrets.sh {SERVER_RUNTIME}/private || rc=$?
+[ "$rc" = 0 ] || {{ echo "failed: vault_fetch_rc_$rc"; exit 0; }}
+echo secrets_ok''')
+
+
+def secrets_certificates(config, target, check=False):
+    """Maintain the VM-local certificates (not with `check`), then check every private file's mode and owner."""
+    renew = '' if check else f'''rc=0
+{SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']} {config['certificate_ca_days']} || rc=$?
+[ "$rc" = 0 ] || {{ echo "failed: internal_ca_rc_$rc"; exit 0; }}
+'''
+    secrets_step(target, 'certificates', f'''{renew}bad=""
 for file in store_password relay_password client_key_secret martin_password areas_password relay-aes-key security-journal-key relay-dsn areas-dsn areas-config.json secrets.env; do
   [ -s {SERVER_RUNTIME}/private/$file ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/$file)" = 600:0 ] || bad="$bad bad_secret:$file"
 done
 [ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:{POSTGRES_UID} ] || bad="$bad bad_secret:database_password"
 [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/ca/key.pem)" = 400:0 ] || bad="$bad bad_secret:ca_key"
-# The CA key exists exactly once on the VM's filesystem (any size under 16 KiB: RSA-3072 PEM is about 2.5 KiB).
-digest=$(sha256sum {SERVER_RUNTIME}/private/ca/key.pem | cut -d' ' -f1)
+[ -z "$bad" ] && echo secrets_ok || echo "failed:$bad"''')
+
+
+def ca_key_search(target):
+    """The CA key exists exactly once on the VM's filesystem. Returns the count found, refusing any other than 1."""
+    result = secrets_step(target, 'ca_key_search', f'''digest=$(sha256sum {SERVER_RUNTIME}/private/ca/key.pem | cut -d' ' -f1)
+# A copy with the key's SHA-256 has exactly its byte size, so only files of that size are read and hashed.
+bytes=$(stat -c %s {SERVER_RUNTIME}/private/ca/key.pem)
+[ "${{bytes:-0}}" -gt 0 ] || {{ echo "failed: bad_secret:ca_key"; exit 0; }}
 # find exits 1 when a file it listed is gone before it is hashed. During a deploy (configure replaces files) that
 # failed this whole step under pipefail (4 Dec 2026, secrets_line_24_rc_1). The count is still exact for the files that
 # exist, and a broken scan counts 0, so its exit status is not the result. Its error lines (paths only) are kept.
-count=$( {{ find / -xdev -type f -size -16k -exec sha256sum {{}} + 2>{SERVER_RUNTIME}/ca-scan-errors.log || true; }} | awk -v d="$digest" '$1 == d {{n++}} END {{print n+0}}')
-[ "$count" = 1 ] || bad="$bad ca_key_not_unique:$count"
-[ -z "$bad" ] && echo secrets_ok || echo "failed:$bad"
-'''
-    result = remote.run(target, script, 'stack_secrets', 'check' if check else 'fetch', timeout=300, root=True,
-                        retain_stderr=False)
-    if 'secrets_ok' not in result.splitlines():
-        # Only file names and counts are printed; never a value.
-        raise CheckFailed(' '.join(line for line in result.splitlines() if line.startswith('failed:')) or 'secrets_unconfirmed')
+count=$( {{ find / -xdev -type f -size "${{bytes}}c" -exec sha256sum {{}} + 2>{SERVER_RUNTIME}/ca-scan-errors.log || true; }} | awk -v d="$digest" '$1 == d {{n++}} END {{print n+0}}')
+echo "ca_key_copies=$count"
+[ "$count" = 1 ] && echo secrets_ok || echo "failed: ca_key_not_unique:$count"''')
+    return int(next(line for line in result.splitlines() if line.startswith('ca_key_copies=')).split('=', 1)[1])
+
+
+def maintain_secrets(config, target, check=False):
+    """One whole pass: Vault values, VM-local certificates and the CA key search; checks return only names and safe
+    metadata. A deploy makes the same three calls itself, to run the search beside the image pull."""
+    if check:
+        vault_environment(target)
+    else:
+        secrets_vault(target)
+    secrets_certificates(config, target, check)
+    ca_key_search(target)
     if check and any('PRIVATE KEY-----' in path.read_text(errors='ignore') for path in RUNTIME.rglob('*') if path.is_file()):
         raise CheckFailed('mac_private_keys_remain')
-    return result
+    return 'secrets_ok'
 
 
-def up(config, target, images, timings=None):
-    timings = timings or Timings()
-    with timings.part('up_secrets'):
-        maintain_secrets(config, target)
+def up(config, target, images):
+    """Start the pinned images. It makes no secrets pass: the caller has just made one (run_deploy, the `up` action)."""
     found, failures = pins.load()
     if failures:
         raise CheckFailed('; '.join(failures))
@@ -1131,11 +1180,11 @@ def deploy(config, target, images, rollback=None):
     is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM.
     The calls share one SSH connection, opened by the first of them.
     A raising run carries `deploy_record` (stages reached, the stage it stopped in, a named error) for its receipt."""
-    stages, started, timings = {}, stamp(), Timings()
+    stages, started, timings, passes = {}, stamp(), Timings(), len(secrets_passes)
     try:
         with remote.shared_connection(target):
             outcome = run_deploy(config, target, images, rollback, stages, started, timings)
-        return dict(outcome, **timings.record())
+        return dict(outcome, secrets_passes=len(secrets_passes) - passes, **timings.record())
     except Exception as failure:
         if isinstance(failure, remote.RemoteError):
             error = f'remote:{failure.kind}'
@@ -1144,7 +1193,8 @@ def deploy(config, target, images, rollback=None):
         else:
             error = type(failure).__name__  # arbitrary exception text never reaches a receipt
         failure.deploy_record = dict(started=started, stages=dict(stages), rollback=rollback, passed=False,
-                                     failed_stage=operate.failed_stage(stages), error=error, **timings.record())
+                                     failed_stage=operate.failed_stage(stages), error=error,
+                                     secrets_passes=len(secrets_passes) - passes, **timings.record())
         raise
 
 
@@ -1185,21 +1235,30 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
         outcome = configure(config, target, images, None, timings)
         stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
         changed_paths = outcome.get('changed_paths', [])
-    # Before pull: compose resolves every variable, and secrets.env (written by the vault_secrets.sh configure just
-    # placed) must already hold any new secret variable. On 3 Dec the first deploy failed at pull on MAPS_MARTIN_DSN.
-    with timings.part('secrets'):
-        maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
-    with timings.part('pull'):
-        remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
-        pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
-        stages['pull'] = 'done' if pulled else 'reused'
+    # The deploy's one secrets pass, `up` included. Before pull: compose resolves every variable, and secrets.env (written
+    # by the vault_secrets.sh configure just placed) must already hold any new secret variable. On 3 Dec the first deploy
+    # failed at pull on MAPS_MARTIN_DSN.
+    with timings.part('secrets_vault'):
+        secrets_vault(target)  # idempotent; a rotated Vault value changes the generation below
+    with timings.part('secrets_certificates'):
+        secrets_certificates(config, target)
+    # The CA key search runs beside the pull, and starts only now: internal_ca.sh may just have rotated the key. Leaving
+    # the block joins the thread, so a failing pull waits for it and still raises its own error.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as worker:
+        search = worker.submit(timings.beside, 'ca_key_search', ca_key_search, target)
+        with timings.part('pull'):
+            remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
+            pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
+            stages['pull'] = 'done' if pulled else 'reused'
+        with timings.part('ca_key_search_wait'):
+            ca_key_copies = search.result()  # a refusal stops the deploy before anything decides on `up`
     with timings.part('up'):
         pinned = image_checks(running_images(target), images)
         healthy = status_checks(services(target))
         if generation_current(target) and all(pinned.values()) and all(healthy.values()):
             stages['up'] = 'reused'
         else:
-            up(config, target, images, timings)
+            up(config, target, images)
             stages['up'] = 'done'
     with timings.part('images'):
         checks = dict(status_checks(services(target)))
@@ -1225,6 +1284,7 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('inventory'):
         after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
     return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, changed_paths=changed_paths, containers_before=before,
+                ca_key_copies=ca_key_copies,
                 containers_after=after, recreated=sorted(n for n in after if before.get(n) != after[n]),
                 passed=all(checks.values()), checks=checks, **detail)
 
@@ -1463,6 +1523,7 @@ def main():
             results = reboot_check(config, target)
             print(receipt('reboot-check', dict(checks=results)))
         elif args.action == 'up':
+            maintain_secrets(config, target)
             outcome = up(config, target, images)
             results = status_checks(services(target))
             print(json.dumps(outcome))

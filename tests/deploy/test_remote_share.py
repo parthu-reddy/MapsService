@@ -236,7 +236,7 @@ class Deploy(Stubbed):
         self.assertTrue(all('ControlMaster=no' in argv for argv in self.executions()))
         self.assert_master_gone()
         self.assertEqual({k: v for k, v in outcome.items() if k not in stack.Timings().record()},
-                         dict(passed=True, checks={'192.0.2.1': ['done\n', 'done\n']}))
+                         dict(passed=True, checks={'192.0.2.1': ['done\n', 'done\n']}, secrets_passes=0))
 
     def test_a_refusing_gate_starts_no_ssh(self):
         with mock.patch.object(stack.operate, 'gates', return_value=['published_port:database']), \

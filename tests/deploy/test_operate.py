@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -92,7 +93,8 @@ class Gates(unittest.TestCase):
                 mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES), \
                 mock.patch.object(stack, 'remote_compose', side_effect=compose), \
                 mock.patch.object(stack, 'configure', side_effect=lambda *a: order.append('configure') or {'paths_changed': 0}), \
-                mock.patch.object(stack, 'maintain_secrets', side_effect=lambda *a: order.append('secrets')):
+                mock.patch.object(stack, 'secrets_vault', side_effect=lambda *a: order.append('secrets')), \
+                mock.patch.object(stack, 'secrets_certificates'), mock.patch.object(stack, 'ca_key_search'):
             with self.assertRaises(Stop):
                 stack.deploy(CONFIG, {}, IMAGES)
         self.assertLess(order.index('secrets'), order.index('pull'))
@@ -105,7 +107,7 @@ class Gates(unittest.TestCase):
 class SecretsFailure(unittest.TestCase):
     """The generated secrets script, run by bash with fake steps: a failing step is named with its exit code instead of
     surfacing as a bare remote_failed (remote.run keeps no stderr)."""
-    def run_with(self, vault_rc, ca_rc, runtime=None, path=None):
+    def run_with(self, vault_rc, ca_rc, runtime=None, path=None, call=lambda target: stack.maintain_secrets(CONFIG, target)):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp)/'deploy').mkdir()
             for name, rc in (('vault_secrets.sh', vault_rc), ('internal_ca.sh', ca_rc)):
@@ -122,9 +124,52 @@ class SecretsFailure(unittest.TestCase):
             target = dict(maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')
             with mock.patch.object(stack, 'SERVER_REPO', tmp), mock.patch.object(stack, 'SERVER_RUNTIME', runtime or tmp), \
                     mock.patch.object(stack.remote, 'run', side_effect=run):
-                with self.assertRaises(stack.CheckFailed) as caught:
-                    stack.maintain_secrets(CONFIG, target)
-            return str(caught.exception)
+                try:
+                    return call(target)
+                except stack.CheckFailed as failure:
+                    return str(failure)
+
+    def tree(self, tmp, key='CA KEY BYTES'):
+        """A scratch VM filesystem holding the CA key, and a PATH with GNU `stat -c %s` and a logging `sha256sum`."""
+        root, fake = Path(tmp)/'root', Path(tmp)/'bin'
+        (root/'private/ca').mkdir(parents=True)
+        (root/'private/ca/key.pem').write_text(key)
+        fake.mkdir()
+        (fake/'stat').write_text('#!/bin/sh\nwc -c < "$3" | tr -d " "\n')
+        (fake/'sha256sum').write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" >> "{tmp}/hashed"\nexec shasum -a 256 "$@"\n')
+        for name in ('stat', 'sha256sum'):
+            (fake/name).chmod(0o755)
+        return root, f"{fake}:{os.environ['PATH']}"
+
+    def search(self, root, path):
+        """The real CA key search script under bash, its `find /` pointed at the scratch tree."""
+        def call(target):
+            through = stack.remote.run.side_effect
+
+            def scratch(target, script, *args, **kwargs):
+                self.assertEqual(script.count('find / -xdev'), 1)
+                return through(target, script.replace('find / -xdev', f'find {root} -xdev'), *args, **kwargs)
+            with mock.patch.object(stack.remote, 'run', side_effect=scratch):
+                return stack.ca_key_search(target)
+        return self.run_with(0, 0, runtime=str(root), path=path, call=call)
+
+    def test_the_ca_key_search_counts_every_copy_and_only_hashes_files_of_the_keys_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, path = self.tree(tmp)
+            (root/'other').write_text('CA KEY BYTEZ')  # the same size, different bytes
+            (root/'longer').write_text('CA KEY BYTES and more')
+            self.assertEqual(self.search(root, path), 1)
+            hashed = (Path(tmp)/'hashed').read_text()
+            self.assertIn(str(root/'other'), hashed)
+            self.assertNotIn('longer', hashed)
+            (root/'var').mkdir()
+            shutil.copy(root/'private/ca/key.pem', root/'var/copy')
+            self.assertEqual(self.search(root, path), 'failed: ca_key_not_unique:2')
+
+    def test_an_empty_ca_key_is_refused_before_the_search(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, path = self.tree(tmp, key='')
+            self.assertEqual(self.search(root, path), 'failed: bad_secret:ca_key')
 
     def test_each_step_is_named_with_its_exit_code(self):
         self.assertEqual(self.run_with(3, 0), 'failed: vault_fetch_rc_3')
@@ -133,24 +178,19 @@ class SecretsFailure(unittest.TestCase):
     def test_a_file_vanishing_during_the_ca_key_scan_does_not_fail_the_step(self):
         # find exits 1 when a listed file disappears before it is hashed (configure replaces files during a deploy).
         with tempfile.TemporaryDirectory() as tmp:
-            key = Path(tmp)/'private/ca/key.pem'
-            key.parent.mkdir(parents=True)
-            key.write_text('key')
+            root, path = self.tree(tmp, key='key')
             digest = hashlib.sha256(b'key').hexdigest()
             fake = Path(tmp)/'bin'
-            fake.mkdir()
-            (fake/'find').write_text(f'#!/bin/sh\necho "{digest}  {key}"\necho "find: gone" >&2\nexit 1\n')
+            (fake/'find').write_text(f'#!/bin/sh\necho "{digest}  {root}/private/ca/key.pem"\necho "find: gone" >&2\nexit 1\n')
             (fake/'find').chmod(0o755)
-            (fake/'sha256sum').write_text(f'#!/bin/sh\necho "{digest}  $1"\n')
-            (fake/'sha256sum').chmod(0o755)
-            outcome = self.run_with(0, 0, runtime=tmp, path=f'{fake}:/usr/bin:/bin')
-        # The step reaches its own result (here the fake runtime's missing secrets), not a failure of the scan line.
-        self.assertNotIn('secrets_line_', outcome)
-        self.assertNotIn('ca_key_not_unique', outcome)
+            outcome = self.run_with(0, 0, runtime=str(root), path=path, call=stack.ca_key_search)
+        self.assertEqual(outcome, 1)  # the count, not a failure of the scan line
 
     def test_a_later_failing_step_names_its_line(self):
-        # Both steps pass but the fake runtime holds no CA key, so hashing it fails after them.
-        self.assertRegex(self.run_with(0, 0), r'^failed: secrets_line_[0-9]+_rc_[1-9][0-9]*$')
+        # Both steps pass but the fake runtime holds none of the files, so the checks name them, and the search (which
+        # hashes the missing CA key) names its failing line.
+        self.assertRegex(self.run_with(0, 0), r'^failed: bad_secret:store_password .* bad_secret:ca_key$')
+        self.assertRegex(self.run_with(0, 0, call=stack.ca_key_search), r'^failed: secrets_line_[0-9]+_rc_[1-9][0-9]*$')
 
 
 class Reuse(unittest.TestCase):
@@ -180,21 +220,99 @@ class Reuse(unittest.TestCase):
 
 
 class Order(unittest.TestCase):
-    def test_secrets_are_refreshed_after_configure_and_before_pull(self):
-        calls = []
+    """The deploy's one secrets pass: Vault and certificates before the pull, the CA key search beside it and done before
+    anything decides on `up`."""
+    def deploy(self, search=None, pull=None):
+        calls, pulling, searching, up_called = [], threading.Event(), threading.Event(), threading.Event()
         record = lambda name, value=None: (lambda *a, **k: calls.append(name) or value)
+
+        def compose(target, script, operation, stage, **kwargs):
+            calls.append(stage)
+            if stage == 'pull':
+                pulling.set()
+                self.assertTrue(searching.wait(5), 'the CA key search does not run beside the pull')
+                if pull:
+                    raise pull
+            return ''
+
+        def searched(target):
+            calls.append('search')
+            searching.set()
+            self.assertTrue(pulling.wait(5), 'the pull does not run beside the CA key search')
+            up_called.wait(0.3)  # a deploy that did not wait for this search would reach `up` meanwhile
+            calls.append('searched')
+            if search:
+                raise search
+            return 1
+
+        def up(*args):
+            calls.append('up')
+            up_called.set()
+        threads = threading.active_count()
         with mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
-                mock.patch.object(stack, 'remote_compose', side_effect=lambda t, script, op, stage, **k: calls.append(stage) or ''), \
+                mock.patch.object(stack, 'remote_compose', side_effect=compose), \
                 mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES), \
                 mock.patch.object(stack, 'configure', record('configure', {'paths_changed': 0})), \
-                mock.patch.object(stack, 'maintain_secrets', record('secrets')), \
+                mock.patch.object(stack, 'secrets_vault', record('vault')), \
+                mock.patch.object(stack, 'secrets_certificates', record('certificates')), \
+                mock.patch.object(stack, 'ca_key_search', searched), \
                 mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
-                mock.patch.object(stack, 'generation_current', return_value=False), mock.patch.object(stack, 'up', record('up')), \
+                mock.patch.object(stack, 'generation_current', return_value=False), mock.patch.object(stack, 'up', up), \
                 mock.patch.object(stack, 'public_verify', return_value=({}, {})), mock.patch.object(stack, 'map_verify', return_value={}):
-            stack.deploy(CONFIG, {}, IMAGES)
-        self.assertLess(calls.index('configure'), calls.index('secrets'))
-        self.assertLess(calls.index('secrets'), calls.index('pull'))
+            try:
+                return calls, stack.deploy(CONFIG, {}, IMAGES)
+            except Exception as failure:
+                return calls, failure
+            finally:
+                self.assertEqual(threading.active_count(), threads, 'a thread outlived the deploy')
+
+    def test_secrets_are_refreshed_after_configure_and_before_pull(self):
+        calls, outcome = self.deploy()
+        self.assertEqual(outcome['ca_key_copies'], 1)
+        self.assertLess(calls.index('configure'), calls.index('vault'))
+        self.assertLess(calls.index('vault'), calls.index('certificates'))
+        self.assertLess(calls.index('certificates'), calls.index('pull'))
+        self.assertLess(calls.index('certificates'), calls.index('search'))
         self.assertLess(calls.index('pull'), calls.index('up'))
+        self.assertLess(calls.index('searched'), calls.index('up'))
+
+    def test_a_failing_ca_key_search_stops_the_deploy_before_up(self):
+        calls, failure = self.deploy(search=stack.CheckFailed('failed: ca_key_not_unique:2'))
+        self.assertNotIn('up', calls)
+        record = failure.deploy_record
+        self.assertEqual((record['failed_stage'], record['error']), ('up', 'failed: ca_key_not_unique:2'))
+        self.assertIn('ca_key_search', record['beside_ms'])
+
+    def test_a_failing_pull_waits_for_the_search_and_keeps_its_own_error(self):
+        for search in (None, stack.CheckFailed('failed: ca_key_not_unique:2')):
+            with self.subTest(search=search):
+                calls, failure = self.deploy(search=search, pull=stack.remote.RemoteError('timeout'))
+                self.assertEqual(calls[-1], 'searched')  # joined before the deploy raised
+                self.assertNotIn('up', calls)
+                self.assertEqual(failure.deploy_record['error'], 'remote:timeout')
+                self.assertIn('ca_key_search', failure.deploy_record['beside_ms'])
+
+    def test_the_up_action_makes_one_secrets_pass_of_its_own(self):
+        stages = []
+
+        def run(target, script, operation, stage, **kwargs):
+            stages.append(stage)
+            return 'ca_key_copies=1\nsecrets_ok' if operation == 'stack_secrets' else ''
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as patches:
+            patches.enter_context(mock.patch.multiple(stack, RUNTIME=Path(tmp)/'runtime', services=mock.DEFAULT,
+                                                      status_checks=mock.Mock(return_value={}), receipt=mock.Mock(return_value=''),
+                                                      up_script=mock.Mock(return_value='script')))
+            patches.enter_context(mock.patch.object(stack.lis, 'RUNTIME'))
+            patches.enter_context(mock.patch.object(stack.remote, 'load_target', return_value=dict(
+                maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')))
+            patches.enter_context(mock.patch.object(stack.remote, 'run', side_effect=run))
+            patches.enter_context(mock.patch.object(stack.pins, 'compose_images', return_value={}))
+            patches.enter_context(mock.patch.object(stack.pins, 'load', return_value=({'tools': {}}, [])))
+            patches.enter_context(mock.patch.object(stack.pins, 'reference', return_value='tools@sha256:0'))
+            patches.enter_context(mock.patch.object(sys, 'argv', ['stack.py', 'up']))
+            patches.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            self.assertEqual(stack.main(), 0)
+        self.assertEqual(stages, ['vault', 'certificates', 'ca_key_search', 'compose_up'])
 
 
 class IdentityChecksEverywhere(unittest.TestCase):
@@ -217,7 +335,8 @@ class IdentityChecksEverywhere(unittest.TestCase):
             stack_.enter_context(mock.patch.object(stack, 'remote_compose', return_value=''))
             stack_.enter_context(mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES))
             stack_.enter_context(mock.patch.object(stack, 'configure', return_value={'paths_changed': 0}))
-            stack_.enter_context(mock.patch.object(stack, 'maintain_secrets'))
+            stack_.enter_context(mock.patch.multiple(stack, secrets_vault=mock.DEFAULT, secrets_certificates=mock.DEFAULT,
+                                                     ca_key_search=mock.Mock(return_value=1)))
             stack_.enter_context(mock.patch.object(stack, 'running_images', return_value={}))
             stack_.enter_context(mock.patch.object(stack, 'generation_current', return_value=True))
             stack_.enter_context(mock.patch.object(stack, 'status_checks', return_value={}))
@@ -407,11 +526,23 @@ class DeployLog(unittest.TestCase):
 
 class DeployTimings(unittest.TestCase):
     """The deploy receipt says where the time went: exclusive parts, so their sum never exceeds the whole."""
-    SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets=7, pull=11, up=13, up_secrets=17, images=19,
-                   utc=23, backups=29, public_checks=31, map_checks=37, identity_checks=41)
+    SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets_vault=7, secrets_certificates=17, pull=11,
+                   ca_key_search_wait=5, up=13, images=19, utc=23, backups=29, public_checks=31, map_checks=37,
+                   identity_checks=41)
 
     def deploy(self, fail_up=False):
-        now = [0.0]
+        now, self.secrets_calls = [0.0], []
+        # The fake clock is moved by one thread at a time: the search starts, the pull takes its 11 s beside it, and the
+        # search's last 5 s pass while the deploy waits for it.
+        searching, waiting = threading.Event(), threading.Event()
+
+        class Watched(stack.Timings):
+            @contextlib.contextmanager
+            def part(self, name):
+                with super().part(name):
+                    if name == 'ca_key_search_wait':
+                        waiting.set()
+                    yield
 
         def takes(seconds, value=None):
             def fake(*args, **kwargs):
@@ -420,6 +551,8 @@ class DeployTimings(unittest.TestCase):
             return fake
 
         def compose(target, script, operation, stage, **kwargs):
+            if stage == 'pull':
+                self.assertTrue(searching.wait(5))
             now[0] += dict(containers=1.5, pull=11, utc=23)[stage]
             return ''
 
@@ -429,15 +562,20 @@ class DeployTimings(unittest.TestCase):
                 if fail_up:
                     raise stack.remote.RemoteError('remote_failed')
                 return 'recreated=1'
+            if operation == 'stack_secrets':
+                self.secrets_calls.append(stage)
+                if stage == 'ca_key_search':
+                    searching.set()
+                    self.assertTrue(waiting.wait(5))
+                    now[0] += 5
+                    return 'ca_key_copies=1\nsecrets_ok'
+                now[0] += dict(vault=7, certificates=17)[stage]
+                return 'secrets_ok'
             return BASEMAP_BYTES if stage == 'basemap_size' else ''
-        secrets_calls = []
-
-        def secrets(*args, **kwargs):
-            secrets_calls.append(None)
-            now[0] += 7 if len(secrets_calls) == 1 else 17
         fakes = dict(require_basemap_fits=takes(2), remote_compose=compose, map_data=takes(1, dict(release='r', snapshot_sha256='s')),
                      build_web=takes(70, True), managed=takes(1, {}), remote_listing=takes(1, {}), place=takes(2, 0),
-                     differences=takes(0, ['x']), maintain_secrets=secrets, running_images=takes(0, {}), services=takes(0, {}),
+                     differences=takes(0, ['x']), Timings=Watched, area_coverage=takes(0, dict(release_id='r', source_kind='admitted')),
+                     running_images=takes(0, {}), services=takes(0, {}),
                      image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), generation_current=takes(0, False),
                      up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
                      schedule_backups=takes(29, {}), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
@@ -452,7 +590,8 @@ class DeployTimings(unittest.TestCase):
             patches.enter_context(mock.patch.object(stack.operate, 'utc_checks', return_value={}))
             patches.enter_context(mock.patch.object(stack, 'environment', return_value='A=1'))
             patches.enter_context(contextlib.redirect_stderr(io.StringIO()))
-            return stack.deploy(CONFIG, {}, IMAGES)
+            target = dict(maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')
+            return stack.deploy(CONFIG, target, IMAGES)
 
     def test_every_part_is_timed_once_and_they_explain_the_whole_deploy(self):
         outcome = self.deploy()
@@ -465,6 +604,10 @@ class DeployTimings(unittest.TestCase):
         self.assertGreaterEqual(total, 0.95 * outcome['elapsed_ms'])
         self.assertEqual(set(outcome['stages']), set(operate.STAGES))
         self.assertEqual((outcome['stages']['configure'], outcome['stages']['up']), ('done', 'done'))
+        # One secrets pass for the whole deploy, `up` included; the search's own time is beside the parts, not one of them.
+        self.assertEqual(self.secrets_calls, ['vault', 'certificates', 'ca_key_search'])
+        self.assertEqual((outcome['secrets_passes'], outcome['ca_key_copies']), (1, 1))
+        self.assertEqual(outcome['beside_ms'], dict(ca_key_search=16000))
 
     def test_a_deploy_failing_in_up_keeps_the_times_so_far(self):
         with self.assertRaises(stack.remote.RemoteError) as caught:
@@ -472,8 +615,10 @@ class DeployTimings(unittest.TestCase):
         record = caught.exception.deploy_record
         self.assertEqual(record['failed_stage'], 'up')
         self.assertEqual(list(record['stage_ms']),
-                         ['gates', 'inventory', 'configure', 'web_build', 'secrets', 'pull', 'up', 'up_secrets'])
+                         ['gates', 'inventory', 'configure', 'web_build', 'secrets_vault', 'secrets_certificates', 'pull',
+                          'ca_key_search_wait', 'up'])
         self.assertEqual((record['stage_ms']['web_build'], record['stage_ms']['up']), (70000, 22500))
+        self.assertEqual((record['beside_ms'], record['secrets_passes']), (dict(ca_key_search=16000), 1))
         self.assertEqual(sum(record['stage_ms'].values()), record['elapsed_ms'])
 
 
