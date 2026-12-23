@@ -25,9 +25,14 @@ MODULE = 'mapsservice.local/maps'
 
 
 def git(repo, *args, env=None, data=None):
-    return subprocess.run(['git', '-C', str(repo), '-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false',
-                           '-c', 'core.autocrlf=false', *args], check=True, capture_output=True, text=True,
-                          input=data, env=env).stdout.strip()
+    # No background maintenance in a repository that is changed again at once, and git's own words when it refuses: on 23
+    # December one commit ended with 128 on a busy Mac and the log did not say why.
+    done = subprocess.run(['git', '-C', str(repo), '-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false',
+                           '-c', 'core.autocrlf=false', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', *args],
+                          capture_output=True, text=True, input=data, env=env)
+    if done.returncode:
+        raise RuntimeError(f'git {" ".join(args)} ended with {done.returncode}: {done.stderr.strip()}')
+    return done.stdout.strip()
 
 
 def temporary(case_or_class, prefix):
