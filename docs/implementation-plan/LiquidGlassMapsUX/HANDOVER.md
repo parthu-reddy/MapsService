@@ -21,6 +21,14 @@ Ask these together, once, when nothing else can go on. None is approved.
 5. Download seven Noto font files (Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi, Odia) from the `notofonts/noto-fonts` commit already pinned in
    `experiments/P02/cartographic/fonts/font-lock.json`. P8.3 and the pictures of P8.5 wait for them. They are not on this Mac.
 
+## CI/CD phase 7 goes out in the same ship
+
+Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user's wish for one ship. It approves no push and no ship.
+
+- After the last UI package is committed and before the main checks: `git merge --no-ff refs/heads/claude/pipeline-phase-7-02e2dd` (`cdfaeb82f`, `ae8019b0d`).
+- Then run once: `python3 -m unittest tests.deploy.test_ship`, `python3 scripts/testing/pipeline_plan.py`, `python3 scripts/dev/repository_guard.py`.
+- Leave P7.2 and P7.4 of FasterPipeline open. The shared ship is the first of the two they measure: keep its receipt.
+
 ## At the ship
 
 - Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
