@@ -1,10 +1,14 @@
 import {useCallback,useEffect,useLayoutEffect,useReducer,useRef,useState,type RefObject} from 'react';
 import type {Detent} from '@labouffe/ui';
+import {DIALOG,typing} from './shortcuts';
 import {historyStep,HOME,levelOf,navigate,readEntry,type Level} from './navigation';
 
 /** The sheet's levels, mirrored in the browser's history so that a phone's Back button closes one, and the focus that
  * goes to a level's heading when it opens and back to whatever opened it when it closes. */
-export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>){
+export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
+ /** Escape on the first level, where there is nothing to close. */
+ escapedHome:()=>void){
+ const atHome=useRef(escapedHome);atHome.current=escapedHome;
  // After a reload the browser is still at the entry this page wrote, with the ones before it, so its stack is taken up again.
  const [entry]=useState(()=>readEntry(history.state));
  const [state,dispatch]=useReducer(navigate,start,level=>entry?navigate(HOME,{type:'restored',stack:entry}):navigate(HOME,{type:'open',level}));
@@ -34,7 +38,11 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>){
  // Inside the sheet the sheet answers Escape itself. From the map or the search pill it closes a level too, unless a
  // dialog over the page is what Escape is for.
  useEffect(()=>{
-  const pressed=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open],[aria-modal=true]'))dispatch({type:'back'});};
+  const pressed=(event:KeyboardEvent)=>{
+   if(event.key!=='Escape'||event.defaultPrevented||document.querySelector(DIALOG))return;
+   if(latest.current.length===1&&!event.repeat&&!typing(event.target as HTMLElement|null))atHome.current();
+   dispatch({type:'back'});
+  };
   window.addEventListener('keydown',pressed);return()=>window.removeEventListener('keydown',pressed);
  },[]);
 

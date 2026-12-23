@@ -12,7 +12,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       sets the pattern the next packages copy.
 - [x] **P4.3 · Sonnet** (after P4.2): `useMapStyle`: switch theme and coverage with `setStyle`, no map rebuild; overlays
       return on `style.load` (CP-012 test).
-- [ ] **P4.4 · Sonnet** (after P4.2): `ControlCluster` and `KeyboardHelp`, with every shortcut in plan §2.
+- [x] **P4.4 · Sonnet** (after P4.2): `ControlCluster` and `KeyboardHelp`, with every shortcut in plan §2.
 - [ ] **P4.5 · Sonnet** (after P4.3): `LayersSheet`: style, coverage, elevation, roads, POIs, areas, states, highway
       classes.
 - [ ] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
@@ -72,3 +72,20 @@ on Chromium desktop and WebKit iPhone emulation. Two planted defects caught in t
 Not covered: a theme change while a tile request is held. `workspace.spec.ts` has that case ("late tile response…") but still looks for the sidebar, so
 P4.9 must bring it back. First failures kept: the first version of the test changed a filter after selecting, which drops the selection by design; on
 the phone profile it tapped before the sheet had come to rest.
+
+## P4.4, 23 December 2026
+
+`ControlCluster.tsx` is one glass surface with Locate, Layers, Reset north (while turned), Tilt, Fit India, and on wide screens zoom and Keyboard
+shortcuts; MapLibre's own buttons are gone. `shortcuts.ts` decides what `/`, `L`, `G` and `?` mean; they can be switched off in `KeyboardHelp.tsx`.
+
+- Locate flies to the fix and shows a dot in its circle of accuracy. Pressed again, it follows the device until a drag, another move that leaves the fix
+  off-centre, Escape on Explore, Clear, a refusal or a change of coverage. Positions are kept only in the marker and the camera.
+- A failed request is seen in the same toast as a map failure. "View sharing is paused" is now only read out after a good fix: P4.7 must show the reason
+  beside the disabled share button.
+- The review removed `interrupt()`: a theme change no longer rebuilds the map, so it no longer cancels a request or stops following.
+
+Verified: type check; 216 map unit tests; the gate, tag and guard tests; startup JavaScript 382.1 of 410 KiB; all shell tests on Chromium desktop and WebKit
+iPhone emulation, and after the review the two affected ones again. Defects caught in the browser: the agent's own, and a drag that did not end following.
+
+Not covered in a browser: a fix outside the coverage, and a device heading (both have unit tests of their logic). First failures kept: following ended on a
+passing "position unavailable" (fixed); the other failed runs were the test's own assumptions or time-outs while other sessions loaded the Mac.

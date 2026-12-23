@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
-import {addProtocol,AttributionControl,LngLat,Map as MapGL,NavigationControl,ScaleControl,type RequestParameters,type StyleSpecification} from 'maplibre-gl';
+import {addProtocol,AttributionControl,LngLat,Map as MapGL,ScaleControl,type RequestParameters,type StyleSpecification} from 'maplibre-gl';
 import {countryStyle} from '../countryStyle';
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
@@ -57,7 +57,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
      transformRequest:raw=>{const url=approvedResource(raw,from);return {url:checked.owns(url)?checked.url(url):url,credentials:'omit'} as unknown as RequestParameters;}});}catch{checked.mapLoad('graphics_unavailable');throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
     const current=m;
     current.once('load',()=>{if(live()&&!broken)checked.mapLoad(null);});
-    observeMapResources(current,'workspace');map.current=current;setInstance(current);current.addControl(new NavigationControl({visualizePitch:true}));current.addControl(new ScaleControl({unit:'metric'}));current.addControl(new AttributionControl({compact:false}));
+    observeMapResources(current,'workspace');map.current=current;setInstance(current);current.addControl(new ScaleControl({unit:'metric'}));current.addControl(new AttributionControl({compact:false}));
     current.getCanvas().setAttribute('aria-label','Interactive public map');current.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     if(isCountry&&fitCountry.current){fitCountry.current=false;current.once('load',()=>{if(live())current.fitBounds(INDIA,{padding:35,duration:0});});}
     let interactive=false,graphicsLost=false,refreshStates=true,switching=false,pending:AbortController|undefined;
@@ -89,7 +89,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
     current.on('movestart',event=>{if(live()&&!madeRoom(event)){interactive=false;setReady(false);setStatus('Updating map view…');selection.moved();}});
     current.on('moveend',()=>{if(!live())return;refreshStates=true;camera.setView(viewOf(current,chosen.current));camera.setShare('');});
     current.on('click',event=>{if(live())gestures.press(current,event,interactive);});
-    // Permission is requested only by the Locate button. No watchPosition.
+    // Permission is requested only by the Locate button, and a position is watched only while it follows.
    }catch(error){if(live()&&!abort.signal.aborted)fail(error instanceof Error?error.message:'Map unavailable. Retry map.');}
   })();
   return ()=>{epoch.current.next();abort.abort();restyle.current=null;place.detach();m?.remove();verified?.close();map.current=null;style.styled.current=null;setInstance(null);};

@@ -1,6 +1,6 @@
 import type {ReleaseClient} from '../map/release';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {CircleUser,CornerUpRight,Layers,Search} from 'lucide-react';
+import {CircleUser,CornerUpRight,Search} from 'lucide-react';
 import {Button,IconButton,Surface,surfaceStyle} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -14,12 +14,16 @@ import {useMapInstance} from '../map/useMapInstance';
 import {useMapStyle} from '../map/useMapStyle';
 import {useSelection} from '../map/useSelection';
 import {useSession} from '../Session';
+import {useOnceNeeded} from '../lazy-panel';
+import {ControlCluster} from './ControlCluster';
+import {KeyboardHelp} from './LazyKeyboardHelp';
 import type {Connection} from './Levels';
 import {Levels} from './LazyLevels';
 import type {Level} from './navigation';
 import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,WIDE} from './space';
 import {useMediaQuery} from './useMediaQuery';
 import {useNavigation} from './useNavigation';
+import {keepSingleKeys,singleKeys,useShortcuts} from './shortcuts';
 // The typeface the shared tokens name, served from Maps itself.
 import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
@@ -52,9 +56,15 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const gestures=useMapGestures({wait:selected.notReady,coordinate:camera.pickCoordinate,select:(at,point)=>tapped.current(selected.press(at,point))}),{picker,setPicker}=gestures;
  const {instance,country,status,failed,ready,retry}=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
  function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
- function changeTheme(next:Theme){if(next!==theme){place.interrupt();camera.setView({...camera.viewRef.current,theme:next});style.setTheme(next);}}
+ function changeTheme(next:Theme){if(next!==theme){camera.setView({...camera.viewRef.current,theme:next});style.setTheme(next);}}
  function browseFeatures(){const current=map.current;if(current&&style.styled.current===current)selected.browse(current);}
- const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading),{level,detent,open,back,setDetent}=navigation;
+ const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,detent,open,back,setDetent}=navigation;
+ const [help,setHelp]=useState(false),[single,setSingle]=useState(singleKeys),helpNeeded=useOnceNeeded(()=>help);
+ const chooseSingle=(on:boolean)=>{keepSingleKeys(on);setSingle(on);};
+ // Search opens its level and then takes the field, after the level's heading has taken focus.
+ const [searching,setSearching]=useState(0);
+ useEffect(()=>{if(searching)document.getElementById('place-query')?.focus();},[searching]);
+ useShortcuts({search:()=>{open('results');setSearching(n=>n+1);},layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},help:()=>setHelp(true)},single);
  // A panel that is waiting for a point owns the next tap, so a tap opens the place only where no panel can be waiting.
  tapped.current=hit=>{if(picker!==null)return;if(hit){if(['home','results','place','layers'].includes(level))open('place');}else if(level==='place')back();};
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
@@ -72,10 +82,16 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    <IconButton surface="none" label="Directions" onClick={()=>open('directions')}><CornerUpRight size={20}/></IconButton>
    {!publicOnly&&<IconButton surface="none" label={accountMessage?'Account, needs attention':'Account'} data-attention={!!accountMessage||undefined} onClick={()=>open('account')}><CircleUser size={22}/></IconButton>}
   </Surface>
-  <div className="map-controls"><IconButton size={48} label="Layers" onClick={()=>open('layers')}><Layers size={22}/></IconButton></div>
-  {/* One live region for both: read out while all is well, and seen as well once the map needs the visitor. */}
-  <div className={failed?'map-toast':'sr-only'} data-surface={failed?'glass-float':undefined} style={failed?surfaceStyle({variant:'glass-float',radius:'lg',elevation:3}):undefined}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button size="sm" variant="secondary" onClick={retry}>Retry map</Button>}</div>
+  <ControlCluster map={instance} ready={ready} bearing={view.bearing} pitch={view.pitch} isCountry={isCountry} wide={wide} place={place} openLayers={()=>open('layers')} openHelp={()=>setHelp(true)}/>
+  <p id="map-keyboard-help" className="sr-only">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and Browse visible features for a keyboard alternative.</p>
+  {/* One toast for the map and the location: each is read out while all is well, and seen as well once it needs the
+    visitor. A dialog over it is glass already, so it is then solid. */}
+  <div className={failed||place.problem?'map-toast':'sr-only'} data-surface={(failed||place.problem)&&!help?'glass-float':undefined} style={failed||place.problem?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
+   <div className={failed?undefined:'sr-only'}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button size="sm" variant="secondary" onClick={retry}>Retry map</Button>}</div>
+   <div className={place.problem?undefined:'sr-only'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button size="sm" variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
+  </div>
+  {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,changeTheme,browseFeatures,
-   instance,country,ready,map,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal}}/></div>
+   instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }

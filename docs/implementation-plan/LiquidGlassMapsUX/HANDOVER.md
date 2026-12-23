@@ -26,16 +26,16 @@ files; message the CI/CD session only when one of you must act or wait. This app
 - **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
 - **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
 
-## Next: P4.4 to P4.11
+## Next: P4.5 to P4.11
 
-- P4.4 to P4.7 all edit `shell/Levels.tsx` or `Shell.tsx`: run them one at a time. Sonnet builds, Opus briefs, reviews, plants a defect and commits.
+- P4.5 to P4.7 all edit `shell/Levels.tsx` or `Shell.tsx`: run them one at a time. Sonnet builds, Opus briefs, reviews, plants a defect and commits.
 - **P4.3 is done**: a theme change restyles the map in place; a coverage change still builds a new one. The shell itself stays light in the dark style.
-- P4.4: MapLibre's own zoom and compass buttons still show, below the Layers button. The cluster replaces both and is one glass surface.
+- **P4.4 is done**: the control cluster, following, single-key shortcuts and their help. A new shortcut goes in `shell/shortcuts.ts` and `KeyboardHelp.tsx`.
 - P4.7: `Selection status` and the visible-feature list are in the home level; the place level is the old inspector's text.
 - P4.8: `workspace.css` still holds the panels' own rules, with literal colours. The panels need them until phases 5 to 7, so move them to tokens
   instead of deleting them. `style.css` now styles only the placeholder screen and `.account`.
 - P4.7: a tapped feature has no highlight yet (plan section 4); a full style replacement drops `feature-state`, so set it again on `style.load`.
-- P4.9: the older browser specs look for the sidebar and must open the right level first. They were **not run** after P4.2. In WebKit the native
+- P4.9: MapLibre's compass and zoom buttons had other names, and phones now have no zoom buttons: change those selectors. The older browser specs look for the sidebar and must open the right level first. They were **not run** after P4.2. In WebKit the native
   selects are only 20 px high.
 - **Do not push to `main` between P4.2 and P4.9.** P4.12 needs the user's new yes.
 

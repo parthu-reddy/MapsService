@@ -97,3 +97,47 @@ test('a style change keeps the map, the selection and the filters',async({page})
  await open();await page.getByRole('button',{name:'Streets',exact:true}).click();await dark.click();
  await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(dark).toHaveAttribute('aria-pressed','true');expect(await contexts()).toBe(1);
 });
+test('the controls and the keyboard do the same things',async({page,context},info)=>{
+ await context.grantPermissions(['geolocation']);const at=(longitude:number)=>context.setGeolocation({longitude,latitude:12.975,accuracy:200});
+ await at(77.6);
+ // As in the location specs: a pinned engine's synthetic fix can be dated ahead of the page clock.
+ await page.addInitScript(()=>{const geo=navigator.geolocation,once=geo.getCurrentPosition.bind(geo),watch=geo.watchPosition.bind(geo),now=(ok:PositionCallback):PositionCallback=>fix=>ok({coords:fix.coords,timestamp:Date.now()} as GeolocationPosition);
+  geo.getCurrentPosition=(ok,err,options)=>once(now(ok),err,options);geo.watchPosition=(ok,err,options)=>watch(now(ok),err,options);});
+ // Camera moves and springs jump, which keeps this long walk inside its time.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto(url+'?lon=77.6&lat=12.975&z=15');await ready(page);
+ const controls=page.getByRole('group',{name:'Map controls'}),button=(name:string)=>controls.getByRole('button',{name,exact:true}),canvas=page.locator('.map-canvas canvas'),view=page.getByLabel('Map view');
+ const home=async()=>{await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');};
+ await button('Layers').click();await expect(title(page)).toHaveText('Layers');await home();
+ await canvas.focus();await page.keyboard.press('l');await expect(title(page)).toHaveText('Layers');await home();
+ // This release has no place search, so there is no search field to take focus: the level's heading keeps it.
+ await canvas.focus();await page.keyboard.press('/');await expect(title(page)).toHaveText('Search');await expect(title(page)).toBeFocused();await home();
+ const field=page.getByLabel('Longitude',{exact:true});await raise(page);await field.fill('');await field.press('l');await expect(field).toHaveValue('l');await expect(title(page)).toHaveText('Explore');
+ // The dialog closes alone, and the level under it stays.
+ await button('Layers').click();await canvas.focus();await page.keyboard.press('?');const help=page.getByRole('dialog',{name:'Keyboard shortcuts'});await expect(help).toBeVisible();
+ await page.screenshot({path:info.outputPath('help.png'),animations:'disabled'});
+ const single=help.getByRole('switch',{name:'Single-key shortcuts'});await single.click();await expect(single).toHaveAttribute('aria-checked','false');
+ await page.keyboard.press('Escape');await expect(help).toHaveCount(0);await expect(title(page)).toHaveText('Layers');await expect(canvas).toBeFocused();
+ await home();
+ // Switched off, the letter does nothing.
+ await canvas.focus();await page.keyboard.press('l');await expect(title(page)).toHaveText('Explore');
+ await raise(page);await sheet(page).getByRole('button',{name:'Keyboard shortcuts',exact:true}).click();await single.click();await expect(single).toHaveAttribute('aria-checked','true');await page.keyboard.press('Escape');await expect(help).toHaveCount(0);
+ await expect(button('Reset north')).toHaveCount(0);await canvas.focus();await page.keyboard.press('Shift+ArrowRight');await expect(view).not.toContainText('bearing 0.0');
+ await button('Reset north').click();await expect(view).toContainText('bearing 0.0');await expect(button('Reset north')).toHaveCount(0);
+ await button('Tilt map').click();await expect(button('Tilt map')).toHaveAttribute('aria-pressed','true');await button('Tilt map').click();await expect(button('Tilt map')).toHaveAttribute('aria-pressed','false');
+ await ready(page);await button('Locate me').click();const dot=page.locator('.maplibregl-marker.location-dot');await expect(dot).toHaveCount(1);await expect(page.getByRole('status',{name:'Location status'})).toContainText('Location shown');
+ await expect(button('Locate me')).toHaveAttribute('aria-pressed','false');await ready(page);await calm(page);await page.screenshot({path:info.outputPath('located.png')});
+ // The circle is a length on the ground, so one zoom level doubles it; only full motion pulses.
+ const across=async()=>(await dot.locator('i').boundingBox())!.width,before=await across();expect(before).toBeGreaterThan(30);
+ await canvas.focus();await page.keyboard.press('+');await expect.poll(async()=>(await across())/before).toBeCloseTo(2,1);await ready(page);
+ const pulse=()=>dot.evaluate(e=>getComputedStyle(e,'::after').animationName);expect(await pulse()).toBe('none');await page.emulateMedia({reducedMotion:'no-preference'});expect(await pulse()).toBe('location-pulse');await page.emulateMedia({reducedMotion:'reduce'});
+ // Following goes where the device goes, until the visitor drags the map away.
+ await button('Locate me').click();await expect(button('Locate me')).toHaveAttribute('aria-pressed','true');await at(77.601);await expect(view).toContainText('77.601000, 12.975000');
+ const card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768,x=wide?(card.x+card.width+size.width)/2:size.width/2,y=wide?size.height/2:(84+card.y)/2;
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y+90,{steps:6});await page.mouse.up();await expect(button('Locate me')).toHaveAttribute('aria-pressed','false');await expect(dot).toHaveCount(1);
+ await canvas.focus();await page.keyboard.press('Escape');await expect(dot).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('cleared');await expect(button('Locate me')).not.toHaveAttribute('aria-pressed');
+ // A refused request is seen, as the fourth glass surface at most, until it is dismissed.
+ // Explicit platform fault, as in the location specs: an engine keeps its grant once given.
+ await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=(_ok,err)=>err?.({code:1} as GeolocationPositionError);});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
+ await calm(page);await page.screenshot({path:info.outputPath('denied.png')});await dismiss.click();await expect(dismiss).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
+});
