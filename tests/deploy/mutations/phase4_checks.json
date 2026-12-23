@@ -206,5 +206,18 @@
       "tests.deploy.test_pipeline_report"
     ],
     "expect": "test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt"
+  },
+  {
+    "name": "a_checks_run_beside_the_ship_preferred",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "    checked_in_publish = bool(pinned) and pinned['checks_seconds'] is not None",
+    "new": "    checked_in_publish = not any(a['kind'] == 'checks' for a in runs) and bool(pinned) and \\\n        pinned['checks_seconds'] is not None",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report.ChecksInsideThePublishRun"
+    ],
+    "expect": "test_a_checks_run_beside_the_ship_does_not_replace_the_checks_it_waited_for"
   }
 ]

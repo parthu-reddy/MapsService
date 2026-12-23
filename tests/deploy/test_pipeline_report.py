@@ -357,9 +357,9 @@ class ChecksInsideThePublishRun(Case):
                          ('209', '225', '-', '7'))
         self.assertIn('first job to verify 205 s', text)
 
-    def test_a_checks_run_of_the_ships_own_is_preferred(self):
+    def test_a_checks_run_beside_the_ship_does_not_replace_the_checks_it_waited_for(self):
         ship = self.ship(checks=[row(CHECKS, '2026-12-23T09:00:00Z', ['clean_checks'])])
-        self.assertEqual((ship['checks_seconds'], ship['checks_in_publish'], ship['pins_seconds']), (623, False, 225))
+        self.assertEqual((ship['checks_seconds'], ship['checks_in_publish'], ship['pins_seconds']), (209, True, 225))
 
     def test_a_run_that_failed_after_pins_still_gives_the_times_up_to_them(self):
         def cleanup_failed(run, jobs):

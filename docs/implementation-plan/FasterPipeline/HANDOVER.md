@@ -1,6 +1,6 @@
 # Handover, 23 December 2026
 
-Phases 1, 2, 3 and 5 are finished, and so are P6.1, P6.4 and P6.5. Phase 4 runs in a session of its own since 23 December.
+Phases 1 to 5 are finished, and so are P6.1, P6.4 and P6.5. Phase 6 is in progress on `claude/faster-pipeline-phase6-d22b10`.
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and
 [phase 3](Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md).
 
@@ -31,7 +31,7 @@ From the command to the end the last ship took 896 s, longer than the 822 s befo
 1. **Deploy.** 42 s with no change, 57 s for a Caddyfile change, 77 s for one image, 83 s for an app change, 121 s when everything restarts, against 238 to 280 s
    ([phase 5](Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)).
 2. **Preflight, 89 s on a quiet Mac.** The deploy tests run four files at a time since phase 5 (79 s). `foundation` is now the longest group (84 s).
-3. **Cleanup, 94 s,** no longer holds up the ship since phase 4: it goes on when the pins are written. Not yet seen on a real ship.
+3. **Cleanup, 94 s,** no longer holds up the ship: the deploy of `d95e89825` started 8 s after the pins, while cleanup still ran.
 
 ## How to split the work into sessions
 
@@ -44,12 +44,11 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 
 | Phase | Remaining | Can start | What it needs from the user besides approval |
 | --- | --- | --- | --- |
-| 1, 2, 3, 5 | nothing | | |
-| 4 One run | built and tested on this Mac; one real ship (P4.6) | now | a yes for that ship. The scan work in P4.3 stays on hold |
+| 1 to 5 | nothing | | |
 | 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
 | 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
 
-Recommended order: 4, 6, 7.
+Recommended order: 6, 7.
 
 ## Not proven yet
 

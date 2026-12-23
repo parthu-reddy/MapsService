@@ -300,20 +300,10 @@ def report_matches_github(context):
     agrees('pins', entry['pins_seconds'], raw['pins_seconds'], run_id)
     agrees('wait for the deploy', entry['waits']['publish_to_deploy_seconds'],
            seconds_between(raw['pins_ended'], entry['deploy_started']), run_id)
-    # A foundation-checks run of this ship's own is what the report takes; else the checks inside the publish run.
-    if any(r['kind'] == 'checks' for r in entry['runs']):
-        own = [r for r in entry['runs'] if r['kind'] == 'checks' and r['outcome'] == 'passed']
-        if not own:
-            raise Fail('no foundation-checks run of this ship passed')
-        checks_held, checks_raw = held_like_github(own[-1]['run_id'], entry['runs'])
-        checked = checks_raw['seconds']
-        agrees('checks', entry['checks_seconds'], checked, own[-1]['run_id'])
-        same_jobs(checks_held, checks_raw, own[-1]['run_id'])
-    else:
-        checked = raw['checks_seconds']
-        if checked is None:
-            raise Fail('this ship has no checks time')
-        agrees('checks', entry['checks_seconds'], checked, run_id)
+    checked = raw['checks_seconds']
+    if checked is None:
+        raise Fail('the publish run of this ship holds no checks that passed')
+    agrees('checks', entry['checks_seconds'], checked, run_id)
     return f'checks {checked} s, pins {raw["pins_seconds"]} s, publish {raw["seconds"]} s equal GitHub'
 
 
