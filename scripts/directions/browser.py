@@ -85,6 +85,8 @@ def main():
         asset=start('assets',[runtime/'maps-assets'],dict(MAPS_ASSETS_CONFIG=str(runtime/'assets.json'),MAPS_LISTEN_ADDR=f'127.0.0.1:{ap}'));ready(f'http://127.0.0.1:{ap}/maps/assets/{assetrev}/release.json',asset)
         call('local-certificate',['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',runtime/'server.key','-out',runtime/'server.crt','-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,IP:127.0.0.1'])
         env['VITE_PUBLIC_MAP_RELEASE']=release
+        # Without a release the private route tools are tested: serve-directions.mjs answers the fixture session.
+        if not a.discovery_url:env['VITE_MAPS_AUTH_MODE']='oidc-fixture'
         edge=start('edge',[runtime/'maps-edge'],dict(MAPS_LISTEN_ADDR=f'127.0.0.1:{ep}'));ready(f'http://127.0.0.1:{ep}/healthz',edge)
         call('client-typecheck',['npm','--prefix',ROOT/'apps/web','run','typecheck'])
         call('client-build',['node',ROOT/'apps/web/node_modules/vite/bin/vite.js','build',ROOT/'apps/web','--config',ROOT/'apps/web/vite.config.ts','--outDir',runtime/'web'])

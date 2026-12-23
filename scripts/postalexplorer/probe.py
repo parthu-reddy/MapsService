@@ -32,7 +32,8 @@ def main():
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
-        if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
+        # How the browser suite draws and when it stops are the caller's to say.
+        if k.startswith(('MAPS_','COMPOSE_')) and not k.startswith('MAPS_E2E_'):env.pop(k)
     go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual Go public postal API over HTTPS and real PostGIS with P04 intake/staging of tiny self-authored sources. Browser journeys use actual postal handler/store with authored synthetic graph, no graph generation/admission/India/production claim.',production_ready=False)
