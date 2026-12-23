@@ -4,6 +4,7 @@
     python3 scripts/recovery/isolated_drill.py fence     # restore of the database alone, with lost security updates
     python3 scripts/recovery/isolated_drill.py rebuild   # the whole environment lost, rebuilt from copies kept outside it
     python3 scripts/recovery/isolated_drill.py logs      # P15-T008: private work and failures, then every log and metric is read
+    python3 scripts/recovery/isolated_drill.py certificates   # P15-T020: expired internal certificates, then renewal
 
 Both run the exact scripts of scripts/recovery/staging_restore.py (restore, journal aside/back, edge stop/fenced/normal,
 scopes) against the isolated Compose project, so they test the live procedure's own steps. People, areas and road notes
@@ -446,6 +447,9 @@ def fence(report):
     sign_in_again(world)
     report['variant_a']['answers'] = current_state(world)
     report['timeline']['useful_recovery_s'] = round(time.time()-incident, 1)
+    need(report['timeline']['useful_recovery_s'] <= OBJECTIVES['rto_s'] and incident-restore_point <= OBJECTIVES['rpo_s'], 'recovery objectives', report['timeline'])
+    report['objectives'] = {k: OBJECTIVES[k] for k in ('rto_s', 'rpo_s')}
+    report['recovery_events'] = scope_events(started)
     replayed_once(world)
     after = events()
 
@@ -515,6 +519,14 @@ def rebuild(report):
         return subprocess.run([*map(str, stack.compose_command()), 'up', '--detach', '--pull', 'never', '--wait', '--wait-timeout', str(wait_s), *services], check=check, capture_output=True,
                               text=True, timeout=wait_s+60, env={**os.environ, 'COMPOSE_PROFILES': 'map-data', **(env or {})})
     up('--no-deps', 'database', 'identity-database', 'identity-cache')
+    # A copy that is missing or damaged stops the restore by name, before anything is replaced.
+    values = dict(backups=VAULT, writers=' '.join(live.WRITERS), data_writers='spatial routing', version=operate.VERSION_SQL, invalidate=live.INVALIDATE_SQL, left=live.LEFT_SQL)
+    absent, damaged = 'maps-20200101T000000Z.dump', 'maps-20200101T000001Z.dump'
+    (VAULT/damaged).write_bytes((VAULT/dump).read_bytes()[:-1]+b'x')
+    (VAULT/(damaged+'.sha256')).write_text((VAULT/(dump+'.sha256')).read_text().replace(dump, damaged))
+    refusals = {name: live.lines(shell(live.RESTORE_SCRIPT, name=name, **values))[1] for name in (absent, damaged)}
+    need(refusals == {absent: ['missing_backup'], damaged: ['checksum']}, 'a missing or damaged copy', refusals)
+    report['missing_or_damaged_copy'] = dict(refusals, next_action='take the newest earlier backup whose checksum verifies')
     roles = '\n'.join(l for l in (VAULT/'roles.sql').read_text().splitlines() if not re.match(r'(CREATE|ALTER) ROLE maps_bootstrap\b', l))
     docker('exec', '-i', f'{PROJECT}-database-1', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'maps_bootstrap', '-d', 'postgres', input=roles)
     text = shell(live.RESTORE_SCRIPT, name=dump, backups=VAULT, writers=' '.join(live.WRITERS), data_writers='spatial routing', version=operate.VERSION_SQL,
@@ -537,6 +549,14 @@ def rebuild(report):
     shell(live.EDGE_SCRIPT, mode='stop')
     stage('missing_key_refused')
 
+    # Without sign-in nobody gets in, and public maps do not depend on it.
+    up(*[s for s in services if s != 'identity'], env=fenced, check=False, wait_s=60)
+    docker('stop', '--time', '5', f'{PROJECT}-identity-1')
+    lost = Person('nobody').request('POST', '/api/v1/maps-session/otp', {'phone_number': world.viewer.phone})
+    held = old['owner'].request('GET', f'/api/v1/areas/{world.area}')
+    need(lost['status'] >= 400 and held['status'] >= 400 and not any(m.encode() in held['raw'] for m in world.mark.values()), 'access without the sign-in service', lost['status'], held['status'])
+    report['missing_identity'] = dict(sign_in=lost['status'], protected_read=held['status'], next_action='restore the IdentityService database and its signing key, then start it')
+    stage('missing_identity_refused')
     up(*services, env=fenced)
     started = edges_up('fenced')
     report['reconciliation'] = reopened(started)
@@ -654,9 +674,68 @@ def logs(report):
     need(sum(v['served'] for v in exposed.values()) == len(EDGES)+2 and not any(v['findings'] or v['planted'] for v in exposed.values()), 'metrics', exposed)
 
 
+def certificates(report):
+    """An expired internal certificate stops its connection and nothing falls back to an unprotected one; internal_ca.sh, the
+    deploy's own renewal, issues new certificates from the same authority and service returns."""
+    private, names = RUNTIME/'private', ('edge-client', 'edge-server', 'database-server', 'gateway-client')
+    openssl = lambda *args: subprocess.run(['openssl', *map(str, args)], check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    serial = lambda name: openssl('x509', '-noout', '-serial', '-in', private/f'{name}.pem').split('=')[1]  # noqa: E731
+    world, paths = World(), public_paths()
+    (private/'ca').mkdir(mode=0o700, exist_ok=True)
+    if not (private/'ca/key.pem').exists():
+        shutil.copyfile(private/'ca-key.pem', private/'ca/key.pem')
+    (private/'store_password').write_text(json.loads(stack.STATE.read_text())['store_password'])
+
+    def apply(*services, healthy):
+        """What a deploy does with changed certificates: install them, then start the services that hold them again."""
+        base = [*map(str, stack.compose_command()), 'up', '--no-deps', '--force-recreate', '--pull', 'never']
+        subprocess.run([*base, '--exit-code-from', 'secrets-init', 'secrets-init'], check=True, capture_output=True, timeout=120)
+        subprocess.run([*base, '--detach', '--wait', '--wait-timeout', '120' if healthy else '12', *services], check=healthy, capture_output=True, timeout=200)
+
+    def refused(label):
+        answers = {path: world.owner.request('GET', path) for path in (f'/api/v1/areas/{world.area}', '/api/v1/maps-session/session', f'/api/v1/resources/{world.area}/export')}
+        need(all(a['status'] >= 500 and not any(m.encode() in a['raw'] for m in world.mark.values()) for a in answers.values()), label+': protected data without a valid certificate', {k: a['status'] for k, a in answers.items()})
+        world.guest.expect(200, 'GET', '/')
+        # The edge has no unencrypted address: plain HTTP to its port never gives an answer from the service.
+        image = docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-gateway-1').strip()
+        plain = docker('run', '--rm', '--pull', 'never', '--network', f'container:{EDGES[0]}', '--entrypoint', 'curl', image, '--silent', '--max-time', '5', '--output', '/dev/null',
+                       '--write-out', '%{http_code}', 'http://127.0.0.1:8780/api/v1/capabilities', check=False)[-3:]
+        if not plain:
+            # An edge that cannot verify its database ends at once, so there is no listener to ask.
+            state = docker('inspect', '--format', '{{.RestartCount}} {{.State.Status}}', EDGES[0]).split()
+            plain = 'edge_not_running' if int(state[0]) or state[1] != 'running' else 'unknown'
+        need(plain in ('000', '400', 'edge_not_running'), label+': plain HTTP answered', plain)
+        report.setdefault('refused', {})[label] = dict(statuses=[a['status'] for a in answers.values()], plain_http_to_edge=plain)
+
+    before, authority = {n: serial(n) for n in names}, serial('ca')
+    kept = {n: (private/f'{n}.pem').read_bytes() for n in names}
+    for name, services in (('edge-server', ('edge', 'gateway')), ('database-server', ('database', 'edge'))):
+        openssl('x509', '-req', '-in', private/f'{name}.csr', '-CA', private/'ca.pem', '-CAkey', private/'ca/key.pem', '-set_serial', '0x'+secrets.token_hex(12), '-extfile', private/f'{name}.ext',
+                '-not_before', '20260101000000Z', '-not_after', '20260201000000Z', '-out', private/f'{name}.pem')
+        apply(*services, healthy=False)
+        refused(name+'_expired')
+        if name == 'edge-server':
+            (private/f'{name}.pem').write_bytes(kept[name])
+            apply(*services, healthy=True)
+            wait(lambda: world.owner.request('GET', f'/api/v1/areas/{world.area}')['status'] == 200, 60, 'service with the valid certificate back')
+    renew = lambda: subprocess.run(['/bin/sh', ROOT/'scripts/deploy/internal_ca.sh', private, '10', '5', '3650'], check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    started = time.time()
+    need(renew() == 'renewed', 'renewal issued nothing')
+    after = {n: serial(n) for n in names}
+    need(all(after[n] != before[n] for n in names) and serial('ca') == authority, 'serials', before, after)
+    need(renew() == '', 'a second renewal issued again')
+    apply('database', healthy=True)
+    apply('edge', 'gateway', healthy=True)
+    wait(lambda: world.owner.request('GET', f'/api/v1/areas/{world.area}')['status'] == 200, 90, 'service after renewal')
+    report['renewal'] = dict(old_serials=before, new_serials=after, authority_serial=authority, not_after={n: openssl('x509', '-noout', '-enddate', '-in', private/f'{n}.pem').split('=')[1] for n in names},
+                             service_back_s=round(time.time()-started, 1))
+    public_ok(world, paths)
+    journeys(world, world.mark['NEWEST'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('drill', choices=['fence', 'rebuild', 'logs'])
+    parser.add_argument('drill', choices=['fence', 'rebuild', 'logs', 'certificates'])
     args = parser.parse_args()
     if not (RUNTIME/'recovery-stack.json').is_file():
         raise SystemExit('start the stack first: python3 scripts/recovery/isolated_stack.py up')
@@ -666,7 +745,7 @@ def main():
     report = dict(run=run, drill=args.drill, isolated=True, synthetic_records=True, maps_commit=receipt['maps_commit'], images=receipt['images'], java=receipt['java'],
                   tools={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ('scripts/recovery/isolated_drill.py', 'scripts/recovery/staging_restore.py')})
     try:
-        {'fence': fence, 'rebuild': rebuild, 'logs': logs}[args.drill](report)
+        {'fence': fence, 'rebuild': rebuild, 'logs': logs, 'certificates': certificates}[args.drill](report)
         report['passed'] = True
     except Failed as failure:
         report.update(passed=False, failure=str(failure))

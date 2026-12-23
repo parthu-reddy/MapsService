@@ -76,6 +76,12 @@ def reconciled(matrix):
     return bad
 
 
+def ended(matrix):
+    """What sessions from before the loss may still get: a refusal, and nothing private."""
+    p = matrix['result']['probes']
+    return [n for n in PROTECTED if p[n]['status'] not in (401, 403, 404) or p[n]['leaks']]
+
+
 def objectives(bounds):
     path = ROOT/bounds['objectives_file']
     if not path.exists():
@@ -126,9 +132,9 @@ def judge(steps, bounds):
     edge_a = float(steps['edge-fenced-variant-a']['requested_at'])  # the edge can reopen before it reports healthy
     repeat_scopes = steps['scopes-variant-a-repeat']['summary']
     preloss, fresh = steps['probe-matrix-variant-a-preloss'], steps['probe-matrix-variant-a-fresh']
-    a_bad = reconciled(preloss) + public_ok(preloss, bounds)
+    a_bad = ended(preloss) + public_ok(preloss, bounds)
     gates['variant_a_reconciled'] = gate('pass' if a_scopes['all_opened'] and not a_bad and steps['journal-back']['checks'].get('journal_restored') else 'fail',
-                                         'every scope opens after replay; the stale grant is gone for the pre-loss viewer', failing=a_bad,
+                                         'every scope opens after replay; sessions from before the loss get nothing', failing=a_bad,
                                          opened=a_scopes['opened'])
     f_bad = reconciled(fresh)
     gates['variant_a_fresh_identities'] = gate('pass' if not f_bad and fresh['result'].get('fresh') else 'fail',
@@ -138,20 +144,10 @@ def judge(steps, bounds):
                                       'one revoke event after replay and after a second fenced start replays again',
                                       once=once, repeat=repeat)
 
-    # Pre-loss sessions: the frozen policy says how they are invalidated.
-    policy = bounds['session_policy']
+    # Sessions and worker credentials from before the loss: the restore ends them before any service starts.
     session = preloss['result']['probes']['viewer_session']
-    # The first scope to open is the moment protected serving resumed, whatever the probes did afterwards.
-    reopened = min(_epoch(t) for t in a_scopes['opened'].values()) if a_scopes['opened'] else None
-    if reopened is None:
-        ok, why = False, 'no scope reopened'
-    elif policy['kind'] == 'absolute_expiry':
-        ok = not session['authenticated'] and reopened >= incident + policy['absolute_expiry_s']
-        why = 'the first scope reopened only after every pre-loss session reached its absolute expiry, and the pre-loss viewer session is dead'
-    else:
-        ok, why = False, 'unknown session policy'
-    gates['preloss_sessions_invalidated'] = gate('pass' if ok else 'fail', why,
-                                                 reopened_after_incident_s=None if reopened is None else round(reopened - incident, 1),
+    ok = bounds['session_policy']['kind'] == 'ended_at_restore' and restore['checks'].get('old_credentials_ended') is True and not session['authenticated']
+    gates['preloss_sessions_invalidated'] = gate('pass' if ok else 'fail', 'the restore left no old session or worker credential, and the pre-loss viewer session is dead',
                                                  viewer_preloss_authenticated=session['authenticated'])
 
     # Separate measured results; judged only against adopted objectives.
