@@ -1,4 +1,4 @@
-# Handover, 23 December 2026: phases 5 to 8 are being built
+# Handover, 23 December 2026: phases 5 to 8 are built and checked, not shipped
 
 Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you continue; each ticked line has its record.
 
@@ -10,23 +10,34 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
   `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
 - `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
 
+## State
+
+- Built and committed: everything of phases 5 to 8 that needs no decision, and CI/CD phase 7 (merged here, its three checks passed).
+- The main checks ran once and passed; each phase's checklist has its record. P7.4 to P7.8 are built but unticked, because their lines wait for others.
+- Not built: the India type-ahead index (P5.7), the fonts for seven scripts and what follows them (P8.3, P8.5, P8.6), the rest of P8.8.
+- **Out of date, not run:** about 19 files under `tests/e2e` that name old controls or sentences, among them `private-projections*`,
+  `directions/routes.spec.ts`, `search/search.spec.ts`, `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`,
+  `releasepool/workspace-*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; the tools `scripts/searchui/finalize.py`,
+  `scripts/postalexplorer`, `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`
+  and `scripts/testing/ux_baseline.mjs`; and `interaction-map.json` of phase 1, about 745 rows behind. No hosted check runs any of them.
+
 ## What waits for the user
 
-Ask these together, once, when nothing else can go on. None is approved.
+Ask these together, once. None is approved.
 
-1. Push and ship phases 5 to 8. The gateway goes first: it only widens what is allowed.
+1. Push and ship phases 5 to 8 with CI/CD phase 7. The gateway goes first: it only widens what is allowed.
 2. Push the gateway branch (pull request 13).
-3. U3: where to build the India type-ahead index. Until then the site ships with type-ahead off, and Enter still searches.
-4. Download the pinned Keycloak image, for `make permissions-test` and `make delivery-test`. Both must pass before saved places go live (P7.4).
+3. Download the pinned Keycloak image, for `make permissions-test` and `make delivery-test`. **Both must pass before the ship,** because it brings
+   the controls of saved places (P7.4).
+4. U3: where to build the India type-ahead index. Until then the site ships with type-ahead off, and Enter still searches.
 5. Download seven Noto font files (Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi, Odia) from the `notofonts/noto-fonts` commit already pinned in
-   `experiments/P02/cartographic/fonts/font-lock.json`. P8.3 and the pictures of P8.5 wait for them. They are not on this Mac.
+   `experiments/P02/cartographic/fonts/font-lock.json`. P8.3 and the pictures of P8.5 wait for them. The ship does not.
 
 ## CI/CD phase 7 goes out in the same ship
 
 Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user's wish for one ship. It approves no push and no ship.
 
-- After the last UI package is committed and before the main checks: `git merge --no-ff refs/heads/claude/pipeline-phase-7-02e2dd` (`cdfaeb82f`, `ae8019b0d`).
-- Then run once: `python3 -m unittest tests.deploy.test_ship`, `python3 scripts/testing/pipeline_plan.py`, `python3 scripts/dev/repository_guard.py`.
+- Merged here with `--no-ff`; `test_ship`, `pipeline_plan.py` and `repository_guard.py` passed.
 - Leave P7.2 and P7.4 of FasterPipeline open. The shared ship is the first of the two they measure: keep its receipt.
 
 ## At the ship
@@ -34,7 +45,8 @@ Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user'
 - Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
 - `deploy/java-integration.json` pins `8ad37f8`; move it to the pushed gateway commit.
 - Migration 0036 goes live with this ship. 0001 to 0035 are deployed and must not be edited.
-- Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` and `p14_oracle.py --record-answers`, then delete the stand-in loop in
+- **Tested:** the new page against today's live server loses search and directions, so a half-finished ship shows exactly that.
+- Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` (it knows the new page; its old version did not) and `p14_oracle.py --record-answers`, then delete the stand-in loop in
   `tests/performance/p14-fixture.mjs`.
 - `stack.py configure`, the index mount and its memory limit do not know the type-ahead index yet (P5.7).
 

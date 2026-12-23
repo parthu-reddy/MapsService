@@ -80,4 +80,14 @@ Two things later packages need:
   - **Not moved to `copy.ts`:** button names, headings, the long "about this data" notes, and the texts of sign-in, saved routes, Studio and
     the editors. Moving them changes nothing a visitor sees and touches about 40 files; it is needed only for translation.
   - **Not built:** requests do not pause while offline and resume after it. They fail with their usual message and can be tried again.
-- **Not seen in a browser yet:** that is P8.9. Browser specs that quote an old sentence inside a pattern still have to be updated there.
+- Seen in a browser in the main checks below. Browser specs that quote an old sentence inside a pattern still have to be updated there.
+
+## Main checks for P8.9, 23 December 2026
+
+Its line stays open because it waits for P8.8.
+
+- **Label contrast:** `liquid_glass_ux.py phase8 --bundle` passes on the built bundle; the lowest label is 5.10:1 over 258 pairs.
+- **The new map look** was photographed with `samples.mjs` on the India tiles at zooms 10, 14 and 17, light and dark, without an error (Chromium only).
+  The page and the new look were not seen together: the page checks use the live site's present look.
+- **Reduced motion:** the unit tests. **One picture per Indian script:** not done, it waits for the fonts (P8.3).
+- The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.

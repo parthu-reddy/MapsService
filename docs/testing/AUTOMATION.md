@@ -262,7 +262,8 @@ When a ship ends it warns for each stage over `config/deploy/pipeline-budgets.js
 
 `stack.py verify`, and so every deploy, finds the sign-in screen by following the files the page's scripts name.
 After a ship, `node scripts/testing/staging_main_checks.mjs OUT_DIR` checks the main journeys on the live site once (map,
-search, place, PIN, directions, the sign-in form, layers in dark, map and search on an emulated iPhone); nobody signs in.
+search, place, PIN, directions with its steps and a dragged stop, the same in dark and on an emulated iPhone, and the sign-in form); nobody signs in.
+`--preview` runs the same journeys, and saved places and Studio against a stand-in, on a page that is built but not shipped.
 
 `python3 scripts/testing/pipeline_checks.py phase6 --measure HEAD --after RECORD` proves these. It needs five preflights of one commit,
 on a quiet Mac, and a verdict record made with `mutation_verdicts.py collect`. A defect that was not run must be named with `--allow-missing SPEC:NAME`.

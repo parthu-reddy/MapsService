@@ -52,13 +52,23 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       equivalent.
 - [x] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
       `SavedRoutePanel.tsx` once moved.
-- [ ] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [x] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P6.9 · Opus** (after P6.8): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
 
 ## P6.5 to P6.7 record, 23 December 2026
 
-- Unit tests, build and type check pass. **Nothing was seen in a browser yet:** that is P6.8.
+- Unit tests, build and type check pass. The browser came with P6.8, below.
 - **Your location is never a default.** The plan set it as the start wherever permission exists. It is now an option to press, so a position is never sent unasked.
 - **Saved routes** moved to the account level and road details to the steps. Both stay hidden on the live site: its directions carry no
   `save_selection` (see the end of phase 7's checklist).
 - Motorcycle and transit are no longer listed: they were never available.
+
+## P6.8 record, 23 December 2026: main checks
+
+- **Pass:** two stops give a route with steps and no Calculate button (Chromium light and dark, iPhone); dragging a stop changes the route (Chromium).
+  The live route service answered. It has one route today, so the choice between several was not seen.
+- **Found by looking, and fixed:** search ids and hashes stood under every stop (now in "About these directions"); the radio button of a route card
+  filled a line of its own; "Add stop" broke in two; the PIN areas of an earlier search covered the route.
+- **Not fixed, and already so on the live site:** the route service refuses a stop more than 50 m from a road. The first result for Cubbon Park and
+  for Vidhana Soudha is such a point, so directions to them fail with "One stop is more than 50 metres from a road".
+- The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.

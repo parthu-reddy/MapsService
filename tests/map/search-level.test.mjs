@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
-const {searchOptions,entered,detailRows,nearbyRadius,metres,distanceText,featurePoint,addressLine}=await import('../../apps/web/src/search/results.ts');
+const {placeHeading,searchOptions,entered,detailRows,nearbyRadius,metres,distanceText,featurePoint,addressLine}=await import('../../apps/web/src/search/results.ts');
 const {CATEGORIES,categoryWords}=await import('../../apps/web/src/search/categories.ts');
 const {createTypeahead}=await import('../../apps/web/src/search/typeahead.ts');
 const {levelFor}=await import('../../apps/web/src/shell/navigation.ts');
@@ -66,4 +66,12 @@ test('a feature is placed at the middle of its shape, and its address is one lin
 });
 test('a link opens the level of what it selected; a search result is a place',()=>{
  assert.deepEqual([undefined,{},{search:{}},{pin:{}},{tile:{}},{tile:{},search:{}},{pin:{},search:{}}].map(levelFor),['home','home','place','pin-code','place','place','pin-code']);
+});
+
+test('a card is headed by the name alone, with the rest of the label as its address',()=>{
+ const of=(name,text)=>placeHeading({name,label:{text}});
+ assert.deepEqual(of('Cubbon Park','Cubbon Park, Bengaluru, India'),{title:'Cubbon Park',where:'Bengaluru, India'});
+ // A label that does not start with the name is shown whole; nothing is guessed.
+ assert.deepEqual(of('Park','Parkside, Bengaluru'),{title:'Parkside, Bengaluru',where:''});
+ assert.deepEqual(of(null,'12, MG Road'),{title:'12, MG Road',where:''});
 });

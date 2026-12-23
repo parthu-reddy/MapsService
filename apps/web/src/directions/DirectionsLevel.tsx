@@ -107,7 +107,6 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
       <IconButton surface="none" label={'Move stop '+n+' down'} disabled={i===rows.length-1} onClick={()=>setRows(moveStop(rows,i,i+1))}><ArrowDown size={18}/></IconButton>
       <IconButton surface="none" label={'Remove stop '+n} disabled={rows.length===2} onClick={()=>setRows(removeStop(rows,i))}><X size={18}/></IconButton>
      </div>
-     {row.endpoint&&<p className="stop-source" aria-label={'Stop '+n+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>}
     </li>;})}</ol>
     <div className="stop-actions">
      <IconButton surface="none" label="Swap start and destination" onClick={()=>setRows(swapStops)}><ArrowUpDown size={20}/></IconButton>
@@ -132,6 +131,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
    {active&&result&&<>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>Got it</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label="Selected route summary">Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
     {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
    {caps&&<details><summary>About these directions</summary>
+    {rows.map((row,i)=>row.endpoint&&<p key={rowID(row)} aria-label={'Stop '+(i+1)+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>)}
     {(country||regional)&&<p>{country?'India development directions use the existing OSM extract. Source access is checked; complete coverage and road-law validation remain pending. Other routes are offered between two stops less than 50 km apart.':'Regional development directions show one verified route. Native alternatives are unavailable.'}</p>}
     {!none&&<p className="routing-disclosure">{country?'India development routing · static-model estimate. No live traffic. No timezone database. Complete legal and geographic validation pending.':regional?'Regional development routing · static-model time estimate. No live traffic. One verified route; stops keep their exact visit order.':'Synthetic routing preview · static-model time estimate. No live traffic. Alternatives are available for two stops; added stops keep their exact visit order.'}</p>}
     {active&&result&&<><div aria-label="Route endpoint snapping">{active.legs.map((l,i)=><p key={i}>Leg {i+1}: requested {active.requested_locations[i].lon}, {active.requested_locations[i].lat} → {active.requested_locations[i+1].lon}, {active.requested_locations[i+1].lat}. Routed path starts {l.coordinates[0].join(', ')} and ends {l.coordinates.at(-1)!.join(', ')}.</p>)}</div>

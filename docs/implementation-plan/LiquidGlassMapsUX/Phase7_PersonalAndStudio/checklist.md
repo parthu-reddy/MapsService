@@ -107,3 +107,15 @@ focus and the drawing colours were not seen in a browser.
 - Leaving Studio restores the public view only when the private focus began there. A signed-out visitor can no longer draft an area.
 - Compare now also shows on the live site, where its service is mounted. Analyses stay hidden there.
 - `panels_rehoused` in `liquid_glass_ux.py` names the new panels.
+
+## Main checks for P7.8, 23 December 2026
+
+Its line stays open because it waits for P7.7.
+
+- **Pass (Chromium):** save Home, see it as a shortcut after a reload, directions home, open and close Studio, sign out and find Home gone from the
+  directions, remove Home. Signed out, the page asks for nothing private.
+- **The account and the places came from a stand-in in the test browser.** The real service, the gateway and real permissions were not tried:
+  `make permissions-test` and `make delivery-test` wait for the Keycloak image.
+- **Found and fixed:** the Save control was drawn once more at every redraw of a place card, because it shared its key with "About this data"; the
+  first hint lay on the "Directions home" shortcut and took its clicks.
+- The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.
