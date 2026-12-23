@@ -5,6 +5,7 @@
   python3 scripts/testing/liquid_glass_ux.py phase2 [--package DIR] [--labouffe DIR]
   python3 scripts/testing/liquid_glass_ux.py phase3 --report FILE [--web DIR]
   python3 scripts/testing/liquid_glass_ux.py phase4 --report FILE --evidence DIR
+  python3 scripts/testing/liquid_glass_ux.py phase8 [--bundle DIR]
 
 phase1: every UI element and unmatched spec selector has a decided home (inventory_complete), the interaction map is
 current (inventory_current), no control an acceptance scenario owns is removed without quoting its procedure
@@ -36,6 +37,10 @@ fps in the --report ux_baseline report (frame_floor); "Atlas" is gone (brand_ren
 (no_page_scroll). --evidence is one map run directory: its report.json must say passed and hold today's hash of every
 file under apps/web/src and of shell.spec.ts, and it is searched for phase4-evidence*.json (format: load_evidence()).
 The frame report must come from a clean tree whose apps/web is today's.
+
+phase8: the map style's checks, map_style.py, on the national layers scripts/mapassets/build.py makes or on an asset
+bundle's styles (--bundle DIR): every label is readable (style_contrast) and no road or fill competes with a route
+(no_saturated_conflict).
 
 The hand-made fields this gate defines go on ui rows and on selectors that match no ui row:
   target  "kept", "removed", "outside" (selectors only: not the Maps web app) or {"component","accessible_name"}
@@ -1696,7 +1701,15 @@ def phase4(root, run, report=None, evidence=None):
             ('no_page_scroll', on_evidence(check_no_page_scroll))]
 
 
-PHASES = {'phase1': phase1, 'phase2': phase2, 'phase3': phase3, 'phase4': phase4}
+def phase8(root, run, bundle=None):
+    """The checks of the map's look (map_style.py)."""
+    spec = importlib.util.spec_from_file_location('map_style', Path(__file__).with_name('map_style.py'))
+    map_style = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(map_style)
+    return map_style.checks(root, bundle)
+
+
+PHASES = {'phase1': phase1, 'phase2': phase2, 'phase3': phase3, 'phase4': phase4, 'phase8': phase8}
 
 
 def describe(problems):
@@ -1722,13 +1735,15 @@ def main(argv=None, root=ROOT, run=run_command):
     parser.add_argument('--report', help='phase3, phase4: the report.json ux_baseline.mjs wrote on staging')
     parser.add_argument('--evidence', help=f'phase4: a passed map run directory (report.json) holding the {EVIDENCE} files')
     parser.add_argument('--web', help=f'phase3: the built web output, default {WEB}')
+    parser.add_argument('--bundle', help='phase8: an asset bundle directory instead of the layers of build.py')
     args = parser.parse_args(argv)
     if args.phase not in PHASES:
         print(f"FAIL: {clip(args.phase, 40)} is not implemented; implemented: {', '.join(PHASES)}")
         return 2
     failed = 0
     options = {'phase2': (args.package, args.labouffe), 'phase3': (args.report, args.web),
-               'phase4': (args.report, args.evidence)}.get(args.phase, ())
+               'phase4': (args.report, args.evidence),
+               'phase8': (args.bundle,)}.get(args.phase, ())
     checks = PHASES[args.phase](root, run, *options)
     for name, check in checks:
         try:

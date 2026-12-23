@@ -8,7 +8,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P8.1 · Opus** (after P2.9): Choose the light and dark palette, road ramps and label hierarchy as named values in
       `build.py`. Write the `style_contrast` and `no_saturated_conflict` checks and judge rendered samples at four
       zooms.
-- [ ] **P8.2 · Sonnet** (after P8.1): Apply the palette to every layer, with Python tests in `tests/deploy/`, so CI runs
+- [x] **P8.2 · Sonnet** (after P8.1): Apply the palette to every layer, with Python tests in `tests/deploy/`, so CI runs
       them. Delete `countryStyle.ts` and move its test cases.
 - [ ] **P8.3 · Sonnet** (after P8.2): Add pinned fonts for Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi
       and Odia. Change all four lists together, with the gateway PR prepared. Second label line. Re-measure bundle limits.

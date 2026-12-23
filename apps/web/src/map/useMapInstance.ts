@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
-import {addProtocol,LngLat,Map as MapGL,ScaleControl,type RequestParameters,type StyleSpecification} from 'maplibre-gl';
-import {countryStyle} from '../countryStyle';
+import {addProtocol,LngLat,Map as MapGL,ScaleControl,type RequestParameters} from 'maplibre-gl';
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
 import {creditControl,scaleAfterZoom} from './credit';
@@ -46,15 +45,12 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
     const v=camera.viewRef.current;
     const unavailable=()=>{if(live()){broken=true;verified?.mapLoad('resources_unavailable');fail('Map resources could not be loaded. Check the release and retry.');}};
     const checked=verified=new VerifiedAssets(from.assets,unavailable,from.inSet);
-    let mapStyle:string|StyleSpecification=from.assetPrefix+'styles/'+theme+'.json';
-    if(isCountry)mapStyle=countryStyle(JSON.parse(new TextDecoder().decode(await checked.bytes('styles/'+theme+'.json',abort.signal))));
-    if(!live())return;
     style.styleReplaced();
     // A regional source limits supported centre coordinates. Requiring the
     // entire viewport to fit its footprint shifts valid edge selections away
     // from their own source geometry, even when fitBounds requests its centre.
     const centerBounds=!isCountry&&release?.pin?.synthetic===false?regionalBounds:undefined;
-    try{m=new MapGL({container:container.current!,trackResize:true,style:mapStyle,center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:regionalBounds?8:0,maxZoom:22,maxBounds:regionalBounds,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
+    try{m=new MapGL({container:container.current!,trackResize:true,style:from.assetPrefix+'styles/'+theme+'.json',center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:regionalBounds?8:0,maxZoom:22,maxBounds:regionalBounds,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
      transformConstrain:centerBounds?(p,z)=>({center:new LngLat(Math.max(centerBounds[0][0],Math.min(centerBounds[1][0],p.lng)),Math.max(centerBounds[0][1],Math.min(centerBounds[1][1],p.lat))),zoom:Math.max(8,Math.min(22,z))}):undefined,
      // MapLibre 6.15's declaration omits Fetch's valid "omit" value. Keep it
      // at runtime so same-origin public maps also send no account cookies.
@@ -75,7 +71,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
        if(!live()||own.signal.aborted||broken)return;
        style.styleReplaced();style.styled.current=null;switching=false;refreshStates=true;
        // A full replacement, because only that fires style.load, on which the overlays put themselves back.
-       current.setStyle(isCountry?countryStyle(input):input,{diff:false});
+       current.setStyle(input,{diff:false});
       }catch{if(live()&&!own.signal.aborted)unavailable();}
      })();
      return true;

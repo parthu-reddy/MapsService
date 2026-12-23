@@ -29,7 +29,7 @@ CREATES = {
 }
 DELETES = {
     'apps/web/src/map/Workspace.tsx': 'P4.2', 'apps/web/src/map/national.ts': 'P3.4',
-    'apps/web/src/countryStyle.ts': 'P8.2',
+    'apps/web/src/countryStyle.ts': 'P8.2', 'scripts/mapassets/samples.py': 'P8.2',
 }
 
 

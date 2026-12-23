@@ -108,7 +108,7 @@ class Colours(unittest.TestCase):
     def test_the_map_colours_come_from_both_real_styles(self):
         colours = gate.map_colours(ROOT)
         self.assertEqual({w.split()[0] for w in colours.values()}, {'streets', 'dark'})
-        self.assertIn('#14232e', colours)
+        self.assertIn('#141a21', colours)  # the dark map's land
         self.assertIn('#ffffff', colours)
 
 

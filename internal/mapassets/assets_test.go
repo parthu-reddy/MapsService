@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -84,6 +85,23 @@ func TestAssetSnapshotBindingsAndCorruption(t *testing.T) {
 	next, e := New(c2)
 	if e != nil || next.Revision() == h.Revision() {
 		t.Fatal("tile revision not in identity")
+	}
+	// A style holds at most 32 layers; the national display uses them all.
+	bound, _ := os.ReadFile(filepath.Join(c.Directory, "styles/streets.json"))
+	assetURL := strings.TrimSuffix(c.PublicURL, "/") + "/assets/" + h.Revision()
+	bound = bytes.ReplaceAll(bytes.ReplaceAll(bound, []byte("{{ASSETS}}"), []byte(assetURL)), []byte("{{TILEJSON}}"), []byte(c.TileJSON))
+	for count, accepted := range map[int]bool{32: true, 33: false} {
+		var style map[string]any
+		_ = json.Unmarshal(bound, &style)
+		layers := style["layers"].([]any)
+		for len(layers) < count {
+			layers = append(layers, map[string]any{"id": "more" + strconv.Itoa(len(layers)), "type": "line", "source": "basemap", "source-layer": "roads"})
+		}
+		style["layers"] = layers
+		raw, _ := json.Marshal(style)
+		if err := validateStyle(raw, assetURL, c.TileJSON); (err == nil) != accepted {
+			t.Fatal("style layer limit", count, err)
+		}
 	}
 	// A candidate with valid file checksums still cannot refer to an old
 	// complete bundle's glyph/sprite URLs. This is a semantic binding gate.

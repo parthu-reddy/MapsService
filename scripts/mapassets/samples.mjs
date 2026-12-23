@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Photographs the proof of the map's look (samples.py) on real tiles, in both themes. Nothing is served or published.
+// Photographs the map's look (the national styles of build.py) on real tiles, in both themes. Nothing is served or published.
 //
 //   node scripts/mapassets/samples.mjs --tiles FILE.mbtiles --out DIR [--only NAME,NAME] [--bundle DIR]
 //
 // FILE is read only. Needs the packages of apps/web and tests/e2e, and the pinned browsers (.tools/playwright-browsers).
-// --bundle photographs another bundle's styles, such as the one build.py makes. Exits 1 if a map reports an error.
+// --bundle photographs another bundle's styles; without it build.py makes one, which needs the glyph files. Exits 1 if
+// a map reports an error.
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs';
 import {createServer} from 'node:http';
@@ -55,7 +56,7 @@ const server = createServer((request, response) => {
 });
 let browser, failed = false;
 try {
-  if (!args.bundle) execFileSync('python3', [join(ROOT, 'scripts/mapassets/samples.py'), bundle], {stdio: 'inherit'});
+  if (!args.bundle) execFileSync('python3', [join(ROOT, 'scripts/mapassets/build.py'), bundle, '--osm-india-source-sha256', '0'.repeat(64)], {stdio: 'inherit'});
   mkdirSync(resolve(args.out), {recursive: true});
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   origin = `http://127.0.0.1:${server.address().port}`;

@@ -55,7 +55,7 @@ page.on('response',r=>{const u=new URL(r.url());if(network.length<5000)network.p
 }catch(e){errors.push(e instanceof Error?e.message:'probe_failed');await page?.screenshot({path:output+'/failure.png',fullPage:true}).catch(()=>{});}
 finally{
  await context?.tracing.stop({path:output+'/trace.zip'}).catch(()=>{});await browser?.close();
- const inputs={};for(const relative of ['scripts/national/probe_preview.mjs','tests/e2e/package-lock.json','apps/web/country.html','apps/web/src/country.ts','apps/web/src/countryStyle.ts','apps/web/src/country.css'])inputs[relative]=createHash('sha256').update(await readFile(new URL('../../'+relative,import.meta.url))).digest('hex');
+ const inputs={};for(const relative of ['scripts/national/probe_preview.mjs','tests/e2e/package-lock.json','apps/web/country.html','apps/web/src/country.ts','apps/web/src/country.css'])inputs[relative]=createHash('sha256').update(await readFile(new URL('../../'+relative,import.meta.url))).digest('hex');
  const report={status:passed?'passed':'failed',scope:'Rendered loopback-only India preview, coordinate navigation to three cities, theme and home controls; no physical-device, coverage-quality, routing/search/postal/terrain or production claim.',browserVersion,nodeVersion:process.version,inputs_sha256:inputs,tileResponses,tileBytes,errors,network,console:consoleLog,elapsed_seconds:(performance.now()-at)/1000,production_ready:false};
  await writeFile(output+'/report.json',JSON.stringify(report,null,2)+'\n',{flag:'wx'});process.stdout.write(JSON.stringify({status:report.status,tileResponses,tileBytes,elapsed_seconds:report.elapsed_seconds})+'\n');if(!passed)process.exitCode=1;
 }

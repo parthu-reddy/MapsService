@@ -3,8 +3,8 @@
 
   python3 scripts/testing/map_style.py [--bundle DIR] [--package DIR]
 
-DIR (--bundle) is an asset bundle, as scripts/mapassets/build.py or samples.py writes it. Without it, both styles are the
-proof made from the named values of build.py. The Maps accent is read from the pinned @labouffe/ui package's theme.
+DIR (--bundle) is an asset bundle, as scripts/mapassets/build.py writes it. Without it, both styles are the national layers
+build.py makes from its named values. The Maps accent is read from the pinned @labouffe/ui package's theme.
 
 style_contrast: at zooms 10, 14 and 17 every label's text is at least 4.5:1 against its halo, the land and every fill it can
 sit on, and its halo is at least 1 px. The route line is at least 3:1 against every road colour. On the dark map every road
@@ -252,8 +252,8 @@ def check_no_saturated_conflict(styles, css):
 def load_styles(bundle=None):
     if bundle:
         return {theme: json.loads((Path(bundle) / f'styles/{theme}.json').read_text(encoding='utf-8')) for theme in THEMES}
-    samples = module('scripts/mapassets/samples.py')
-    return {theme: {'layers': samples.layers(theme)} for theme in THEMES}
+    build = module('scripts/mapassets/build.py')
+    return {theme: {'layers': build.national_layers(theme)} for theme in THEMES}
 
 
 def checks(root=ROOT, bundle=None, package=None):
@@ -268,7 +268,7 @@ def checks(root=ROOT, bundle=None, package=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bundle', help='an asset bundle directory instead of the proof')
+    parser.add_argument('--bundle', help='an asset bundle directory instead of the layers of build.py')
     parser.add_argument('--package', help='a built packages/labouffe-ui directory instead of the pinned one')
     args = parser.parse_args(argv)
     failed = 0
