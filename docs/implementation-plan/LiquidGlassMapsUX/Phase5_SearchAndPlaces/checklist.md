@@ -23,10 +23,16 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Commands, from the repository root: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o <binary>
       ./cmd/maps-suggest-build`, `scripts/national/suggest_region.sh .tools/regional/bengaluru/v1 <binary> <Nominatim image>
       <new output folder>`, then `SUGGEST_INDEX=<output>/index go test -v -run TestCorpusOnBuiltIndex ./internal/suggest`.
-- [ ] **P5.3 · Sonnet** (after P4.12, P5.2): Serve `suggest` with the absent-index behaviour, update the contract, the release
+- [x] **P5.3 · Sonnet** (after P4.12, P5.2): Serve `suggest` with the absent-index behaviour, update the contract, the release
       adapter's allow-list and the logs (never the query text). Add the benchmark.
-- [ ] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,
+      Built 23 December 2026 in `internal/nationalrelease/suggest.go`. The index is optional (`suggest` in the set's configuration) and has its
+      own 16-request gate. `suggest.available` is a field of its own in the startup document, because `features` must match `/api/v1/capabilities`.
+      A configured index changes the set's identity. One request took 35 µs over the 509 fixture rows. **Not tested:** `Start` with a real index
+      (needs the routing engine). **For P5.7:** `stack.py configure`, the mount and the memory limit do not know the index yet.
+- [x] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,
       with tests.
+      Built 23 December 2026: ApiGateway `a617ad4`, local only. It admits the release-set path alone: no service with an index answers
+      `/api/v1/suggest` directly, and the gateway admits only paths that a service serves.
 - [ ] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
       and every rejection, on server and client.
 - [ ] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the

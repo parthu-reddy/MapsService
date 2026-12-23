@@ -17,6 +17,7 @@ import (
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
+	"mapsservice.local/maps/internal/suggest"
 )
 
 // Base is the public path of the release API behind the gateway.
@@ -70,6 +71,7 @@ type server struct {
 	graph  *graphService
 	postal *postalService
 	search *searchService
+	index  *suggest.Index
 	hash   string
 	config Config
 }
@@ -81,6 +83,7 @@ func (s *server) close() {
 	if s.postal != nil {
 		s.postal.Close()
 	}
+	s.index.Close()
 }
 
 // status reports each service's own readiness for the edge's capabilities.
@@ -140,7 +143,11 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if err != nil {
 		return nil, err
 	}
-	s.search = &searchService{geocoder: g, postal: s.postal, gate: make(chan struct{}, 8)}
+	stage = "suggest"
+	if s.index, err = openSuggest(ctx, c.Suggest, graph.SourceSHA); err != nil {
+		return nil, err
+	}
+	s.search = &searchService{geocoder: g, postal: s.postal, gate: make(chan struct{}, 8), suggest: s.index, suggestGate: make(chan struct{}, suggestSlots)}
 	ref := func(name, hash string) releases.Ref { return releases.Ref{Release: name, SHA256: hash} }
 	components := map[string]releases.Ref{
 		"coverage_source": ref("national-osm-source", graph.SourceSHA), "map_source": ref("national-osm-source", graph.SourceSHA),
@@ -154,8 +161,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	for _, k := range []string{"tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style"} {
 		components[k] = ref("national-basemap", c.BasemapRelease)
 	}
-	notices := sum([]byte(c.OSMNotice + "\n" + c.PostalNotice))
-	manifest := releases.Manifest{Version: 1, Name: "india-national", Components: components, SkewEvidenceSHA256: notices}
+	manifest := releases.Manifest{Version: 1, Name: "india-national", Components: components, SkewEvidenceSHA256: skewEvidence(c)}
 	canonical, _ := json.Marshal(manifest)
 	s.hash = sum(canonical)
 	check := s.postal.Check
@@ -201,7 +207,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	mux := http.NewServeMux()
 	mux.Handle(Base+"v1/", public)
-	startup, err := bootstrapConfig(c, public, graph.SourceSHA, s.postal.geometry.Manifest.SourceSHA)
+	startup, err := bootstrapConfig(c, public, graph.SourceSHA, s.postal.geometry.Manifest.SourceSHA, s.index != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -250,13 +256,22 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	return &Host{Handler: handler, Release: s.hash, close: s.close}, nil
 }
 
+// skewEvidence covers what the components do not name: the notices and, when configured, the type-ahead index.
+func skewEvidence(c Config) string {
+	text := c.OSMNotice + "\n" + c.PostalNotice
+	if c.Suggest != nil {
+		text += "\n" + c.Suggest.ManifestSHA
+	}
+	return sum([]byte(text))
+}
+
 // bootstrapConfig is what this set's startup document says beyond the context.
-func bootstrapConfig(c Config, public http.Handler, osmSHA, postalSHA string) (releasebootstrap.Config, error) {
+func bootstrapConfig(c Config, public http.Handler, osmSHA, postalSHA string, suggestions bool) (releasebootstrap.Config, error) {
 	assets, err := releasebootstrap.HTTPAssets(c.AssetsURL, c.BasemapRelease)
 	if err != nil {
 		return releasebootstrap.Config{}, err
 	}
-	return releasebootstrap.Config{Base: Base, Public: public, Assets: assets,
+	return releasebootstrap.Config{Base: Base, Public: public, Assets: assets, Suggest: suggestions,
 		SearchOptions: &releasebootstrap.SearchOptions{Version: 1, Scope: "country_development", SearchKind: "osm_addresses_places_and_pois", PostalDirectory: "unavailable",
 			PostalBoundaries: "selected_original_source_development", PostalPointLookup: "country", PostalNeighbors: AdjacencyAlgorithm},
 		Notices: []releasebootstrap.Notice{

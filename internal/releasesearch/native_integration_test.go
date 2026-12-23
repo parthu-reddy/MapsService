@@ -351,6 +351,9 @@ func TestNativeReleaseSearch(t *testing.T) {
 				for suffix, status := range map[string]int{"/api/v1/search?q=x": 404, "/private": 404, "/search?q=content:private": 503, "/search?q=x&q=y": 400, "/search?q=x&native_url=http://evil": 400, "/search?q=" + strings.Repeat("x", 129): 422} {
 					request(t, h, "GET", prefix(a)+suffix, status)
 				}
+				if out := request(t, h, "GET", prefix(a)+"/suggest?q=caf", 503); !bytes.Contains(out.Body.Bytes(), []byte("SUGGEST_UNAVAILABLE")) {
+					t.Fatal("this backend holds no type-ahead index", out.Body.String())
+				}
 				request(t, h, "POST", prefix(a)+query, 405)
 				head := request(t, h, "HEAD", prefix(a)+query, 200)
 				if head.Body.Len() != 0 {

@@ -1,11 +1,11 @@
 import {ReleaseClient,ReleaseError,publicJSON} from './release';
 import {checkRouteCapabilities,type RouteCapabilities} from './directions';
 import {checkAttribution,checkSearchOptions} from './country';
-import {isFeatures} from '../api';
+import {isCapability,isFeatures} from '../api';
 import {stageLine,type AssetRelease} from '../map-assets/load';
 
 /** Everything the browser needs to construct the map, from the release's one startup document. */
-export type Startup={base:string;client:ReleaseClient;routes:RouteCapabilities;routing:boolean;search:boolean;notices:string[];assets:AssetRelease|null;searchAvailable:boolean};
+export type Startup={base:string;client:ReleaseClient;routes:RouteCapabilities;routing:boolean;search:boolean;notices:string[];assets:AssetRelease|null;searchAvailable:boolean;suggest:boolean};
 
 /** The release published under this deployment's own public host, or null. A null never takes down public browsing:
  * the static map stays in place with search, PIN lookup and directions unavailable. */
@@ -43,8 +43,10 @@ export async function releaseStartup(base:string,signal:AbortSignal):Promise<Sta
   if(typeof value.assets!=='object'||Array.isArray(value.assets))return log('invalid');
   stage='features';
   if(!isFeatures(value.features))return log('invalid');
+  stage='suggest';
+  if(!isCapability(value.suggest))return log('invalid');
   line(null);
-  return {base,client,routes,routing:routes.scope==='country_development',search,notices,assets:value.assets,searchAvailable:value.features.search.available};
+  return {base,client,routes,routing:routes.scope==='country_development',search,notices,assets:value.assets,searchAvailable:value.features.search.available,suggest:value.suggest.available};
  }catch(error){
   if(signal.aborted)return log('request_cancelled');
   if(stage==='context_identity'&&error instanceof ReleaseError)return log(error.code);

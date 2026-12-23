@@ -52,7 +52,8 @@ def bootstrap(now, route_capabilities):
                                                        'text': 'Owned synthetic review data; not a national release.'}]},
             'assets': None,
             'features': {name: feature(name not in ('editing', 'terrain'))
-                         for name in ('map', 'postal', 'routing', 'editing', 'search', 'terrain')}}
+                         for name in ('map', 'postal', 'routing', 'editing', 'search', 'terrain')},
+            'suggest': feature(False)}
 
 
 def upstream(method, path):

@@ -22,7 +22,7 @@ test('live MVT search and native directions share the workspace pin through recr
  if(process.env.MAPS_RELEASE_STARTUP==='owned-disposable'){
   const bootstrap=audit.find(r=>r.url.endsWith('/api/v1/release/bootstrap'));
   expect(bootstrap?.status).toBe(200);const document=JSON.parse(bootstrap.body);expect(document).toMatchObject({version:1,base:prefix});
-  expect(Object.keys(document).sort()).toEqual(['assets','attribution','base','context','features','route_capabilities','search_options','version']);
+  expect(Object.keys(document).sort()).toEqual(['assets','attribution','base','context','features','route_capabilities','search_options','suggest','version']);
  }
  // The independently authored native street style paints roads #b16b29.
  await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);

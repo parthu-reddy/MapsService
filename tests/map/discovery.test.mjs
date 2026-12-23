@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(s==='./model'&&c.parentURL?.endsWith('/discovery.ts')?'./model.ts':s,c);}});
-const {checkCountryPostcodeObservation,checkSearchPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText}=await import('../../apps/web/src/map/discovery.ts');
+const {checkCountryPostcodeObservation,checkSearchPage,checkSuggestPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText}=await import('../../apps/web/src/map/discovery.ts');
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
 const feature={id:'osm:node:9007199254740993',osm_type:'node',osm_id:'9007199254740993',name:'<img onerror=alert(1)>',label:{text:'Second place',language:'en',basis:'source_name'},category:null,address:{street:'Literal text'},geometry:{type:'Point',coordinates:[77.602,12.97]},geometry_status:'available',supported_coverage:true};
 const page=()=>({release:structuredClone(release),features:[structuredClone(feature)],next_cursor:null,exhaustive:false,interpretation:{confidence:'unassessed',address_verified:false,ambiguity:'not_resolved',coverage_rule:'full_canonical_geometry'}});
@@ -50,6 +50,35 @@ test('response validation rejects source skew duplicates malformed geometry and 
  const maxID='9223372036854775807',maxFeature={...structuredClone(feature),id:'osm:node:'+maxID,osm_id:maxID};assert.equal(checkSearchPage({...page(),features:[maxFeature]}).features[0].osm_id,maxID);
  assert.equal(checkSearchPage({...page(),next_cursor:'c'.repeat(4096)}).next_cursor,'c'.repeat(4096));
  assert.throws(()=>checkSearchPage(page(),{...release,index_release:'sha256:'+'d'.repeat(64)}),/changed/);
+});
+const item={kind:'place',id:'osm:node:7',label:'<b>Indiranagar</b>',secondary:'Bengaluru, Karnataka',category:'place:suburb',point:[77.64,12.97]};
+const pin={kind:'pin_code',id:'pin:560001',label:'560001',secondary:'PIN code',category:'',point:[77.6,12.98]};
+const typed={kind:'coordinate',id:'lonlat:77.5,-12.5',label:'-12.5, 77.5',secondary:'',category:'',point:[77.5,-12.5]};
+const suggestions=(...items)=>({release:structuredClone(release),suggestions:structuredClone(items.length?items:[item,pin,typed]),exhaustive:false});
+test('a suggest page is accepted only with the search release, known kinds and their own identities',()=>{
+ assert.equal(checkSuggestPage(suggestions()).suggestions.length,3);
+ assert.equal(checkSuggestPage({...suggestions(),suggestions:[]},release).suggestions.length,0);
+ const many=n=>suggestions(...Array.from({length:n},(_,i)=>({...item,id:'osm:node:'+(100+i)})));
+ assert.equal(checkSuggestPage(many(10),release).suggestions.length,10);
+ assert.throws(()=>checkSuggestPage(many(11)),/inconsistent/);
+ assert.equal(checkSuggestPage(suggestions({...item,label:'x'.repeat(4096)})).suggestions.length,1);
+ for(const mutate of [
+  p=>p.release=null,p=>p.release.index_release='x',p=>p.release.production_admitted=true,p=>p.release.source_id='',p=>p.exhaustive=true,p=>delete p.exhaustive,
+  p=>p.suggestions=null,p=>p.suggestions[0]=null,p=>p.suggestions.push(p.suggestions[0]),
+  p=>p.suggestions[0].kind='area',p=>p.suggestions[0].id='osm:area:1',p=>p.suggestions[0].id='pin:560001',p=>p.suggestions[1].id='pin:56001',p=>p.suggestions[1].id='osm:node:1',
+  ...['lonlat:','lonlat:77.5','lonlat:77.5,','lonlat:77.5,x','lonlat:77.5,Infinity','lonlat:77.5,12,1','latlon:12,77.5','lonlat:181,12','lonlat: 77.5,12'].map(id=>p=>p.suggestions[2].id=id),
+  p=>p.suggestions[0].label='',p=>p.suggestions[0].label=7,p=>p.suggestions[0].label='x'.repeat(4097),
+  p=>p.suggestions[0].secondary=null,p=>p.suggestions[0].secondary='x'.repeat(4097),p=>delete p.suggestions[0].category,p=>p.suggestions[0].category='x'.repeat(4354),
+  p=>p.suggestions[0].point=null,p=>p.suggestions[0].point=[77],p=>p.suggestions[0].point=[77,12,0],p=>p.suggestions[0].point=['77',12],p=>p.suggestions[0].point=[NaN,12],p=>p.suggestions[0].point=[181,12],p=>p.suggestions[0].point=[77,-91]
+ ]){const p=suggestions();mutate(p);assert.throws(()=>checkSuggestPage(p),/inconsistent/,String(mutate));}
+ assert.throws(()=>checkSuggestPage(null),/inconsistent/);
+ assert.throws(()=>checkSuggestPage(suggestions(),{...release,index_release:'sha256:'+'d'.repeat(64)}),/changed/);
+});
+test('suggest is a path the discovery transport will request',async()=>{
+ const {discoveryRequest}=await import('../../apps/web/src/map/discovery.ts');
+ const asked=[];
+ const body=await discoveryRequest('suggest',new URLSearchParams({q:'ind'}),new AbortController().signal,{fetch:async(service,path)=>{asked.push([service,path]);return new Response(JSON.stringify(suggestions()));}});
+ assert.deepEqual(asked,[['search','suggest?q=ind']]);assert.equal(checkSuggestPage(body).suggestions.length,3);
 });
 test('query budget is UTF-8 bytes and inert strings stay data',()=>{
  assert.equal(searchText('é'.repeat(64)).length,64);assert.throws(()=>searchText('é'.repeat(65)));assert.throws(()=>searchText(''));assert.throws(()=>searchText('a\n'));assert.equal(searchText('<script>literal</script>'),'<script>literal</script>');

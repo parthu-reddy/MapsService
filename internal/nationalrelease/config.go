@@ -15,6 +15,7 @@ import (
 	"mapsservice.local/maps/internal/countryrouting"
 	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/releasebootstrap"
+	"mapsservice.local/maps/internal/suggest"
 )
 
 var ErrInvalid = errors.New("NATIONAL_RELEASE_CONFIGURATION_INVALID")
@@ -41,6 +42,8 @@ type Config struct {
 	AssetsURL      string                `json:"assets_url"`
 	OSMNotice      string                `json:"osm_notice"`
 	PostalNotice   string                `json:"postal_notice"`
+	// Suggest is the type-ahead index (cmd/maps-suggest-build). Without it the set serves no suggestions.
+	Suggest *suggest.Config `json:"suggest,omitempty"`
 }
 
 func absolute(p string) bool { return filepath.IsAbs(p) && filepath.Clean(p) == p }
@@ -53,5 +56,6 @@ func Valid(c Config) bool {
 	_, assets := releasebootstrap.HTTPAssets(c.AssetsURL, c.BasemapRelease)
 	return e == nil && assets == nil && countryrouting.Valid(c.Routing) && postalgeometry.Valid(c.Postal.Geometry) && absolute(c.Postal.Adjacency) &&
 		digest.MatchString(c.Postal.AdjacencySHA) && validSearch(c.Search) && digest.MatchString(c.BasemapRelease) &&
+		(c.Suggest == nil || absolute(c.Suggest.Directory) && digest.MatchString(c.Suggest.ManifestSHA)) &&
 		notice(c.OSMNotice) && notice(c.PostalNotice) && u.Host != ""
 }

@@ -15,10 +15,15 @@ const invalid=()=>Error('Search data is inconsistent or changed. Submit again.')
 // The source parser accepts a 256-byte tag key and 4096-byte value; category
 // concatenates those with one colon. Keep the complete source value bounded.
 const SOURCE_CATEGORY_LIMIT=256+1+4096;
+/** The release every search answer carries, held to the one already on screen when there is one. */
+function checkRelease(r:SearchRelease,prior?:SearchRelease){
+ if(!r||!uuid(r.release_id)||!uuid(r.coverage_release_id)||!hash(r.index_release)||!digest(r.source_sha256)||!digest(r.prepared_sha256)||typeof r.source_id!=='string'||!r.source_id||r.production_admitted!==false||r.source_effective_at!==null&&typeof r.source_effective_at!=='string')throw invalid();
+ if(prior&&JSON.stringify(r)!==JSON.stringify(prior))throw invalid();
+}
 export function checkSearchPage(p:SearchPage,prior?:SearchRelease):SearchPage{try{
  const r=p.release,i=p.interpretation;
- if(!r||!uuid(r.release_id)||!uuid(r.coverage_release_id)||!hash(r.index_release)||!digest(r.source_sha256)||!digest(r.prepared_sha256)||typeof r.source_id!=='string'||!r.source_id||r.production_admitted!==false||r.source_effective_at!==null&&typeof r.source_effective_at!=='string'||!i||i.confidence!=='unassessed'||i.address_verified!==false||i.ambiguity!=='not_resolved'||i.coverage_rule!=='full_canonical_geometry'||p.exhaustive!==false||!Array.isArray(p.features)||p.features.length>50||p.next_cursor!==null&&(typeof p.next_cursor!=='string'||p.next_cursor.length>4096))throw invalid();
- if(prior&&JSON.stringify(r)!==JSON.stringify(prior))throw invalid();
+ checkRelease(r,prior);
+ if(!i||i.confidence!=='unassessed'||i.address_verified!==false||i.ambiguity!=='not_resolved'||i.coverage_rule!=='full_canonical_geometry'||p.exhaustive!==false||!Array.isArray(p.features)||p.features.length>50||p.next_cursor!==null&&(typeof p.next_cursor!=='string'||p.next_cursor.length>4096))throw invalid();
  const seen=new Set<string>();let vertices=0;
  for(const f of p.features){
   if(!f||!publicFeatureID(f.id)||typeof f.osm_id!=='string'||f.id!=='osm:'+f.osm_type+':'+f.osm_id||seen.has(f.id)||f.name!==null&&(typeof f.name!=='string'||f.name.length>16384)||f.category!==null&&(typeof f.category!=='string'||new TextEncoder().encode(f.category).length>SOURCE_CATEGORY_LIMIT)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Array.isArray(f.address)||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384))throw invalid();seen.add(f.id);
@@ -26,6 +31,26 @@ export function checkSearchPage(p:SearchPage,prior?:SearchRelease):SearchPage{tr
    const walk=(a:unknown):void=>{if(!Array.isArray(a)||!a.length)throw invalid();if(typeof a[0]==='number'){if(a.length!==2||a.some(v=>typeof v!=='number'||!Number.isFinite(v))||Math.abs(a[0])>180||Math.abs(a[1])>90||++vertices>20000)throw invalid();}else a.forEach(walk);};walk(f.geometry.coordinates);
    if(f.geometry.type==='Point'&&(!Array.isArray(f.geometry.coordinates)||typeof f.geometry.coordinates[0]!=='number'))throw invalid();
   }else if(f.geometry_status==='available'||f.supported_coverage)throw invalid();
+ }return p;
+}catch{throw invalid();}}
+export type Suggestion={kind:'place'|'pin_code'|'coordinate';id:string;label:string;secondary:string;category:string;point:[number,number]};
+export type SuggestPage={release:SearchRelease;suggestions:Suggestion[];exhaustive:false};
+const lonLat=(lon:unknown,lat:unknown)=>typeof lon==='number'&&typeof lat==='number'&&Math.abs(lon)<=180&&Math.abs(lat)<=90;
+const decimal=/^-?\d+(\.\d+)?$/;
+function suggestionID(kind:string,id:string){
+ if(kind==='place')return publicFeatureID(id);
+ if(kind==='pin_code')return /^pin:\d{6}$/.test(id);
+ if(kind!=='coordinate'||!id.startsWith('lonlat:'))return false;
+ const parts=id.slice(7).split(',');
+ return parts.length===2&&parts.every(v=>decimal.test(v))&&lonLat(Number(parts[0]),Number(parts[1]));
+}
+export function checkSuggestPage(p:SuggestPage,prior?:SearchRelease):SuggestPage{try{
+ checkRelease(p.release,prior);
+ if(p.exhaustive!==false||!Array.isArray(p.suggestions)||p.suggestions.length>10)throw invalid();
+ const seen=new Set<string>();
+ for(const s of p.suggestions){
+  if(!s||typeof s.id!=='string'||!suggestionID(s.kind,s.id)||seen.has(s.id)||typeof s.label!=='string'||!s.label||s.label.length>4096||typeof s.secondary!=='string'||s.secondary.length>4096||typeof s.category!=='string'||s.category.length>SOURCE_CATEGORY_LIMIT||!Array.isArray(s.point)||s.point.length!==2||!lonLat(s.point[0],s.point[1]))throw invalid();
+  seen.add(s.id);
  }return p;
 }catch{throw invalid();}}
 export function featureEndpoint(f:SearchFeature,r:SearchRelease):Endpoint|null{
@@ -60,7 +85,7 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
  let reader:ReadableStreamDefaultReader<Uint8Array>|undefined,complete=false;
  const abort=()=>{void reader?.cancel().catch(()=>{});};
  try{
-  if(!['search','reverse','pois'].includes(path)&&!(path.startsWith('features/')&&publicFeatureID(path.slice(9))))throw invalid();
+  if(!['search','reverse','pois','suggest'].includes(path)&&!(path.startsWith('features/')&&publicFeatureID(path.slice(9))))throw invalid();
   deadline.throwIfAborted();
   response=release?await release.fetch('search',path+(params.size?'?'+params:''),deadline):await fetch(import.meta.env.BASE_URL+'api/v1/'+path+(params.size?'?'+params:''),{signal:deadline,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
   stage='response';

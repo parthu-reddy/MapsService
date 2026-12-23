@@ -16,7 +16,8 @@ function full(base='/api/v1/release/'){
   search_options:{version:1,scope:'country_development',production_admitted:false,postal_boundaries:'selected_original_source_development'},
   attribution:{version:1,notices:[{services:['graph','search'],text:'© OpenStreetMap contributors, ODbL 1.0',source_sha256:release},{services:['postal'],text:'PIN boundaries, CC0 1.0 licence',source_sha256:release}]},
   assets:{version:1,revision:release,asset_url:origin+'/assets/'+release,tilejson:origin+'/public/'+release+'/basemap.json',files:{},synthetic:false,production_admitted:true},
-  features:{map:feature(true),postal:feature(true),routing:feature(true),editing:feature(false),search:feature(true),terrain:feature(false)}};
+  features:{map:feature(true),postal:feature(true),routing:feature(true),editing:feature(false),search:feature(true),terrain:feature(false)},
+  suggest:feature(true)};
 }
 const reply=(body,init={})=>new Response(typeof body==='string'?body:JSON.stringify(body),{headers:{'content-type':'application/json','X-Request-ID':'owned-7'},...init});
 /** Run one startup against a fixed answer, keeping what was requested and logged. */
@@ -44,7 +45,7 @@ test('one credential-free revalidating request gives every field at either base'
   assert.equal(url,document.base+'bootstrap');
   assert.deepEqual([init.credentials,init.redirect,init.referrerPolicy,init.cache],['omit','error','no-referrer','no-cache']);
   const {client,...rest}=out.result;
-  assert.deepEqual(rest,{base:document.base,routes:document.route_capabilities,routing:true,search:true,notices:document.attribution.notices.map(n=>n.text),assets:document.assets,searchAvailable:true});
+  assert.deepEqual(rest,{base:document.base,routes:document.route_capabilities,routing:true,search:true,notices:document.attribution.notices.map(n=>n.text),assets:document.assets,searchAvailable:true,suggest:true});
   assert.ok(client instanceof ReleaseClient);
   assert.equal(client.pin.release,release);assert.equal(client.pin.services.postal,origin+document.base+'v1/sets/'+release+'/postal/');
   assert.ok(Object.isFrozen(client.pin.services));
@@ -58,8 +59,9 @@ test('absent optional sections and regional scopes are reported as such',async()
  const document=full();document.search_options=null;document.attribution=null;document.assets=null;
  document.route_capabilities.scope='regional_development';
  document.features.search={available:false,reason:'DATA_RELEASE_UNAVAILABLE'};
+ document.suggest={available:false,reason:'DATA_RELEASE_UNAVAILABLE'};
  const {result}=await run(()=>reply(document));
- assert.deepEqual([result.search,result.notices,result.assets,result.routing,result.searchAvailable],[false,[],null,false,false]);
+ assert.deepEqual([result.search,result.notices,result.assets,result.routing,result.searchAvailable,result.suggest],[false,[],null,false,false,false]);
  for(const boundaries of ['regional_development','selected_original_source_development']){
   const regional=full();regional.search_options={version:1,scope:'regional_development',production_admitted:false,postal_boundaries:boundaries};
   assert.equal((await run(()=>reply(regional))).result.search,false);
@@ -75,7 +77,8 @@ test('each broken section refuses the whole document with one safe line',async()
   ['search_options',[d=>delete d.search_options,d=>d.search_options.postal_boundaries='admitted',d=>d.search_options.production_admitted=true,d=>d.search_options.scope='private-source-canary']],
   ['attribution',[d=>delete d.attribution,d=>d.attribution.version=2,d=>d.attribution.notices=[],d=>d.attribution.notices=[{text:'short'}],d=>d.attribution.notices=[{text:notice+'\nInjected'}],d=>d.attribution.notices=[{text:'x'.repeat(1025)}],d=>d.attribution.notices=Array(9).fill({text:notice}),d=>d.attribution.notices=[{text:7}]]],
   ['assets',[d=>delete d.assets,d=>d.assets=7,d=>d.assets=[]]],
-  ['features',[d=>delete d.features,d=>delete d.features.terrain,d=>d.features.search={available:true,reason:'DATA_RELEASE_UNAVAILABLE'}]]
+  ['features',[d=>delete d.features,d=>delete d.features.terrain,d=>d.features.search={available:true,reason:'DATA_RELEASE_UNAVAILABLE'}]],
+  ['suggest',[d=>delete d.suggest,d=>d.suggest=null,d=>d.suggest=true,d=>d.suggest={available:'yes',reason:'RELEASE_ACTIVE'},d=>d.suggest={available:true,reason:'DATA_RELEASE_UNAVAILABLE'}]]
  ];
  for(const [stage,mutations,cause='invalid'] of cases)for(const mutate of mutations){
   const document=full();mutate(document);

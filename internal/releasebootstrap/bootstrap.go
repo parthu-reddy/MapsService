@@ -65,6 +65,8 @@ type Config struct {
 	// Assets reads the asset release this set is served beside. Nil means the set serves its own tiles. A failed read
 	// leaves assets null and the map feature unavailable; it never refuses the whole document.
 	Assets func(context.Context) (json.RawMessage, error)
+	// Suggest says the set's search service holds a type-ahead index; the browser asks for suggestions only then.
+	Suggest bool
 }
 
 type feature struct {
@@ -87,6 +89,7 @@ type startupDocument struct {
 	Attribution       *attribution       `json:"attribution"`
 	Assets            json.RawMessage    `json:"assets"`
 	Features          map[string]feature `json:"features"`
+	Suggest           feature            `json:"suggest"`
 }
 
 // New returns the handler for Base+"bootstrap".
@@ -174,6 +177,7 @@ func (c Config) serve(w http.ResponseWriter, r *http.Request) {
 		"search":  state(issued.Services["search"] != ""),
 		"terrain": state(false),
 	}
+	out.Suggest = state(c.Suggest)
 	body, err := json.Marshal(out)
 	if err != nil {
 		unavailable("context", "context_invalid")

@@ -4947,6 +4947,10 @@
               "search",
               "terrain"
             ]
+          },
+          "suggest": {
+            "$ref": "#/components/schemas/Capability",
+            "description": "Whether the set's search service holds a type-ahead index. The browser asks for suggestions only when available."
           }
         },
         "required": [
@@ -4957,7 +4961,8 @@
           "search_options",
           "attribution",
           "assets",
-          "features"
+          "features",
+          "suggest"
         ]
       },
       "ReleaseRefusal": {

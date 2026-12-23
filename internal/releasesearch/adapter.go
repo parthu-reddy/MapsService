@@ -117,12 +117,17 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		// Never route arbitrary discovery/private/provider paths through this
 		// public boundary. Existing handler owns exact query/language validation.
 		p := r.URL.Path
+		// This backend holds no type-ahead index, and says so rather than "not found".
+		if r.URL.RawPath == "" && p == "/suggest" {
+			unavailable(w, "SUGGEST_UNAVAILABLE")
+			return
+		}
 		if r.URL.RawPath != "" || !(p == "/search" || p == "/reverse" || p == "/pois" || (strings.HasPrefix(p, "/features/") && !strings.Contains(p[len("/features/"):], "/"))) {
 			http.NotFound(w, r)
 			return
 		}
 		if err := a.model(r.Context()); err != nil {
-			unavailable(w)
+			unavailable(w, "SEARCH_UNAVAILABLE")
 			return
 		}
 		req := r.Clone(r.Context())
@@ -142,7 +147,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 			check = a.probe
 		}
 		if out.overflow || check(r.Context()) != nil {
-			unavailable(w)
+			unavailable(w, "SEARCH_UNAVAILABLE")
 			return
 		}
 		w.Header().Set("Content-Type", out.header.Get("Content-Type"))
@@ -158,10 +163,10 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 	return a, nil
 }
 
-func unavailable(w http.ResponseWriter) {
+func unavailable(w http.ResponseWriter, code string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusServiceUnavailable)
-	_, _ = w.Write([]byte(`{"error":{"code":"SEARCH_UNAVAILABLE"}}`))
+	_, _ = w.Write([]byte(`{"error":{"code":"` + code + `"}}`))
 }
 
 func (a *Adapter) probe(ctx context.Context) error {
