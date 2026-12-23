@@ -7,9 +7,12 @@ import http.client
 import json
 import os
 import re
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from email.message import Message
@@ -18,6 +21,8 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+sys.path.insert(0, str(ROOT/'tests/deploy'))
+from local_site import LocalSite  # noqa: E402
 import caddy_contract  # noqa: E402
 import cloudflare_ranges  # noqa: E402
 import host_setup  # noqa: E402
@@ -509,7 +514,10 @@ class FakeConnection:
         self.path = path
 
     def getresponse(self):
-        status, headers, body = self.ROUTES.get((self.scheme, self.path), (404, {'content-type': 'application/json'}, b'{}'))
+        route = self.ROUTES.get((self.scheme, self.path), (404, {'content-type': 'application/json'}, b'{}'))
+        if isinstance(route, Exception):
+            raise route
+        status, headers, body = route
         message = Message()
         for key, value in headers.items():
             message[key] = value
@@ -609,6 +617,39 @@ class PublicVerify(unittest.TestCase):
         self.assertEqual(set(results), {*stack.PUBLIC_CHECKS, 'origin_strict', 'origin_closed'})
         self.assertFalse(any(results.values()))
 
+    def test_a_request_that_fails_midway_leaves_the_same_checks_unmade_however_many_run_at_once(self):
+        closed = [f'closed:{path}' for path in stack.CLOSED_PATHS]
+        early = ['tls_edge', 'session', 'private_not_cached', 'origin_strict', 'origin_closed']
+        cases = {  # the request that fails -> the checks judged before it, in the fixed order
+            ('https', '/api/v1/maps-session/session'): ['origin_strict', 'origin_closed'],
+            ('https', '/api/does-not-exist'): early + closed,
+            ('https', '/'): early + closed + ['unknown_api_404'],
+            ('https', '/assets/Sheet-vLV60kkC.js'): early + closed + ['unknown_api_404', 'web_index', 'web_assets'],
+        }
+        for failing, expected in cases.items():
+            for at_once in (1, stack.WEB_CONNECTIONS):
+                with self.subTest(failing=failing, at_once=at_once), mock.patch.object(stack, 'WEB_CONNECTIONS', at_once):
+                    results = self.verify(self.routes({failing: http.client.RemoteDisconnected('gone')}))
+                    self.assertEqual(sorted(name for name, ok in results.items() if ok), sorted(expected))
+                    self.assertEqual(set(results), {*stack.PUBLIC_CHECKS, 'origin_strict', 'origin_closed'})
+
+    def test_the_second_session_read_starts_after_the_first_has_answered(self):
+        second, overlapped, reads = threading.Event(), [], []
+
+        class Ordered(FakeConnection):
+            def getresponse(self):
+                if self.path == '/api/v1/maps-session/session':
+                    reads.append(self.path)
+                    if len(reads) == 1:
+                        overlapped.append(second.wait(0.5))  # a read started beside this one would set it
+                    else:
+                        second.set()
+                return super().getresponse()
+
+        with mock.patch.dict(globals(), FakeConnection=Ordered):
+            results = self.verify(self.routes())
+        self.assertEqual((len(reads), overlapped, results['private_not_cached']), (2, [False], True))
+
     def test_without_a_phone_sign_in_shape_is_pending_and_no_otp_is_requested(self):
         results, detail = self.verify(self.routes(), detail=True)
         self.assertNotIn('sign_in_shape', results)
@@ -633,6 +674,143 @@ class PublicVerify(unittest.TestCase):
                 with self.assertRaisesRegex(stack.CheckFailed, 'sign_in_phone_invalid'):
                     stack.public_verify(stack.load_config(), {}, bad)
                 connection.assert_not_called()
+
+
+class WebReader(unittest.TestCase):
+    """stack.web_reader against a real keep-alive server: how many at once, which connections are reused and the one case
+    in which a GET is repeated."""
+
+    def reader(self, answer, limit=1 << 20, timeout=10):
+        site = LocalSite(answer, timeout)
+        site.__enter__()
+        self.addCleanup(site.__exit__)
+        patcher = mock.patch.object(http.client, 'HTTPSConnection', site.connect)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return site, stack.web_reader('maps.example.test', None, limit)
+
+    def test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end(self):
+        together = threading.Barrier(4, timeout=5)  # fewer than four at once breaks it; each round waits for all four
+
+        def answer(handler):
+            together.wait()
+            return 200, {}, handler.path.encode()
+
+        site, reader = self.reader(answer)
+        with reader as get:
+            answers = [get(f'/{n}') for n in range(12)]
+            self.assertEqual([a.result()[2] for a in answers], [f'/{n}'.encode() for n in range(12)])
+        self.assertEqual((stack.WEB_CONNECTIONS, site.accepted), (4, 4))
+        self.assertEqual([c.sock for c in site.made], [None] * len(site.made))
+
+    def test_a_kept_connection_closed_while_idle_is_replaced_and_the_get_repeated(self):
+        def answer(handler):
+            handler.close_connection = True  # closed after the answer, without saying so
+            return 200, {}, b'ok'
+
+        site, reader = self.reader(answer)
+        with reader as get:
+            answers = [get('/a') for _ in range(12)]
+            self.assertEqual({a.result()[::2] for a in answers}, {(200, b'ok')})
+        self.assertEqual((len(site.asked), site.accepted), (12, 12))
+
+    def test_a_first_connection_that_is_dropped_is_not_tried_again(self):
+        site, reader = self.reader(lambda handler: None)
+        with reader as get, self.assertRaises(http.client.RemoteDisconnected):
+            get('/a').result()
+        self.assertEqual(site.asked, ['/a'])
+
+    def test_a_dropped_get_is_repeated_at_most_once_and_only_on_a_kept_connection(self):
+        site, reader = self.reader(lambda handler: None if handler.path == '/drop' else (200, {}, b'ok'))
+        with mock.patch.object(stack, 'WEB_CONNECTIONS', 1), \
+                stack.web_reader('maps.example.test', None, 100) as get:
+            get('/a').result()
+            with self.assertRaises(http.client.RemoteDisconnected):
+                get('/drop').result()
+        self.assertEqual(site.asked, ['/a', '/drop', '/drop'])
+
+    def test_a_connection_the_server_said_it_would_close_is_not_kept(self):
+        site, _ = self.reader(lambda handler: None if handler.path == '/drop' else (200, {'Connection': 'close'}, b'ok'))
+        with mock.patch.object(stack, 'WEB_CONNECTIONS', 1), \
+                stack.web_reader('maps.example.test', None, 100) as get:
+            get('/a').result()
+            with self.assertRaises(http.client.RemoteDisconnected):
+                get('/drop').result()
+        self.assertEqual(site.asked, ['/a', '/drop'])  # /drop had a first connection: no repeat
+
+    def test_an_unread_rest_of_a_body_never_answers_the_next_request(self):
+        site, _ = self.reader(lambda handler: (200, {}, handler.path.encode() * 10))
+        with mock.patch.object(stack, 'WEB_CONNECTIONS', 1), \
+                stack.web_reader('maps.example.test', None, 4) as get:
+            self.assertEqual([get(path).result()[2] for path in ('/abc', '/xyz')], [b'/abc', b'/xyz'])
+        self.assertEqual(site.accepted, 2)
+
+    def test_a_status_or_a_timeout_on_a_kept_connection_is_the_answer(self):
+        held = threading.Event()
+        self.addCleanup(held.set)
+
+        def answer(handler):
+            if handler.path == '/held':
+                held.wait(5)
+            return (503 if handler.path == '/refused' else 200), {}, b''
+
+        site, _ = self.reader(answer, timeout=0.3)
+        with mock.patch.object(stack, 'WEB_CONNECTIONS', 1), \
+                stack.web_reader('maps.example.test', None, 100) as get:
+            get('/a').result()
+            self.assertEqual(get('/refused').result()[0], 503)
+            with self.assertRaises(TimeoutError):
+                get('/held').result()
+        self.assertEqual(site.asked, ['/a', '/refused', '/held'])
+
+    def test_a_reset_after_part_of_the_answer_is_not_tried_again(self):
+        reading = threading.Event()
+        begin = http.client.HTTPResponse.begin
+
+        def heard(response):
+            if len(site.asked) > 1:
+                reading.set()  # the client holds the first bytes
+            begin(response)
+
+        def answer(handler):
+            if handler.path == '/a':
+                return 200, {}, b'ok'
+            handler.wfile.write(b'HTTP/1.1 200 OK\r\n')
+            reading.wait(5)
+            handler.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+            handler.rfile.close()
+            handler.wfile.close()
+            handler.connection.close()
+            raise ConnectionAbortedError  # the socket is gone; the server's handle_error stays quiet
+
+        site, _ = self.reader(answer)
+        with mock.patch.object(stack, 'WEB_CONNECTIONS', 1), mock.patch.object(http.client.HTTPResponse, 'begin', heard), \
+                stack.web_reader('maps.example.test', None, 100) as get:
+            get('/a').result()
+            with self.assertRaises(ConnectionResetError):
+                get('/part').result()
+        self.assertEqual(site.asked, ['/a', '/part'])
+
+    def test_leaving_early_cancels_what_waits_and_leaves_no_thread_or_connection(self):
+        started, release = threading.Barrier(5, timeout=5), threading.Event()
+
+        def answer(handler):
+            started.wait()
+            release.wait(5)
+            return 200, {}, b''
+
+        site, reader = self.reader(answer)
+        before = set(threading.enumerate())
+        with self.assertRaisesRegex(KeyError, 'midway'), reader as get:
+            for n in range(20):
+                get(f'/{n}')
+            started.wait()
+            threading.Timer(0.2, release.set).start()  # the four in flight answer while the block is being left
+            raise KeyError('midway')
+        self.assertEqual(len(site.asked), 4)
+        self.assertEqual([c.sock for c in site.made], [None] * 4)
+        left = [t for t in set(threading.enumerate()) - before if t.name.startswith('ThreadPoolExecutor')]
+        self.assertEqual(left, [])
 
 
 class LabouffeIdentityChecks(unittest.TestCase):

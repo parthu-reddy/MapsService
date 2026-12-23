@@ -786,13 +786,16 @@ def exposure(target, config):
     """Direct connections from this Mac must fail, and the only public bindings are the proxy's 80/443, which the OCI
     and host firewalls restrict to Cloudflare's ranges."""
     import socket
-    opened = []
-    for port in SERVER_PORTS:
+
+    def connects(port):
         try:
             with socket.create_connection((target['host'], port), timeout=4):
-                opened.append(port)
+                return True
         except OSError:
-            pass
+            return False
+    # Side by side: a port the firewalls drop costs the whole timeout, so one after another they took most of the check.
+    with concurrent.futures.ThreadPoolExecutor(len(SERVER_PORTS)) as pool:
+        opened = [port for port, answered in zip(SERVER_PORTS, pool.map(connects, SERVER_PORTS)) if answered]
     bindings = remote.run(target, 'docker ps --format "{{.Ports}}"', 'stack_verify', 'bindings', root=True)
     public = [b for b in bindings.replace(',', ' ').split() if '->' in b and not b.startswith(('127.0.0.1:', '[::1]:'))]
     allowed = [b for b in public if re.match(r'^(?:0\.0\.0\.0|\[::\]):(?:80|443)->', b)]
@@ -855,6 +858,59 @@ def origin_checks(text, host):
             and 'lifetime=ok' in text.splitlines() and 'installed=served' in text.splitlines())
 
 
+WEB_CONNECTIONS = 4  # requests at once to the public hostname: far below the gateway's 100 a second per client
+
+
+@contextlib.contextmanager
+def web_reader(host, context, limit):
+    """`get(path, headers=None)`: a future of (status, headers, body up to `limit`) over HTTPS, WEB_CONNECTIONS at a time,
+    each worker on one kept connection. Leaving the block cancels what has not started, waits for what has and closes
+    every connection. A GET is repeated once, on a new connection, only when a kept one turns out to be closed before any
+    byte of the answer: a first use, a timeout, a status or a failure part way is the answer."""
+    import http.client
+    import ssl
+    import threading
+    local, opened = threading.local(), []
+    closed_while_idle = (ConnectionResetError, BrokenPipeError, http.client.CannotSendRequest, ssl.SSLEOFError)
+
+    class Response(http.client.HTTPResponse):
+        def begin(self):
+            local.heard = bool(self.fp.peek(1))
+            super().begin()
+
+    def read(path, headers):
+        while True:
+            connection, local.connection = getattr(local, 'connection', None), None
+            reused = connection is not None
+            if not reused:
+                connection = http.client.HTTPSConnection(host, 443, context=context, timeout=20)
+                connection.response_class = Response
+                opened.append(connection)
+            local.heard = False
+            try:
+                connection.request('GET', path, headers=headers)
+                response = connection.getresponse()
+                answer = response.status, response.headers, response.read(limit)
+            except Exception as failure:
+                connection.close()
+                if reused and not local.heard and isinstance(failure, closed_while_idle):
+                    continue
+                raise
+            if response.isclosed() and not response.will_close:  # an unread rest would answer the next request
+                local.connection = connection
+            else:
+                connection.close()
+            return answer
+
+    pool = concurrent.futures.ThreadPoolExecutor(WEB_CONNECTIONS)
+    try:
+        yield lambda path, headers=None: pool.submit(read, path, headers or {})
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+        for connection in opened:
+            connection.close()
+
+
 def public_verify(config, target, phone=None):
     """Verify through Cloudflare's public hostname, as a browser reaches it: the edge certificate (system trust), the
     anonymous session, caching, closed and unknown paths, the web app, the HTTP redirect, the origin certificate and the
@@ -872,13 +928,13 @@ def public_verify(config, target, phone=None):
     results = {}
     started = time.monotonic()
 
-    def request(path, https=True):
-        connection = (http.client.HTTPSConnection(host, 443, context=context, timeout=20) if https
-                      else http.client.HTTPConnection(host, 80, timeout=20))
+    def redirect():
+        connection = http.client.HTTPConnection(host, 80, timeout=20)
         try:
-            connection.request('GET', path)
+            connection.request('GET', '/')
             response = connection.getresponse()
-            return response.status, response.headers, response.read(1 << 20)
+            response.read(1 << 20)
+            return response.status, response.headers
         finally:
             connection.close()
 
@@ -887,33 +943,40 @@ def public_verify(config, target, phone=None):
 
     stage = 'public_requests'
     try:
-        status, headers, body = request('/api/v1/maps-session/session')
-        results['tls_edge'] = status == 200
-        session = json.loads(body) if status == 200 else {}
-        results['session'] = status == 200 and 'application/json' in kind(headers) and session.get('available') is True \
-            and session.get('authenticated') is False
-        _, second, _ = request('/api/v1/maps-session/session')
-        results['private_not_cached'] = all((h.get('CF-Cache-Status') or '').upper() in ('BYPASS', 'DYNAMIC')
-                                            for h in (headers, second))
-        for path in CLOSED_PATHS:
-            code, headers, _ = request(path)
-            results[f'closed:{path}'] = code == 404 and 'text/html' not in kind(headers)
-        code, headers, _ = request('/api/does-not-exist')
-        results['unknown_api_404'] = code == 404 and 'text/html' not in kind(headers)
-        code, headers, page = request('/')
-        results['web_index'] = code == 200 and 'text/html' in kind(headers)
-        assets = sorted(set(re.findall(rb'(?:src|href)="(/assets/[^"]+)"', page)))
-        mime = {'.js': 'javascript', '.css': 'text/css'}
-        results['web_assets'] = bool(assets)
-        bundles = []
-        for asset in assets:
-            code, headers, body = request(asset.decode())
-            expected = mime.get(Path(asset.decode()).suffix)
-            results['web_assets'] = results['web_assets'] and code == 200 and (expected is None or expected in kind(headers))
-            if asset.endswith(b'.js'):
-                bundles.append(body)
-        results['web_sign_in'] = sign_in_served(bundles, request)
-        code, headers, _ = request('/', https=False)
+        # Requests go out side by side; their results are judged in one fixed order, so a failed request leaves the same
+        # checks unmade whatever finished first.
+        with web_reader(host, context, 1 << 20) as get:
+            first = get('/api/v1/maps-session/session')
+            closed = {path: get(path) for path in CLOSED_PATHS}
+            unknown, index = get('/api/does-not-exist'), get('/')
+            status, headers, body = first.result()
+            results['tls_edge'] = status == 200
+            session = json.loads(body) if status == 200 else {}
+            results['session'] = status == 200 and 'application/json' in kind(headers) and session.get('available') is True \
+                and session.get('authenticated') is False
+            _, second, _ = get('/api/v1/maps-session/session').result()  # after the first answer: it tests caching
+            results['private_not_cached'] = all((h.get('CF-Cache-Status') or '').upper() in ('BYPASS', 'DYNAMIC')
+                                                for h in (headers, second))
+            for path, answer in closed.items():
+                code, headers, _ = answer.result()
+                results[f'closed:{path}'] = code == 404 and 'text/html' not in kind(headers)
+            code, headers, _ = unknown.result()
+            results['unknown_api_404'] = code == 404 and 'text/html' not in kind(headers)
+            code, headers, page = index.result()
+            results['web_index'] = code == 200 and 'text/html' in kind(headers)
+            assets = sorted(set(re.findall(rb'(?:src|href)="(/assets/[^"]+)"', page)))
+            mime = {'.js': 'javascript', '.css': 'text/css'}
+            fetched = [(asset, get(asset.decode())) for asset in assets]
+            results['web_assets'] = bool(assets)
+            bundles = []
+            for asset, answer in fetched:
+                code, headers, body = answer.result()
+                expected = mime.get(Path(asset.decode()).suffix)
+                results['web_assets'] = results['web_assets'] and code == 200 and (expected is None or expected in kind(headers))
+                if asset.endswith(b'.js'):
+                    bundles.append(body)
+            results['web_sign_in'] = sign_in_served(bundles, lambda path: get(path).result())
+        code, headers = redirect()
         results['http_redirect'] = code in (301, 308) and headers.get('Location') == f'https://{host}/'
         if phone:
             stage = 'sign_in_shape'
@@ -1092,15 +1155,6 @@ def map_verify(config, target, found):
     context = ssl.create_default_context()
     started = time.monotonic()
 
-    def get(path, headers=None):
-        connection = http.client.HTTPSConnection(host, 443, context=context, timeout=20)
-        try:
-            connection.request('GET', path, headers=headers or {})
-            response = connection.getresponse()
-            return response.status, response.headers, response.read(16 << 20)  # national tiles reach 7.5 MiB decoded
-        finally:
-            connection.close()
-
     def decoded(headers, body):
         return gzip.decompress(body) if headers.get('Content-Encoding') == 'gzip' else body
     real = False
@@ -1114,49 +1168,63 @@ def map_verify(config, target, found):
     except stack_build.AdmissionRefused:
         results['admission'] = False
     try:
-        tilejson_path = stack_build.tile_url(base, snapshot_raw)[len(base):]
-        status, headers, body = get(tilejson_path)
-        document = json.loads(body) if status == 200 else {}
-        tiles = document.get('tiles') or []
-        results['basemap_tilejson'] = status == 200 and 'application/json' in (headers.get('Content-Type') or '') \
-            and bool(tiles) and all(url.startswith(base + '/public/') for url in tiles)
-        first = next((t for t in snapshot['tiles'] if t['z'] == 12), snapshot['tiles'][-1])
-        tile_path = tiles[0][len(base):].replace('{z}', str(first['z'])).replace('{x}', str(first['x'])).replace('{y}', str(first['y']))
-        status, headers, body = get(tile_path, {'Accept-Encoding': 'gzip'})
-        encoding = headers.get('Content-Encoding') or 'identity'
-        etag = headers.get('ETag')
-        results['tile'] = status == 200 and (headers.get('Content-Type') or '').startswith(VECTOR_TILE) and encoding in ('gzip', 'identity') \
-            and stack_build.sha256(decoded(headers, body)) == first['sha256']  # the exact tile the manifest pins
-        results['attribution'] = ('OpenStreetMap' in (document.get('attribution') or '') and 'ODbL' in (document.get('attribution') or '')) \
-            if real else 'synthetic' in (document.get('attribution') or '')
-        # Tiles over India, through the production chain: every pinned sample from zoom 8 up answers with its own bytes.
-        wide = coverage_tiles(snapshot) if real else [first]
-        results['coverage'] = bool(wide)
-        for t in wide:
-            code, tile_headers, tile_body = get(tiles[0][len(base):].replace('{z}', str(t['z'])).replace('{x}', str(t['x'])).replace('{y}', str(t['y'])), {'Accept-Encoding': 'gzip'})
-            results['coverage'] = results['coverage'] and code == 200 and stack_build.sha256(decoded(tile_headers, tile_body)) == t['sha256']
-        code, _, _ = get(tile_path, {'Accept-Encoding': 'gzip', 'If-None-Match': etag or '"none"'})
-        results['tile_conditional'] = bool(etag) and code == 304
-        archive = tilejson_path.replace('/basemap.json', '/basemap.pmtiles')
-        code, headers, body = get(archive, {'Range': 'bytes=0-6'})
-        # The synthetic fixture range-serves its PMTiles archive; the national build has none (404 is the contract).
-        results['tile_range'] = code == 404 if real else code == 206 and body == b'PMTiles'
-        status, headers, body = get(release_url[len(base):])
-        served = json.loads(body) if status == 200 else {}
-        built = (RUNTIME/'web').rglob('*.js')
-        embedded = any(release_url.encode() in path.read_bytes() for path in built)
-        results['release'] = status == 200 and served.get('revision') == revision and embedded
-        # Every glyph range the bundle names answers at the URL the browser uses, with the pinned bytes. On 6 December 2026
-        # staging answered 404 for 256-511 and 8192-8447, which the bundle did not then carry.
-        ranges = {name: row['sha256'] for name, row in json.loads(bundle_raw)['files'].items() if name.startswith('glyphs/')}
-        stack = urllib.parse.quote(FONT_STACK, safe=',')
-        locked = {f'glyphs/{label}.pbf' for label in json.loads(GLYPH_LOCK.read_text())['ranges']}
-        results['glyphs'] = bool(ranges) and set(ranges) == locked  # every range a pinned font covers, nothing else
-        for name, digest in sorted(ranges.items()):
-            code, glyph_headers, glyph_body = get(f'/assets/{revision}/glyphs/{stack}/{name[len("glyphs/"):]}')
-            results['glyphs'] = results['glyphs'] and code == 200 and stack_build.sha256(glyph_body) == digest \
-                and (glyph_headers.get('Content-Type') or '').startswith('application/x-protobuf')
-        results['admission'] = results['admission'] and served.get('synthetic') is (not real) and served.get('production_admitted') is real
+        with web_reader(host, context, 16 << 20) as get:  # national tiles reach 7.5 MiB decoded
+            tilejson_path = stack_build.tile_url(base, snapshot_raw)[len(base):]
+            status, headers, body = get(tilejson_path).result()
+            document = json.loads(body) if status == 200 else {}
+            tiles = document.get('tiles') or []
+            results['basemap_tilejson'] = status == 200 and 'application/json' in (headers.get('Content-Type') or '') \
+                and bool(tiles) and all(url.startswith(base + '/public/') for url in tiles)
+            first = next((t for t in snapshot['tiles'] if t['z'] == 12), snapshot['tiles'][-1])
+
+            def address(t):
+                return tiles[0][len(base):].replace('{z}', str(t['z'])).replace('{x}', str(t['x'])).replace('{y}', str(t['y']))
+            tile_path = address(first)
+            status, headers, body = get(tile_path, {'Accept-Encoding': 'gzip'}).result()
+            encoding = headers.get('Content-Encoding') or 'identity'
+            etag = headers.get('ETag')
+            results['tile'] = status == 200 and (headers.get('Content-Type') or '').startswith(VECTOR_TILE) \
+                and encoding in ('gzip', 'identity') \
+                and stack_build.sha256(decoded(headers, body)) == first['sha256']  # the exact tile the manifest pins
+            credit = document.get('attribution') or ''
+            results['attribution'] = ('OpenStreetMap' in credit and 'ODbL' in credit) if real else 'synthetic' in credit
+            # Tiles over India, through the production chain: every pinned sample from zoom 8 up answers with its own bytes.
+            wide = coverage_tiles(snapshot) if real else [first]
+            sampled = [(t, get(address(t), {'Accept-Encoding': 'gzip'})) for t in wide]
+            conditional = get(tile_path, {'Accept-Encoding': 'gzip', 'If-None-Match': etag or '"none"'})
+            archive = tilejson_path.replace('/basemap.json', '/basemap.pmtiles')
+            ranged, released = get(archive, {'Range': 'bytes=0-6'}), get(release_url[len(base):])
+            results['coverage'] = bool(wide)
+            for t, answer in sampled:
+                code, tile_headers, tile_body = answer.result()
+                results['coverage'] = results['coverage'] and code == 200 \
+                    and stack_build.sha256(decoded(tile_headers, tile_body)) == t['sha256']
+            code, _, _ = conditional.result()
+            results['tile_conditional'] = bool(etag) and code == 304
+            code, headers, body = ranged.result()
+            # The synthetic fixture range-serves its PMTiles archive; the national build has none (404 is the contract).
+            results['tile_range'] = code == 404 if real else code == 206 and body == b'PMTiles'
+            status, headers, body = released.result()
+            served = json.loads(body) if status == 200 else {}
+            built = (RUNTIME/'web').rglob('*.js')
+            embedded = any(release_url.encode() in path.read_bytes() for path in built)
+            results['release'] = status == 200 and served.get('revision') == revision and embedded
+            # Every glyph range the bundle names answers at the URL the browser uses, with the pinned bytes. On 6 December 2026
+            # staging answered 404 for 256-511 and 8192-8447, which the bundle did not then carry.
+            files = json.loads(bundle_raw)['files']
+            ranges = {name: row['sha256'] for name, row in files.items() if name.startswith('glyphs/')}
+            stack = urllib.parse.quote(FONT_STACK, safe=',')
+            locked = {f'glyphs/{label}.pbf' for label in json.loads(GLYPH_LOCK.read_text())['ranges']}
+            intact = bool(ranges) and set(ranges) == locked  # every range a pinned font covers, nothing else
+            glyphs = [(digest, get(f'/assets/{revision}/glyphs/{stack}/{name[len("glyphs/"):]}'))
+                      for name, digest in sorted(ranges.items())]
+            for digest, answer in glyphs:
+                code, glyph_headers, glyph_body = answer.result()
+                intact = intact and code == 200 and stack_build.sha256(glyph_body) == digest \
+                    and (glyph_headers.get('Content-Type') or '').startswith('application/x-protobuf')
+            results['glyphs'] = intact  # only now: a range that never answered must not leave the check true
+            results['admission'] = results['admission'] and served.get('synthetic') is (not real) \
+                and served.get('production_admitted') is real
     except (OSError, ValueError, KeyError, IndexError, http.client.HTTPException) as failure:
         remote.log('stack_verify', 'map_data', secrets.token_hex(8), started, type(failure).__name__)
     results['origin_tiles'] = origin_tiles(target, host, snapshot, snapshot_raw)

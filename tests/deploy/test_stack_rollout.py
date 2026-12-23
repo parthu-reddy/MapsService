@@ -1,7 +1,9 @@
 """Rollout decisions in scripts/deploy/stack.py: the up script, service status and exposure.
 No host or Docker daemon is contacted."""
+import contextlib
 import subprocess
 import sys
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -200,6 +202,22 @@ class Access(unittest.TestCase):
             closed, opened, public = stack.exposure(target, {})
         self.assertFalse(closed)
         self.assertEqual(public, ['0.0.0.0:5432->5432/tcp'])
+
+    def test_every_port_is_tried_side_by_side_and_open_ones_are_reported_in_order(self):
+        together = threading.Barrier(len(stack.SERVER_PORTS), timeout=5)  # one after another would never fill it
+        tried = []
+
+        def connect(address, timeout):
+            tried.append((address, timeout))
+            together.wait()
+            if address[1] not in (443, 8780):
+                raise TimeoutError
+            return contextlib.nullcontext()
+
+        with mock.patch.object(stack.remote, 'run', return_value=''), mock.patch('socket.create_connection', connect):
+            closed, opened, _ = stack.exposure({'host': '192.0.2.1'}, {})
+        self.assertEqual((closed, opened), (False, [443, 8780]))
+        self.assertEqual(sorted(tried), [(('192.0.2.1', port), 4) for port in sorted(stack.SERVER_PORTS)])
 
 
 class BootOrder(unittest.TestCase):
