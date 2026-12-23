@@ -1148,15 +1148,16 @@ TOKEN_EXCEPTIONS = {
 }
 # The floating parts of the shell that may be glass, as (file under src, class). A sheet header is inside the package.
 GLASS_PLACES = (('shell/Shell.tsx', 'search-pill'), ('shell/Shell.tsx', 'map-toast'),
-                ('shell/ControlCluster.tsx', 'map-controls'))
+                ('shell/ControlCluster.tsx', 'map-controls'),
+                ('studio/StudioRail.tsx', 'studio-rail'))
 GLASS_LIMIT = 4
 COPY = 'A good map starts'
 OLD_FILES = ('Workspace.tsx', 'style.css', 'workspace.css')
 TITLE = 'labouffe Maps'
 MOUNTED = {  # sheet level -> panels of phases 5 to 7; a phase removes what it replaces.
-    'results': ('BoundarySearch', 'CanonicalFeature'), 'pin-code': ('PostalExplorer',),
-    'directions': ('RoutePanel', 'SavedRoutePanel', 'AnalysisPanel'), 'account': ('Account', 'RelationsPanel'),
-    'studio': ('RoadPanel', 'AreaStudio')}
+    'results': ('SearchLevel',), 'place': ('FoundPlaceCard',), 'pin-code': ('PinLevel',),
+    'directions': ('DirectionsLevel',), 'account': ('Account', 'YourPlaces', 'SavedRoutes'),
+    'studio': ('RoadPanel', 'AreaStudio', 'RelationsPanel', 'AnalysisPanel')}
 EVIDENCE = 'phase4-evidence*.json'
 EVIDENCE_FORMAT = 'maps-phase4-evidence-v1'
 # What a run's report.json must have hashed, as it is today, for its evidence to be about this build.

@@ -94,3 +94,16 @@ and the "Check access" toast were not seen in a browser, and the real service wa
 - **"Your stuff" is last in the suggestions,** so a late private answer never moves a public one. A PIN or a coordinate is never sent to it.
 - **Private search needs public search:** where place search is off, there is no field to type in.
 - **For P7.8:** `tests/e2e/private-projections*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}` still use the old panels.
+
+## P7.7 record, 23 December 2026
+
+Built and reviewed; its line stays open because it waits for P7.6 and P6.9. Unit tests, build and type check pass. The layout, the rail's
+focus and the drawing colours were not seen in a browser.
+
+- **Studio is open to every signed-in account.** The browser session carries no role, so the page cannot tell an editor from anyone else. The
+  server still refuses a write without permission. An editor-only entry needs the server to say who is one.
+- **The area studio keeps its own full-screen dialog and map.** The plan wanted drawing on the main map; moving it would risk its tested
+  limits, so it was only restyled.
+- Leaving Studio restores the public view only when the private focus began there. A signed-out visitor can no longer draft an area.
+- Compare now also shows on the live site, where its service is mounted. Analyses stay hidden there.
+- `panels_rehoused` in `liquid_glass_ux.py` names the new panels.

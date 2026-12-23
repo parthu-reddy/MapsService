@@ -968,8 +968,8 @@ class Phase4(unittest.TestCase):
                 self.assert_fails('a11y_clean', message)
 
     def test_a_removed_panel_is_not_rehoused(self):
-        self.change(SRC + 'shell/Levels.tsx', '<SavedRoutePanel/>', '')
-        self.assert_fails('panels_rehoused', 'SavedRoutePanel is not mounted in the directions level')
+        self.change(SRC + 'shell/Levels.tsx', '<SavedRoutes/>', '')
+        self.assert_fails('panels_rehoused', 'SavedRoutes is not mounted in the account level')
         self.change(SRC + 'shell/Levels.tsx', '<Sheet label="Map panel">', '<div>')
         self.change(SRC + 'shell/Levels.tsx', '</Sheet>', '</div>')
         self.assertIn('panels_rehoused', self.failing())

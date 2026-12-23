@@ -25,6 +25,12 @@ import {usePlacePins} from '../places/usePlacePins';
 import {usePlaces} from '../places/usePlaces';
 import {Settings,YourPlaces} from '../places/YourPlaces';
 import {RoadPanel} from '../roads/LazyRoadPanel';
+import {readPrivateReference} from '../map/view-state';
+import {useOnceNeeded} from '../lazy-panel';
+import {NO_STUDIO_FOCUS,watchStudioFocus} from '../studio/focus';
+import {StudioLevel} from '../studio/StudioLevel';
+import {StudioRail} from '../studio/StudioRail';
+import {studioAccess,studioTools,type ToolID} from '../studio/tools';
 import {FoundPlaceCard} from '../search/FoundPlaceCard';
 import {PinLevel} from '../search/PinLevel';
 import {SearchLevel,type NearbyRequest} from '../search/SearchLevel';
@@ -95,9 +101,17 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
   // which this one replaces.
   requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>instance?.easeTo({center:to.point,zoom:Math.max(instance.getZoom(),15),duration:800}))));
  }
+ // Studio. Its private focus of the camera ends when it is left, and only its own.
+ const wasSignedIn=useRef(false);if(session)wasSignedIn.current=session.authenticated;
+ const access=studioAccess(session,wasSignedIn.current),tools=studioTools({signedIn:access==='in',release:!!release});
+ const [tool,setTool]=useState<ToolID>('areas'),inStudio=level==='studio';
+ const studioKept=useOnceNeeded(()=>access==='in'||!!readPrivateReference('area')||!!readPrivateReference('road'));
+ const studioFocus=useRef(NO_STUDIO_FOCUS);
+ useEffect(()=>{const {next,restore}=watchStudioFocus(studioFocus.current,{inStudio,focused:privateFocus});studioFocus.current=next;if(restore)camera.returnToPublicView();},[inStudio,privateFocus]);
  const shortcuts=level==='home'&&(wide||detent!=='full')?[{place:places.home,text:'Directions home',Icon:House},{place:places.work,text:'Directions to work',Icon:Briefcase}].filter(s=>s.place):[];
  return <>
   {shortcuts.length>0&&<section className="place-shortcuts"><ChipRow label="Your shortcuts">{shortcuts.map(({place:to,text,Icon})=><Chip key={text} icon={<Icon size={16}/>} onClick={()=>directionsToPlace(to!)}>{text}</Chip>)}</ChipRow></section>}
+  {inStudio&&tools.length>0&&<StudioRail tools={tools} chosen={tool} choose={setTool} close={back} wide={wide}/>}
   <Sheet label="Map panel" detent={detent} onDetentChange={setDetent} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
    header={<div className="sheet-header">{depth>1&&<IconButton surface="none" label="Back" onClick={back}><ArrowLeft size={20}/></IconButton>}<h1 id="map-panel" ref={heading} tabIndex={-1}>{TITLES[level]}</h1></div>}>
    <div className="workspace">
@@ -106,7 +120,6 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
    {privateFocus&&<><p role="status">Public links are paused while the map is focused on a private selection.</p><button disabled={!ready||locating||place.sensitive.current} onClick={camera.returnToPublicView}>Return to public map view</button></>}
    <p role="status" aria-label="Selection status" hidden={level!=='home'&&!(level==='place'&&!found)}>{selected.message}</p>
    <Panel {...panel('home')}>
-    <div className="level-links">{!publicOnly&&!unavailable&&<button onClick={()=>open('studio')}>Studio</button>}</div>
     <InThisView ready={ready} browse={browseFeatures} items={selected.visible} inspect={f=>{selected.choose(f);open('place');}}/>
    <button disabled={!locating&&!place.sensitive.current&&!place.marker.current} onClick={()=>place.clear()}>Clear location</button>
    <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();camera.goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button disabled={!ready} onClick={dropAtCentre}>Drop pin at map centre</button><p role="status" aria-label="Coordinate status">{camera.coordMessage}</p></fieldset>
@@ -122,10 +135,15 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
    <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} save={save} pin={pin} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>showPlace({id,ref:{release,index}},'pointed')}
     onDirections={destination=>{setEndpointChoice({endpoint:{label:'Dropped pin',id:'coordinate',point:pin.point,saved:pin.saved},destination,sequence:pin.sequence});open('directions');}}/>}</Panel>
    {hasPostal&&<Panel {...panel('pin-code')}><PinLevel onSearch={search} release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance}/></Panel>}
-   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/>{!release&&<AnalysisPanel selection={routeCalculation} map={instance}/>}</Panel>
+   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/></Panel>
    <Panel {...panel('layers')}><LayersSheet map={instance} yourPlaces={places.signedIn?places:undefined} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>
-   {!publicOnly&&<Panel {...panel('account')}><Account ask={signInAsked}/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}<YourPlaces places={places} onSet={search} onOpen={openSaved} onDirections={directionsToPlace}/>{!release&&<><SavedRoutes calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/><RelationsPanel/></>}<Settings openStyle={()=>open('layers')}/></Panel>}
-   {!publicOnly&&<Panel {...panel('studio')}><RoadPanel map={instance} onPrivateFocus={camera.beginPrivateFocus} onPointPick={showMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={instance}/></Panel>}
+   {!publicOnly&&<Panel {...panel('account')}><Account ask={signInAsked}/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':'Checking your account…'}</p>}<YourPlaces places={places} onSet={search} onOpen={openSaved} onDirections={directionsToPlace}/>{!release&&<SavedRoutes calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/>}{session?.authenticated&&!unavailable&&<button onClick={()=>open('studio')}>Open Studio</button>}<Settings openStyle={()=>open('layers')}/></Panel>}
+   {!publicOnly&&<Panel {...panel('studio')}><StudioLevel access={access} shown={inStudio} tools={tools} chosen={tool} kept={studioKept} onAccount={()=>open('account')} panels={{
+    areas:<AreaStudio shown={inStudio&&access==='in'&&tool==='areas'} releaseURL={releaseURL} workspaceMap={instance}/>,
+    roads:<RoadPanel map={instance} onPrivateFocus={camera.beginPrivateFocus} onPointPick={showMap}/>,
+    compare:<RelationsPanel/>,
+    analyses:release?undefined:<AnalysisPanel selection={routeCalculation} map={instance}/>,
+   }}/></Panel>}
    </div>
   </Sheet>
  </>;

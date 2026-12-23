@@ -111,6 +111,8 @@ OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'internal/savedroutes/|apps/web/src/(directions/|map/(directions|saved-route)\.)', 'routes'),
     (r'internal/(roads|roadnative)/|apps/web/src/roads/', 'roads'),
     (r'internal/relations/|apps/web/src/map/(RelationsPanel|relations)\.', 'relations'),
+    # The rail and its panels; each tool's own files are tagged by what they are.
+    (r'apps/web/src/studio/', 'areas'), (r'apps/web/src/studio/', 'roads'),
     (r'internal/terrain/|apps/web/src/map/(TerrainControl|terrain)\.', 'terrain'),
     (r'internal/metadata/|apps/web/src/metadata/', 'metadata'),
     (r'apps/web/src/(signin/|signin-device\.)', 'session'),

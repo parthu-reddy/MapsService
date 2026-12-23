@@ -1,0 +1,14 @@
+/* Studio's rail, over the map and clear of the pill, the map controls and the sheet. */
+.shell .studio-rail{position:fixed;z-index:1;display:flex;gap:2px;padding:4px}
+.shell .studio-rail button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-ink);font:inherit;font-size:13px;cursor:pointer}
+.shell .studio-rail button[aria-pressed=true]{background:var(--color-maps-accent);color:var(--color-white)}
+/* Beside the card, half way down: the toast stands above it and the source line below. */
+.shell[data-shape=card] .studio-rail{top:50%;left:calc(2*var(--edge) + var(--card-width));translate:0 -50%;flex-direction:column}
+.shell[data-shape=card] .studio-rail button{justify-content:flex-start}
+/* Above the sheet and its source line and scale, at the start edge, clear of the map controls. Over a sheet drawn to
+   full height it takes the hidden pill's place. */
+.shell[data-shape=bottom] .studio-rail{left:var(--edge);bottom:min(calc(var(--sheet-clear) + 64px),calc(100dvh - var(--safe-top) - var(--pill-height) - var(--edge)))}
+.shell[data-shape=bottom] .studio-rail button{padding:0}
+.shell[data-shape=bottom] .studio-rail span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.shell .studio-tool>:first-child{border-top:0;margin-top:0;padding-top:0}
+.shell .studio-tool>:first-child>h2:first-child{margin-top:4px}
