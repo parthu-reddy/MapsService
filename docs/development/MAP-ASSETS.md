@@ -15,11 +15,20 @@ The output directory must not exist. The source-engineering builder reuses the
 unmodified Noto fonts pinned at commit
 `ffebf8c1ee449e544955a7e813c54f9b73848eac` and their exact OFL/copyright notice.
 It checks every font hash, copies the three hash-checked native Martin glyph
-ranges retained in P02, creates original 1x/2x POI sprite artwork and writes
+ranges retained in P02, draws the original 1x/2x place icons and writes
 streets/dark styles for all seven layers of `maps-basemap-v1`. No font or map
 vendor is contacted at build or runtime. Upstream links in `font-lock.json`
 record provenance only. Retain `fonts/OFL.txt`, `fonts/font-lock.json` and
 `ATTRIBUTION.txt` when distributing a bundle.
+
+The place icons are original artwork, drawn by `scripts/mapassets/icons.py` from shapes
+written there; no icon set or other map's artwork is used. To see the palette, roads,
+labels and icons on real tiles, and to check them:
+
+```sh
+node scripts/mapassets/samples.mjs --tiles FILE.mbtiles --out DIR
+python3 scripts/testing/map_style.py
+```
 
 The candidate has 17 files plus a manifest, under 4 MiB in total, at most 1 MiB
 per file. Glyph coverage is bounded to `0–255`, `2304–2559` and `3072–3327`.
