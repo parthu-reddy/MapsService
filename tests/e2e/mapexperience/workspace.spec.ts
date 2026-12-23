@@ -1,5 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {chooseStyle,freeCentre,openLevel,zoomIn,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!,inspectorFixture=process.env.MAPS_INSPECTOR_FIXTURE==='owned-disposable';
 const test=base.extend<{audit:{requests:{url:string;status?:number}[];errors:string[]}}>({audit:[async({page,context,browser},use,info)=>{
  const audit={requests:[] as {url:string;status?:number}[],errors:[] as string[],console:[] as unknown[],unexpected:[] as string[]};
@@ -12,28 +13,28 @@ const test=base.extend<{audit:{requests:{url:string;status?:number}[];errors:str
  },{auto:true}]});
 const status=(p:Page)=>p.getByRole('status',{name:'Map status'});
 async function open(p:Page,query=''){await p.goto(url+query);await expect(status(p)).toHaveText('Streets map ready.',{timeout:25000});}
-async function point(p:Page,lon:string,lat:string){await p.getByLabel('Longitude',{exact:true}).fill(lon);await p.getByLabel('Latitude',{exact:true}).fill(lat);await p.getByRole('button',{name:'Show coordinate',exact:true}).click();await expect(p.getByRole('button',{name:'Show coordinate',exact:true})).toBeEnabled();}
-async function ids(p:Page){await p.getByRole('button',{name:'Browse visible features'}).click();return (await p.getByRole('list',{name:'Visible public features'}).getByRole('button').all()).length?await p.getByRole('list',{name:'Visible public features'}).getByRole('button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')!.replace('Inspect ',''))):[];}
+async function point(p:Page,lon:string,lat:string){await openLevel(p,'home');await p.getByLabel('Longitude',{exact:true}).fill(lon);await p.getByLabel('Latitude',{exact:true}).fill(lat);await p.getByRole('button',{name:'Show coordinate',exact:true}).click();await expect(p.getByRole('button',{name:'Show coordinate',exact:true})).toBeEnabled();}
+async function ids(p:Page){await openLevel(p,'home');await p.getByRole('button',{name:'In this view',exact:true}).click();return (await p.getByRole('list',{name:'Visible public features'}).getByRole('button').all()).length?await p.getByRole('list',{name:'Visible public features'}).getByRole('button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')!.replace('Inspect ',''))):[];}
 test('public map renders and exact presentation filters agree with visible fixture references',async({page,audit})=>{
  await open(page);await point(page,'77.6','12.976');
  await expect.poll(()=>ids(page)).toContain('osm:way:1');
  expect(await ids(page)).toContain('osm:way:9007199254740993');
- await page.getByText('Highway classes',{exact:true}).click();await page.getByLabel('primary',{exact:true}).uncheck();
+ await openLevel(page,'layers');await page.getByText('Highway classes',{exact:true}).click();await page.getByLabel('primary',{exact:true}).uncheck();
  await expect.poll(()=>ids(page)).not.toContain('osm:way:1');expect(await ids(page)).toContain('osm:way:9007199254740993');
- await page.getByLabel('Roads',{exact:true}).uncheck();await expect.poll(()=>ids(page)).not.toContain('osm:way:9007199254740993');
- await page.getByLabel('Places of interest',{exact:true}).uncheck();await expect.poll(()=>ids(page)).not.toContain('osm:node:2');
- await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await openLevel(page,'layers');await page.getByLabel('Roads',{exact:true}).uncheck();await expect.poll(()=>ids(page)).not.toContain('osm:way:9007199254740993');
+ await openLevel(page,'layers');await page.getByLabel('Places of interest',{exact:true}).uncheck();await expect.poll(()=>ids(page)).not.toContain('osm:node:2');
+ await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
  expect(await ids(page)).not.toContain('osm:way:1');await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
  expect(audit.requests.some(r=>r.url.includes('/tiles/14/')&&r.status===200)).toBe(true);
- await expect(page.getByLabel('State',{exact:true})).toBeEnabled();await expect(page.getByRole('checkbox',{name:/My areas/})).toBeDisabled();
+ await expect(page.getByLabel('State',{exact:true})).toBeEnabled();await openLevel(page,'layers');await expect(page.getByRole('switch',{name:/My areas/})).toBeDisabled();
 });
 test('inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select',async({page})=>{
  await open(page);await point(page,'77.616','12.977');await expect.poll(()=>ids(page)).toContain('osm:node:4');
  await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();const inspector=page.getByRole('region',{name:'Feature inspector'});
- await expect(inspector.getByRole('heading',{level:2})).toHaveText('Unknown name');await expect(inspector.locator('dd').filter({hasText:/^Unknown$/})).toHaveCount(1);
+ await expect(inspector.locator(':scope > h3')).toHaveText('Unknown name');await expect(inspector.locator('dd').filter({hasText:/^Unknown$/})).toHaveCount(1);
  await expect(inspector.locator('dd').filter({hasText:/^[a-f0-9]{64}$/})).toHaveCount(1);
- await point(page,'77.6','12.975');await expect(inspector).not.toContainText('osm:node:4');
- const canvas=page.locator('.map-canvas canvas');await canvas.click({position:{x:(await canvas.boundingBox())!.width/2,y:(await canvas.boundingBox())!.height/2}});
+ await point(page,'77.6','12.975');await expect(page.getByLabel('Feature inspector')).not.toContainText('osm:node:4');
+ const at=await freeCentre(page);await page.mouse.click(at.x,at.y);
  await expect(inspector).toContainText('osm:way:1');
  await point(page,'77.588','12.976');await expect.poll(()=>ids(page)).toContain('osm:relation:1');await page.getByRole('button',{name:'Inspect osm:relation:1',exact:true}).click();await expect(inspector).toContainText('osm:relation:1');
 });
@@ -41,33 +42,33 @@ test('coordinate precision, rejection, picking, z0 and z22 overzoom, scale and c
  await open(page,'?bearing=40');await point(page,'77.596123456789','12.974987654321');
  await expect(page.getByLabel('Longitude',{exact:true})).toHaveValue('77.596123456789');await expect(page.getByRole('status',{name:'Coordinate status'})).toContainText('without rounding');
  for(const bad of ['NaN','181','Infinity']){await point(page,bad,'12');await expect(page.getByRole('status',{name:'Coordinate status'})).toContainText(/finite|from/);}
- await page.getByRole('button',{name:'Pick on map',exact:true}).click();const canvas=page.locator('canvas');const box=await canvas.boundingBox();await canvas.click({position:{x:box!.width/2,y:box!.height/2}});await expect(page.getByRole('status',{name:'Coordinate status'})).toContainText('Picked');const pixelDegrees=360/(512*2**14);expect(Math.abs(Number(await page.getByLabel('Longitude',{exact:true}).inputValue())-77.596123456789)).toBeLessThan(pixelDegrees);expect(Math.abs(Number(await page.getByLabel('Latitude',{exact:true}).inputValue())-12.974987654321)).toBeLessThan(pixelDegrees);
- await page.getByRole('button',{name:'Drag to rotate map, click to reset north'}).click();await expect(page.getByLabel('Map view')).toContainText('bearing 0.0');
+ await openLevel(page,'home');const at=await freeCentre(page);await page.mouse.click(at.x,at.y,{button:'right'});const card=page.getByRole('region',{name:'Coordinates'});await expect(card).toBeVisible();const [pickedLon,pickedLat]=(await card.locator('dd span').first().innerText()).split(',').map(Number);const pixelDegrees=360/(512*2**14);expect(Math.abs(pickedLon-77.596123456789)).toBeLessThan(pixelDegrees);expect(Math.abs(pickedLat-12.974987654321)).toBeLessThan(pixelDegrees);
+ await page.getByRole('button',{name:'Reset north',exact:true}).click();await expect(page.getByLabel('Map view')).toContainText('bearing 0.0');
  await page.goto(url+'?z=22');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByLabel('Map view')).toContainText('z22.00');await expect(page.locator('.maplibregl-ctrl-scale')).toBeVisible();
- await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Native detail ends at z14',{exact:false})).toBeVisible();
- await page.goto(url+'?z=0');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const before=await page.getByLabel('Map view').innerText();expect(Number(before.match(/z([\d.]+)/)![1])).toBeLessThan(2);await page.getByRole('button',{name:'Zoom in',exact:true}).click();await expect(page.getByLabel('Map view')).not.toHaveText(before);
+ await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Native detail ends at z14',{exact:false})).toBeVisible();
+ await page.goto(url+'?z=0');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const before=await page.getByLabel('Map view').innerText();expect(Number(before.match(/z([\d.]+)/)![1])).toBeLessThan(2);await zoomIn(page);await expect(page.getByLabel('Map view')).not.toHaveText(before);
  // Same zoom, known equatorial/60-degree centres: scale metres must shrink
  // with latitude. This oracle uses input geography, not application map state.
  const scaleMetres=async()=>{const label=(await page.locator('.maplibregl-ctrl-scale').innerText()).trim();expect(label).toMatch(/^[0-9.,]+\s*(m|km)$/);return Number(label.replace(/[^0-9.]/g,''))*(label.endsWith('km')?1000:1);};
  await page.goto(url+'?lon=77.6&lat=0&z=14');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const equator=await scaleMetres();
  await page.goto(url+'?lon=77.6&lat=60&z=14');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const north=await scaleMetres();expect(north/equator).toBeGreaterThan(.2);expect(north/equator).toBeLessThan(.9);
- await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await scaleMetres()).toBe(north);await expect(page.getByLabel('Map view')).toContainText('60.000000');
+ await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await scaleMetres()).toBe(north);await expect(page.getByLabel('Map view')).toContainText('60.000000');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('public view link restores allowed state and rejects forged role and private payload',async({page})=>{
  await open(page,'?role=admin&area=private');await expect(page.getByRole('alert')).toContainText('invalid');
- await page.getByRole('button',{name:'Create public view link',exact:true}).click();const publicLink=page.getByLabel('Public view link',{exact:true});const link=await publicLink.inputValue();expect(link).not.toMatch(/admin|area|private|token/);
+ await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const publicLink=page.getByLabel('Public view link',{exact:true});const link=await publicLink.inputValue();expect(link).not.toMatch(/admin|area|private|token/);
  // Ordinary focus/scroll and a repeated creation retain the same view. This
  // catches a late identical-camera idle erasing the just-created link.
- await publicLink.focus();await page.getByRole('button',{name:'Create public view link',exact:true}).click();await expect(publicLink).toHaveValue(link);
+ await publicLink.focus();await page.getByRole('button',{name:'Share',exact:true}).click();await expect(publicLink).toHaveValue(link);
  await page.goto(link);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('alert')).toHaveCount(0);
- await page.getByLabel('Roads',{exact:true}).uncheck();await page.getByRole('button',{name:'Create public view link',exact:true}).click();const filtered=await page.getByLabel('Public view link',{exact:true}).inputValue();await page.goto(filtered);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
+ await openLevel(page,'layers');await page.getByLabel('Roads',{exact:true}).uncheck();await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const filtered=await page.getByLabel('Public view link',{exact:true}).inputValue();await page.goto(filtered);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
 });
 // Distinct hostile-link contracts use isolated pages and the original per-case
 // deadline; the normal link journey keeps its complete original assertions.
 for(const [fault,query] of [['satellite','?style=satellite'],['hybrid','?style=hybrid'],['script','?style='+encodeURIComponent('<script>window.__viewLinkExecuted=1</script>')],['extreme','?z=99&lon=999&lat=-100'],['oversize','?lon='+'1'.repeat(2100)],['filter_sql','?highways='+encodeURIComponent("primary');DROP TABLE maps;--")],['filter_highway','?highways=unknown'],['filter_state','?state=unknown']])test('public view link rejects '+fault+' values with safe usable fallback',async({page,audit})=>{
  await open(page,query);await expect(page.getByRole('alert')).toContainText('invalid');await expect(page.getByLabel('Map view')).toContainText('z14.00');expect(await page.evaluate(()=>(window as any).__viewLinkExecuted)).toBeUndefined();
- await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
+ await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
  expect(audit.requests.every(r=>[new URL(url).origin,origin].includes(new URL(r.url).origin))).toBe(true);
 });
 test('location has no request before action, shows fresh granted mock and prevents location sharing',async({page,context,audit})=>{
@@ -80,7 +81,7 @@ test('location has no request before action, shows fresh granted mock and preven
  await open(page);expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(0);
  await context.grantPermissions(['geolocation']);
  await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toContainText('Location shown');expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(1);
- await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await expect(page.getByRole('button',{name:'Create public view link'})).toBeDisabled();expect(page.url()).not.toContain('77.60123');expect(audit.requests.every(r=>!r.url.includes('77.60123'))).toBe(true);
+ await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();expect(page.url()).not.toContain('77.60123');expect(audit.requests.every(r=>!r.url.includes('77.60123'))).toBe(true);
 });
 for(const fault of ['denied','timeout','unavailable','silent','unsupported','insecure'])test('location '+fault+' leaves ordinary browsing usable',async({page})=>{
  // Explicit platform fault injection only; all interactions use rendered controls.
@@ -90,8 +91,8 @@ for(const fault of ['denied','timeout','unavailable','silent','unsupported','ins
 test('superseded resource request cannot restore the old style; Retry recovers resource failure',async({page,context})=>{
  let held!:()=>void;const barrier=new Promise<void>(r=>held=r);let delay=true;
  await context.route('**/release.json',async route=>{if(delay){delay=false;await barrier;}await route.continue().catch(()=>{});});
- await page.goto(url);await expect(status(page)).toContainText('Checking');await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
- await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Map resources could not be loaded. Check the release and retry.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await page.goto(url);await expect(status(page)).toContainText('Checking');await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
+ await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText('Map resources could not be loaded. Check the release and retry.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
 });
 test('late tile response cannot restore old style filter or selection',async({page,context})=>{
  let release!:()=>void,entered!:()=>void,completed!:()=>void,first=true;
@@ -103,7 +104,7 @@ test('late tile response cannot restore old style filter or selection',async({pa
  });
  try{
   await page.goto(url);await requested;
-  await page.getByRole('button',{name:'Dark',exact:true}).click();
+  await chooseStyle(page,'Dark');
   await page.getByLabel('Roads',{exact:true}).uncheck();
   await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
   const before=await ids(page);expect(before).not.toContain('osm:way:1');expect(before).not.toContain('osm:way:9007199254740993');
@@ -111,7 +112,7 @@ test('late tile response cannot restore old style filter or selection',async({pa
   await expect(status(page)).toHaveText('Dark map ready.');
   await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
   expect(await ids(page)).toEqual(before);
-  await expect(page.getByRole('region',{name:'Feature inspector'})).not.toContainText('osm:way:1');
+  await expect(page.getByLabel('Feature inspector')).not.toContainText('osm:way:1');
  }finally{release();}
 });
 
@@ -135,7 +136,7 @@ if(inspectorFixture){
   await open(page,'?lon=77.606&lat=12.976');await expect.poll(()=>ids(page)).toContain('osm:node:4');await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();
   let release!:()=>void,entered!:()=>void,finished!:()=>void;const barrier=new Promise<void>(r=>release=r),held=new Promise<void>(r=>entered=r),done=new Promise<void>(r=>finished=r);
   await context.route('**/search/features/osm:node:4?*',async route=>{const response=await route.fetch();entered();await barrier;try{await route.fulfill({response});}catch{/* Selecting another source cancels the old transport. */}finally{finished();}});
-  try{await page.getByRole('button',{name:'Load source detail',exact:true}).click();await held;await page.getByRole('button',{name:'Inspect osm:way:1',exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();const detail=page.getByLabel('Canonical feature detail');await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');release();await done;await expect(detail).toContainText('osm:way:1');await expect(detail).not.toContainText('osm:node:4');}finally{release();}
+  try{await page.getByRole('button',{name:'Load source detail',exact:true}).click();await held;await openLevel(page,'home');await page.getByRole('button',{name:'Inspect osm:way:1',exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();const detail=page.getByLabel('Canonical feature detail');await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');release();await done;await expect(detail).toContainText('osm:way:1');await expect(detail).not.toContainText('osm:node:4');}finally{release();}
  });
  test('canonical inspector keeps missing source name and address unknown',async({page})=>{
   await open(page,'?lon=77.616&lat=12.977');await expect.poll(()=>ids(page)).toContain('osm:node:4');await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();const detail=page.getByLabel('Canonical feature detail');
@@ -144,13 +145,13 @@ if(inspectorFixture){
  test('canonical inspector distinguishes same-number node and way on one source release',async({page})=>{
   await open(page,'?lon=77.596&lat=12.974');await expect.poll(()=>ids(page)).toContain('osm:node:1');const detail=page.getByLabel('Canonical feature detail');let sourceRelease:string|undefined;
   for(const [id,name,type,geometry] of [['osm:node:1','Synthetic City','node','Point'],['osm:way:1','Synthetic Seam Road','way','LineString']]){
-   await page.getByRole('button',{name:'Inspect '+id,exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail).toContainText(id);await expect(detail).toContainText(name);await expect(detail.locator('dt').filter({hasText:/^Source type$/}).locator('xpath=following-sibling::dd[1]')).toHaveText(type);
+   await openLevel(page,'home');await page.getByRole('button',{name:'Inspect '+id,exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail).toContainText(id);await expect(detail).toContainText(name);await expect(detail.locator('dt').filter({hasText:/^Source type$/}).locator('xpath=following-sibling::dd[1]')).toHaveText(type);
    const actual=await detail.locator('dt').filter({hasText:/^Source release$/}).locator('xpath=following-sibling::dd[1]').innerText();if(sourceRelease)expect(actual).toBe(sourceRelease);else sourceRelease=actual;
    const details=detail.locator('details');if(!await details.evaluate(d=>(d as HTMLDetailsElement).open))await detail.getByText('Source geometry and attributes',{exact:true}).click();const f=JSON.parse(await detail.locator('pre').innerText());expect(f.id).toBe(id);expect(f.geometry.type).toBe(geometry);expect(f.geometry.coordinates).toEqual(type==='node'?[77.596,12.974]:[[77.58,12.975],[77.62,12.975]]);
   }
  });
  for(const fault of ['deleted','stale'])test('canonical inspector gives explicit '+fault+' tile-reference state',async({page,context},info)=>{
-  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByLabel('Feature inspector')).toContainText('unavailable in this view or release');await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
+  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByRole('status',{name:'Selection status'})).toContainText('unavailable in this view or release');await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
   if(fault==='deleted'){
    const pin=await (await context.request.get(new URL(url).origin+'/inspector/v1/context')).json();const response=await context.request.get(new URL(url).origin+'/inspector/v1/sets/'+pin.release+'/search/features/osm:node:6?lang=en');expect(response.status()).toBe(404);expect((await response.json()).error.code).toBe('FEATURE_NOT_FOUND');await info.attach('deleted-source-refusal',{body:Buffer.from(JSON.stringify({release:pin.release,id:'osm:node:6',status:response.status(),headers:response.headers(),body:await response.json()})),contentType:'application/json'});
   }

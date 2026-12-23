@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {root,origin,phone,authority,uuid,command,sql,fixtureOwner,terrainAdmission,signIn,session,logout,nationalRelease,reloadWithRelease,productPath,PHONE_LABEL,CODE_LABEL} from './fixtures';
+import {openLevel,dropPinAt} from '../shell';
 test('real Java sign-in saves and reloads a private area then clears access across tabs',async({page,context},info)=>{
  await fixtureOwner();
  const audit:{operation:string;status:number}[]=[];let subject='',granted=false,other:Page|undefined,terrainWithdrawn=false,terrainCredentials=false;let terrainPNG=0;
@@ -37,7 +38,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await expect(page.getByRole('status',{name:'Elevation status',exact:true})).toContainText('Elevation available');
   const fixture=JSON.parse(await readFile(path.join(root,'tests/fixtures/areas/repair-consent.json'),'utf8'));
   const document=fixture.valid_document_json as string;
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   await page.getByText('Import area',{exact:true}).click();
   await page.getByLabel('Area import JSON',{exact:true}).fill('{"format":"maps-area-v1","crs":"EPSG:4326","document":'+document+'}');
   await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -76,7 +77,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
   const content=page.getByRole('region',{name:'Private content search',exact:true});
   await expect(content,'Private saved-area content search must be available separately from public places').toBeVisible();
-  await content.getByLabel('Private saved area name',{exact:true}).fill(label);
+  await openLevel(content.page(),'results');await content.getByLabel('Private saved area name',{exact:true}).fill(label);
   await content.getByRole('button',{name:'Search my areas',exact:true}).click();
   await expect(content.getByRole('list',{name:'Private search matches',exact:true})).toContainText(label);
   await content.getByRole('button',{name:'Inspect saved area '+area,exact:true}).click();
@@ -84,7 +85,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await content.getByLabel('Private saved area name',{exact:true}).fill(label+' changed');
   await expect(content.getByRole('list',{name:'Private search matches',exact:true})).toHaveCount(0);
   await expect(content.getByRole('article',{name:'Private search area details',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   await page.getByRole('button',{name:'Refresh saved areas',exact:true}).click();
   await page.getByLabel('Saved area',{exact:true}).selectOption(area);
   await page.getByRole('button',{name:'Load selected area',exact:true}).click();
@@ -110,7 +111,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
   const relations=page.getByRole('region',{name:'Spatial relations',exact:true});
   await expect(relations,'Saved-area relations must offer rendered controls').toBeVisible();
-  await relations.getByRole('button',{name:'Refresh analysis areas',exact:true}).click();
+  await openLevel(relations.page(),'account');await relations.getByRole('button',{name:'Refresh analysis areas',exact:true}).click();
   await expect(relations.getByRole('status',{name:'Analysis status',exact:true})).toContainText('Choose a target');
   await relations.getByLabel('Analysis target area',{exact:true}).selectOption(area);
   await relations.getByLabel('Compare area '+comparison,{exact:true}).check();
@@ -122,16 +123,16 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await relations.getByLabel('Compare area '+comparison,{exact:true}).check();
   await relations.getByRole('button',{name:'Analyze saved areas',exact:true}).click();
   await expect(relations.getByRole('list',{name:'Spatial relation results',exact:true})).toContainText('IDENTICAL');
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   await page.getByRole('button',{name:'Archive saved area',exact:true}).click();
   await expect(page.getByLabel('Saved area revision',{exact:true})).toContainText('archived');
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
-  await expect(relations.getByRole('list',{name:'Spatial relation results',exact:true}),'Changed private area must clear its analysis immediately').toHaveCount(0);
+  await openLevel(relations.page(),'account');await expect(relations.getByRole('list',{name:'Spatial relation results',exact:true}),'Changed private area must clear its analysis immediately').toHaveCount(0);
   await expect(relations.getByLabel('Analysis target area',{exact:true}).locator('option')).toHaveCount(1);
 
   await page.reload();
   await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   await page.getByRole('button',{name:'Refresh saved areas',exact:true}).click();
   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Choose an area');
   await page.getByLabel('Saved area',{exact:true}).selectOption(area);
@@ -140,15 +141,15 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await page.getByRole('button',{name:'Export canonical area',exact:true}).click();
   expect((await page.getByLabel('Canonical export JSON',{exact:true}).inputValue()).includes('0.12345678901234567890123456789')).toBe(true);
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
-  await page.getByRole('checkbox',{name:/My areas/}).check();
+  await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();
   await expect(page.getByRole('status',{name:'Private areas status',exact:true}),'Private area overlay must reach the authorised adapter').toHaveText('1 private areas checked.');
   await expect(page.getByRole('list',{name:'Private areas',exact:true}).locator('[data-area-id="'+area+'"]')).toBeVisible();
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   await page.getByRole('button',{name:'Archive saved area',exact:true}).click();
   await expect(page.getByLabel('Saved area revision',{exact:true})).toContainText('archived');
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
   other=await context.newPage();await other.goto(origin+'/');
-  await expect(other.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  await openLevel(other,'account');await expect(other.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
   await page.bringToFront();
   await reloadWithRelease(page,true);
   let publicSearchCredentials=false,publicSearches=0;
@@ -159,7 +160,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
    }
   });
   const placeSearch=page.getByRole('region',{name:'Location search',exact:true});
-  await placeSearch.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Meridian Test Cafe');
+  await openLevel(placeSearch.page(),'results');await placeSearch.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Meridian Test Cafe');
   await placeSearch.getByRole('button',{name:'Search places',exact:true}).click();
   await expect(placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true}),'Native public search must return its source-backed candidate').toBeVisible();
   await placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true}).click();
@@ -170,12 +171,13 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await expect(canonical.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
   await expect(canonical).toContainText('osm:node:101');
   await expect(canonical).toContainText('Meridian Test Cafe');
-  const reverseControls=placeSearch.getByText('Reverse lookup and nearby places',{exact:true});
+  await dropPinAt(page,'77.6','12.98');
+  await expect(page.getByRole('region',{name:'Address',exact:true}).getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
+  await openLevel(page,'results');
+  const reverseControls=placeSearch.getByText('Nearby places',{exact:true});
   await reverseControls.focus();await reverseControls.press('Enter');
   await placeSearch.getByLabel('Search longitude',{exact:true}).fill('77.6');
   await placeSearch.getByLabel('Search latitude',{exact:true}).fill('12.98');
-  await placeSearch.getByRole('button',{name:'Reverse lookup',exact:true}).click();
-  await expect(placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
   await placeSearch.getByRole('button',{name:'Find nearby places',exact:true}).click();
   await expect(placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
   await expect(placeSearch).toContainText('Synthetic candidate · not admitted for production');
@@ -183,10 +185,10 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   expect(publicSearchCredentials,'Public discovery must omit person credentials while signed in').toBe(false);
   await placeSearch.getByRole('button',{name:'Clear search',exact:true}).click();
   await reloadWithRelease(page,false);
-  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
-  await content.getByLabel('Private saved area name',{exact:true}).fill(label);
+  await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  await openLevel(content.page(),'results');await content.getByLabel('Private saved area name',{exact:true}).fill(label);
   await page.screenshot({path:info.outputPath('signed-in-synthetic-map.png'),animations:'disabled'});
-  await page.getByRole('button',{name:'Sign out',exact:true}).click();
+  await openLevel(page,'account');await page.getByRole('button',{name:'Sign out',exact:true}).click();
   await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   await expect(other.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
   expect((await context.request.get(origin+'/api/v1/areas/'+area)).status()).toBe(401);
@@ -207,7 +209,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   const postalState=page.getByRole('status',{name:'Postal status',exact:true});
   let cookieSent=false,postalReads=0;
   page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/countries/IN/postal-codes/')){postalReads++;cookieSent ||= !!request.headers().cookie;}});
-  await page.getByLabel('Indian PIN',{exact:true}).fill('123456');
+  await openLevel(page,'pin-code');await page.getByLabel('Indian PIN',{exact:true}).fill('123456');
   await page.getByRole('button',{name:'Search PIN',exact:true}).click();
   await expect(postalState,'Configured local postal service must load the exact neighbour graph').toHaveText('Postal boundary and exact neighbours loaded.');
   await expect(page.getByLabel('Postal page count',{exact:true})).toHaveText('Showing 1 of 1 edge neighbours.');
@@ -251,7 +253,7 @@ test('real native directions save exact private paths and road notes through Jav
   await signIn(page);const me=await session(context);if(!me.authenticated||me.authority!==authority||!uuid.test(me.subject))throw Error('Real Java identity scope mismatch');subject=me.subject;
   // Operator fixture prerequisites, separate from rendered sign-in and edits.
   await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','editor',true) ON CONFLICT (issuer,subject) DO UPDATE SET role='editor',approved=true,active=true,epoch=routing.actor_authorities.epoch+1; INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${subject}',ARRAY['read','edit']) ON CONFLICT(resource_id,issuer,subject) DO UPDATE SET permissions=EXCLUDED.permissions;`);granted=true;
-  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
   await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
   for(const [i,lon] of [[1,'77.65'],[2,'77.655']] as const){await page.getByLabel('Stop '+i+' longitude',{exact:true}).fill(lon);await page.getByLabel('Stop '+i+' latitude',{exact:true}).fill('12.95');}
   await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
@@ -299,8 +301,8 @@ test('real native directions save exact private paths and road notes through Jav
   await savedRoadMetadata.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();
   await expect(savedRoadMetadata).toContainText('No permitted metadata for this selection.');
   const notes=page.getByRole('region',{name:'Saved path notes',exact:true});await notes.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(notes).toContainText('0.12345678901234567890123456789');
-  await page.reload();await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
-  await page.getByLabel('Saved route reference',{exact:true}).fill(id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('revision 2');
+  await page.reload();await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  await openLevel(page,'directions');await page.getByLabel('Saved route reference',{exact:true}).fill(id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('revision 2');
   saved=await (await context.request.get(origin+'/api/v1/saved-routes/'+id)).json();if(saved.path_sha256!==pathHash||saved.annotations.length!==1)throw Error('Reload recalculated path or lost annotation');
   await expect(page.getByRole('button',{name:'Archive saved route',exact:true}),'Current saved path must offer archive').toBeVisible();
   await page.getByRole('button',{name:'Archive saved route',exact:true}).click();
@@ -311,7 +313,7 @@ test('real native directions save exact private paths and road notes through Jav
   await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('revision 4');
   saved=await (await context.request.get(origin+'/api/v1/saved-routes/'+id)).json();
   expect(saved.state).toBe('active');expect(saved.path_sha256).toBe(pathHash);expect(saved.annotations).toHaveLength(1);
-  const roads=page.getByRole('region',{name:'Road sections',exact:true});await roads.getByRole('button',{name:'Open road selector',exact:true}).click();await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
+  const roads=page.getByRole('region',{name:'Road sections',exact:true});await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);await roads.getByRole('button',{name:'Load road',exact:true}).click();
   await expect(roads.getByLabel('Road start percent',{exact:true})).toBeVisible();await roads.getByLabel('Road start percent',{exact:true}).fill('25.1234');await roads.getByLabel('Road end percent',{exact:true}).fill('74.8765');
   await roads.getByRole('button',{name:'Add directed interval',exact:true}).click();await roads.getByRole('button',{name:'Preview road selection',exact:true}).click();await expect(roads.getByRole('button',{name:'Save road section',exact:true})).toBeEnabled();await roads.getByRole('button',{name:'Save road section',exact:true}).click();
@@ -330,7 +332,7 @@ test('real native directions save exact private paths and road notes through Jav
   await expect(roads.getByLabel('Saved section reference',{exact:true})).toHaveValue(section);
   await inspector.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();
   await expect(inspector).toContainText('0.98765432109876543210987654321');
-  await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+  await openLevel(page,'account');await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   for(const p of ['saved-routes/'+id,'roads/sections/'+section,'inspection/road-sections/'+section+'/1'])expect((await context.request.get(origin+'/api/v1/'+p)).status()).toBe(401);
  }finally{
   const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('').catch(()=>{});

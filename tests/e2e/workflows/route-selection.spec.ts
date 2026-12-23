@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {observeResources,resourceCounts} from '../areas/resources';
 import {retainedDOM} from './retained';
+import {MAP_ONLY,openLevel} from '../shell';
 
 // Distinct from the long style/context journey: actually repeat the user action
 // that replaces a route, checking one completed native read per explicit load.
@@ -19,11 +20,12 @@ test('repeated saved route selection releases prior state with one request per a
  // Heap and DOM counters come from Chrome DevTools; the reads, rendering, access and object-count assertions run in every engine.
  const cdp=browserName==='chromium'?await context.newCDPSession(page):null;await cdp?.send('HeapProfiler.enable');await cdp?.send('Performance.enable');
  try{
+  await openLevel(page,'directions');
   for(let cycle=0;cycle<4;cycle++){
    if(cycle){await page.getByRole('button',{name:'Clear saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toHaveCount(0);}
    const before=reads.length,pollsBefore=polls,started=Date.now();await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();
    await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);
-   await expect.poll(async()=>{const png=PNG.sync.read(await page.locator('.map-canvas').screenshot());let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-161)<4&&Math.abs(png.data[i+1]-63)<4&&Math.abs(png.data[i+2]-130)<4)n++;return n;}).toBeGreaterThan(20);
+   await expect.poll(async()=>{const png=PNG.sync.read(await page.locator('.map-canvas').screenshot({style:MAP_ONLY}));let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-161)<4&&Math.abs(png.data[i+1]-63)<4&&Math.abs(png.data[i+2]-130)<4)n++;return n;}).toBeGreaterThan(20);
    expect(reads.length-before).toBeGreaterThanOrEqual(1);expect(reads.length-before-1,'reads beyond the selection read must each follow a session poll').toBeLessThanOrEqual(polls-pollsBefore+1);expect(reads.at(-1)!.status).toBe(200);
    await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null,heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await retainedDOM(page,cdp):null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
    expect(maps).toHaveLength(1);rows.push({cycle,elapsed_ms:Date.now()-started,reads:reads.length-before,heap,dom,resources,maps});const baseline=rows[0];

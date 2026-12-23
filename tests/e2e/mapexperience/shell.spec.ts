@@ -2,13 +2,12 @@ import {test,expect,type Page,type Route,type TestInfo} from '@playwright/test';
 import {PNG} from 'pngjs';
 import axe from 'axe-core';
 import fs from 'node:fs/promises';
+import {raise,sheet,title} from '../shell';
 // The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
 // sheet scrolls. What the panels do is tested where it always was.
 const url=process.env.MAPS_ASSET_CLIENT!;
-const sheet=(p:Page)=>p.getByRole('region',{name:'Map panel'}),title=(p:Page)=>sheet(p).getByRole('heading',{level:1});
 const status=(p:Page)=>p.getByRole('status',{name:'Map status'});
 const ready=(p:Page)=>expect(status(p)).toHaveText('Streets map ready.',{timeout:25000});
-async function raise(p:Page){const grip=p.getByRole('button',{name:'Expand panel'});if(await grip.count()&&await grip.getAttribute('aria-expanded')==='false')await grip.click();}
 const measure=(p:Page)=>p.evaluate(()=>{const page=document.scrollingElement!;
  return {scroll:{scroll_width:page.scrollWidth,scroll_height:page.scrollHeight,inner_width:innerWidth,inner_height:innerHeight},glass:[...document.querySelectorAll('*')].filter(e=>e.checkVisibility({visibilityProperty:true})&&getComputedStyle(e).backdropFilter!=='none'&&(getComputedStyle(e).backdropFilter??'')!=='').length};});
 /** The page is exactly the screen, and at most four parts of it are glass. */

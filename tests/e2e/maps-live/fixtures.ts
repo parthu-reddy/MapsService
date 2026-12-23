@@ -3,6 +3,7 @@ import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {openLevel} from '../shell';
 const runFile=promisify(execFile);
 export const root=path.resolve(import.meta.dirname,'../../..');
 export const origin=process.env.MAPS_SESSION_ORIGIN!;
@@ -107,6 +108,7 @@ export async function terrainAdmission(enabled:boolean){
 export const PHONE_LABEL='PHONE NUMBER',CODE_LABEL='ENTER SECURE CODE';
 export async function signIn(page:Page,phoneNumber=phone){
  if(!/^9000[0-9]{6}$/.test(phoneNumber))throw Error('Owned synthetic phone required');
+ await openLevel(page,'account');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
  // The sheet moves focus to its first control just after it is drawn; text entered before that would go to that control.
  await expect(page.getByRole('dialog',{name:'Sign in',exact:true}).getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
@@ -121,7 +123,7 @@ export async function signIn(page:Page,phoneNumber=phone){
   await page.getByRole('button',{name:'Verify & Secure Log In',exact:true}).click();
  }catch{throw Error('Rendered synthetic sign-in submission failed');}
  finally{code='';const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('',{timeout:1000}).catch(()=>{});} // it leaves with the page
- await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+ await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
 }
 export async function session(context:BrowserContext){
  const response=await context.request.get(origin+'/api/v1/maps-session/session');

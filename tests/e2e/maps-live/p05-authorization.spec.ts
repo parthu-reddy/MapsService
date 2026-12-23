@@ -9,6 +9,7 @@ import {test,expect,type APIResponse,type BrowserContext,type Page} from '@playw
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout} from './fixtures';
+import {openLevel} from '../shell';
 
 // Original P05 acceptance on the owned Java/Go composition. Every request goes
 // through the real Caddy ingress, Java Gateway and Go edge. Fixture SQL is
@@ -121,7 +122,7 @@ async function saveSection(actor:Actor){
  try{
   await page.goto(origin+'/');
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   // The button enables only after the refreshed catalogue settles; the default 6 s action timeout raced it once.
@@ -146,7 +147,7 @@ async function publicSelection(actor:Actor){
  try{
   await page.goto(origin+'/');
   await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});
-  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
   await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
   for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
    await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
@@ -1687,7 +1688,7 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    const area=await createArea(C,'P05-T024 original '+randomUUID(),{t024:'private'});
    const page=await ctx.newPage(),publicPage=await anonymous.newPage();
    await mapReadyAt(page,'?lon=77.603&lat=12.977&z=15');
-   await page.getByRole('checkbox',{name:/My areas/}).check();
+   await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();
    await expect(privateChoice(page,area.id)).toHaveCount(1,{timeout:15000});
    await expect.poll(()=>pinkPixels(page),{timeout:15000}).toBeGreaterThan(10);
    const pub=await publicFixture(anonymous);
@@ -1908,9 +1909,9 @@ console.log(JSON.stringify(out));`;
    expect(bBefore).toEqual({item:404,overlay:false});
    page=await A.ctx.newPage();
    await mapReadyAt(page,'?lon=76.21&lat=12.21&z=12');
-   await page.getByRole('checkbox',{name:/My areas/}).check();
+   await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();
    await expect(privateChoice(page,area.id)).toContainText('revision 1',{timeout:15000});
-   await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+   await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
    await page.getByLabel('Saved area search',{exact:true}).fill(canary);
    await page.getByRole('button',{name:'Find saved areas',exact:true}).click();
    await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Choose a matching saved area');
@@ -1958,7 +1959,7 @@ console.log(JSON.stringify(out));`;
    // Positive control: the rendered path shows the granted area to B.
    const control=await B.ctx.newPage();
    await mapReadyAt(control,'?lon=76.21&lat=12.21&z=12');
-   await control.getByRole('checkbox',{name:/My areas/}).check();
+   await openLevel(control,'layers');await control.getByRole('switch',{name:/My areas/}).check();
    await expect(privateChoice(control,area.id)).toHaveCount(1,{timeout:15000});
    await expect.poll(()=>pinkPixels(control),{timeout:15000}).toBeGreaterThan(10);
    await control.close();
@@ -1976,7 +1977,7 @@ console.log(JSON.stringify(out));`;
     held=true;mark('held_authorised_response');await barrier;
     try{await route.fulfill({response:actual});mark('delivered_held_response');}catch{mark('held_response_not_deliverable');}
    });routed=true;
-   await page.getByRole('checkbox',{name:/My areas/}).check();
+   await page.getByRole('switch',{name:/My areas/}).check();
    await expect.poll(()=>held,{timeout:10000}).toBe(true);
    const epochBefore=await epochOf(area.id);
    const sessionCheck=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/maps-session/session',{timeout:9000});
@@ -2015,7 +2016,7 @@ console.log(JSON.stringify(out));`;
   const watch=(label:string,p:Page)=>p.on('request',r=>{const data=r.postData()??'';if([draftX,draftY].some(c=>r.url().includes(c)||data.includes(c)))canaryRequests.push({ctx:label,method:r.method(),path:new URL(r.url()).pathname,at:Date.now()-t0});});
   const dPhone=number(27);
   const draft=async(p:Page,name:string)=>{
-   await p.getByRole('button',{name:'Open area studio',exact:true}).click();await p.getByText('Import area',{exact:true}).click();
+   await openLevel(p,'studio');await p.getByRole('button',{name:'Open area studio',exact:true}).click();await p.getByText('Import area',{exact:true}).click();
    await p.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name,geometry:polygon,attributes:{draft:'unsaved'}}}));
    await p.getByRole('button',{name:'Preview import',exact:true}).click();await p.getByRole('button',{name:'Use imported draft',exact:true}).click();
    await expect(p.getByText('Imported document is now the draft.')).toBeVisible();
@@ -2031,10 +2032,10 @@ console.log(JSON.stringify(out));`;
    const D:Actor={name:'editor-d',ctx:X,subject:sx.subject,csrf:sx.csrf};
    const area=await createArea(D,searchName,{t029:'private-layer'});
    await mapReadyAt(pX,'?lon=77.603&lat=12.977&z=15');
-   await pX.getByRole('checkbox',{name:/My areas/}).check();
+   await openLevel(pX,'layers');await pX.getByRole('switch',{name:/My areas/}).check();
    await expect(privateChoice(pX,area.id)).toHaveCount(1,{timeout:15000});
    await expect.poll(()=>pinkPixels(pX),{timeout:15000}).toBeGreaterThan(10);
-   await pX.getByLabel('Private saved area name',{exact:true}).fill(searchName);
+   await openLevel(pX,'results');await pX.getByLabel('Private saved area name',{exact:true}).fill(searchName);
    await pX.getByRole('button',{name:'Search my areas',exact:true}).click();
    const matches=pX.getByRole('list',{name:'Private search matches',exact:true});
    await expect(matches).toContainText(searchName);
@@ -2059,7 +2060,7 @@ console.log(JSON.stringify(out));`;
    mark('private_ui_cleared');
    // P08-T036: saving after expiry fails safely and creates nothing.
    const areasBefore=Number(await scalar('SELECT count(*) FROM spatial.area_records'));
-   await pX.getByRole('button',{name:'Open area studio',exact:true}).click();
+   await openLevel(pX,'studio');await pX.getByRole('button',{name:'Open area studio',exact:true}).click();
    // After expiry the studio withholds every save control; only a disabled access check remains.
    const studio=pX.getByRole('dialog',{name:'Area studio'});
    await expect(studio.getByRole('button',{name:'Save area',exact:true})).toHaveCount(0);
@@ -2080,7 +2081,7 @@ console.log(JSON.stringify(out));`;
    // Same editor re-authenticates in a new tab of X; the original tab resumes and saves the draft.
    const pX2=await X.newPage();watch('X2',pX2);await mapReadyAt(pX2,'');await signIn(pX2,dPhone);mark('reauth_same_editor');
    expect((await session(X)).subject).toBe(D.subject);
-   await expect(pX.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
+   await openLevel(pX,'account');await expect(pX.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
    // The user explicitly rechecks access in the original tab; only then do save controls return.
    await expect(studio.getByRole('button',{name:'Check saved area access',exact:true})).toBeEnabled({timeout:8000});
    await studio.getByRole('button',{name:'Check saved area access',exact:true}).click();

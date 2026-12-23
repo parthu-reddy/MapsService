@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {createHash} from 'node:crypto';
+import {MAP_ONLY,openLevel,rebuildMap} from '../shell';
 
 // Keep this measurement in the existing actual-store workflow fixture. Public
 // search/postal responses are explicit retained native captures at HTTPS ingress;
@@ -20,7 +21,7 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
  const quantile=(values:number[],p:number)=>[...values].sort((a,b)=>a-b)[Math.ceil(values.length*p)-1];
  let phase='setup';
  const pixels=async(p:Page)=>{
-  const png=PNG.sync.read(await p.locator('.map-canvas canvas').screenshot({animations:'disabled'}));
+  const png=PNG.sync.read(await p.locator('.map-canvas canvas').screenshot({animations:'disabled',style:MAP_ONLY}));
   let varied=0;const first=png.data.subarray(0,3);
   for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-first[0])+Math.abs(png.data[i+1]-first[1])+Math.abs(png.data[i+2]-first[2])>40)varied++;
   expect(varied).toBeGreaterThan(500);
@@ -63,8 +64,7 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
      if(cache==='cold')await page.goto(destination);
      else{
       await cdp?.send('Network.setCacheDisabled',{cacheDisabled:false});
-      await page.evaluate(()=>{(window as any).__profile.usable=null;(window as any).__profile.pending=false;performance.mark('profile-warm-start');});
-      await page.getByRole('button',{name:'Retry map',exact:true}).click();
+      await rebuildMap(page,()=>page.evaluate(()=>{(window as any).__profile.usable=null;(window as any).__profile.pending=false;performance.mark('profile-warm-start');}));
      }
      await expect(page.getByRole('status',{name:'Map status'})).toHaveText(theme+' map ready.',{timeout:25000});
      await page.waitForFunction(()=>(window as any).__profile.usable!==null);
@@ -82,15 +82,15 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
      phase='journeys';const started=()=>performance.now();
      const browserNow=()=>page.evaluate(()=>performance.now());
      const detail=(start:number)=>page.evaluate(start=>({browser_start_ms:start,browser_end_ms:performance.now(),long_tasks:(window as any).__profile.tasks.filter((t:any)=>t.start_ms>=start),resources:performance.getEntriesByType('resource').filter(r=>r.startTime>=start).map(r=>r.toJSON())}),start);
-     let start=started(),browserStart=await browserNow();await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('123456');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();
+     await openLevel(page,'results');let start=started(),browserStart=await browserNow();await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('123456');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();
      await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');await expect(page.getByLabel('Postal page count')).toHaveText('Showing 16 of 17 edge neighbours.');
      journeys.push({iteration,operation:'neighbour',network_inclusive_ms:started()-start,...await detail(browserStart),source:'explicit retained native public HTTPS transport'});
      const fixture=await(await context.request.get(new URL('api/fixture-workflow',url).href)).json();
      // The client hides saved routes while a national release is attached, so the route and area journeys use the private origin.
      await page.goto(privateURL+(iteration%2?'?style=dark':''));await expect(page.getByRole('status',{name:'Map status'})).toHaveText(theme+' map ready.',{timeout:25000});
-     await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);start=started();browserStart=await browserNow();await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);
+     await openLevel(page,'directions');await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);start=started();browserStart=await browserNow();await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);
      journeys.push({iteration,operation:'route',network_inclusive_ms:started()-start,...await detail(browserStart),source:'actual current native saved-route read'});
-     await page.getByRole('button',{name:'Open area studio',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Area studio'});
+     await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Area studio'});
      await dialog.getByText('Import area',{exact:true}).click();await dialog.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Shaped network draft',attributes:{zero:0},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}}));
      await dialog.getByRole('button',{name:'Preview import',exact:true}).click();await dialog.getByRole('button',{name:'Use imported draft',exact:true}).click();
      await dialog.getByLabel('Area longitude',{exact:true}).fill('77.6001');await dialog.getByLabel('Area latitude',{exact:true}).fill('12.9741');await dialog.getByRole('button',{name:'Apply area coordinate',exact:true}).click();

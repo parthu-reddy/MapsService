@@ -2,6 +2,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {test,expect,type BrowserContext,type Page} from '@playwright/test';
 import {authority,command,fixtureOwner,origin,phone,root,scalar,session,sql,uuid} from './fixtures';
+import {openLevel} from '../shell';
 
 const canaryPath='/maps-XC022-fetch-canary';
 const literal='XC022 ಕನ್ನಡ <img src='+canaryPath+' onerror=window.mapsXC022Executed=1>';
@@ -63,7 +64,7 @@ test('original XC-T022 adversarial literals across current product representatio
   watch(page);
   await page.goto(origin+'/');
   await expect(ready(page)).toHaveText('Streets map ready.',{timeout:25000});
-  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
   expect(owner.subject).toMatch(uuid);
   await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${owner.subject}','editor',true);
   INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${owner.subject}','editor',true);`);
@@ -79,7 +80,7 @@ test('original XC-T022 adversarial literals across current product representatio
   expect(JSON.parse(areaRevision.document_json).attributes).toEqual(fields);
   const persisted=await scalar(`SELECT (document->'attributes')::text FROM spatial.area_revisions WHERE area_id='${id}' AND revision=1`);
   expect(JSON.parse(persisted)).toEqual(fields);
-  await page.getByRole('checkbox',{name:/My areas/}).check();
+  await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();
   await page.getByRole('button',{name:/XC022 ಕನ್ನಡ/}).click();
   const popup=page.locator('.private-area-popup');
   await expect(popup).toContainText(literal);
@@ -112,13 +113,13 @@ test('original XC-T022 adversarial literals across current product representatio
   observations.typed_url={rejected,accepted:stored.status(),revision:canonical.revision};
 
   const searchPanel=page.getByRole('region',{name:'Private content search',exact:true});
-  await searchPanel.getByLabel('Private saved area name',{exact:true}).fill('XC022');
+  await openLevel(searchPanel.page(),'results');await searchPanel.getByLabel('Private saved area name',{exact:true}).fill('XC022');
   await searchPanel.getByRole('button',{name:'Search my areas',exact:true}).click();
   await searchPanel.getByRole('button',{name:'Inspect saved area '+id,exact:true}).click();
   const searchDetail=searchPanel.getByLabel('Private search area details',{exact:true});
   await expect(searchDetail).toContainText(literal);
   await expect(searchDetail.locator('img,script,a')).toHaveCount(0);
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   const saved=page.getByRole('region',{name:'Saved areas',exact:true});
   await saved.getByLabel('Saved area search',{exact:true}).fill('XC022');
   await saved.getByRole('button',{name:'Find saved areas'}).click();
@@ -150,7 +151,7 @@ test('original XC-T022 adversarial literals across current product representatio
    '--entrypoint','python3',image,'-u','/observe.py']);
   observing=true;
   await expect.poll(()=>command(['logs',observer])).toContain('{"ready":true}');
-  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
   await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
   for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
    await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);

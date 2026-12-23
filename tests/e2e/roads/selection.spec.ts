@@ -1,4 +1,5 @@
 import {test as base,expect,type Page} from '@playwright/test';
+import {chooseStyle,freeCentre,MAP_ONLY,openLevel} from '../shell';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {createHash} from 'node:crypto';
@@ -45,7 +46,7 @@ const status=(p:Page)=>p.getByRole('status',{name:'Road selection status',exact:
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 async function ready(p:Page){await expect(p.getByRole('status',{name:'Map status',exact:true})).toContainText('map ready',{timeout:25000});}
 async function open(p:Page){await p.goto(url);await ready(p);await openCatalogue(p);}
-async function openCatalogue(p:Page){await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const option=process.env.MAPS_ROAD_CLOSED_EDGE==='owned'?select.locator('option').nth(1):select.getByRole('option',{name:/^Owned native curve ·/});const v=await option.getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}
+async function openCatalogue(p:Page){await openLevel(p,'studio');await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const option=process.env.MAPS_ROAD_CLOSED_EDGE==='owned'?select.locator('option').nth(1):select.getByRole('option',{name:/^Owned native curve ·/});const v=await option.getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}
 async function add(p:Page,from='12.3403',to='87.3543'){await p.getByLabel('Road start percent',{exact:true}).fill(from);await p.getByLabel('Road end percent',{exact:true}).fill(to);await button(p,'Add directed interval').click();}
 async function preview(p:Page){await button(p,'Preview road selection').click();await expect(status(p)).toContainText('Selection preview ready.');return JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');}
 async function save(p:Page){await button(p,'Save road section').click();await expect(status(p)).toContainText('Saved private road section.');const id=await p.getByLabel('Saved section reference',{exact:true}).inputValue();await inspect(p);return id;}
@@ -59,27 +60,27 @@ async function mapRaster(p:Page,path?:string){
  expect(width).toBeGreaterThan(50);expect(height).toBeGreaterThan(50);
  const w=Math.min(450,width),h=Math.min(450,height),clip={x:x+(width-w)/2,y:y+(height-h)/2,width:w,height:h};
  const row:any={box,view,clip,path,started:performance.now()};const rows=captures.get(p)??[];rows.push(row);captures.set(p,rows);
- try{const result=await p.screenshot({path,clip,animations:'disabled',scale:'css'});row.bytes=result.length;return result;}catch(e){row.error=String(e);throw e;}finally{row.elapsed_ms=performance.now()-row.started;}
+ try{const result=await p.screenshot({path,clip,animations:'disabled',scale:'css',style:MAP_ONLY});row.bytes=result.length;return result;}catch(e){row.error=String(e);throw e;}finally{row.elapsed_ms=performance.now()-row.started;}
 
 }
 async function pixels(p:Page){const png=PNG.sync.read(await mapRaster(p));let count=0;for(let i=0;i<png.data.length;i+=4){const [r,g,b]=png.data.subarray(i,i+3);if(Math.abs(r-192)<3&&Math.abs(g-77)<3&&Math.abs(b-22)<3)count++;}return count;}
 
 test('native curved partial selection saves and reloads exact scope with visible style recovery',async({page},info)=>{
  await page.goto(url);await ready(page);
- await button(page,'Create public view link').click();
+ await button(page,'Share').click();
  const oldLink=await page.getByLabel('Public view link',{exact:true}).inputValue();
  const remembered=()=>page.evaluate(()=>sessionStorage.getItem('maps.public-view.v1:'+location.pathname));
  const oldView=await remembered();
  await openCatalogue(page);
- await expect(button(page,'Create public view link')).toBeDisabled();
+ await openLevel(page,'home');await expect(button(page,'Share')).toBeDisabled();
  await expect(page.getByLabel('Public view link',{exact:true})).toHaveCount(0);
  expect(await remembered()).toBe(oldView);
- await add(page);const before=await preview(page);expect(before.selection.spans).toEqual([{edge_id:before.bindings[0].edge_id,from_ppm:123403,to_ppm:873543}]);expect(typeof before.bindings[0].edge_id).toBe('string');expect(before.bindings[0].edge.shape.length).toBeGreaterThan(2);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await mapRaster(page,info.outputPath('curved-selection.png'));
- const reference=await save(page);const raw=await page.getByLabel('Road binding JSON',{exact:true}).textContent();await button(page,'Dark').click();await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await page.reload();await expect(status(page)).toContainText('Saved section restored from reference.');await expect(page.getByLabel('Saved section reference',{exact:true})).toHaveValue(reference);await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(raw!);await inspect(page);await inspector(page).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('section-metadata.png'),animations:'disabled',fullPage:false});expect(page.url()).toBe(url);
- await expect(button(page,'Create public view link')).toBeDisabled();
+ await openLevel(page,'studio');await add(page);const before=await preview(page);expect(before.selection.spans).toEqual([{edge_id:before.bindings[0].edge_id,from_ppm:123403,to_ppm:873543}]);expect(typeof before.bindings[0].edge_id).toBe('string');expect(before.bindings[0].edge.shape.length).toBeGreaterThan(2);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await mapRaster(page,info.outputPath('curved-selection.png'));
+ const reference=await save(page);const raw=await page.getByLabel('Road binding JSON',{exact:true}).textContent();await chooseStyle(page,'Dark','studio');await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await page.reload();await expect(status(page)).toContainText('Saved section restored from reference.');await expect(page.getByLabel('Saved section reference',{exact:true})).toHaveValue(reference);await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(raw!);await inspect(page);await inspector(page).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('section-metadata.png'),animations:'disabled',fullPage:false});expect(page.url()).toBe(url);
+ await openLevel(page,'home');await expect(button(page,'Share')).toBeDisabled();
  await button(page,'Return to public map view').click();
  await ready(page);
- await button(page,'Create public view link').click();
+ await button(page,'Share').click();
  const link=await page.getByLabel('Public view link',{exact:true}).inputValue();
  for(const key of ['lon','lat','z','bearing','pitch'])expect(new URL(link).searchParams.get(key)).toBe(new URL(oldLink).searchParams.get(key));
  expect(link).not.toContain(reference);
@@ -103,7 +104,7 @@ if(process.env.MAPS_ROAD_CLOSED_EDGE==='owned')test('single closed physical edge
  await editor.getByLabel('Metadata attributes JSON',{exact:true}).fill('{"closed":true,"exact":0.12345678901234567890123456789}');
  await editor.getByLabel('Metadata sources JSON',{exact:true}).fill('["self-authored closed-loop browser source"]');
  await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(editor.getByLabel('Metadata revision',{exact:true})).toContainText('revision 1 · draft');
- await button(page,'Dark').click();await ready(page);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);
+ await chooseStyle(page,'Dark','studio');await ready(page);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);
  await page.reload();await ready(page);await expect(status(page)).toContainText('Saved section restored from reference.');await expect(page.getByLabel('Saved section reference',{exact:true})).toHaveValue(reference);await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(exact!);await inspect(page);
  await button(page,'Refresh roads').click();await page.getByLabel('Road catalogue',{exact:true}).selectOption(full.selection.road_id);await button(page,'Load road').click();await expect(status(page)).toContainText('Road loaded.');
  await page.getByLabel('Road scope',{exact:true}).selectOption('point');await page.getByLabel('Road start percent',{exact:true}).fill('0');await button(page,'Select road point').click();const seamStart=await preview(page);
@@ -137,7 +138,7 @@ test('saved road section metadata authoring publication correction and immutable
  const other=await page.context().newPage();
  try{
   await other.goto(url);await ready(other);
-  await button(other,'Open road selector').click();await other.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(other,'Load saved section').click();await expect(status(other)).toContainText('Saved section loaded.');
+  await openLevel(other,'studio');await button(other,'Open road selector').click();await other.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(other,'Load saved section').click();await expect(status(other)).toContainText('Saved section loaded.');
   const stale=other.getByRole('region',{name:'Metadata editor',exact:true}),draft=stale.getByLabel('Metadata attributes JSON',{exact:true}),head=stale.getByLabel('Metadata revision',{exact:true}),message=stale.getByRole('status',{name:'Metadata status',exact:true});
   await stale.getByRole('button',{name:'Refresh metadata records',exact:true}).click();await expect(message).toContainText('Choose a metadata record');await stale.getByLabel('Metadata record',{exact:true}).selectOption(record);await stale.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(head).toContainText('revision 5 · withdrawn');
   const winner='{"decimal":0.12345678901234567890123456789,"note":"concurrent winner"}',loser='{"decimal":0.98765432109876543210987654321,"note":"retained local draft","null":null}';
@@ -280,7 +281,7 @@ test('road metadata lost acknowledgement retry and late selection reads retain t
 });
 
 test('level-separated crossing feature clicks keep flyover records off the ground road',async({page},info)=>{
- await page.goto(url);await ready(page);await button(page,'Open road selector').click();
+ await page.goto(url);await ready(page);await openLevel(page,'studio');await button(page,'Open road selector').click();
  const choose=async(label:RegExp)=>{
   await button(page,'Refresh roads').click();await expect(status(page)).toContainText('Choose a road.');
   const select=page.getByLabel('Road catalogue',{exact:true});const id=await select.getByRole('option',{name:label}).getAttribute('value');await select.selectOption(id!);
@@ -294,7 +295,7 @@ test('level-separated crossing feature clicks keep flyover records off the groun
   const [,lon,lat,zoom,bearing]=match!;expect(Number(bearing)).toBe(0);
   const box=(await page.locator('.map-canvas canvas').boundingBox())!,scale=512*2**Number(zoom);
   const merc=(latitude:number)=>.5-Math.log((1+Math.sin(latitude*Math.PI/180))/(1-Math.sin(latitude*Math.PI/180)))/(4*Math.PI);
-  const x=box.x+box.width/2+(77.634-Number(lon))/360*scale,y=box.y+box.height/2+(merc(12.992)-merc(Number(lat)))*scale;
+  const centre=await freeCentre(page),x=centre.x+(77.634-Number(lon))/360*scale,y=centre.y+(merc(12.992)-merc(Number(lat)))*scale;
   expect(x).toBeGreaterThan(box.x);expect(x).toBeLessThan(box.x+box.width);expect(y).toBeGreaterThan(box.y);expect(y).toBeLessThan(box.y+box.height);
   if(info.project.use.hasTouch)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
   await expect(status(page)).toContainText('Point selected on the loaded graph feature.');
@@ -308,7 +309,7 @@ test('level-separated crossing feature clicks keep flyover records off the groun
  expect(flyover.bindings[0].edge.level).toBe(1);expect(flyover.bindings[0].edge.osm_way_id).toBe('9002');
  await expect(inspector(page)).toContainText('flyover_only');await expect(inspector(page)).toContainText('independent-flyover-source-0');await expect(inspector(page)).toContainText('independent-flyover-source-1');
  const flyoverIDs=await inspector(page).getByRole('article').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')));
- await button(page,'Dark').click();await ready(page);await choose(/^Owned native curve ·/);const ground=await pickCrossing();
+ await chooseStyle(page,'Dark','studio');await ready(page);await choose(/^Owned native curve ·/);const ground=await pickCrossing();
  expect(ground.bindings[0].edge.level).toBe(0);expect(ground.bindings[0].edge.osm_way_id).toBe('9001');
  expect(ground.selection.road_id).not.toBe(flyover.selection.road_id);expect(ground.bindings[0].edge.segment_id).not.toBe(flyover.bindings[0].edge.segment_id);
  await expect(inspector(page)).not.toContainText('flyover_only');await expect(inspector(page)).toContainText('independent-map-source-0');

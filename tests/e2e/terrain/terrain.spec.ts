@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
+import {chooseStyle,freeCentre,MAP_ONLY,openLevel,zoomIn} from '../shell';
 
 const url=process.env.MAPS_ASSET_CLIENT!,control=process.env.MAPS_TERRAIN_FIXTURE!,actualRaster=process.env.MAPS_TERRAIN_ACTUAL==='1';
 test('elevation renders derived content restores after style and withdraws without breaking streets',async({page,context},info)=>{
@@ -18,31 +19,31 @@ test('elevation renders derived content restores after style and withdraws witho
  try{
   expect((await page.request.post(control+'?admitted=0')).status()).toBe(204);
   await page.goto(url);const map=page.getByRole('status',{name:'Map status'}),elevation=page.getByRole('status',{name:'Elevation status'});
-  await expect(map).toHaveText('Streets map ready.',{timeout:25000});await expect(elevation).toContainText('unavailable');
-  await expect(page.getByRole('checkbox',{name:'Terrain',exact:true})).toBeDisabled();await expect(page.getByRole('checkbox',{name:'Hillshade',exact:true})).toBeDisabled();
-  const canvas=page.locator('.map-canvas canvas');await canvas.scrollIntoViewIfNeeded();const original=PNG.sync.read(await canvas.screenshot({animations:'disabled'}));
+  await expect(map).toHaveText('Streets map ready.',{timeout:25000});await openLevel(page,'layers');await expect(elevation).toContainText('unavailable');
+  await expect(page.getByRole('switch',{name:'Terrain',exact:true})).toBeDisabled();await expect(page.getByRole('switch',{name:'Hillshade',exact:true})).toBeDisabled();
+  const canvas=page.locator('.map-canvas canvas');await canvas.scrollIntoViewIfNeeded();const original=PNG.sync.read(await canvas.screenshot({animations:'disabled',style:MAP_ONLY}));
   expect((await page.request.post(control+'?admitted=1')).status()).toBe(204);await page.getByRole('button',{name:'Check elevation',exact:true}).click();
-  await expect(page.getByRole('checkbox',{name:'Hillshade',exact:true})).toBeEnabled();await expect(page.getByLabel('Elevation source',{exact:true})).toContainText(actualRaster?'Copernicus DEM GLO30':'Owned synthetic elevation fixture');
+  await expect(page.getByRole('switch',{name:'Hillshade',exact:true})).toBeEnabled();await expect(page.getByLabel('Elevation source',{exact:true})).toContainText(actualRaster?'Copernicus DEM GLO30':'Owned synthetic elevation fixture');
   await expect(page.getByLabel('Elevation precision',{exact:true})).toContainText('source accuracy is unverified');
-  await page.getByRole('checkbox',{name:'Hillshade',exact:true}).check();
+  await page.getByRole('switch',{name:'Hillshade',exact:true}).check();
   await expect.poll(()=>requests.filter(r=>/\/dem\/.*\.png$/.test(r.url)&&r.status===200).length,{timeout:20000}).toBeGreaterThan(0);
-  const changed=async()=>{const next=PNG.sync.read(await canvas.screenshot({animations:'disabled'}));let n=0;for(let i=0;i<next.data.length;i+=4)if(Math.abs(next.data[i]-original.data[i])+Math.abs(next.data[i+1]-original.data[i+1])+Math.abs(next.data[i+2]-original.data[i+2])>12)n++;return n;};
+  const changed=async()=>{const next=PNG.sync.read(await canvas.screenshot({animations:'disabled',style:MAP_ONLY}));let n=0;for(let i=0;i<next.data.length;i+=4)if(Math.abs(next.data[i]-original.data[i])+Math.abs(next.data[i+1]-original.data[i+1])+Math.abs(next.data[i+2]-original.data[i+2])>12)n++;return n;};
   await expect.poll(changed,{timeout:20000}).toBeGreaterThan(500);
-  await page.getByRole('checkbox',{name:'Terrain',exact:true}).check();await expect(page.getByRole('status',{name:'Elevation display'})).toHaveText('Terrain and hillshade shown.',{timeout:20000});
-  const box=(await canvas.boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2;await page.mouse.move(cx,cy);await page.mouse.down({button:'right'});await page.mouse.move(cx,cy+70,{steps:8});await page.mouse.up({button:'right'});
+  await page.getByRole('switch',{name:'Terrain',exact:true}).check();await expect(page.getByRole('status',{name:'Elevation display'})).toHaveText('Terrain and hillshade shown.',{timeout:20000});
+  const {x:cx,y:cy}=await freeCentre(page);await page.mouse.move(cx,cy);await page.mouse.down({button:'right'});await page.mouse.move(cx,cy+70,{steps:8});await page.mouse.up({button:'right'});
   await canvas.screenshot({path:info.outputPath('terrain-hillshade.png'),animations:'disabled',timeout:30000});
-  await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(map).toHaveText('Dark map ready.',{timeout:25000});
-  await expect(page.getByRole('checkbox',{name:'Terrain',exact:true})).toBeChecked();await expect(page.getByRole('checkbox',{name:'Hillshade',exact:true})).toBeChecked();
-  await page.getByRole('button',{name:'Create public view link',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(link).not.toMatch(/token|credential|terrain_cookie|fixture\/admission/);
+  await chooseStyle(page,'Dark');await expect(map).toHaveText('Dark map ready.',{timeout:25000});
+  await expect(page.getByRole('switch',{name:'Terrain',exact:true})).toBeChecked();await expect(page.getByRole('switch',{name:'Hillshade',exact:true})).toBeChecked();
+  await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(link).not.toMatch(/token|credential|terrain_cookie|fixture\/admission/);
   // The ordinary map may overzoom, while the elevation source retains z14.
   const zoom=async()=>Number((await page.getByLabel('Map view',{exact:true}).innerText()).match(/z([0-9.]+)/)![1]);
-  for(let n=0;n<10&&await zoom()<22;n++){const before=await zoom();await page.getByRole('button',{name:'Zoom in',exact:true}).click({timeout:15000});await expect.poll(zoom,{timeout:10000}).toBeGreaterThan(before);}
+  for(let n=0;n<10&&await zoom()<22;n++){const before=await zoom();await zoomIn(page,15000);await expect.poll(zoom,{timeout:10000}).toBeGreaterThan(before);}
   await expect(page.getByLabel('Map view',{exact:true})).toContainText('z22.00',{timeout:15000});
-  expect((await page.request.post(control+'?admitted=0')).status()).toBe(204);
+  expect((await page.request.post(control+'?admitted=0')).status()).toBe(204);await openLevel(page,'layers');
   // Observe automatic current-admission polling. A manual check is unnecessary
   // and can race the intentional removal of the provenance block beneath it.
-  await expect(elevation).toContainText('unavailable',{timeout:8500});await expect(page.getByRole('checkbox',{name:'Terrain',exact:true})).not.toBeChecked();await expect(page.getByRole('checkbox',{name:'Hillshade',exact:true})).not.toBeChecked();
-  await page.getByRole('button',{name:'Streets',exact:true}).click({timeout:15000});await expect(map).toHaveText('Streets map ready.',{timeout:25000});
+  await expect(elevation).toContainText('unavailable',{timeout:8500});await expect(page.getByRole('switch',{name:'Terrain',exact:true})).not.toBeChecked();await expect(page.getByRole('switch',{name:'Hillshade',exact:true})).not.toBeChecked();
+  await chooseStyle(page,'Light');await expect(map).toHaveText('Streets map ready.',{timeout:25000});
   await page.screenshot({path:info.outputPath('terrain-withdrawn-streets.png'),fullPage:true,timeout:30000});
   await Promise.all(bodies);for(const r of requests){expect(r.cookie).toBeUndefined();expect(r.authorization).toBeUndefined();const z=r.url.match(/\/dem\/(\d+)\//);if(z)expect(Number(z[1])).toBeLessThanOrEqual(14);}
   expect(errors).toEqual([]);expect(unexpected).toEqual([]);
@@ -52,9 +53,9 @@ test('elevation renders derived content restores after style and withdraws witho
 });
 
 test('known DEM pixels adjoining tiles void refusal and native overzoom remain explicit',async({page},info)=>{
- await page.goto(url);const map=page.getByRole('status',{name:'Map status'});await expect(map).toHaveText('Streets map ready.',{timeout:25000});
+ await page.goto(url);const map=page.getByRole('status',{name:'Map status'});await expect(map).toHaveText('Streets map ready.',{timeout:25000});await openLevel(page,'layers');
  expect((await page.request.post(control+'?admitted=1')).status()).toBe(204);
- await page.getByRole('button',{name:'Check elevation',exact:true}).click();await expect(page.getByRole('checkbox',{name:'Hillshade',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Check elevation',exact:true}).click();await expect(page.getByRole('switch',{name:'Hillshade',exact:true})).toBeEnabled();
  const root=control.replace('/fixture/admission','/'),caps=await (await page.request.get(root+'capabilities.json')).json();
  const reference=actualRaster?JSON.parse(await fs.readFile(process.env.MAPS_TERRAIN_REFERENCE!,'utf8')):null;
  if(actualRaster){expect(caps.metadata.synthetic).toBe(false);expect(caps.metadata.height_model).toBe('surface');expect(caps.metadata.attribution).toContain('produced using Copernicus WorldDEM-30');expect(caps.metadata.source_date).toContain('local epoch unverified');expect(caps.metadata.vertical_datum).toContain('EGM2008');}
@@ -70,12 +71,12 @@ test('known DEM pixels adjoining tiles void refusal and native overzoom remain e
   }
   expect(alphaFailures).toBe(0);expect(maximum).toBeLessThanOrEqual(.050001);await fs.writeFile(info.outputPath('known-dem-'+x+'.png'),raw);observations.push({xyz:[14,x,7596],pixels:65536,maximum_error_m:maximum});
  }
- await page.getByRole('checkbox',{name:'Hillshade',exact:true}).check();await expect(page.getByRole('status',{name:'Elevation display'})).toContainText('Hillshade shown.');
+ await page.getByRole('switch',{name:'Hillshade',exact:true}).check();await expect(page.getByRole('status',{name:'Elevation display'})).toContainText('Hillshade shown.');
  expect((await page.request.post(control.replace('/admission','/void')+'?enabled=1')).status()).toBe(204);
  const native=caps.dem.replace('{z}','14').replace('{x}','11723').replace('{y}','7596');const absent=await page.request.get(native);expect(absent.status()).toBe(503);expect(absent.headers()['content-type']).toContain('application/json');expect((await absent.json()).error.code).toBe('TERRAIN_UNAVAILABLE');
  const overzoom=await page.request.get(caps.dem.replace('{z}','15').replace('{x}','23446').replace('{y}','15192'));expect(overzoom.status()).toBe(404);
  await expect(page.getByLabel('Elevation precision',{exact:true})).toContainText('Native elevation detail ends at z14');
  expect((await page.request.post(control.replace('/admission','/void')+'?enabled=0')).status()).toBe(204);
- await page.getByRole('button',{name:'Streets',exact:true}).click();await expect(map).toHaveText('Streets map ready.',{timeout:25000});
+ await chooseStyle(page,'Light');await expect(map).toHaveText('Streets map ready.',{timeout:25000});
  await fs.writeFile(info.outputPath('dem-independent-pixels.json'),JSON.stringify({observations,void_status:503,overzoom_status:404,native_maxzoom:caps.maxzoom,datum:caps.metadata,scope:actualRaster?'User-approved bounded local DSM; original TIFF independent references at every pixel, real native HTTP/rendered controls. No national/production/surveyed accuracy.':'Known analytic owned DEM heights at every pixel across adjacent tiles; real HTTP and rendered controls. No actual-source admission or surveyed accuracy.'},null,2));
 });

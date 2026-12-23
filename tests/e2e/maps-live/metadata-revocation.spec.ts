@@ -5,6 +5,7 @@ import {test,expect,type APIResponse,type BrowserContext} from '@playwright/test
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,scalar,root} from './fixtures';
+import {openLevel} from '../shell';
 
 // Original P10-T025 on the owned Java/Go composition. Every request goes through
 // Caddy, the Java Gateway and the Go edge with real ordinary-OTP sessions. Fixture
@@ -90,7 +91,7 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
 
   // (b) Private saved route from a real calculation, with 21 path annotations so the
   // route inspection issues a sealed continuation cursor (page size 20).
-  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
   await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
   for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
    await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
@@ -124,7 +125,7 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
 
   // (c) Private road note on a private road section (rendered road editor).
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   await roads.getByRole('button',{name:'Load road',exact:true}).click();

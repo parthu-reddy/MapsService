@@ -1,4 +1,5 @@
 import {test as base,expect,type Page} from '@playwright/test';
+import {openLevel} from '../shell';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -12,7 +13,7 @@ const shape={type:'MultiPolygon',coordinates:[[[[77.60000000000002,12.9740000000
 const body=()=>JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Saved ಕನ್ನಡ é '+crypto.randomUUID(),address:{formatted:'<script>literal</script>'},attributes:{zero:0,false:false,null:null,empty:''},geometry:shape}}).replace('"zero":0','"decimal":0.12345678901234567890123456789,"zero":0');
 const status=(p:Page)=>p.getByRole('status',{name:'Persistence status'});
 const current=(p:Page)=>p.getByLabel('Saved area revision',{exact:true});
-async function open(p:Page,theme='Streets'){await p.goto(url);await expect(p.getByRole('status',{name:'Map status'})).toHaveText(theme+' map ready.',{timeout:25000});await p.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(p.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled({timeout:25000});}
+async function open(p:Page,theme='Streets'){await p.goto(url);await expect(p.getByRole('status',{name:'Map status'})).toHaveText(theme+' map ready.',{timeout:25000});await openLevel(p,'studio');await p.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(p.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled({timeout:25000});}
 async function imported(p:Page,input=body()){await p.getByText('Import area',{exact:true}).click();await p.getByLabel('Area import JSON',{exact:true}).fill(input);await p.getByRole('button',{name:'Preview import',exact:true}).click();await expect(p.getByRole('button',{name:'Use imported draft',exact:true})).toBeVisible();await p.getByRole('button',{name:'Use imported draft',exact:true}).click();return p.getByLabel('Area name',{exact:true}).inputValue();}
 async function save(p:Page){await p.getByRole('button',{name:'Save area',exact:true}).click();await expect(status(p)).toContainText('Saved revision');return p.getByLabel('Saved area',{exact:true}).inputValue();}
 async function draft(p:Page){return JSON.parse((await p.getByLabel('Area draft',{exact:true}).textContent())!);}

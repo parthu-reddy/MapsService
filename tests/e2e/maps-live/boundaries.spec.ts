@@ -2,6 +2,7 @@ import {test,expect,type BrowserContext,type Page} from '@playwright/test';
 import {appendFile,readFile} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql,scalar,loopbackReview,nationalRelease,productPath,wholePixelCentre,tallerWindow} from './fixtures';
+import {openLevel,dropPinAt,freeCentre} from '../shell';
 
 // Independent authored fixture: both postal polygons already share x=77.62.
 // Keeping these tiny inputs here includes every byte in the runner's existing
@@ -16,7 +17,7 @@ test.afterEach(async()=>{test.setTimeout(30000);const work=dispose;dispose=undef
 
 async function ready(page:Page){await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});}
 async function create(page:Page,context:BrowserContext,document:typeof authored[number],ids:string[]){
- await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
  await page.getByText('Import area',{exact:true}).click();
  await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document}));
  await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -55,27 +56,24 @@ async function renderedMatches(page:Page,expected:string[]){
 }
 async function coordinate(page:Page){
  const input=page.getByRole('region',{name:'Location search',exact:true});
- await input.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('lonlat:'+point.join(','));
+ await openLevel(input.page(),'results');await input.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('lonlat:'+point.join(','));
  await input.getByRole('button',{name:'Search places',exact:true}).click();
  await expect(input.getByRole('status',{name:'Search status',exact:true})).toHaveText('Exact coordinate selected. Postal boundaries may be ambiguous.');await ready(page);
 }
+/** A reverse lookup is a dropped pin: its card names the nearest places, the PIN boundaries and the permitted areas there. */
 async function reverse(page:Page){
- const input=page.getByRole('region',{name:'Location search',exact:true});const details=input.locator('details');if(await details.getAttribute('open')===null)await input.getByText('Reverse lookup and nearby places',{exact:true}).click();
- await input.getByLabel('Search longitude',{exact:true}).fill(String(point[0]));await input.getByLabel('Search latitude',{exact:true}).fill(String(point[1]));
- await input.getByRole('button',{name:'Reverse lookup',exact:true}).click();
- await expect(input.getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
+ await dropPinAt(page,point[0],point[1]);
+ await expect(page.getByRole('region',{name:'Address',exact:true}).getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
 }
 async function centerClick(page:Page){
- const canvas=page.locator('.map-canvas canvas');await canvas.scrollIntoViewIfNeeded();const box=await canvas.boundingBox();expect(box).toBeTruthy();
- await canvas.click({position:{x:box!.width/2,y:box!.height/2}});
+ const at=await freeCentre(page);await page.mouse.click(at.x,at.y,{button:'right'});
 }
 async function reverseOnMap(page:Page){
- const input=page.getByRole('region',{name:'Location search',exact:true});
+ const input=page.getByRole('region',{name:'Address',exact:true});
  // Replay the exact browser-generated URL against the same product through
  // the context's request client. Chromium can discard its inspector body even
  // when capture starts at the response event.
  const click=async()=>{
-  await input.getByRole('button',{name:'Reverse on map',exact:true}).click();
   const response=page.waitForResponse(r=>productPath(r.url())==='/api/v1/reverse'&&r.status()===200);
   return (await Promise.all([response,centerClick(page)]))[0];
  };
@@ -91,14 +89,14 @@ async function reverseOnMap(page:Page){
  await expect(input.getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
 }
 async function postalOnMap(page:Page){
- const controls=page.getByRole('region',{name:'Postal explorer',exact:true});await controls.getByRole('button',{name:'Find PIN on map',exact:true}).click();
+ const controls=page.getByRole('region',{name:'Postal boundaries at this point',exact:true});
  const response=page.waitForResponse(r=>productPath(r.url())==='/api/v1/countries/IN/postal-codes/at-point'&&r.status()===200);await centerClick(page);const reply=await response;
  const query=new URL(reply.url()).searchParams;expect(Number(query.get('lon'))).toBe(point[0]);
  expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
  // postal() verifies the wire body. Use the click response and rendered choices
  // here, since Chromium may discard a cached response body from its debugger.
- await expect(controls.getByRole('status',{name:'Postal status',exact:true})).toHaveText('This point touches multiple postal boundaries. Choose a PIN below.');
- for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Select PIN '+pin,exact:true})).toBeVisible();
+ await expect(controls.getByRole('status',{name:'Postal boundary lookup status',exact:true})).toHaveText('This point matches multiple postal boundaries. No unique address is inferred.');
+ for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Explore PIN '+pin,exact:true})).toBeVisible();
  await expect(controls.getByRole('heading',{name:/^PIN /})).toHaveCount(0);
 }
 

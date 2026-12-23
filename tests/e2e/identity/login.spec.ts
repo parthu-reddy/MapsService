@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {createHmac} from 'node:crypto';
+import {openLevel} from '../shell';
 const fixturePath=process.env.MAPS_IDENTITY_BROWSER_FIXTURE;
 if(!fixturePath)throw Error('Use python3 scripts/e2e/identity.py');
 const fixture=JSON.parse(await readFile(fixturePath,'utf8'));
@@ -12,8 +13,9 @@ for(const identity of ['viewer','publisher']){
   page.on('pageerror',()=>consoleEvents.push('pageerror'));
   page.on('response',response=>{const url=new URL(response.url());requests.push({path:url.pathname.includes('/api/v1/auth/')?url.pathname.split('/').at(-1)!:'asset-or-provider',status:response.status()});});
   await page.goto(fixture.origin+fixture.base);
-  await expect(page.getByRole('status').first()).toContainText('Connected');
-  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  // No release is published for this fixture, so the shell says there is no map; sign-in works without one.
+  await expect(page.getByRole('status',{name:'Map status'})).toHaveText('The map is not available right now. Try again in a moment.');
+  await openLevel(page,'account');await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await expect(page.getByRole('textbox',{name:'Username',exact:true})).toBeVisible();
   await page.getByRole('textbox',{name:'Username',exact:true}).fill(person.username);
   await page.getByLabel('Password',{exact:true}).fill(fixture.password);
@@ -30,7 +32,7 @@ for(const identity of ['viewer','publisher']){
    await page.getByRole('textbox',{name:'One-time code',exact:true}).fill(otp(person.otp_secret));
    await page.getByRole('button',{name:'Sign In',exact:true}).click();
   }
-  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
   expect(page.url()===fixture.origin+fixture.base).toBe(true);
   const projection=await context.request.get(fixture.origin+fixture.base+'api/v1/auth/session');
   const session=await projection.json();expect(session.subject===person.subject).toBe(true);expect(session.mfa).toBe(identity==='publisher');

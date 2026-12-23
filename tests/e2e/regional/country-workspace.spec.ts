@@ -3,6 +3,7 @@ import {bengaluruSummary} from './route-oracle';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {test,state,color,pins} from '../releasepool/workspace-fixture';
+import {chooseStyle,openLevel} from '../shell';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
 const qaURL=new URL('../../../evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-archive-qa.json',import.meta.url);
 const qa=JSON.parse(readFileSync(qaURL,'utf8')),index=readFileSync(new URL(qaURL.href+'.tile-index.bin'));
@@ -33,19 +34,19 @@ test('India basemap lives in the feature workspace with separate regional servic
  await page.screenshot({path:info.outputPath('india-feature-workspace.png'),animations:'disabled'});
  const lon=72.8777,lat=19.076,x=Math.floor((lon+180)/360*16384),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*16384);
  const response=page.waitForResponse(r=>r.url().endsWith(`/14/${x}/${y}.pbf`)&&r.status()===200);
- await page.getByLabel('Longitude',{exact:true}).fill(String(lon));await page.getByLabel('Latitude',{exact:true}).fill(String(lat));await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await response;
+ await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill(String(lon));await page.getByLabel('Latitude',{exact:true}).fill(String(lat));await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await response;
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:45000});
  await expect(page.getByLabel('Map view',{exact:true})).toContainText('72.877700, 19.076000');
- await page.getByRole('button',{name:'Browse visible features',exact:true}).click();const first=page.getByLabel('Visible public features').getByRole('button').first();await expect(first).toBeVisible();await first.click();
+ await page.getByRole('button',{name:'In this view',exact:true}).click();const first=page.getByLabel('Visible public features').getByRole('button').first();await expect(first).toBeVisible();await first.click();
  await expect(page.getByRole('region',{name:'Feature inspector',exact:true})).toContainText(qa.archive_sha256);
- await expect(page.getByRole('region',{name:'Feature inspector',exact:true})).toContainText('not yet indexed');await expect(page.getByRole('button',{name:'Load source detail',exact:true})).toHaveCount(0);
- await page.getByRole('button',{name:'Create public view link',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(new URL(link).searchParams.get('map_scope')).toBe('india');
- await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});
+ await expect(page.getByRole('region',{name:'Feature inspector',exact:true})).toContainText('not yet indexed');await openLevel(page,'results');await expect(page.getByRole('button',{name:'Load source detail',exact:true})).toHaveCount(0);
+ await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(new URL(link).searchParams.get('map_scope')).toBe('india');
+ await chooseStyle(page,'Dark');await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});
  await page.getByLabel('Map coverage',{exact:true}).selectOption('regional');await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});
  // A first calculation must not require a separate capability-check ritual.
  // Editing during that explicit check must also leave a usable Calculate action.
  const userStops=[['77.584228811907','12.975034506162'],['77.591809317604','12.977377374277']];
- for(let i=0;i<2;i++){await page.getByLabel('Stop '+(i+1)+' longitude',{exact:true}).fill(userStops[i][0]);await page.getByLabel('Stop '+(i+1)+' latitude',{exact:true}).fill(userStops[i][1]);}
+ for(let i=0;i<2;i++){await openLevel(page,'directions');await page.getByLabel('Stop '+(i+1)+' longitude',{exact:true}).fill(userStops[i][0]);await page.getByLabel('Stop '+(i+1)+' latitude',{exact:true}).fill(userStops[i][1]);}
  await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeEnabled();
  let releaseCapability!:()=>void,enteredCapability!:()=>void,finishedCapability!:()=>void;
  const capabilityHeld=new Promise<void>(r=>releaseCapability=r),capabilityEntered=new Promise<void>(r=>enteredCapability=r),capabilityFinished=new Promise<void>(r=>finishedCapability=r);
@@ -66,20 +67,20 @@ test('India basemap lives in the feature workspace with separate regional servic
  expect(addedStopRoute.requested_locations).toEqual([{lon:Number(userStops[0][0]),lat:Number(userStops[0][1])},{lon:77.590013,lat:12.977338},{lon:Number(userStops[1][0]),lat:Number(userStops[1][1])}]);expect(addedStopRoute.legs).toHaveLength(2);expect(addedStopRoute.distance_m).toBeGreaterThan(800);expect(addedStopRoute.distance_m).toBeLessThan(2500);
  await expect.poll(()=>color(page,[104,69,192]),{timeout:10000}).toBeGreaterThan(25);await page.screenshot({path:info.outputPath('user-added-stop-route.png'),animations:'disabled'});
  await page.getByRole('button',{name:'Remove stop 2',exact:true}).click();
- await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Canara Bank Jayanagar');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Select osm:node:307414664',exact:true}).click();await page.getByRole('button',{name:'Use as start',exact:true}).click();
+ await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Canara Bank Jayanagar');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Select osm:node:307414664',exact:true}).click();await page.getByRole('button',{name:'Use as start',exact:true}).click();
  await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Shanti Hospital');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Select osm:node:303924572',exact:true}).click();await page.getByRole('button',{name:'Use as destination',exact:true}).click();
- await page.getByRole('button',{name:'Check routing availability',exact:true}).click();await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await bengaluruSummary(page,audit,settleAudit);
- await page.getByLabel('Map coverage',{exact:true}).selectOption('india');await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});await bengaluruSummary(page,audit,settleAudit);
+ await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await bengaluruSummary(page,audit,settleAudit);
+ await openLevel(page,'layers');await page.getByLabel('Map coverage',{exact:true}).selectOption('india');await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});await bengaluruSummary(page,audit,settleAudit);
  if(process.env.MAPS_COUNTRY_ROUTING==='1'){
   const corpus=JSON.parse(readFileSync(new URL('../../../evidence/P04/national-routing/20261029T003143.088100Z/indexed-source-samples/native-id-filter-first/corpus.json',import.meta.url),'utf8'));
   const sample=corpus.cases.find((c:any)=>c.id==='mumbai_auto');
-  for(let i=0;i<2;i++){await page.getByLabel('Stop '+(i+1)+' longitude',{exact:true}).fill(String(sample.locations[i].lon));await page.getByLabel('Stop '+(i+1)+' latitude',{exact:true}).fill(String(sample.locations[i].lat));}
+  for(let i=0;i<2;i++){await openLevel(page,'directions');await page.getByLabel('Stop '+(i+1)+' longitude',{exact:true}).fill(String(sample.locations[i].lon));await page.getByLabel('Stop '+(i+1)+' latitude',{exact:true}).fill(String(sample.locations[i].lat));}
   await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Directions ready.');await expect(page.getByLabel('Selected route summary')).toContainText('39 m');
   await expect(page.getByLabel('India basemap scope',{exact:true})).toContainText('Directions use the India development graph');
-  await page.getByRole('button',{name:'Streets',exact:true}).click();await expect(state(page)).toHaveText('Streets map ready.',{timeout:45000});await expect(page.getByLabel('Selected route summary')).toContainText('39 m');
-  await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});await expect(page.getByLabel('Selected route summary')).toContainText('39 m');
+  await chooseStyle(page,'Light');await expect(state(page)).toHaveText('Streets map ready.',{timeout:45000});await expect(page.getByLabel('Selected route summary')).toContainText('39 m');
+  await chooseStyle(page,'Dark');await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});await expect(page.getByLabel('Selected route summary')).toContainText('39 m');
   const delhi=corpus.cases.find((c:any)=>c.id==='delhi_auto').locations[0];
-  for(const [i,point] of [[0,delhi],[1,{lon:77.5857517,lat:12.9235041}]] as const){await page.getByLabel('Stop '+(i+1)+' longitude',{exact:true}).fill(String(point.lon));await page.getByLabel('Stop '+(i+1)+' latitude',{exact:true}).fill(String(point.lat));}
+  for(const [i,point] of [[0,delhi],[1,{lon:77.5857517,lat:12.9235041}]] as const){await openLevel(page,'directions');await page.getByLabel('Stop '+(i+1)+' longitude',{exact:true}).fill(String(point.lon));await page.getByLabel('Stop '+(i+1)+' latitude',{exact:true}).fill(String(point.lat));}
   await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Directions ready.',{timeout:22000});await settleAudit();
   const interstate=JSON.parse(audit.filter(r=>r.url.endsWith('/graph/directions')&&r.status===200).at(-1)!.body).routes[0];expect(interstate.distance_m).toBeGreaterThan(1800000);expect(interstate.distance_m).toBeLessThan(3000000);expect(interstate.legs[0].coordinates.length).toBeGreaterThan(1000);expect(interstate.edge_walks[0].length).toBeGreaterThan(1000);await expect(page.getByLabel('Selected route summary')).toContainText((interstate.distance_m/1000).toFixed(2)+' km');
   await expect.poll(()=>color(page,[104,69,192]),{timeout:15000}).toBeGreaterThan(25);
@@ -130,7 +131,7 @@ if(process.env.MAPS_COMPACT_PLACES==='1')test('country settlement and selected P
  expect(options.search_kind).toBe('named_settlement_points');
  await page.goto(origin+base);await expect(state(page)).toHaveText('Streets map ready.',{timeout:45000});
  const input=page.getByLabel('Place, address, PIN or coordinate',{exact:true});
- await input.fill('Mumbai');await page.getByRole('button',{name:'Search places',exact:true}).click();
+ await input.fill('Mumbai');await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
  await page.getByRole('button',{name:'Select osm:node:16173235',exact:true}).click();
  await expect(page.getByLabel('Selected search detail')).toContainText('Mumbai');
  await page.getByRole('button',{name:'Use as destination',exact:true}).click();
@@ -156,12 +157,12 @@ if(process.env.MAPS_COMPACT_PLACES==='1')test('country settlement and selected P
  if(process.env.MAPS_POSTAL_GEOMETRY==='1'){
   await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();
   await expect(page.getByRole('heading',{name:'PIN 110001',exact:true})).toBeVisible();
-  await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText('coverage is incomplete');
+  await openLevel(page,'pin-code');await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText('coverage is incomplete');
   await settleAudit();const boundary=JSON.parse(audit.filter(r=>r.url.includes('/postal/110001/geometry?')&&r.status===200).at(-1)!.body);
   const oracle=JSON.parse(readFileSync(new URL('../../../evidence/P01/postal-inspection/20261019T085855.244526Z/0-index.json',import.meta.url),'utf8')).find((r:any)=>r.pin==='110001');
   expect(createHash('sha256').update(JSON.stringify({coordinates:boundary.geometry.coordinates,type:boundary.geometry.type})).digest('hex')).toBe(oracle.geometry_sha256);
   await expect.poll(()=>color(page,[35,71,160]),{timeout:12000}).toBeGreaterThan(25);
-  await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});
+  await chooseStyle(page,'Dark');await expect(state(page)).toHaveText('Dark map ready.',{timeout:45000});
   await expect.poll(()=>color(page,[35,71,160]),{timeout:12000}).toBeGreaterThan(25);
   await expect(page.getByRole('list',{name:'Postal neighbours',exact:true})).toHaveCount(0);
   await page.screenshot({path:info.outputPath('original-delhi-pin-boundary.png'),animations:'disabled'});
@@ -169,7 +170,7 @@ if(process.env.MAPS_COMPACT_PLACES==='1')test('country settlement and selected P
  await expect(page.getByRole('list',{name:'PIN offices',exact:true})).toContainText('New Delhi GPO');
  await expect(page.getByLabel('PIN source',{exact:true})).toHaveText('Selected postal office directory · source review pending; coverage unverified.');
  if(process.env.MAPS_POSTAL_GEOMETRY!=='1')await expect(page.getByRole('button',{name:'Explore PIN boundary',exact:true})).toHaveCount(0);
- await input.fill('pin:000000');await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('unknown');await expect(page.getByLabel('Search PIN result',{exact:true})).toHaveCount(0);
+ await input.fill('pin:000000');await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('unknown');await expect(page.getByLabel('Search PIN result',{exact:true})).toHaveCount(0);
  await input.fill('pin:560001');await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('button',{name:'Explore PIN boundary',exact:true})).toBeVisible();
  await page.screenshot({path:info.outputPath('country-place-and-pin.png'),animations:'disabled'});
 });

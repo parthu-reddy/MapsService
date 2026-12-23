@@ -2,6 +2,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {randomUUID} from 'node:crypto';
 import {test,expect,type BrowserContext} from '@playwright/test';
 import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql} from './fixtures';
+import {openLevel} from '../shell';
 
 test('original P11-T011 private search and detail reauthorize each native domain',async({page,context,browser},info)=>{
  test.setTimeout(175000);
@@ -47,7 +48,7 @@ test('original P11-T011 private search and detail reauthorize each native domain
   }});
   expect(area.status()).toBe(200);
   const areaId=(await area.json()).id;
-  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
   await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
   for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
    await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
@@ -64,7 +65,7 @@ test('original P11-T011 private search and detail reauthorize each native domain
   await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('revision 2');
 
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   await roads.getByRole('button',{name:'Load road',exact:true}).click();

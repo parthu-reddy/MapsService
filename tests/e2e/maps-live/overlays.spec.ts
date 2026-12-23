@@ -6,6 +6,7 @@ import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,bodyOf,jsonOf,panIntoView,panClientIntoView} from './fixtures';
+import {chooseStyle,openLevel} from '../shell';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 const list=(page:Page)=>page.getByRole('list',{name:'Private areas',exact:true});
@@ -152,8 +153,8 @@ test('original P06-T018 compares public filters and private access to the fixtur
  const optionalResponses:{actor:string;stage:string;status:number}[]=[];
  let firstFailure:unknown;
  let id:string|undefined, stage='sign-in';
- const ownAreas=page.getByRole('checkbox',{name:/My areas/});
- const otherAreas=comparison.getByRole('checkbox',{name:/My areas/});
+ const ownAreas=page.getByRole('switch',{name:/My areas/});
+ const otherAreas=comparison.getByRole('switch',{name:/My areas/});
  for(const [actor,tab] of [['owner',page],['ungranted',comparison]] as const){
   tab.on('pageerror',()=>failures.push(actor+':uncaught_page_error'));
   tab.on('response',response=>{
@@ -172,7 +173,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   });
  }
  async function visible(){
-  await page.getByRole('button',{name:'Browse visible features',exact:true}).click();
+  await openLevel(page,'home');await page.getByRole('button',{name:'In this view',exact:true}).click();
   const labels=await page.getByRole('list',{name:'Visible public features',exact:true}).getByRole('button').evaluateAll(
    buttons=>buttons.map(button=>button.getAttribute('aria-label')!.slice('Inspect '.length)).sort());
   return labels;
@@ -214,7 +215,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   expect(actorA).toMatch(uuid);expect(actorB).toMatch(uuid);expect(actorA).not.toBe(actorB);
   await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','viewer',true) ON CONFLICT(issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1;`);
   stage='private_fixture';
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
   await page.getByText('Import area',{exact:true}).click();
   await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:fixture.area_name,geometry:fixture.geometry,attributes:{}}}));
   await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -233,7 +234,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   await ownAreas.check();
   await otherAreas.check();
   await expect(choice(page,id)).toBeVisible();
-  await expect(comparison.getByRole('status',{name:'Private areas status'})).toHaveText('No permitted private areas in this view.');
+  await openLevel(comparison,'layers');await expect(comparison.getByRole('status',{name:'Private areas status'})).toHaveText('No permitted private areas in this view.');
   await expect.poll(()=>pink(page)).toBeGreaterThan(10);
 
   stage='public_filters';
@@ -345,7 +346,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   stage='postal_filter';
   const postal=page.getByRole('region',{name:'Postal explorer',exact:true});
   for(const pin of expectedPINs){
-   await postal.getByLabel('Indian PIN',{exact:true}).fill(pin);
+   await openLevel(postal.page(),'pin-code');await postal.getByLabel('Indian PIN',{exact:true}).fill(pin);
    const geometry=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/'+pin+'/geometry'));
    const adjacency=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/'+pin+'/neighbors'));
    const [geometryRequest,adjacencyRequest]=await Promise.all([
@@ -407,12 +408,12 @@ test('original P06-T027 T028 T029 use real actors for overlay isolation committe
   await pageB.goto(origin+'/');await mapReady(pageB);await signIn(pageB,second);actorB=(await session(b)).subject;expect(actorB).toMatch(uuid);expect(actorA).not.toBe(actorB);
   // Operator-owned grant/approval setup is separate from both rendered sign-ins.
   await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','viewer',true) ON CONFLICT(issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1;`);
-  await progress('create');await page.bringToFront();await page.getByRole('button',{name:'Open area studio',exact:true}).click();await page.getByText('Import area',{exact:true}).click();
+  await progress('create');await page.bringToFront();await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await page.getByText('Import area',{exact:true}).click();
   await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:fixture.area_name,geometry:fixture.geometry,attributes:{canary:'owned-A-only'}}}));
   await page.getByRole('button',{name:'Preview import',exact:true}).click();await page.getByRole('button',{name:'Use imported draft',exact:true}).click();await page.getByRole('button',{name:'Save area',exact:true}).click();
   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 1');id=await page.getByLabel('Saved area',{exact:true}).inputValue();expect(id).toMatch(uuid);
   const created=await context.request.get(origin+'/api/v1/areas/'+id);expect(created.status()).toBe(200);expect((await created.json()).id).toBe(id);
-  await page.getByRole('button',{name:'Close area studio',exact:true}).click();await page.getByRole('checkbox',{name:/My areas/}).check();await expect(choice(page,id)).toContainText('revision 1');await expect.poll(()=>pink(page)).toBeGreaterThan(10);
+  await page.getByRole('button',{name:'Close area studio',exact:true}).click();await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();await expect(choice(page,id)).toContainText('revision 1');await expect.poll(()=>pink(page)).toBeGreaterThan(10);
   for(let i=0;i<3;i++){
    const owner=await overlay(context);expect(owner.features.map((f:{id:string})=>f.id)).toEqual([id]);
    const other=await overlay(b);expect(other.features.map((f:{id:string})=>f.id),'P06-T027: ungranted B sees no A private canary at same XYZ').toEqual([]);
@@ -423,7 +424,7 @@ test('original P06-T027 T028 T029 use real actors for overlay isolation committe
   completed['P06-T027']={status:'passed',same_xyz:'0/0/0',alternations:3,private_cache:'private, no-store',vary:['Cookie','Authorization'],role_query_and_headers_refused:true,clientA,clientB};
 
   await progress('committed-refresh');await page.bringToFront();await page.getByRole('button',{name:'Refresh private areas',exact:true}).click();await expect(choice(page,id)).toContainText('revision 1');await choice(page,id).click();
-  await page.getByRole('button',{name:'Open area studio',exact:true}).click();await page.getByRole('button',{name:'Refresh saved areas',exact:true}).click();await page.getByLabel('Saved area',{exact:true}).selectOption(id);await page.getByRole('button',{name:'Load selected area',exact:true}).click();
+  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await page.getByRole('button',{name:'Refresh saved areas',exact:true}).click();await page.getByLabel('Saved area',{exact:true}).selectOption(id);await page.getByRole('button',{name:'Load selected area',exact:true}).click();
   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Loaded saved revision 1');await page.getByLabel('Area ring',{exact:true}).selectOption({label:'Part 1 · outer 0'});
   await page.getByLabel('Area longitude',{exact:true}).fill(String(fixture.edited_first_longitude));await page.getByRole('button',{name:'Apply area coordinate',exact:true}).click();
   const refreshed=page.waitForResponse(async response=>new URL(response.url()).pathname.includes('/areas/overlay/')&&response.status()===200&&(await jsonOf(page,response)).features.some((f:{id:string;properties:{revision:number}})=>f.id===id&&f.properties.revision===2));
@@ -431,15 +432,15 @@ test('original P06-T027 T028 T029 use real actors for overlay isolation committe
   const changed=updated.features.find((f:{id:string})=>f.id===id);expect(changed.geometry.coordinates.flat(Infinity)).toContain(fixture.edited_first_longitude);
   const committed=await context.request.get(origin+'/api/v1/areas/'+id);expect(committed.status()).toBe(200);const saved=await committed.json();expect(saved.revision).toBe(2);expect(JSON.parse(saved.document_json).geometry.coordinates.flat(Infinity)).toContain(fixture.edited_first_longitude);
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect(choice(page,id),'P06-T028: committed overlay revision refreshes in the live UI').toContainText('revision 2');await expect.poll(()=>pink(page)).toBeGreaterThan(10);
-  await page.reload();await mapReady(page);await page.getByRole('checkbox',{name:/My areas/}).check();await expect(choice(page,id)).toContainText('revision 2');const updatedClient=await independent(context,[id],fixture.public_feature_ids);expect(await archiveIdentity(),'P06-T028: editing must not rebuild or alter the immutable archive').toEqual(before);
+  await page.reload();await mapReady(page);await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();await expect(choice(page,id)).toContainText('revision 2');const updatedClient=await independent(context,[id],fixture.public_feature_ids);expect(await archiveIdentity(),'P06-T028: editing must not rebuild or alter the immutable archive').toEqual(before);
   completed['P06-T028']={status:'passed',revision_before:1,revision_after:2,edited_longitude:fixture.edited_first_longitude,canonical_matches:true,overlay_matches:true,archive_unchanged:true,independent:updatedClient};
 
   await progress('grant-B');await sql(`INSERT INTO spatial.resource_grants(resource_id,issuer,subject,permissions) VALUES('${id}','${authority}','${actorB}',ARRAY['read']) ON CONFLICT(resource_id,issuer,subject) DO UPDATE SET permissions=EXCLUDED.permissions;`);
-  await progress('viewer-overlay');await pageB.bringToFront();await pageB.getByRole('checkbox',{name:/My areas/}).check();await expect(choice(pageB,id)).toContainText('revision 2');await choice(pageB,id).click();
-  await progress('postal-selection');await pageB.getByLabel('Indian PIN',{exact:true}).fill(fixture.postal_pin);await pageB.getByRole('button',{name:'Search PIN',exact:true}).click();await expect(pageB.getByRole('status',{name:'Postal status',exact:true})).toHaveText('Postal boundary and exact neighbours loaded.');
-  await progress('style-reconstruction');await pageB.getByLabel('Roads',{exact:true}).uncheck();const listeners=await topology(pageB);topologySamples.push(listeners);
+  await progress('viewer-overlay');await pageB.bringToFront();await pageB.getByRole('switch',{name:/My areas/}).check();await expect(choice(pageB,id)).toContainText('revision 2');await choice(pageB,id).click();
+  await progress('postal-selection');await openLevel(pageB,'pin-code');await pageB.getByLabel('Indian PIN',{exact:true}).fill(fixture.postal_pin);await pageB.getByRole('button',{name:'Search PIN',exact:true}).click();await expect(pageB.getByRole('status',{name:'Postal status',exact:true})).toHaveText('Postal boundary and exact neighbours loaded.');
+  await progress('style-reconstruction');await openLevel(pageB,'layers');await pageB.getByLabel('Roads',{exact:true}).uncheck();const listeners=await topology(pageB);topologySamples.push(listeners);
   for(const theme of ['Dark','Streets','Dark']){
-   await pageB.getByRole('button',{name:theme,exact:true}).click();await mapReady(pageB,theme);
+   await chooseStyle(pageB,theme==='Dark'?'Dark':'Light');await mapReady(pageB,theme);await openLevel(pageB,'pin-code');
    await expect(choice(pageB,id)).toHaveAttribute('aria-pressed','true');await expect.poll(()=>pink(pageB!),{message:'P06-T029: style reconstruction restores the current private geometry'}).toBeGreaterThan(10);
    await expect(pageB.getByLabel('Roads',{exact:true})).not.toBeChecked();await expect(pageB.getByRole('heading',{name:'PIN '+fixture.postal_pin,exact:true})).toBeVisible();
    const observed=await topology(pageB);topologySamples.push(observed);expect(observed.owned,'P06-T029: style rebuild must not accumulate owned application DOM listeners').toEqual(listeners.owned);
@@ -449,9 +450,9 @@ test('original P06-T027 T028 T029 use real actors for overlay isolation committe
    try{const actual=await route.fetch();expect((await actual.json()).features.some((f:{id:string})=>f.id===id)).toBe(true);held=true;await barrier;if(route.request().failure())return;try{await route.fulfill({response:actual});}catch(error){if(!released||!String(error).includes('Route is already handled'))throw error;}}
    finally{finish();}
   });registered=true;
-  await pageB.getByRole('button',{name:'Refresh private areas',exact:true}).click();await expect.poll(()=>held).toBe(true);
+  await openLevel(pageB,'layers');await pageB.getByRole('button',{name:'Refresh private areas',exact:true}).click();await expect.poll(()=>held).toBe(true);
   await sql(`DELETE FROM spatial.resource_grants WHERE resource_id='${id}' AND issuer='${authority}' AND subject='${actorB}';`);
-  await pageB.getByRole('button',{name:'Streets',exact:true}).click();await mapReady(pageB);await pageB.getByRole('button',{name:'Dark',exact:true}).click();await mapReady(pageB,'Dark');
+  await chooseStyle(pageB,'Light');await mapReady(pageB);await chooseStyle(pageB,'Dark');await mapReady(pageB,'Dark');
   released=true;release();await done;await pageB.unroute('**/api/v1/areas/overlay/**');registered=false;
   await expect(choice(pageB,id),'P06-T029: revoked held geometry must never return without a manual refresh').toHaveCount(0);await expect.poll(()=>pink(pageB!),{message:'P06-T029: revoked geometry must clear from actual map pixels'}).toBe(0);
   expect((await overlay(b)).features).toEqual([]);await expect(pageB.getByLabel('Roads',{exact:true})).not.toBeChecked();await expect(pageB.getByRole('heading',{name:'PIN '+fixture.postal_pin,exact:true})).toBeVisible();

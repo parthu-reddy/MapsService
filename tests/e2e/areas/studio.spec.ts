@@ -1,4 +1,5 @@
 import {test as base,expect,type Page} from '@playwright/test';
+import {openLevel} from '../shell';
 import fs from 'node:fs/promises';
 import {observeResources,resourceCounts} from './resources';
 import {mapPoint,projection,dragAreaVertex} from './drawing';
@@ -20,7 +21,7 @@ const envelope=(doc:any=fixtureDocument())=>JSON.stringify({format:'maps-area-v1
 const status=(p:Page)=>p.getByRole('status',{name:'Area status'});
 async function read(p:Page){return JSON.parse((await p.getByLabel('Area draft',{exact:true}).textContent())!);}
 const shape=(d:any)=>{const c=structuredClone(d);delete c.revision;return c;};
-async function open(p:Page){await p.goto(url);await expect(p.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});await p.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(p.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled({timeout:25000});}
+async function open(p:Page){await p.goto(url);await expect(p.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});await openLevel(p,'studio');await p.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(p.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled({timeout:25000});}
 async function preview(p:Page,text=envelope()){if(!await p.getByLabel('Area import JSON',{exact:true}).isVisible())await p.getByText('Import area',{exact:true}).click();await p.getByLabel('Area import JSON',{exact:true}).fill(text);await p.getByRole('button',{name:'Preview import',exact:true}).click();await expect(p.getByLabel('Area preview',{exact:true})).toBeVisible();}
 async function imported(p:Page,text=envelope()){await preview(p,text);await p.getByRole('button',{name:'Use imported draft',exact:true}).click();await expect(status(p)).toContainText('Imported document');return read(p);}
 async function validate(p:Page){await p.getByRole('button',{name:'Validate area',exact:true}).click();await expect(status(p)).toContainText('Server validation complete');}
@@ -47,13 +48,13 @@ test('native drawing holes parts unfinished style change and cancellation retain
  await open(page);await page.getByRole('button',{name:'Draw area',exact:true}).click();const shell=[[-85,-75],[85,-75],[85,75],[-85,75],[-85,-75]];for(const p of shell)await mapPoint(page,p,isMobile);await expect(status(page)).toContainText('Drawing added');const first=await read(page);expect(first.parts).toHaveLength(1);const drawn=first.feature.geometry.coordinates[0];expect(drawn).toHaveLength(5);expect(drawn[0]).toEqual(drawn.at(-1));for(const p of shell.slice(0,-1).map(projection))expect(drawn.slice(0,-1).some((actual:number[])=>Math.abs(actual[0]-p[0])<.00005&&Math.abs(actual[1]-p[1])<.00005)).toBe(true);await page.getByRole('button',{name:'Draw hole',exact:true}).click();for(const p of [[-22,-22],[22,-22],[22,22],[-22,22],[-22,-22]])await mapPoint(page,p,isMobile);await expect(status(page)).toContainText('Drawing added');const holeAdded=await read(page);expect(holeAdded.parts[0].holeRingIds).toHaveLength(1);await page.getByRole('button',{name:'Draw new part',exact:true}).click();await mapPoint(page,[-165,-65],isMobile);await mapPoint(page,[-115,-65],isMobile);await page.getByRole('button',{name:'Switch area style',exact:true}).click();await mapPoint(page,[-115,65],isMobile);await mapPoint(page,[-165,65],isMobile);await mapPoint(page,[-165,-65],isMobile);await expect(status(page)).toContainText('Drawing added');const withPart=await read(page);expect(withPart.parts).toHaveLength(2);expect(withPart.feature.geometry.coordinates[0]).toEqual(holeAdded.feature.geometry.coordinates);await page.getByRole('button',{name:'Draw new part',exact:true}).click();await mapPoint(page,[120,-20],isMobile);await page.getByRole('button',{name:'Cancel drawing',exact:true}).click();expect(await read(page)).toEqual(withPart);await validate(page);
 });
 test('native desktop vertex drag and keyboard mobile alternatives survive style and studio reopen',async({page,isMobile})=>{
- await open(page);const before=await imported(page);await page.getByLabel('Area ring',{exact:true}).selectOption({label:'Part 1 · outer 0'});if(!isMobile){await dragAreaVertex(page,outer[0]);await expect(status(page)).toContainText('Vertex edit applied');}else{await page.getByLabel('Area longitude',{exact:true}).focus();await page.getByLabel('Area longitude',{exact:true}).fill('77.6001');await page.getByLabel('Area latitude',{exact:true}).fill('12.9741');await page.getByLabel('Area latitude',{exact:true}).press('Enter');}const edited=await read(page);expect(edited.parts).toEqual(before.parts);expect(edited.feature.geometry.coordinates[0][1]).toEqual(hole);expect(edited.feature.geometry.coordinates[1]).toEqual([second]);await page.getByRole('button',{name:'Switch area style',exact:true}).click();expect(await read(page)).toEqual(edited);await page.getByRole('button',{name:'Undo area',exact:true}).focus();await page.keyboard.press('ControlOrMeta+z');expect(shape(await read(page))).toEqual(shape(before));await page.keyboard.press('ControlOrMeta+Shift+z');expect(shape(await read(page))).toEqual(shape(edited));const reopenExpected=await read(page);await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Open area studio',exact:true})).toBeFocused();await page.getByRole('button',{name:'Open area studio',exact:true}).click();expect(await read(page)).toEqual(reopenExpected);await validate(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await open(page);const before=await imported(page);await page.getByLabel('Area ring',{exact:true}).selectOption({label:'Part 1 · outer 0'});if(!isMobile){await dragAreaVertex(page,outer[0]);await expect(status(page)).toContainText('Vertex edit applied');}else{await page.getByLabel('Area longitude',{exact:true}).focus();await page.getByLabel('Area longitude',{exact:true}).fill('77.6001');await page.getByLabel('Area latitude',{exact:true}).fill('12.9741');await page.getByLabel('Area latitude',{exact:true}).press('Enter');}const edited=await read(page);expect(edited.parts).toEqual(before.parts);expect(edited.feature.geometry.coordinates[0][1]).toEqual(hole);expect(edited.feature.geometry.coordinates[1]).toEqual([second]);await page.getByRole('button',{name:'Switch area style',exact:true}).click();expect(await read(page)).toEqual(edited);await page.getByRole('button',{name:'Undo area',exact:true}).focus();await page.keyboard.press('ControlOrMeta+z');expect(shape(await read(page))).toEqual(shape(before));await page.keyboard.press('ControlOrMeta+Shift+z');expect(shape(await read(page))).toEqual(shape(edited));const reopenExpected=await read(page);await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Open area studio',exact:true})).toBeFocused();await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();expect(await read(page)).toEqual(reopenExpected);await validate(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('closing a pending request cancels native work and revokes completed download URLs',async({page,context})=>{
  await observeResources(page);await open(page);const before=await imported(page);await exportArea(page);const baseline=await resourceCounts(page),download=page.waitForEvent('download');await page.getByRole('button',{name:'Download area JSON',exact:true}).click();await download;await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect.poll(async()=>(await resourceCounts(page)).blobURLs).toBeLessThanOrEqual(baseline.blobURLs);
- await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled();expect(await read(page)).toEqual(before);
+ await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled();expect(await read(page)).toEqual(before);
  const fixture=new URL('api/fixture-status',url).href,initial=await(await context.request.get(fixture)).json();await context.route('**/area-editor/validate',route=>route.continue({headers:{...route.request().headers(),'X-Owned-Delay':'cancel'}}));await page.getByRole('button',{name:'Validate area',exact:true}).click();await expect.poll(async()=>(await(await context.request.get(fixture)).json()).holding).toBe(1);await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect.poll(async()=>(await(await context.request.get(fixture)).json()).holding).toBe(0);await expect.poll(async()=>(await(await context.request.get(fixture)).json()).cancelled).toBeGreaterThan(initial.cancelled);await context.unroute('**/area-editor/validate');
- await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled();expect(await read(page)).toEqual(before);await validate(page);
+ await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled();expect(await read(page)).toEqual(before);await validate(page);
 });
 test('repeated studio teardown releases maps workers listeners and bounded Chromium retained heap',async({page,context,browserName},info)=>{
  test.setTimeout(180000);await observeResources(page);await open(page);const before=await imported(page);await page.getByRole('button',{name:'Close area studio',exact:true}).click();
@@ -61,7 +62,7 @@ test('repeated studio teardown releases maps workers listeners and bounded Chrom
  try{
   if(cdp){await cdp.send('HeapProfiler.enable');await cdp.send('Performance.enable');}
   for(let i=0;i<8;i++){
-   await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});expect(await read(page)).toEqual(before);
+   await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});expect(await read(page)).toEqual(before);
    await page.getByRole('button',{name:'Switch area style',exact:true}).click();await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect(page.getByRole('dialog',{name:'Area studio',exact:true})).toHaveCount(0);
    await expect.poll(async()=>(await resourceCounts(page)).webgl).toBe(1);await expect.poll(async()=>(await resourceCounts(page)).canvases).toBe(1);
    if(i===1||i===4||i===7){if(cdp)await cdp.send('HeapProfiler.collectGarbage');const resources=await resourceCounts(page),metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:[],heap=metrics.find((m:any)=>m.name==='JSHeapUsedSize')?.value,dom=cdp?await cdp.send('Memory.getDOMCounters'):null;samples.push({cycle:i+1,...resources,heap,dom});}
@@ -74,7 +75,7 @@ test('unadmitted extension remains unavailable while core map and editor work',a
  expect(process.env.MAPS_UNADMITTED_EXTENSION).toBe('owned-unvalidated');
  await page.goto(url);
  await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
- await page.getByText('Map availability',{exact:true}).click();
+ await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();
  await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();
  await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
@@ -83,7 +84,7 @@ test('unadmitted extension remains unavailable while core map and editor work',a
  expect(capsResponse.status()).toBe(200);
  expect(caps.features.routing.available).toBe(false);
  expect(caps.features.terrain.available).toBe(false);
- await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+ await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
  await expect(page.getByRole('status',{name:'Directions status'})).not.toContainText('Checking routing');
  const transit=page.getByRole('option',{name:'Transit · unavailable',exact:true});
  await expect(transit).toHaveAttribute('disabled','');
@@ -98,7 +99,7 @@ test('unadmitted extension remains unavailable while core map and editor work',a
   const response=await context.request.get(new URL(path,url).href);
   expect(response.status()).toBe(404);refused.push({path,status:response.status(),body:await response.text()});
  }
- await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
  await expect(page.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled();
  const before=await imported(page);
  const exported=JSON.parse(await exportArea(page));

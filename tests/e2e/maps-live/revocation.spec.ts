@@ -94,7 +94,7 @@ test('original XC-T001 revokes the warmed private overlay across two replicas',a
    if(prior)expect(body.equals(prior)).toBe(true);
    else warmStreams.set(kind,body);
   }
-  const box=page.getByRole('checkbox',{name:/My areas/}),area=page.getByRole('button',{name:/Owned warm private overlay/});
+  const box=page.getByRole('switch',{name:/My areas/}),area=page.getByRole('button',{name:/Owned warm private overlay/});
   expect(await privatePixels(page)).toBe(0);
   await box.check();
   await expect(area).toBeVisible();

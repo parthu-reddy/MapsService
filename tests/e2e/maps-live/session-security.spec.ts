@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {test,expect,type BrowserContext} from '@playwright/test';
 import {fixtureOwner,origin,session,signIn,sql,scalar,authority,uuid,phone,identityFault,loopbackReview,logout} from './fixtures';
+import {openLevel} from '../shell';
 
 const reviewPolygon={type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]};
 const hostCookieSuffix=createHash('sha256').update('/').digest('hex').slice(0,8);
@@ -247,7 +248,7 @@ test('real sign-in and sign-out hold the same cookie, proof and cross-tab bounda
  expect({secure:credential?.secure,httpOnly:credential?.httpOnly,sameSite:credential?.sameSite,path:credential?.path}).toEqual({secure:true,httpOnly:true,sameSite:'Strict',path:'/'});
  expect(await page.evaluate(()=>document.cookie)).not.toContain('__Host-maps-');
  const second=await context.newPage();await second.goto(origin+'/');await ready(second);
- await expect(second.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+ await openLevel(second,'account');await expect(second.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
  const headers=(extra:Record<string,string>)=>({Origin:origin,'Content-Length':'0',...extra});
  for(const [label,sent] of [['no proof',headers({})],['bogus proof',headers({'X-CSRF-Token':'bogus-proof'})],['foreign origin',headers({Origin:'https://attacker.invalid','X-CSRF-Token':active.csrf})]] as const){
   expect((await context.request.post(endSession,{data:'',headers:sent})).status(),label).toBe(403);

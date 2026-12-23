@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,jsonOf} from './fixtures';
 import {observeResources,resourceCounts} from '../areas/resources';
+import {chooseStyle,openLevel} from '../shell';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 async function mapReady(page:Page,theme='Streets'){await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText(theme+' map ready.',{timeout:25000});}
@@ -21,7 +22,7 @@ async function cleanupStep(failures:string[],name:string,action:()=>Promise<unkn
 }
 
 async function createArea(page:Page,document:unknown){
- await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
  await page.getByText('Import area',{exact:true}).click();
  await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document}));
  await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -117,13 +118,13 @@ test('original P12-T002 selection persists across style changes and reload', asy
   measurements.push({variant:stage,transition,resources,...(color?{overlay_pixels:await overlayPixels(page,color)}:{}),...(transition==='terrain'?{tile_responses:terrainPNG-variantTerrainBefore}:{})});
  }
  async function streets(){
-  await page.getByRole('button',{name:'Streets',exact:true}).click();
+  await chooseStyle(page,'Light');
   await mapReady(page);
   variantTerrainBefore=terrainPNG;
   await measure('streets');
  }
  async function dark(){
-  await page.getByRole('button',{name:'Dark',exact:true}).click();
+  await chooseStyle(page,'Dark');
   await mapReady(page,'Dark');
   await measure('dark');
  }
@@ -168,7 +169,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   // 1. PIN Selection Journey
   stage = 'pin';
   const postal = page.getByRole('region', {name: 'Postal explorer', exact: true});
-  await postal.getByLabel('Indian PIN', {exact: true}).fill('123456');
+  await openLevel(postal.page(),'pin-code');await postal.getByLabel('Indian PIN', {exact: true}).fill('123456');
   const postalRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/postal-codes/123456') && r.status() === 200);
   await postal.getByRole('button', {name: 'Search PIN', exact: true}).click();
   const postalResponse = await postalRead;
@@ -215,7 +216,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(postal.getByLabel('Include corner contacts', {exact: true})).toBeChecked();
 
   await measure('reload');
-  await page.getByRole('button', {name: 'Streets', exact: true}).click();
+  await chooseStyle(page, 'Light');
   await mapReady(page, 'Streets');
   steps.push({variant:'pin',code:restoredPinData.postal_code,release:restoredPinData.release.release_id,boundary:restoredPinData.release.boundary_release_id,reload_status:(await restorePINRead).status()});
 
@@ -223,7 +224,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   stage = 'poi';
   await reloadWithRelease(page, true);
   const search = page.getByRole('region', {name: 'Location search', exact: true});
-  await search.getByLabel('Place, address, PIN or coordinate', {exact: true}).fill('Meridian Test Cafe');
+  await openLevel(search.page(),'results');await search.getByLabel('Place, address, PIN or coordinate', {exact: true}).fill('Meridian Test Cafe');
   const searchRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/search') && r.status() === 200);
   await search.getByRole('button', {name: 'Search places', exact: true}).click();
   const searchResp = await searchRead;
@@ -260,7 +261,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(search.getByRole('status', {name: 'Search status', exact: true})).toContainText('Public selection restored from its current source response.');
 
   await measure('reload');
-  await page.getByRole('button', {name: 'Streets', exact: true}).click();
+  await chooseStyle(page, 'Light');
   await mapReady(page, 'Streets');
   steps.push({variant:'poi',id:restoredPoiData.features[0].id,release:restoredPoiData.release.release_id,index:restoredPoiData.release.index_release,reload_status:(await restorePoiRead).status()});
 
@@ -271,7 +272,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(page.getByRole('status', {name: 'Persistence status', exact: true})).toContainText('Saved revision 1');
   await page.getByRole('button', {name: 'Close area studio', exact: true}).click();
   await mapReady(page);
-  await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
+  await openLevel(page,'studio');await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
   await streets();
   await dark();
@@ -313,14 +314,14 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(await overlayPixels(comparison,overlayColors.custom_area)).toBe(0);
 
   // Reset to Streets
-  await page.getByRole('button', {name: 'Streets', exact: true}).click();
+  await chooseStyle(page, 'Light');
   await mapReady(page, 'Streets');
   steps.push({variant:'custom_area',id:restoredArea.id,revision:restoredArea.revision,reload_status:(await restoreAreaRead).status(),ungranted_status:ungrantedAreaResp.status()});
 
   // 4. Road Metadata Journey
   stage = 'road_metadata';
   const roads = page.getByRole('region', {name: 'Road sections', exact: true});
-  await roads.getByRole('button', {name: 'Open road selector', exact: true}).click();
+  await openLevel(roads.page(),'studio');await roads.getByRole('button', {name: 'Open road selector', exact: true}).click();
   await roads.getByRole('button', {name: 'Refresh roads', exact: true}).click();
   await roads.getByLabel('Road catalogue', {exact: true}).selectOption(road);
   await roads.getByRole('button', {name: 'Load road', exact: true}).click();
@@ -366,7 +367,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(roadInspector).toContainText('Owned road note');
 
   // Reset to Streets before reload so public camera view is Streets
-  await page.getByRole('button', {name: 'Streets', exact: true}).click();
+  await chooseStyle(page, 'Light');
   await mapReady(page, 'Streets');
 
   // Reload
@@ -379,7 +380,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredSectionBody.id).toBe(section.id);
   expect(restoredSectionBody.revision).toBe(section.revision);
   expect(restoredSectionBody.document_json).toBe(section.document_json);
-  await expect(roads.getByRole('status', {name: 'Road selection status', exact: true})).toContainText('Saved section restored from reference.');
+  await openLevel(roads.page(),'studio');await expect(roads.getByRole('status', {name: 'Road selection status', exact: true})).toContainText('Saved section restored from reference.');
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await roadInspector.getByRole('button', {name: 'Inspect matching metadata', exact: true}).click();
   await expect(roadInspector).toContainText('0.98765432109876543210987654321');
@@ -401,7 +402,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   // 5. Saved Route Journey
   stage = 'saved_route';
   const directions = page.getByRole('region', {name: 'Directions', exact: true});
-  await directions.getByRole('button', {name: 'Check routing availability', exact: true}).click();
+  await openLevel(directions.page(),'directions');await directions.getByRole('button', {name: 'Check routing availability', exact: true}).click();
   await expect(directions.getByRole('status', {name: 'Directions status', exact: true})).toContainText('Choose stops');
   for (const [i, lon] of [[1, '77.65'], [2, '77.655']] as const) {
    await directions.getByLabel('Stop ' + i + ' longitude', {exact: true}).fill(lon);
@@ -453,7 +454,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
 
   // Reset to Streets before reload so public camera view is Streets
-  await page.getByRole('button', {name: 'Streets', exact: true}).click();
+  await chooseStyle(page, 'Light');
   await mapReady(page, 'Streets');
 
   // Reload
@@ -467,7 +468,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredRouteResp.status()).toBe(200);
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('revision 2');
-  await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
+  await openLevel(savedRoute.page(),'directions');await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
   const reloadedRoute = await jsonOf(page, restoredRouteResp);
   expect(reloadedRoute.id).toBe(routeId);
   expect(reloadedRoute.revision).toBe(2);
@@ -500,9 +501,9 @@ test('original P12-T002 selection persists across style changes and reload', asy
   const steady=await getMapResources();
   const cycles=[];
   for (let cycle = 0; cycle < 3; cycle++) {
-   await page.getByRole('button',{name:'Dark',exact:true}).click();
+   await chooseStyle(page,'Dark');
    await mapReady(page,'Dark');
-   await page.getByRole('button',{name:'Streets',exact:true}).click();
+   await chooseStyle(page,'Light');
    await mapReady(page);
    await expect.poll(getMapResources).toEqual(steady);
    cycles.push(await getMapResources());

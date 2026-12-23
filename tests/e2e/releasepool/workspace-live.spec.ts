@@ -2,20 +2,21 @@ import {readFile,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {expect} from '@playwright/test';
 import {test,state,open,color,route,pins} from './workspace-fixture';
+import {chooseStyle,openLevel,rebuildMap} from '../shell';
 
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,prefix=process.env.MAPS_POOL_BASE!;
 
 test('live MVT search and native directions share the workspace pin through recreation and revocation',async({page,request,audit},info)=>{
  await request.post(origin+'/_fixture/admission?deny=0');
  if(process.env.MAPS_RELEASE_STARTUP==='owned-disposable'){
-  // Labelled HTTP discovery fault; recovery uses the rendered Check again
+  // Labelled HTTP discovery fault; recovery uses the rendered Retry map
   // control and the real normally configured process, without a page reload.
   const bootstrap=origin+prefix+'bootstrap';
   await page.route(bootstrap,route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}));
   await page.goto(origin+process.env.MAPS_POOL_UI_BASE+'?lon=77.6&lat=12.97&z=12');
-  await expect(page.getByLabel('Search the map',{exact:true})).toBeDisabled();
+  await openLevel(page,'results');await expect(page.getByLabel('Place, address, PIN or coordinate',{exact:true})).toHaveCount(0);
   await page.unroute(bootstrap);
-  await page.getByRole('button',{name:'Check again',exact:true}).click();
+  await page.getByRole('button',{name:'Retry map',exact:true}).click();
   await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  }else await open(page);
  if(process.env.MAPS_RELEASE_STARTUP==='owned-disposable'){
@@ -25,8 +26,8 @@ test('live MVT search and native directions share the workspace pin through recr
  }
  // The independently authored native street style paints roads #b16b29.
  await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
- await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Meridian Test Cafe');
- await page.getByRole('button',{name:'Search places',exact:true}).click();
+ await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Meridian Test Cafe');
+ await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
  await page.getByRole('button',{name:'Select osm:node:101',exact:true}).click();
  await expect(page.getByLabel('Selected search detail')).toContainText('Meridian Test Cafe');
  await page.getByRole('button',{name:'Load source detail',exact:true}).click();
@@ -36,15 +37,15 @@ test('live MVT search and native directions share the workspace pin through recr
  await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('osm:node:101');
  await route(page,[[1,['77.65','12.95']],[2,['77.655','12.95']]]);
  const summary=await page.getByLabel('Selected route summary').textContent();
- await page.getByRole('button',{name:'Dark',exact:true}).click();
+ await chooseStyle(page,'Dark');
  await expect(state(page)).toHaveText('Dark map ready.',{timeout:25000});
- await page.getByRole('button',{name:'Retry map',exact:true}).click();
+ await rebuildMap(page);
  await expect(state(page)).toHaveText('Dark map ready.',{timeout:25000});
  await expect(page.getByLabel('Selected route summary')).toHaveText(summary!);
 
  // Exercise existing postal controls through the normally configured pin.
- await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('pin:123456');
- await page.getByRole('button',{name:'Search places',exact:true}).click();
+ await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('pin:123456');
+ await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
  await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();
  await expect(page.getByLabel('Indian PIN',{exact:true})).toHaveValue('123456');
  await page.getByRole('button',{name:'Search PIN',exact:true}).click();
@@ -53,10 +54,10 @@ test('live MVT search and native directions share the workspace pin through recr
  await page.getByLabel('Include corner contacts',{exact:true}).check();
  await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
  await expect(page.getByLabel('Postal neighbours')).toContainText('Corner contact · 0.00 m');
- await page.getByRole('button',{name:'Streets',exact:true}).click();
+ await chooseStyle(page,'Light','pin-code');
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
- await page.getByRole('button',{name:'Retry map',exact:true}).click();
+ await rebuildMap(page);
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
  const contexts=pins(audit);
@@ -80,17 +81,17 @@ test('live MVT search and native directions share the workspace pin through recr
  await page.getByRole('button',{name:'Search PIN',exact:true}).click();
  await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText('RELEASE_UNAVAILABLE');
  await expect(page.getByLabel('Postal page count')).toHaveCount(0);
- await page.getByRole('button',{name:'Search places',exact:true}).click();
+ await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
  await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('Local search is unavailable. Try again.');
  await expect.poll(()=>audit.some(row=>row.url.includes('/search/search?')&&row.status===503&&JSON.parse(row.body).code==='RELEASE_UNAVAILABLE'&&row.headers['cache-control']==='no-store')).toBe(true);
- await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+ await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Map services are temporarily unavailable. Wait a moment, then calculate again.');
  await expect.poll(()=>audit.some(row=>row.url.endsWith('/graph/capabilities')&&row.status===503&&JSON.parse(row.body).code==='RELEASE_UNAVAILABLE'&&row.headers['cache-control']==='no-store')).toBe(true);
  // Independent transport check: revoked native tiles cannot escape the same gate.
  const tile=data.find(r=>r.url.endsWith('/tiles/map.json'))!;
  const denied=await request.get(tile.url);expect(denied.status()).toBe(503);expect(denied.headers()['cache-control']).toBe('no-store');
  await request.post(origin+'/_fixture/admission?deny=0');
- await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+ await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
  await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeEnabled();
  expect(pins(audit)).toHaveLength(1);
 });
@@ -126,11 +127,11 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
   for(const stateName of ['graph','search','both']){
    await fault(stateName);
    const at=audit.length;
-   await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Meridian Test Cafe');
-   await page.getByRole('button',{name:'Search places',exact:true}).click();
+   await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Meridian Test Cafe');
+   await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
    if(stateName==='graph')await expect(page.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
    else await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('Local search is unavailable.',{timeout:12000});
-   await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+   await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
    if(stateName==='search')await route(page,[[1,['77.65','12.95']],[2,['77.655','12.95']]]);
    else await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Map services are temporarily unavailable. Wait a moment, then calculate again.');
    if(stateName!=='search'){
@@ -139,7 +140,7 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
     expect(attempt.status()).toBe(503);expect(attempt.headers()['cache-control']).toBe('no-store');
     const error=await attempt.json();expect(['RELEASE_UNAVAILABLE','GRAPH_UNAVAILABLE']).toContain(error.code??error.error?.code);
    }
-   await page.getByLabel('Indian PIN',{exact:true}).fill('123456');
+   await openLevel(page,'pin-code');await page.getByLabel('Indian PIN',{exact:true}).fill('123456');
    await page.getByRole('button',{name:'Search PIN',exact:true}).click();
    await expect(page.getByLabel('Postal page count')).toHaveText('Showing 1 of 1 edge neighbours.');
    await expect(page.getByLabel('Postal neighbours')).toContainText('234567');
@@ -157,7 +158,7 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
    const notReady=await request.get(origin+'/readyz');expect(notReady.status()).toBe(503);
    checks.push({state:stateName,tileHash,postalHash,failed:failed.map(r=>({status:r.status,code:JSON.parse(r.body).code??JSON.parse(r.body).error?.code})),mapPixels:true});
    await fault('healthy');
-   await page.getByRole('button',{name:'Search places',exact:true}).click();
+   await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
    await expect(page.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
    await route(page,[[1,['77.65','12.95']],[2,['77.655','12.95']]]);
    await expect.poll(async()=>(await request.get(origin+'/readyz')).status()).toBe(204);
@@ -182,7 +183,7 @@ test('search release skew preserves selected source across actual publication an
  await open(page);await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
  const find=async(q:string)=>{await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(q);await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('Choose a source result');};
  await find('Earlier Synthetic Cafe');
- await page.getByText('Map availability',{exact:true}).click();
+ await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();
  await expect(page.getByLabel('Basemap source date')).toHaveText('Basemap source date '+review.review.map_source_time);
  await expect(page.locator('.search-provenance')).toContainText('Search source date: '+review.review.s1_source_time);
  const sourceTimes={tiles:review.review.map_source_time,search:review.review.s1_source_time};
@@ -223,7 +224,7 @@ test('search release skew preserves selected source across actual publication an
  release();await selection;
  await expect(page.getByLabel('Selected search detail')).toContainText('Earlier Synthetic Cafe');
  await expect(page.locator('.search-provenance')).toContainText(s1.index_release);
- await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
+ await openLevel(page,'results');await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
  await expect(page.getByLabel('Canonical feature detail')).toContainText('Earlier Synthetic Cafe');
  await page.getByRole('button',{name:'Use as start',exact:true}).click();await expect(page.getByLabel('Stop 1 longitude',{exact:true})).toHaveValue('77.597');await expect(page.getByLabel('Stop 1 latitude',{exact:true})).toHaveValue('12.975');await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('osm:node:2');
  const detail=audit.find(r=>r.url===detailURL&&r.status===200)!;expect(JSON.parse(detail.body).features[0].geometry.coordinates).toEqual([77.597,12.975]);expect(detail.headers['x-maps-release']).toBe(hashes[0]);
