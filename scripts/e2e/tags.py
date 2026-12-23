@@ -48,7 +48,7 @@ SPECS = {
     'mapexperience/shell': {'map', 'search', 'postal', 'routes', 'areas', 'session', 'location', 'links'},
     'maps-session/lifecycle': {'session'},
     'metadata/metadata': {'metadata', 'areas'},
-    'postalexplorer/explorer': {'postal'},
+    'postalexplorer/explorer': {'postal', 'search'},
     'private-projections/projections': {'areas', 'routes', 'roads', 'metadata', 'session', 'search'},
     'privateareas/overlays': {'map', 'areas', 'links', 'session'},
     'regional/country-workspace': {'map', 'search', 'postal', 'routes', 'links'},
