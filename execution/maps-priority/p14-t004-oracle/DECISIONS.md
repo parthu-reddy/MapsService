@@ -145,3 +145,17 @@ Written 16 December 2026, before any P14-T004 run. Every limit below was read in
   - **Inferred, not measured:** serving all 500/s would need roughly 3.3 cores or more, so with the generator elsewhere it might
     fit, with little room. The routing refusals may remain, since they come from two engine slots. A generator on another host is
     still the open input (H28-GEN, E17). E18 and E19 are on the unmerged branch `p14-t004-food`.
+- **E21. Measured again on the live release: it cannot pass, so no second run of record was made (24 December 2026).** Run
+  `20261223T223230Z`, 30 s, stage `bounded`, generator on the Maps VM. It is an engineering reading. The failed row stays.
+  - All 15,000 offers were sent, none dropped. 6,166 answered 2xx, about 206/s. No answer was wrong, no acknowledged
+    write was lost, and cleanup left 0 rows.
+  - **Fails `source_zero_5xx` and the 0.005 fraction:** the proxy refused 8,515 requests with 503: 8,166 of 12,750 tiles
+    (`PROXY_TILE_BUSY`) and 349 API requests (`PROXY_API_BUSY`). Routing refused 317 of 600 routes (429
+    `ROUTING_BUSY`). Some ACL probes met the same refusals, so `acl_sample_correct` failed too.
+  - **Cause:** the four CPUs were 99.3% busy. Mean cores: gateway 1.09, generator 0.88, valhalla 0.69, release 0.37,
+    proxy 0.25, public 0.17, martin 0.08.
+  - It answered less than E20's trial (206/s against 408/s). A shorter window with no warm-up and a gateway restarted four
+    hours earlier could explain that (inferred, not tested). Neither run is near 500/s.
+  - **What it waits for:** a generator on another host (H28-GEN), which would free about 0.9 core. By E20's estimate the
+    services alone need 3.3 cores or more, so either a larger VM or less gateway CPU per tile is probably needed as well.
+    No change that was ready tonight fixes this. The search-index warm-up (`5b166d595`) does not touch this mix, which has no search.
