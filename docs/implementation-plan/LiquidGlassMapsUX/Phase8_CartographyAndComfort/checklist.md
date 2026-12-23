@@ -42,6 +42,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
   ones were too strong. Roads went from orange to honey. Buildings and amber roads cast a soft shadow, roads carry a shine and water has a
   deep edge. It is drawn, not measured: the tiles have no building heights. The proof uses all 32 layers `assets.go` allows, so another
   layer needs that limit raised.
+- **Approved by the user** on 23 December 2026, from the rendered samples of `c4f242041`, icons included. P8.2 applies this look as it is.
 
 Two things later packages need:
 
