@@ -3,6 +3,7 @@
 
     python3 scripts/recovery/isolated_drill.py fence     # restore of the database alone, with lost security updates
     python3 scripts/recovery/isolated_drill.py rebuild   # the whole environment lost, rebuilt from copies kept outside it
+    python3 scripts/recovery/isolated_drill.py logs      # P15-T008: private work and failures, then every log and metric is read
 
 Both run the exact scripts of scripts/recovery/staging_restore.py (restore, journal aside/back, edge stop/fenced/normal,
 scopes) against the isolated Compose project, so they test the live procedure's own steps. People, areas and road notes
@@ -190,7 +191,7 @@ class World:
 
     def __init__(self):
         self.tag = 'DRILL-'+secrets.token_hex(5)
-        self.mark = {k: f'{self.tag}-{k}' for k in ('AREA', 'AREANOTE', 'ROADNOTE', 'DRAFT', 'LOSTEDIT', 'NEWEST')}
+        self.mark = {k: f'{self.tag}-{k}' for k in ('AREA', 'ADDRESS', 'AREANOTE', 'ROADNOTE', 'DRAFT', 'LOSTEDIT', 'NEWEST')}
         self.publisher = json.loads((RUNTIME/'control/publisher-login.json').read_text())
         self.owner = Person('owner').sign_in('publisher', self.publisher)
         self.viewer, self.leaver, self.guest = Person('viewer').sign_in('viewer'), Person('leaver').sign_in('viewer'), Person('guest')
@@ -221,7 +222,8 @@ class World:
                               'graph_release': caps['graph_release'], 'coverage_snapshot': caps['coverage_snapshot'], 'profile_gate': caps['profile_gate'], 'exclude_ferries': False})
 
     def seed(self):
-        made = self.owner.expect(200, 'POST', '/api/v1/areas', {'name': self.tag+' area', 'geometry': SQUARE, 'attributes': {'mark': self.mark['AREA']}})
+        made = self.owner.expect(200, 'POST', '/api/v1/areas', {'name': self.tag+' area', 'geometry': SQUARE, 'attributes': {'mark': self.mark['AREA']},
+                                 'address': {'formatted': self.mark['ADDRESS']}})
         self.area = made['body']['id']
         self.grant(self.viewer, ['read', 'export'])
         self.grant(self.leaver, ['read', 'export'])
@@ -491,11 +493,12 @@ def rebuild(report):
     tar(f'{PROJECT}-routing-inputs', 'routing.tar', image)
     subprocess.run(['tar', '-C', str(RUNTIME.parent), '-cpf', str(VAULT/'runtime.tar'), RUNTIME.name], check=True)
     command = stack.compose_command()
+    services = sorted(set(docker('ps', '--filter', f'label=com.docker.compose.project={PROJECT}', '--format', '{{.Label "com.docker.compose.service"}}').split()))
 
     incident = time.time()
     stages = {}
     stage = lambda key: stages.__setitem__(key, round(time.time()-incident, 1))  # noqa: E731
-    subprocess.run([*map(str, command), 'down', '--volumes', '--timeout', '5'], check=True, capture_output=True, timeout=180)
+    subprocess.run([*map(str, command), 'down', '--volumes', '--timeout', '5'], check=True, capture_output=True, timeout=180, env={**os.environ, 'COMPOSE_PROFILES': 'map-data'})
     docker('volume', 'rm', f'{PROJECT}-routing-inputs')
     stack.remove_runtime()
     left = [n for kind in ('container', 'volume', 'network') for n in isolated_stack.review.labelled(kind)]
@@ -510,7 +513,7 @@ def rebuild(report):
     # Compose reads the settings again: the same files, now from the copies.
     def up(*services, check=True, env=None, wait_s=150):
         return subprocess.run([*map(str, stack.compose_command()), 'up', '--detach', '--pull', 'never', '--wait', '--wait-timeout', str(wait_s), *services], check=check, capture_output=True,
-                              text=True, timeout=wait_s+60, env={**os.environ, **(env or {})})
+                              text=True, timeout=wait_s+60, env={**os.environ, 'COMPOSE_PROFILES': 'map-data', **(env or {})})
     up('--no-deps', 'database', 'identity-database', 'identity-cache')
     roles = '\n'.join(l for l in (VAULT/'roles.sql').read_text().splitlines() if not re.match(r'(CREATE|ALTER) ROLE maps_bootstrap\b', l))
     docker('exec', '-i', f'{PROJECT}-database-1', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'maps_bootstrap', '-d', 'postgres', input=roles)
@@ -534,7 +537,7 @@ def rebuild(report):
     shell(live.EDGE_SCRIPT, mode='stop')
     stage('missing_key_refused')
 
-    up(env=fenced)
+    up(*services, env=fenced)
     started = edges_up('fenced')
     report['reconciliation'] = reopened(started)
     stage('protected_scopes_open')
@@ -556,9 +559,104 @@ def rebuild(report):
                   copies={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(VAULT.glob('*')) if p.is_file() and p.suffix in ('.tar', '.dump', '.sql')})
 
 
+def metrics(container, port, secure):
+    """The service's own metrics text; None where the service has no such address (the public file services)."""
+    image = docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-gateway-1').strip()  # holds curl
+    client = ['--insecure', '--cert', '/p/gateway-client.pem', '--key', '/p/gateway-client-key.pem'] if secure else []
+    text = docker('run', '--rm', '--pull', 'never', '--network', f'container:{container}', '--user', '0:0', '-v', f'{RUNTIME}/private:/p:ro', '--entrypoint', 'curl', image,
+                  '--silent', '--show-error', '--write-out', '%{http_code}', '--max-time', '10', *client, f'{"https" if secure else "http"}://127.0.0.1:{port}/metrics')
+    need(text[-3:] in ('200', '404'), 'metrics address', container, text[-3:])
+    return text[:-3] if text[-3:] == '200' else None
+
+
+def logs(report):
+    """Private work and forced failures by three signed-in people, then every container's log and every metric is searched."""
+    sys.path.insert(0, str(ROOT/'scripts/security'))
+    import telemetry_audit as audit
+    world = World()
+    owner, viewer, guest = world.owner, world.viewer, world.guest
+    lat, lon = '12.9'+str(secrets.randbelow(10**5)).zfill(5)+'7', '77.6'+str(secrets.randbelow(10**5)).zfill(5)+'3'
+    near = [[float(lon), float(lat)], [float(lon)+.004, float(lat)], [float(lon)+.004, float(lat)+.004], [float(lon), float(lat)+.004]]
+    planted = {**{f'mark_{k}': v for k, v in world.mark.items()}, 'latitude': lat, 'longitude': lon, 'worker_token': world.worker, 'publisher_password': world.publisher['password']}
+    for who in (owner, viewer, world.leaver):
+        planted[f'phone_{who.name}'], planted[f'csrf_{who.name}'] = who.phone, who.csrf
+        planted.update({f'cookie_{who.name}_{n}': v for n, v in enumerate(who.cookies.values())})
+    statuses = {}
+
+    def attempt(name, who, *args, **named):
+        try:
+            statuses[name] = who.request(*args, **named)['status']
+        except OSError as lost:
+            statuses[name] = type(lost).__name__
+
+    def work(when):
+        mark = world.mark['LOSTEDIT']
+        area = lambda ring, **more: {'name': mark, 'geometry': {'type': 'Polygon', 'coordinates': [ring]}, 'attributes': {'mark': mark}, 'address': {'formatted': mark}, **more}  # noqa: E731
+        attempt(when+'_area', owner, 'POST', '/api/v1/areas', area(near+near[:1]))
+        attempt(when+'_area_crossing', owner, 'POST', '/api/v1/areas', area([near[0], near[2], near[1], near[3], near[0]]))
+        attempt(when+'_area_unknown_field', owner, 'POST', '/api/v1/areas', area(near+near[:1], secret=mark))
+        attempt(when+'_broken_json', owner, 'POST', '/api/v1/areas', raw=f'{{"name":"{mark}","geometry":{{"coordinates":[{lon},{lat}'.encode(), headers={'Content-Type': 'application/json'})
+        attempt(when+'_note', owner, 'POST', '/api/v1/metadata/records', {**world.area_note['value'], 'attributes': {'title': mark, 'note': mark}})
+        attempt(when+'_note_bad', owner, 'POST', '/api/v1/metadata/records', {**world.area_note['value'], 'subject_id': mark})
+        attempt(when+'_other_person', world.leaver, 'PUT', f'/api/v1/areas/{world.area}', area(near+near[:1]), headers={'If-Match': '"1"'})
+        attempt(when+'_search', viewer, 'GET', f'/api/v1/search/resources?q={mark}')
+        attempt(when+'_export', viewer, 'GET', f'/api/v1/resources/{world.area}/export')
+        attempt(when+'_job', viewer, 'POST', f'/api/v1/resource-jobs/{world.waiting}/execute', raw=b'')
+        caps = guest.request('GET', '/api/v1/routes/capabilities')['body']
+        route = {'locations': [{'lon': float(lon), 'lat': float(lat)}, {'lon': float(lon)+.005, 'lat': float(lat)}], 'profile': 'car', 'exclude_ferries': False,
+                 **{k: caps.get(k, '') for k in ('graph_release', 'coverage_snapshot', 'profile_gate')}}
+        attempt(when+'_route', owner, 'POST', '/api/v1/routes/directions', route)
+        attempt(when+'_route_bad', owner, 'POST', '/api/v1/routes/directions', {**route, 'profile': mark})
+        stranger = Person('stranger')
+        attempt(when+'_stranger_session', stranger, 'GET', '/api/v1/maps-session/session')
+        attempt(when+'_wrong_code', stranger, 'POST', '/api/v1/maps-session/login', {'phone_number': viewer.phone, 'otp': '000000', 'device_info': mark})
+        attempt(when+'_authorization', stranger, 'GET', f'/api/v1/areas/{world.area}', headers={'Authorization': 'Bearer '+world.worker})
+
+    work('normal')
+    # Failures inside the services: the Maps database, then the sign-in database, stop answering.
+    for database in ('database', 'identity-database'):
+        docker('stop', '--time', '5', f'{PROJECT}-{database}-1')
+        try:
+            work('without_'+database.replace('-', '_'))
+        finally:
+            docker('start', f'{PROJECT}-{database}-1')
+            wait(lambda: docker('inspect', '--format', '{{.State.Health.Status}}', f'{PROJECT}-{database}-1').strip() == 'healthy', 90, database)
+    wait(lambda: owner.request('GET', f'/api/v1/areas/{world.area}')['status'] == 200, 60, 'service after the failures')
+    time.sleep(3)
+    report['requests'] = statuses
+
+    # The search must find what is there: the same values, printed on purpose by a container of another project.
+    control = f'{PROJECT}-log-control'
+    image = docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-database-1').strip()
+    lines = ''.join(f'level=INFO value={v}\n' for v in planted.values())
+    docker('run', '--name', control, '-i', '--pull', 'never', '--network', 'none', '--label', 'com.docker.compose.project='+control, '--label', 'com.docker.compose.service=control',
+           '--entrypoint', 'cat', image, input=lines)
+    try:
+        found = audit.scan(control, planted)['services']['control']['canaries']
+    finally:
+        docker('rm', '--force', control)
+    need(set(found) == set(planted), 'the search misses planted values', sorted(set(planted)-set(found)))
+    result = audit.scan(PROJECT, planted)
+    report['log_audit'] = result
+    report['planted'] = sorted(planted)
+    exposed = {}
+    for container in docker('ps', '--filter', f'label=com.docker.compose.project={PROJECT}', '--format', '{{.Names}}').split():
+        listen = re.search(r'MAPS_LISTEN_ADDR=\S*:(\d+)', docker('inspect', '--format', '{{range .Config.Env}}{{println .}}{{end}}', container))
+        if listen:
+            text = metrics(container, listen.group(1), 'edge' in container)
+            if text is None:
+                exposed[container] = dict(findings=[], planted=[], served=False)
+                continue
+            findings, labels = audit.metric_findings(text)
+            exposed[container] = dict(served=True, findings=findings, labels=labels, planted=sorted(k for k, v in planted.items() if any(f in text for f in audit.canary_forms(v))), lines=len(text.splitlines()))
+    report['metrics'] = exposed
+    need(result['clean'], 'private data in a log', result['findings'])
+    need(sum(v['served'] for v in exposed.values()) == len(EDGES)+2 and not any(v['findings'] or v['planted'] for v in exposed.values()), 'metrics', exposed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('drill', choices=['fence', 'rebuild'])
+    parser.add_argument('drill', choices=['fence', 'rebuild', 'logs'])
     args = parser.parse_args()
     if not (RUNTIME/'recovery-stack.json').is_file():
         raise SystemExit('start the stack first: python3 scripts/recovery/isolated_stack.py up')
@@ -568,7 +666,7 @@ def main():
     report = dict(run=run, drill=args.drill, isolated=True, synthetic_records=True, maps_commit=receipt['maps_commit'], images=receipt['images'], java=receipt['java'],
                   tools={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ('scripts/recovery/isolated_drill.py', 'scripts/recovery/staging_restore.py')})
     try:
-        {'fence': fence, 'rebuild': rebuild}[args.drill](report)
+        {'fence': fence, 'rebuild': rebuild, 'logs': logs}[args.drill](report)
         report['passed'] = True
     except Failed as failure:
         report.update(passed=False, failure=str(failure))

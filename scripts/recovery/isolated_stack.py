@@ -163,12 +163,13 @@ def up(args):
 
 
 def down(_):
-    if not review.labelled('container'):
-        # A start that stopped early leaves the volume it made before Compose knew of it.
-        for volume in review.labelled('volume'):
-            review.docker('volume', 'rm', volume)
     env = stack.RUNTIME/'compose.env'
-    if env.is_file():
+    if not env.is_file():
+        # The rebuild drill removes the settings on purpose; without them Compose cannot find what is left.
+        for kind, remove in (('container', ('rm', '--force', '--volumes')), ('network', ('network', 'rm')), ('volume', ('volume', 'rm'))):
+            for name in review.labelled(kind):
+                review.docker(*remove, name)
+    else:
         # A start that stopped before the map services leaves folder settings Compose reads as volume names.
         os.environ.update({line.split('=', 1)[0]: '/unused' for line in env.read_text().splitlines() if line.endswith('=unused')})
     try:
