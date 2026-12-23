@@ -1,7 +1,9 @@
 import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {LABEL} from '../../../apps/web/src/shell/copy';
+import {openLevel,typeStop} from '../shell';
 
-// Anonymous route journey on the deployed site: open the map, enter two Bengaluru stops, calculate, and see the route
+// Anonymous route journey on the deployed site: open the map, enter two Bengaluru stops, and see the route
 // the release service answered drawn with its distance, time and instructions. Reached through Cloudflare, Caddy, the
 // ApiGateway policy, the release service and Valhalla.
 const origin=process.env.MAPS_STAGING_ORIGIN!;
@@ -40,13 +42,11 @@ test('an anonymous visitor gets car directions between two Bengaluru stops',asyn
   await captureDirections(page);
   await page.goto(origin+'/');
   await expect(status(page,'Map status')).toHaveText('Streets map ready.',{timeout:30000});
-  for(const [i,[lon,lat]] of stops.entries()){
-   await page.getByLabel(`Stop ${i+1} longitude`,{exact:true}).fill(lon);
-   await page.getByLabel(`Stop ${i+1} latitude`,{exact:true}).fill(lat);
-  }
+  await openLevel(page,'directions');
   const answered=page.waitForResponse(r=>r.url().endsWith('/graph/directions')&&r.request().method()==='POST',{timeout:15000});
-  const started=Date.now();
-  await directions(page).getByRole('button',{name:'Calculate directions',exact:true}).click();
+  // Directions calculate by themselves as soon as the last stop is known, so the clock starts at its question.
+  let started=0;page.on('request',r=>{if(r.url().endsWith('/graph/directions'))started=Date.now();});
+  for(const [i,[lon,lat]] of stops.entries())await typeStop(page,i+1,lon,lat);
   const response=await answered,elapsed=Date.now()-started;
   network.push({route_answer_ms:elapsed});
   expect(response.status()).toBe(200);
@@ -59,12 +59,13 @@ test('an anonymous visitor gets car directions between two Bengaluru stops',asyn
   for(const [point,stop] of [[first,stops[0]],[last,stops[1]]])
    for(const axis of [0,1])expect(Math.abs(point[axis]-Number(stop[axis]))).toBeLessThan(.0005);
   expect(elapsed).toBeLessThan(ROUTE_ANSWER_MS);
-  await expect(status(page,'Directions status')).toContainText('Directions ready',{timeout:10000});
+  await expect(status(page,'Directions status')).toHaveText(LABEL.directionsReady,{timeout:10000});
   // The summary shows the answered distance and time, not a placeholder.
   const km=(route.distance_m/1000).toFixed(2);
-  await expect(page.getByLabel('Selected route summary')).toContainText(`Route 1 · ${km} km`);
-  await expect(page.getByLabel('Selected route summary')).toContainText(/\d+ min/);
-  const steps=page.getByLabel('Selected route instructions').getByRole('button');
+  await expect(page.getByLabel(LABEL.selectedRouteSummary,{exact:true})).toContainText(`Route 1 · ${km} km`);
+  await expect(page.getByLabel(LABEL.selectedRouteSummary,{exact:true})).toContainText(/\d+ min/);
+  await directions(page).getByRole('button',{name:LABEL.steps,exact:true}).click();
+  const steps=page.getByLabel(LABEL.selectedRouteInstructions,{exact:true}).getByRole('button');
   await expect(steps).toHaveCount(route.legs.reduce((n:number,leg:{maneuvers:unknown[]})=>n+leg.maneuvers.length,0));
   await page.screenshot({path:info.outputPath('route.png'),animations:'disabled'});
   expect(errors).toEqual([]);
