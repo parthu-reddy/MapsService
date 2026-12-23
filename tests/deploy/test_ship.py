@@ -21,6 +21,10 @@ def preflight(passed=True):
     return mock.patch.object(ship.preflight, 'preflight', return_value=passed)
 
 
+def pinned(stale=()):
+    return mock.patch.object(ship, 'stale_pins', return_value=list(stale))
+
+
 class Clock:
     def __init__(self):
         self.now = 0.0
@@ -200,7 +204,7 @@ class SupplyChainAfterPublish(unittest.TestCase):
             if scan_fails and argv[:3] == ['gh', 'workflow', 'run'] and argv[3] == 'supply-chain.yml':
                 raise ship.Failed('command_failed', 'gh')
             return ''
-        with mock.patch.object(ship, 'run', run), preflight(), \
+        with mock.patch.object(ship, 'run', run), preflight(), pinned(), \
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
                 mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
@@ -215,6 +219,29 @@ class SupplyChainAfterPublish(unittest.TestCase):
 
     def test_a_scan_that_cannot_start_does_not_stop_the_deploy(self):
         self.assertTrue(self.ship(True))
+
+
+class PinsOfTheCommit(unittest.TestCase):
+    """After a publish every pin must hold the inputs of the shipped commit, whether main moved or nothing was built."""
+
+    def stale(self, **changed):
+        inputs = dict.fromkeys(ship.pins.IMAGES, '1'*64)
+
+        def show(argv, check=True):
+            self.assertEqual(argv[:2], ['git', 'show'])
+            name = argv[2].removeprefix('origin/main:deploy/pins/').removesuffix('.env')
+            values = dict(TAG='t', DIGEST='sha256:'+'2'*64, SOURCE='s', COMMIT='c'*40, INPUTS=changed.get(name, '1'*64),
+                          BUILT='2026-12-23T10:00:00Z')
+            return ''.join(f'{name.upper()}_{key}={value}\n' for key, value in values.items())
+        with mock.patch.object(ship.image_inputs, 'fingerprints', return_value=inputs) as read, \
+                mock.patch.object(ship, 'run', show):
+            found = ship.stale_pins(A)
+        self.assertEqual(read.call_args.args[0], A)
+        return found
+
+    def test_only_a_pin_of_other_inputs_or_an_unreadable_one_is_stale(self):
+        self.assertEqual(self.stale(), [])
+        self.assertEqual(self.stale(valhalla='3'*64, app=''), ['app', 'valhalla'])
 
 
 class TestedBase(unittest.TestCase):
@@ -306,7 +333,7 @@ class ShipReceipt(unittest.TestCase):
         self.folder = Path(temp.name)/'ship'
         self.clock, self.err = Clock(), io.StringIO()
 
-    def ship(self, argv=(), wait=None, deploy_code=0, folder=None, checked=True):
+    def ship(self, argv=(), wait=None, deploy_code=0, folder=None, checked=True, stale=()):
         def run(command, check=True):
             self.clock.sleep(1)
             return ''
@@ -323,7 +350,7 @@ class ShipReceipt(unittest.TestCase):
         with mock.patch.object(ship, 'RECEIPTS', folder or self.folder), \
                 mock.patch.object(ship.time, 'monotonic', self.clock), \
                 mock.patch.object(ship.sys, 'argv', ['ship.py', *argv]), \
-                mock.patch.object(ship, 'run', run), preflight(checked), \
+                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), \
                 mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
@@ -375,6 +402,11 @@ class ShipReceipt(unittest.TestCase):
                 self.assertEqual((doc['error_kind'], doc['commit'], doc['stages'][-1]['name'], doc['stages'][-1]['error_kind']),
                                  ('preflight_failed', A, 'preflight', 'preflight_failed'))
                 self.assertEqual([s['name'] for s in doc['stages']], ['fetch', 'preflight'])
+
+    def test_a_publish_that_left_an_old_pin_stops_before_the_deploy(self):
+        self.assertEqual(self.ship(stale=['app']), 1)
+        doc = self.only()
+        self.assertEqual((doc['error_kind'], doc['stages'][-1]['name']), ('pins_not_committed', 'fetch_pins'))
 
     def test_a_failed_foundation_wait_is_the_last_stage(self):
         def fail(*args):

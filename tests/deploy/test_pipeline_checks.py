@@ -116,6 +116,7 @@ class Stages(unittest.TestCase):
         receipt = ship.Receipt(skip_publish)
         with mock.patch.object(ship, 'run', return_value=''), \
                 mock.patch.object(ship.preflight, 'preflight', return_value=True), \
+                mock.patch.object(ship, 'stale_pins', return_value=[]), \
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=['a' * 40, 'b' * 40]), \
                 mock.patch.object(ship, 'tested_base', return_value='c' * 40), \

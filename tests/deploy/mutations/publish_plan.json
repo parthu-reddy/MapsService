@@ -232,5 +232,44 @@
       "tests.deploy.test_registry.Workflow"
     ],
     "expect": "test_secrets_reach_only"
+  },
+  {
+    "name": "ship_deploys_old_pins",
+    "file": "scripts/deploy/ship.py",
+    "old": "    if stale:\n        raise Failed('pins_not_committed'",
+    "new": "    if False:\n        raise Failed('pins_not_committed'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_a_publish_that_left_an_old_pin"
+  },
+  {
+    "name": "ship_judges_no_inputs",
+    "file": "scripts/deploy/ship.py",
+    "old": "        if pin.get('inputs') != inputs[name]:",
+    "new": "        if not pin:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_only_a_pin_of_other_inputs"
+  },
+  {
+    "name": "ship_reads_the_local_pins",
+    "file": "scripts/deploy/ship.py",
+    "old": "f'origin/main:deploy/pins/{name}.env'",
+    "new": "f'HEAD:deploy/pins/{name}.env'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_only_a_pin_of_other_inputs"
   }
 ]
