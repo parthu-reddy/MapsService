@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-23T23:45:29.142354+00:00",
+  "updated_at_utc": "2026-12-23T23:59:29.095535+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -42765,22 +42765,40 @@
       "run_id": "20261027T071646.567710Z"
     },
     "P09-T018": {
-      "status": "out_of_date",
-      "scope": "rendered_native_routing_fixture_browser_acceptance",
-      "evidence_path": "evidence/P09/scenarios/P09-T018/manifest.json",
-      "run_id": "20261027T072009.407883Z"
+      "status": "passed",
+      "evidence_path": "evidence/P09/P09-T018/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261223T234417.111042Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "rendered_native_routing_fixture_browser_acceptance",
+        "evidence_path": "evidence/P09/scenarios/P09-T018/manifest.json",
+        "run_id": "20261027T072009.407883Z"
+      }
     },
     "P09-T021": {
-      "status": "out_of_date",
-      "scope": "rendered_native_routing_fixture_browser_acceptance",
-      "evidence_path": "evidence/P09/scenarios/P09-T021/manifest.json",
-      "run_id": "20261027T072009.407883Z"
+      "status": "passed",
+      "evidence_path": "evidence/P09/P09-T021/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261223T234417.111042Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "rendered_native_routing_fixture_browser_acceptance",
+        "evidence_path": "evidence/P09/scenarios/P09-T021/manifest.json",
+        "run_id": "20261027T072009.407883Z"
+      }
     },
     "P09-T022": {
-      "status": "out_of_date",
-      "scope": "rendered_native_routing_fixture_browser_acceptance",
-      "evidence_path": "evidence/P09/scenarios/P09-T022/manifest.json",
-      "run_id": "20261027T072009.407883Z"
+      "status": "passed",
+      "evidence_path": "evidence/P09/P09-T022/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261223T234417.111042Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "rendered_native_routing_fixture_browser_acceptance",
+        "evidence_path": "evidence/P09/scenarios/P09-T022/manifest.json",
+        "run_id": "20261027T072009.407883Z"
+      }
     },
     "P09-T006": {
       "status": "passed",
@@ -42837,10 +42855,16 @@
       "run_id": "20261027T072651.905322Z"
     },
     "P12-T031": {
-      "status": "out_of_date",
-      "scope": "native_and_rendered_data_dependent_capability_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T031/manifest.json",
-      "run_id": "20261027T072009.407883Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T031/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261223T234417.111042Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "native_and_rendered_data_dependent_capability_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T031/manifest.json",
+        "run_id": "20261027T072009.407883Z"
+      }
     },
     "P10-T006": {
       "status": "passed",
