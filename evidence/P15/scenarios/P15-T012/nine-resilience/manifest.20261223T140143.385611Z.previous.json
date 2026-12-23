@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "P15-T012",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 98e0d721.",
+  "command": [
+    "python3",
+    "execution/maps-priority/nine-resilience/harness/restore.py"
+  ],
+  "started_at_utc": "2026-11-26T19:13:32+00:00",
+  "finished_at_utc": "2026-11-26T19:17:59+00:00",
+  "inputs_sha256": {
+    "evidence/P15/scenarios/P15-T012/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot": "83b3175e30bc79104d2ba5faede690d30168b678abcb1b9b4413949dfa5be9d8",
+    "cmd/maps-edge/readiness.go": "ff5e2ece60cb6e72ea01e2081348c416c9c72d6437de43b50e631540be5dc03e",
+    "cmd/maps-edge/recovery.go": "0c617edef6c027bec417a8a913a33ebd45214a88d2f7e2bfe8cbb8fd969d239c",
+    "cmd/maps-edge/recovery_paths.go": "442296fe2391a1394f65277cf0b9ce4433bafc82914d99a0134d3ac058e12371",
+    "evidence/P15/scenarios/P15-T012/nine-resilience/inputs/deploy/compose.production.json.snapshot": "a662bc921da42a95ccfa8931a4ceec376272a09593e2f60535bdfdf923f9270c",
+    "docs/development/RECOVERY-SECURITY-FENCE.md": "17c52707344091fd6a3baa9b4f1811c45ea422b78ea569ce59fe397a41da0d8f",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/nine-resilience/harness/final2.py": "29e36b1208f1a09a9c60e1fcf55a38df49b8f31d2c7c35d106e85f7e58382f51",
+    "execution/maps-priority/nine-resilience/harness/restore.py": "c477b19374eabe1b09cb9f42909dd39c0f6a2268ae7d9c47c6a8c2a15d64ad3c",
+    "execution/maps-priority/nine-resilience/harness/stack.py": "6a3c77e5a83c6fd4b8b96e5c83a815cebbd338844758cb58e7b35719c2d6f016",
+    "execution/maps-priority/p15-t005-derivatives/harness/stack.py": "74aea70b12658152eac8f791dfd83ae96ec426426b2bbbd36581aa31d85b56bd",
+    "internal/access/journal.go": "03407229097b2a81025a4492860067a8c74bd5499f9523950f2f8169fa04d2d9",
+    "internal/metadata/lifecycle.go": "c43a3d2b798c8fac97ad472b26f6f024ee6ea4ef9d57f2c516a755d8f329dfdc",
+    "internal/recoveryfence/http.go": "f1c10fc3af58371f0d5c3e09a58d957b5a6da5dc286079ecec24c9836b34f954",
+    "internal/roads/metadata.go": "34c2ba8704893d5db11d588ade7dedc91200dc6c95fac14e811eb711ef5f8ab4",
+    "internal/routingcontrols/store.go": "84ea41a91be20cb5bf3b80ccd16b0ebf2d8f339f9710834f91cac57d2b916c17",
+    "internal/securityjournal/journal.go": "4616c14025546055d85bd8e23a8dfd29c9714722154d489149d3ee24bb5f3f32",
+    "internal/securityrecovery/reconcile.go": "8e87ce5070394d184b11bff48aadff184d2122e56f03d0cb1c730afd65f763d2",
+    "scripts/dev/local_identity_stack.py": "5900decf043c677cc7ff6e424f82613e67a2ac2ac54eeeb6ac12d822ef914e4d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/P15-T012/nine-resilience/observations.json",
+      "sha256": "2d7a63cdcda390ab1a05a41aa826161bbe8e408b728882d2df24794701a06f44"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/P15-T012-runtime.json",
+      "sha256": "2d7a63cdcda390ab1a05a41aa826161bbe8e408b728882d2df24794701a06f44"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/restore.log",
+      "sha256": "c3bc2e629253a3c9c4aef3e17e428811dbcbfd35d54ce2a1cb3337dcdbc74f19"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/runtime.json",
+      "sha256": "16b80b1aafeb29cba05d72c9aa48bab584467150eaf24591036b6d3f80cf15c5"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/steps.json",
+      "sha256": "c94acd53757722c8e3bb2b766b7709485451ca74ffff0ee19133f40d23f48daf"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, two Go edge replicas, PostGIS, routing and four analysis engines on the synthetic routing fixture graph; not production readiness, data-rights or capacity admission.",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "Reactor-netty pools gateway connections to the first resolved edge address, so the second replica takes traffic after the first refuses connections (failover, not load balancing); the drills stop or drain the replica that is serving to make both replicas carry load.",
+    "Exploratory passes of each drill on earlier builds are kept under logs/ (*-exploratory-*) with every first failure; they are not this receipt's evidence.",
+    "The restore point is a cold physical copy of the database volume (database stopped), not PITR; RPO/RTO targets and their measurement belong to P15-T031, which stays open.",
+    "The security journal is a separate local volume on the same host; its off-host durability is not part of this drill.",
+    "Administrator reapproval of a resource scope is not exercised; every scope opened only through journal reconciliation.",
+    "Input cmd/maps-edge/main.go changed after this run (release-admin batch (27 Nov 2026) changed cmd/maps-edge/main.go (release administration wiring), internal/platform/httpapi/telemetry.go (release_admin operation) and deploy/compose.production.json (MAPS_RELEASE_ADMIN_CONFIG) after these runs; docs/testing/AUTOMATION.md changed in 78f6065a9 (archive automation) after P13-T015's run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T012/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot, found in git history at 8849e3d979b4c878f296226891dfb3d1250f5210 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/compose.production.json changed after this run (release-admin batch (27 Nov 2026) changed cmd/maps-edge/main.go (release administration wiring), internal/platform/httpapi/telemetry.go (release_admin operation) and deploy/compose.production.json (MAPS_RELEASE_ADMIN_CONFIG) after these runs; docs/testing/AUTOMATION.md changed in 78f6065a9 (archive automation) after P13-T015's run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T012/nine-resilience/inputs/deploy/compose.production.json.snapshot, found in git history at 68f973dc300f16fc89dca336db7cf6976ba8b6ee (the newest commit on HEAD whose deploy/compose.production.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

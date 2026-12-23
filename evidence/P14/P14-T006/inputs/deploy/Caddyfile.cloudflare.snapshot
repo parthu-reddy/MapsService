@@ -1,0 +1,68 @@
+# Cloudflare is the only public proxy. The Origin CA key stays in the VM's root-only private directory.
+{
+ auto_https off
+ servers {
+  strict_sni_host on
+  trusted_proxies static {$MAPS_CLOUDFLARE_RANGES}
+  client_ip_headers CF-Connecting-IP
+  trusted_proxies_strict
+ }
+}
+http://{$MAPS_PUBLIC_HOST} {
+ redir https://{$MAPS_PUBLIC_HOST}{uri} permanent
+}
+https://{$MAPS_PUBLIC_HOST} {
+ tls /run/maps/origin.crt /run/maps/origin.key
+ header X-Content-Type-Options nosniff
+ @gateway {
+  path_regexp ^/(?:api/|terrain/|(?:public|assets)/[0-9a-f]{64}/)
+ }
+ # Front-door admission (P14-T006, front-door-admission/README.md): every gateway request is in exactly one class,
+ # and a class beyond its bounds is refused here, before the gateway or any backend spends CPU, with 503, the
+ # class's code and Retry-After. route keeps admission ahead of reverse_proxy. The bounds sit at least 1.6x above the
+ # measured 1x peaks (tiles 57, dynamic 9, session 8) and are asserted by tests/deploy/test_proxy_admission.py.
+ # Sign-in and session traffic has its own slots, so a flood of routes or searches cannot refuse it. Its active bound is
+ # the edge's 16 concurrent Identity calls, and api plus session active is the edge's 64 request slots.
+ @tiles path_regexp ^/(?:terrain/|(?:public|assets)/[0-9a-f]{64}/)
+ @session path /api/v1/maps-session/*
+ @api {
+  path /api/*
+  not path /api/v1/maps-session/*
+ }
+ handle @gateway {
+  route {
+   maps_admission @tiles tiles {
+    active 96
+    queued 96
+    wait 100ms
+    code PROXY_TILE_BUSY
+   }
+   maps_admission @session session {
+    active 16
+    queued 16
+    wait 100ms
+    code PROXY_SESSION_BUSY
+   }
+   maps_admission @api api {
+    active 48
+    queued 48
+    wait 100ms
+    code PROXY_API_BUSY
+   }
+   reverse_proxy gateway:8080 {
+    header_up X-Forwarded-For {client_ip}
+   }
+  }
+ }
+ @closed {
+  path /healthz /readyz /metrics /actuator /actuator/* /maps-service /maps-service/*
+ }
+ handle @closed {
+  respond 404
+ }
+ handle {
+  root * /srv
+  try_files {path} /index.html
+  file_server
+ }
+}

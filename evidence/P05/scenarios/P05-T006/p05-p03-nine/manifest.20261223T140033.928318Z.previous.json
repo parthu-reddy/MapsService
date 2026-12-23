@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "P05-T006",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+  "command": [
+    "P0508_BUDGET=1200",
+    "python3",
+    ".tools/p0503-nine/run.py",
+    "original P05-T00[5-7]|original P05-T013|original P05-T027",
+    "original P05-T008",
+    "original P05-T009",
+    "original P03-T0"
+  ],
+  "started_at_utc": "2026-11-17T15:52:10.922000+00:00",
+  "finished_at_utc": "2026-11-17T15:52:15.386000+00:00",
+  "inputs_sha256": {
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot": "269e128b37d826eb170c6194800982b7a132b18d15d8a2f83d8e93c0c2d4f160",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "1c78542df09b443f198c73d84540498b718fed71f1a61b5d7323dd8b1b12b969",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot": "51110726d40d1e4e4f6a5fedba489e36cddc48983f19ba85b8bf580b61d17ec1",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot": "96794ccecfaf28d50ae2d30380628d03ea06c1124439555e88f3c9c4d1ef5a69",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot": "aec783b10f40704d9d5eed3811c701c283326af864cdfaa1a1720b7a54cde772",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot": "0393a890bd72c9cc7d7bcead79db760a2a4d96c6ca14e5e978ca5de7d0d62536",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot": "c18cef891ebc0745761ae8f9be16b72e9cc58d348cda5b2713354883faa85bb3",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot": "0b59edf7285b801fbd8de10385bd9ea472859557bc0585ecf658844e5578b641",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/access/access.go.snapshot": "133f29ad83d31d1db5ce8d4e6d9b694127e4579c37b742f73a4c2bddd1f95213",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/publicmaps/hosting.go.snapshot": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
+    "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/mapassets/assets.go.snapshot": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
+    "tests/e2e/maps-live.config.ts": "31ad213f4f58866ca409f425f39950fe37aa62d4b60927f9ec59301ffb2f821c",
+    "execution/maps-priority/p05-p03-nine/harness/browser.py.snapshot": "238e8ee24a3bf1b54de402ed1c37991a19669075aa787cff4d2f26d237de35cf",
+    "execution/maps-priority/p05-p03-nine/harness/images.py.snapshot": "941fb7e74efda2d09f4938bab61cd7d011dde9556faa75070ed0aca0546d23d5",
+    "execution/maps-priority/p05-p03-nine/harness/rebuild.py.snapshot": "065fa033d89f1baf82e03857f995e36c47446cad1ba6fd3e3eee40ada786013f",
+    "execution/maps-priority/p05-p03-nine/harness/run.py.snapshot": "793fccb21aa07619ad387ff0f2d435c2523023e35ceca0ba0fbd460c564fe68b",
+    "execution/maps-priority/p05-p03-nine/harness/stack.py.snapshot": "85a8437cdff9f0435e80e7826b56886a1deb33136895f7f3a6124311ea7e3574"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P05/scenarios/P05-T006/p05-p03-nine/observations.json",
+      "sha256": "afe165e4ba027343f0db37a0eca5109252b0eab77da920f53221268f2ea9e298"
+    },
+    {
+      "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+      "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs and desktop Chromium on one local review composition; not production readiness.",
+    "P05-T005..T008 forged credentials are produced by the owned-fixture tool internal/identity/fixture_credential_test.go, which re-signs a live relay's own claims with one targeted change; Identity does not issue them.",
+    "P05-T009 rotation is a configuration change plus restart, as documented in IdentityService docs/maps-identity.md; there is no live key reload.",
+    "P03-T008 stops one dependency at a time inside the owned Compose project; it does not cover host or network partitions.",
+    "Input tests/e2e/maps-live/p05-authorization.spec.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot, found in git history at 9b25d81932bc1bf6df448a754cbdbc5dfb869d3d (the newest commit on HEAD whose tests/e2e/maps-live/p05-authorization.spec.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/java_relay.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot, found in git history at 8778439695ef9d2eb86537ae033fbcf1b3376cf3 (the newest commit on HEAD whose internal/identity/java_relay.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/java_store.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot, found in git history at 8778439695ef9d2eb86537ae033fbcf1b3376cf3 (the newest commit on HEAD whose internal/identity/java_store.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/java_readiness.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot, found in git history at 8778439695ef9d2eb86537ae033fbcf1b3376cf3 (the newest commit on HEAD whose internal/identity/java_readiness.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/java_client.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot, found in git history at 4d2e89f17a59973003710afd0fddec1c75068ca8 (the newest commit on HEAD whose internal/identity/java_client.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/fixture_credential_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot, found in git history at 8778439695ef9d2eb86537ae033fbcf1b3376cf3 (the newest commit on HEAD whose internal/identity/fixture_credential_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/server/server.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot, found in git history at 8778439695ef9d2eb86537ae033fbcf1b3376cf3 (the newest commit on HEAD whose internal/platform/server/server.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input cmd/maps-edge/main.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot, found in git history at 8778439695ef9d2eb86537ae033fbcf1b3376cf3 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/access/access.go.snapshot, found in git history at 31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137 (the newest commit on HEAD whose internal/access/access.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/publicmaps/hosting.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/publicmaps/hosting.go.snapshot, found in git history at c8c6243ea41fc943690dc1144c2563d6d3fccf5a (the newest commit on HEAD whose internal/publicmaps/hosting.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/mapassets/assets.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/mapassets/assets.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

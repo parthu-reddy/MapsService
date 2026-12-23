@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "contract_revision": "1.0.0",
+ "request_bytes_inclusive": {"body":4096},
+ "request_content_coding":"unsupported_any_content_encoding_header_refused_415_before_body_read",
+ "mutation_origin":"exact_public_origin",
+ "csrf":"current_session_bound_proof",
+ "cors":"exact_configured_origins_reads_only_cross_origin_no_wildcards",
+ "process_budgets_per_minute":{"network":600,"identity_flow_per_network":60,"actor":240,"expensive_per_actor":60},
+ "network_authority":"socket_peer_ip_forwarded_headers_ignored",
+ "max_buckets":4096,
+ "idempotency":"durable_actor_and_key_hash_with_complete_command_body_hash_current_authority_on_replay",
+ "receipt":"event_id_resource_id_revision_epoch_no_cached_domain_payload",
+ "audit":"append_only_redacted_permission_events",
+ "outbox":"transactional_same_event_identity_at_least_once_consumer_deduplicates",
+ "retention":"operator_policy_required_before_archival_no_silent_key_expiry"
+}

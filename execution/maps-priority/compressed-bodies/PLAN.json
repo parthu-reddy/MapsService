@@ -183,7 +183,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P05/scenarios/P05-T028/compressed-bodies/manifest.json",
-          "sha256": "a6619f11b48db436a3a0bb94aca9ab02288d5f5eab51da1a239adc53487a2768"
+          "sha256": "3d706472f78ac61b758a6449a34dbd854a7738999f615f8835bcb4f9d4b9b778"
         }
       ]
     },
@@ -422,7 +422,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P15/scenarios/XC-T011/compressed-bodies/manifest.json",
-          "sha256": "938e29c9d5fda9131ebaf2e901411fba6ae84541155efb4a99831c58ed19fa64"
+          "sha256": "58266c94e3aec5caf3f04c29fc99d72950d653091413a7c0e7cc6eb45cf1d690"
         }
       ]
     }

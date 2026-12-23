@@ -13,13 +13,13 @@
     "execution/maps-priority/staging-nine/harness/boundary.py": "0fd81a47a25ce27f5021b8543f9eba4dee338b2d7822f92ac8cf9e7a8e9a1281",
     "execution/maps-priority/staging-nine/harness/test_boundary.py": "373fa171b16106f0a2ab5cd33416144bc4b71b96a6df371b05d59441bbacae75",
     "internal/platform/database/sql/bootstrap.sql": "44ca8baad16641943cdbc3ee067e9817d25f9660c7764fea2d1fe948bddefd2a",
-    "deploy/compose.production.json": "3ed54a59ed8f33d6dbde976debffce227de70636ca2e34263e9646fa51a142c5",
-    "deploy/pins/postgis.env": "7f78adfcd4fc057e1e5c2f546c004b45c561761b8f65c76a61fd36be4895c969",
-    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
-    "deploy/pins/caddy.env": "8bfc21950e4df9c54e3b4c400cb5ebcbd6ca5d881c2cc3f6fc0c6fa638c9e4f9",
-    "deploy/pins/gateway.env": "98cd983060ff140fa085f5450b8366fdfd8180ceb0ddc3a962fe4095abd12766",
-    "deploy/pins/app.env": "7cf2dbb25adcb5ca2ff7f6ec0becab30d5afd80d0b74a283674979174be70ce9",
-    "deploy/pins/tools.env": "9fce355872214bb23c37526d772e981a244145ad44913bb27d2a6f2208d47484",
+    "evidence/P15/P15-T007/inputs/deploy/compose.production.json.snapshot": "3ed54a59ed8f33d6dbde976debffce227de70636ca2e34263e9646fa51a142c5",
+    "evidence/P15/P15-T007/inputs/deploy/pins/postgis.env.snapshot": "7f78adfcd4fc057e1e5c2f546c004b45c561761b8f65c76a61fd36be4895c969",
+    "evidence/P15/P15-T007/inputs/deploy/pins/martin.env.snapshot": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "evidence/P15/P15-T007/inputs/deploy/pins/caddy.env.snapshot": "8bfc21950e4df9c54e3b4c400cb5ebcbd6ca5d881c2cc3f6fc0c6fa638c9e4f9",
+    "evidence/P15/P15-T007/inputs/deploy/pins/gateway.env.snapshot": "98cd983060ff140fa085f5450b8366fdfd8180ceb0ddc3a962fe4095abd12766",
+    "evidence/P15/P15-T007/inputs/deploy/pins/app.env.snapshot": "7cf2dbb25adcb5ca2ff7f6ec0becab30d5afd80d0b74a283674979174be70ce9",
+    "evidence/P15/P15-T007/inputs/deploy/pins/tools.env.snapshot": "9fce355872214bb23c37526d772e981a244145ad44913bb27d2a6f2208d47484",
     "evidence/deploy/oracle-staging/stack/20261214T030420Z-deploy.json": "ffa590dbc3dd4601a5dc6961c1169fc7b328f0377e9397bf8c37672451870016"
   },
   "artifacts": [
@@ -35,6 +35,13 @@
   "limitations": [
     "Bypass variants use the anonymous public actor; a signed-in non-privileged labouffe actor needs a real phone OTP and was not exercised.",
     "Direct TCP probes cover the ports listed in harness/boundary.py DIRECT_PORTS from one public vantage point.",
-    "Staging only; production_ready stays false."
+    "Staging only; production_ready stays false.",
+    "Input deploy/compose.production.json changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/compose.production.json.snapshot, found in git history at 173438ebbf88bf2c866373a98f648df68f1327a3 (the newest commit on HEAD whose deploy/compose.production.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/postgis.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/pins/postgis.env.snapshot, found in git history at afed523290dfbd2bbfde6db92afc2e2a5a0f22fb (the newest commit on HEAD whose deploy/pins/postgis.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/martin.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/pins/martin.env.snapshot, found in git history at 007663ef8ac7dd45b457c8c9591987a962243737 (the newest commit on HEAD whose deploy/pins/martin.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/caddy.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/pins/caddy.env.snapshot, found in git history at afed523290dfbd2bbfde6db92afc2e2a5a0f22fb (the newest commit on HEAD whose deploy/pins/caddy.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/gateway.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/pins/gateway.env.snapshot, found in git history at afed523290dfbd2bbfde6db92afc2e2a5a0f22fb (the newest commit on HEAD whose deploy/pins/gateway.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/app.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/pins/app.env.snapshot, found in git history at afed523290dfbd2bbfde6db92afc2e2a5a0f22fb (the newest commit on HEAD whose deploy/pins/app.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/tools.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/P15-T007/inputs/deploy/pins/tools.env.snapshot, found in git history at afed523290dfbd2bbfde6db92afc2e2a5a0f22fb (the newest commit on HEAD whose deploy/pins/tools.env has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

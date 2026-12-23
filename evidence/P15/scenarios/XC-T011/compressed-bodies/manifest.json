@@ -10,7 +10,7 @@
   "started_at_utc": "2026-12-03T08:08:15Z",
   "finished_at_utc": "2026-12-03T08:13:08Z",
   "inputs_sha256": {
-    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "evidence/P15/scenarios/XC-T011/compressed-bodies/inputs/cmd/maps-edge/main.go.snapshot": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
     "execution/maps-priority/compressed-bodies/harness/bodies.py": "d4772bde070927734d865f13e37468a674890c13b403d6a6c01e674435260382",
     "execution/maps-priority/compressed-bodies/harness/stack.py": "f6c56f661393388944a5e362f792c40d1b6e59046bdb3e8d5f61e8aabae53280",
     "execution/maps-priority/compressed-bodies/mutations.json": "d43fa7841eaf800a16cad41b0cc88d35a426f3bf1e85428527991bf77c284205",
@@ -22,7 +22,7 @@
     "internal/areas/repair_http.go": "3667f7f06d85efdb0e619e319cbd16477ba75aeb4c57f155fb16cda98f554d94",
     "internal/areas/replace_http.go": "eeb19004590a4ada77cce91ccbc6499f9e1a93b880a907496fc0f13b436549ac",
     "internal/areas/saved_http.go": "bb61942fb299ba49f67669e226255bc907c6a5756b3b12da92b75e900b3d70c7",
-    "internal/identity/edge_composition_test.go": "7fca204543a1a017d8d5389e30cddb729d212594a766413dcfb10de52ecb4f7c",
+    "evidence/P15/scenarios/XC-T011/compressed-bodies/inputs/internal/identity/edge_composition_test.go.snapshot": "7fca204543a1a017d8d5389e30cddb729d212594a766413dcfb10de52ecb4f7c",
     "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
     "internal/metadata/lifecycle_native_integration_test.go": "6d6f19d1556f5dde2ad71976c137418b2955a6f33851fff66784e15c8afd7c92",
     "internal/platform/httpapi/controls.go": "7051a4f6cd2d757ec52325b85fe470a33d94ee91b4ce99b48484600d5619b090"
@@ -67,6 +67,8 @@
   ],
   "limitations": [
     "Ingress was exercised through Caddy and ApiGateway on the owned stack for every body route of the edge inventory; the direct service path was exercised by the native PostGIS suites (area revisions and metadata editor), not by calling the edge container without the gateway.",
-    "Owned synthetic stack; not production readiness, source, data-rights or deployed-staging acceptance."
+    "Owned synthetic stack; not production readiness, source, data-rights or deployed-staging acceptance.",
+    "Input cmd/maps-edge/main.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T011/compressed-bodies/inputs/cmd/maps-edge/main.go.snapshot, found in git history at 4b5dff5ef79e8816f15ba886639eb5eb085d3607 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/edge_composition_test.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T011/compressed-bodies/inputs/internal/identity/edge_composition_test.go.snapshot, found in git history at 8b06bd8d57b5b5ac2228824e6cdf21574d5b0e8c (the newest commit on HEAD whose internal/identity/edge_composition_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

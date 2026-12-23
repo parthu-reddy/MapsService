@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "XC-T011",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 8fb087b, Go edge and PostGIS composition built from Maps ec678c864.",
+  "command": [
+    "python3",
+    "execution/maps-priority/compressed-bodies/harness/bodies.py"
+  ],
+  "started_at_utc": "2026-12-03T08:08:15Z",
+  "finished_at_utc": "2026-12-03T08:13:08Z",
+  "inputs_sha256": {
+    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "execution/maps-priority/compressed-bodies/harness/bodies.py": "d4772bde070927734d865f13e37468a674890c13b403d6a6c01e674435260382",
+    "execution/maps-priority/compressed-bodies/harness/stack.py": "f6c56f661393388944a5e362f792c40d1b6e59046bdb3e8d5f61e8aabae53280",
+    "execution/maps-priority/compressed-bodies/mutations.json": "d43fa7841eaf800a16cad41b0cc88d35a426f3bf1e85428527991bf77c284205",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "internal/areapublication/http.go": "3d826f46f463ec3cb4faf11f8bb1608e71899a7005d60654373efa1de854670b",
+    "internal/areas/admission.go": "3af7177eb75c4db556200de77c3f139f1880e4c9636de712794941a4f812427f",
+    "internal/areas/compressed_native_integration_test.go": "e8ab13af4d19dbf90ed6f5f6d2a6bc85e55c76cfd4f786e5481bfdce5220ecc2",
+    "internal/areas/editor.go": "d677733533ca188974b1d31f2642e16e6c13c27dbec6acbaa36e83affcac29fa",
+    "internal/areas/repair_http.go": "3667f7f06d85efdb0e619e319cbd16477ba75aeb4c57f155fb16cda98f554d94",
+    "internal/areas/replace_http.go": "eeb19004590a4ada77cce91ccbc6499f9e1a93b880a907496fc0f13b436549ac",
+    "internal/areas/saved_http.go": "bb61942fb299ba49f67669e226255bc907c6a5756b3b12da92b75e900b3d70c7",
+    "internal/identity/edge_composition_test.go": "7fca204543a1a017d8d5389e30cddb729d212594a766413dcfb10de52ecb4f7c",
+    "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
+    "internal/metadata/lifecycle_native_integration_test.go": "6d6f19d1556f5dde2ad71976c137418b2955a6f33851fff66784e15c8afd7c92",
+    "internal/platform/httpapi/controls.go": "7051a4f6cd2d757ec52325b85fe470a33d94ee91b4ce99b48484600d5619b090"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T011/compressed-bodies/observations.json",
+      "sha256": "00cbc3b55d3bfc88e9b8ddf4a7664bd0f4d7e9df07c8ee0435c8dbd0d2b14ce1"
+    },
+    {
+      "path": "execution/maps-priority/compressed-bodies/final/XC-T011-finished.txt",
+      "sha256": "fd9d79139b482c619647efdf754e24697e19ca41fe5f4e20cfbc74afaab0d11b"
+    },
+    {
+      "path": "execution/maps-priority/compressed-bodies/final/XC-T011-runtime.json",
+      "sha256": "00cbc3b55d3bfc88e9b8ddf4a7664bd0f4d7e9df07c8ee0435c8dbd0d2b14ce1"
+    },
+    {
+      "path": "execution/maps-priority/compressed-bodies/final/XC-T011-started.txt",
+      "sha256": "8d4150f53c4c1ae2c0b04c224fef66b69c78ea89a1f6009090740d08ee95b3e8"
+    },
+    {
+      "path": "execution/maps-priority/compressed-bodies/final/runtime.json",
+      "sha256": "9cb75e3b65441a58fde0d2c1f5bb8be0e45f8af4685c666f09ce855004401a02"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261203T081357.468581Z/report.json",
+      "sha256": "101fcf13888517d13389710352fb1bc0d19c521ed92ab9efb544b98cfe04d613"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261203T081357.468581Z/native-integration.stdout",
+      "sha256": "9767e171034304388c7bbe4489dc0315df289d71de4941b7cf30f49ae5b3067c"
+    },
+    {
+      "path": "evidence/P10/editor-native-runs/20261203T081528.912050Z/report.json",
+      "sha256": "d10b976f0ef8352512eb88a0a94364c3c334e66f510391706a711ee360b5e64f"
+    },
+    {
+      "path": "evidence/P10/editor-native-runs/20261203T081528.912050Z/native-integration.stdout",
+      "sha256": "da097a9d58dd39c92ce731d8595225a0ef09364aedb6f75c202fbc953715ff3b"
+    }
+  ],
+  "limitations": [
+    "Ingress was exercised through Caddy and ApiGateway on the owned stack for every body route of the edge inventory; the direct service path was exercised by the native PostGIS suites (area revisions and metadata editor), not by calling the edge container without the gateway.",
+    "Owned synthetic stack; not production readiness, source, data-rights or deployed-staging acceptance."
+  ]
+}

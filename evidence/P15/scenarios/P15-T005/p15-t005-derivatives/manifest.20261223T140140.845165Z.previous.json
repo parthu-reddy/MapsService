@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "P15-T005",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition built from Maps 2d45345.",
+  "command": [
+    "python3",
+    "execution/maps-priority/p15-t005-derivatives/harness/derivatives.py"
+  ],
+  "started_at_utc": "2026-11-26T01:31:22+00:00",
+  "finished_at_utc": "2026-11-26T01:34:29+00:00",
+  "inputs_sha256": {
+    "execution/maps-priority/p15-t005-derivatives/harness/derivatives.py": "c7fc6fdd3418517c85a2255d38489bccbc99f5a3b156b1892dd9e31aa90dd9df",
+    "execution/maps-priority/p15-t005-derivatives/harness/stack.py": "74aea70b12658152eac8f791dfd83ae96ec426426b2bbbd36581aa31d85b56bd",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "internal/edge/areas.go": "7ba23de8540ad5275933137f0d75afb02bbf3071338f3b135dfa3073cd6f0467",
+    "internal/edge/routing.go": "d4a288bc16c5b5e1ea5918c2b839f335ba6bf942e392665a3fb8eea8433f317b",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/edge/handler.go.snapshot": "bfe195e61ee138bc2d1e91fbe64c9369ed5bb5eaa97413971e57bb5a1d8223fe",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/handler.go.snapshot": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/jobs.go.snapshot": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
+    "internal/delivery/grants.go": "cce49aa99e2903b2c1928d43755ba9b0d887a6932c7a0fb899d342fd17a8f675",
+    "internal/areas/overlay.go": "6060f5d69b3c617f64cf31c62f95c458db0969e747fd50ce76256713b72dc331",
+    "internal/metadata/http.go": "3c1a73d04cb8bee5ec2e7965deafd4c759cd087da19a9de2ef57c8afdacd71b8",
+    "internal/metadata/enrichment.go": "46d756181a29c0494d2de8b4833459669ba1f609137e466e56c2b35954720ea1",
+    "internal/relations/private.go": "3b0f8b4be86d3df38a5f7953ba16fa342441c2b32ec50c07720641333c6f6933",
+    "internal/savedroutes/write_http.go": "06d5747256194ae27ec4b897b58e266b95ba1e1e74b778df5df2f8efd483b2e5",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/access/access.go.snapshot": "222dbbf265f0e4355f01adcd6fee3716457381fbb4b8a815f2cccd6ee94be19d",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/identity/java_relay.go.snapshot": "d4c6a74d363e762d487d19442942304c53ad8e2e34d719379ccc4102fb5b28ce",
+    "internal/identity/fixture_credential_test.go": "4da1ccf19c2ddebb120b536435cbaa42df6061ec5629184bdf763a60f923ceed",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot": "ddd09526c36332ac9357f07d0b88a172b1293217694dca70c9d0852e4f7dc80d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/observations.json",
+      "sha256": "9330325c7e45bc85c4a2c1252f0b47415a78aed0bc7849db5dbc75c8968ab7f4"
+    },
+    {
+      "path": "execution/maps-priority/p15-t005-derivatives/final-20261126T013122Z/P15-T005-runtime.json",
+      "sha256": "9330325c7e45bc85c4a2c1252f0b47415a78aed0bc7849db5dbc75c8968ab7f4"
+    },
+    {
+      "path": "execution/maps-priority/p15-t005-derivatives/final-20261126T013122Z/runtime-final.log",
+      "sha256": "59697300736aedc1258a38d718a06b1eb7e927d93cac679587c2ed1cfba03c04"
+    },
+    {
+      "path": "execution/maps-priority/p15-t005-derivatives/final-20261126T013122Z/runtime.json",
+      "sha256": "5e5c2cf875c107dd5c8a371739865a58510ae71113ccc6be4d07b1212acae581"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition; not production readiness, data-rights or publication-retention admission.",
+    "One edge replica and no shared HTTP cache exist in this composition; the cache assertions are the response headers (every private 200 says no-store, nothing protected is public or has max-age) and the byte-identity of public reads, not a CDN or replica fleet.",
+    "Maps has no tenant or organisation context in its source; the tenant variant sends two organisation header values on every ID-addressed request and asserts identical bodies.",
+    "The expired credential comes from the owned-fixture tool internal/identity/fixture_credential_test.go; IdentityService does not issue it.",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "The guard proofs (mutation-*.log) ran on the iteration stack, where the fixed publisher's per-phone OTP counter was cleared between runs (fixture-reset-1.txt); the evidence run used a fresh stack with no reset.",
+    "Input internal/identity/java_relay.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/identity/java_relay.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/access/access.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input cmd/maps-edge/main.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/delivery/jobs.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/jobs.go.snapshot, found in git history at 6fff9516be139fd17699e2f8b3aab12900ffbda9 (the newest commit on HEAD whose internal/delivery/jobs.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/edge/handler.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/edge/handler.go.snapshot, found in git history at 41d8bc76c5e07931494c2033d75162449b73d7ef (the newest commit on HEAD whose internal/edge/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/delivery/handler.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/handler.go.snapshot, found in git history at 0517e21f6339982199545015f9fc0d907b909d79 (the newest commit on HEAD whose internal/delivery/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

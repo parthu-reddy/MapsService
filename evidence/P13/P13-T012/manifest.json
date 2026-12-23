@@ -10,15 +10,15 @@
   "started_at_utc": "2026-11-15T03:22:21.675440+00:00",
   "finished_at_utc": "2026-11-15T03:22:41.640476+00:00",
   "inputs_sha256": {
-    "scripts/releasepool/native.py": "370fc95e6304c92e728e0beaec324a4b5a13a98f8311d1c3ec76c74a3c03775b",
+    "evidence/P13/P13-T012/inputs/scripts/releasepool/native.py.snapshot": "370fc95e6304c92e728e0beaec324a4b5a13a98f8311d1c3ec76c74a3c03775b",
     "internal/releasepool/native_integration_test.go": "447d14f8a96a52321d8f7f0d012ef67f2bef36a900f4131a99991825f680c923",
-    "internal/releasepool/native_metadata_integration_test.go": "b590b0764af37ef48ebcb77fa504bf137e39cbf7940619acb62e749e1c34e0c4",
+    "evidence/P13/P13-T012/inputs/internal/releasepool/native_metadata_integration_test.go.snapshot": "b590b0764af37ef48ebcb77fa504bf137e39cbf7940619acb62e749e1c34e0c4",
     "internal/releasepool/pool.go": "09a014c4adf92cfec671751b56712eb8597fa40fa30d1cfeb748bc8414721e7d",
-    "internal/releasepool/http.go": "05376e4c90deb9e08c7d972aeca2a0b0c8dcd5b11be9430c1b953f4695707e6c",
+    "evidence/P13/P13-T012/inputs/internal/releasepool/http.go.snapshot": "05376e4c90deb9e08c7d972aeca2a0b0c8dcd5b11be9430c1b953f4695707e6c",
     "internal/metadata/store.go": "a4d67ea5f312f58f652cf15687cabb5d4cb367ca05c552af63e811da83e8a0c7",
     "evidence/P13/P13-T012/inputs/internal/metadata/http.go.snapshot": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
     "evidence/P13/P13-T012/inputs/internal/access/access.go.snapshot": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
-    "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d"
+    "evidence/P13/P13-T012/inputs/config/toolchain/stack-images.json.snapshot": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d"
   },
   "artifacts": [
     {
@@ -29,6 +29,10 @@
   "limitations": [
     "Owned synthetic graph and release authority. Retention uses the controlled clock and actors are fixed by the local fixture.",
     "Input internal/metadata/http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/internal/metadata/http.go.snapshot, found in git history at 6737b1789a4cae06c8be94360dfc9aac868429b7 (the newest commit on HEAD whose internal/metadata/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
-    "Input internal/access/access.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/internal/access/access.go.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose internal/access/access.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+    "Input internal/access/access.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/internal/access/access.go.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose internal/access/access.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input scripts/releasepool/native.py changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/scripts/releasepool/native.py.snapshot, found in git history at 2bef195e53be641d21b78fec78767ae53757cd34 (the newest commit on HEAD whose scripts/releasepool/native.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/releasepool/native_metadata_integration_test.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/internal/releasepool/native_metadata_integration_test.go.snapshot, found in git history at 2bef195e53be641d21b78fec78767ae53757cd34 (the newest commit on HEAD whose internal/releasepool/native_metadata_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/releasepool/http.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/internal/releasepool/http.go.snapshot, found in git history at c8c6243ea41fc943690dc1144c2563d6d3fccf5a (the newest commit on HEAD whose internal/releasepool/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input config/toolchain/stack-images.json changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P13/P13-T012/inputs/config/toolchain/stack-images.json.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose config/toolchain/stack-images.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "P15-T024",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway fa19d80, Go edge and PostGIS composition built from Maps a6d6220b4.",
+  "command": [
+    "python3",
+    "execution/maps-priority/release-admin/harness/hosting.py"
+  ],
+  "started_at_utc": "2026-11-27T09:30:58.409803+00:00",
+  "finished_at_utc": "2026-11-27T09:31:33.148856+00:00",
+  "inputs_sha256": {
+    "apps/web/package-lock.json": "c2b3bd6f817cbb102fb4172f9dd7b4122c2e1aa9d8a781c9dc6330a3b9f7f9f8",
+    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "cmd/maps-machine-credential/main.go": "f6cee3a3cb47e18fdc9b47e36f4505342f8796bb1b4df1ae1e2f39698d8a9a1e",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/release-admin/harness/gateway_mutations.json": "cbad806f91396b84f3a9a8912e488d2d193cdadb4388d929b8e3b7e3447888fe",
+    "execution/maps-priority/release-admin/harness/hosting.py": "a1b428a816c1a4f310a324251e9137d34036cc9157f27276e2e0ff5a55748527",
+    "execution/maps-priority/release-admin/harness/render.mjs": "c6614648be803715fb24135c6b9ce7576475d8f8235abf671e8acf504646579d",
+    "execution/maps-priority/release-admin/harness/stack.py": "64f8bd5f2925daf8aa639fd97f391bc1a9c793f5e2fd11cf17b953a4b922698c",
+    "execution/maps-priority/release-admin/mutations-gateway-2/mutations.json": "5197be0da340218c7c1d4122ded04e70e6a07b65fad4163d0f425e21cf3339ed",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/delivery/handler.go.snapshot": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/jobs.go": "cc37054bed4348ef2dfbead0ba22250381a60626ce053e8da5f992687b66a2a5",
+    "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
+    "internal/machinecredentials/lifecycle.go": "990926beb38adfa18e4658f0f2ea0208416debd0c4061109ac40d3db09ff12c5",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/mapassets/assets.go.snapshot": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/P15-T024/release-admin/observations.json",
+      "sha256": "5b2c26363d22a031647345ebee11e03f2602d2a14d7a3e24ed4d909296c04c09"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P15-T024-final.log",
+      "sha256": "c54d5d433908f0e058592647ef65772d5111ab3c8142a7ae912676f5b43c6932"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P15-T024-finished.txt",
+      "sha256": "09cdcc5504650f007092a77d46da0631bd53de708fab9f4485cee360991e5585"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P15-T024-render.json",
+      "sha256": "c1c023e9bc48a17c8c59161b809ed7d4c3c195fbc888bbec7f72a9d445f0e91b"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P15-T024-render.png",
+      "sha256": "e202a6fe4ea30ff00cd2dc5f706f7e6e27397f7f67bca2862bc96016d419ff2f"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P15-T024-runtime.json",
+      "sha256": "5b2c26363d22a031647345ebee11e03f2602d2a14d7a3e24ed4d909296c04c09"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P15-T024-started.txt",
+      "sha256": "93ac0916dfa2863caa57a514f10b578e3d2a5638c302879451aa21e2b5a13dab"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/runtime.json",
+      "sha256": "bddf7bfe2a5e4bd3879934470b044a78d464684164fe096a12ff77c41ac6a84f"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic public snapshot and asset bundle; the local Caddy CA is a fixture TLS exception (the browser ignores its certificate), not production TLS acceptance.",
+    "Machine credentials are internal worker credentials only (INPUT-DECISIONS P15-T024: no external credential API). The CLI ran inside the owned database container with the operator DSN.",
+    "The machine client and its per-minute quota were set in SQL by the harness (operator provisioning); the quota window was advanced in SQL instead of waiting a minute.",
+    "One Chromium headless renderer (Playwright 1.64.1); other engines and physical devices are not covered by this receipt.",
+    "Input internal/delivery/handler.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/delivery/handler.go.snapshot, found in git history at 0517e21f6339982199545015f9fc0d907b909d79 (the newest commit on HEAD whose internal/delivery/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/mapassets/assets.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/mapassets/assets.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/publicmaps/hosting.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot, found in git history at c8c6243ea41fc943690dc1144c2563d6d3fccf5a (the newest commit on HEAD whose internal/publicmaps/hosting.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

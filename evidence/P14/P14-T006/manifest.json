@@ -22,7 +22,7 @@
     "scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
     "scripts/performance/web-validators.mjs": "6d25ababf3f9c4d57e69da80b51b1bd8938cadd30d7bd49167020a3ca3b94670",
     "scripts/performance/load_users.py": "65836796e1041541d058691627268fe844432564bad452ac7c7c8f87db7cadf3",
-    "scripts/performance/load_users_vm.py": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
+    "evidence/P14/P14-T006/inputs/scripts/performance/load_users_vm.py.snapshot": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
     "scripts/performance/p14_keeper.py": "6e34acad5e6a39a71f3e1f4622d294663582f4efbc71116107904e00e9ebef21",
     "evidence/P14/P14-T006/inputs/tests/performance/test_p14_oracle.py.snapshot": "4d71296174283ecedb69e93d6c59d49c34cb309d42c2b8b735d46d734341fdfc",
     "evidence/P14/P14-T006/inputs/tests/performance/test_p14_t006_oracle.py.snapshot": "b2b6c8187820da13b6aa72561169e2b394fedf810ed5bd8157a3908283b96952",
@@ -44,10 +44,10 @@
     "evidence/P14/P14-T006/inputs/deploy/pins/valhalla.env.snapshot": "43df1ea6279acb52d0fce1f1b96b313bb865e79631dee710b0f239b4198324d5",
     "evidence/P14/P14-T006/inputs/deploy/pins/caddy.env.snapshot": "d5993de04f0bd44f60bf6849993b1e33a875b31fd4ee2774636677b693c1485b",
     "evidence/P14/P14-T006/inputs/deploy/pins/postgis.env.snapshot": "b8a7aba15954d901a65296b11e144054fcb0100680217987f6f99a3290fb8c36",
-    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "evidence/P14/P14-T006/inputs/deploy/pins/martin.env.snapshot": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
     "evidence/P14/P14-T006/inputs/deploy/pins/public.env.snapshot": "fa9163812f699e2f5e92d974f58c24238e5f9c10ea05c337449d63849a390789",
     "evidence/P14/P14-T006/inputs/deploy/pins/nominatim.env.snapshot": "bba302a0382c22aef7eb81f61a2e159632c058b9758b8f7748653a6b1a3e1b6f",
-    "deploy/Caddyfile.cloudflare": "223ae5c2df1c66b997615b181e95f2fd773ecba634773eea14a531c4e15cbd8f"
+    "evidence/P14/P14-T006/inputs/deploy/Caddyfile.cloudflare.snapshot": "223ae5c2df1c66b997615b181e95f2fd773ecba634773eea14a531c4e15cbd8f"
   },
   "artifacts": [
     {
@@ -337,6 +337,9 @@
     "Input deploy/pins/caddy.env changed after this run (a later commit changed or split this file; FasterPipeline phase 2 split tests/performance/p14-load.test.mjs into one file per procedure). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/pins/caddy.env.snapshot, found in git history at 8a80d00bf127707487818d166d78165349ca788a (the newest commit on HEAD whose deploy/pins/caddy.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
     "Input deploy/pins/postgis.env changed after this run (a later commit changed or split this file; FasterPipeline phase 2 split tests/performance/p14-load.test.mjs into one file per procedure). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/pins/postgis.env.snapshot, found in git history at 8a80d00bf127707487818d166d78165349ca788a (the newest commit on HEAD whose deploy/pins/postgis.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
     "Input deploy/pins/public.env changed after this run (a later commit changed or split this file; FasterPipeline phase 2 split tests/performance/p14-load.test.mjs into one file per procedure). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/pins/public.env.snapshot, found in git history at 8a80d00bf127707487818d166d78165349ca788a (the newest commit on HEAD whose deploy/pins/public.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
-    "Input deploy/pins/nominatim.env changed after this run (a later commit changed or split this file; FasterPipeline phase 2 split tests/performance/p14-load.test.mjs into one file per procedure). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/pins/nominatim.env.snapshot, found in git history at 8a80d00bf127707487818d166d78165349ca788a (the newest commit on HEAD whose deploy/pins/nominatim.env has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+    "Input deploy/pins/nominatim.env changed after this run (a later commit changed or split this file; FasterPipeline phase 2 split tests/performance/p14-load.test.mjs into one file per procedure). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/pins/nominatim.env.snapshot, found in git history at 8a80d00bf127707487818d166d78165349ca788a (the newest commit on HEAD whose deploy/pins/nominatim.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input scripts/performance/load_users_vm.py changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/scripts/performance/load_users_vm.py.snapshot, found in git history at ff243a073d1347fcc0b27087b72c72e9b8c6dc37 (the newest commit on HEAD whose scripts/performance/load_users_vm.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/pins/martin.env changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/pins/martin.env.snapshot, found in git history at 007663ef8ac7dd45b457c8c9591987a962243737 (the newest commit on HEAD whose deploy/pins/martin.env has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/Caddyfile.cloudflare changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P14/P14-T006/inputs/deploy/Caddyfile.cloudflare.snapshot, found in git history at 42eae8e9169d29508e143e3e77c75caf7fe12551 (the newest commit on HEAD whose deploy/Caddyfile.cloudflare has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

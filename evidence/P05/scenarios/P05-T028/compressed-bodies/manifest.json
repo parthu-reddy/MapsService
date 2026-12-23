@@ -10,12 +10,12 @@
   "started_at_utc": "2026-12-03T08:06:15Z",
   "finished_at_utc": "2026-12-03T08:08:15Z",
   "inputs_sha256": {
-    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "evidence/P05/scenarios/P05-T028/compressed-bodies/inputs/cmd/maps-edge/main.go.snapshot": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
     "execution/maps-priority/compressed-bodies/harness/bodies.py": "d4772bde070927734d865f13e37468a674890c13b403d6a6c01e674435260382",
     "execution/maps-priority/compressed-bodies/harness/stack.py": "f6c56f661393388944a5e362f792c40d1b6e59046bdb3e8d5f61e8aabae53280",
     "execution/maps-priority/compressed-bodies/mutations.json": "d43fa7841eaf800a16cad41b0cc88d35a426f3bf1e85428527991bf77c284205",
     "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
-    "internal/edge/areas.go": "7ba23de8540ad5275933137f0d75afb02bbf3071338f3b135dfa3073cd6f0467",
+    "evidence/P05/scenarios/P05-T028/compressed-bodies/inputs/internal/edge/areas.go.snapshot": "7ba23de8540ad5275933137f0d75afb02bbf3071338f3b135dfa3073cd6f0467",
     "internal/edge/routing.go": "d4a288bc16c5b5e1ea5918c2b839f335ba6bf942e392665a3fb8eea8433f317b",
     "internal/identity/java_area_contract_test.go": "787c42247975631a0ad4d563dad101e233a9aed7238abafeea5ee0d2c76a5db7",
     "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
@@ -46,6 +46,8 @@
   "limitations": [
     "Owned synthetic stack; the gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
     "The compressed variant uses gzip, the only coding the product accepts (user decision 3 December 2026); other codings are refused 415 and are not part of the procedure.",
-    "Not production readiness, source, data-rights or deployed-staging acceptance."
+    "Not production readiness, source, data-rights or deployed-staging acceptance.",
+    "Input cmd/maps-edge/main.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T028/compressed-bodies/inputs/cmd/maps-edge/main.go.snapshot, found in git history at 4b5dff5ef79e8816f15ba886639eb5eb085d3607 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/edge/areas.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T028/compressed-bodies/inputs/internal/edge/areas.go.snapshot, found in git history at 69dbe498db9c13b5b06cd6df9c3e5c8cc1f96cae (the newest commit on HEAD whose internal/edge/areas.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

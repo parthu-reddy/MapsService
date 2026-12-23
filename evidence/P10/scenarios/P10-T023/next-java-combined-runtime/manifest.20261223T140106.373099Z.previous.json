@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "P10-T023",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+  "command": [
+    "python3",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py"
+  ],
+  "started_at_utc": "2026-11-25T11:28:50+00:00",
+  "finished_at_utc": "2026-11-25T11:35:53+00:00",
+  "inputs_sha256": {
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/next-java-combined-runtime/harness/stack.py": "aa4b2568417d756bf3120154d03b1e0c38d844e8e86659fc16862b9452760b29",
+    "execution/maps-priority/next-java-combined-runtime/runtime.json": "56c5105b220a6ff9530eeb614120b90617bd5d5f00fb2c41c56a237b415e460c",
+    "internal/edge/areas.go": "7ba23de8540ad5275933137f0d75afb02bbf3071338f3b135dfa3073cd6f0467",
+    "internal/edge/routing.go": "d4a288bc16c5b5e1ea5918c2b839f335ba6bf942e392665a3fb8eea8433f317b",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/edge/handler.go.snapshot": "bfe195e61ee138bc2d1e91fbe64c9369ed5bb5eaa97413971e57bb5a1d8223fe",
+    "internal/delivery/grants.go": "cce49aa99e2903b2c1928d43755ba9b0d887a6932c7a0fb899d342fd17a8f675",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot": "d4c6a74d363e762d487d19442942304c53ad8e2e34d719379ccc4102fb5b28ce",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot": "45147f0db9d28d66601cba92cce3c639b1934bd1107b84783800adbda6664459",
+    "internal/identity/fixture_credential_test.go": "4da1ccf19c2ddebb120b536435cbaa42df6061ec5629184bdf763a60f923ceed",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot": "a4b0cc5e4463bdb502ea3bb09f89c731b3bebc126bdf6784520f02287af77c8e",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/access/access.go.snapshot": "222dbbf265f0e4355f01adcd6fee3716457381fbb4b8a815f2cccd6ee94be19d",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/mapassets/assets.go.snapshot": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
+    "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot": "ddd09526c36332ac9357f07d0b88a172b1293217694dca70c9d0852e4f7dc80d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/observations.json",
+      "sha256": "ca1becd29beb6f35653ddfd90a0b6412940806dc2ca15d6e6b9c1ede651e01fb"
+    },
+    {
+      "path": "execution/maps-priority/next-java-combined-runtime/final-20261125T112850Z/runtime-summary.json",
+      "sha256": "5a3556d03c082b5f24c080a6dd2e9fcdae14960d6a255e5379a7fd9b10fda1ba"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition; not production readiness.",
+    "Forged and expired credentials come from the owned-fixture tool internal/identity/fixture_credential_test.go, which re-signs a live relay's claims with one targeted change; IdentityService does not issue them.",
+    "Key rotation is a configuration change plus IdentityService restart; the identity outage is a docker pause of the owned identity container, not a host or network partition.",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "Input internal/metadata/http.go changed after this run (BoundBody lost its expanded-limit parameter when compressed request-body support was removed, 25 November 2026). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot, retrieved from git HEAD. The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/java_relay.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/java_store.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/access/access.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input cmd/maps-edge/main.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/metadata/lifecycle.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/metadata/lifecycle.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/edge/handler.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/edge/handler.go.snapshot, found in git history at 41d8bc76c5e07931494c2033d75162449b73d7ef (the newest commit on HEAD whose internal/edge/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/mapassets/assets.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/mapassets/assets.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

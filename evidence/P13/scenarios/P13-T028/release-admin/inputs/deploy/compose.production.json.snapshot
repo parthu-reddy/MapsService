@@ -1,0 +1,481 @@
+{
+  "services": {
+    "secrets-init": {
+      "image": "${MAPS_POSTGIS_IMAGE:?pinned database required}",
+      "restart": "no",
+      "user": "0:0",
+      "network_mode": "none",
+      "entrypoint": [
+        "sh",
+        "/install-secrets.sh"
+      ],
+      "volumes": [
+        "${MAPS_REPO_ROOT:?repository path required}/deploy/install-secrets.sh:/install-secrets.sh:ro",
+        "${MAPS_RUNTIME_DIR:?runtime directory required}/private:/source:ro",
+        "edge_secrets:/edge",
+        "gateway_secrets:/gateway",
+        "database_tls:/database",
+        "security_journal:/journal"
+      ]
+    },
+    "proxy": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_PROXY_IMAGE:?pinned proxy required}",
+      "cap_add": [
+        "NET_BIND_SERVICE"
+      ],
+      "mem_limit": "160m",
+      "cpus": 0.5,
+      "ports": [
+        "${MAPS_PROXY_HTTP_BIND:-80}:80",
+        "${MAPS_PROXY_HTTPS_BIND:-443}:443"
+      ],
+      "networks": [
+        "ingress"
+      ],
+      "environment": {
+        "MAPS_PUBLIC_HOST": "${MAPS_PUBLIC_HOST:?public host required}"
+      },
+      "volumes": [
+        "${MAPS_RUNTIME_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro",
+        "${MAPS_RUNTIME_DIR}/web:/srv:ro",
+        "proxy_data:/data"
+      ],
+      "tmpfs": [
+        "/config:rw,nosuid,size=16m"
+      ],
+      "depends_on": {
+        "gateway": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "gateway": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_GATEWAY_IMAGE:?pinned gateway required}",
+      "mem_limit": "896m",
+      "cpus": 1,
+      "networks": [
+        "ingress",
+        "app"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "volumes": [
+        "gateway_secrets:/run/maps:ro"
+      ],
+      "environment": {
+        "SPRING_PROFILES_ACTIVE": "maps",
+        "SPRING_CLOUD_CONFIG_ENABLED": "false",
+        "MAPS_PUBLIC_ORIGIN": "${MAPS_PUBLIC_ORIGIN:?public origin required}",
+        "MAPS_GATEWAY_TRUSTED_PROXIES": "172.30.240.0/24",
+        "MAPS_EDGE_URI": "https://edge:8780",
+        "MAPS_PUBLIC_URI": "http://public:8792",
+        "MAPS_ASSETS_URI": "http://assets:8793",
+        "MAPS_POSTAL_URI": "http://spatial:8781",
+        "MAPS_GATEWAY_TLS_KEY_STORE": "file:/run/maps/gateway-client.p12",
+        "MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD": "${MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD:?gateway key store password required}",
+        "MAPS_GATEWAY_TLS_TRUST_CERTIFICATES": "file:/run/maps/edge-ca.pem",
+        "MAPS_GATEWAY_CLIENT_KEY_SECRET": "${MAPS_GATEWAY_CLIENT_KEY_SECRET:?gateway client key secret required}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget --spider -q http://localhost:9080/actuator/health || exit 1"
+        ],
+        "interval": "5s",
+        "timeout": "4s",
+        "retries": 30,
+        "start_period": "60s"
+      },
+      "depends_on": {
+        "edge": {
+          "condition": "service_started"
+        },
+        "spatial": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "edge": {
+      "restart": "unless-stopped",
+      "stop_grace_period": "25s",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_APP_IMAGE:?pinned application required}",
+      "entrypoint": [
+        "/maps-edge"
+      ],
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app",
+        "data",
+        "identity_egress"
+      ],
+      "volumes": [
+        "edge_secrets:/run/maps:ro",
+        "security_journal:/run/maps-journal"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8780",
+        "MAPS_JAVA_IDENTITY_CONFIG": "/run/maps/java-adapter.json",
+        "MAPS_PRIVATE_AREAS_CONFIG": "${MAPS_PRIVATE_AREAS_CONFIG:-}",
+        "MAPS_PRIVATE_ROUTING_CONFIG": "${MAPS_PRIVATE_ROUTING_CONFIG:-}",
+        "MAPS_TERRAIN_CONFIG": "${MAPS_TERRAIN_CONFIG:-}",
+        "MAPS_RELEASE_ADMIN_CONFIG": "${MAPS_RELEASE_ADMIN_CONFIG:-}",
+        "MAPS_ROUTING_UPSTREAM": "http://routing:8782",
+        "MAPS_SECURITY_JOURNAL_DIR": "/run/maps-journal",
+        "MAPS_SECURITY_JOURNAL_KEY_FILE": "/run/maps/security-journal-key",
+        "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}"
+      },
+      "depends_on": {
+        "secrets-init": {
+          "condition": "service_completed_successfully"
+        },
+        "database": {
+          "condition": "service_healthy"
+        },
+        "routing": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "spatial": {
+      "restart": "unless-stopped",
+      "stop_grace_period": "25s",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_APP_IMAGE}",
+      "entrypoint": [
+        "/maps-spatial"
+      ],
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app",
+        "data"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8781"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/maps-probe",
+          "http://127.0.0.1:8781/healthz"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 20,
+        "start_period": "3s"
+      }
+    },
+    "routing": {
+      "restart": "unless-stopped",
+      "stop_grace_period": "25s",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_APP_IMAGE}",
+      "entrypoint": [
+        "/maps-routing"
+      ],
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app",
+        "data"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8782"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/maps-probe",
+          "http://127.0.0.1:8782/healthz"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 20,
+        "start_period": "3s"
+      }
+    },
+    "public": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_PUBLIC_IMAGE:?public maps image required}",
+      "profiles": [
+        "map-data"
+      ],
+      "mem_limit": "256m",
+      "cpus": 0.5,
+      "networks": [
+        "app"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8792",
+        "MAPS_PUBLIC_CONFIG": "/data/public.json"
+      },
+      "volumes": [
+        "${MAPS_RUNTIME_DIR}/public-maps:/data:ro"
+      ],
+      "depends_on": {
+        "martin": {
+          "condition": "service_started"
+        }
+      }
+    },
+    "assets": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_ASSETS_IMAGE:?map assets image required}",
+      "profiles": [
+        "map-data"
+      ],
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8793",
+        "MAPS_ASSETS_CONFIG": "/data/assets.json"
+      },
+      "volumes": [
+        "${MAPS_RUNTIME_DIR}/map-assets:/data:ro"
+      ]
+    },
+    "martin": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_MARTIN_IMAGE:?pinned Martin required}",
+      "profiles": [
+        "map-data"
+      ],
+      "mem_limit": "256m",
+      "cpus": 0.5,
+      "networks": [
+        "app",
+        "data"
+      ],
+      "command": [
+        "--config",
+        "/martin.yaml"
+      ],
+      "environment": {
+        "MAPS_MARTIN_DSN": "${MAPS_MARTIN_DSN:?Martin database connection required}"
+      },
+      "volumes": [
+        "${MAPS_REPO_ROOT}/deploy/publicmaps/martin.yaml:/martin.yaml:ro"
+      ],
+      "depends_on": {
+        "database": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "database": {
+      "image": "${MAPS_POSTGIS_IMAGE}",
+      "restart": "unless-stopped",
+      "mem_limit": "768m",
+      "cpus": 1,
+      "pids_limit": 256,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "command": [
+        "postgres",
+        "-c",
+        "ssl=on",
+        "-c",
+        "ssl_cert_file=/run/tls/database-server.pem",
+        "-c",
+        "ssl_key_file=/run/tls/database-server-key.pem"
+      ],
+      "environment": {
+        "POSTGRES_DB": "maps",
+        "POSTGRES_USER": "maps_bootstrap",
+        "POSTGRES_PASSWORD_FILE": "/run/secrets/database_password"
+      },
+      "secrets": [
+        "database_password"
+      ],
+      "networks": [
+        "data"
+      ],
+      "volumes": [
+        "database:/var/lib/postgresql",
+        "database_tls:/run/tls:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "maps_bootstrap",
+          "-d",
+          "maps"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 30,
+        "start_period": "10s"
+      },
+      "depends_on": {
+        "secrets-init": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    }
+  },
+  "networks": {
+    "ingress": {
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.240.0/24"
+          }
+        ]
+      }
+    },
+    "app": {
+      "internal": true
+    },
+    "data": {
+      "internal": true
+    },
+    "identity_egress": {}
+  },
+  "volumes": {
+    "database": {},
+    "proxy_data": {},
+    "edge_secrets": {},
+    "gateway_secrets": {},
+    "database_tls": {},
+    "security_journal": {}
+  },
+  "secrets": {
+    "database_password": {
+      "file": "${MAPS_RUNTIME_DIR}/private/database_password"
+    }
+  }
+}

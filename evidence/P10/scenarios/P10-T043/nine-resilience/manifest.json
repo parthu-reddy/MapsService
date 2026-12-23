@@ -18,7 +18,7 @@
     "internal/graphupgrade/worker.go": "7f7abba98c14725c6b266e598d44c4f41953d87a1bcc023318b85da6b461980c",
     "internal/routingcontrols/compiler.go": "3ade31a739045c70d91e09756ef1e90dfd816b9ca2e61fbfa41d7a0cd6453be4",
     "internal/routingcontrols/store.go": "84ea41a91be20cb5bf3b80ccd16b0ebf2d8f339f9710834f91cac57d2b916c17",
-    "scripts/graphupgrade/probe.py": "d20700d032fa05eaa33b3a04c4f68cb4b25143254a5552d6de67741ade3efc87"
+    "evidence/P10/scenarios/P10-T043/nine-resilience/inputs/scripts/graphupgrade/probe.py.snapshot": "d20700d032fa05eaa33b3a04c4f68cb4b25143254a5552d6de67741ade3efc87"
   },
   "artifacts": [
     {
@@ -44,6 +44,7 @@
   ],
   "limitations": [
     "Two engine-built synthetic graphs G1/G2 in the probe's own owned native fixture, not the two-edge stack; not a production graph release.",
-    "Retains the probe report and its policy-graph compatibility artifact; the probe's evidence directory is listed in steps.json."
+    "Retains the probe report and its policy-graph compatibility artifact; the probe's evidence directory is listed in steps.json.",
+    "Input scripts/graphupgrade/probe.py changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P10/scenarios/P10-T043/nine-resilience/inputs/scripts/graphupgrade/probe.py.snapshot, found in git history at 68f973dc300f16fc89dca336db7cf6976ba8b6ee (the newest commit on HEAD whose scripts/graphupgrade/probe.py has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

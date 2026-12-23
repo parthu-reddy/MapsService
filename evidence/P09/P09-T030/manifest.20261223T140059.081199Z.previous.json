@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "id": "P09-T030",
+  "status": "passed",
+  "scope": "240independent dated-source route/profile cases across6India observation strata, short/long/dense/unreachable workloads, complete returned-source-path predicates and bounded actual Go admission-queue/resource acceptance. Local corpus-only source admission; broader source/production gates unchanged.",
+  "command": [
+    ".tools/postal-math/bin/python",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/review_retained.py",
+    "--output",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/technical-review-first.json"
+  ],
+  "started_at_utc": "2026-11-03T11:18:36.249238+00:00",
+  "finished_at_utc": "2026-11-03T11:41:07.035840+00:00",
+  "inputs_sha256": {
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/historical-code-bindings.json": "8645bdc5df817074a8c97a73aa275eaa88efa8cc0560cac287eb6c58c19c1251",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/report.json": "1f1002ddc09800a9b1252daf972d9b52470f378c415bc8f9b83c70a3ce77d8d0",
+    "scripts/national/stratified_source_references.py": "31504ca52f6377dc18deec1efc8c71711e37c03334c14dc524c8da573c822d6b",
+    "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/india-261018.osm.pbf": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/stratified-candidates.json": "d231ccae4de83b856f64d272f7b0d2e0f4050b831c55707fd9a3d811e7bb6208",
+    "scripts/national/routing_samples_indexed.py": "8eb68416dca1c71580437118e9f954795eda3212d840fdc7b2abc12a5aa820ba",
+    "scripts/national/routing_samples.py": "3480791bff8195d90e27edc78e11b07e6f7dff953c34b786721661dd1843bc9b",
+    "scripts/national/verify_routing.py": "323a03c7547fafff3404031865bef89615a69a73562a27dc29e5537c8af867d1",
+    "experiments/P02/topology/requirements-postal-math.lock": "a2565c25e9a99f974873b74aefcf045dfec54287ceaac2accbbfee472f860f29",
+    "experiments/P02/requirements-tools-darwin-arm64.lock": "8a8f89dbf6b65216da9ee5eb3a2a6c71e97bdc524b35c07f1a919ed30b9905df",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/filtered-original-records.json": "0591896090837faa812570f6f9c6e5df210b0a7f7d0a16a3561dae231c2d719f",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/source-excerpts.json": "b8dbe1b774e5d0794b3af441a4622a904ad47471061d9f4b6598cddc82946055",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-14.json": "0f9ea2ca06989dea26aecd3921a401b7b838ad6bcb0397943782104d4148dbe9",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-02.json": "bcddde4d879340fcfeb7dc5e14fd6c49dbde84cd903b0c00fc1c5b052362f23d",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/source-reference-index.json": "7594659665019ea82d4e0b03c559d63d8326cfee9e2c6d5ddb6ed302c144beff",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-03.json": "246e14680135f3a75bf56d170abd25b493a59fad55c5754690efd87b8082d4e0",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-12.json": "0cfea1abc4e29f286c0070e3c9a6bea983341150ff036b003eabdcb6e4281a2a",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-04.json": "2308da87e1fedeb239fe7b7bd9503137a0fc2853c91f9698287c10b35da0c224",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-08.json": "70462e05d05eeed93bd85974ecdcfa85c508d1ba85c3960f1349393122b00805",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-09.json": "a2858904ebe1f89c624dc6d0d5cbbec253b7d4c758115660644c1161ab1dd54c",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-05.json": "c4dd1bde4e402ce12f3afb2c175dae76997836ca63cbf57ec23a807c4ebb7575",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-13.json": "d76adf7ec40846672156d2b84d91ff00169727b76f144844af9f459748771b5f",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-06.json": "4f401a512f832c62b70d56bc9e21f8984922e0e7c9c556944b689361d99ac68d",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-10.json": "187027137e0b960d9bc646ef2fbd38141c4236938552144ffaa75e01f0967e3e",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-11.json": "77bf88da072fa0304f75b8a4d2267c6622eb3cfce0074f85becad3db574fa0f9",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-07.json": "f2b49eaa5a9784983c1c8edc571c2201388fdc5dfec64c46c02615767e581ff3",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/source-expectations.json": "7dea7a260d280ba0cef3f8ea38bb51ab668b4bf4b6cbaba5c80ce078183a241b",
+    "evidence/acceptance/pending-maps/20261103T014753.566120Z/routing-references-second/corpus-01.json": "f3d3127f5c0dd89a3a338e3dd1d710cac857619dd5eb624befad63e6a4e71ada",
+    "evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-native-final/report.json": "50d10a5753ca5ead9cd527076a877b5fcb4c88ca2b9b8fb5478b88c2429b6c7b",
+    "scripts/national/reviewed_routes.py": "1e0a521aafa2bf09deeba3660ef77d5ac57fd1902457bdbca4ca3375d4851799",
+    "evidence/P09/P09-T030/inputs/scripts/dev/owned_process.py.snapshot": "53470a56785d786670c7f7919f1cf1acb9b6461ca9219c67b049e60064beb019",
+    "tools/source_intake.py": "aabdac4df50fd30f010a1993aa5de6f5960df08c8257142b298d7419b3adb3b3",
+    "evidence/P09/P09-T030/inputs/tools/phase0_contracts.py.snapshot": "f45976d63def4752c9ef1bdcaf12be4f40f889788e873a1648c8384d6a9f7c06",
+    "config/operator/national-routing.local.stage-isolated.policy.json": "fb375cc0f9abd8283aeb1a6694a63e157b663a1505535dd6d0f879c2f83c188f",
+    ".tools/national/india-routing/20261029T-stage-isolated-attempt/build.json": "ac0426623c8aefa8334dfd00ddf6fe60b41dce130931eb4c32307ad753e10039",
+    "contracts/schemas/source-manifest.schema.json": "46b812e2b71d765cee4709f0f68716f9112de3f73e625d323c14af3576ee32b1",
+    "evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-native-final/prepared-corpus.json": "bac2db4052208f36f3eb71dca2f7f0df98874657fe40b7c1e369a635e505c753",
+    "evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-native-final/native.stdout": "20d1ffb592320d0d4b2db6e4a9d5d0c9a51f8275c84799ff02273f66658a45e2",
+    "evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-native-final/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-expanded-source-final/report.json": "254e4f3531b69bc8c237d061a8219884ca9c9a825a028c9613655be2db8d086f",
+    "scripts/national/corridor_qa.py": "15747bf9400200e0128de1b3f792da5c2f013adb47d4c3393aa5f61c09e2a7ae",
+    "scripts/national/corridor_references.py": "57b841fdcae3d2bce78b1d29b700e654477c7b132303ea5e79a7102ae9c75674",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-source-corpus-expanded.json": "d77c37ecefeb66c8a73697141388abe97f1e06eb3c71d8c6c29db7fa3cbdb74f",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/complete-long-source-records.json": "3cb4b5469ab044a1c980c1d0ec86a08b5568d7a4327d648637a65732ab0ac664",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-source-review/report.json": "f5eaaa7d799ee076c17b47e20cd9ebde5463b39cb4237bd0160d8bfac49ba1e5",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-expanded-source-final/corpus.json": "d77c37ecefeb66c8a73697141388abe97f1e06eb3c71d8c6c29db7fa3cbdb74f",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-expanded-source-final/native.py": "e3d03683dfbf21ab20fa90794463f1940bba6b39478126e58d0c7a3308bdf652",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-expanded-source-final/native.stdout": "b52a79c5158b8f34f676fd015996a0123b924d6123807dac7665fbe75f5e5670",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-expanded-source-final/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/corridor_qa.py.before-supplement.snapshot": "4967cc50227e45a13cdab94f310a68dfdea9cab56efa16701f2892c046be5ec6",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/corridor_references-11f74b856276.snapshot": "11f74b8562768976855c97a59b6194678f824e43564ae4edd281aa11c9ca6fa7",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-source-references-connected/corpus.json": "da1b689fc65fb8926674ea6e08052ef79b0d6ea5a7526a251c9cb58054d7f005",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/rajasthan-source-corridor/records.json": "6dcbf4561526ce071e94553df56a4250305d9026d6cf1cec7bc86f9c2918b564",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-source-review/corpus.json": "da1b689fc65fb8926674ea6e08052ef79b0d6ea5a7526a251c9cb58054d7f005",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-source-review/native.py": "e3d03683dfbf21ab20fa90794463f1940bba6b39478126e58d0c7a3308bdf652",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-source-review/native.stdout": "b52a79c5158b8f34f676fd015996a0123b924d6123807dac7665fbe75f5e5670",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/long-native-source-review/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-expanded-source-final/report.json": "d3c4b2fd43d301d9c208ea30318b15db781d24c787149e8a90db553fb7f4e79d",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-source-corpus-expanded.json": "b4702df8d251c8791c342cd5a174cd3f67b8e7ec9c179aefb0e085f89bc24236",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/complete-dense-source-records.json": "f4ac70e2998c5b04f86418d0f81102e488e45a89e19080e0272e83b769a0ff18",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-source-review/report.json": "77c23896f408667486bf1d70135ee28ab5b5fa617211148ccea799fafd494201",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-expanded-source-final/corpus.json": "b4702df8d251c8791c342cd5a174cd3f67b8e7ec9c179aefb0e085f89bc24236",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-expanded-source-final/native.py": "e3d03683dfbf21ab20fa90794463f1940bba6b39478126e58d0c7a3308bdf652",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-expanded-source-final/native.stdout": "e250dd7846908bcd519f135e700c7187f25c6f4a97ecd3c191e885f4d6b1bf16",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-expanded-source-final/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/corridor_qa-7c1cb1a6d820.snapshot": "7c1cb1a6d82020c69221e656d7cd6ad83759e520efcbbbb647a5a283c81c6865",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-source-references/corpus.json": "40bc0f8f5e134f3220cf17dbf58d87b1568088f8ed62e30f9d1b938b9b3a4e30",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-delhi-source-nodes/records.json": "0f97a21e9472b433001bdea7a2c0c84442ef4078a96f55b68c56b4cdc9f061bf",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-source-review/corpus.json": "40bc0f8f5e134f3220cf17dbf58d87b1568088f8ed62e30f9d1b938b9b3a4e30",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-source-review/native.py": "e3d03683dfbf21ab20fa90794463f1940bba6b39478126e58d0c7a3308bdf652",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-source-review/native.stdout": "e250dd7846908bcd519f135e700c7187f25c6f4a97ecd3c191e885f4d6b1bf16",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/dense-native-source-review/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-native-source-review/report.json": "8573adcdb7a5b745f831db42605134144bb90a52563bca552f1cc74f97560e3e",
+    "scripts/national/disconnected_references.py": "b7029f972ff50afe5fad4beb67ce1e38b05e48ae424cdb133cdd5d23cd801684",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected_references-before-distance-correction.py.snapshot": "d1a75959afd7960e82717c83b4deb5eece56144cf51971422e2c649e13eb2f19",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-source-corpus.json": "37d7ab993cd5b45eb2abf2fd166927bb6d3e9c1e4437df219ebc66587f393cc6",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-native-source-review/corpus.json": "37d7ab993cd5b45eb2abf2fd166927bb6d3e9c1e4437df219ebc66587f393cc6",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-native-source-review/native.py": "6c3cae0fbf06aabe11611b9d359cf6134dcdfa71385d65db65132e9b96d32a35",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-native-source-review/native.stdout": "cddca3f2ffb40353a3c31bdff4fe12a7844e89b0cf4c771e40158a0a70c69722",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-native-source-review/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-nearby-native-source-review/report.json": "4d67d2fec7d32d3412629226cb058ccb4c3513730ef239b13d2b1e90438d0fbd",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-nearby-source-corpus.json": "e8268b1f8091407062acb82d38f8b1171df6b73d3a8fbc2549bed77e06674e4e",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-nearby-native-source-review/corpus.json": "e8268b1f8091407062acb82d38f8b1171df6b73d3a8fbc2549bed77e06674e4e",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-nearby-native-source-review/native.py": "6c3cae0fbf06aabe11611b9d359cf6134dcdfa71385d65db65132e9b96d32a35",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-nearby-native-source-review/native.stdout": "e8a8c45c829bbf10767501b2d8679cca9be97e556d1e72cbdbd3463b4002a2b7",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/disconnected-nearby-native-source-review/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/report.json": "0bdff522b5089ee1facf75947b3196efd2fae54490c9c7abeb353b0bb8f857a9",
+    "scripts/national/queue_qa.py": "d26a65407f6e3a216b64b50f93beabe646c7c592c926794c651548c71b03f762",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-input.json": "f00fd48f98f8a2f47d12678f8fb1b326afea492713d923d6187ce0a6ccfe04c8",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-probe": "918229ebd7aa7a80fa88c3db24739df3522cc53a08e668b7acf4a8f1af375886",
+    "scripts/national/queueprobe/main.go": "6cf6718f5ba602631f001eff942e682ad596704737606426798d3ca09b96f478",
+    "internal/routinggraph/analysis.go": "8243843ecb6151c381b29b2b241643a267907ff3dfd12648ce6b57cc0a3d55e5",
+    "internal/routinggraph/analysis_controls.go": "ded96d3774cc663ee272ab05036e72f2c633012f3fbb3b65f664142f10c9269e",
+    "internal/routinggraph/bundle.go": "ba276ef31c3293a54fb0441adf7dda5aed9da14750468276858ce34eaacf84fd",
+    "internal/routinggraph/bundle_test.go": "c755d419b64f41cfc1eaf1a3f747f38316b35de476122d4a097454b71c3d6850",
+    "internal/routinggraph/canary.go": "942560d9f80b4151d54c06250997d708b5edfce4a40d8b0079f5e728828734f8",
+    "internal/routinggraph/canary_test.go": "36fa97667ab27c599af4e6cbdc3bb1e487e44c252758252ac6d7672a0e762186",
+    "internal/routinggraph/controls.go": "c732cc91cd92fb1a04a8312a9bdadaa9425ae1203aa3ad9a0600e3253bc9bd84",
+    "internal/routinggraph/country_budget.go": "bb04e55f7d5aefd437de157cf19ac73165a665fd30e64ca66425dd7bbbb6332d",
+    "internal/routinggraph/country_budget_test.go": "78ddd9713bc5a097b543124274b514e4acd070154ee6bb548be7f6fe4923c807",
+    "internal/routinggraph/directions.go": "7508a80eb7990bd6dd531f5f23324e2aadcd1d094dd51b0dd6b24b0e77a2293f",
+    "internal/routinggraph/directions_test.go": "a23970028c9bfd12a18fe7f0bf9b560b458c2c994d03a2e52f8f4e704b7e4a15",
+    "internal/routinggraph/native_integration_test.go": "9aa99051671f2ef8b3b120485b4858f7e7e86e91ef4b3a982e2cd50cf69ea02d",
+    "internal/routinggraph/pool.go": "c221761be325032fe186fba3fae1fec46b47cccd2b79b68582157660d7106c7b",
+    "internal/routinggraph/pool_test.go": "4167578625ce99a68efb1e784251ba25d5da785cf2ccebd2a8262ecb5955a0cd",
+    "internal/routinggraph/profile_access.go": "942b33ae80e0fd5d8157f66f8fc4e87f2d2d07f61ce95db1a0f7380edbb499e2",
+    "internal/routinggraph/profile_candidate.go": "066f127c906d328e27036e1c4f107ef75527680bbc616878dd3c7ca897d1d53f",
+    "internal/routinggraph/profile_candidate_test.go": "939ea9a196f4d380a80efd29e65cb52300e69aa878514840b1c7e9bc7726d546",
+    "internal/routinggraph/profile_corpus.go": "67ab6cef1b0aa434440dedbf93c965d2545b78ac187ffc46082ac1ca25ed27f5",
+    "internal/routinggraph/regional.go": "8a635c79b1cb80a90b3cdfcb13061d46cb0e6fa2c4c1127ce871cbf55239d6f6",
+    "internal/routinggraph/road_catalog.go": "541e013e9b1153d545602948d68ed5679d9ca686228a65a19c28837361d312b2",
+    "internal/routinggraph/road_catalog_test.go": "eb4461f9deb9eee57fb127aba2ba33ba87c319f92b72371babceb8cb0329a9d6",
+    "internal/routinggraph/road_inventory.go": "fb69fa54cc737507484104330bd467b2a289bb6eefba9af61a5eff9818f8b119",
+    "internal/routinggraph/road_inventory_test.go": "22f0764fe4b570ac7d6164e96591e7050f517ca84544511e6e8823e4ebc33757",
+    "internal/routinggraph/route.go": "2460435204094e63a4a0c47f337cdb6e96d9a519f8773554f49c8266fccdf306",
+    "internal/routinggraph/route_test.go": "3a8922d644eff99984e8e9f3b13bee4091cc2bbb3b18f4af822c32e87e6b2651",
+    "internal/routinggraph/source_avoid.go": "a32e4c8bc1b5dc6dce98b5463fad0e80e3ac0b1cb2f95b83ae0f7faa22b2a180",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/queue-probe": "918229ebd7aa7a80fa88c3db24739df3522cc53a08e668b7acf4a8f1af375886",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/queue-input.json": "8891ec50274b0060277c457f177fd57f0c3caa502f5333b18d6e6f4daa953682",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/valhalla-status.json": "0b8fa788a072cc7d50eb95ab80458b61376e453c2e8238afae9e5097a7dc1d6c",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/native.py": "1bbd0627e5c65a2847c9b7eb98e846ad95758dc4f89e2da99d60f561aeac7f68",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/native.stdout": "71cd377e0f6cbaee29fc4aa13968be9273d7badcb7f505566b94c036f796b03e",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/native.stderr": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/review_retained.py": "4320133e475a05ee3b211115b5ff54eb7819bbf7f96e761d28d55ab4b5c375fb",
+    "config/contracts/workloads.v1.json": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
+    "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/HumanResponsibility/resources/india-route-review-corpus.json": "43b25fbd6f6eee2aaa7c134de4c5570dec4098d445970e5e293743ee60f31854",
+    "data/manifests/sources/geofabrik-india-261018-user-upload/20261019T094455.736951Z-3cd2094f.json": "f4bd2b41fbd7a1e909ce111b0d74977a075436b0de026174b452cb32bf57b77b",
+    "evidence/P01/osm-extract-receipt/20261019T094452.137794Z/report.json": "2f5cfda1835dfb2898051f241453bbef1264e5b489b878719b6bf0adba9082e9",
+    "data/originals/sha256/3d/3d75270d6995d60fc4cbe07e269a60c69c809165e6cdf7df7b4ccca3cc828e1f/original": "3d75270d6995d60fc4cbe07e269a60c69c809165e6cdf7df7b4ccca3cc828e1f",
+    "evidence/P01/public-metadata-review/20261102T130604.320348Z/osm-copyright.snapshot": "6df893f63af48a1a1ec14eb233a4563c86588f6889d850d15459acdb12e36f20",
+    "evidence/P01/public-metadata-review/20261102T130604.320348Z/geofabrik-terms.snapshot": "bb5c9377140864e6d00e15b57826f7bc9a913311f7f780ffc7bce6acad7bd2af",
+    "evidence/P01/public-metadata-review/20261102T130604.320348Z/report.json": "7730d3e3ad5305746ad51422dc8f6c55da333fea2beb8b861e5d5ca5fd3e0371",
+    "evidence/P09/routing-acceptance/20261103T111836.249238Z/technical-review-first.json": "2aba6b81bfe26fdb87420414ca745456dcdc578174d534644ebc7bbb97d1a2d0",
+    "evidence/acceptance/source-agent-work/20261103T090439.174268Z/island-source-components.stdout": "fe71b7d9148306e270d802df86d3f3c27f5a2c7fab1f2a9bacec9cdd312d5b19",
+    ".tools/national/source-region-review-logged": "d550142075abbc1b717a6ba91fcb39499968132691e7180a3fbf03db8b4dba3e",
+    "scripts/national/sourceincidence/region.go": "61cc14fa403ad9014ff1a9f0ca97c02adbc1c1035c7270012bf515b920ea9b1f",
+    "scripts/national/sourceincidence/region_test.go": "572250a58f3f706e53aa4d447386df595aa4f79ba6fb7fccbec3d8ab3e8d363d",
+    "scripts/national/sourceincidence/main.go": "004e5028a0b206f20fb8ee1be0b2c5cd744a34d65129a47837f729e39a6081f5",
+    "scripts/national/sourceincidence/main_test.go": "2e0de6c2715e8ccaa2f8807d50488bc9b7e7d00b87d83309cca0f99a039066d5",
+    "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
+    "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P09/P09-T030/india-corpus-and-histograms.json",
+      "sha256": "0c32ee99452711094cbc05348f85f7d4f48d45eb4aa6dd364a90055e0cd771af"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/original-assertions.json",
+      "sha256": "af2ddbfb9427be8b2393343e983cd2256a0848d4348d21428218c1add62e59a3"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/resource-acceptance.json",
+      "sha256": "ab6b2c99d6a80f725870a5939e5eb295e5eeb4d885eaeb2a3220ac468afd1fe8"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/authority-review.json",
+      "sha256": "11820435b0ddb6a03c3150186d12384fdfa1ed4c10a8dd0960df0e0a43ae5990"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/permission-review.json",
+      "sha256": "c61242121990716e730970b341ce04b1a145e842777dcc4a5ffb63bce91b5f70"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/technical-quality-review.json",
+      "sha256": "501585ec8a0e8fefc7655ade297421f9979eb498e575e2ffbcbe50461326d8c9"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/local-source-admission-check.json",
+      "sha256": "77a1a48b21303a5f5b482162b75a9023c29269af725af9122ca36583a5733934"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/local-corpus-source-manifest.json",
+      "sha256": "de4dada7876f5dec955c6b6cb83ad7eeb08fe27c8d5ca9c2888bbd6137fb4b01"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/additional-source-closure.json",
+      "sha256": "cbecb06ba9724b4583fe7cc8cbeb11df69eb25cd3d651c0d1b8832f6779a6f78"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/technical-review-first.json",
+      "sha256": "2aba6b81bfe26fdb87420414ca745456dcdc578174d534644ebc7bbb97d1a2d0"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-first-failure-review.json",
+      "sha256": "7b6534828cb886aefdb1ccc696e7166b040289f212006a5b706e843f8693c0b9"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-final/report.json",
+      "sha256": "0bdff522b5089ee1facf75947b3196efd2fae54490c9c7abeb353b0bb8f857a9"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native/report.json",
+      "sha256": "d95c06a2c4294f58c6eeb2ca769b715ce7019af41031732903a379c7ac2f6f3b"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-native-diagnostic/report.json",
+      "sha256": "548e71ccb1528187245402c5046968a9e4f961fcd0c985ea0203f3877448d10e"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/affected-race.stdout",
+      "sha256": "598a84e1a460bd11144aec812d0029c343ce83fb0c9eff8be573bb46b5526e2b"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/affected-race.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/affected-vet.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/affected-vet.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-command-final.json",
+      "sha256": "986e99845df267e537272572d6cf215c350a792baccb2acdf3badfe9ab89d0d7"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue_qa-first.py.snapshot",
+      "sha256": "dfe5bfc2f96c21d812306eee67f5d5e61c6f82f89b401289666227ccf57ae83a"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/baseline-ledger.json.snapshot",
+      "sha256": "6b84c4208bd68a79ddbe52fd7fd0c64a77c94cdbbcbaa4732e17403bc8b53af4"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/previous-batch.json.snapshot",
+      "sha256": "22e3f745212eea143687f30d5b910e6b5a0fce52d123707431cd9fcd2710884e"
+    },
+    {
+      "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/queue_qa-diagnostic.py.snapshot",
+      "sha256": "136edde4c682fb6e656ee21ec9f751912c343c9f3d87c857d8e238f95a831c2f"
+    }
+  ],
+  "limitations": [
+    "Only named dated-source cases/windows are accepted; geographic labels are observation strata, not full national or political-boundary certification.",
+    "Missing road-law facts/changes after18October2026 remain unknown. Declared static-source default interpretations are retained.",
+    "Source admission is restricted to this local corpus QA. Broader original source manifest remains pending; no account grant, public source activation or production permission is manufactured.",
+    "Queue measurements are actual Go readiness/admission waiters and its one native slot, not internal Valhalla stage queues. Corpus route execution is serial; its historical internal queue remains unknown.",
+    "Native timing populations do not certify same-region staging ingress SLOs, national capacity, production throughput or the deferred P13/P14 long validations.",
+    "Historical failures and source_admitted=false engineering reports remain unchanged. Acceptance composes the unchanged exact observations with the subsequent scoped review.",
+    "Long/dense returned alternatives are checked against independent original source geometry/access predicates; no independently selected optimal-route oracle is claimed.",
+    "Input scripts/dev/owned_process.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P09/P09-T030/inputs/scripts/dev/owned_process.py.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose scripts/dev/owned_process.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input tools/phase0_contracts.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P09/P09-T030/inputs/tools/phase0_contracts.py.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tools/phase0_contracts.py has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

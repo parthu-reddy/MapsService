@@ -10,8 +10,8 @@
   "started_at_utc": "2026-11-27T09:30:58.409803+00:00",
   "finished_at_utc": "2026-11-27T09:31:33.148856+00:00",
   "inputs_sha256": {
-    "apps/web/package-lock.json": "c2b3bd6f817cbb102fb4172f9dd7b4122c2e1aa9d8a781c9dc6330a3b9f7f9f8",
-    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/apps/web/package-lock.json.snapshot": "c2b3bd6f817cbb102fb4172f9dd7b4122c2e1aa9d8a781c9dc6330a3b9f7f9f8",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/cmd/maps-edge/main.go.snapshot": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
     "cmd/maps-machine-credential/main.go": "f6cee3a3cb47e18fdc9b47e36f4505342f8796bb1b4df1ae1e2f39698d8a9a1e",
     "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
     "execution/maps-priority/release-admin/harness/gateway_mutations.json": "cbad806f91396b84f3a9a8912e488d2d193cdadb4388d929b8e3b7e3447888fe",
@@ -25,7 +25,7 @@
     "internal/machinecredentials/lifecycle.go": "990926beb38adfa18e4658f0f2ea0208416debd0c4061109ac40d3db09ff12c5",
     "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/mapassets/assets.go.snapshot": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
     "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
-    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/tests/e2e/package-lock.json.snapshot": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
   },
   "artifacts": [
     {
@@ -68,6 +68,9 @@
     "One Chromium headless renderer (Playwright 1.64.1); other engines and physical devices are not covered by this receipt.",
     "Input internal/delivery/handler.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/delivery/handler.go.snapshot, found in git history at 0517e21f6339982199545015f9fc0d907b909d79 (the newest commit on HEAD whose internal/delivery/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
     "Input internal/mapassets/assets.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/mapassets/assets.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
-    "Input internal/publicmaps/hosting.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot, found in git history at c8c6243ea41fc943690dc1144c2563d6d3fccf5a (the newest commit on HEAD whose internal/publicmaps/hosting.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+    "Input internal/publicmaps/hosting.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot, found in git history at c8c6243ea41fc943690dc1144c2563d6d3fccf5a (the newest commit on HEAD whose internal/publicmaps/hosting.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/package-lock.json changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/apps/web/package-lock.json.snapshot, found in git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose apps/web/package-lock.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input cmd/maps-edge/main.go changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/cmd/maps-edge/main.go.snapshot, found in git history at 4b5dff5ef79e8816f15ba886639eb5eb085d3607 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input tests/e2e/package-lock.json changed after this run (source changed between the run and 23 December 2026, among other things by the page rebuild (LiquidGlassMapsUX); the recorded steps do not use the changed controls). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/tests/e2e/package-lock.json.snapshot, found in git history at 39fb72b2c0395d823db6fb96d705a157ed1bdf9b (the newest commit on HEAD whose tests/e2e/package-lock.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

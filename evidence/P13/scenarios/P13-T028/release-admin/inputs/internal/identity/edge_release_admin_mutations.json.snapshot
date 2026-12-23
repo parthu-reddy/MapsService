@@ -1,0 +1,167 @@
+[
+  {
+    "name": "worker-steps-opened",
+    "file": "internal/edge/releases.go",
+    "old": "if body.Action != \"cancel\" && body.Action != \"restart\" {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "worker-start"
+  },
+  {
+    "name": "review-decision-whitelist-dropped",
+    "file": "internal/edge/releases.go",
+    "old": "if body.Decision != \"admit\" && body.Decision != \"reject\" {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "review-unknown-decision"
+  },
+  {
+    "name": "release-switch-operation-whitelist-dropped",
+    "file": "internal/edge/releases.go",
+    "old": "\t\tif body.Operation != \"publish\" && body.Operation != \"revert\" {\n\t\t\treturn nil, \"switch\", releases.ErrInput",
+    "new": "\t\tif false {\n\t\t\treturn nil, \"switch\", releases.ErrInput",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "switch-unknown-operation"
+  },
+  {
+    "name": "catalogue-switch-operation-whitelist-dropped",
+    "file": "internal/edge/releases.go",
+    "old": "\t\tif body.Operation != \"publish\" && body.Operation != \"revert\" {\n\t\t\treturn nil, \"catalogue_switch\", catalogue.ErrInput",
+    "new": "\t\tif false {\n\t\t\treturn nil, \"catalogue_switch\", catalogue.ErrInput",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "catalogue-switch-unknown-operation"
+  },
+  {
+    "name": "command-identity-guard-dropped",
+    "file": "internal/edge/releases.go",
+    "old": "return auth.GuardBody(http.HandlerFunc(",
+    "new": "return func(h http.Handler, _ int64) http.Handler { return h }(http.HandlerFunc(",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "untrusted peer"
+  },
+  {
+    "name": "command-query-refusal-dropped",
+    "file": "internal/edge/releases.go",
+    "old": "if httpapi.RejectQuery(w, r) {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "query-names-actor"
+  },
+  {
+    "name": "command-media-type-check-dropped",
+    "file": "internal/edge/releases.go",
+    "old": "if err != nil || media != \"application/json\" {",
+    "new": "if err != nil || media == \"\" {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "manifest-not-json-media"
+  },
+  {
+    "name": "manifest-limit-widened",
+    "file": "internal/edge/releases.go",
+    "old": "command(ReleaseManifestBytes,",
+    "new": "command(ReleaseManifestBytes+1,",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity"
+  },
+  {
+    "name": "candidate-read-unguarded",
+    "file": "internal/edge/releases.go",
+    "old": "mux.Handle(route, auth.Guard(reads))",
+    "new": "mux.Handle(route, auth.Wrap(reads))",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "TestEdgePrivateReadRoutesRequireIdentity"
+  },
+  {
+    "name": "manifest-unknown-fields-accepted",
+    "file": "internal/releases/manifest.go",
+    "old": "d.DisallowUnknownFields()",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "manifest-path-field"
+  },
+  {
+    "name": "bundle-unknown-fields-accepted",
+    "file": "internal/catalogue/bundle.go",
+    "old": "d.DisallowUnknownFields()",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/identity",
+      "-run",
+      "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+    ],
+    "expect": "bundle-unknown-field"
+  }
+]

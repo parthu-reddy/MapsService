@@ -1,0 +1,15 @@
+{
+  "version": "local-country-routing-v1",
+  "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+  "source_bytes": 1711013503,
+  "recipe_sha256": "c43abc1fea4df449c50a874af6279161106c820e67cef55ea4aa8a3afcf8e216",
+  "engine_image": "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4",
+  "memory_bytes": 4294967296,
+  "cpus": 1,
+  "disk_bytes": 33285996544,
+  "max_files": 100000,
+  "minimum_host_free_bytes": 8589934592,
+  "timeout_seconds": 5400,
+  "local_development_only": true,
+  "isolate_native_stages": true
+}
