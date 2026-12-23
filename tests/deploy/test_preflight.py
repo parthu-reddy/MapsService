@@ -220,6 +220,8 @@ class Records(Scratch):
         self.assertIs(self.preflight(sha)[0], True)
         record = json.loads((self.repo/f'evidence/preflight/{sha}.json').read_text())
         self.assertEqual((record['commit'], sorted(record['seconds'])), (sha, sorted(preflight.CHECKS)))
+        # What pipeline_checks.py phase6 judges: the whole run, at least as long as its longest check.
+        self.assertGreaterEqual(record['elapsed_seconds'], max(record['seconds'].values()))
         self.assertEqual(list((self.repo/'evidence/preflight/logs').iterdir()), [])
         with mock.patch.object(preflight, 'check', side_effect=AssertionError('ran again')):
             self.assertIs(self.preflight(sha)[0], True)

@@ -250,6 +250,17 @@ A mutant counts as `killed` only when the command fails and its output contains
 `survived`, and the script exits 1. Keep each `--out` directory as evidence.
 Each run plants its defects in disposable copies, several at once, and never edits the checkout, so other work may go on
 beside it (CP-113). Generator tests under `tests/performance` and entries marked `alone` run one at a time; keep the machine quiet for those.
+`scripts/testing/mutation_verdicts.py` runs every spec, keeps the verdicts in one record and compares two records.
+
+## Before a ship — 23 December 2026
+
+`python3 scripts/deploy/preflight.py [--commit REF]` runs the guard, `foundation`, `deploy`, contracts and the address scan on a clean copy of the commit
+(default `origin/main`). `ship.py` runs it first. A pass is recorded per commit and reused. It adds to the hosted checks and replaces none.
+`ship.py --plan` says what a ship would build, restart and carry, and changes nothing. A ship that would change nothing ends early.
+`ship.py --status` shows the running or the last ship and its stage, so no hand-written wait loop is needed (CP-099).
+
+`python3 scripts/testing/pipeline_checks.py phase6 --measure HEAD --after RECORD` proves these. It needs five preflights of one commit,
+on a quiet Mac, and a verdict record made with `mutation_verdicts.py collect`. A defect that was not run must be named with `--allow-missing SPEC:NAME`.
 
 ## Current reusable suites
 

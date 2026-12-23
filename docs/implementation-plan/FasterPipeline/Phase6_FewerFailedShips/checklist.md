@@ -24,5 +24,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       verdicts as before.
       Reviewed 22 December. Every spec was run with the new runner. Three old catches were false: two rested on the title of a passing Node test and one on a planted file that
       did not parse (CP-132). All three are caught properly now. Not run: six `p14_phase1` defects that need `target.json`; they are left to P6.7.
-- [ ] **P6.6 · Sonnet** (after P6.3, P6.5): Add the phase 6 checks and planted defects. Update the `run-affected-tests` skill and `docs/testing/AUTOMATION.md`.
+- [x] **P6.6 · Sonnet** (after P6.3, P6.5): Add the phase 6 checks and planted defects. Update the `run-affected-tests` skill and `docs/testing/AUTOMATION.md`.
+      Built 23 December: six checks, of which four run real preflights, a real plan and a real planted-defect run over scratch repositories in 34 s. 12 planted defects, all
+      caught. One of the reviewer's four survived at first: nothing tested a file that stays changed after a planted-defect run.
 - [ ] **P6.7 · Opus** (after P6.6): Review, compare verdicts of all specs, commit and record lessons.

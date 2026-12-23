@@ -56,9 +56,10 @@ def passed_before(commit):
             and set(record['seconds']) == set(CHECKS))
 
 
-def keep_pass(commit, seconds):
+def keep_pass(commit, seconds, elapsed):
     record = dict(schema_version=1, kind='preflight', commit=commit, passed=True,
-                  finished=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), seconds=seconds)
+                  finished=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), seconds=seconds,
+                  elapsed_seconds=elapsed)
     RECORDS.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile('w', dir=RECORDS, suffix='.tmp', delete=False) as partial:
         partial.write(json.dumps(record, indent=2) + '\n')
@@ -195,7 +196,7 @@ def check(commit, run_id, stopped):
               + (f'; log: {shown(log)}' if log.exists() else ''), file=sys.stderr, flush=True)
     if failed:
         return False
-    keep_pass(commit, {name: results[name][0] for name in CHECKS})
+    keep_pass(commit, {name: results[name][0] for name in CHECKS}, round(time.monotonic()-started, 1))
     shutil.rmtree(logs)
     times = ', '.join(f'{name} {results[name][0]} s' for name in CHECKS)
     print(f'preflight passed {commit} in {time.monotonic()-started:.1f} s: {times}', file=sys.stderr, flush=True)

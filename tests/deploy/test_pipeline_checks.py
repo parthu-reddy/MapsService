@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1763,6 +1764,176 @@ class Phase5Command(Phase5):
     def test_a_receipt_is_required(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             checks.main(['phase5'])
+
+
+def observed_ships():
+    ended = dict(ended='nothing', stages=['fetch', 'plan'], dispatched=False, deployed=False)
+    return dict(documents=ended, served=dict(ended='command_failed', stages=['fetch', 'plan', 'preflight', 'dispatch'],
+                                             dispatched=True, deployed=False))
+
+
+class Phase6(unittest.TestCase):
+    '''The judging of phase 6 over made inputs; the check itself does the slow real runs.'''
+
+    def refused(self, text, judge, *args):
+        with self.assertRaises(checks.Fail) as caught:
+            judge(*args)
+        self.assertIn(text, str(caught.exception))
+
+    def test_a_ship_must_stop_at_its_preflight_with_no_gh_call(self):
+        def stopped(check):
+            return 'preflight_failed', [], f'preflight failed: {check} (check_failed)'
+        good = {'clean': ('publish_images_missing', ['workflow run publish-images.yml'], ''),
+                'forbidden file': stopped('repository-guard'), 'failing foundation test': stopped('foundation'),
+                'test that reads an ignored file': stopped('foundation')}
+        self.assertIn('no gh call', checks.judge_catches(good))
+        ignored = 'test that reads an ignored file'
+        self.refused('1 gh calls were made', checks.judge_catches,
+                     dict(good, **{ignored: ('preflight_failed', ['run list'], stopped('foundation')[2])}))
+        self.refused('not stopped by the foundation', checks.judge_catches,
+                     dict(good, **{ignored: good['clean']}))
+        self.refused('not stopped by the repository-guard', checks.judge_catches,
+                     dict(good, **{'forbidden file': stopped('foundation')}))
+        self.refused('would show nothing', checks.judge_catches, dict(good, clean=('passed', [], '')))
+
+    def records(self, *times):
+        return [dict(kind='preflight', commit=COMMIT, passed=True, finished=f'2026-12-23T00:0{number}:00Z',
+                     seconds=dict.fromkeys(checks.preflight.CHECKS, 1.0), elapsed_seconds=whole)
+                for number, whole in enumerate(times)]
+
+    def test_the_median_of_five_whole_runs_is_judged(self):
+        def known(commit):
+            return commit
+        self.assertIn('median 75 s, within', checks.judge_records(self.records(90, 60, 75, 61, 99), known))
+        self.refused('median 75.1 s, over 75 s', checks.judge_records, self.records(60, 60, 75.1, 80, 80), known)
+
+    def test_records_that_are_not_five_runs_of_one_commit_are_refused(self):
+        def judge(records):
+            return checks.judge_records(records, lambda commit: commit)
+        five = self.records(60, 60, 60, 60, 60)
+        self.refused('4 preflight records given', judge, five[:4])
+        self.refused('different commits', judge, five[:4] + [dict(five[4], commit='0' * 40)])
+        self.refused('same run is given more than once', judge, five[:4] + five[:1])
+        self.refused('not one of a passed preflight', judge, five[:4] + [dict(five[4], passed=False)])
+        self.refused('no usable elapsed_seconds', judge,
+                     five[:4] + [{k: v for k, v in five[4].items() if k != 'elapsed_seconds'}])
+        self.refused('no usable elapsed_seconds', judge, five[:4] + [dict(five[4], elapsed_seconds=0.5)])
+
+    def test_every_missing_input_is_a_named_failure(self):
+        args = SimpleNamespace(record=None, measure=None, before=None, after=None, allow_missing=[])
+        context = SimpleNamespace(args=args, root=ROOT)
+        for check, text in ((checks.preflight_quick, 'no --record given'), (checks.same_verdicts, 'no --after given')):
+            ok, reason = checks.run_check(check, context)
+            self.assertEqual((ok, text in reason), (False, True), reason)
+        args.record = [Path('/nowhere/made.json')]
+        self.assertEqual(checks.run_check(checks.preflight_quick, context),
+                         (False, '--record made.json is missing or unreadable'))
+
+    def test_a_copy_or_a_check_left_behind_is_refused(self):
+        clean = dict(ran_in=Path('/made'), outside=True, left=[], running=False, expected=True)
+        cases = ('success', 'failure', 'SIGTERM')
+
+        def judge(**changes):
+            return checks.judge_cleanup({case: dict(clean, **changes.get(case, {})) for case in cases}, ['SIGTERM'])
+        self.assertIn('no copy and no check left', judge())
+        for case, change, text in (('success', dict(left=['x']), 'success: left 1 copies'),
+                                   ('SIGTERM', dict(running=True), 'and a running check'),
+                                   ('failure', dict(ran_in=None), 'nothing shows that one was removed'),
+                                   ('failure', dict(outside=False), 'nothing shows that one was removed'),
+                                   ('SIGTERM', dict(expected=False), 'did not end as that case ends')):
+            with self.subTest(text=text):
+                self.refused(text, lambda: judge(**{case: change}))
+        self.refused('not every case ran', checks.judge_cleanup, dict(success=clean), ['SIGTERM'])
+
+    def test_a_served_commit_that_ends_with_nothing_is_refused(self):
+        good = observed_ships()
+        self.assertIn('went on to the dispatch', checks.judge_ships(good))
+        self.refused('ended with no dispatch and no deploy', checks.judge_ships, dict(good, served=good['documents']))
+
+    def test_a_documents_commit_that_goes_on_is_refused(self):
+        good = observed_ships()
+        self.refused('was dispatched or deployed', checks.judge_ships, dict(good, documents=good['served']))
+        self.refused('did not end after the plan', checks.judge_ships,
+                     dict(good, documents=dict(good['documents'], stages=['fetch', 'plan', 'preflight'])))
+
+
+class SameVerdicts(unittest.TestCase):
+    SPEC = 'tests/made/mutations/made.json'
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tmp = Path(folder.name)
+        spec = self.tmp/self.SPEC
+        spec.parent.mkdir(parents=True)
+        spec.write_text(json.dumps([dict(name='one'), dict(name='two')]))
+        self.sha = checks.mutation_verdicts.sha(spec.read_bytes())
+
+    def judge(self, after, before=None, allow=(), sha=None):
+        paths = []
+        for name, verdicts, held in (('before', before or dict(one='killed', two='killed'), 'older'),
+                                     ('after', after, sha or self.sha)):
+            paths.append(self.tmp/f'{name}.json')
+            paths[-1].write_text(json.dumps({self.SPEC: dict(sha256=held, verdicts=verdicts)}))
+        args = SimpleNamespace(before=paths[0], after=paths[1], allow_missing=list(allow))
+        return checks.run_check(checks.same_verdicts, SimpleNamespace(args=args, root=self.tmp))
+
+    def test_the_same_verdicts_pass_and_a_changed_or_missing_one_does_not(self):
+        ok, reason = self.judge(dict(one='killed', two='killed'))
+        self.assertEqual((ok, 'not run, by name: none' in reason), (True, True), reason)
+        ok, reason = self.judge(dict(one='killed', two='survived'))
+        self.assertEqual((ok, 'was killed, now survived' in reason), (False, True), reason)
+        ok, reason = self.judge(dict(one='killed'))
+        self.assertEqual((ok, 'two: no verdict now' in reason), (False, True), reason)
+        ok, reason = self.judge(dict(one='killed', two='killed'), before=dict(gone='killed'))
+        self.assertEqual((ok, 'no longer in a spec' in reason), (False, True), reason)
+
+    def test_a_defect_that_was_not_run_is_named_in_the_reason(self):
+        ok, reason = self.judge(dict(one='killed'), allow=[f'{self.SPEC}:two'])
+        self.assertEqual((ok, f'not run, by name: {self.SPEC}:two' in reason), (True, True), reason)
+        ok, reason = self.judge(dict(one='killed'), allow=[f'{self.SPEC}:three'])
+        self.assertEqual((ok, 'names no defect' in reason), (False, True), reason)
+
+    def test_a_record_of_another_version_of_a_spec_is_refused(self):
+        ok, reason = self.judge(dict(one='killed', two='killed'), sha='0' * 64)
+        self.assertEqual((ok, 'another version' in reason), (False, True), reason)
+
+
+class CheckoutUntouched(unittest.TestCase):
+    '''The real check over a tiny repository that holds the real mutate.py, then one that writes into the checkout.'''
+
+    def test_a_file_left_changed_added_or_removed_is_refused(self):
+        same = dict(one='1', two='2')
+        self.assertIn('2 tracked files held', checks.judge_untouched(same, same, same))
+        for held in (dict(same, two='3'), dict(one='1'), dict(same, three='3')):
+            for when, args in (('while a defect was planted', (same, held, same)), ('after the run', (same, same, held))):
+                with self.subTest(held=held, when=when), self.assertRaises(checks.Fail) as caught:
+                    checks.judge_untouched(*args)
+                self.assertIn(f'1 tracked files differed {when}', str(caught.exception))
+
+    def test_a_run_that_touches_the_checkout_only_while_a_defect_is_planted_is_refused(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name).resolve()
+        (root/'scripts/testing').mkdir(parents=True)
+        for name in ('scripts/testing/mutate.py', checks.WATCHED):
+            shutil.copyfile(ROOT/name, root/name)
+        for argv in (['init', '--quiet'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid', '-c',
+                                                          'commit.gpgsign=false', 'commit', '--quiet', '-m', 'made']):
+            subprocess.run(['git', '-C', str(root), *argv], check=True, capture_output=True)
+        context = SimpleNamespace(root=root)
+        ok, reason = checks.run_check(checks.checkout_untouched, context)
+        self.assertEqual((ok, reason.startswith('2 tracked files held the same bytes')), (True, True), reason)
+        source = (root/'scripts/testing/mutate.py').read_text()
+        for old, new in (("                path.write_bytes(text.replace(entry['old'], entry['new']).encode())\n",
+                          "                (ROOT / entry['file']).write_bytes(b'touched')\n"),
+                         ("                if not restore(copy, path, original):\n",
+                          "                (ROOT / entry['file']).write_bytes(original)\n")):
+            self.assertEqual(source.count(old), 1)
+            source = source.replace(old, old + new if 'write_bytes(text' in old else new + old)
+        (root/'scripts/testing/mutate.py').write_text(source)
+        ok, reason = checks.run_check(checks.checkout_untouched, context)
+        self.assertEqual((ok, 'differed while a defect was planted' in reason), (False, True), reason)
 
 
 if __name__ == '__main__':

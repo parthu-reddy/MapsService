@@ -8,6 +8,10 @@ only asked with GET.
     python3 scripts/testing/pipeline_checks.py phase3 --run <publish run ID>
     python3 scripts/testing/pipeline_checks.py phase4 --run <publish run ID of the ship> --window <window receipt>
     python3 scripts/testing/pipeline_checks.py phase5 --receipt <deploy receipt> [--receipt <deploy receipt> ...]
+    python3 scripts/testing/pipeline_checks.py phase6 --measure HEAD --after <record of mutation_verdicts.py collect>
+    python3 scripts/testing/pipeline_checks.py phase6 --record <preflight record> (five times) --after <record>
+
+phase6 also runs preflights, a ship and a planted-defect run, all over scratch repositories or disposable copies.
 
 Prints PASS or FAIL and a short reason for every check and exits 0 only when all pass. A missing input or a question
 GitHub does not answer is a FAIL, never a pass or a skip. Reasons hold names from this repository and numbers only.
@@ -18,26 +22,36 @@ import argparse
 import ast
 import collections
 import concurrent.futures
+import contextlib
 import datetime as dt
 import functools
+import hashlib
+import importlib
+import io
 import itertools
 import json
 import os
 import re
 import shutil
+import signal
+import statistics
 import subprocess
 import sys
 import tempfile
+import time
 import types
 import weakref
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/dev')]
+sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/dev'), str(ROOT/'scripts/testing')]
 import image_inputs  # noqa: E402
+import mutation_verdicts  # noqa: E402
 import pins  # noqa: E402
 import pipeline_report as report  # noqa: E402
 import publish_plan  # noqa: E402
+import preflight  # noqa: E402
 import test_inventory as inventory  # noqa: E402
 
 SHIP_SOURCE = ROOT/'scripts/deploy/ship.py'
@@ -1463,6 +1477,389 @@ def phase5_arguments(parser):
     parser.add_argument('--receipt', type=Path, action='append', required=True, help='a deploy receipt of stack.py deploy')
 
 
+# ---------------------------------------------------------------- phase 6
+
+PLAN6 = 'docs/implementation-plan/FasterPipeline/Phase6_FewerFailedShips'
+PREFLIGHT_BUDGET_SECONDS = 75
+PREFLIGHT_RUNS = 5
+MARK_GH = '''#!/bin/sh
+echo "$*" >> "{log}"
+'''
+# What a scratch repository's foundation test writes while it runs: its process and the folder it runs in.
+SEEN = "Path(os.environ['PREFLIGHT_MARKER']).write_text(f'{os.getpid()}\\n{os.getcwd()}\\n')"
+
+
+def scratch_tests(context, name):
+    '''A test module of the checkout under test, imported for its scratch repositories.'''
+    folder = context.root/'tests/deploy'
+    if not (folder/f'{name}.py').is_file():
+        raise Fail(f'tests/deploy/{name}.py is missing')
+    sys.path.insert(0, str(folder))
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path.remove(str(folder))
+
+
+@contextlib.contextmanager
+def preflight_box(context):
+    '''One scratch repository of test_preflight.py, with what that test patches, removed afterwards.'''
+    box = scratch_tests(context, 'test_preflight').Scratch()
+    try:
+        box.setUp()
+        yield box
+    finally:
+        box.doCleanups()
+
+
+def shipped(context, box, sha):
+    '''(how ship() of the scratch repository ended, the gh commands it or anything it started made). `gh` on PATH is a
+    recorder, so a call by any route is seen.'''
+    ship = scratch_tests(context, 'test_preflight').ship
+    remote_repo, tools, log = box.tmp/'origin.git', box.tmp/'bin', box.tmp/'gh.log'
+    subprocess.run(['git', 'init', '--quiet', '--bare', str(remote_repo)], check=True, capture_output=True)
+    box.git('remote', 'add', 'origin', str(remote_repo))
+    box.git('push', '--quiet', 'origin', 'HEAD:main')
+    tools.mkdir()
+    (tools/'gh').write_text(MARK_GH.format(log=log))
+    (tools/'gh').chmod(0o755)
+    said = io.StringIO()
+    with mock.patch.dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}"), \
+            mock.patch.object(ship, 'ROOT', box.repo), mock.patch.object(ship, 'nothing_to_ship', return_value=None), \
+            mock.patch.object(ship, 'refuse_measurement'), contextlib.redirect_stderr(said), \
+            contextlib.redirect_stdout(said):
+        try:
+            ship.ship(skip_publish=False)
+            ended = 'passed'
+        except ship.Failed as failure:
+            ended = failure.kind
+    calls = log.read_text().splitlines() if log.exists() else []
+    return ended, calls, said.getvalue()
+
+
+def judge_catches(observed):
+    '''observed: {case: (how the ship ended, gh calls, what it printed)}. `clean` proves that a gh call is seen.'''
+    ended, calls, _ = observed['clean']
+    if not any(call.startswith('workflow run') for call in calls):
+        raise Fail('a ship of a clean commit made no gh call that was seen, so "none" would show nothing')
+    for case, check in (('forbidden file', 'repository-guard'), ('failing foundation test', 'foundation'),
+                        ('test that reads an ignored file', 'foundation')):
+        ended, calls, said = observed[case]
+        if ended != 'preflight_failed' or f'preflight failed: {check} (check_failed)' not in said:
+            raise Fail(f'{case}: the ship was not stopped by the {check} check of the preflight')
+        if calls:
+            raise Fail(f'{case}: {len(calls)} gh calls were made')
+    return ('a forbidden file, a failing foundation test and a test reading an ignored file each stopped the ship with '
+            'no gh call; a clean commit reached the dispatch')
+
+
+def preflight_catches(context):
+    tests = scratch_tests(context, 'test_preflight')
+    cases = {'clean': {}, 'forbidden file': {'deploy/made.pem': 'x'},
+             'failing foundation test': {'tests/foundation/test_made.py': tests.test_file('self.fail()')},
+             'test that reads an ignored file': {'tests/foundation/test_made.py':
+                                                 tests.test_file("Path('ignored.json').read_text()")}}
+    observed = {}
+    for case, files in cases.items():
+        with preflight_box(context) as box:
+            box.repo.mkdir()
+            (box.repo/'ignored.json').write_text('{}')  # in the working folder of every case, never committed
+            observed[case] = shipped(context, box, box.commit(files))
+    return judge_catches(observed)
+
+
+def preflight_record(path):
+    try:
+        record = json.loads(path.read_text())
+    except (OSError, ValueError):
+        raise Fail(f'--record {report.safe(path.name)} is missing or unreadable')
+    return record
+
+
+def judge_records(records, known):
+    '''The median of five whole preflight runs of one commit. `known(commit)` raises when it is not a real commit.'''
+    if len(records) != PREFLIGHT_RUNS:
+        raise Fail(f'{len(records)} preflight records given, {PREFLIGHT_RUNS} are needed')
+    for record in records:
+        seconds, whole = (record.get('seconds'), record.get('elapsed_seconds')) if isinstance(record, dict) else (0, 0)
+        if (not isinstance(record, dict) or record.get('kind') != 'preflight' or record.get('passed') is not True
+                or not isinstance(seconds, dict) or set(seconds) != set(preflight.CHECKS)):
+            raise Fail('a record is not one of a passed preflight with all its checks')
+        if type(whole) not in (int, float) or whole < max(seconds.values()) or whole <= 0:
+            raise Fail('a record has no usable elapsed_seconds (made before preflight.py recorded it)')
+    if len({record.get('commit') for record in records}) != 1:
+        raise Fail('the records are of different commits')
+    if len({record.get('finished') for record in records}) != PREFLIGHT_RUNS:
+        raise Fail('the same run is given more than once')
+    commit = known(records[0]['commit'])
+    times = sorted(record['elapsed_seconds'] for record in records)
+    median = statistics.median(times)
+    said = f'{PREFLIGHT_RUNS} runs on {commit[:9]}: {", ".join(f"{t:g}" for t in times)} s, median {median:g} s'
+    if median > PREFLIGHT_BUDGET_SECONDS:
+        raise Fail(f'{said}, over {PREFLIGHT_BUDGET_SECONDS} s')
+    return f'{said}, within {PREFLIGHT_BUDGET_SECONDS} s'
+
+
+def measured(context, ref):
+    '''Five fresh preflights of `ref`, each recorded in a folder of its own, so none reuses an earlier pass.'''
+    try:
+        commit = git_bytes(context, 'rev-parse', '--verify', f'{ref}^{{commit}}').decode().strip()
+    except subprocess.CalledProcessError:
+        raise Fail('--measure names no commit')
+    records = []
+    for number in range(1, PREFLIGHT_RUNS + 1):
+        folder = Path(tempfile.mkdtemp(prefix='pipeline-checks-preflight-'))
+        with mock.patch.object(preflight, 'RECORDS', folder):
+            if not preflight.preflight(commit):
+                raise Fail(f'preflight run {number} of {PREFLIGHT_RUNS} failed; its logs are in {folder}')
+            records.append(json.loads(preflight.record_path(commit).read_text()))
+        shutil.rmtree(folder)
+    return records
+
+
+def preflight_quick(context):
+    if context.args.record and context.args.measure:
+        raise Fail('give --record or --measure, not both')
+    if context.args.record:
+        records = [preflight_record(path) for path in context.args.record]
+    elif context.args.measure:
+        records = measured(context, context.args.measure)
+    else:
+        raise Fail(f'no --record given ({PREFLIGHT_RUNS} preflight records of one commit), nor --measure')
+    return judge_records(records, lambda commit: here(context, commit))
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def judge_cleanup(observed, signals):
+    '''observed: {case: dict(ran_in (the folder the checks ran in, or None), outside (it was not the repository itself),
+    left [copies still there], running (a check outlived it), expected (it ended as it should))}.'''
+    wanted = ['success', 'failure', *signals]
+    if sorted(observed) != sorted(wanted):
+        raise Fail(f'not every case ran: {", ".join(sorted(observed))}')
+    for case in wanted:
+        found = observed[case]
+        if not (found['ran_in'] and found['outside']):
+            raise Fail(f'{case}: no check was seen to run in a temporary copy, so nothing shows that one was removed')
+        if not found['expected']:
+            raise Fail(f'{case}: the preflight did not end as that case ends')
+        if found['left'] or found['running']:
+            raise Fail(f'{case}: left {len(found["left"])} copies' + (' and a running check' if found['running'] else ''))
+    return f'no copy and no check left after {", ".join(wanted)}'
+
+
+def observe_cleanup(context, case):
+    tests = scratch_tests(context, 'test_preflight')
+    with preflight_box(context) as box:
+        def seen():
+            text = box.marker.read_text() if box.marker.exists() else ''
+            return text.split('\n') if text.count('\n') == 2 else None
+
+        interrupted = case not in ('success', 'failure')
+        body = SEEN + {'success': '', 'failure': '\nself.fail()'}.get(case, '\ntime.sleep(60)')
+        sha = box.commit({'tests/foundation/test_made.py': tests.test_file(body)})
+        running = False
+        if not interrupted:
+            with contextlib.redirect_stderr(io.StringIO()):
+                expected = preflight.preflight(sha) is (case == 'success')
+            marked = seen()
+        else:
+            number = getattr(signal, case)
+            process = subprocess.Popen(
+                [sys.executable, '-c', tests.DRIVER, str(context.root/'scripts/deploy'), str(box.repo), sha, 'preflight'],
+                env=dict(os.environ, TMPDIR=str(box.work)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                end = time.monotonic() + 60
+                while not seen() and process.poll() is None and time.monotonic() < end:
+                    time.sleep(0.05)
+                marked = seen()
+                process.send_signal(number)
+                expected = process.wait(timeout=60) == -number
+            finally:
+                if process.poll() is None:
+                    process.kill()
+            running = bool(marked) and alive(int(marked[0]))
+        folder = Path(marked[1]) if marked else None
+        left = [str(path) for path in box.work.glob('maps-preflight-*/*')]
+        if folder and folder.exists() and folder != box.repo:
+            left.append(str(folder))
+        return dict(ran_in=folder, outside=bool(folder) and folder != box.repo, left=left, running=running,
+                    expected=expected)
+
+
+def preflight_cleans_up(context):
+    signals = [number.name for number in preflight.SIGNALS]
+    return judge_cleanup({case: observe_cleanup(context, case) for case in ('success', 'failure', *signals)}, signals)
+
+
+def judge_ships(observed):
+    '''observed: {case: dict(ended ('nothing', 'went on' or an error), stages, dispatched, deployed)}.'''
+    documents, served = observed['documents'], observed['served']
+    if documents['dispatched'] or documents['deployed']:
+        raise Fail('a commit of documents only was dispatched or deployed')
+    if documents['ended'] != 'nothing' or documents['stages'] != ['fetch', 'plan']:
+        raise Fail(f'a commit of documents only did not end after the plan: {", ".join(documents["stages"])}')
+    if served['ended'] == 'nothing' or not (served['dispatched'] or served['deployed']):
+        raise Fail('a commit of one served file ended with no dispatch and no deploy')
+    return 'a commit of documents ended after the plan with no dispatch or deploy; one served file went on to the dispatch'
+
+
+def ship_over(context, box, sha):
+    '''ship() of one commit of test_ship_plan.py's scratch repository: the real plan, everything that changes faked.'''
+    ship = scratch_tests(context, 'test_ship_plan').ship
+    commands, deployed, receipt = [], [], ship.Receipt(False)
+
+    def command(argv, check=True):
+        commands.append(argv)
+        if argv[0] == 'gh':
+            raise ship.Failed('command_failed', 'observed')
+        return ''
+
+    with mock.patch.object(ship, 'run', command), mock.patch.object(ship, 'full_sha', return_value=sha), \
+            mock.patch.object(ship, 'refuse_measurement'), mock.patch.object(ship.ship_plan, 'plan', box.plan), \
+            mock.patch.object(ship.preflight, 'preflight', return_value=True), \
+            mock.patch.object(ship, 'deploy', lambda: deployed.append(sha)), \
+            mock.patch.object(ship, 'subprocess', types.SimpleNamespace(
+                run=lambda *a, **k: types.SimpleNamespace(returncode=0), Popen=None)), \
+            contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+        try:
+            ship.ship(False, receipt)
+            ended = 'nothing' if receipt.nothing_to_ship else 'went on'
+        except ship.Failed as failure:
+            ended = failure.kind
+    return dict(ended=ended, stages=[s['name'] for s in receipt.stages],
+                dispatched=any(argv[:3] == ['gh', 'workflow', 'run'] for argv in commands), deployed=bool(deployed))
+
+
+def nothing_to_ship(context):
+    tests = scratch_tests(context, 'test_ship_plan')
+    with tempfile.TemporaryDirectory(prefix='pipeline-checks-') as folder:
+        box = tests.Scratch(Path(folder).resolve())
+        box.plan(box.base, FAKE_RECORD='1')  # what the made-up server holds is the base commit
+        commits = dict(documents=box.change('docs/made.md', 'words\n'),
+                       served=box.change('deploy/Caddyfile.cloudflare', '# changed\n'))
+        return judge_ships({case: ship_over(context, box, sha) for case, sha in commits.items()})
+
+
+def verdict_record(path, option):
+    if path is None:
+        raise Fail(f'no {option} given: a record of mutation_verdicts.py collect')
+    try:
+        record = json.loads(path.read_text())
+        if not record or not all(isinstance(row['sha256'], str) and isinstance(row['verdicts'], dict) and row['verdicts']
+                                 for row in record.values()):
+            raise ValueError
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise Fail(f'the {option} record is missing or unreadable')
+    return record
+
+
+def same_verdicts(context):
+    after = verdict_record(context.args.after, '--after')
+    before = verdict_record(context.args.before or context.root/PLAN6/'verdicts-before.json', '--before')
+    current = {str(path.relative_to(context.root)): path for path in mutation_verdicts.specs(context.root)}
+    defects = {f"{name}:{entry['name']}" for name, path in current.items() for entry in json.loads(path.read_text())}
+    allowed = sorted(set(context.args.allow_missing))
+    if set(allowed) - defects:
+        raise Fail(f'--allow-missing names no defect: {", ".join(sorted(set(allowed) - defects))}')
+    gone = {f'{name}:{defect}' for name, row in before.items() for defect in row['verdicts']} - defects
+    if gone:
+        raise Fail(f'{len(gone)} defects of the recorded run are no longer in a spec: {some(gone)}')
+    outdated = [name for name, row in after.items()
+             if name not in current or row['sha256'] != mutation_verdicts.sha(current[name].read_bytes())]
+    if outdated:
+        raise Fail(f'the --after record is of another version of: {some(outdated)}')
+    differences, new = mutation_verdicts.compare(before, after, allowed, context.root)
+    named = f'not run, by name: {", ".join(allowed) or "none"}'
+    if differences:
+        raise Fail(f'{len(differences)} differences, the first: {"; ".join(differences[:3])}; {named}')
+    compared = sum(len(row['verdicts']) for row in before.values())
+    return f'{compared} recorded verdicts are unchanged and {len(new)} new defects are killed; {named}'
+
+
+WATCHED = 'scripts/testing/mutation_verdicts.py'
+# Run by the planted-defect run in its copy. Unmutated it passes; with the defect it says so and waits to be let go.
+HOLD = '''import os, sys, time
+from pathlib import Path
+watched, marker, go = sys.argv[1:4]
+if not Path(watched).read_text().startswith('# planted'):
+    sys.exit(0)
+Path(marker + '.part').write_text(os.getcwd())
+os.rename(marker + '.part', marker)
+end = time.monotonic() + 120
+while not Path(go).exists() and time.monotonic() < end:
+    time.sleep(0.05)
+sys.exit('planted_seen')
+'''
+
+
+def tracked_hashes(context):
+    found = {}
+    for name in git_bytes(context, 'ls-files', '-z').split(b'\0'):
+        path = context.root/os.fsdecode(name)
+        if name:
+            data = (os.fsencode(os.readlink(path)) if path.is_symlink() else
+                    path.read_bytes() if path.is_file() else None)
+            found[os.fsdecode(name)] = 'absent' if data is None else hashlib.sha256(data).hexdigest()
+    return found
+
+
+def judge_untouched(before, during, after):
+    for when, held in (('while a defect was planted', during), ('after the run', after)):
+        changed = [name for name in {*before, *held} if before.get(name) != held.get(name)]
+        if changed:
+            raise Fail(f'{len(changed)} tracked files differed {when}: {some(changed)}')
+    return f'{len(before)} tracked files held the same bytes before, while a defect was planted in a copy, and after'
+
+
+def checkout_untouched(context):
+    for needed in ('scripts/testing/mutate.py', WATCHED):
+        if not (context.root/needed).is_file():
+            raise Fail(f'{needed} is missing')
+    first = (context.root/WATCHED).read_text().split('\n')[0] + '\n'
+    with tempfile.TemporaryDirectory(prefix='pipeline-checks-') as raw:
+        folder = Path(raw).resolve()
+        marker, go, out = folder/'marker', folder/'go', folder/'out'
+        spec = folder/'spec.json'
+        spec.write_text(json.dumps([dict(name='planted', file=WATCHED, old=first, new='# planted\n', expect='planted_seen',
+                                         command=[sys.executable, '-c', HOLD, WATCHED, str(marker), str(go)])]))
+        before = tracked_hashes(context)
+        with open(folder/'run.log', 'w') as log:
+            process = subprocess.Popen([sys.executable, str(context.root/'scripts/testing/mutate.py'), str(spec),
+                                        '--out', str(out)], cwd=context.root, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            end = time.monotonic() + 300
+            while not marker.exists() and process.poll() is None and time.monotonic() < end:
+                time.sleep(0.05)
+            if not marker.exists():
+                raise Fail('the planted-defect run never ran its defect')
+            during, copy = tracked_hashes(context), Path(marker.read_text())
+            go.touch()
+            code = process.wait(timeout=300)
+        finally:
+            if process.poll() is None:
+                process.terminate()  # mutate.py then stops its commands and removes its copies
+                process.wait(timeout=60)
+        if code or copy == context.root:
+            raise Fail('the planted-defect run did not kill its defect in a copy')
+        return judge_untouched(before, during, tracked_hashes(context))
+
+
+def phase6_arguments(parser):
+    parser.add_argument('--record', type=Path, action='append', help='a preflight record; give five of one commit')
+    parser.add_argument('--measure', metavar='REF', help='run five fresh preflights of this commit instead')
+    parser.add_argument('--before', type=Path, help=f'verdicts before the change (default: {PLAN6}/verdicts-before.json)')
+    parser.add_argument('--after', type=Path, help='verdicts now, from mutation_verdicts.py collect')
+    parser.add_argument('--allow-missing', metavar='SPEC:NAME', action='append', default=[],
+                        help='a defect that was not run')
+
+
 # phase name -> (adds its options, its checks in the order of its validation.md)
 PHASES = {
     'phase1': (phase1_arguments, (ship_receipt_complete, deploy_time_explained, report_matches_github,
@@ -1474,6 +1871,8 @@ PHASES = {
                                   within_budget_pins, private_again)),
     'phase5': (phase5_arguments, (restarts_match, mounts_are_current, database_kept, same_checks, one_secrets_pass,
                                   within_budget_ms)),
+    'phase6': (phase6_arguments, (preflight_catches, preflight_quick, preflight_cleans_up, nothing_to_ship,
+                                  same_verdicts, checkout_untouched)),
 }
 
 
