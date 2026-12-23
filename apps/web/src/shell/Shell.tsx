@@ -73,10 +73,10 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const [pin,setPin]=useState<Pin|null>(null),pins=useRef(0),pinned=stack.includes('pin');
  // No pin where the studio draws on the map.
  const canDrop=()=>level!=='studio';
- function dropPin(at:{wrap():{lng:number;lat:number}}){const {lng,lat}=at.wrap();navigator.vibrate?.(10);setPin(droppedPin(lng,lat,++pins.current));open('pin');}
+ function dropPin(at:{wrap():{lng:number;lat:number}},saved=false){const {lng,lat}=at.wrap();navigator.vibrate?.(10);setPin(droppedPin(lng,lat,++pins.current,saved));open('pin');}
  const dropAtCentre=()=>{if(map.current&&canDrop())dropPin(map.current.getCenter());};
  useDropGestures(instance,canDrop,dropPin);
- const dropPinAt=([lng,lat]:[number,number])=>dropPin({wrap:()=>({lng,lat})});
+ const dropPinAt=([lng,lat]:[number,number],saved?:boolean)=>dropPin({wrap:()=>({lng,lat})},saved);
  useEffect(()=>{if(!pinned)setPin(null);},[pinned]);
  // A reload or the browser's Forward can name the level when there is no pin to show.
  useEffect(()=>{if(level==='pin'&&!pin)back();},[level,pin,back]);

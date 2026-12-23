@@ -38,8 +38,9 @@ export function dropGesture<At>(drop:(at:At)=>void,allowed:()=>boolean,clock:Clo
  };
 }
 
-export type Pin={point:[number,number];sequence:number};
-/** A dropped pin, to about a tenth of a metre. `sequence` tells a newer pin from an older one at the same place. */
-export function droppedPin(lng:number,lat:number,sequence:number):Pin{
- return {point:[Number(lng.toFixed(6)),Number(lat.toFixed(6))],sequence};
+export type Pin={point:[number,number];sequence:number;saved?:boolean};
+/** A dropped pin, to about a tenth of a metre. `sequence` tells a newer pin from an older one at the same place;
+ * `saved` marks one of the account's own places. */
+export function droppedPin(lng:number,lat:number,sequence:number,saved=false):Pin{
+ return {point:[Number(lng.toFixed(6)),Number(lat.toFixed(6))],sequence,...(saved?{saved}:{})};
 }

@@ -5,7 +5,8 @@ export type PlaceDetails=Partial<Record<'opening_hours'|'phone'|'website'|'wheel
 export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails};
 export type SearchPage={release:SearchRelease;features:SearchFeature[];next_cursor:string|null;exhaustive:false;interpretation:{confidence:'unassessed';address_verified:false;ambiguity:'not_resolved';coverage_rule:'full_canonical_geometry'}};
 /** `release` is absent where the point came from no search result, such as a dropped pin. */
-export type Endpoint={label:string;id:string;release?:string;point:[number,number]};
+/** `saved`: it is one of the account's own places, and goes when the account does. */
+export type Endpoint={label:string;id:string;release?:string;point:[number,number];saved?:boolean};
 /** A place a dropped pin's address list asks to open. */
 export type PlaceRequest={id:string;release:string;index:string};
 export type EndpointChoice={endpoint:Endpoint;destination:boolean;sequence:number};

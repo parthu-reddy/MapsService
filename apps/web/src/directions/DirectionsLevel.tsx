@@ -10,7 +10,8 @@ import type {Endpoint,EndpointChoice} from '../map/discovery';
 import type {ReleaseClient} from '../map/release';
 import {SaveSelection} from '../map/SaveSelection';
 import {SkeletonRows} from '../map/SkeletonRows';
-import {useSession} from '../Session';
+import {keptStops} from '../places/forget';
+import {usePrivateScope,useSession} from '../Session';
 import {createCalculator,type RouteState} from './calculate';
 import {dropIndex,failureHint,MODES,stopName,unavailableModes} from './options';
 import {RouteCards} from './RouteCards';
@@ -57,6 +58,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  useEffect(()=>onSelection(result&&request?{set:result,alternative:selected,request}:null),[result,selected]);
  useEffect(()=>{if(endpointChoice)setRows(old=>setStop(old,endpointChoice.destination?old.length-1:0,endpointChoice.endpoint));},[endpointChoice]);
  useLayoutEffect(()=>{if(focus.current){root.current?.querySelector<HTMLElement>(focus.current)?.focus();focus.current='';}});
+ usePrivateScope({validate:async()=>{},clear:reason=>setRows(old=>keptStops(reason,old))},'saved_places');
  const rowID=(row:StopRow)=>cleared+':'+row.key;
  const at=(list:readonly StopRow[],key:number)=>list.findIndex(r=>r.key===key);
  const set=(key:number,endpoint:Endpoint)=>setRows(old=>setStop(old,at(old,key),endpoint));
@@ -66,7 +68,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  const pins=useMemo(()=>!visible?[]:rows.flatMap((row,i):StopPin[]=>row.endpoint?[{key:rowID(row),name:stopName(i,rows.length),point:row.endpoint.point,
   tone:i===0?'customer':'destination',text:i===0||i===rows.length-1?'':String(i+1)}]:[]),[rows,visible,cleared]);
  useStopPins(map,pins,(key,point)=>{
-  try{const endpoint=dragged(point),row=rows.find(r=>rowID(r)===key);if(row)set(row.key,endpoint);return true;}
+  try{const row=rows.find(r=>rowID(r)===key),endpoint=dragged(point,row?.endpoint);if(row)set(row.key,endpoint);return true;}
   catch(e){setNote((e as Error).message);return false;}
  });
  function addOne(){const next=addStop(rows);focus.current='[data-stop="'+next[next.length-2].key+'"] input';setRows(next);}

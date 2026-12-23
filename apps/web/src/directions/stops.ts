@@ -27,6 +27,7 @@ export function moveStop(rows:Rows,from:number,to:number):Rows{
 }
 export const swapStops=(rows:Rows):Rows=>[...rows].reverse();
 export const complete=(rows:Rows)=>rows.every(r=>r.endpoint!==null);
-export function dragged(point:readonly [number,number]):Endpoint{
- return {label:'Dropped pin',id:'coordinate',point:coordinate(point[0].toFixed(7),point[1].toFixed(7))};
+/** A stop moved on the map. One that began at a saved place still tells where that is. */
+export function dragged(point:readonly [number,number],from?:Endpoint|null):Endpoint{
+ return {label:'Dropped pin',id:'coordinate',point:coordinate(point[0].toFixed(7),point[1].toFixed(7)),...(from?.saved?{saved:true}:{})};
 }

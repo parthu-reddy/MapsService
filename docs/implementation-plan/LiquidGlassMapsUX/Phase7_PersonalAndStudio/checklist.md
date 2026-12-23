@@ -80,7 +80,9 @@ Built and reviewed. Its line stays open because it waits for P7.4 and the shared
 
 - Unit tests, build and type check pass. **Not seen in a browser, and not tried against the real service:** that is P7.8.
 - **Signing out also takes a saved place out of the directions, the place card and the dropped pin.** A tab that is only hidden keeps
-  them, so that a phone put away does not lose the way home. This wiring has no unit test: P7.8 must check it.
+  them, so that a phone put away does not lose the way home. Tested with the
+  real session controller for signing out, a session ended elsewhere and another account (`session-controller.test.mjs`); an ordinary place stays.
+  With the clearing skipped, 4 of the tests failed. What the tests do not cover is the few lines in `Levels` and `DirectionsLevel` that call it.
 - Opening a saved place without a map feature drops a pin there, so its position goes to the address and PIN lookups, as for any pin.
 - The account name is not shown: the browser session carries only the account's ID.
 
