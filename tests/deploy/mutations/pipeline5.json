@@ -1,0 +1,210 @@
+[
+  {
+    "name": "caddyfile_left_out",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "if not mount.get('read_only'):",
+    "new": "if not mount.get('read_only') or mount['target'] == '/etc/caddy/Caddyfile':",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_each_mounted_source_restarts_exactly_its_readers_and_their_followers"
+    ],
+    "expect": "test_each_mounted_source_restarts_exactly_its_readers_and_their_followers"
+  },
+  {
+    "name": "inode_not_compared",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "line.append(f'inode {found.st_ino}')",
+    "new": "line.append('inode')",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rules.test_a_new_file_with_the_same_bytes_counts_only_where_the_inode_is_pinned"
+    ],
+    "expect": "test_a_new_file_with_the_same_bytes_counts_only_where_the_inode_is_pinned"
+  },
+  {
+    "name": "content_not_compared",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "if by_time else file_digest(path))",
+    "new": "if by_time else f'{found.st_size}')",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rules.test_content_counts_and_under_the_data_folder_size_and_time_do"
+    ],
+    "expect": "test_content_counts_and_under_the_data_folder_size_and_time_do"
+  },
+  {
+    "name": "secret_volumes_left_out",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "found[target] = source_digest(path, pinned=False) if path else 'absent'",
+    "new": "found[target] = 'volume'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_an_optional_pair_removed_from_a_secret_volume_restarts_its_reader"
+    ],
+    "expect": "test_an_optional_pair_removed_from_a_secret_volume_restarts_its_reader"
+  },
+  {
+    "name": "followers_not_followed",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "for other in self.graph[name]}",
+    "new": "for other in []}",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_an_application_image_restarts_its_services_and_their_followers_only"
+    ],
+    "expect": "test_an_application_image_restarts_its_services_and_their_followers_only"
+  },
+  {
+    "name": "followed_container_ids_dropped",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "' '.join(sorted(c['Id'][:12] for c in containers.get(other, []))) or 'absent'",
+    "new": "'absent'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_containers_changed_by_hand_are_found"
+    ],
+    "expect": "test_containers_changed_by_hand_are_found"
+  },
+  {
+    "name": "migrations_skipped_when_database_kept",
+    "file": "scripts/deploy/stack.py",
+    "old": "for action in bootstrap migrate; do",
+    "new": "for action in $(case \"$before\" in *database*) ;; *) echo bootstrap migrate;; esac); do",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_the_first_rollout_starts_everything_and_the_second_nothing_but_still_migrates"
+    ],
+    "expect": "test_the_first_rollout_starts_everything_and_the_second_nothing_but_still_migrates"
+  },
+  {
+    "name": "applied_marked_before_migrations",
+    "file": "scripts/deploy/stack.py",
+    "old": "for action in bootstrap migrate; do",
+    "new": "printf '%s\\n' '__TOOLS_IMAGE__' > __TOOLS__/applied\nfor action in bootstrap migrate; do",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_a_failing_migration_leaves_no_applied_mark"
+    ],
+    "expect": "test_a_failing_migration_leaves_no_applied_mark"
+  },
+  {
+    "name": "index_html_not_last",
+    "file": "scripts/deploy/stack.py",
+    "old": "key=lambda path: (path == f'{WEB}/index.html', path))",
+    "new": "key=lambda path: path)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_stack_configure.Sending.test_only_what_differs_is_new_and_only_a_swapped_tree_with_a_change_gets_a_new_folder"
+    ],
+    "expect": "test_only_what_differs_is_new_and_only_a_swapped_tree_with_a_change_gets_a_new_folder"
+  },
+  {
+    "name": "whole_web_folder_swapped",
+    "file": "scripts/deploy/stack.py",
+    "old": "trees = [tree for tree in SWAPPED_TREES if",
+    "new": "trees = [tree for tree in (*SWAPPED_TREES, WEB) if",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_stack_configure.Sending.test_only_what_differs_is_new_and_only_a_swapped_tree_with_a_change_gets_a_new_folder"
+    ],
+    "expect": "test_only_what_differs_is_new_and_only_a_swapped_tree_with_a_change_gets_a_new_folder"
+  },
+  {
+    "name": "mount_check_always_empty",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "bad.append(mount['Destination'])  # an empty secret volume\n    return bad",
+    "new": "bad.append(mount['Destination'])  # an empty secret volume\n    return []",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Mounted.test_a_file_replaced_on_the_server_but_old_inside_is_named"
+    ],
+    "expect": "test_a_file_replaced_on_the_server_but_old_inside_is_named"
+  },
+  {
+    "name": "truncated_rollout_accepted",
+    "file": "scripts/deploy/stack.py",
+    "old": "raise CheckFailed('rollout_unconfirmed')",
+    "new": "return dict(recreated=[])",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_stack_rollout.Rollout.test_up_reports_what_the_script_recreated_and_refuses_a_script_that_stopped"
+    ],
+    "expect": "test_up_reports_what_the_script_recreated_and_refuses_a_script_that_stopped"
+  },
+  {
+    "name": "two_secrets_passes",
+    "file": "scripts/deploy/stack.py",
+    "old": "    try:\n        output = remote.run(target, up_script(tools_image())",
+    "new": "    maintain_secrets(config, target)\n    try:\n        output = remote.run(target, up_script(tools_image())",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.Order.test_the_up_action_makes_one_secrets_pass_of_its_own"
+    ],
+    "expect": "test_the_up_action_makes_one_secrets_pass_of_its_own"
+  },
+  {
+    "name": "ca_key_search_not_read",
+    "file": "scripts/deploy/stack.py",
+    "old": "ca_key_copies = search.result()",
+    "new": "ca_key_copies = 1",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.Order.test_a_failing_ca_key_search_stops_the_deploy_before_up"
+    ],
+    "expect": "test_a_failing_ca_key_search_stops_the_deploy_before_up"
+  },
+  {
+    "name": "migrations_not_checked",
+    "file": "scripts/deploy/stack.py",
+    "old": "checks['migrations_applied'] = applied == tools_image()",
+    "new": "checks['migrations_applied'] = True",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_stack_rollout.Rollout.test_the_state_names_each_service_and_whether_the_pinned_migrations_were_applied"
+    ],
+    "expect": "test_the_state_names_each_service_and_whether_the_pinned_migrations_were_applied"
+  },
+  {
+    "name": "silent_service_passes_mount_check",
+    "file": "scripts/deploy/stack.py",
+    "old": "found.get(name) == [] for name",
+    "new": "not found.get(name) for name",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_stack_rollout.Rollout.test_mount_checks_name_every_long_running_service_and_fail_one_with_no_answer"
+    ],
+    "expect": "test_mount_checks_name_every_long_running_service_and_fail_one_with_no_answer"
+  }
+]

@@ -212,17 +212,12 @@ class Reuse(unittest.TestCase):
         self.assertFalse(operate.expect_noop(self.receipt(containers_after={'a': '2'})))
         self.assertFalse(operate.expect_noop(self.receipt(passed=False)))
 
-    def test_up_is_skipped_only_when_generation_images_and_health_are_current(self):
-        script = stack.GENERATION_CHECK
-        self.assertIn('generation=current', script)
-        self.assertEqual(subprocess.run(['bash', '-n'], input=script, text=True).returncode, 0)
-        self.assertIn(stack.GENERATION.strip().splitlines()[0], stack.up_script('t@sha256:' + '0' * 64))
-
 
 class Order(unittest.TestCase):
     """The deploy's one secrets pass: Vault and certificates before the pull, the CA key search beside it and done before
     anything decides on `up`."""
-    def deploy(self, search=None, pull=None):
+    def deploy(self, search=None, pull=None, states=None, pinned=None, healthy=None):
+        states = iter(states or [({'inputs:edge': False}, {}), ({}, {})])  # before `up` and after it
         calls, pulling, searching, up_called = [], threading.Event(), threading.Event(), threading.Event()
         record = lambda name, value=None: (lambda *a, **k: calls.append(name) or value)
 
@@ -257,7 +252,11 @@ class Order(unittest.TestCase):
                 mock.patch.object(stack, 'secrets_certificates', record('certificates')), \
                 mock.patch.object(stack, 'ca_key_search', searched), \
                 mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
-                mock.patch.object(stack, 'generation_current', return_value=False), mock.patch.object(stack, 'up', up), \
+                mock.patch.object(stack, 'image_checks', return_value=pinned or {}), \
+                mock.patch.object(stack, 'status_checks', return_value=healthy or {}), \
+                mock.patch.object(stack, 'rollout_state', side_effect=lambda t: next(states)), mock.patch.object(stack, 'up', up), \
+                mock.patch.object(stack, 'managed', return_value={}), \
+                mock.patch.object(stack, 'mount_checks', return_value=({'mounts:edge': False}, {'edge': ['/opt/maps/x']})), \
                 mock.patch.object(stack, 'public_verify', return_value=({}, {})), mock.patch.object(stack, 'map_verify', return_value={}):
             try:
                 return calls, stack.deploy(CONFIG, {}, IMAGES)
@@ -275,6 +274,32 @@ class Order(unittest.TestCase):
         self.assertLess(calls.index('certificates'), calls.index('search'))
         self.assertLess(calls.index('pull'), calls.index('up'))
         self.assertLess(calls.index('searched'), calls.index('up'))
+
+    def test_up_is_skipped_only_when_inputs_migrations_images_and_health_are_current(self):
+        current = dict.fromkeys(('inputs:edge', 'migrations_applied'), True)
+        cases = {'all current': {}, 'a mounted file changed': dict(states={**current, 'inputs:edge': False}),
+                 'a tools pin alone': dict(states={**current, 'migrations_applied': False}),
+                 'an old image': dict(pinned={'image:edge': False}), 'unhealthy': dict(healthy={'service:edge': False})}
+        for name, case in cases.items():
+            with self.subTest(name):
+                states = [(case.pop('states', current), {}), (current, {})]
+                calls, outcome = self.deploy(states=states, **case)
+                expected = 'reused' if name == 'all current' else 'done'
+                self.assertEqual((outcome['stages']['up'], 'up' in calls), (expected, expected == 'done'))
+
+    def test_the_receipt_says_what_restarted_why_and_what_the_containers_see(self):
+        before = dict(edge=dict(now={'definition': 'b'}, started={'definition': 'a', '/run/maps': '1'}))
+        after = dict(edge=dict(now={'definition': 'b'}, started={'definition': 'b', '/run/maps': '1'}))
+        states = [({'inputs:edge': False, 'migrations_applied': True}, before),
+                  ({'inputs:edge': True, 'migrations_applied': False}, after)]
+        calls, outcome = self.deploy(states=states)
+        self.assertEqual((outcome['inputs_before'], outcome['inputs_after']), (before, after))
+        self.assertEqual(outcome['restart_reasons'], {'edge': ['definition']})
+        self.assertEqual(outcome['mounts_differ'], {'edge': ['/opt/maps/x']})
+        # The checks of the state after `up` and of what the containers see decide whether the deploy passed.
+        self.assertEqual({name: outcome['checks'][name] for name in ('inputs:edge', 'migrations_applied', 'mounts:edge')},
+                         {'inputs:edge': True, 'migrations_applied': False, 'mounts:edge': False})
+        self.assertFalse(outcome['passed'])
 
     def test_a_failing_ca_key_search_stops_the_deploy_before_up(self):
         calls, failure = self.deploy(search=stack.CheckFailed('failed: ca_key_not_unique:2'))
@@ -297,11 +322,12 @@ class Order(unittest.TestCase):
 
         def run(target, script, operation, stage, **kwargs):
             stages.append(stage)
-            return 'ca_key_copies=1\nsecrets_ok' if operation == 'stack_secrets' else ''
+            return 'ca_key_copies=1\nsecrets_ok' if operation == 'stack_secrets' else 'recreated='
         with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as patches:
             patches.enter_context(mock.patch.multiple(stack, RUNTIME=Path(tmp)/'runtime', services=mock.DEFAULT,
                                                       status_checks=mock.Mock(return_value={}), receipt=mock.Mock(return_value=''),
                                                       up_script=mock.Mock(return_value='script')))
+            patches.enter_context(mock.patch.object(stack, 'rollout_state', return_value=({}, {})))
             patches.enter_context(mock.patch.object(stack.lis, 'RUNTIME'))
             patches.enter_context(mock.patch.object(stack.remote, 'load_target', return_value=dict(
                 maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')))
@@ -338,7 +364,9 @@ class IdentityChecksEverywhere(unittest.TestCase):
             stack_.enter_context(mock.patch.multiple(stack, secrets_vault=mock.DEFAULT, secrets_certificates=mock.DEFAULT,
                                                      ca_key_search=mock.Mock(return_value=1)))
             stack_.enter_context(mock.patch.object(stack, 'running_images', return_value={}))
-            stack_.enter_context(mock.patch.object(stack, 'generation_current', return_value=True))
+            stack_.enter_context(mock.patch.object(stack, 'rollout_state', return_value=({}, {})))
+            stack_.enter_context(mock.patch.multiple(stack, managed=mock.Mock(return_value={}),
+                                                     mount_checks=mock.Mock(return_value=({}, {}))))
             stack_.enter_context(mock.patch.object(stack, 'status_checks', return_value={}))
             stack_.enter_context(mock.patch.object(stack, 'image_checks', return_value={}))
             stack_.enter_context(mock.patch.object(stack.operate, 'utc_checks', return_value={}))
@@ -576,7 +604,8 @@ class DeployTimings(unittest.TestCase):
                      build_web=takes(70, True), managed=takes(1, {}), remote_listing=takes(1, {}), place=takes(2, 0),
                      differences=takes(0, ['x']), Timings=Watched, area_coverage=takes(0, dict(release_id='r', source_kind='admitted')),
                      running_images=takes(0, {}), services=takes(0, {}),
-                     image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), generation_current=takes(0, False),
+                     image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), mount_checks=takes(0, ({}, {})),
+                     rollout_state=takes(0, ({'inputs:edge': False}, {})),
                      up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
                      schedule_backups=takes(29, {}), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
                      identity_verify=takes(41, ({}, {})))
@@ -596,8 +625,9 @@ class DeployTimings(unittest.TestCase):
     def test_every_part_is_timed_once_and_they_explain_the_whole_deploy(self):
         outcome = self.deploy()
         expected = {name: seconds * 1000 for name, seconds in self.SECONDS.items()}
-        # image_checks runs twice (9.5 s each here): once to decide on `up`, once as the images check.
-        expected.update(up=22500, images=9500)
+        # image_checks runs twice (9.5 s each here): once to decide on `up`, once as the images check, which also renders
+        # the managed files (1 s) to compare with what the containers see.
+        expected.update(up=22500, images=10500)
         self.assertEqual(outcome['stage_ms'], expected)
         total = sum(outcome['stage_ms'].values())
         self.assertLessEqual(total, outcome['elapsed_ms'])
@@ -783,7 +813,7 @@ class BackupSchedule(unittest.TestCase):
         objectives = json.loads(stack.OBJECTIVES.read_text())
         self.assertEqual((objectives['status'], objectives['rpo_s'], objectives['rto_s'], objectives['met_today']),
                          ('adopted', 3900, 14400, False))
-        # Nothing installed by the schedule touches repo/deploy (which would bump the rollout generation).
+        # Nothing installed by the schedule touches repo/deploy, whose files services mount and configure manages.
         for script in (operate.BACKUP_ON_SCRIPT, operate.BACKUP_OFF_SCRIPT):
             self.assertNotIn('repo/deploy', script)
         self.assertIn('/opt/maps/backups/backup.sh', operate.render(operate.BACKUP_UNIT, backups='/opt/maps/backups'))

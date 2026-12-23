@@ -1,9 +1,15 @@
 """Non-secret configuration, public origin and drift checks for the Vault-backed deployment."""
+import contextlib
+import hashlib
 import json
+import os
 import re
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
@@ -136,6 +142,109 @@ class LabouffeIdentity(unittest.TestCase):
                       (root/'deploy/install-secrets.sh').read_text())
         self.assertIn(f'chown {stack.POSTGRES_UID}:0 "$ROOT/database_password"',
                       (root/'scripts/deploy/vault_secrets.sh').read_text())
+
+
+class Sending(unittest.TestCase):
+    """The real script of place(), run by bash on a temporary server root. A container keeps the files and folders it was
+    started with, so what keeps its inode is what restarts nothing."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(os.path.realpath(folder.name))
+        runtime, repo, self.log = f'{self.root}/runtime', f'{self.root}/repo', self.root/'calls'
+        self.web, swapped = f'{runtime}/web', tuple(f'{runtime}/{tree}' for tree in ('public-maps', 'map-assets', 'release'))
+        single = tuple(f'{runtime}/{name}' for name in ('Caddyfile', 'compose.env', 'private/java-adapter.json'))
+        self.runtime, self.repo = runtime, repo
+        bin_ = self.root/'bin'
+        bin_.mkdir()
+        # sudo is not wanted here, the owners cannot be set without it, and mv and rm say in which order they ran.
+        shims = dict(sudo='shift\nexec "$@"',
+                     tar=f'for a; do shift; case $a in --same-owner|--numeric-owner) ;; *) set -- "$@" "$a";; esac; done\n'
+                         f'exec {shutil.which("tar")} "$@"',
+                     **{name: f'echo "{name} $*" >> "{self.log}"\nexec {shutil.which(name)} "$@"' for name in ('mv', 'rm')})
+        for name, body in shims.items():
+            (bin_/name).write_text(f'#!/bin/sh\n{body}\n')
+            (bin_/name).chmod(0o755)
+        patches = [mock.patch.multiple(stack, SERVER_ROOT=str(self.root), SERVER_RUNTIME=runtime, SERVER_REPO=repo,
+                                       WEB=self.web, SWAPPED_TREES=swapped, IN_PLACE_TREES=(f'{repo}/deploy', self.web),
+                                       MANAGED_TREES=(f'{repo}/deploy', self.web, *swapped), MANAGED_FILES=single),
+                   mock.patch.object(stack.remote, 'ssh_argv',
+                                     return_value=['env', f'PATH={bin_}{os.pathsep}{os.environ["PATH"]}', 'bash', '-c']),
+                   mock.patch.object(stack.remote, 'log')]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.files = {}
+        for name in ('Caddyfile', 'compose.env', 'private/java-adapter.json', 'web/index.html', 'web/assets/app-1.js',
+                     'public-maps/public.json', 'public-maps/snapshot/manifest.json', 'map-assets/assets.json',
+                     'release/config.json'):
+            self.put(f'{runtime}/{name}', name)
+        for name in ('publicmaps/martin.national.yaml', 'nominatim-serve.sh'):
+            self.put(f'{repo}/deploy/{name}', name)
+        self.send()
+
+    def put(self, path, text):
+        self.files[path] = (text.encode(), 0, 0o644)
+
+    def listing(self, *_):
+        paths = [p for tree in stack.MANAGED_TREES for p in Path(tree).rglob('*') if p.is_file()]
+        paths += [Path(p) for p in stack.MANAGED_FILES if Path(p).is_file()]
+        return {str(p): (0, p.stat().st_mode & 0o777, hashlib.sha256(p.read_bytes()).hexdigest()) for p in paths}
+
+    def send(self):
+        differ = stack.differences(stack.expected_listing(self.files), self.listing())
+        self.log.write_text('')
+        stack.place({}, self.files, differ)
+        self.assertEqual(self.listing(), stack.expected_listing(self.files))
+        return differ
+
+    def inodes(self):
+        """Every file, and every managed folder."""
+        folders = [Path(tree) for tree in stack.MANAGED_TREES]
+        return {str(p): p.stat().st_ino for p in [*folders, *(Path(path) for path in self.listing())]}
+
+    def test_only_what_differs_is_new_and_only_a_swapped_tree_with_a_change_gets_a_new_folder(self):
+        before = self.inodes()
+        self.put(f'{self.web}/index.html', 'names the new asset')
+        self.put(f'{self.web}/zz-app-2.js', 'new asset')  # sorts after index.html
+        del self.files[f'{self.web}/assets/app-1.js']
+        self.put(f'{self.runtime}/public-maps/public.json', 'changed')
+        self.send()
+        after = self.inodes()
+        public = f'{self.runtime}/public-maps'
+        self.assertEqual({path for path in before if path in after and before[path] != after[path]},
+                         {f'{self.web}/index.html', public, f'{public}/public.json', f'{public}/snapshot/manifest.json'})
+        self.assertEqual(after[self.web], before[self.web])  # Caddy's folder is the one it was started with
+        self.assertFalse(Path(f'{self.web}/assets').exists())  # emptied folders go
+        calls = self.log.read_text().splitlines()
+        position = lambda command, end: next(i for i, line in enumerate(calls)
+                                             if line.startswith(command) and line.endswith(end))
+        index = position('mv ', f' {self.web}/index.html')
+        self.assertLess(position('mv ', f' {self.web}/zz-app-2.js'), index)
+        self.assertLess(index, position('rm ', f'{self.web}/assets/app-1.js'))
+
+    def test_stale_names_with_spaces_and_shell_characters_are_removed_as_names(self):
+        stale = Path(f"{self.web}/old dir/a $(touch PWNED); 'b' *.js")
+        stale.parent.mkdir()
+        stale.write_text('stale')
+        with contextlib.chdir(self.root):
+            self.assertEqual(self.send(), [str(stale)])
+        self.assertFalse(stale.parent.exists())
+        self.assertEqual(list(self.root.rglob('PWNED')), [])
+        self.assertTrue(Path(f'{self.web}/index.html').is_file())
+
+    def test_configure_sends_nothing_when_nothing_differs(self):
+        prepared = dict(release='r', snapshot_sha256='s')
+        with mock.patch.object(stack, 'map_data', return_value=prepared), \
+                mock.patch.object(stack, 'build_web', return_value=False), \
+                mock.patch.object(stack, 'managed', return_value=self.files), \
+                mock.patch.object(stack, 'remote_listing', self.listing), \
+                mock.patch.object(stack, 'place', wraps=stack.place) as place:
+            same = stack.configure({}, {}, {})
+            self.put(f'{self.runtime}/Caddyfile', 'changed')
+            changed = stack.configure({}, {}, {})
+        self.assertEqual((same['paths_changed'], same['bytes_sent'], place.call_count), (0, 0, 1))
+        self.assertEqual(changed['changed_paths'], [f'{self.runtime}/Caddyfile'])
 
 
 class Drift(unittest.TestCase):

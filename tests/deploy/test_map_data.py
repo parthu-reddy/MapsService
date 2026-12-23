@@ -175,11 +175,11 @@ class TransferReuse(unittest.TestCase):
             (Path(source)/'map-assets/bundle/styles/streets.json').write_text('{"changed": true}')
             self.assertNotEqual(first, stack_build.tree_digest(Path(source)/'public-maps', Path(source)/'map-assets'))
 
-    def test_map_data_trees_are_managed_and_in_the_recreate_generation(self):
+    def test_map_data_trees_are_managed_and_swapped_whole(self):
+        # Their readers mount the folder: test_service_inputs.py holds that a change in one restarts them.
         for tree in ('public-maps', 'map-assets'):
+            self.assertIn(f'{stack.SERVER_RUNTIME}/{tree}', stack.SWAPPED_TREES)
             self.assertIn(f'{stack.SERVER_RUNTIME}/{tree}', stack.MANAGED_TREES)
-            self.assertIn(f'{stack.SERVER_RUNTIME}/{tree}', stack.up_script('tools@sha256:' + '0' * 64))
-            self.assertIn(f'__RUNTIME__/{tree}', stack.GENERATION)
 
 
 class Martin(unittest.TestCase):
@@ -187,7 +187,7 @@ class Martin(unittest.TestCase):
         compose = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['martin']
         self.assertIn('${MAPS_BASEMAP_DIR:?basemap archive directory required}:/basemap:ro', compose['volumes'])
         self.assertIn('${MAPS_REPO_ROOT}/deploy/publicmaps/martin.national.yaml:/martin.yaml:ro', compose['volumes'])
-        # The archive is outside every managed tree and the rollout generation, which would hash 3.3 GB.
+        # The archive is outside every managed tree, which place() builds in memory.
         self.assertEqual(stack.SERVER_BASEMAP, '/opt/maps/data/basemap')
         self.assertNotIn(stack.SERVER_BASEMAP, ' '.join(stack.MANAGED_TREES + stack.MANAGED_FILES))
         up = stack.up_script('tools@sha256:' + '0' * 64)
@@ -209,10 +209,10 @@ class Martin(unittest.TestCase):
         self.assertEqual(services['public']['depends_on']['martin']['condition'], 'service_healthy')
         self.assertIn('/health', ' '.join(compose['healthcheck']['test']))
         self.assertEqual(compose['user'], '65532:65532')
-        # Martin is started on its own before the final up, which therefore never recreates it (3 Dec failures).
+        # Martin is started on its own before anything that waits on it (3 Dec failures).
         self.assertIn('martin', stack.STARTED_FIRST)
         rendered = stack.up_script('tools@sha256:' + '0' * 64)
-        self.assertLess(rendered.index('$R martin'), rendered.index('$R $rest'))
+        self.assertLess(rendered.index('start 240 martin'), rendered.index('start 300 $wave'))
         script = stack.up_script('tools@sha256:' + '0' * 64)
         self.assertIn('hex64 "$martin"', script)
         self.assertIn('GRANT maps_martin TO martin_runtime;', script)

@@ -1249,8 +1249,20 @@
    "test_registry.Workflow.test_every_pinned_image_is_built_or_mirrored": [
     "test_image_inputs.RecipeMatchesWorkflow.test_every_image_has_its_builds",
     "test_publish_plan.PublishPlan.test_pins_are_written_only_when_all_of_them_can_be"
+   ],
+   "test_stack_rollout.UpScript.test_changed_mounted_configuration_recreates_services": [
+    "test_service_inputs.Rollout.test_each_mounted_source_restarts_exactly_its_readers_and_their_followers",
+    "test_service_inputs.Rollout.test_the_first_rollout_starts_everything_and_the_second_nothing_but_still_migrates"
+   ],
+   "test_operate.Reuse.test_up_is_skipped_only_when_generation_images_and_health_are_current": [
+    "test_operate.Order.test_up_is_skipped_only_when_inputs_migrations_images_and_health_are_current",
+    "test_stack_rollout.Rollout.test_the_state_names_each_service_and_whether_the_pinned_migrations_were_applied"
+   ],
+   "test_map_data.TransferReuse.test_map_data_trees_are_managed_and_in_the_recreate_generation": [
+    "test_map_data.TransferReuse.test_map_data_trees_are_managed_and_swapped_whole",
+    "test_service_inputs.Rollout.test_each_mounted_source_restarts_exactly_its_readers_and_their_followers"
    ]
   }
  },
- "replaced_source": "P6.5 runs planted defects in disposable copies, so its journal, lock and file restore are gone with their tests. P3.5 replaced the workflow's hand-written build jobs with a plan. Each names what checks the same promise now."
+ "replaced_source": "P6.5 runs planted defects in disposable copies, so its journal, lock and file restore are gone with their tests. P3.5 replaced the workflow's hand-written build jobs with a plan. Each names what checks the same promise now. P5.5 replaced the one rollout generation with a label per service."
 }

@@ -159,7 +159,7 @@ class StackWiring(unittest.TestCase):
         self.assertNotRegex(block, r'GRANT maps_(relay|migrator|routing|martin|ingest)')
         # After migrate (maps_spatial exists) and before any service that connects starts.
         self.assertLess(script.index('bootstrap migrate'), script.index('areas=$(cat'))
-        self.assertLess(script.index('unset areas'), script.index('$R martin'))
+        self.assertLess(script.index('unset areas'), script.index('start 240 martin'))
 
     def test_secrets_step_passes_the_coverage_release_and_checks_the_new_files(self):
         sent = {}
