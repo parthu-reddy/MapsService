@@ -1,6 +1,6 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 09:29 IST. The counts live in
+State on 24 December 2026, 09:51 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
 **485 of 507 passed, 22 open** (407 passed when the night began). Nothing of this is pushed or shipped.
@@ -61,12 +61,12 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - Blocked: P12-T025, P14-T014, P14-T016, P15-T006. See "Shortest path" below.
   - Limits of every receipt: that branch's page lacks this branch's later changes in `camera.ts`, `useCamera.ts` and `Shell.tsx` (the runs
     before `2afd51139` also `postal.ts`); some service images are stand-ins; the data is synthetic.
-- **`claude/recovery-drills-466f27`**, reviewed at `399f020ae`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`.
+- **`claude/recovery-drills-466f27`**, reviewed at `b67e32022`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`.
   - Its fix is real: a restored database no longer signs people back in.
-  - **XC-T020 and P15-T031 are not recorded.** `399f020ae` answers every finding of the first review; its runs `20261224T033559Z` (fails first),
-    `20261224T034456Z` (12 of 12) and `20261224T035042Z` (`fence`) show it. The second review found one more case. Finding, proof and suggested
-    fix are in the private notes of this session group (`recovery-approval-review.md`), not here. XC-T020 can close after that fix, its test in
-    `make controls-test` and one `isolated_drill.py fence`.
+  - **XC-T020 and P15-T031 are not recorded.** `b67e32022` answers every finding of the first two reviews; its runs `20261224T040249Z` (fails
+    first), `20261224T041123Z` (12 of 12) and `20261224T041408Z` (`fence`) show it. The third review found one more case for XC-T020 and two
+    things to fix before shipping. Findings, proof, limits that are acceptable and the exact list of what is needed are in the private notes of
+    this session group (`recovery-approval-review.md`, third review), not here.
   - P15-T031 also lacks its routing-control part. The original withdraws a control and tests two corridors "using old and fresh identities".
     It was shown only with fixed people and domain code, because the product has no route for it. That needs the route, or the user's decision.
   - P15-T011, P15-T020, P15-T030, P15-T008: what is missing is in the report.
@@ -156,7 +156,7 @@ then ran all 24 cycles and failed on the defect above (`20261224T032512.211465Z`
 
 ## Merge list (nothing is merged; it needs the user's yes)
 
-All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Compared with `git merge-tree` at `63268d921`, `399f020ae`
+All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Compared with `git merge-tree` at `63268d921`, `b67e32022`
 and `f01fa595c`. All are fully committed. Proposed order, one at a time:
 
 1. **This branch**: page fixes, shared browser helpers and the ledger the others build on.
