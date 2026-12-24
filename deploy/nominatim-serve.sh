@@ -48,7 +48,7 @@ log api started
 warm() {
   local started=$SECONDS relation path bytes=0 size
   for relation in word idx_word_word_token idx_word_full_word idx_search_name_name_vector idx_search_name_nameaddress_vector \
-    idx_search_name_place_id idx_place_id idx_place_addressline_place_id search_name placex; do
+    idx_search_name_place_id idx_place_id idx_place_addressline_place_id idx_placex_geometry search_name placex; do
     path=$("$pg/psql" -h /tmp -d nominatim -At -c "SELECT pg_relation_filepath('$relation')" 2>/dev/null) || path=''
     if [ -z "$path" ] || ! size=$(cat "/data/db/$path" $(compgen -G "/data/db/$path.[0-9]*" || true) 2>/dev/null | wc -c); then
       log warm failed ",\"relation\":\"$relation\",\"error_kind\":\"relation_unreadable\""

@@ -33,7 +33,12 @@ class WarmSearchFiles(unittest.TestCase):
 
     def test_every_file_of_every_relation_is_read(self):
         result = self.warm()
-        self.assertEqual((result['stage'], result['event'], result['bytes']), ('warm', 'finished', 10 * 10 + 1100))
+        self.assertEqual((result['stage'], result['event'], result['bytes']), ('warm', 'finished', 11 * 10 + 1100))
+
+    def test_a_search_for_places_near_a_point_finds_its_index_in_memory(self):
+        # That search asks idx_placex_geometry first. Left out, the first one after a start took over 3 s and was answered with 504.
+        relations = re.search(r'for relation in (.*?); do', SCRIPT, re.S).group(1).replace('\\', '').split()
+        self.assertLess(relations.index('idx_placex_geometry'), relations.index('placex'))
 
     def test_an_unreadable_relation_is_named_and_does_not_stop_the_service(self):
         result = self.warm(missing='search_name')
@@ -46,7 +51,7 @@ class WarmSearchFiles(unittest.TestCase):
         self.assertLess(after.index('\nwarm &\n'), after.index('wait -n'))
 
     def test_the_memory_limit_holds_what_is_read(self):
-        # The files are 11.4 GB (24 December 2026); the kernel counts them against the container's limit.
+        # The files are 11.8 GB (24 December 2026); the kernel counts them against the container's limit.
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
         self.assertGreaterEqual(int(services['nominatim']['mem_limit'][:-1]), 12 * 1024)
 

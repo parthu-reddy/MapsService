@@ -6206,7 +6206,9 @@ before, none after (longest 0.17 s), and the median went from 77 ms to 16 ms.
 Prevention rules:
 
 - Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
-- `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
+- `deploy/nominatim-serve.sh` reads the search files (11.8 GB) at start, in 2 to 4 minutes; searches in that time can still be slow.
+- Its list must name every index a search asks. `idx_placex_geometry` (437 MB) was missing: 14 minutes after the ship of 24 December the first search for
+  cafés near a point took 3.3 s and was answered with 504; the next ones took under 1.1 s. `fincore` on the relation's file shows what is in memory.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
 
 ## CP-148: A restored database signs people back in
