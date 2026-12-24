@@ -358,6 +358,16 @@ class Schedule(unittest.TestCase):
         self.assertEqual(sum(oracle.expected_kinds(T007, 28830).values()), 6342600)
 
 
+class Placement(unittest.TestCase):
+    def test_a_soak_shard_has_the_processor_time_to_send_every_offer_and_the_rated_runs_keep_theirs(self):
+        self.assertEqual(oracle.SOAK_PLACEMENT['generator_cpus'], '1', 'at 0.3 the quota ran out in every late second (S23)')
+        self.assertEqual(oracle.PLACEMENT['generator_cpus'], '0.3', 'P14-T005 unchanged')
+        self.assertEqual(oracle.SOAK_PLACEMENT['max_lag_ms'], oracle.PLACEMENT['max_lag_ms'], 'the lateness limit is not relaxed')
+
+    def test_each_sample_records_the_shared_memory_postgres_reserved(self):
+        self.assertIn("'shared_memory_bytes', pg_size_bytes(current_setting('shared_memory_size'))", sampler.SQL)
+
+
 class EvaluateSoak(unittest.TestCase):
     def test_a_complete_soak_passes_the_controllers_assertions(self):
         ok, assertions = base.evaluate(*passing_soak())

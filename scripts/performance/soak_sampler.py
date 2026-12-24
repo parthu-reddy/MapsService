@@ -36,6 +36,7 @@ DOCKER_SOCKET = '/var/run/docker.sock'
 TIMEOUT_S = 30
 SQL = r"""select json_build_object(
  'db_bytes', pg_database_size(current_database()),
+ 'shared_memory_bytes', pg_size_bytes(current_setting('shared_memory_size')),
  'wal_bytes', (select coalesce(sum(size), 0) from pg_ls_waldir()),
  'connections_by_state', (select coalesce(json_object_agg(st, n), '{}') from (select coalesce(state, 'none') st, count(*) n from pg_stat_activity
     where backend_type = 'client backend' and pid <> pg_backend_pid() group by 1) s),

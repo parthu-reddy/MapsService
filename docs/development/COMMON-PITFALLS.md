@@ -5985,6 +5985,11 @@ were throttled at their cap, as in P14-T005's passing run.
   any generator change (CPU cap, lag limit) before the next run, never after seeing its result. A receipt must also
   bind every served file (`benchmark_evidence.SERVING_INPUTS`); P14-T005's did not bind the proxy configuration.
 
+- **P14-T007, 24 December 2026:** all six late offers of the first soak fell in seconds when a shard had spent its 0.3-CPU
+  quota while the host had idle time. A shard needs 0.13 core on average, but in bursts. With a 1-CPU cap, the worst
+  event-loop delay fell from 290 ms to 39 ms and use did not rise. Compare `throttled_usec` with host idle time before
+  calling a late offer a lack of CPU.
+
 ## CP-129: A local stack's first failure is often its own fixture, not the product
 
 **P12-T029 review stack, 22 December 2026** ([record](../../execution/maps-priority/p12-t029-p15-t025/STATUS.md)): the first
