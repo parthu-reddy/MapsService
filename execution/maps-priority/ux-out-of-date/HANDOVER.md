@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 07:02 IST. The counts live in
+State on 24 December 2026, 07:10 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**451 of 507 passed, 56 open** (407 passed when the night began). Nothing of this is pushed or shipped.
+**457 of 507 passed, 50 open** (407 passed when the night began). Nothing of this is pushed or shipped.
 
 ## How to carry on
 
@@ -22,8 +22,6 @@ State on 24 December 2026, 07:02 IST. The counts live in
 
 | Checks | What is left |
 |---|---|
-| P06-T022, P06-T023, P12-T001, P12-T005, P12-T027 | `map-scale` in the two phone browsers. The other browsers and tests passed (`evidence/P06/map-runs/20261223T233035.516233Z`). Record with that run as `map=` and the new one as `--retry`. The page is right: a phone shows the scale only after a zoom, and its centre is that of the free part of the map |
-| P08-T031 | `publication`: 4 of 5 browsers passed at 06:34, iOS lost its connection on the last request. Its database step needs a quiet Mac (750 ms limit, about 300 ms when quiet) |
 | P11-T017 | Not started. Read-only on the live site after the soak: one place is the same source object on the tile, in its detail and in category search |
 | P06-T026 | Needs a mapping first: map links in five browsers, and another person who opens a link to a selected private area. The second half may be covered by P12-T004 in the signed-in branch |
 
@@ -54,9 +52,6 @@ Each is in that session's own worktree: `execution/maps-priority/ux-out-of-date/
 `execution/maps-priority/p14-t007-oracle/HANDOVER.md` (soak), `execution/maps-priority/p15-recovery-oracle/HANDOVER.md` (recovery).
 Not reviewed here. In the main checkout, `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` is changed but not committed;
 its item 6 also changed on this branch, so keep both changes when merging.
-
-At 07:00 `map-scale` (corrected test, commit `33e25f014`) and `publication` were still running in the old session. Their folders are the
-newest under `evidence/P06/map-runs/` and `evidence/P08/editor-browser-runs/`; if they passed, only recording is left.
 
 ## Before the next ship (each needs the user's yes)
 

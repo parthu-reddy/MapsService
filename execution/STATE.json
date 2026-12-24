@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T01:30:05.532911+00:00",
+  "updated_at_utc": "2026-12-24T01:35:22.589108+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -42627,22 +42627,40 @@
       "run_id": "P00-T013"
     },
     "P12-T001": {
-      "status": "out_of_date",
-      "scope": "public_map_browser_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T001/manifest.json",
-      "run_id": "20261027T063754.630887Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T001/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public map renders, coordinate precision, public view link restores, public view link rejects) in 5 browsers; assets tests (streets and dark render) in 5 browsers.",
+      "run_id": "20261224T013428.096867Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "public_map_browser_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T001/manifest.json",
+        "run_id": "20261027T063754.630887Z"
+      }
     },
     "P12-T005": {
-      "status": "out_of_date",
-      "scope": "public_map_browser_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T005/manifest.json",
-      "run_id": "20261027T063754.630887Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T005/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
+      "run_id": "20261224T013428.096867Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "public_map_browser_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T005/manifest.json",
+        "run_id": "20261027T063754.630887Z"
+      }
     },
     "P12-T027": {
-      "status": "out_of_date",
-      "scope": "public_map_browser_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T027/manifest.json",
-      "run_id": "20261027T063754.630887Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T027/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
+      "run_id": "20261224T013428.096867Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "public_map_browser_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T027/manifest.json",
+        "run_id": "20261027T063754.630887Z"
+      }
     },
     "P08-T001": {
       "status": "passed",
@@ -43335,16 +43353,28 @@
       "run_id": "2026-10-27T09:48:52.276254+00:00"
     },
     "P06-T022": {
-      "status": "out_of_date",
-      "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
-      "evidence_path": "evidence/P06/scenarios/P06-T022/manifest.json",
-      "run_id": "20261027T095344.086738Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T022/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
+      "run_id": "20261224T013428.096867Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
+        "evidence_path": "evidence/P06/scenarios/P06-T022/manifest.json",
+        "run_id": "20261027T095344.086738Z"
+      }
     },
     "P06-T023": {
-      "status": "out_of_date",
-      "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
-      "evidence_path": "evidence/P06/scenarios/P06-T023/manifest.json",
-      "run_id": "20261027T095344.086738Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T023/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
+      "run_id": "20261224T013428.096867Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
+        "evidence_path": "evidence/P06/scenarios/P06-T023/manifest.json",
+        "run_id": "20261027T095344.086738Z"
+      }
     },
     "P06-T030": {
       "status": "out_of_date",
@@ -43983,10 +44013,16 @@
       "run_id": "20261028T023400.679312Z"
     },
     "P08-T031": {
-      "status": "out_of_date",
-      "scope": "Explicit complete area publication, separately published/private metadata resources, distinct publisher/MFA/current grants, anonymous one-connection public representation, withdrawal, ten root/subpath rendered cells and actual restart.",
-      "evidence_path": "evidence/P08/scenarios/P08-T031/manifest.json",
-      "run_id": "20261028T023400.679312Z"
+      "status": "passed",
+      "evidence_path": "evidence/P08/P08-T031/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: publication tests (reviewed area publication) in 5 browsers.",
+      "run_id": "20261224T013301.135131Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Explicit complete area publication, separately published/private metadata resources, distinct publisher/MFA/current grants, anonymous one-connection public representation, withdrawal, ten root/subpath rendered cells and actual restart.",
+        "evidence_path": "evidence/P08/scenarios/P08-T031/manifest.json",
+        "run_id": "20261028T023400.679312Z"
+      }
     },
     "P09-T020": {
       "status": "passed",
