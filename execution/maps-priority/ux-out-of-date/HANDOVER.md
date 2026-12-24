@@ -108,6 +108,10 @@ types, web build, `tests/testing`, and the Go tests of `internal/releasepool` an
 
 ## The runs still to do
 
+**Progress, 24 December, on `e07ca0fe1`** (parent runs under `evidence/P12/workflow-runs/`): run 1 `20261224T050555.804602Z`, 13 of 13, with the "long
+session" that used to fail on the leak; run 2 `20261224T051116.598184Z`; run 3 Firefox `20261224T051551.474461Z`. All passed.
+Recorders: `record_signed_in.py --only P12-T029` for that check, `record_reviewed.py` for the four that a reviewer judges.
+
 Wait until **no other session starts or stops containers**: `searchui` and its children fail with `unrelated resources missing` when that happens, and
 P15-T006 needs a clean report. One at a time, at least 35% memory free. The commands take the lock that every other session's runner uses.
 

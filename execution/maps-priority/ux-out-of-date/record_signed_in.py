@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Record the signed-in and release checks from the runs another worktree kept (rerun.py records the suites run here).
+"""Record the signed-in and release checks from the runs another worktree kept, and P12-T029, which also needs the
+workflow and compatibility suites run here (rerun.py records the other suites run here).
 
   python3 execution/maps-priority/ux-out-of-date/record_signed_in.py --from WORKTREE [--only ID ...] [--write]
 
@@ -25,12 +26,20 @@ from rerun import FIVE, LEDGER, ONE, ROOT, STATE, dump, sha  # noqa: E402
 
 SINCE = '20261223T220000'  # the first run on the rebuilt page
 KINDS = {'session': 'evidence/integration/java-identity/browser', 'pool': 'evidence/P13/pool-browser', 'composition': 'evidence/P13/release-composition-runs'}
+HERE = {'workflow': 'evidence/P12/workflow-browser', 'compatibility': 'evidence/P12/compatibility-browser'}
 OVERLAY, FILTERS = ('session', 'original P06-T027'), ('session', 'original P06-T018')
 OUTAGE = tuple(('composition', t) for t in ('live MVT search and native directions', 'actual graph and search stops'))
 SKEW, POOL = ('composition', 'search release skew'), tuple(('pool', t, base) for base in ('/', '/maps-service/') for t in ('retains old map', 'expiry offers'))
 JOURNEYS = tuple(('session', t) for t in ('original P12-T003', 'original P12-T004', 'original P06-T018', 'original P06-T027', 'original P12-T002',
     'real Java sign-in saves and reloads', 'real native directions save exact', 'original P11-T007', 'original P07-T034',
     'original P15-T004 browser refuses', 'real sign-in and sign-out hold', 'original P15-T016'))
+
+WORKFLOWS = tuple(('workflow', t) for t in ('cold warm viewports', 'long session', 'public selection filters', 'PIN boundary and corner filter',
+    'selected public tile', 'private saved path', 'denied and late private path', 'hostile oversized duplicate', 'saved area restoration',
+    'restored search missing', 'restored search changed', 'restored search malformed', 'repeated saved route selection'))
+COMPATIBILITY = tuple(('compatibility', t) for t in ('keyboard public selection', 'high DPR viewport', 'location stale', 'location future', 'location inaccurate',
+    'location invalid', 'location clear', 'permission revocation', 'real graphics context loss', 'unsupported graphics', 'reduced motion forced colours',
+    'slow network keeps', 'dropped and stalled requests', 'controls, status regions', 'text meets contrast', 'Devanagari and Kannada'))
 
 
 def own(check, *also, browsers=ONE):
@@ -45,7 +54,7 @@ CHECKS = {
     'P06-T018': ((FILTERS,), FIVE), 'P06-T020': ((FILTERS,), FIVE), 'P06-T013': ((FILTERS, OVERLAY), FIVE),
     'P06-T027': ((OVERLAY,), FIVE), 'P06-T028': ((OVERLAY,), FIVE), 'P06-T029': ((OVERLAY,), FIVE),
     'P11-T007': own('P11-T007', browsers=FIVE), 'P12-T002': own('P12-T002', browsers=FIVE), 'P12-T003': own('P12-T003', browsers=FIVE),
-    'P12-T004': own('P12-T004', browsers=FIVE), 'P06-T026': own('P12-T004', browsers=FIVE), 'P12-T029': (JOURNEYS, FIVE),
+    'P12-T004': own('P12-T004', browsers=FIVE), 'P06-T026': own('P12-T004', browsers=FIVE), 'P12-T029': ((*JOURNEYS, *WORKFLOWS, *COMPATIBILITY), FIVE),
     'P06-T030': ((('pool', 'expired workspace', '/'),), FIVE), 'P13-T013': (POOL, FIVE), 'XC-T014': (POOL, FIVE),
     'P11-T025': ((SKEW,), ONE), 'P13-T015': ((SKEW,), ONE), 'P15-T018': (OUTAGE, ONE), 'P15-T019': (OUTAGE, ONE),
 }
@@ -53,13 +62,12 @@ CHECKS = {
 ATTACHED = {'P06-T020': 'p06-t020-filter-cache-report'}
 # Steps that ran in the native half of the composition run: its log must say so, and joins the receipt.
 NATIVE = {'P15-T018': 'PASS: TestNativeReleaseComposition', 'P15-T019': 'actual current archive corruption refused, separate prior native set restored with unchanged acknowledged user tables/grants'}
-# The original procedure needs more than the runs read here.
-PARTLY = {'P12-T029': 'the twelve journeys only: the original also ran the workflow and compatibility suites in five browsers, and the workflow suite has not passed on the rebuilt page'}
 # Half of the procedure is proven by a check that already passed on the rebuilt page here: its receipt becomes part of this one.
 REUSED = {'P06-T026': 'P06-T019'}
 SECRET = re.compile(r'eyJ[\w-]{10,}\.|PRIVATE KEY|"(?:password|otp|csrf_token|access_token|refresh_token)"\s*:\s*"[^"]', re.I)
 LIMITS = ['Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.']
 STAND_INS = {'session': 'The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.',
+             'workflow': 'The workflow and compatibility suites use fixed test accounts and stored answers of the search and PIN services.',
              'composition': 'The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.'}
 
 
@@ -86,12 +94,12 @@ def specs(suite):
 def history(source):
     """Every run on the rebuilt page, oldest first."""
     found = []
-    for kind, folder in KINDS.items():
-        for run in (source/folder).iterdir():
+    for root, kind, folder in [*((source, *k) for k in KINDS.items()), *((ROOT, *k) for k in HERE.items())]:
+        for run in (root/folder).iterdir():
             if run.name >= SINCE and (run/'playwright.json').is_file() and (run/'report.json').is_file():
                 report = json.loads((run/'report.json').read_text())
-                base = (report.get('selection') or {}).get('base', '/') if kind == 'pool' else '/'
-                found.append({'kind': kind, 'run': run, 'base': base, 'whole': report['status'] == 'passed' and not report.get('errors'),
+                base = (report.get('selection') or {}).get('base', '/') if kind in ('pool', *HERE) else '/'
+                found.append({'kind': kind, 'root': root, 'run': run, 'base': base, 'whole': report['status'] == 'passed' and not report.get('errors'),
                               'tests': list(results(json.loads((run/'playwright.json').read_text())))})
     return sorted(found, key=lambda r: r['run'].name)
 
@@ -165,7 +173,7 @@ def as_run(source, name, digest):
     raise SystemExit(f'the bytes of {name} that the run read are gone')
 
 
-def receipt(check, needs, browsers, chosen, earlier, source, previous, commit, reused=None):
+def receipt(check, needs, browsers, chosen, earlier, previous, commit, reused=None):
     folder, artifacts, inputs, changed, commands, spans, seen = f"evidence/{check.split('-')[0]}/{check}/rebuilt-page", [], {}, {}, [], [], []
     for run in chosen.values():
         if run['run'] in seen:
@@ -184,22 +192,23 @@ def receipt(check, needs, browsers, chosen, earlier, source, previous, commit, r
             if name.startswith('tests/e2e/') and name.endswith(used):
                 snapshot = f'{folder}/inputs/{digest[:12]}-{Path(name).name}.snapshot'
                 (ROOT/snapshot).parent.mkdir(parents=True, exist_ok=True)
-                (ROOT/snapshot).write_bytes(as_run(source, name, digest))
+                (ROOT/snapshot).write_bytes(as_run(run['root'], name, digest))
                 inputs[snapshot] = digest
         changed[run['run'].name] = sorted(n for n, digest in report['inputs_sha256'].items() if not (ROOT/n).is_file() or sha(ROOT/n) != digest)
-        runner = {'session': 'scripts/e2e/maps_session.py --live-stack', 'pool': 'scripts/releasepool/browser.py', 'composition': 'scripts/releasecomposition/probe.py ' + ('--startup --outages --object-rollback --search-recovery' if (report.get('selection') or {}).get('startup') else '--workspace --search-skew')}[run['kind']]
+        runner = {'session': 'scripts/e2e/maps_session.py --live-stack', 'pool': 'scripts/releasepool/browser.py',
+                  'workflow': 'scripts/implementation/probe_metadata_browser.py --workflows', 'compatibility': 'scripts/implementation/probe_metadata_browser.py --compatibility', 'composition': 'scripts/releasecomposition/probe.py ' + ('--startup --outages --object-rollback --search-recovery' if (report.get('selection') or {}).get('startup') else '--workspace --search-skew')}[run['kind']]
         commands.append(f"python3 {runner}  # {run['run'].name}, selection {json.dumps(report.get('selection'), sort_keys=True)}")
         start = datetime.fromisoformat(raw['stats']['startTime'].replace('Z', '+00:00'))
         spans.append((start, start + timedelta(milliseconds=raw['stats']['duration'])))
     if not inputs:
         raise SystemExit(f'{check}: its reports name no test file among their inputs')
     page = sorted({n.removeprefix('apps/web/src/') for names in changed.values() for n in names if n.startswith('apps/web/src/')})
-    limits = [*([f"The runs used the rebuilt page of the signed-in branch; it differs from this branch's in {', '.join(page)}."] if page else []), *LIMITS, *(text for kind, text in STAND_INS.items() if any(n[0] == kind for n in needs))]
+    limits = [*([f"Some runs used the rebuilt page before the two branches were merged; it differs from this one in {', '.join(page)}."] if page else []), *LIMITS, *(text for kind, text in STAND_INS.items() if any(n[0] == kind for n in needs))]
     passed = [{'test': n[1], **({'served_at': n[2]} if len(n) > 2 else {}), 'browser': b, 'run': r['run'].name} for (n, b), r in chosen.items()]
     result = f'{folder}/browser-steps.json'
     dump(ROOT/result, {'schema_version': 1, 'id': check, 'verdict': 'passed', 'recorded_at_commit': commit, 'passed_tests': passed, 'earlier_failures': earlier,
                        'inputs_that_differ_on_this_branch': changed, 'earlier_receipt': previous, 'limitations': limits})
-    scope = 'Original procedure on the rebuilt page: ' + '; '.join(dict.fromkeys(f'"{n[1]}"' + (f' at {n[2]}' if len(n) > 2 else '') for n in needs)) + f" in {len(browsers)} browser{'s' if len(browsers) > 1 else ''}, run on claude/signed-in-checks-e662c9."
+    scope = 'Original procedure on the rebuilt page: ' + '; '.join(dict.fromkeys(f'"{n[1]}"' + (f' at {n[2]}' if len(n) > 2 else '') for n in needs)) + f" in {len(browsers)} browser{'s' if len(browsers) > 1 else ''}, run on claude/signed-in-checks-e662c9{', the workflow and compatibility suites on this branch' if any(n[0] in HERE for n in needs) else ''}."
     if reused:
         artifacts.append({'path': reused, 'sha256': sha(ROOT/reused)})
         scope += f' The rest is proven by {REUSED[check]}, passed on this branch ({reused}).'
@@ -230,8 +239,6 @@ def main():
         if row['status'] != 'out_of_date':
             continue
         missing, chosen, earlier = judge(needs, browsers, runs, ATTACHED.get(check), NATIVE.get(check))
-        if check in PARTLY:
-            missing.append(PARTLY[check])
         other = rows.get(REUSED.get(check))
         if other and not (other['status'] == 'passed' and '/rebuilt-page/' in (other['verified_receipt'] or '')):
             missing.append(f"{REUSED[check]} has not passed on the rebuilt page")
@@ -241,7 +248,7 @@ def main():
         recorded.append(check)
         if not args.write:
             continue
-        path, scope, limits, last = receipt(check, needs, browsers, chosen, earlier, source, row['out_of_date_receipt'], commit, other and other['verified_receipt'])
+        path, scope, limits, last = receipt(check, needs, browsers, chosen, earlier, row['out_of_date_receipt'], commit, other and other['verified_receipt'])
         row.update(status='passed', verified_receipt=path, blocked_by=None, next_action=None, decision=f'Passed again on the rebuilt page, {now[:10]}. {scope} ' + ' '.join(limits))
         entry = state['scenarios'].get(check) or {}
         state['scenarios'][check] = {'status': 'passed', 'evidence_path': path, 'scope': scope, 'run_id': last, 'previous_state': {k: v for k, v in entry.items() if k != 'previous_state'}}

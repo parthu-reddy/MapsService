@@ -63,7 +63,10 @@ class RecordSignedIn(unittest.TestCase):
             self.assertFalse(record.SECRET.search(record.readable(path)))
 
     def test_every_named_title_exists(self):
-        text = ''.join(p.read_text() for folder in ('maps-live', 'releasepool') for p in (ROOT/'tests/e2e'/folder).glob('*.spec.ts'))
+        text = ''.join(p.read_text() for folder in ('maps-live', 'releasepool', 'workflows', 'compatibility') for p in (ROOT/'tests/e2e'/folder).glob('*.spec.ts'))
+        # A loop that makes one test for each value, with the value at the end of what is named here.
+        for values, start in record.re.findall(r"for\(const \w+ of \[([^\]]+)\]\)test\('([^']+)'\+", text):
+            text += ''.join(f"\ntest('{start}{value}" for value in record.re.findall(r"'([^']+)'", values))
         for check, (needs, _) in record.CHECKS.items():
             for need in needs:
                 # A title stands in its test, or in the list that makes several tests.
