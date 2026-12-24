@@ -110,7 +110,10 @@ The user decided R4: only the user may approve. Built: the edge accepts an appro
 approver's SSH key, is at most a day old and lists every open grant, publication and approved account of this exact
 database. What is not kept is closed through its own domain. The journal records the gap, so changes made after a loss
 no longer make the journal look complete for a scope nobody approved. Unit tests and the database integration case
-`ASignedApprovalStandsInForLostHistory` pass (`make permissions-test`).
+`ASignedApprovalStandsInForLostHistory` pass (`make controls-test`, run 20261224T012803Z; that run ended failed only because the
+probe expected 11 cases and there are now 12). The count is corrected. All 12 cases passed
+again in the next run, which failed with `unrelated resource disappeared` because another session's container stopped. A
+clean run of the probe is still to do.
 
 Left, in this order:
 
