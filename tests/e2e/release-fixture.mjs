@@ -16,7 +16,13 @@ export async function liveRelease({base,services},req,res){
  const context={contract:1,release,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:{graph:set+'graph/',tiles:set+'tiles/',search:set+'search/',postal:set+'postal/'}};
  if(url.pathname===root+'v1/context')return send(200,context);
  if(url.pathname===root+'bootstrap'){
-  const capabilities=services.routing?await (await fetch(services.routing+'/api/v1/routes/capabilities')).json():NO_ROUTING;
+  let capabilities=NO_ROUTING;
+  if(services.routing){
+   const asked=await fetch(services.routing+'/api/v1/routes/capabilities').catch(()=>null);
+   // As the release service does (internal/releasebootstrap): an engine that cannot answer refuses the document.
+   if(!asked?.ok)return send(503,{code:'RELEASE_UNAVAILABLE',remedy:'Reload the map to select a current compatible release.'});
+   capabilities=await asked.json();
+  }
   return send(200,{version:1,base:root,context,route_capabilities:capabilities,search_options:null,attribution:null,assets:null,
    features:{map:feature(true),postal:feature(!!services.postal),routing:feature(!!services.routing),editing:feature(false),search:feature(true),terrain:feature(false)},suggest:feature(false)});
  }
