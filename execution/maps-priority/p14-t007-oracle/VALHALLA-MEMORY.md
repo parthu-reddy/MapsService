@@ -32,7 +32,7 @@ not look at, already showed 1,997 MiB, and the limit has been reached.
 - **Whether the next long route would be killed.** P13-T011 D8 saw long national routes take the engine to 1.58 GiB on a fresh start. Freed memory
   may be reused, so this is a risk, not a prediction. A kill would restart Valhalla and interrupt routing.
 
-## Prepared at the user's request, not shipped
+## Shipped on 24 December 2026 (`b18a57f7f`)
 
 **Valhalla's limit goes from 2,048 to 3,072 MiB** (`deploy/compose.production.json`).
 

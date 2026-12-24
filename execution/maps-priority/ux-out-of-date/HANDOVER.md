@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 13:15 IST. The counts live in
+State on 24 December 2026, 13:50 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**491 of 507 passed, 16 open** (407 passed when the night began). Nothing of this is pushed or shipped.
+**492 of 507 passed, 15 open** (407 passed when the night began). Shipped on 24 December, see "Shipped" below.
 
 ## How to carry on
 
@@ -58,7 +58,7 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - P12-T029, P12-T025, P14-T014, P14-T016 and P15-T006 were open there and are recorded now, from the runs below.
   - Limits of every receipt: that branch's page lacks this branch's later changes in `camera.ts`, `useCamera.ts` and `Shell.tsx` (the runs
     before `2afd51139` also `postal.ts`); some service images are stand-ins; the data is synthetic.
-- **`claude/recovery-drills-466f27`**, reviewed at `f54dff82f`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`. Not merged here.
+- **`claude/recovery-drills-466f27`**, reviewed at `f54dff82f`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`. Merged here in `c61251e20`.
   - **XC-T020 is recorded** by `record_recovery.py`. The new database case fails without its rule (`20261224T042427Z`: a backup's journal passed as
     whole) and passes with it (`20261224T045043Z`, 12 of 12, on exactly the committed Go code). Drills `20261224T045330Z-fence` and
     `20261224T050026Z-rebuild` pass. Run again for this review, from a copy of the commit: its journal, recovery, fence and edge unit tests with the
@@ -67,9 +67,10 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - P15-T031 lacks its routing-control part. The original withdraws a control and tests two corridors "using old and fresh identities".
     It was shown only with fixed people and domain code, because the product has no route for it. That needs the route, or the user's decision.
   - P15-T011, P15-T020, P15-T030, P15-T008: what is missing is in the report.
-- **`claude/load-and-soak-07436b`** (`f01fa595c`). P14-T007: the eight-hour soak `20261223T225301Z` lost its controller. The Mac slept from 11:03 to
-  11:37 IST and restarted after a kernel panic at 11:40, before the planned end at 12:27. What the server did and saved after that is **not known**; it was not looked at
-  from here. Steps are in `execution/maps-priority/p14-t007-oracle/COLLECT.md`. P14-T004 fails: 206 of 500 requests a second with the processors full.
+- **`claude/load-and-soak-07436b`**. P14-T007 passed and is recorded: soak `20261223T225301Z`, 15 of 15 gates. The load and its samplers ran on the server, so the
+  Mac's sleep and kernel panic only stopped the controller; the run was then resumed once, collected and cleaned up. **Do not collect it again: the server's copy is
+  gone**, and the only raw rows (922 MB) are in that worktree's Git-ignored `evidence/`, so keep that worktree. P14-T004 fails: 206 of 500 requests a second with the
+  processors full. After the load the routing engine reached its memory limit without being stopped; a higher limit (3 GB) is live since 24 December.
 
 ## Merged here: the signed-in branch, the leak fix and the PIN correction
 
@@ -156,15 +157,7 @@ then ran all 24 cycles and failed on the leak that is now fixed (`20261224T03251
 
 ## Merge list
 
-All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Signed-in is merged here. The rest needs the user's yes,
-one at a time:
-
-1. **This branch** into `main`.
-2. **Recovery** (`f54dff82f`): conflicts only in `docs/development/COMMON-PITFALLS.md`; keep both sides (CP-157 and CP-158).
-3. **Soak** (`f01fa595c`), last and after collection. No conflict.
-
-Main checkout: `docs/deployment/OracleStagingDeployment/DEPLOY_LOG.md` and `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` have
-uncommitted edits there and changes here. Keep both.
+Nothing waits: signed-in, recovery and soak are merged here and in `main`.
 
 The unit test "browser projects do not drift" passes here (`9d70187c3`). It fails only on branches without that commit.
 
@@ -175,25 +168,11 @@ Each is in that session's own worktree: `execution/maps-priority/ux-out-of-date/
 Not reviewed here. In the main checkout, `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` is changed but not committed;
 its item 6 also changed on this branch, so keep both changes when merging.
 
-## Is the merged commit fit to ship?
+## Shipped
 
-**Yes, as far as it can be tested on this Mac, once the four steps below are done.** Choose it over the older signed-in commit `63268d921`: that one lacks the fix for old maps
-staying in memory and the PIN correction. The newest commit of this branch differs from `e07ca0fe1` only in tests, records and evidence.
-
-**Not tested:** the published images, the real gateway in front of this page, the live site, real phones, and national data. The signed-in checks ran before the merge. The
-live test files `route.spec.ts` and `place.spec.ts` have not run against the live site in their present form.
-
-**First, in this order (each needs the user's yes):**
-
-1. Settle the soak: collect what the server saved, and decide whether to repeat it. No ship or restart there before that.
-2. Push `claude/name-search-status` (`39b3870d`) of FoodDeliveryAppUI, worktree `FoodDeliveryAppUI-search-status` in the dependency clones.
-   `apps/web/labouffe-ui.pin.json` names that commit, so neither CI nor a ship can build the page without it. No pushed copy is known on this Mac.
-3. Merge this branch into `main`. It is 70 and more commits ahead, and two files have other uncommitted edits in the main checkout (see "Merge list").
-4. One public window and one ship. It also carries `5b166d595`, never deployed: the search service reads its files (11.4 GB) into memory when it starts, and its
-   memory limit goes from 3 GB to 12.5 GB. All container limits together are then 23.3 GB on the 24 GB server. They are limits and not reservations, and file
-   memory can be given back, but watch the server's memory during and after this ship.
-
-Afterwards: `scripts/e2e/staging.py`, then P11-T017. The recovery branch is a separate decision; this ship does not need it.
+`b18a57f7f` went live on 24 December 2026, 14:03 IST, with everything of this branch up to `50be4404b`: the rebuilt-page checks and page fixes, the recovery work, and the search and
+routing memory limits. `main` is at the pins commit `5311afdbc`. The deploy itself is recorded as FAILED (`20261224T083208Z`): three checks failed while search was loading its files. `stack.py verify`
+passed right after, and so did 32 main checks in the browser. The browser runs and the full CI run above cover `e2d102aaf`, not the two merges after it.
 
 ## Not for an agent, or parked
 
