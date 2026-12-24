@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -232,7 +233,7 @@ class Push(unittest.TestCase):
         # The running release service refuses its graph from the moment a pinned file is replaced until it is restarted, so
         # hashing the other 5 GB once more would only make that longer.
         a, b = self.SHIPMENT['files']
-        events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', ''])
+        events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: OK\n'])
         names = [name for name, _ in events]
         again = dict(events)['verify_sent']
         self.assertIn(a, again)
@@ -244,9 +245,21 @@ class Push(unittest.TestCase):
     def test_a_list_on_the_server_means_that_its_files_were_verified(self):
         # A deploy sends nothing when the list is the wanted one, so a push that fails must not leave it there.
         a, b = self.SHIPMENT['files']
-        events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: FAILED\n'])
-        self.assertEqual(events[-1][0], 'refused')
-        self.assertNotIn(national_services.MANIFEST, [name for name, _ in events])
+        for said in (f'{a}: FAILED\n', ''):  # a check that could not run says nothing
+            events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', said])
+            self.assertEqual(events[-1][0], 'refused')
+            self.assertNotIn(national_services.MANIFEST, [name for name, _ in events])
+
+    def test_the_check_of_what_was_sent_runs_for_real(self):
+        a, b = self.SHIPMENT['files']
+        script = dict(self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: OK\n']))['verify_sent']
+        with tempfile.TemporaryDirectory() as folder:
+            good = Path(folder)/'good'
+            good.write_text('x')
+            script = script.replace(a, str(good))
+            for sha, said in ((hashlib.sha256(b'x').hexdigest(), f'{good}: OK\n'), ('0'*64, f'{good}: FAILED\n')):
+                done = subprocess.run(['bash', '-s'], input='set -euo pipefail\n' + script.replace('a'*64, sha), capture_output=True, text=True)
+                self.assertEqual((done.returncode, done.stdout), (0, said))
 
     def test_a_deploy_pushes_only_when_the_servers_list_differs(self):
         with tempfile.TemporaryDirectory() as folder:

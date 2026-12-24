@@ -265,10 +265,12 @@ def push(out=OUT):
         # Only these again: the running release service refuses its graph from the moment a pinned file is replaced until a
         # deploy restarts it, and the other files were verified a moment ago.
         lines = ''.join(f"{shipment['files'][vm]}  {vm}\n" for vm in bad)
-        again = remote.run(target, f"sha256sum -c 2>/dev/null <<'LIST' | grep -v ': OK$' || true\n{lines}LIST", 'national_services_push',
-                           'verify_sent', timeout=1200, root=True).split('\n')
-        if any(again):
-            raise Refused(f'{len([line for line in again if line])} files still differ after the push; run push again')
+        # Each must be named as OK: a check that could not run says nothing.
+        said = remote.run(target, f"sha256sum -c - 2>/dev/null <<'LIST' || true\n{lines}LIST", 'national_services_push', 'verify_sent',
+                          timeout=1200, root=True).splitlines()
+        differ = {f'{vm}: OK' for vm in bad} - set(said)
+        if differ:
+            raise Refused(f'{len(differ)} files still differ after the push; run push again')
     send(target, MANIFEST, manifest_text(shipment).encode())
     return dict(operation='national_services_push', files=len(shipment['files']), sent_bytes=sent, removed_unlisted=len(extra),
                 elapsed_seconds=round(time.monotonic()-started, 1))
