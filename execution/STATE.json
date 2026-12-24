@@ -45224,11 +45224,17 @@
       "previous_state": null
     },
     "P14-T007": {
-      "status": "failed_on_staging",
+      "status": "passed",
       "evidence_path": "evidence/P14/P14-T007/manifest.json",
       "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, six rotating signed-in load users) for 28,800 s after a 30 s warm-up, from one schedule in six generator shards on the serving VM, with ACL probes once a minute per shard and a read-back of every acknowledged write. Memory, scratch disk, connections, queues and retry state judged for growth from per-minute samples; full-window and hourly errors, latency and invariants re-derived from raw rows. Does not prove capacity, availability, longer horizons or any other mix.",
-      "run_id": "20261217T081025Z",
-      "previous_state": null
+      "run_id": "20261223T225301Z",
+      "previous_state": {
+        "status": "failed_on_staging",
+        "evidence_path": "evidence/P14/P14-T007/manifest.json",
+        "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, six rotating signed-in load users) for 28,800 s after a 30 s warm-up, from one schedule in six generator shards on the serving VM, with ACL probes once a minute per shard and a read-back of every acknowledged write. Memory, scratch disk, connections, queues and retry state judged for growth from per-minute samples; full-window and hourly errors, latency and invariants re-derived from raw rows. Does not prove capacity, availability, longer horizons or any other mix.",
+        "run_id": "20261217T081025Z",
+        "previous_state": null
+      }
     },
     "P14-T006": {
       "status": "passed",

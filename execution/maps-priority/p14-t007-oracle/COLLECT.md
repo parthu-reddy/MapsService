@@ -1,7 +1,7 @@
 # Collect and judge the running eight-hour soak
 
-**Done on 24 December 2026: collected, cleaned up and judged as passed (S26). Do not repeat steps 1 to 4. Only step 5 is left;
-[HANDOVER.md](HANDOVER.md) has its commands.**
+**Done on 24 December 2026: collected, cleaned up and judged as passed (S26). It is also recorded in the ledger.
+Nothing here is left to do; see [HANDOVER.md](HANDOVER.md).**
 
 Run id: `20261223T225301Z`. Load: 04:26 to 12:27 IST on 24 December 2026. Read-back of every write then takes about 5 to 20 minutes.
 

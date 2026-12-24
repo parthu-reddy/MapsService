@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 491,
-  "new_passed": 195,
-  "remaining": 16,
+  "current_passed": 492,
+  "new_passed": 196,
+  "remaining": 15,
   "production_ready": false,
   "rows": [
     {
@@ -7903,7 +7903,7 @@
       "title": "Eight-hour soak detects growth and recurring failures",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "failed_on_staging",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T007",
         "phase_id": "P14",
@@ -7956,7 +7956,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Oracle staging soak 20261217T081025Z: 6342600 offers over 28,800 s after a 30 s warm-up; 5xx 0, timeouts 0, transport 0, dropped 6, 429 0, other 4xx 0; ACL probes 2877, breaches 0; acknowledged writes lost 0; series judged for growth 120, unbounded 1. Failed gates: no_dropped_iterations, no_recurring_failure, no_unexplained_growth. One 4-CPU VM serving and generating; no capacity, availability or longer-horizon claim.",
+      "decision": "Oracle staging soak 20261223T225301Z: 6342600 offers over 28,800 s after a 30 s warm-up; 5xx 0, timeouts 0, transport 0, dropped 0, 429 0, other 4xx 0; ACL probes 2877, breaches 0; acknowledged writes lost 0; series judged for growth 120, unbounded 0. All gates of Phase3_Soak/validation.md hold. One 4-CPU VM serving and generating; no capacity, availability or longer-horizon claim.",
       "verified_receipt": "evidence/P14/P14-T007/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -15154,7 +15154,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T07:18:32.844840+00:00",
+  "updated_at_utc": "2026-12-24T07:50:21.166305+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
