@@ -25,6 +25,12 @@ func engineURL(t *testing.T, name string) string {
 	return value
 }
 
+func poolTransport() *http.Transport {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.Proxy, transport.MaxConnsPerHost, transport.MaxIdleConnsPerHost = nil, CountryEngineSlots, CountryEngineSlots
+	return transport
+}
+
 func locate(client *http.Client, url string, body []byte) (int, []byte, time.Duration, error) {
 	started := time.Now()
 	response, err := client.Post(url+"/locate", "application/json", bytes.NewReader(body))
@@ -40,47 +46,44 @@ func locateBody() []byte {
 	return []byte(`{"verbose":true,"costing":"auto","locations":[` + strings.TrimSuffix(strings.Repeat(`{"lon":77.594169,"lat":12.9709516,"radius":300},`, 2), ",") + `]}`)
 }
 
-// Every answer must arrive whole across many connection changes, with both slots busy.
-func TestRecyclingAgainstTheRealEngineLosesNothingAndCostsNoTime(t *testing.T) {
+// Every answer must arrive whole with both slots busy, over connections kept open.
+func TestTheRealEngineAnswersEveryRequestWhole(t *testing.T) {
 	url := engineURL(t, "MAPS_VALHALLA_URL")
 	const each = 3000
-	run := func(name string, client *http.Client) {
-		status, want, _, err := locate(client, url, locateBody())
-		if err != nil || status != 200 {
-			t.Fatalf("%s: status %d %v", name, status, err)
-		}
-		var mu sync.Mutex
-		var took []time.Duration
-		var wg sync.WaitGroup
-		failed := 0
-		for range CountryEngineSlots {
-			wg.Go(func() {
-				for range each {
-					status, raw, elapsed, err := locate(client, url, locateBody())
-					mu.Lock()
-					took = append(took, elapsed)
-					if err != nil || status != 200 || !bytes.Equal(raw, want) {
-						if failed++; failed < 4 {
-							t.Errorf("%s: status %d, %d of %d bytes, %v", name, status, len(raw), len(want), err)
-						}
-					}
-					mu.Unlock()
-				}
-			})
-		}
-		wg.Wait()
-		slices.Sort(took)
-		t.Logf("%s: %d answers of %d bytes, %d failed; p50 %s p99 %s p99.9 %s max %s", name, len(took), len(want), failed, took[len(took)/2], took[len(took)*99/100], took[len(took)*999/1000], took[len(took)-1])
+	client := engineClient(poolTransport(), 5*time.Second)
+	status, want, _, err := locate(client, url, locateBody())
+	if err != nil || status != 200 {
+		t.Fatalf("status %d %v", status, err)
 	}
-	run("kept open", &http.Client{Transport: poolTransport(CountryEngineSlots), Timeout: 5 * time.Second})
-	run("recycled", engineClient(poolTransport(CountryEngineSlots), 5*time.Second))
+	var mu sync.Mutex
+	var took []time.Duration
+	var wg sync.WaitGroup
+	failed := 0
+	for range CountryEngineSlots {
+		wg.Go(func() {
+			for range each {
+				status, raw, elapsed, err := locate(client, url, locateBody())
+				mu.Lock()
+				took = append(took, elapsed)
+				if err != nil || status != 200 || !bytes.Equal(raw, want) {
+					if failed++; failed < 4 {
+						t.Errorf("status %d, %d of %d bytes, %v", status, len(raw), len(want), err)
+					}
+				}
+				mu.Unlock()
+			}
+		})
+	}
+	wg.Wait()
+	slices.Sort(took)
+	t.Logf("%d answers of %d bytes, %d failed; p50 %s p99 %s max %s", len(took), len(want), failed, took[len(took)/2], took[len(took)*99/100], took[len(took)-1])
 }
 
 // An engine whose timeout is 0 s times out whatever is in flight when the second changes and other traffic wakes its
 // server loop: the answer is a 504, which callers see as an unavailable engine, and the engine keeps serving.
 func TestTheRealEnginesTimeoutAnswers504AndKeepsServing(t *testing.T) {
 	url := engineURL(t, "MAPS_VALHALLA_TIMEOUT_URL")
-	client := engineClient(poolTransport(CountryEngineSlots), 5*time.Second)
+	client := engineClient(poolTransport(), 5*time.Second)
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	timedOut, served, recovered, other := 0, 0, 0, 0

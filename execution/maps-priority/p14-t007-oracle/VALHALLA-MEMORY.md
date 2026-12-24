@@ -3,7 +3,8 @@
 **Cause: Valhalla's HTTP library keeps two small records for every request it has answered.** One is freed only when the connection
 closes, the other never. Closing a connection that has carried many requests also causes a burst of work and memory.
 The leak is proven from source, matches the soak and is reproduced on this Mac. A two-part fix is made on this branch, not shipped.
-**The fix does not pass. The 40-minute check failed both its limits: the large burst is gone, but memory still grows slowly. Do not ship it as finished.**
+**Fixed in a patched image, which passed the 40-minute check on this Mac.** The image is not published, pinned or shipped. An earlier fix (recycling
+our connections) failed the same check and is removed.
 
 The server was only read. The check ran on this Mac.
 
@@ -52,23 +53,42 @@ The server was only read. The check ran on this Mac.
 
 ## The fix (made, not shipped)
 
-1. **`httpd.service.timeout_seconds` is 60** in the serving configuration. This bounds `request_history`. It is set in
-   `scripts/national/valhalla_serving.py` and `DeriveServing`, with both constants, the shared fixture and the pinned hash.
-2. **Each engine connection is replaced after 1,000 requests** (`internal/routinggraph/engine.go`). This bounds the per-connection list.
+1. **`httpd.service.timeout_seconds` is 60** in the serving configuration (`scripts/national/valhalla_serving.py` and `DeriveServing`, with both
+   constants, the shared fixture and the pinned hash). This trims `request_history`.
+2. **`deploy/valhalla/prime-server.patch`**, applied to `prime_server` 0.12.0 in `deploy/Dockerfile.valhalla`. An answered request leaves its connection's
+   list, and the timeout interrupts only requests still in progress. No header changes, so upstream's Valhalla binaries are kept. The library's own
+   six test programs must pass or the image does not build.
 
-Step 2 can go once we run a Valhalla release with `prime_server` 0.14.1. Step 1 must stay.
+**They ship together.** The new serving file on the old image still has the burst, and the patched image with the old file never trims `request_history`.
+
+0.14.1 alone would not replace the patch: its timeout still interrupts every answered request, which each worker then remembers for 600 s.
 
 **The timeout cannot cut off a valid route.** The longest engine budget is 18 s (`CountryBudget`), enforced by the pool's own client, so the
 caller has gone 42 s before the engine gives up. A test keeps the timeout at three budgets or more. No product code calls the matrix
-endpoint. When the timeout fires the engine answers 504, which callers see as `ErrUnavailable`, like any engine outage. Seen on the real engine
-with a 0 s timeout: 17 answers of 504, and the next request on that slot was served each time.
+endpoint. When the timeout fires the engine answers 504, which callers see as `ErrUnavailable`, like any engine outage. Seen on the patched engine
+with a 0 s timeout: 16 answers of 504, and the next request on that slot was served each time.
 
-**Closing a connection loses nothing.** The engine answers the last request in full before closing. With the real engine and both slots busy,
-6,000 answers of 426 KB all arrived unchanged. Times were no worse: p50 21 ms and p99 86 ms, against 25 and 101 ms with connections kept open.
+**Nothing is lost.** On the patched engine with both slots busy, 6,000 answers of 426 KB all arrived unchanged.
 
-**Each unit test was seen to fail** with its part of the fix removed, in Go and in Python.
+### The patched image: passed
 
-## Local check (24 December 2026)
+24 December 2026, 20:24 to 21:05 IST, `valhalla_request_history.py` as committed at `ba37bbe83`, limits unchanged, both cases on two connections kept
+open, about 1,201,000 requests each. Raw output: `patched-steady-20261224.txt`.
+
+| | As deployed | Patched | Limit |
+|---|---|---|---|
+| Bytes a request, from minute 15 | 83.6 | 5.9 | 8.4 (a tenth of as deployed) |
+| Memory added on closing, MiB | 594.8 | 0.0 | under 8 |
+| First answer after closing | 8.9 s | 0.003 s | none set |
+| Memory at the start and end of load, MiB | 51 and 150 | 51 and 61 | none set |
+
+The patched engine read 57 to 60 MiB in minutes 5 to 15, 53 to 55 in minutes 20 to 35, and 61 at the end. Other programs on the Mac pushed load to 77 for a time;
+free memory never fell below 33%. The image tested is the pinned image plus the library, linux/arm64. The published one will be built from upstream's
+base, for both platforms.
+
+## Earlier local checks: the fix by recycling, replaced (24 December 2026)
+
+In these tables "Both" and "Recycling" mean our client replaced each connection after 1,000 requests. That code is removed.
 
 `valhalla_request_history.py` sends only `/status` to the pinned engine on a tiny graph. It is a leak check, not a performance measurement.
 Raw output: `evidence/P14/P14-T007/valhalla-memory/` (Git-ignored).
@@ -131,12 +151,12 @@ About 700 bytes was expected from the interrupts alone, which the workers drop a
 **What is left, not proven:** fragmentation from the bursts of 1,000 interrupts that each recycled connection sends to six workers. The timeout sends as many
 interrupts, but one at a time, and that case showed little extra growth (36 bytes against an expected 32, minutes 25 to 37, a window chosen afterwards).
 
-**Remedy to try next (not built or tested):** remove an answered request from the connection's list inside `prime_server`, as 0.14.1 does, and keep the
-timeout. Connections then need no recycling and closing one sends almost nothing. Two ways: rebuild Valhalla with 0.14.1, or patch only our copy of
-0.12.0 in `deploy/Dockerfile.valhalla`. The patch can leave the list's type unchanged; 0.14.1 changes it, so Valhalla must be rebuilt with it.
-Either needs downloads and a new image, then the same 40-minute check.
+The library patch above removes these interrupts instead.
 
-## Shipping it (only once the check passes)
+## Shipping it
+
+**First publish the image:** the `valhalla` image must be built by `publish-images.yml` and its new digest pinned with every reference that follows it
+(`pins.py --sync-references`). Until then the pin still names the unpatched image.
 
 In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare` and `push`.
 Until `write` is run, `prepare` refuses the old file, because its hash no longer matches the pin.
