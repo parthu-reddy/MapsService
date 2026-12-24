@@ -6,6 +6,25 @@ Evidence, report hashes, commands and browsers per check: [signed-in-results.jso
 `python3 execution/maps-priority/ux-out-of-date/signed_in_results.py`. A later failure of the same test in the same browser takes an earlier pass away.
 `CURRENT-LEDGER.json` and older receipts were not edited; the parent session records the results.
 
+**Update, 25 December 2026:** the four blocked checks (P12-T025, P14-T014, P14-T016, P15-T006) are recorded from the merged page, see
+[HANDOVER.md](HANDOVER.md). Nothing here is left to run. The sections below are kept as written on 24 December.
+
+## The combined ship of 24 December, checked on 25 December
+
+Deploy `20261224T163344Z`, images `eb2bf02a8`.
+
+- **Live checks:** 32 of 32 passed, once each, 00:33 to 00:36 IST. Three searches for cafés near a point: 10 each.
+- **Map away: at most 21 s.** The page's address gave 502 at 22:03:01 IST and the API 521 at 22:03:08; samples about 6.5 s apart were good at 22:02:53 and 22:03:14.
+  The new gateway started at 22:02:57 and listened at 22:03:05; the proxy was replaced at 22:03:09 to 22:03:10.
+- **Directions away: up to about 60 s,** worked out from the log and not sampled: the serving file was replaced at 22:02:12, the route service was ready at 22:02:48,
+  and the gateway and proxy followed.
+- **Sending the serving file worked as designed.** It took 38 s, of which 37 s checked the files already there, before anything was replaced.
+  The one changed file was sent, verified and followed by the restart 12 s later.
+- **The wait for search was not tested.** Search was not restarted (running since 24 December, 14:50 IST), so the wait found it finished at once.
+  The comparison with the two minutes of the ship before is therefore not like for like: that one restarted search. The next ship that restarts it is the real test.
+- **Bengaluru to New Delhi, refused after 12 s:** a slowdown from `b8540cc9f`, halved here, not shipped (CP-146).
+  The refusal itself remains: that point lies among closed roads, and the second "New Delhi" that search offers is the same point.
+
 ## State
 
 | Item | Value |

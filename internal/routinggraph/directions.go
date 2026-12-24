@@ -9,6 +9,7 @@ import (
 	"errors"
 	"log/slog"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -76,10 +77,16 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 		return out, err
 	}
 	// No route from the roads beside the stops. Try again from the nearest open ones. A further search never makes the
-	// answer worse: the first refusal stands unless one succeeds or the request runs out of time.
+	// answer worse: the first refusal stands unless one succeeds or the request runs out of time. Classes often name the
+	// same roads; those are searched once, as the engine would only give the same answer again.
+	searched := [][]Point{points}
 	for _, class := range openRoadClasses {
 		moved, e := l.openRoads(ctx, points, opt, native, class)
+		if e == nil && slices.ContainsFunc(searched, func(p []Point) bool { return slices.Equal(p, moved) }) {
+			continue
+		}
 		if e == nil {
+			searched = append(searched, moved)
 			var found []Direction
 			if found, e = search(moved); e == nil {
 				openRoad = true
