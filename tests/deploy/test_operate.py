@@ -1,6 +1,7 @@
 """Phase 11: deploy gates, stage reuse, rollback, reconcile, deploy log, prune and restore checks (operate.py)."""
 import hashlib
 import contextlib
+import inspect
 import io
 import json
 import re
@@ -556,8 +557,9 @@ class DeployLog(unittest.TestCase):
 class DeployTimings(unittest.TestCase):
     """The deploy receipt says where the time went: exclusive parts, so their sum never exceeds the whole."""
     SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets_vault=7, secrets_certificates=17, pull=11,
-                   ca_key_search_wait=5, up=13, images=19, utc=23, backups=29, public_checks=31, map_checks=37,
+                   ca_key_search_wait=5, up=13, images=19, utc=23, backups=29, search_loaded=43, public_checks=31, map_checks=37,
                    identity_checks=41)
+    LOADED = ({'search_loaded': True}, {'search_files': 'finished'})
 
     def deploy(self, fail_up=False):
         now, self.secrets_calls = [0.0], []
@@ -608,7 +610,7 @@ class DeployTimings(unittest.TestCase):
                      image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), mount_checks=takes(0, ({}, {})),
                      rollout_state=takes(0, ({'inputs:edge': False}, {})),
                      up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
-                     schedule_backups=takes(29, {}), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
+                     schedule_backups=takes(29, {}), search_loaded=takes(43, self.LOADED), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
                      identity_verify=takes(41, ({}, {})))
         with contextlib.ExitStack() as patches:
             patches.enter_context(mock.patch.multiple(stack, **fakes))
@@ -651,6 +653,60 @@ class DeployTimings(unittest.TestCase):
         self.assertEqual((record['stage_ms']['web_build'], record['stage_ms']['up']), (70000, 22500))
         self.assertEqual((record['beside_ms'], record['secrets_passes']), (dict(ca_key_search=16000), 1))
         self.assertEqual(sum(record['stage_ms'].values()), record['elapsed_ms'])
+
+
+class SearchLoaded(unittest.TestCase):
+    """24 Dec 2026: the public checks ran while search read 11.4 GB; three failed and passed minutes later."""
+    DOCKER = """#!/bin/bash
+[ "$1" = compose ] && { echo made; exit 0; }
+[ "$*" = "exec made cat /tmp/search-files" ] || { echo "unexpected: $*" >&2; exit 9; }
+echo asked >> "$FAKE/asked"
+n=$(wc -l < "$FAKE/asked"); state=$(sed -n "${n}p" "$FAKE/states"); [ -n "$state" ] || state=$(tail -n 1 "$FAKE/states")
+[ "$state" = absent ] && exit 1
+echo "$state"
+"""
+
+    def ask(self, *states, limit=None):
+        """The script the server runs, over a docker that gives these states in turn and then keeps the last."""
+        limit = limit or stack.SEARCH_WAIT
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder)
+            (fake/'docker').write_text(self.DOCKER)
+            (fake/'docker').chmod(0o755)
+            (fake/'sleep').write_text('#!/bin/bash\n')
+            (fake/'sleep').chmod(0o755)
+            (fake/'states').write_text('\n'.join(states) + '\n')
+
+            def run(target, script, operation, stage, timeout, root):
+                self.assertGreater(timeout, limit, 'the call would end before the wait does')
+                return subprocess.run(['bash', '-c', script], env=dict(os.environ, FAKE=folder, PATH=f'{folder}:/usr/bin:/bin'),
+                                      capture_output=True, text=True, timeout=30, check=True).stdout
+            with mock.patch.object(stack.remote, 'run', side_effect=run), mock.patch.object(stack, 'SEARCH_WAIT', limit):
+                checks, detail = stack.search_loaded({})
+            return checks['search_loaded'], detail['search_files'], len((fake/'asked').read_text().split())
+
+    def test_it_waits_until_the_files_are_loaded(self):
+        self.assertEqual(self.ask('absent', 'loading', 'loading', 'finished'), (True, 'finished', 4))
+
+    def test_a_search_that_is_loaded_already_is_not_waited_for(self):
+        self.assertEqual(self.ask('finished'), (True, 'finished', 1))
+
+    def test_a_failed_load_fails_at_once(self):
+        self.assertEqual(self.ask('loading', 'failed'), (False, 'failed', 2))
+
+    def test_a_search_that_never_loads_fails_when_the_time_is_up(self):
+        for state in ('loading', 'absent'):
+            passed, said, _ = self.ask(state, limit=1)
+            self.assertEqual((passed, said), (False, state))
+
+    def test_the_deploy_waits_before_the_public_checks_and_a_failure_fails_it(self):
+        for name in ('run_deploy', 'reboot_check'):
+            source = inspect.getsource(getattr(stack, name))
+            self.assertLess(source.index('search_loaded(target)'), source.index('public_verify('), name)
+
+        with mock.patch.object(DeployTimings, 'LOADED', ({'search_loaded': False}, {'search_files': 'loading'})):
+            outcome = DeployTimings('deploy').deploy()
+        self.assertEqual((outcome['checks']['search_loaded'], outcome['passed'], outcome['search_files']), (False, False, 'loading'))
 
 
 class BasemapFits(unittest.TestCase):

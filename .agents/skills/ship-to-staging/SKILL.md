@@ -22,6 +22,8 @@ build, restart and carry; it reads the server and changes nothing). Every stage 
 - Before anything starts on GitHub, `scripts/deploy/preflight.py` runs the guard, the foundation and deploy tests,
   contracts-check and the address scan on a clean copy of the commit (about 1 to 2 minutes). A pass is reused for the same
   commit; `ship_public.py` runs it before it opens the repository. There is no flag to skip it.
+  It also refuses, on every run, when the `@labouffe/ui` installed in the checkout is not the one the commit pins; the message names the command.
+- A deploy that restarts search waits until its files are in memory (about 2 minutes, 5 at most) before the public checks; `search_loaded` says how it ended.
 - One ship runs on this Mac at a time, from any checkout, and none while a staging measurement runs (asked before anything
   starts and again before the deploy). `python3 scripts/deploy/ship.py --status` says what the running ship is doing, or
   how the last one ended; it and `--plan` change nothing and work during a ship.
