@@ -86,7 +86,7 @@ FAST_SAMPLE_GAP_MAX_S, SLOW_SAMPLE_GAP_MAX_S = 10, 180
 INPUTS = ['scripts/performance/p14_oracle.py', 'scripts/performance/oracle_load.py', 'scripts/performance/soak_sampler.py',
           'scripts/performance/mixed-public-load.mjs', 'scripts/performance/open-arrival.mjs', 'scripts/performance/web-validators.mjs',
           'scripts/performance/load_users.py', 'scripts/performance/load_users_vm.py', 'scripts/performance/p14_keeper.py',
-          'tests/performance/test_p14_oracle.py', 'tests/performance/test_p14_t007_oracle.py', 'tests/performance/p14-load.test.mjs',
+          'tests/performance/test_p14_oracle.py', 'tests/performance/test_p14_t007_oracle.py', 'tests/performance/p14-t007.test.mjs', 'tests/performance/p14-fixture.mjs',
           'tests/performance/test_p14_t007_record.py', 'tests/performance/mutations/p14_t007.json', 'tests/performance/mutations/p14_t007_record.json',
           str(PLAN/'record.py'), str(PLAN/'DECISIONS.md'), str(VALIDATION), BUDGETS_FILE, WORKLOAD_FILE, 'config/deploy/national-services.json',
           'config/deploy/national-search-corpus.json', 'deploy/compose.production.json'] + \

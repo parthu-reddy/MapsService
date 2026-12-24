@@ -256,6 +256,12 @@ class Recordable(Fixture):
         self.refused('one start instant')
 
 
+class Inputs(unittest.TestCase):
+    def test_every_named_input_is_in_the_repository(self):
+        """24 Dec 2026: a test file split a week earlier was still named here, so the recorder stopped half-way through writing a pass."""
+        self.assertEqual([p for p in record.INPUTS if not (ROOT/p).is_file()], [])
+
+
 class SecondRunOfRecord(unittest.TestCase):
     def test_a_recorded_failure_is_replaced_and_a_pass_is_not(self):
         folder = ROOT/'phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity'
