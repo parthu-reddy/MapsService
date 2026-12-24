@@ -88,6 +88,17 @@ def load_pin() -> dict:
     return valid(json.loads(PIN.read_text()))
 
 
+def difference(pin: dict, build: Path, installed: Path) -> str | None:
+    """Why these are not the package the pin names, else None. Both the verified build and the copy npm installed from it:
+    a web build reads the installed copy, so a pin changed without rerunning `build` and `npm ci` must stop the build
+    rather than ship the old screen."""
+    for name, tree in (('build', build), ('installed', installed)):
+        digest = tree_sha256(tree) if tree.is_dir() and not tree.is_symlink() else None
+        if digest != pin['tree_sha256']:
+            return f'{name}_absent' if digest is None else f'{name}_differs_from_pin'
+    return None
+
+
 def checkout(pin: dict, source: Path | None) -> Path:
     """A clean FoodDeliveryAppUI tree at exactly the pinned commit. The whole tree, because the package builds
     with the root lockfile and toolchain."""
@@ -169,12 +180,8 @@ def main() -> int:
             return 0
         pin = load_pin()
         if args.command == 'check':
-            # Both the verified build and the copy npm installed from it: a web build reads the installed copy, so a
-            # pin changed without rerunning `build` and `npm ci` must stop the build rather than ship the old screen.
-            for name, tree in (('build', TARGET), ('installed', INSTALLED)):
-                digest = tree_sha256(tree) if tree.is_dir() and not tree.is_symlink() else None
-                if digest != pin['tree_sha256']:
-                    raise Refusal('check', f'{name}_absent' if digest is None else f'{name}_differs_from_pin')
+            if kind := difference(pin, TARGET, INSTALLED):
+                raise Refusal('check', kind)
             log('check', 'verified', commit=pin['commit'], tree_sha256=pin['tree_sha256'])
             return 0
         # build: reuse a verified build of the same pin; otherwise build into a scratch directory and move it in

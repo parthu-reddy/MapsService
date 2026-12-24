@@ -6206,7 +6206,9 @@ before, none after (longest 0.17 s), and the median went from 77 ms to 16 ms.
 Prevention rules:
 
 - Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
-- `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
+- `deploy/nominatim-serve.sh` reads the search files (11.8 GB) at start, in 2 to 4 minutes; searches in that time can still be slow.
+- Its list must name every index a search asks. `idx_placex_geometry` (437 MB) was missing: 14 minutes after the ship of 24 December the first search for
+  cafés near a point took 3.3 s and was answered with 504; the next ones took under 1.1 s. `fincore` on the relation's file shows what is in memory.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
 
 ## CP-148: A restored database signs people back in
@@ -6349,3 +6351,23 @@ is cleaned up is too late, because the new effect already belongs to the render 
 
 - When what a long-lived object is built from changes, clear the old one from state while rendering, before the effect runs.
 - `tests/map/map-rebuild.test.mjs` fails without that. The browser proof is the "long session" workflow test; a heap snapshot names the holder.
+
+## CP-162: A check of ignored files must not be answered from a record
+
+Observed 24 Dec 2026. The interface package's pin had changed, but the shipping checkout still held the package built for the old pin.
+The preflight tests a clean copy, so it passed; the ship published the images and then could not build the page.
+
+- The preflight compares the installed `@labouffe/ui` with the pin of the commit that ships, on every run, also when that commit's pass is reused.
+- After a pin change: `python3 scripts/dev/labouffe_ui.py build && npm --prefix apps/web ci`, with that commit checked out.
+
+## CP-163: Healthy is not loaded
+
+Observed 24 Dec 2026. Search answers its health check at once and then reads 11.4 GB for about 100 s. The public checks ran meanwhile. The
+gateway, started 25 s before, took over the 2 s that the edge gives a TLS handshake, so `session`, `tls_edge` and `private_not_cached` failed;
+they passed minutes later. Of 71 recorded deploys that restarted the gateway, only this one had search loading, and only this one failed there.
+That the loading slowed the gateway is therefore likely, not proven.
+
+- Search writes its state to `/tmp/search-files`. A deploy and a reboot check wait for `finished` before the public checks, 300 s at most, and
+  fail as `search_loaded` when the load fails or does not end. They do not try the public checks again.
+- The health check stays as it is: the release service waits for a healthy search, so waiting there would keep the whole map away meanwhile.
+- Not solved: visitors can still meet slower searches, and a first request the edge drops, while the files load after a restart.

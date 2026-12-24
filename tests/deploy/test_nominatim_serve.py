@@ -1,4 +1,5 @@
-"""deploy/nominatim-serve.sh reads the search files into memory at start, so that a visitor's search does not wait for the disk."""
+"""deploy/nominatim-serve.sh reads the search files into memory at start, so that a visitor's search does not wait for the disk,
+and says how far that is, so that a deploy can wait for it."""
 import json
 import re
 import subprocess
@@ -26,18 +27,36 @@ class WarmSearchFiles(unittest.TestCase):
             for name, size in (('placex.1', 100), ('placex.2', 1000), ('placex_fsm', 5)):
                 (root/'base'/name).write_bytes(b'x' * size)
             log = re.search(r'^log\(\).*$', SCRIPT, re.M).group(0)
-            done = subprocess.run(['bash', '-c', f'set -euo pipefail\npg={root}\n{log}\n{function}\nwarm'.replace('/data/db', str(root))],
+            done = subprocess.run(['bash', '-c', f'set -euo pipefail\npg={root}\n{log}\nsearch_files={root}/state\n{function}\nwarm'.replace('/data/db', str(root))],
                                   capture_output=True, text=True, timeout=20)
+            self.state = (root/'state').read_text().strip()
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout)
 
     def test_every_file_of_every_relation_is_read(self):
         result = self.warm()
-        self.assertEqual((result['stage'], result['event'], result['bytes']), ('warm', 'finished', 10 * 10 + 1100))
+        self.assertEqual((result['stage'], result['event'], result['bytes']), ('warm', 'finished', 11 * 10 + 1100))
+
+    def test_a_search_for_places_near_a_point_finds_its_index_in_memory(self):
+        # That search asks idx_placex_geometry first. Left out, the first one after a start took over 3 s and was answered with 504.
+        relations = re.search(r'for relation in (.*?); do', SCRIPT, re.S).group(1).replace('\\', '').split()
+        self.assertLess(relations.index('idx_placex_geometry'), relations.index('placex'))
 
     def test_an_unreadable_relation_is_named_and_does_not_stop_the_service(self):
         result = self.warm(missing='search_name')
         self.assertEqual((result['event'], result['relation'], result['error_kind']), ('failed', 'search_name', 'relation_unreadable'))
+
+    def test_the_state_a_deploy_waits_for(self):
+        self.warm()
+        self.assertEqual(self.state, 'finished')
+        self.warm(missing='search_name')
+        self.assertEqual(self.state, 'failed')
+        # `loading` is there before the service answers, in the folder that every container start empties.
+        before = SCRIPT.split('\ngunicorn ')[0]
+        self.assertIn('\nsearch_files=/tmp/search-files\n', before)
+        self.assertIn('\necho loading > "$search_files"\n', before)
+        nominatim = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['nominatim']
+        self.assertTrue(any(mount.startswith('/tmp:') for mount in nominatim['tmpfs']))
 
     def test_it_runs_beside_the_service_and_its_end_does_not_end_the_service(self):
         after = SCRIPT.split('api_pid=$!')[1]
@@ -46,7 +65,7 @@ class WarmSearchFiles(unittest.TestCase):
         self.assertLess(after.index('\nwarm &\n'), after.index('wait -n'))
 
     def test_the_memory_limit_holds_what_is_read(self):
-        # The files are 11.4 GB (24 December 2026); the kernel counts them against the container's limit.
+        # The files are 11.8 GB (24 December 2026); the kernel counts them against the container's limit.
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
         self.assertGreaterEqual(int(services['nominatim']['mem_limit'][:-1]), 12 * 1024)
 
