@@ -151,7 +151,8 @@ def up(args):
     publisher_volumes(publisher)
     stack.web = web
     stack.up(argparse.Namespace(workspace=java, port=args.port, java_home=args.java_home, go=review.GOROOT/'bin/go',
-                                gateway_image=images['gateway']['image'], identity_jar=jar))
+                                gateway_image=images['gateway']['image'], identity_jar=jar,
+                                proxy_image=images['caddy']['image'], identity_cache_image=images['redis']['image']))
     stack.run('docker', 'exec', '-i', PROJECT+'-identity-database-1', 'sh', '-c', 'exec psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
               input=f"INSERT INTO users(id,phone_number) VALUES ('{publisher['subject']}','{publisher['phone']}');")
     review.map_services({'martin': images['martin']['image'], 'nominatim': 'unused'})

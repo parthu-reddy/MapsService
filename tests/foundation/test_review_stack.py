@@ -1,4 +1,5 @@
 """The owned review stack: what it may touch, what it starts, how it reads a result, and its release address."""
+import ast
 import contextlib
 import http.client
 import importlib.util
@@ -407,6 +408,23 @@ class ReleaseAddress(unittest.TestCase):
         self.assertEqual(self.ask(release.SET+'search/search', 'POST', b'{}')[0], 404)
         self.assertEqual(self.ask(release.SET+'graph/directions', 'POST', b'x'*(release.BODY_LIMIT+1))[0], 413)
         self.assertEqual(self.seen, [])
+
+
+class StackCallers(unittest.TestCase):
+    def test_every_caller_gives_the_local_stack_all_the_arguments_it_reads(self):
+        """isolated_stack.py once missed two new ones, and no recovery drill could start."""
+        root = Path(__file__).resolve().parents[2]
+        up = next(n for n in ast.parse((root/'scripts/dev/local_identity_stack.py').read_text()).body if isinstance(n, ast.FunctionDef) and n.name == 'up')
+        needed = {n.attr for n in ast.walk(up) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'args'}
+        self.assertIn('identity_jar', needed)
+        callers = 0
+        for path in sorted((root/'scripts').rglob('*.py')):
+            for call in ast.walk(ast.parse(path.read_text())):
+                if isinstance(call, ast.Call) and ast.unparse(call.func) == 'stack.up':
+                    callers += 1
+                    given = {k.arg for k in call.args[0].keywords}
+                    self.assertEqual(needed - given, set(), path.name)
+        self.assertEqual(callers, 2)
 
 
 if __name__ == '__main__':
