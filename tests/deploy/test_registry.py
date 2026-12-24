@@ -393,7 +393,11 @@ class DerivedImages(unittest.TestCase):
     def test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build(self):
         text = (ROOT/'deploy/Dockerfile.valhalla').read_text()
         self.assertEqual(re.findall(r'^FROM (\S+)', text, re.M),
-                         [UPSTREAM_VALHALLA+':3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d'])
+                         [UPSTREAM_VALHALLA+':3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d']*2)
+        # The HTTP library is rebuilt on that same base, from upstream's tagged commit, and its own tests gate the image.
+        for part in ('prime_server.git#fea0909dd07548a611ea20b81f4b42b091f6c0d2', 'patch -p1 --fuzz=0', 'ctest --test-dir build',
+                     'COPY --from=prime_server /libprime_server.so.0.12.0 /usr/local/lib/libprime_server.so.0.12.0'):
+            self.assertIn(part, text)
         self.assertNotIn('USER', text)  # upstream's runtime user is kept
         # Both platforms are published, each built natively (no QEMU); publish_plan.py joins them into the one pinned index.
         self.assertNotIn('setup-qemu-action', WORKFLOW.read_text())

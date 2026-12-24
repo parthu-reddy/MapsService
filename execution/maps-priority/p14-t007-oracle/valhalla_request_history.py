@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Local leak check for Valhalla's HTTP layer (prime_server 0.12.0). It needs Docker on this Mac; see VALHALLA-MEMORY.md.
 
-    python3 valhalla_request_history.py --graph <folder with tiles/> --image <pinned Valhalla image already on this Mac>
+    python3 valhalla_request_history.py --graph <folder with tiles/> --image <pinned Valhalla image already on this Mac> --patched <image built from deploy/Dockerfile.valhalla>
 
 It answers one question: does the engine keep memory for every answered request, and which setting stops it? It is not a
-performance measurement. It sends only /status, so no route is computed and a tiny graph is enough. Four cases side by side, each in a
+performance measurement. It sends only /status, so no route is computed and a tiny graph is enough. Two cases side by side, each in a
 fresh container with a 1 GiB limit, on a loopback port, at a steady 500 requests a second for 40 minutes. Memory is judged from
 minute 15 on: every worker remembers an interrupt for 600 s (INTERRUPT_AGE_CUTOFF), so before that a fixed engine grows too,
 up to a level, while an unfixed one never stops.
-  current   no request timeout, two connections kept open (the engine as deployed until 24 December 2026)
-  timeout   httpd.service.timeout_seconds = 60, connections kept open
-  recycle   no request timeout, each connection closed after 1,000 requests
-  both      the timeout and the recycling
+  current   the pinned image, no request timeout, two connections kept open (the engine as deployed until 24 December 2026)
+  patched   the patched image, httpd.service.timeout_seconds = 60, two connections kept open
+The runs of 24 December 2026 also had the pinned image with the timeout, with recycled connections and with both (see commit 5750b7ae4).
 --client instead runs the release service's own engine client (internal/routinggraph engine_connection_integration_test.go,
 needs Go on PATH) against the pinned engine: once with the serving timeout, once with a 0 s timeout to see the 504.
 --connections instead asks whether the engine keeps memory for every closed connection: one container with the timeout, 10,000
@@ -37,8 +36,8 @@ ROOT = Path(__file__).resolve().parents[3]
 SERVING = ROOT/'internal/countryrouting/testdata/valhalla-serving.json'
 TUNABLES = 'GLIBC_TUNABLES=glibc.malloc.trim_threshold=134217728:glibc.malloc.mmap_threshold=33554432'
 CLOSED = 10_000
-RATE, WINDOW, SECONDS, CONNECTIONS, RECYCLE, TIMEOUT = 500, 900, 2400, 2, 1_000, 60
-CASES = {'current': (-1, None), 'timeout': (TIMEOUT, None), 'recycle': (-1, RECYCLE), 'both': (TIMEOUT, RECYCLE)}
+RATE, WINDOW, SECONDS, CONNECTIONS, TIMEOUT = 500, 900, 2400, 2, 60
+CASES = {'current': -1, 'patched': TIMEOUT}
 
 
 def slope(samples):
@@ -56,7 +55,7 @@ def judge(readings):
     jump = {name: (r['closed'] - r['samples'][-1][2])/2**20 for name, r in readings.items()}
     return dict(bytes_per_request={k: round(v, 1) for k, v in kept.items()}, jump_mib={k: round(v, 1) for k, v in jump.items()},
                 leak_reproduced=50 <= kept['current'] <= 120 and jump['current'] > 32,
-                fix_holds=kept['both'] <= 0.1*kept['current'] and jump['both'] < 8)
+                fix_holds=kept['patched'] <= 0.1*kept['current'] and jump['patched'] < 8)
 
 
 def docker(*args):
@@ -80,7 +79,7 @@ def ask(connection, close=False):
         raise RuntimeError(f'status {response.status}')
 
 
-def send(port, connections, recycle, sent, stop):
+def send(connections, sent, stop):
     """Each connection keeps to its share of RATE until stop is set. Errors end the case."""
     errors = []
 
@@ -89,11 +88,7 @@ def send(port, connections, recycle, sent, stop):
             started, n = time.monotonic(), 0
             while not stop.is_set():
                 n += 1
-                last = bool(recycle) and n % recycle == 0
-                ask(connections[slot], close=last)
-                if last:
-                    connections[slot].close()
-                    connections[slot] = client(port)
+                ask(connections[slot])
                 sent[slot] = n
                 time.sleep(max(0, started + n*len(connections)/RATE - time.monotonic()))
         except Exception as error:
@@ -167,11 +162,10 @@ def run_connections(image, graph, folder):
 
 
 def run(case, image, graph, folder):
-    timeout, recycle = CASES[case]
-    with engine(case, timeout, image, graph, folder) as (name, port):
+    with engine(case, CASES[case], image, graph, folder) as (name, port):
         connections, sent, stop, samples = [client(port) for _ in range(CONNECTIONS)], [0]*CONNECTIONS, threading.Event(), []
         started = time.monotonic()
-        threads, errors = send(port, connections, recycle, sent, stop)
+        threads, errors = send(connections, sent, stop)
         while (at := time.monotonic() - started) < SECONDS and not errors:
             samples.append((round(at), sum(sent), anon(name)))
             time.sleep(15)
@@ -192,11 +186,14 @@ def run(case, image, graph, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--image', required=True)
+    parser.add_argument('--patched', help='the patched image, for the patched case')
     parser.add_argument('--graph', required=True, type=Path)
     parser.add_argument('--case', action='append', choices=tuple(CASES), help='only this case; repeatable (no verdict without all)')
     parser.add_argument('--client', action='store_true', help='test the release service\'s client against the real engine instead')
     parser.add_argument('--connections', action='store_true', help='measure what each closed connection keeps instead')
     args = parser.parse_args()
+    if not (args.client or args.connections or args.patched or args.case == ['current']):
+        parser.error('the patched case needs --patched')
     if not (args.graph/'tiles').is_dir():
         parser.error('the graph folder has no tiles/')
     readings = {}
@@ -206,7 +203,7 @@ def main():
         if args.client:
             return run_client(args.image, args.graph.resolve(), folder)
         with concurrent.futures.ProcessPoolExecutor(len(CASES)) as cases:  # a process each: one would not keep the rate
-            running = {case: cases.submit(run, case, args.image, args.graph.resolve(), folder) for case in args.case or CASES}
+            running = {case: cases.submit(run, case, args.patched if case == 'patched' else args.image, args.graph.resolve(), folder) for case in args.case or CASES}
             for case, result in running.items():
                 readings[case] = result.result()
                 print(case, json.dumps(readings[case]), flush=True)
