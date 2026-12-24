@@ -1,6 +1,6 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 08:39 IST. The counts live in
+State on 24 December 2026, 09:02 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
 **485 of 507 passed, 22 open** (407 passed when the night began). Nothing of this is pushed or shipped.
@@ -56,16 +56,19 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - P12-T002: the failures were elevation that switched itself off after a failed tile. The newest run passes in all five browsers.
   - P15-T018 and P15-T019 ran with that branch's page fixes. The archive rollback is read from the native log, which is in the receipt.
   - **Refused: P12-T029.** Its twelve journeys pass in five browsers, but the original also ran the workflow and compatibility suites in five
-    browsers. Compatibility passes here (`20261224T011946.547918Z`, 16 tests each). The workflow suite never ran on the rebuilt page.
+    browsers. Compatibility passes here (`20261224T011946.547918Z`, 16 tests each). The workflow suite now runs, but one test
+    fails on a page defect (see "The page keeps old maps" below).
   - Blocked: P12-T025, P14-T014, P14-T016, P15-T006. See "Shortest path" below.
   - Limits of every receipt: that branch's page lacks this branch's later changes in `camera.ts`, `useCamera.ts` and `Shell.tsx` (the runs
     before `2afd51139` also `postal.ts`); some service images are stand-ins; the data is synthetic.
-- **`claude/recovery-drills-466f27`** (now `8b655eaff`; the points below were read at `71abefc50`), report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`.
-  - Its fix is real and reviewed: a restored database no longer signs people back in. 38 tests rerun here pass.
-  - XC-T020 is **not** passed although the report says so: the original also asks for an administrator's approval when the
-    security history is lost, and that is not built (decision R4). P15-T031 waits for the same.
+- **`claude/recovery-drills-466f27`**, reviewed at `2c887c4cc`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`.
+  - Its fix is real: a restored database no longer signs people back in.
+  - **XC-T020 and P15-T031 are not recorded.** The drill receipts hold for the cases they ran. The review of the code found cases they did
+    not run; findings, proof and suggested fixes are in the private notes of this session group (`recovery-approval-review.md`), not here.
+    XC-T020 can close after those fixes, `make controls-test` and one `isolated_drill.py fence`.
+  - P15-T031 also lacks its routing-control part. The original withdraws a control and tests two corridors "using old and fresh identities".
+    It was shown only with fixed people and domain code, because the product has no route for it. That needs the route, or the user's decision.
   - P15-T011, P15-T020, P15-T030, P15-T008: what is missing is in the report.
-  - Its newest commit says the approval is now built, without a Docker proof. Not reviewed here.
 - **`claude/load-and-soak-07436b`** (`f01fa595c`). P14-T007: the eight-hour soak `20261223T225301Z` runs on the server until
   12:27 IST on 24 December, collection until about 12:50, steps in `execution/maps-priority/p14-t007-oracle/COLLECT.md`. **No ship,
   restart or load there before then.** P14-T004 fails: 206 of 500 requests a second with the processors full.
@@ -103,11 +106,10 @@ journey of P12-T029 searches a PIN that search refuses, and P15-T018 and P15-T01
 
 The claim "blocked until the branches are together" is half right. No suite below needs a file of the signed-in branch, so they could run here
 today. But the reviewers compare every input with today's files, and that branch changes the page, so reports made before the merge go stale.
-**Also wrong in it: the workflow tests are not repaired here either.** `workflows/flows.spec.ts` and `browser-profile.spec.ts` use the old search
-label, which the page no longer has, and look for saved routes under Directions; they are on the Account level now.
+The workflow tests in `tests/e2e/workflows/` are now repaired here.
 
 1. Merge this branch and the signed-in branch, with the PIN steps above.
-2. Repair the three files in `tests/e2e/workflows/`. The helpers in `maps-live/fixtures.ts` show the new controls.
+2. Fix the page defect below; without it P12-T029 and P14-T016 cannot pass.
 3. Correct the reviewers in `scripts/testing/` (table below), each with a unit test.
 4. Run the suites. `probe` is `python3 scripts/implementation/probe_metadata_browser.py`:
 
@@ -128,11 +130,32 @@ label, which the page no longer has, and look for saved routes under Directions;
 | `review_cache_session.py` | Reads `gpu_process_rss_bytes`; the test now writes `gpu_process_footprint_bytes` and judges growth over all readings. Refuses any saved-route read and any import request; the page now rechecks a loaded route at each session poll, which the tests allow. `--cache` serves only P14-T003, already passed: make it optional. No tool writes `--default-build` |
 | `review_search_and_compression.py` | Reads the Go tests from `9.stdout`; that stage is now number 7. 12 of the 24 files in its security list have changed, so the eight surfaces need a new review by hand. The cache, outbox and identity reports are optional already, so P15-T006 does not need them |
 
-Read from the code only; none of these suites or reviewers was run for this.
+The reviewers' points are read from the code only.
+
+### The page keeps old maps (found by the workflow suite)
+
+"long session" fails: each map rebuild (Retry after lost graphics) leaves one whole old map in memory, 42 page elements a cycle, 1941 to 2781 over
+24 cycles. The limit is 100. The old page stayed at 1245. The heap snapshot shows why: the new map's events keep the functions of the render that
+built it, that render still holds the old map, and so on back. The cause is in `apps/web/src/map/useMapInstance.ts`.
+
+A fix of four lines, tried here and taken out again: the old map leaves the render at once when a new one is due. With it the same test passed and
+the count stayed at 1857 in all six readings (`20261224T032928.072743Z`). It is kept as `map-rebuild-leak-fix.patch` in the private notes. It is
+**not applied**, because it changes page code that the recorded browser passes ran on. Best applied with the merge, before the five-browser runs.
+
+### The repaired workflow tests, Chromium desktop only
+
+12 of 13 passed in one run on the present page (`20261224T032114.361449Z`). The 13th is "long session"; its last wording fix came after that run, and it
+then ran all 24 cycles and failed on the defect above (`20261224T032512.211465Z`). Changes are controls and wording, with these exceptions to look at:
+
+- "selected public tile": the old test expected a selection to end when the map moves. The new page keeps it on purpose (decision 5 in
+  `LiquidGlassMapsUX/README.md`). The test now expects that, and that filtering the layer ends the selection and leaves it out of the link.
+- "restored search": the place card stays to say why there is no place. The test now demands no actions, no place name or number in the card, and no
+  place in a shared link, instead of no card.
+- "public selection": after a reload the first stop has no source line and an empty field, where the old page said "Manual coordinate".
 
 ## Merge list (nothing is merged; it needs the user's yes)
 
-All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Compared with `git merge-tree` at `63268d921`, `8b655eaff`
+All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Compared with `git merge-tree` at `63268d921`, `2c887c4cc`
 and `f01fa595c`. All are fully committed. Proposed order, one at a time:
 
 1. **This branch**: page fixes, shared browser helpers and the ledger the others build on.

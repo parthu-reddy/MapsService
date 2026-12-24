@@ -20,7 +20,7 @@ test('repeated saved route selection releases prior state with one request per a
  // Heap and DOM counters come from Chrome DevTools; the reads, rendering, access and object-count assertions run in every engine.
  const cdp=browserName==='chromium'?await context.newCDPSession(page):null;await cdp?.send('HeapProfiler.enable');await cdp?.send('Performance.enable');
  try{
-  await openLevel(page,'directions');
+  await openLevel(page,'account');
   for(let cycle=0;cycle<4;cycle++){
    if(cycle){await page.getByRole('button',{name:'Clear saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toHaveCount(0);}
    const before=reads.length,pollsBefore=polls,started=Date.now();await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();
