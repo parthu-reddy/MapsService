@@ -73,3 +73,12 @@ while any adopted rule is unimplemented.
 2. Adopt the provenance label in §2.
 3. Adopt the report, triage and dispute flow in §4, including the 7-day triage target.
 4. Adopt the retention periods in §6.
+
+## Recommended answer (25 December 2026)
+
+**Adopt all four as written, and keep publishing closed until the parts marked gap are built.** The live site's permission
+records were empty on 24 December, so waiting costs nobody anything. Order of building: the second-person rule, the "editor-entered, unverified" label, reports and disputes, then the
+deletion jobs. The first two alone would allow a small trial with people you know; the check P15-T023 needs all of them.
+
+If a second publisher is not available, the second-person rule cannot work: then say so, and the rule becomes "the author may publish, and the
+record says that nobody else reviewed it".

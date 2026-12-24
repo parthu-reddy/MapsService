@@ -6677,7 +6677,7 @@
       ],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Oracle staging run 20261213T140345Z: all 25 assertions pass and re-derive from raw rows. Readiness 8200 and baseline 371050 offers (1800 s) all correct; route/map p95 baseline 107.4/7.8 ms, healthy +5%/+12%, exhausted +3%/+5% (bound +20%). Healthy candidate built within quota; exhausted refused ENGINE_CHECKPOINT_FAILED with 0 scratch, exits 1 1, retry rejected, nothing sealed; active release and user tables unchanged; no serving restart. Fixed on the way: Valhalla crash, cache budget and memory churn, gateway cold start (D5, D8, D9).",
+      "decision": "Oracle staging run 20261213T140345Z: all 25 assertions pass and re-derive from raw rows. Readiness 8200 and baseline 371050 offers (1800 s) all correct; route/map p95 baseline 107.4/7.8 ms, healthy +5%/+12%, exhausted +3%/+5% (bound +20%). Healthy candidate built within quota; exhausted refused ENGINE_CHECKPOINT_FAILED with 0 scratch, exits 1 1, retry rejected, nothing sealed; active release and user tables unchanged; no serving restart. Fixed on the way: Valhalla crash, cache budget and memory churn, gateway cold start (D5, D8, D9). Measured before the patched Valhalla of 24 December 2026 (eb2bf02a8); the journey is unchanged, so the pass stands for the release it ran on. The patched engine passed a 40-minute leak check on a Mac; its memory growth under load on the server is not measured.",
       "verified_receipt": "evidence/P13/P13-T011/manifest.json",
       "supporting_build_isolation_review": "evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json",
       "production_workload_policy": "config/operator/production-workload.v1.json",
@@ -7956,7 +7956,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Oracle staging soak 20261223T225301Z: 6342600 offers over 28,800 s after a 30 s warm-up; 5xx 0, timeouts 0, transport 0, dropped 0, 429 0, other 4xx 0; ACL probes 2877, breaches 0; acknowledged writes lost 0; series judged for growth 120, unbounded 0. All gates of Phase3_Soak/validation.md hold. One 4-CPU VM serving and generating; no capacity, availability or longer-horizon claim.",
+      "decision": "Oracle staging soak 20261223T225301Z: 6342600 offers over 28,800 s after a 30 s warm-up; 5xx 0, timeouts 0, transport 0, dropped 0, 429 0, other 4xx 0; ACL probes 2877, breaches 0; acknowledged writes lost 0; series judged for growth 120, unbounded 0. All gates of Phase3_Soak/validation.md hold. One 4-CPU VM serving and generating; no capacity, availability or longer-horizon claim. Measured before the patched Valhalla of 24 December 2026 (eb2bf02a8); the journey is unchanged, so the pass stands for the release it ran on. The patched engine passed a 40-minute leak check on a Mac; its memory growth under load on the server is not measured.",
       "verified_receipt": "evidence/P14/P14-T007/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -9882,7 +9882,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The user adopts or edits docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md. Then an agent builds its rows marked gap and repeats the check. No private data was found in any log or metric.",
+      "next_action": "The user adopts docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md; its recommended answer needs no log store. Then an agent builds the 14-day age limit for the server logs and repeats the check. No private data was found in any log or metric.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -10084,7 +10084,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "A place for backups off the server and the hourly backup switched on. Then a timed restore with the real map, search and routing files; fixtures passed in 217 s.",
+      "next_action": "A bucket for backups off the server; the exact steps are in Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md, H11a. Then the clean environment (R3) and a timed restore with the real map, search and routing files; fixtures passed in 217 s.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -10773,7 +10773,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
       "blocked_by": "waiting for the user",
-      "next_action": "The expiry alert, a five-minute swap of the origin certificate with the site down, and the Cloudflare dashboard: renewal of the public certificate and the analytics script. The read-only check was repeated on 24 December after the ship: the same two findings, nothing new.",
+      "next_action": "A yes to switch on the expiry alert, which is ready (certificate-alert.yml), and to a five-minute swap of the origin certificate with the site down; and the Cloudflare dashboard: renewal of the public certificate, which ends on 6 January 2027, and the analytics script.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -11029,7 +11029,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The user adopts docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md. Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it.",
+      "next_action": "The user adopts docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md. Its rows marked gap are then built, and an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11777,7 +11777,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "A decision on control withdrawal: a product route for it, or out of scope. For the live run also the user's public approval key and a yes, because it replaces the staging database and signs everybody out. The isolated drill passed.",
+      "next_action": "A decision on control withdrawal: a product route for it, or out of scope. For the live run also the user's public approval key and a yes, because it replaces the staging database and signs everybody out. The isolated drill passed, and the live edge is ready for the run (read-only check, 24 December, 19:03 UTC).",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -15154,7 +15154,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T08:56:05.283525+00:00",
+  "updated_at_utc": "2026-12-24T19:11:17.371896+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

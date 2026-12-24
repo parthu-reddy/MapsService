@@ -17,7 +17,7 @@ below are pure and unit-tested. Assertions (Phase5_EdgeTLS/validation.md):
   cookies     every cookie a public response sets is Secure, HttpOnly, SameSite and scoped to Path=/
   tls         the public certificate names HOST, is valid now and has more than the renewal window left
 
-Renewal and the expiry alert are separate live steps (Phase5 plan), not this script.
+Renewal is a separate live step (Phase5 plan). The expiry alert is certificate_alert.py.
 """
 import argparse
 import hashlib
@@ -111,7 +111,7 @@ def cookie_findings(set_cookies):
     return findings
 
 
-def tls_findings(certificate, host, now):
+def tls_findings(certificate, host, now, window_days=RENEWAL_WINDOW_DAYS):
     findings = []
     names = {value for kind, value in certificate.get('subjectAltName', ()) if kind == 'DNS'}
     if host not in names and not any(n.startswith('*.') and host.endswith(n[1:]) and host.count('.') == n.count('.') for n in names):
@@ -119,7 +119,7 @@ def tls_findings(certificate, host, now):
     not_after = ssl.cert_time_to_seconds(certificate['notAfter'])
     if ssl.cert_time_to_seconds(certificate['notBefore']) > now or not_after <= now:
         findings.append('not_valid_now')
-    elif not_after - now <= RENEWAL_WINDOW_DAYS * 86400:
+    elif not_after - now <= window_days * 86400:
         findings.append('inside_renewal_window')
     return findings
 

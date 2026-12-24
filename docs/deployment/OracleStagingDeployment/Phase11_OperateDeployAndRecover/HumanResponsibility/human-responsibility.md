@@ -10,6 +10,17 @@ extend the Phase 7 policy so the VM's dynamic group can use it:
 The agent records them as `maps_backup_bucket` and `maps_backup_namespace` in the gitignored
 `.tools/deploy/oracle-staging/target.json`, then runs `stack.py backup` and `restore-check latest`.
 
+**Then the agent, in the main checkout, each step only if the one before passed.** Not run yet: no bucket exists.
+
+1. Record the two values in `target.json`. In `config/deploy/backup.json` set `enabled` to `true` and correct its description. Commit it.
+2. `python3 scripts/deploy/stack.py backup`: one backup of the database and the security journal, with checksums, goes to the bucket.
+3. `python3 scripts/deploy/stack.py restore-check latest`: it comes back from the bucket into an empty scratch database on the server.
+   Schema version and every table's row count must match, and nothing may be left behind.
+4. `python3 scripts/deploy/stack.py backup-schedule`: installs the hourly timer and checks it. It keeps the newest 48 and one a day for 14 days.
+5. An hour later `python3 scripts/deploy/stack.py verify`: `backup_timer` and `backup_recent` must pass (newest backup at most 3900 s old).
+
+To switch it off: `enabled` back to `false`, then `backup-schedule`, which removes the timer. The backups in the bucket stay.
+
 **Blocks:** off-VM backups and the restore drill from Object Storage. `stack.py backup` refuses by name until then.
 
 ## H11b — Alert delivery (withdrawn 3 December 2026)

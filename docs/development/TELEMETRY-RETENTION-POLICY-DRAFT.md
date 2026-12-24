@@ -58,3 +58,16 @@ P15-T008 is judged on a deployed store or on the owned stack's configuration.
 1. Adopt the retention periods in §2, or give others.
 2. Adopt the access roles in §4.
 3. Name the log/metrics store, or decide that P15-T008 is judged on the owned stack's configuration only.
+
+## Recommended answer (25 December 2026)
+
+**Adopt §2 to §4, and run without a log or metrics store for now.** The server's own container logs are then the only store. That needs these
+two changes to the text, and leaves one thing to build:
+
+- §2, ordinary logs: "on the server only, at most 10 MB a container and at most 14 days". The size limit exists; the age limit does not (**to build**: a
+  daily job that removes older log lines, and a check of it at each deploy).
+- §2, metrics and diagnostic captures: "not kept". Nothing collects them today, so nothing has to be built.
+- §2, security events: 90 days for what the database and the security journal hold; an event that is only in the ordinary logs follows their 14 days.
+  Which events those are must be read from the code before building.
+
+A log store later (search over old logs, alerts) needs an amendment with its own access rules.

@@ -14,7 +14,7 @@ For each step mark pass, or write down exactly what was read.
 
 1. Load the app. Is the page title and the heading announced? Can you reach "Skip to map" first and land on the map region?
 2. Move through the controls with Tab only. Does every control say what it does (no bare "button")?
-3. Press "Browse visible features" and choose one. Are the list and the feature details announced?
+3. Press "In this view" and choose a place from the list. Are the list and the feature details announced?
 4. Search for a place, then for a six-digit PIN. Is "Searching…" and then the result announced without moving focus?
 5. Calculate directions. Are the status, the route summary and each instruction understandable?
 6. Open the area studio. Is it announced as a dialog, is focus inside it, and does closing it return you to the opening button?
@@ -26,7 +26,8 @@ For each step mark pass, or write down exactly what was read.
 ## Automated VoiceOver journeys
 
 Steps 1, 4, 5, 6, 7 and 8 (without the control-by-control walk) are also written as four journeys for the real Safari and
-Chrome: `tests/e2e/voiceover`, run by `scripts/compatibility/voiceover.py`. **They have not been run yet.** They save what
+Chrome: `tests/e2e/voiceover`, run by `scripts/compatibility/voiceover.py`. **They have not been run yet, and they look for the old page's
+search field name, so correct them before a run.** They save what
 VoiceOver said; a person still decides once whether that wording makes sense. They replace neither a mark in the table below
 nor row C: NVDA is not tested.
 

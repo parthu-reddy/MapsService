@@ -30,8 +30,9 @@ drilled.
    the host, then reload the proxy. Through Cloudflare, `/api/v1/capabilities` and a protected path must answer 526,
    and `http://` must still redirect to `https://`, not serve. Put the originals back by rename, reload, and check that
    `stack.py verify` passes. Measure the outage.
-4. **Expiry alert** (needs R8). Until alerts exist, this assertion stays open. A days-left check alone is the edge
-   drill's `tls` judge, which is not an alert.
+4. **Expiry alert** (needs R8). Until it is switched on, this assertion stays open. It is ready: `certificate_alert.py`, its tests, and
+   `certificate-alert.yml`. The drill once it is on: a run with a window longer than the days left must fail and its message must arrive;
+   the next ordinary run must pass.
 
 Known from source, to observe in step 1 or fix (staging-gated CHECKPOINT): Martin's DSN uses `sslmode=require`, not
 `verify-full`. That is an internal-TLS weakness for the "invalid TLS" assertion; changing it is a product change for its

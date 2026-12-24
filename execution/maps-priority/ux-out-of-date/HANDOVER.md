@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 15:15 IST. The counts live in
+State on 25 December 2026, 01:30 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**493 of 507 passed, 14 open** (407 passed when the night began). Shipped on 24 December, see "Shipped" below.
+**493 of 507 passed, 14 open** (407 passed when the night of 23 December began). Everything of this branch up to `fa9ae0857` is live, see "Shipped" below.
 
 ## How to carry on
 
@@ -37,17 +37,36 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 
 | Check | What is missing | Who |
 |---|---|---|
+| P15-T011 | A bucket for backups off the server ([exact steps](../../../docs/deployment/OracleStagingDeployment/Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md), H11a), the hourly backup on, the clean environment (R3); then a timed restore with the real data | User, then an agent |
+| P15-T020 | A yes to the expiry alert, which is ready; a yes to a five-minute certificate swap with the site down; two settings in Cloudflare | User, then an agent |
+| P15-T031 | Decide on control withdrawal; public approval key and a yes for the live run. The live edge is ready for it | User, then an agent |
+| P15-T008 | Adopt or edit the [telemetry retention policy](../../../docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md); it ends with a recommended answer. Its gaps are then built | User, then an agent |
+| P15-T023 | Adopt or edit the [publication and moderation policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md); it ends with a recommended answer. Its gaps are built, then a run under it | User, then an agent |
+| P15-T025 | The [screen-reader checklist](../../../phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md), now with the present button names | A person |
+| P15-T026 | The restore from the runbook | A person who did not write it |
 | P14-T004 | A load generator on another host, probably a larger server | User |
 | P14-T018 | A separate build machine | User |
-| P15-T008 | Adopt or edit the telemetry retention policy; its gaps are then built | User, then an agent |
-| P15-T011 | A place for backups off the server and the hourly backup on; then a timed restore with the real data | User, then an agent |
-| P15-T020 | The expiry alert, a five-minute certificate swap with the site down, and two settings in Cloudflare | User, then an agent |
-| P15-T023 | Adopt the publication and moderation policy; then a run under it | User, then an agent |
-| P15-T025 | The screen-reader checklist | A person |
-| P15-T026 | The restore from the runbook | A person who did not write it |
-| P15-T031 | Decide on control withdrawal; public approval key and a yes for the live run | User, then an agent |
 | P15-T030, P15-T001 | They come last, after the others | An agent, then a reviewer |
 | P11-T008, P11-T009, XC-T026 | Parked by the user (languages) | User |
+
+**Ready for the next combined ship, not live:** the expiry alert (`scripts/deploy/certificate_alert.py`, `.github/workflows/certificate-alert.yml`, manual only). It changes no image. Run
+on 25 December it fired for both public certificates: they end on 6 January 2027 and Cloudflare has not renewed them.
+
+## Did the ship of 24 December, 22:02 IST make a pass out of date?
+
+**No.** The rule ([phase 9 plan, section 3](../../../docs/implementation-plan/LiquidGlassMapsUX/Phase9_VerifyAndShip/plan.md)): a pass goes out of date when its journey changed, not when only recorded file bytes changed.
+Between `fa9ae0857` and `eb2bf02a8` no page, sign-in, data or contract file changed. All 493 receipts were read (297 of them from the main checkout) and the files they name compared with the files that changed.
+
+| Recorded passes | What changed under them | Judgement |
+|---|---|---|
+| P14-T007 (soak), P14-T005, P14-T006, P14-T017, P14-T020, P13-T011: runs on the server | The Valhalla image, its serving file (`timeout_seconds` 60) and the pins | Pass stands for the release it ran on. **The soak matters most:** the growth it saw is the leak that the patched engine fixes, and the patched engine has not been under load on the server. One load run would show it; needs the user's yes |
+| P15-T002 (supply chain) | The images | Pass stands for the images it names, as after every ship |
+| P12-T025, P14-T014, P14-T016, P15-T006: they use the full CI run | Routing constants, the deploy tool and its tests | Rerun here on the merged code: the three Go packages and the deploy tests of the changed files. All pass |
+| About 300 older receipts that name `country.go`, `country_budget.go`, `regional.go` or `P02-candidates.json` | One constant, one serving option, comments | Same three Go packages. |
+
+Not run: the full CI on the merged code.
+
+`execution/STATE.json` had no row for P07-T034, whose receipt passed on 13 November; it has one now, so both files say 493.
 
 **P06-T026 is recorded.** No new run was needed:
 
@@ -76,10 +95,12 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
   - P15-T031 is not recorded.
   - P15-T031 lacks its routing-control part. The original withdraws a control and tests two corridors "using old and fresh identities".
     It was shown only with fixed people and domain code, because the product has no route for it. That needs the route, or the user's decision.
+  - Its follow-up `a5cdcc1ae` is merged here: the live check also tells when a warning was logged.
 - **`claude/load-and-soak-07436b`**. P14-T007 passed and is recorded: soak `20261223T225301Z`, 15 of 15 gates. The load and its samplers ran on the server, so the
   Mac's sleep and kernel panic only stopped the controller; the run was then resumed once, collected and cleaned up. **Do not collect it again: the server's copy is
   gone**, and the only raw rows (922 MB) are in that worktree's Git-ignored `evidence/`, so keep that worktree. P14-T004 fails: 206 of 500 requests a second with the
-  processors full. After the load the routing engine reached its memory limit without being stopped; a higher limit (3 GB) is live since 24 December.
+  processors full. After the load the routing engine reached its memory limit without being stopped. A higher limit (3 GB) and a patched engine
+  that forgets answered requests are live since 24 December ([VALHALLA-MEMORY.md](../p14-t007-oracle/VALHALLA-MEMORY.md)).
 
 ## Merged here: the signed-in branch, the leak fix and the PIN correction
 
@@ -179,6 +200,10 @@ its item 6 also changed on this branch, so keep both changes when merging.
 
 ## Shipped
 
-`b18a57f7f` went live on 24 December 2026, 14:03 IST, with everything of this branch up to `50be4404b`: the rebuilt-page checks and page fixes, the recovery work, and the search and
-routing memory limits. `main` is at the pins commit `5311afdbc`. The deploy itself is recorded as FAILED (`20261224T083208Z`): three checks failed while search was loading its files. `stack.py verify`
-passed right after, and so did 32 main checks in the browser. The browser runs and the full CI run above cover `e2d102aaf`, not the two merges after it.
+| Commit | Live since (24 December 2026) | What of this branch |
+|---|---|---|
+| `b18a57f7f` | 14:03 IST | The rebuilt-page checks and page fixes, recovery, the search and routing memory limits. Deploy recorded as FAILED (`20261224T083208Z`): three checks failed while search loaded its files; `stack.py verify` passed right after |
+| `132d191a0` | `20261224T092338Z`, passed | The café index is read at start |
+| `eb2bf02a8` | 22:03 IST, `20261224T163344Z`, passed | All up to `fa9ae0857`; also the patched Valhalla with its serving file, and a deploy that waits until search has loaded before it restarts what follows |
+
+The browser runs and the full CI run above cover `e2d102aaf`. The newer commits were tested by the ship's own checks.
