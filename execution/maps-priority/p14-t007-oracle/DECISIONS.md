@@ -327,3 +327,40 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
   - The server's own package update runs at about 12:01 IST, inside the window. Docker's packages are held, so it should
     not restart containers. If latency rises then, look there first.
   - Watch: Valhalla's anonymous memory moved between 1,415 and 1,703 MiB in the calibration, against a 2,048 MiB limit.
+- **S26. The second run of record, 20261223T225301Z, passed all 15 gates (judged 24 December 2026, 13:08 IST).**
+  - Judged with `record.py 20261223T225301Z --check`: verdict `passed`, `failing_gates` empty. The ledger is not written yet; its
+    owner does that (HANDOVER.md). The output is kept in `evidence/P14/P14-T007/controller-logs/record-check-20261224.txt`.
+  - **Interruption, one, which the rules allow:** the Mac slept with its lid closed (11:03 to 11:37 IST) and then had a kernel panic at
+    about 11:40 (storage driver timeout), which ended the controller. The stage had ended on the server when the single `--resume` first
+    asked, at 12:35. Recorded as `ControllerStopped`. Six earlier polls failed to reach the server; the server's own samples have no
+    gap over 1.3 s (per second) or 60.2 s (per minute).
+
+  | Gate | Result |
+  |---|---|
+  | 1 workload and mix | Held |
+  | 2 full window covered | 6,342,600 offers, 25 actors, 24,553 fast and 479 slow samples, 0 sampler errors |
+  | 3 no dropped iterations | 0 unsent (6 in the first run) |
+  | 4 no incorrect 2xx | 0 |
+  | 5 no unexpected 4xx | 0 |
+  | 6 no 429 | 0 |
+  | 7 unanswered fraction | 0 for tiles and for dynamic requests |
+  | 8 latency, full window and every hour | Every exercised target met. p95/p99 ms: tiles 16/35, short routes 191/291 (target 300/800), place search 174/214, postal neighbours 29/48. Long routes and immutable tile hits were not measured |
+  | 9 no unexplained growth | 120 series, all bounded |
+  | 10 no recurring failure | None |
+  | 11 ACL probes | 2,877 of 2,877 refused as expected |
+  | 12 no acknowledged write lost | 19,242 read back, 0 lost, 0 uncertain (205 refused read-back attempts were retried) |
+  | 13 sessions | 39 sign-ins a shard, at most 5 an hour, 0 failed passes, largest gap 165.3 s |
+  | 14 cleanup and release unchanged | 19,242 rows deleted, 0 left in every class; same release and containers |
+  | 15 geography | 20 tile cities, 20 route cities, 14 search places, 23 postal circles |
+
+  - **Database shmem** peaked at 109 MiB, under the 158 MiB bound fixed in S23. Database growth was 2,554 bytes a write, against 5,120.
+  - **Watch: Valhalla's memory still rises slowly. The gate holds, but this is not proof that it levels off.** Hourly medians of
+    its anonymous memory: 1,685, 1,778, 1,784, 1,790, 1,796, 1,801, 1,807, 1,813 MiB; peak 1,858 of 2,048 MiB. From hour 2 to 8 it
+    grew 34 MiB, under the gate's 102 MiB tolerance, so only the projection half of the rule is exceeded. If the 5.8 MiB an hour
+    continued under this load, the median would reach the limit after about 40 more hours. The cause is not known, and eight hours
+    cannot show whether it stops.
+  - **Site after the run (13:08 IST, read-only):** `status` and `images` all ok; 36 `verify` checks ok; postal, routing and search available.
+    `sign_in_shape` was not run: it needs a phone number. `stack.py verify` itself cannot run in this worktree, because it
+    rebuilds `.tools/deploy/oracle-staging/public-maps`, which is a link here; it refused and changed nothing. Its own check functions were
+    run with a scratch runtime folder instead, so there is no verify receipt.
+  - **Scope:** the small-pilot mix (about 220 requests a second) for eight hours. It proves no capacity, longer horizon or P14-T004.
