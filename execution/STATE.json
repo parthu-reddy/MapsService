@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-23T23:59:29.095535+00:00",
+  "updated_at_utc": "2026-12-24T00:07:09.582876+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -43167,16 +43167,28 @@
       "run_id": "20261027T085002.637484Z"
     },
     "P09-T005": {
-      "status": "out_of_date",
-      "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
-      "evidence_path": "evidence/P09/scenarios/P09-T005/manifest.json",
-      "run_id": "20261027T085940.551232Z"
+      "status": "passed",
+      "evidence_path": "evidence/P09/P09-T005/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
+      "run_id": "20261224T000530.973325Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
+        "evidence_path": "evidence/P09/scenarios/P09-T005/manifest.json",
+        "run_id": "20261027T085940.551232Z"
+      }
     },
     "P09-T019": {
-      "status": "out_of_date",
-      "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
-      "evidence_path": "evidence/P09/scenarios/P09-T019/manifest.json",
-      "run_id": "20261027T085940.551232Z"
+      "status": "passed",
+      "evidence_path": "evidence/P09/P09-T019/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
+      "run_id": "20261224T000530.973325Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
+        "evidence_path": "evidence/P09/scenarios/P09-T019/manifest.json",
+        "run_id": "20261027T085940.551232Z"
+      }
     },
     "P06-T011": {
       "status": "passed",
