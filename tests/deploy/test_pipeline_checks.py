@@ -882,7 +882,8 @@ class Published(unittest.TestCase):
             self.addCleanup(patch.stop)
 
     def git(self, *args):
-        return subprocess.run(['git', *args], cwd=self.root, env=self.env, check=True, capture_output=True,
+        # No background maintenance: it writes into .git while the temporary folder is being removed.
+        return subprocess.run(['git', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', *args], cwd=self.root, env=self.env, check=True, capture_output=True,
                               text=True).stdout.strip()
 
     def write(self, path, text):
@@ -1920,7 +1921,7 @@ class CheckoutUntouched(unittest.TestCase):
             shutil.copyfile(ROOT/name, root/name)
         for argv in (['init', '--quiet'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid', '-c',
                                                           'commit.gpgsign=false', 'commit', '--quiet', '-m', 'made']):
-            subprocess.run(['git', '-C', str(root), *argv], check=True, capture_output=True)
+            subprocess.run(['git', '-C', str(root), '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', *argv], check=True, capture_output=True)
         context = SimpleNamespace(root=root)
         ok, reason = checks.run_check(checks.checkout_untouched, context)
         self.assertEqual((ok, reason.startswith('2 tracked files held the same bytes')), (True, True), reason)
