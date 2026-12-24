@@ -579,7 +579,7 @@ class DeployLog(unittest.TestCase):
 class DeployTimings(unittest.TestCase):
     """The deploy receipt says where the time went: exclusive parts, so their sum never exceeds the whole."""
     SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets_vault=7, secrets_certificates=17, pull=11,
-                   ca_key_search_wait=5, national_files=3, up=13, images=19, utc=23, backups=29, search_loaded=43, public_checks=31, map_checks=37,
+                   ca_key_search_wait=5, national_files=3, up=13, images=19, utc=23, backups=29, logs=47, search_loaded=43, public_checks=31, map_checks=37,
                    identity_checks=41)
     LOADED = ({'search_loaded': True}, {'search_files': 'finished'})
 
@@ -632,7 +632,7 @@ class DeployTimings(unittest.TestCase):
                      image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), mount_checks=takes(0, ({}, {})),
                      rollout_state=takes(0, ({'inputs:edge': False}, {})),
                      up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
-                     schedule_backups=takes(29, {}), search_loaded=takes(43, self.LOADED), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
+                     schedule_backups=takes(29, {}), schedule_logs=takes(47, {}), search_loaded=takes(43, self.LOADED), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
                      identity_verify=takes(41, ({}, {})))
         with contextlib.ExitStack() as patches:
             patches.enter_context(mock.patch.multiple(stack, **fakes))

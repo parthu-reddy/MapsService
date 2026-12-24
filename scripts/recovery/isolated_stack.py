@@ -123,8 +123,10 @@ def routing_fixture():
     stack.run(sys.executable, ROOT/'scripts/dev/local_routing_fixture.py', '--retained-runtime', review.routing_runtime(),
               env={'GOROOT': str(review.GOROOT)}, timeout=600)
     # Published road notes show on public route inspection only where reviewed publication is on (internal/edge/routing.go).
-    path = stack.PRIVATE/'routing-config.json'
-    path.write_text(json.dumps({**json.loads(path.read_text()), 'reviewed_road_publication': True}, indent=2)+'\n')
+    # Notes on areas can be published only where the areas configuration opens it (internal/edge/areas.go).
+    for name, switch in (('routing-config', 'reviewed_road_publication'), ('areas-config', 'record_publication')):
+        path = stack.PRIVATE/f'{name}.json'
+        path.write_text(json.dumps({**json.loads(path.read_text()), switch: True}, indent=2)+'\n')
     review.compose('up', '--no-deps', '--force-recreate', '--exit-code-from', 'secrets-init', 'secrets-init')
     review.compose('up', '--no-deps', '--force-recreate', '--detach', '--wait', '--wait-timeout', '90', 'edge')
 

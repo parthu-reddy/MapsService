@@ -1,6 +1,6 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 25 December 2026, 01:30 IST. The counts live in
+State on 25 December 2026, 02:00 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
 **493 of 507 passed, 14 open** (407 passed when the night of 23 December began). Everything of this branch up to `fa9ae0857` is live, see "Shipped" below.
@@ -38,10 +38,10 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 | Check | What is missing | Who |
 |---|---|---|
 | P15-T011 | A bucket for backups off the server ([exact steps](../../../docs/deployment/OracleStagingDeployment/Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md), H11a), the hourly backup on, the clean environment (R3); then a timed restore with the real data | User, then an agent |
-| P15-T020 | A yes to the expiry alert, which is ready; a yes to a five-minute certificate swap with the site down; two settings in Cloudflare | User, then an agent |
-| P15-T031 | Decide on control withdrawal; public approval key and a yes for the live run. The live edge is ready for it | User, then an agent |
-| P15-T008 | Adopt or edit the [telemetry retention policy](../../../docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md); it ends with a recommended answer. Its gaps are then built | User, then an agent |
-| P15-T023 | Adopt or edit the [publication and moderation policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md); it ends with a recommended answer. Its gaps are built, then a run under it | User, then an agent |
+| P15-T020 | The expiry alert starts with the next ship; a yes to a five-minute certificate swap with the site down; two settings in Cloudflare | User, then an agent |
+| P15-T031 | Public approval key and a yes for the live run. Control withdrawal is out of scope since 25 December | User, then an agent |
+| P15-T008 | The [policy](../../../docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md) is adopted and its 14-day job built. Needs a yes to the next ship, then the check on the server | User, then an agent |
+| P15-T023 | The [policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md) is adopted in full; five parts are to be built, after a yes to start. Publishing is closed in code | User, then an agent |
 | P15-T025 | The [screen-reader checklist](../../../phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md), now with the present button names | A person |
 | P15-T026 | The restore from the runbook | A person who did not write it |
 | P14-T004 | A load generator on another host, probably a larger server | User |
@@ -49,8 +49,14 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 | P15-T030, P15-T001 | They come last, after the others | An agent, then a reviewer |
 | P11-T008, P11-T009, XC-T026 | Parked by the user (languages) | User |
 
-**Ready for the next combined ship, not live:** the expiry alert (`scripts/deploy/certificate_alert.py`, `.github/workflows/certificate-alert.yml`, manual only). It changes no image. Run
-on 25 December it fired for both public certificates: they end on 6 January 2027 and Cloudflare has not renewed them.
+**On this branch for the next combined ship, not live:**
+
+- The daily certificate alert (`certificate-alert.yml`). It fires at once while the public certificates have 14 days or fewer: they end on 6 January 2027.
+- Service logs for 14 days (`scripts/deploy/log_age.py`, a daily timer, a check at each deploy). By the deploy receipts the oldest container dates from 23 December, so a
+  first run before 6 January removes nothing.
+- The route that publishes a note is no longer served (`record_publication`, off). Before this only the missing publisher role kept it closed.
+- From `da756f585`: a refused long route is searched 6 times instead of 12.
+- Recovery's live check tells when a warning was logged (`a5cdcc1ae`).
 
 ## Did the ship of 24 December, 22:02 IST make a pass out of date?
 

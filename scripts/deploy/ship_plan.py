@@ -64,12 +64,12 @@ echo secrets_ok''')
     return sorted(line for line in answer.splitlines() if line != 'secrets_ok')
 
 
-def backup_files_differ(target, settings):
-    """The files of the hourly backup that are not on the server as a deploy would write them."""
-    expected = {path: stack.sha256_text(text) for path, text in stack.schedule_files(target, settings).items()}
+def job_files_differ(target, files, stage):
+    """The files of a scheduled job (path -> text) that are not on the server as a deploy would write them."""
+    expected = {path: stack.sha256_text(text) for path, text in files.items()}
     if not expected:
         return []
-    found = remote.run(target, f"sha256sum {' '.join(expected)} 2>/dev/null || true", 'ship_plan', 'backup_files', root=True)
+    found = remote.run(target, f"sha256sum {' '.join(expected)} 2>/dev/null || true", 'ship_plan', stage, root=True)
     held = {path: digest for digest, path in (line.split(maxsplit=1) for line in found.splitlines())}
     return sorted(path for path, digest in expected.items() if held.get(path) != digest)
 
@@ -90,7 +90,8 @@ def pending(config, target, images):
             mounts=failing(mounts),
             boot=failing(stack.boot_checks(remote.run(target, stack.BOOT_CHECK, 'ship_plan', 'boot_unit', root=True))),
             secrets=secrets_due(config, target),
-            backups=backup_files_differ(target, settings) + failing(stack.backup_status(target, settings)))
+            backups=job_files_differ(target, stack.schedule_files(target, settings), 'backup_files') + failing(stack.backup_status(target, settings)),
+            logs=job_files_differ(target, stack.log_files(config), 'log_files') + failing(stack.log_status(config, target)))
     return {reason: names for reason, names in found.items() if names}
 
 

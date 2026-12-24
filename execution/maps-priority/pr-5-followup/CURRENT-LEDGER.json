@@ -9882,11 +9882,21 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The user adopts docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md; its recommended answer needs no log store. Then an agent builds the 14-day age limit for the server logs and repeats the check. No private data was found in any log or metric.",
+      "next_action": "A yes to the next ship: the policy is adopted in full (docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md) and the 14-day job is built, but not on the server yet. Then an agent checks retention and access there. No private data was found in any log or metric.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths."
+      },
+      "adopted": {
+        "accepted_by": "user",
+        "accepted_on": "2026-12-25",
+        "wording": "Logs: adopt the drafted policy, which keeps them for 14 days on the server.",
+        "then": {
+          "accepted_on": "2026-12-25",
+          "question": "Accept the draft policy parts you were not told about, as recommended?",
+          "wording": "Accept them"
+        }
       }
     },
     {
@@ -10773,7 +10783,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
       "blocked_by": "waiting for the user",
-      "next_action": "A yes to switch on the expiry alert, which is ready (certificate-alert.yml), and to a five-minute swap of the origin certificate with the site down; and the Cloudflare dashboard: renewal of the public certificate, which ends on 6 January 2027, and the analytics script.",
+      "next_action": "The expiry alert starts with the next ship; then its drill: a run that must fail and whose email must arrive. A yes to the five-minute swap of the origin certificate with the site down. The Cloudflare dashboard: renewal of the public certificate, which ends on 6 January 2027, and the analytics script.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -11029,11 +11039,21 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The user adopts docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md. Its rows marked gap are then built, and an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it.",
+      "next_action": "The policy is adopted in full (docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md). Its five parts are to be built, which waits for a yes to start. Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it. Publishing is closed in code until then.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Publication/moderation/correction/retention requires authenticated actor/publisher workflows."
+      },
+      "adopted": {
+        "accepted_by": "user",
+        "accepted_on": "2026-12-25",
+        "wording": "Public publishing: adopt the drafted policy, and keep publishing closed until its missing parts are built.",
+        "then": {
+          "accepted_on": "2026-12-25",
+          "question": "Accept the draft policy parts you were not told about, as recommended?",
+          "wording": "Accept them"
+        }
       }
     },
     {
@@ -11777,7 +11797,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "A decision on control withdrawal: a product route for it, or out of scope. For the live run also the user's public approval key and a yes, because it replaces the staging database and signs everybody out. The isolated drill passed, and the live edge is ready for the run (read-only check, 24 December, 19:03 UTC).",
+      "next_action": "The user's public approval key and a yes for the live run, which replaces the staging database twice and signs everybody out. It covers grants; lost withdrawals of notes are shown by the isolated drill, because publishing is closed on the server. Then the review of the whole row.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11807,6 +11827,13 @@
           }
         ],
         "original_closed": false
+      },
+      "accepted_scope_amendment": {
+        "accepted_by": "user",
+        "accepted_on": "2026-12-25",
+        "wording": "Withdrawing a routing control: leave it out for now, because the product has no such feature.",
+        "excluded": "The parts of the steps and expected results that withdraw or rebuild a routing control. No program serves such a route: internal/routingcontrols CandidateHandler is mounted nowhere.",
+        "original_unchanged": true
       }
     },
     {
@@ -15154,7 +15181,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T19:11:17.371896+00:00",
+  "updated_at_utc": "2026-12-24T19:29:08.018961+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

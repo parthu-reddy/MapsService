@@ -359,7 +359,7 @@ def publisher_settings(value, subject):
 
 def publisher(args):
     """Gives a stack that is up what p05-authorization.spec.ts needs: an owned publisher with a second factor, and the
-    reviewed road publication and machine export switches."""
+    publication and machine export switches."""
     login = {'subject': str(uuid.uuid4()), 'phone': '9000'+str(secrets.randbelow(1000000)).zfill(6), 'password': secrets.token_urlsafe(28)}
     control = ROOT/'.tools/p05-complete/control'
     control.mkdir(parents=True, exist_ok=True)
@@ -367,7 +367,7 @@ def publisher(args):
     file.unlink(missing_ok=True)
     with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as out:
         json.dump(login, out)
-    for name, switch in (('java-adapter', 'reviewed_machine_exports'), ('routing-config', 'reviewed_road_publication')):
+    for name, switch in (('java-adapter', 'reviewed_machine_exports'), ('routing-config', 'reviewed_road_publication'), ('areas-config', 'record_publication')):
         path = stack.PRIVATE/f'{name}.json'
         path.write_text(json.dumps(json.loads(path.read_text()) | {switch: True}))
     stack.step('adding an owned publisher with a second factor')

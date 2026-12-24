@@ -38,6 +38,7 @@
   "swap_mib": 4096,
   "swappiness": 10,
   "journald_system_max_use": "500M",
+  "service_log_days": 14,
   "external_interface": "enp0s6",
   "public_hostname": "maps.labouffe.in",
   "https_ports": [

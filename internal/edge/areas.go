@@ -53,7 +53,7 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 		mux.Handle("/api/v1/area-editor/"+action, editor)
 	}
 	mountSavedPlaces(mux, auth, repo.Authority, resolve)
-	mountAreaMetadata(mux, auth, metadata.SpatialStore{Authority: repo.Authority}, resolve)
+	mountAreaMetadata(mux, auth, metadata.SpatialStore{Authority: repo.Authority}, resolve, repo.RecordPublication)
 	mountAreaResources(mux, auth, repo.Authority, origin, routing)
 	var relationKey [32]byte
 	if _, err := rand.Read(relationKey[:]); err == nil {
@@ -83,7 +83,7 @@ func mountSavedPlaces(mux *http.ServeMux, auth *identity.JavaAdapter, store acce
 	}
 }
 
-func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store metadata.SpatialStore, resolve func(*http.Request) access.Identity) {
+func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store metadata.SpatialStore, resolve func(*http.Request) access.Identity, publication bool) {
 	notesHandler := metadata.Handler(store, resolve)
 	mux.Handle("GET /api/v1/metadata/public/{id}", auth.Wrap(notesHandler))
 	notes := auth.GuardBody(notesHandler, metadata.RecordBytes)
@@ -94,7 +94,6 @@ func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store met
 		"PUT /api/v1/metadata/records/{id}",
 		"GET /api/v1/metadata/records/{id}/{revision}",
 		"GET /api/v1/metadata/records/{id}/history",
-		"POST /api/v1/metadata/records/{id}/publish",
 		"POST /api/v1/metadata/records/{id}/withdraw",
 		"GET /api/v1/metadata/templates",
 		"POST /api/v1/metadata/templates",
@@ -103,6 +102,9 @@ func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store met
 		"POST /api/v1/metadata/templates/{id}/retire",
 	} {
 		mux.Handle(route, notes)
+	}
+	if publication {
+		mux.Handle("POST /api/v1/metadata/records/{id}/publish", notes)
 	}
 
 	// The bounded synthetic runtime issues process-local cursors. A restart

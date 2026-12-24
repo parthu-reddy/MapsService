@@ -1477,6 +1477,9 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('backups'):
         checks.update(schedule_backups(target))
         stages['backups'] = 'checked'
+    with timings.part('logs'):
+        checks.update(schedule_logs(config, target))
+        stages['logs'] = 'checked'
     with timings.part('search_loaded'):
         results, loaded = search_loaded(target)
         checks.update(results)
@@ -1536,6 +1539,7 @@ def prune(config, target, apply=False):
 
 
 BACKUPS = f'{SERVER_ROOT}/backups'
+LOGS = f'{SERVER_ROOT}/logs'
 
 
 def backup_bucket(target):
@@ -1601,6 +1605,29 @@ def schedule_backups(target):
     settings = backup_settings()
     remote.run(target, schedule_script(target, settings), 'stack_backup', 'schedule', root=True)
     return backup_status(target, settings)
+
+
+def log_files(config):
+    """server path -> text of the daily job that keeps the services' logs for `service_log_days`."""
+    values, unit = dict(logs=LOGS, project=PROJECT, days=config['service_log_days']), f'/etc/systemd/system/{operate.LOGS_NAME}'
+    return {f'{LOGS}/log_age.py': (ROOT/'scripts/deploy/log_age.py').read_text(),
+            f'{unit}.service': operate.render(operate.LOGS_UNIT, **values),
+            f'{unit}.timer': operate.LOGS_TIMER}
+
+
+def log_schedule_script(config):
+    run, unit, timer = (base64.b64encode(text.encode()).decode() for text in log_files(config).values())
+    return operate.render(operate.LOGS_SCRIPT, logs=LOGS, name=operate.LOGS_NAME, run=run, unit=unit, timer=timer)
+
+
+def log_status(config, target):
+    script = operate.render(operate.LOGS_CHECK_SCRIPT, logs=LOGS, name=operate.LOGS_NAME, project=PROJECT, days=config['service_log_days'])
+    return operate.log_checks(remote.run(target, script, 'stack_logs', 'check', root=True))
+
+
+def schedule_logs(config, target):
+    remote.run(target, log_schedule_script(config), 'stack_logs', 'schedule', root=True)
+    return log_status(config, target)
 
 
 def fetch_backup(target, name):
@@ -1758,6 +1785,7 @@ def main():
         elif args.action == 'status':
             results = status_checks(services(target))
             results.update(backup_status(target, backup_settings()))
+            results.update(log_status(config, target))
         elif args.action == 'images':
             results = image_checks(running_images(target), images)
             print(receipt('images', dict(checks=results)))

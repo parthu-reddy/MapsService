@@ -463,3 +463,25 @@ Historical claims that P09-T030 still needs certified current road law or intern
 engine-stage queue measurements are superseded: those are not the original
 procedure requirements. Actual dated-source legality/path checks and declared
 application admission/resource measurements are retained without broader claims.
+
+## Four answers for the open checks — 25 December 2026
+
+About 00:45 IST the user answered "Accept all four" to these sentences, which another session put to them and passed on in these words:
+
+1. "Certificate alert: turn on a daily check that emails you, in the next ship." (P15-T020, R8.) This replaces, for this one alert, the
+   deferral of 3 December (item 4 of "Staging load path…" above).
+2. "Logs: adopt the drafted policy, which keeps them for 14 days on the server." (P15-T008.)
+3. "Public publishing: adopt the drafted policy, and keep publishing closed until its missing parts are built." (P15-T023.)
+4. "Withdrawing a routing control: leave it out for now, because the product has no such feature." (P15-T031.)
+
+They were also told that accepting does not start a ship. Parts of the two drafts that these sentences do not mention were not
+recorded as accepted, but listed for them.
+
+About 01:00 IST the user answered "Accept them" to "Accept the draft policy parts you were not told about, as recommended?". The list they had was:
+
+- **Logs:** security events without a limit for now; only the server's operator reads the logs, without logging each reading; metrics and diagnostic
+  captures are not kept; P15-T008 is judged on the server with its own logs.
+- **Publishing:** withdrawn records and reports deleted after 1 year, requested drafts within 30 days, audit entries after 2 years; a second person
+  publishes; reports handled within 7 days and disputes by another publisher; a public report form.
+
+This starts no ship, and publishing stays closed until its five parts are built.

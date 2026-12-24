@@ -27,6 +27,9 @@ type Config struct {
 	Mode            string `json:"mode"`
 	DatabaseFile    string `json:"database_file"`
 	CoverageRelease string `json:"coverage_release"`
+	// Publishing notes to everybody waits for the parts of the adopted policy that are not built
+	// (docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md). Only local test stacks set this.
+	RecordPublication bool `json:"record_publication,omitempty"`
 }
 
 var uuid = regexp.MustCompile(`^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
@@ -103,7 +106,7 @@ func Open(parent context.Context, c Config) (repo *areas.Repository, close func(
 	if err != nil {
 		return nil, close, err
 	}
-	return &areas.Repository{Authority: access.Store{DB: pool}, Validator: validator}, close, nil
+	return &areas.Repository{Authority: access.Store{DB: pool}, Validator: validator, RecordPublication: c.RecordPublication}, close, nil
 }
 
 // Configured leaves the feature closed when no operator configuration is supplied.

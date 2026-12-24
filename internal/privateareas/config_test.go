@@ -27,8 +27,14 @@ func privateConfigFixture(t *testing.T) (string, string) {
 func TestPrivateAreaConfigurationIsStrictAndExplicit(t *testing.T) {
 	path, raw := privateConfigFixture(t)
 	c, err := Load(path)
-	if err != nil || c.Version != 1 || c.Mode != "synthetic" {
-		t.Fatal("valid explicit synthetic configuration refused")
+	if err != nil || c.Version != 1 || c.Mode != "synthetic" || c.RecordPublication {
+		t.Fatal("valid explicit synthetic configuration refused, or it opens publishing by itself")
+	}
+	if err = os.WriteFile(path, []byte(strings.Replace(raw, `"version":1`, `"version":1,"record_publication":true`, 1)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if c, err = Load(path); err != nil || !c.RecordPublication {
+		t.Fatal("explicit publishing setting ignored")
 	}
 	// The mode names the coverage release's source kind; both kinds load and
 	// the validator compares it with the release (TestCoverageKindMustMatchConfig).
