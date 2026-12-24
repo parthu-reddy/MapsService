@@ -845,6 +845,22 @@ def expected_services():
     return names
 
 
+SEARCH_FILES = '/tmp/search-files'  # deploy/nominatim-serve.sh writes it: loading, then finished or failed
+SEARCH_WAIT = 300  # seconds; 11.4 GB took 103 s on 24 December 2026
+
+
+def search_loaded(target):
+    """Wait until search has read its files into memory; returns (checks, detail). On 24 December 2026 the public checks
+    ran meanwhile: the gateway, just started, took over the 2 s that the edge gives a TLS handshake, and three checks
+    failed that passed minutes later. A failed load, or one that is not over in SEARCH_WAIT, fails the check."""
+    script = (f'id=$({COMPOSE} ps -q nominatim)\n'
+              f'while state=$(docker exec "$id" cat {SEARCH_FILES} 2>/dev/null) || state=absent\n'
+              f'  [ "$state" = loading ] || [ "$state" = absent ] && [ "$SECONDS" -lt {SEARCH_WAIT} ]; do sleep 2; done\n'
+              'echo "$state"')
+    state = remote.run(target, script, 'stack_search', 'files_loaded', timeout=SEARCH_WAIT + 60, root=True).strip()
+    return {'search_loaded': state == 'finished'}, {'search_files': state}
+
+
 def status_checks(found):
     results = {}
     for name in sorted(expected_services()):
@@ -1424,9 +1440,13 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('backups'):
         checks.update(schedule_backups(target))
         stages['backups'] = 'checked'
+    with timings.part('search_loaded'):
+        results, loaded = search_loaded(target)
+        checks.update(results)
     with timings.part('public_checks'):
         results, detail = public_verify(config, target)
         checks.update(results)
+        detail.update(loaded)
     with timings.part('map_checks'):
         checks.update(map_verify(config, target, services(target)))
     with timings.part('identity_checks'):
@@ -1592,7 +1612,8 @@ def reboot_check(config, target):
         if all(status.values()) or time.monotonic() > deadline:
             break
         time.sleep(15)
-    results, _ = public_verify(config, target)
+    loaded, _ = search_loaded(target)
+    results = {**loaded, **public_verify(config, target)[0]}
     results.update(map_verify(config, target, services(target)))
     results.update(identity_verify(config, target)[0])
     results.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True)))

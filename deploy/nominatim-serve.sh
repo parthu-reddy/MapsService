@@ -36,6 +36,12 @@ if [ "$expected" != "$actual" ]; then
 fi
 log identity verified
 
+# How far `warm` below is: loading, finished or failed. /tmp is empty at every container start. A deploy waits for it
+# (stack.py search_loaded). The health check does not: the release service waits for a healthy search, so the whole map
+# would stay away while the files load, about 100 s, and searches do work meanwhile, only slower.
+search_files=/tmp/search-files
+echo loading > "$search_files"
+
 cd /tmp
 gunicorn --bind 0.0.0.0:8080 --workers "${MAPS_SEARCH_WORKERS:-2}" --worker-class uvicorn.workers.UvicornWorker \
   --timeout 30 --graceful-timeout 20 --worker-tmp-dir /tmp --no-control-socket nominatim_api.server.falcon.server:run_wsgi &
@@ -52,11 +58,13 @@ warm() {
     path=$("$pg/psql" -h /tmp -d nominatim -At -c "SELECT pg_relation_filepath('$relation')" 2>/dev/null) || path=''
     if [ -z "$path" ] || ! size=$(cat "/data/db/$path" $(compgen -G "/data/db/$path.[0-9]*" || true) 2>/dev/null | wc -c); then
       log warm failed ",\"relation\":\"$relation\",\"error_kind\":\"relation_unreadable\""
+      echo failed > "$search_files"
       return
     fi
     bytes=$((bytes + size))
   done
   log warm finished ",\"bytes\":$bytes,\"seconds\":$((SECONDS - started))"
+  echo finished > "$search_files"
 }
 warm &
 wait -n "$pg_pid" "$api_pid" || true

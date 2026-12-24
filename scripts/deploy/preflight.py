@@ -6,7 +6,8 @@
 The repository guard, the foundation and deploy tests and contracts-check run side by side, with the commands the copy's
 own scripts/dev/ci.py gives the hosted run, and beside them validate_plan.py's structure and address scan with this
 checkout's target file. Nothing runs in the working folder, so ignored and uncommitted files cannot help a test pass
-(CP-110). It cannot find Linux-only failures, and tests that need Go skip: it adds to the hosted checks and replaces none.
+(CP-110). First, and also when a pass is reused, the @labouffe/ui package installed in this checkout must be the one the
+commit's pin names: a ship builds the web app here. It cannot find Linux-only failures, and tests that need Go skip: it adds to the hosted checks and replaces none.
 
 A pass is recorded in evidence/deploy/oracle-staging/preflight/<sha>.json and reused, so ship_public.py and then ship.py
 run the checks once. A failure keeps each failed check's private log beside it. The copy is removed however the run ends;
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/testing')]
 import clean_group  # noqa: E402  (puts scripts/dev on the path)
 import ci  # noqa: E402
+import labouffe_ui  # noqa: E402
 import remote  # noqa: E402
 import validate_plan  # noqa: E402
 
@@ -203,10 +205,31 @@ def check(commit, run_id, stopped):
     return True
 
 
+def package_difference(commit):
+    """Why the @labouffe/ui in this checkout is not the one that the commit's own pin names, else None."""
+    def git(*argv):
+        return subprocess.run(['git', *argv], cwd=ROOT, capture_output=True, text=True)
+    if git('cat-file', '-e', commit + '^{commit}').returncode:
+        return None  # no such commit: the copy says so by name
+    shown_pin = git('show', f'{commit}:apps/web/labouffe-ui.pin.json')
+    try:
+        pin = labouffe_ui.valid(json.loads(shown_pin.stdout))
+        return labouffe_ui.difference(pin, ROOT/'apps/web/.labouffe-ui', ROOT/'apps/web/node_modules/@labouffe/ui')
+    except (labouffe_ui.Refusal, ValueError, KeyError, AttributeError, TypeError):
+        return 'pin_unreadable'
+
+
 def preflight(commit):
     """True when `commit` (a full sha) passes every check, now or in an earlier record. A SIGINT, SIGTERM or SIGHUP stops
     the checks and removes the copy, then reaches whatever handled it before, such as ship.py's receipt."""
     run_id, started = secrets.token_hex(8), time.monotonic()
+    # Never from the record: the package is an ignored file, so it can be old while the commit has passed (24 Dec 2026).
+    if kind := package_difference(commit):
+        remote.log('preflight', 'interface-package', run_id, started, kind)
+        print(f'preflight failed: the @labouffe/ui in {ROOT} is not the one that {commit[:12]} pins ({kind}). With that '
+              'commit checked out there, run: python3 scripts/dev/labouffe_ui.py build && npm --prefix apps/web ci',
+              file=sys.stderr, flush=True)
+        return False
     if passed_before(commit):
         remote.log('preflight', 'reuse', run_id, started)
         print(f'preflight passed {commit} earlier: {shown(record_path(commit))}', file=sys.stderr, flush=True)

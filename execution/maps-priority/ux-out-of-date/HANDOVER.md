@@ -1,6 +1,6 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 14:35 IST. The counts live in
+State on 24 December 2026, 15:15 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
 **493 of 507 passed, 14 open** (407 passed when the night began). Shipped on 24 December, see "Shipped" below.
@@ -26,11 +26,12 @@ State on 24 December 2026, 14:35 IST. The counts live in
 Nothing. **P11-T017 is recorded** from `20261224T085412Z` on the live site, five browsers, by `record_live.py`. Three earlier runs failed and stay named in the receipt: one real fault (next
 paragraph), a wrong tile address in the test, and a phone view that held no café.
 
-**Not shipped yet: `3720d8883`.** The first search for cafés near a point after the ship took 3.3 s and was answered with 504. The index it asks (`idx_placex_geometry`, 437 MB) was not on the
-list of files that search reads into memory at start. It is now. Only that service restarts with it.
+**Shipped in `132d191a0`:** the first search for cafés near a point after the ship of `b18a57f7f` took 3.3 s and was answered with 504. The index it asks (`idx_placex_geometry`,
+437 MB) was not on the list of files that search reads into memory at start. It is now (`187358c1f` on `main`, `3720d8883` here).
 
-**The signed-in features have not been tried on the live site since the ship.** `scripts/performance/load_users.py smoke` does it with the owned fixture accounts: areas, a note and relations through
-the API, then it deletes its rows. It needs the user's yes, because it signs in with one-time codes and their approval of 14 December was for the load tests. The page itself has no such tool.
+**The signed-in API works on the live site at `132d191a0`.** With the user's yes, `scripts/performance/load_users.py smoke` ran once on 24 December (`20261224T093952Z`): ten owned fixture accounts
+signed in, made two areas each, read and changed one, wrote and read a note and asked for a relation. All answers were right and the page's own checks accept them. It deleted its 30 items; a second
+clean-up found none. Not covered: the signed-in page in a browser, sharing, publishing, imports and exports on the live site.
 
 ## The checks still open
 

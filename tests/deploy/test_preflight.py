@@ -18,11 +18,14 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
-import preflight  # noqa: E402
+import preflight  # noqa: E402  (puts scripts/dev on the path)
+import labouffe_ui  # noqa: E402
 import ship  # noqa: E402
 
 HOST = 'preflight-made-up.invalid'
 PLAN = 'docs/deployment/OracleStagingDeployment'
+PIN = 'apps/web/labouffe-ui.pin.json'
+PACKAGES = ('apps/web/.labouffe-ui', 'apps/web/node_modules/@labouffe/ui')  # built, and installed from that build
 
 
 def test_file(body='pass'):
@@ -92,10 +95,18 @@ class Scratch(unittest.TestCase):
                                'commit.gpgsign=false', *args], cwd=self.repo, capture_output=True, text=True,
                               check=True).stdout.strip()
 
+    def install(self, text='package\n', only=PACKAGES):
+        """Put a package in the checkout's ignored folders; return the pin that names it."""
+        for name in only:
+            (self.repo/name).mkdir(parents=True, exist_ok=True)
+            (self.repo/name/'index.js').write_text(text)
+        return json.dumps({**labouffe_ui.SOURCE, 'commit': 'c'*40, 'version': '1.0.0',
+                           'tree_sha256': labouffe_ui.tree_sha256(self.repo/only[0])})
+
     def commit(self, files=()):
         made = {'scripts/dev/'+name: (ROOT/'scripts/dev'/name).read_text()
                 for name in ('ci.py', 'repository_guard.py', 'unittest_outcomes.py')}
-        made.update({'.gitignore': 'evidence/\n__pycache__/\nignored.json\n*.pem\n', f'{PLAN}/README.md': 'plan\n',
+        made.update({'.gitignore': 'evidence/\n__pycache__/\nignored.json\n*.pem\n.labouffe-ui/\nnode_modules/\n', PIN: self.install(), f'{PLAN}/README.md': 'plan\n',
                      'Makefile': 'contracts-check:\n\tpython3 tools/check.py\n', 'tools/check.py': '',
                      'tests/foundation/test_made.py': test_file(), 'tests/deploy/test_made.py': test_file()})
         made.update(files)
@@ -241,6 +252,42 @@ class Records(Scratch):
             with self.subTest(name):
                 preflight.record_path(sha).write_text(record if isinstance(record, str) else json.dumps(record))
                 self.assertIs(preflight.passed_before(sha), name == 'good')
+
+    def test_an_outdated_interface_package_stops_a_ship_even_after_a_recorded_pass(self):
+        # 24 Dec 2026: the pin had changed, this Mac still held the old package, and the ship found out only after it had
+        # published the images. The package is an ignored file, so it can change while the commit does not.
+        sha = self.commit()
+        self.assertIs(self.preflight(sha)[0], True)
+        built, installed = PACKAGES
+        for folders, kind in (((built,), 'build_differs_from_pin'), ((installed,), 'installed_differs_from_pin')):
+            with self.subTest(kind):
+                self.install()
+                self.install('older\n', only=folders)
+                with mock.patch.object(preflight, 'check', side_effect=AssertionError('went on')):
+                    passed, said = self.preflight(sha)
+                self.assertIs(passed, False)
+                self.assertIn(kind, said)
+                self.assertIn('python3 scripts/dev/labouffe_ui.py build && npm --prefix apps/web ci', said)
+        self.install()
+        self.assertIs(self.preflight(sha)[0], True)
+
+    def test_the_package_is_compared_with_the_pin_of_the_commit_that_ships(self):
+        # ship.py moves the checkout to that commit only later, so the working folder's pin can still be the old one.
+        older = self.commit()
+        newer = self.commit({PIN: self.install('newer\n')})
+        self.git('checkout', '--quiet', older)
+        self.install('newer\n')
+        self.assertIs(self.preflight(newer)[0], True)
+        self.install()
+        self.assertIn('build_differs_from_pin', self.preflight(newer)[1])
+
+    def test_a_missing_package_or_an_unreadable_pin_is_a_named_failure(self):
+        sha = self.commit()
+        (self.repo/PACKAGES[1]/'index.js').unlink()
+        (self.repo/PACKAGES[1]).rmdir()
+        self.assertIn('installed_absent', self.preflight(sha)[1])
+        self.install()
+        self.assertIn('pin_unreadable', self.preflight(self.commit({PIN: 'not a pin'}))[1])
 
     def test_a_failure_leaves_no_record(self):
         sha = self.commit({'tools/check.py': 'raise SystemExit(1)'})
