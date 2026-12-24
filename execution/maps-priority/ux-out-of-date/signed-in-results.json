@@ -18,7 +18,8 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "P05-T011 must run in the same pass, it signs the publisher in (it passed in 20261224T003951.953325Z). P05-T004 then stopped at the route: the edge logged upstream_deadline. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original P05-T0(11|04) \"."
   },
   "P05-T024": {
    "status": "left",
@@ -36,7 +37,8 @@
     "test": "skipped",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\"."
   },
   "P05-T029": {
    "status": "left",
@@ -54,7 +56,8 @@
     "test": "skipped",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\"."
   },
   "P06-T013": {
    "status": "left",
@@ -131,7 +134,8 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in Chromium and Firefox. In WebKit and Android the studio showed no saved areas; on Android (20261224T001817.878239Z) the cause is one sign-in check of 577 ms that was refused, so the page hid private content as designed; the WebKit logs had rotated away. The furthest iOS run (20261224T003410.472158Z) stopped at the listener count, 26 instead of 27: fewer, not more, so perhaps the first count caught a short-lived listener; not confirmed."
   },
   "P06-T018": {
    "status": "passed",
@@ -191,7 +195,10 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "inputs_changed_since": [
+    "tests/e2e/maps-live/workflows.spec.ts"
+   ]
   },
   "P06-T020": {
    "status": "passed",
@@ -211,7 +218,8 @@
      "inputs": 0,
      "started_at_utc": null
     }
-   ]
+   ],
+   "inputs_changed_since": []
   },
   "P06-T027": {
    "status": "left",
@@ -252,7 +260,8 @@
     "test": "passed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in Chromium and Firefox. In WebKit and Android the studio showed no saved areas; on Android (20261224T001817.878239Z) the cause is one sign-in check of 577 ms that was refused, so the page hid private content as designed; the WebKit logs had rotated away. The furthest iOS run (20261224T003410.472158Z) stopped at the listener count, 26 instead of 27: fewer, not more, so perhaps the first count caught a short-lived listener; not confirmed."
   },
   "P06-T028": {
    "status": "left",
@@ -293,7 +302,8 @@
     "test": "passed",
     "run": "failed"
    },
-   "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in Chromium and Firefox. In WebKit and Android the studio showed no saved areas; on Android (20261224T001817.878239Z) the cause is one sign-in check of 577 ms that was refused, so the page hid private content as designed; the WebKit logs had rotated away. The furthest iOS run (20261224T003410.472158Z) stopped at the listener count, 26 instead of 27: fewer, not more, so perhaps the first count caught a short-lived listener; not confirmed."
   },
   "P06-T029": {
    "status": "left",
@@ -334,7 +344,8 @@
     "test": "passed",
     "run": "failed"
    },
-   "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in Chromium and Firefox. In WebKit and Android the studio showed no saved areas; on Android (20261224T001817.878239Z) the cause is one sign-in check of 577 ms that was refused, so the page hid private content as designed; the WebKit logs had rotated away. The furthest iOS run (20261224T003410.472158Z) stopped at the listener count, 26 instead of 27: fewer, not more, so perhaps the first count caught a short-lived listener; not confirmed."
   },
   "P06-T030": {
    "status": "passed",
@@ -354,6 +365,9 @@
      "inputs": 673,
      "started_at_utc": "2026-12-23T23:58:57.363922+00:00"
     }
+   ],
+   "inputs_changed_since": [
+    "internal/releasepool/composition_startup_integration_test.go"
    ]
   },
   "P08-T032": {
@@ -372,7 +386,8 @@
     "test": "skipped",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\"."
   },
   "P08-T033": {
    "status": "left",
@@ -390,7 +405,8 @@
     "test": "skipped",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\"."
   },
   "P08-T036": {
    "status": "left",
@@ -408,7 +424,8 @@
     "test": "skipped",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\"."
   },
   "P10-T025": {
    "status": "passed",
@@ -432,7 +449,10 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "inputs_changed_since": [
+    "tests/e2e/maps-live/workflows.spec.ts"
+   ]
   },
   "P11-T007": {
    "status": "left",
@@ -459,11 +479,18 @@
       "inputs": 196,
       "started_at_utc": null
      }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T002048.884235Z/report.json",
+      "report_sha256": "5df900fa33dd3f03e8c6c460cbab86ee21d1e40b85c5fba8843cd427c43b1278",
+      "inputs": 196,
+      "started_at_utc": null
+     }
     ]
    },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P11-T007 (one run per browser)",
    "not_passed": [
-    "original P11-T007 in chromium-android-emulated",
     "original P11-T007 in webkit-desktop",
     "original P11-T007 in webkit-ios-emulated"
    ],
@@ -473,7 +500,8 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in Chromium, Firefox and Android. WebKit listed no permitted areas once; cause unknown, logs rotated. iOS failed under overload."
   },
   "P11-T011": {
    "status": "passed",
@@ -497,7 +525,16 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "inputs_changed_since": [
+    ".tools/local-identity/private/java-adapter.json",
+    ".tools/local-identity/private/routing-config.json",
+    "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/lifecycle.spec.ts",
+    "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/session-security.spec.ts",
+    "tests/e2e/maps-live/workflows.spec.ts"
+   ]
   },
   "P11-T025": {
    "status": "passed",
@@ -513,7 +550,8 @@
      "inputs": 727,
      "started_at_utc": "2026-12-24T00:01:50.521948+00:00"
     }
-   ]
+   ],
+   "inputs_changed_since": []
   },
   "P12-T002": {
    "status": "left",
@@ -548,11 +586,18 @@
       "inputs": 196,
       "started_at_utc": null
      }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001859.599913Z/report.json",
+      "report_sha256": "b3c8ffd6461604005d9d648dc57d242172598d788b8f94fde038fd2628ebb483",
+      "inputs": 196,
+      "started_at_utc": null
+     }
     ]
    },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T002 (one run per browser)",
    "not_passed": [
-    "original P12-T002 in chromium-android-emulated",
     "original P12-T002 in webkit-ios-emulated"
    ],
    "first_failure": {
@@ -561,7 +606,8 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in four browsers; iOS failed once under overload. In Chromium it passed once and failed twice: elevation switched itself off. One failing elevation tile, or one failed 5-second check, turns elevation off, and the edge has half a CPU to draw tiles (280 throttled periods measured)."
   },
   "P12-T003": {
    "status": "left",
@@ -610,7 +656,14 @@
    "not_passed": [
     "original P12-T003 in webkit-ios-emulated"
    ],
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "first_failure": {
+    "browser": "webkit-ios-emulated",
+    "report": "evidence/integration/java-identity/browser/20261224T002152.230119Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in four browsers; on iOS private content was hidden because access could not be checked in time."
   },
   "P12-T004": {
    "status": "left",
@@ -651,7 +704,8 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Passed in Chromium and Firefox. Android compared a restored longitude as text (77.59599999999773 against 77.596); the test now allows a billionth of a degree, and that change has not been run yet. WebKit waited for a road catalogue that stayed disabled; cause unknown, logs rotated. iOS: the browser was closed under overload."
   },
   "P12-T025": {
    "status": "blocked",
@@ -874,6 +928,18 @@
       "report_sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43",
       "inputs": 196,
       "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001859.599913Z/report.json",
+      "report_sha256": "b3c8ffd6461604005d9d648dc57d242172598d788b8f94fde038fd2628ebb483",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T002048.884235Z/report.json",
+      "report_sha256": "5df900fa33dd3f03e8c6c460cbab86ee21d1e40b85c5fba8843cd427c43b1278",
+      "inputs": 196,
+      "started_at_utc": null
      }
     ],
     "webkit-ios-emulated": [
@@ -892,10 +958,8 @@
     "original P06-T027 in webkit-ios-emulated",
     "original P07-T034 in chromium-android-emulated",
     "original P07-T034 in webkit-ios-emulated",
-    "original P11-T007 in chromium-android-emulated",
     "original P11-T007 in webkit-desktop",
     "original P11-T007 in webkit-ios-emulated",
-    "original P12-T002 in chromium-android-emulated",
     "original P12-T002 in webkit-ios-emulated",
     "original P12-T003 in webkit-ios-emulated",
     "original P12-T004 in chromium-android-emulated",
@@ -915,12 +979,13 @@
     "real sign-in and sign-out hold in webkit-ios-emulated"
    ],
    "first_failure": {
-    "browser": "webkit-desktop",
-    "report": "evidence/integration/java-identity/browser/20261223T234330.951851Z/report.json",
+    "browser": "webkit-ios-emulated",
+    "report": "evidence/integration/java-identity/browser/20261224T002152.230119Z/report.json",
     "test": "failed",
     "run": "failed"
    },
-   "notes": "All twelve review journeys. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "All twelve review journeys. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "why_left": "Needs all twelve journeys in all five browsers; see not_passed."
   },
   "P13-T013": {
    "status": "passed",
@@ -946,6 +1011,12 @@
      "inputs": 673,
      "started_at_utc": "2026-12-24T00:00:31.447552+00:00"
     }
+   ],
+   "inputs_changed_since": [
+    "internal/releasepool/browser_fixture_test.go",
+    "internal/releasepool/composition_startup_integration_test.go",
+    "internal/releasepool/pool.go",
+    "internal/releasepool/pool_test.go"
    ]
   },
   "P13-T015": {
@@ -962,7 +1033,8 @@
      "inputs": 727,
      "started_at_utc": "2026-12-24T00:01:50.521948+00:00"
     }
-   ]
+   ],
+   "inputs_changed_since": []
   },
   "P14-T014": {
    "status": "blocked",
@@ -991,7 +1063,7 @@
     "chromium-desktop"
    ],
    "command": "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
-   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']",
+   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']; 20261224T004602.473046Z ['ValueError: native workspace exited before ready']",
    "evidence": [
     {
      "report": "evidence/P13/release-composition-runs/20261223T235522.642649Z/report.json",
@@ -1004,6 +1076,12 @@
      "report_sha256": "37bf6452946006abf14dd90021762e3c2040328c27316f9137f3c046303fb115",
      "inputs": 679,
      "started_at_utc": "2026-12-24T00:05:45.184388+00:00"
+    },
+    {
+     "report": "evidence/P13/release-composition-runs/20261224T004602.473046Z/report.json",
+     "report_sha256": "b606c817705b32a1982dc5a3c3e24d5f624eeca7e72e33105bff229401b353b7",
+     "inputs": 679,
+     "started_at_utc": "2026-12-24T00:46:02.480941+00:00"
     }
    ]
   },
@@ -1013,7 +1091,7 @@
     "chromium-desktop"
    ],
    "command": "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
-   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']",
+   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']; 20261224T004602.473046Z ['ValueError: native workspace exited before ready']",
    "evidence": [
     {
      "report": "evidence/P13/release-composition-runs/20261223T235522.642649Z/report.json",
@@ -1026,6 +1104,12 @@
      "report_sha256": "37bf6452946006abf14dd90021762e3c2040328c27316f9137f3c046303fb115",
      "inputs": 679,
      "started_at_utc": "2026-12-24T00:05:45.184388+00:00"
+    },
+    {
+     "report": "evidence/P13/release-composition-runs/20261224T004602.473046Z/report.json",
+     "report_sha256": "b606c817705b32a1982dc5a3c3e24d5f624eeca7e72e33105bff229401b353b7",
+     "inputs": 679,
+     "started_at_utc": "2026-12-24T00:46:02.480941+00:00"
     }
    ]
   },
@@ -1051,7 +1135,16 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "Two gateways and two Maps edges: review_stack.py replicas. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "Two gateways and two Maps edges: review_stack.py replicas. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "inputs_changed_since": [
+    ".tools/local-identity/private/java-adapter.json",
+    ".tools/local-identity/private/routing-config.json",
+    "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/lifecycle.spec.ts",
+    "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/session-security.spec.ts",
+    "tests/e2e/maps-live/workflows.spec.ts"
+   ]
   },
   "XC-T014": {
    "status": "passed",
@@ -1077,6 +1170,12 @@
      "inputs": 673,
      "started_at_utc": "2026-12-24T00:00:31.447552+00:00"
     }
+   ],
+   "inputs_changed_since": [
+    "internal/releasepool/browser_fixture_test.go",
+    "internal/releasepool/composition_startup_integration_test.go",
+    "internal/releasepool/pool.go",
+    "internal/releasepool/pool_test.go"
    ]
   },
   "XC-T022": {
@@ -1101,7 +1200,10 @@
     "test": "failed",
     "run": "failed"
    },
-   "notes": "With the fetch canary: review_stack.py canary. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+   "notes": "With the fetch canary: review_stack.py canary. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
+   "inputs_changed_since": [
+    "tests/e2e/maps-live/workflows.spec.ts"
+   ]
   }
  }
 }

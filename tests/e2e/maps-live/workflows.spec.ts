@@ -498,7 +498,14 @@ test('original P12-T004 copies safe view links and checks current destination au
   await mapReady(page);
   const restored=await copy();
   verifyLink(restored,fields);
-  expect(cameraFields.map(key=>restored.searchParams.get(key))).toEqual(cameraFields.map(key=>previous.searchParams.get(key)));
+  // The same view: a restored camera is computed again, so its numbers may differ in the last digits (a phone gave 77.59599999999773
+  // for 77.596). A billionth of a degree is a tenth of a millimetre on the ground.
+  expect(restored.searchParams.get('style')).toBe(previous.searchParams.get('style'));
+  for(const key of cameraFields.slice(0,-1)){
+   const [now,then]=[restored,previous].map(link=>link.searchParams.get(key));
+   expect(now,key).not.toBeNull();expect(then,key).not.toBeNull();
+   expect(Math.abs(Number(now)-Number(then)),key).toBeLessThan(1e-9);
+  }
   await ownerCanRead(endpoint);
   await openForRecipients(label,restored,[areaPath(area),endpoint],checkSelection,true);
  }

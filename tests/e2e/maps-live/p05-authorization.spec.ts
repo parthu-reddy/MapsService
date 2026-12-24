@@ -8,8 +8,8 @@ import path from 'node:path';
 import {test,expect,type APIResponse,type BrowserContext,type Page} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout} from './fixtures';
-import {openLevel} from '../shell';
+import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout,openAreaStudio,openRoadSelector,calculateRoute,openOwnArea,nationalRelease,loopbackReview} from './fixtures';
+import {MAP_ONLY,openLevel,searchField} from '../shell';
 
 // Original P05 acceptance on the owned Java/Go composition. Every request goes
 // through the real Caddy ingress, Java Gateway and Go edge. Fixture SQL is
@@ -122,7 +122,7 @@ async function saveSection(actor:Actor){
  try{
   await page.goto(origin+'/');
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openRoadSelector(roads.page());
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   // The button enables only after the refreshed catalogue settles; the default 6 s action timeout raced it once.
@@ -147,14 +147,8 @@ async function publicSelection(actor:Actor){
  try{
   await page.goto(origin+'/');
   await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});
-  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
-  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
-  for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
-   await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
-   await page.getByLabel('Stop '+index+' latitude',{exact:true}).fill('12.95');
-  }
   const calculated=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/routes/directions'&&r.request().method()==='POST');
-  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
+  await calculateRoute(page);
   const directions=await (await calculated).json();
   expect(directions.save_selection).toMatch(/^[a-f0-9]{64}$/);
   return directions.save_selection as string;
@@ -466,7 +460,7 @@ async function basemapIdentity(){
  return result;
 }
 async function pinkPixels(page:Page){
- const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled'}));let count=0;
+ const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled',style:MAP_ONLY}));let count=0;
  for(let i=0;i<p.data.length;i+=4)if(p.data[i]>145&&p.data[i]<215&&p.data[i+1]<75&&p.data[i+2]>65&&p.data[i+2]<150)count++;
  return count;
 }
@@ -506,7 +500,7 @@ test.describe('original P05 shared actors',()=>{
   test.setTimeout(110000);
   requireReview();
   await fixtureOwner();
-  const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:false}));contexts.push(ctx);return ctx;};
+  const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:loopbackReview}));contexts.push(ctx);return ctx;};
   openContext=open;
   anonymous=await open();
   const anonymousView=await session(anonymous);
@@ -1911,7 +1905,7 @@ console.log(JSON.stringify(out));`;
    await mapReadyAt(page,'?lon=76.21&lat=12.21&z=12');
    await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();
    await expect(privateChoice(page,area.id)).toContainText('revision 1',{timeout:15000});
-   await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+   await openAreaStudio(page);
    await page.getByLabel('Saved area search',{exact:true}).fill(canary);
    await page.getByRole('button',{name:'Find saved areas',exact:true}).click();
    await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Choose a matching saved area');
@@ -1977,7 +1971,7 @@ console.log(JSON.stringify(out));`;
     held=true;mark('held_authorised_response');await barrier;
     try{await route.fulfill({response:actual});mark('delivered_held_response');}catch{mark('held_response_not_deliverable');}
    });routed=true;
-   await page.getByRole('switch',{name:/My areas/}).check();
+   await openLevel(page,'layers');await page.getByRole('switch',{name:/My areas/}).check();
    await expect.poll(()=>held,{timeout:10000}).toBe(true);
    const epochBefore=await epochOf(area.id);
    const sessionCheck=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/maps-session/session',{timeout:9000});
@@ -1985,7 +1979,7 @@ console.log(JSON.stringify(out));`;
    expect(revoke.epoch).toBe(epochBefore+1);
    const checked=await sessionCheck;expect(checked.status()).toBe(200);mark('authority_refreshed');
    // The authority refresh cannot complete while the held private read is pending; it fails closed.
-   await expect(page.getByText(/Private content is hidden because access could not be verified/)).toBeVisible({timeout:6000});mark('private_scope_cleared');
+   await expect(page.getByRole('status',{name:'Private content status',exact:true})).toContainText('Private content is hidden because access could not be verified',{timeout:6000});mark('private_scope_cleared');
    released=true;release();
    await expect.poll(()=>overlayRequests,{timeout:12000}).toBeGreaterThan(1);
    await page.waitForTimeout(1500);
@@ -2016,7 +2010,7 @@ console.log(JSON.stringify(out));`;
   const watch=(label:string,p:Page)=>p.on('request',r=>{const data=r.postData()??'';if([draftX,draftY].some(c=>r.url().includes(c)||data.includes(c)))canaryRequests.push({ctx:label,method:r.method(),path:new URL(r.url()).pathname,at:Date.now()-t0});});
   const dPhone=number(27);
   const draft=async(p:Page,name:string)=>{
-   await openLevel(p,'studio');await p.getByRole('button',{name:'Open area studio',exact:true}).click();await p.getByText('Import area',{exact:true}).click();
+   await openAreaStudio(p);await p.getByText('Import area',{exact:true}).click();
    await p.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name,geometry:polygon,attributes:{draft:'unsaved'}}}));
    await p.getByRole('button',{name:'Preview import',exact:true}).click();await p.getByRole('button',{name:'Use imported draft',exact:true}).click();
    await expect(p.getByText('Imported document is now the draft.')).toBeVisible();
@@ -2025,6 +2019,8 @@ console.log(JSON.stringify(out));`;
   const browserState=async(p:Page)=>p.evaluate(async()=>({url:location.href,local:Object.entries(localStorage),session:Object.entries(sessionStorage),cookie:document.cookie,
    idb:'databases' in indexedDB?(await indexedDB.databases()).map(d=>d.name??''):[],caches:'caches' in self?await caches.keys():[]}));
   try{
+   // The search field is offered with an attached release only.
+   await nationalRelease(true);
    const pX=await X.newPage(),pY=await Y.newPage();watch('X',pX);watch('Y',pY);
    await mapReadyAt(pX,'?lon=77.603&lat=12.977&z=15');await signIn(pX,dPhone);
    const sx=await session(X);expect(sx.subject).toMatch(uuid);
@@ -2035,10 +2031,11 @@ console.log(JSON.stringify(out));`;
    await openLevel(pX,'layers');await pX.getByRole('switch',{name:/My areas/}).check();
    await expect(privateChoice(pX,area.id)).toHaveCount(1,{timeout:15000});
    await expect.poll(()=>pinkPixels(pX),{timeout:15000}).toBeGreaterThan(10);
-   await openLevel(pX,'results');await pX.getByLabel('Private saved area name',{exact:true}).fill(searchName);
-   await pX.getByRole('button',{name:'Search my areas',exact:true}).click();
-   const matches=pX.getByRole('list',{name:'Private search matches',exact:true});
-   await expect(matches).toContainText(searchName);
+   await openOwnArea(pX,searchName,searchName);
+   await searchField(pX).fill(searchName);await expect(pX.getByRole('option').filter({hasText:searchName})).toHaveCount(1,{timeout:15000});
+   // The search level keeps the opened area while other levels are shown, so it is read in the page and not only on screen.
+   const matches=pX.locator('[data-level="results"]');
+   await expect(matches.getByRole('article',{name:'Private area',exact:true})).toContainText(searchName);
    await draft(pX,draftX);
    await mapReadyAt(pY,'?lon=77.603&lat=12.977&z=15');await signIn(pY,dPhone);
    expect((await session(Y)).subject).toBe(D.subject);
@@ -2060,13 +2057,11 @@ console.log(JSON.stringify(out));`;
    mark('private_ui_cleared');
    // P08-T036: saving after expiry fails safely and creates nothing.
    const areasBefore=Number(await scalar('SELECT count(*) FROM spatial.area_records'));
-   await openLevel(pX,'studio');await pX.getByRole('button',{name:'Open area studio',exact:true}).click();
-   // After expiry the studio withholds every save control; only a disabled access check remains.
+   // After expiry Studio is closed altogether, so there is no control that could save.
+   await openLevel(pX,'account');
+   await expect(pX.getByRole('button',{name:'Open Studio',exact:true})).toHaveCount(0);
    const studio=pX.getByRole('dialog',{name:'Area studio'});
-   await expect(studio.getByRole('button',{name:'Save area',exact:true})).toHaveCount(0);
-   await expect(studio.getByRole('button',{name:'Save as new area',exact:true})).toHaveCount(0);
-   await expect(studio.getByRole('button',{name:'Check saved area access',exact:true})).toBeDisabled();
-   await expect(pX.getByRole('status',{name:'Persistence status',exact:true})).toContainText(/cleared after access changed/);
+   await expect(pX.getByRole('button',{name:/^Save (as new )?area$/,includeHidden:true})).toHaveCount(0);
    expect(Number(await scalar('SELECT count(*) FROM spatial.area_records'))).toBe(areasBefore);
    const expiredMutation=await X.request.post(origin+'/api/v1/areas',{data:{name:'Expired session negative control',geometry:polygon,attributes:{}},headers:mutationHeaders(D.csrf,origin)});
    expect(expiredMutation.status()).toBe(401);
@@ -2083,6 +2078,9 @@ console.log(JSON.stringify(out));`;
    expect((await session(X)).subject).toBe(D.subject);
    await openLevel(pX,'account');await expect(pX.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
    // The user explicitly rechecks access in the original tab; only then do save controls return.
+   await openAreaStudio(pX);
+   await expect(studio.getByRole('button',{name:/^Save (as new )?area$/})).toHaveCount(0);
+   await expect(pX.getByRole('status',{name:'Persistence status',exact:true})).toContainText(/cleared after access changed/);
    await expect(studio.getByRole('button',{name:'Check saved area access',exact:true})).toBeEnabled({timeout:8000});
    await studio.getByRole('button',{name:'Check saved area access',exact:true}).click();
    const saveX=pX.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/areas'&&r.request().method()==='POST');
@@ -2099,9 +2097,9 @@ console.log(JSON.stringify(out));`;
    const bBefore=await bOwned();
    const pY2=await Y.newPage();watch('Y2',pY2);await mapReadyAt(pY2,'');await signIn(pY2,number(22));mark('reauth_other_account');
    expect((await session(Y)).subject).toBe(B.subject);
-   await expect(pY.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
+   await openLevel(pY,'account');await expect(pY.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
    const studioY=pY.getByRole('dialog',{name:'Area studio'});
-   if(!await studioY.isVisible())await pY.getByRole('button',{name:'Open area studio',exact:true}).click();
+   await openAreaStudio(pY);
    // The studio records why the earlier account's draft is gone.
    await expect(studioY.getByLabel('Area longitude',{exact:true})).toHaveValue('');
    await expect(studioY.getByLabel('Area latitude',{exact:true})).toHaveValue('');
@@ -2119,10 +2117,11 @@ console.log(JSON.stringify(out));`;
    // The expiry message explained the safe, same-account recovery path.
    expect(expiredMessage).toMatch(/Unsaved area drafts stay only in this tab for the same account/);
    Object.assign(observations,{editor_d_hash:actorHash(D.subject).slice(0,12),timeline,cleared_ms_after_expiry:clearedMs,private_ui:{layer_cleared:true,search_cleared:true,pixels:0,explanation:true},
-    expired_save:{created:0,save_controls:0,access_check:'disabled',api_status:expiredMutation.status()},storage:stored,canary_requests:canaryRequests,
+    expired_save:{created:0,save_controls:0,studio:'closed',api_status:expiredMutation.status()},storage:stored,canary_requests:canaryRequests,
     same_editor:{resumed_area_hash:fingerprint(resumed),owner_matches:true,name_matches:true},other_account:{discarded:true,b_owned_delta:0}});
    for(const p of [pX,pY,pX2,pY2])await p.close();
   }finally{
+   await nationalRelease(false);
    await info.attach('p05-t029-p08-t036-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
   }
  });
@@ -2439,13 +2438,13 @@ test('original P05-T010 login regenerates the session and logout prevents replay
   expect(created.status()).toBe(200);
   const protectedURL=origin+'/api/v1/areas/'+(await created.json()).id;
   // Replay the pre-login identifier from a separate jar.
-  const fixation=await browser.newContext({ignoreHTTPSErrors:false});jars.push(fixation);
+  const fixation=await browser.newContext({ignoreHTTPSErrors:loopbackReview});jars.push(fixation);
   await fixation.addCookies([pre]);
   const fixedSession=await session(fixation);
   const fixedRead=await fixation.request.get(protectedURL);
   expect(fixedSession.authenticated).toBe(false);expect(fixedRead.status()).toBe(401);
   // The captured post-login credential works before logout.
-  const replay=await browser.newContext({ignoreHTTPSErrors:false});jars.push(replay);
+  const replay=await browser.newContext({ignoreHTTPSErrors:loopbackReview});jars.push(replay);
   await replay.addCookies([post]);
   const beforeLogout=await replay.request.get(protectedURL);
   expect(beforeLogout.status()).toBe(200);
@@ -2480,7 +2479,7 @@ test('original P05-T012 cookie mutation rejects missing or foreign CSRF proof',a
  const observations:Record<string,unknown>={composition:'java_go_review'};
  const contexts:BrowserContext[]=[];
  try{
-  const open=async()=>{const ctx=await browser.newContext({ignoreHTTPSErrors:false});contexts.push(ctx);return ctx;};
+  const open=async()=>{const ctx=await browser.newContext({ignoreHTTPSErrors:loopbackReview});contexts.push(ctx);return ctx;};
   const A=await authenticate(await open(),42,'editor-a');await provision(A.subject,'editor');
   const B=await authenticate(await open(),43,'editor-b');await provision(B.subject,'editor');
   expect(A.csrf).not.toBe(B.csrf);
@@ -2541,7 +2540,7 @@ test('original P05-T025 Identity outage never downgrades protected reads to anon
  const contexts:BrowserContext[]=[];
  let paused=false;
  try{
-  const open=async()=>{const ctx=await browser.newContext({ignoreHTTPSErrors:false});contexts.push(ctx);return ctx;};
+  const open=async()=>{const ctx=await browser.newContext({ignoreHTTPSErrors:loopbackReview});contexts.push(ctx);return ctx;};
   const actor=await authenticate(await open(),44,'editor');await provision(actor.subject,'editor');
   const name='P05-T025 protected '+randomUUID(),attribute='T025-ATTR-'+randomUUID();
   const created=await createArea(actor,name,{t025:attribute});
@@ -2631,7 +2630,7 @@ test('original P03-T008 transient dependency outage recovers without permission 
  const stopped=new Set<string>();
  try{
   observations.environment=await compositionIdentity();
-  const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:false}));contexts.push(ctx);return ctx;};
+  const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:loopbackReview}));contexts.push(ctx);return ctx;};
   const owner=await authenticate(await open(),90,'p03-owner');await provision(owner.subject,'editor');
   const other=await authenticate(await open(),91,'p03-ungranted');await provision(other.subject,'editor');
   const anonymous=await open();
