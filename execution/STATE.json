@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T06:42:15.510236+00:00",
+  "updated_at_utc": "2026-12-24T07:17:03.332366+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -44337,10 +44337,16 @@
       }
     },
     "P15-T006": {
-      "status": "out_of_date",
-      "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
-      "evidence_path": "evidence/P15/scenarios/P15-T006/manifest.json",
-      "run_id": "20261101T073038.306428Z"
+      "status": "passed",
+      "evidence_path": "evidence/P15/P15-T006/rebuilt-page/manifest.json",
+      "scope": "Injection, stored script, path traversal, compression and server-side request tests for every enabled input on the reviewed list; attachments and URL fetching stay off.",
+      "run_id": "20261224T071541Z-security",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
+        "evidence_path": "evidence/P15/scenarios/P15-T006/manifest.json",
+        "run_id": "20261101T073038.306428Z"
+      }
     },
     "P15-T017": {
       "status": "passed",
@@ -44367,22 +44373,40 @@
       "run_id": "20261101T084429.018310Z"
     },
     "P14-T016": {
-      "status": "out_of_date",
-      "scope": "Complete original bounded local cache/browser procedure using owned synthetic/native fixtures; not Java integration, actual India/source admission, physical VRAM/eight-hour soak, rated deployment or production acceptance.",
-      "evidence_path": "evidence/P14/scenarios/P14-T016/manifest.json",
-      "run_id": "20261101T084429.018310Z"
+      "status": "passed",
+      "evidence_path": "evidence/P14/P14-T016/rebuilt-page/manifest.json",
+      "scope": "Repeated style change, route choice, editor opening and closing, remounting and recovery from a lost graphics context, with counts of listeners, sources, layers, requests and memory, at both addresses.",
+      "run_id": "20261224T071541Z-session",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original bounded local cache/browser procedure using owned synthetic/native fixtures; not Java integration, actual India/source admission, physical VRAM/eight-hour soak, rated deployment or production acceptance.",
+        "evidence_path": "evidence/P14/scenarios/P14-T016/manifest.json",
+        "run_id": "20261101T084429.018310Z"
+      }
     },
     "P12-T025": {
-      "status": "out_of_date",
-      "scope": "Complete effective browser emulation procedure under amendment16: high-DPR desktop, Android and iPhone/WebKit profiles; touch pan/pinch/draw/edit, route/draft preservation across orientation/layout/style, independent CSS-pixel coordinate oracles and readable controls. Chromium native protocol gestures and explicitly labelled WebKit legacy TouchEvent input without state injection. Physical hardware/OS-native iPhone gesture/performance remains separate.",
-      "evidence_path": "evidence/P12/scenarios/P12-T025/manifest.json",
-      "run_id": "20261101T094107.391428Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T025/rebuilt-page/manifest.json",
+      "scope": "Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles.",
+      "run_id": "20261224T071541Z-browser",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete effective browser emulation procedure under amendment16: high-DPR desktop, Android and iPhone/WebKit profiles; touch pan/pinch/draw/edit, route/draft preservation across orientation/layout/style, independent CSS-pixel coordinate oracles and readable controls. Chromium native protocol gestures and explicitly labelled WebKit legacy TouchEvent input without state injection. Physical hardware/OS-native iPhone gesture/performance remains separate.",
+        "evidence_path": "evidence/P12/scenarios/P12-T025/manifest.json",
+        "run_id": "20261101T094107.391428Z"
+      }
     },
     "P14-T014": {
-      "status": "out_of_date",
-      "scope": "Complete original local browser measurement/comparison procedure with exact10/2Mbps80ms4xCPUprofile,16cold/warm samples per hosting path, long tasks, trace and neighbour/saved-route/editor journeys. Numerical target misses are explicitly retained; this pass is measurement completeness, not achievement of latency objectives or rated capacity.",
-      "evidence_path": "evidence/P14/scenarios/P14-T014/manifest.json",
-      "run_id": "20261101T094107.391428Z"
+      "status": "passed",
+      "evidence_path": "evidence/P14/P14-T014/rebuilt-page/manifest.json",
+      "scope": "Cold and warm first views, long tasks and network time under the adopted slow profile (10/2 Mbps, 80 ms, four times slower processor), with the neighbour, route and edit journeys, at both addresses.",
+      "run_id": "20261224T071541Z-browser",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original local browser measurement/comparison procedure with exact10/2Mbps80ms4xCPUprofile,16cold/warm samples per hosting path, long tasks, trace and neighbour/saved-route/editor journeys. Numerical target misses are explicitly retained; this pass is measurement completeness, not achievement of latency objectives or rated capacity.",
+        "evidence_path": "evidence/P14/scenarios/P14-T014/manifest.json",
+        "run_id": "20261101T094107.391428Z"
+      }
     },
     "P15-T014": {
       "status": "passed",

@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 486,
-  "new_passed": 190,
-  "remaining": 21,
+  "current_passed": 490,
+  "new_passed": 194,
+  "remaining": 17,
   "production_ready": false,
   "rows": [
     {
@@ -6201,7 +6201,7 @@
       "title": "Real mobile touch high-DPR resize and orientation",
       "owner": "OG25",
       "group": "browser_scope_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T025",
         "phase_id": "P12",
@@ -6279,12 +6279,12 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the touch, resize and turn journeys ran on the old layout. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
+      "verified_receipt": "evidence/P12/P12-T025/rebuilt-page/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "out_of_date_receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P12-T029",
@@ -8430,7 +8430,7 @@
       "title": "Browser usable viewport under agreed network CPU profile",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T014",
         "phase_id": "P14",
@@ -8483,18 +8483,18 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the usable-view time was measured on the old page. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Cold and warm first views, long tasks and network time under the adopted slow profile (10/2 Mbps, 80 ms, four times slower processor), with the neighbour, route and edit journeys, at both addresses. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them. This pass is for the complete measurement, as the original was, not for reaching every target. Targets missed: cold view at /: 3.63 s against 3 s; cold view at /maps-service/: 3.64 s against 3 s.",
+      "verified_receipt": "evidence/P14/P14-T014/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P14-T016",
       "title": "Browser session does not leak layers listeners or GPU memory",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T016",
         "phase_id": "P14",
@@ -8561,11 +8561,11 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the leak check repeated journeys of the old page. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Repeated style change, route choice, editor opening and closing, remounting and recovery from a lost graphics context, with counts of listeners, sources, layers, requests and memory, at both addresses. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
+      "verified_receipt": "evidence/P14/P14-T016/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P14-T017",
@@ -9659,7 +9659,7 @@
       "title": "Injection stored content archive and URL import attacks",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T006",
         "phase_id": "P15",
@@ -9726,11 +9726,11 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the hostile text went through the old search and import screens. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Injection, stored script, path traversal, compression and server-side request tests for every enabled input on the reviewed list; attachments and URL fetching stay off. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
+      "verified_receipt": "evidence/P15/P15-T006/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P15-T007",
@@ -15154,7 +15154,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T06:42:15.510236+00:00",
+  "updated_at_utc": "2026-12-24T07:17:03.332366+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

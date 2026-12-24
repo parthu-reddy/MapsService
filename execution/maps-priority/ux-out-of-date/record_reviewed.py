@@ -85,6 +85,12 @@ def main():
                         spans += [data['started_at_utc'], data['finished_at_utc']]
                         commands.append(f"{run.parent}/{run.name}, selection {json.dumps(data.get('selection'), sort_keys=True)}")
             limits = [*LIMITS, 'The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.']
+            if check == 'P14-T014':
+                views = [(base, kind, v) for base, both in report['numerical_budget_comparisons'].items() for kind, v in both.items()]
+                missed = [f"{kind} view at {base}: {v['p75_ms'] / 1000:.2f} s against {v['p75_target_ms'] / 1000:.0f} s" for base, kind, v in views if not v['p75_met']]
+                missed += [f"{kind} view at {base}, slowest: {v['p95_ms'] / 1000:.2f} s against {v['p95_target_ms'] / 1000:.0f} s" for base, kind, v in views if not v['p95_met']]
+                limits.append('This pass is for the complete measurement, as the original was, not for reaching every target. '
+                              + ('Targets missed: ' + '; '.join(missed) + '.' if missed else 'Every target was met.'))
             manifest = {'schema_version': 1, 'id': check, 'status': 'passed', 'scope': SCOPES[check], 'command': [report['operation'], *commands],
                         'started_at_utc': min(spans, key=datetime.fromisoformat), 'finished_at_utc': max(spans, key=datetime.fromisoformat),
                         'inputs_sha256': proof['inputs_sha256'], 'artifacts': artifacts, 'limitations': limits}
