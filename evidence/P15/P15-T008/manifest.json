@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "P15-T008",
+  "status": "passed",
+  "scope": "Private and failing requests on the isolated stack and the live server's own logs show no token, private coordinate, address or metadata; metric labels are few and fixed; no diagnostic capture is kept, and logs and access follow the adopted policy.",
+  "commands": [
+    "python3 scripts/recovery/isolated_drill.py logs",
+    "python3 scripts/security/telemetry_audit.py staging",
+    "python3 scripts/deploy/host_setup.py"
+  ],
+  "recorded_at_utc": "2026-12-24T21:00:52.321763+00:00",
+  "live_code_commit": "220030833",
+  "drill_commit": "107aff0c3f64a70bad5f5c27cbd1ac2bbd4d92a7",
+  "inputs_sha256": {
+    "scripts/recovery/isolated_drill.py": "8b67e7b854aec9bb50f63ff25b938e678d394618c56333f9855d91608baaf673",
+    "scripts/recovery/isolated_stack.py": "128ea0de65fc4ded0f89efb8e22fcb1fbd8ff64fa7dbe4d63e1de6f03e2e5c32",
+    "scripts/security/telemetry_audit.py": "7afb7c648c4336207cc8cb36dbfc6fbe4039375848fd1e51bab790f659152cbc",
+    "scripts/deploy/log_age.py": "9e3200cb880e867877aaa6617599046c10911042eb076eddf3112a449be73f8d",
+    "scripts/deploy/host_setup.py": "fc71bb3bf6e7a1d0bed0773c51bd67c146ddde0cf154c462deadb38dd4403735"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T008/isolated-logs-drill-20261224T203236Z.json",
+      "sha256": "9b46649e1160f75278d5c559c3e032a8ee37bbb6e8912552d518f04920d3c4c9"
+    },
+    {
+      "path": "evidence/P15/P15-T008/live-scan-20261224T2023Z.json",
+      "sha256": "9bb80ed3ca99f2e08abe6c157e0ee582a974b8293fff2b1a56201b8ba0d3545c"
+    },
+    {
+      "path": "evidence/P15/P15-T008/live-scan-20261224T2100Z.json",
+      "sha256": "8f8fb62b4603cc5b758783287452e4841fcef822518d055a7441f07103f0008b"
+    },
+    {
+      "path": "evidence/P15/P15-T008/log-ages-20261224T2100Z.txt",
+      "sha256": "8c5d65e588b8dfd6569cb43e13d2c96bb6e84ea349341d780fe0159fc668a8d0"
+    },
+    {
+      "path": "evidence/P15/P15-T008/host-setup-20261224T205903Z.json",
+      "sha256": "3842c73379eab1275115ecc742b91dbe77e981f4a9f0ae22dfcec8b9a806e17a"
+    },
+    {
+      "path": "evidence/P15/P15-T008/host-after-20261224T2100Z.txt",
+      "sha256": "fbd4645abc463338268d49165a10051904b786ce146318b87474399c293682e4"
+    }
+  ],
+  "criteria": [
+    {
+      "expected": "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+      "met": true
+    },
+    {
+      "expected": "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy.",
+      "met": true
+    }
+  ],
+  "user_decisions": [
+    "Policy adopted 25 December 2026.",
+    "25 December 2026: turn the crash reporter off; delete the crash report of 19 December."
+  ],
+  "limitations": [
+    "No removal of a 14-day-old line has been seen on the server: its oldest line is from 23 December, so the first can happen after 6 January. The removal itself is shown by tests/deploy/test_log_age.py, and the server's timer and first run by the deploy.",
+    "The live edge's metrics were not read, as that needs the gateway's private key; the isolated drill read both edges.",
+    "IdentityService runs on the Food Delivery server; its live logs were not read. The isolated drill scanned IdentityService and the gateway.",
+    "The drill ran with the engine and gateway base images already on the Mac, not the newest pins.",
+    "The reporter staying off after a restart is read from the settings; the server was not restarted.",
+    "The operating system's own journal is outside the 14 days (policy section 6)."
+  ]
+}

@@ -1,0 +1,126 @@
+{
+ "at": 1798143822.6542404,
+ "clean": true,
+ "findings": [],
+ "project": "maps-staging",
+ "schema_version": 1,
+ "services": {
+  "assets": {
+   "bytes": 125,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-23T13:33:28.837456407Z",
+   "last": "2026-12-23T13:33:28.837456407Z",
+   "lines": 1,
+   "state": "running"
+  },
+  "database": {
+   "bytes": 51956,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-23T03:33:24.072418275Z",
+   "last": "2026-12-24T20:23:19.609020293Z",
+   "lines": 276,
+   "state": "running"
+  },
+  "edge": {
+   "bytes": 274312,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T20:09:11.729287256Z",
+   "last": "2026-12-24T20:23:41.730749203Z",
+   "lines": 994,
+   "state": "running"
+  },
+  "gateway": {
+   "bytes": 10169,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T20:09:26.628804387Z",
+   "last": "2026-12-24T20:09:35.672280552Z",
+   "lines": 38,
+   "state": "running"
+  },
+  "martin": {
+   "bytes": 3246,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-23T03:33:31.734304430Z",
+   "last": "2026-12-23T03:33:32.222484317Z",
+   "lines": 16,
+   "state": "running"
+  },
+  "nominatim": {
+   "bytes": 2454,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T09:20:45.308377489Z",
+   "last": "2026-12-24T19:10:55.272942375Z",
+   "lines": 24,
+   "state": "running"
+  },
+  "proxy": {
+   "bytes": 5045,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T20:09:41.369329959Z",
+   "last": "2026-12-24T20:13:27.604147337Z",
+   "lines": 30,
+   "state": "running"
+  },
+  "public": {
+   "bytes": 621623,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-23T10:03:20.603032043Z",
+   "last": "2026-12-24T20:10:14.021174947Z",
+   "lines": 3005,
+   "state": "running"
+  },
+  "release": {
+   "bytes": 31286,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T20:09:30.375270829Z",
+   "last": "2026-12-24T20:13:48.924513966Z",
+   "lines": 115,
+   "state": "running"
+  },
+  "routing": {
+   "bytes": 203869,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T20:09:01.942655514Z",
+   "last": "2026-12-24T20:23:41.800554056Z",
+   "lines": 584,
+   "state": "running"
+  },
+  "secrets-init": {
+   "bytes": 0,
+   "canaries": {},
+   "classes": {},
+   "first": null,
+   "last": null,
+   "lines": 0,
+   "state": "exited"
+  },
+  "spatial": {
+   "bytes": 203622,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T20:09:01.781118315Z",
+   "last": "2026-12-24T20:23:41.657273431Z",
+   "lines": 583,
+   "state": "running"
+  },
+  "valhalla": {
+   "bytes": 1000225,
+   "canaries": {},
+   "classes": {},
+   "first": "2026-12-24T16:32:34.589322047Z",
+   "last": "2026-12-24T20:23:39.193888270Z",
+   "lines": 18414,
+   "state": "running"
+  }
+ }
+}

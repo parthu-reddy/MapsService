@@ -1,0 +1,79 @@
+enabled=0
+enabled: apport.service is not a native service, redirecting to systemd-sysv-install.
+Executing: /lib/systemd/systemd-sysv-install is-enabled apport
+disabled
+active: active
+== boot links
+/etc/rc2.d/K01apport
+/etc/rc3.d/K01apport
+/etc/rc4.d/K01apport
+/etc/rc5.d/K01apport
+/etc/systemd/system/paths.target.wants/apport-autoreport.path
+/etc/systemd/system/sockets.target.wants/apport-forward.socket
+/etc/systemd/system/timers.target.wants/apport-autoreport.timer
+== other apport units
+apport-autoreport.path                                                        enabled         enabled
+apport-autoreport.service                                                     static          -
+apport-forward@.service                                                       static          -
+apport.service                                                                generated       -
+apport-forward.socket                                                         enabled         enabled
+apport-autoreport.timer                                                       enabled         enabled
+# /lib/systemd/system/apport-autoreport.path
+[Unit]
+Description=Process error reports when automatic reporting is enabled (file watch)
+ConditionPathExists=/var/lib/apport/autoreport
+[Path]
+PathChanged=/var/crash
+[Install]
+WantedBy=paths.target
+# /lib/systemd/system/apport-autoreport.timer
+[Unit]
+Description=Process error reports when automatic reporting is enabled (timer based)
+ConditionPathExists=/var/lib/apport/autoreport
+[Timer]
+OnStartupSec=1h
+OnUnitActiveSec=3h
+[Install]
+WantedBy=timers.target
+# /lib/systemd/system/apport-forward.socket
+[Unit]
+Description=Unix socket for apport crash forwarding
+ConditionVirtualization=container
+[Socket]
+ListenStream=/run/apport.socket
+SocketMode=0600
+Accept=yes
+MaxConnections=10
+Backlog=5
+PassCredentials=true
+[Install]
+WantedBy=sockets.target
+== core
+|/bin/false
+2
+kernel.core_pattern=|/bin/false
+-rw-r--r-- 1 root root 10 Dec 24 20:58 /etc/default/apport
+-rw-r--r-- 1 root root 32 Dec 24 20:58 /etc/sysctl.d/99-maps-no-crash-dumps.conf
+order of the files that boot applies:
+/etc/sysctl.d/99-maps-no-crash-dumps.conf
+static
+== reports
+0
+== failed units
+== containers
+/maps-staging-assets-1 running  0 2026-12-23T13:33:28.258132196Z
+/maps-staging-database-1 running healthy 0 2026-12-23T03:33:23.910497348Z
+/maps-staging-edge-1 running  0 2026-12-24T20:09:11.217774334Z
+/maps-staging-gateway-1 running healthy 0 2026-12-24T20:09:23.805205677Z
+/maps-staging-martin-1 running healthy 0 2026-12-23T03:33:31.591545822Z
+/maps-staging-nominatim-1 running healthy 0 2026-12-24T09:20:45.151217806Z
+/maps-staging-proxy-1 running  0 2026-12-24T20:09:41.1850378Z
+/maps-staging-public-1 running  0 2026-12-23T10:03:20.044936037Z
+/maps-staging-release-1 running  0 2026-12-24T20:09:06.361676982Z
+/maps-staging-routing-1 running healthy 0 2026-12-24T20:09:01.789314882Z
+/maps-staging-secrets-init-1 exited  0 2026-12-24T20:08:54.002456758Z
+/maps-staging-spatial-1 running healthy 0 2026-12-24T20:09:01.630143588Z
+/maps-staging-valhalla-1 running healthy 0 2026-12-24T16:32:34.423133555Z
+ActiveEnterTimestamp=Thu 2026-12-03 11:24:33 UTC
+
+python hook enabled: False (apport_python_hook.enabled(), read 21:00 UTC)

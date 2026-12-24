@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 25 December 2026, 02:10 IST. The counts live in
+State on 25 December 2026, 02:31 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**493 of 507 passed, 14 open** (407 passed when the night of 23 December began). Everything of this branch up to `663713457` is live, see "Shipped" below.
+**494 of 507 passed, 13 open** (407 passed when the night of 23 December began). Everything of this branch up to `663713457` is live, see "Shipped" below.
 
 ## How to carry on
 
@@ -40,7 +40,6 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 | P15-T011 | A bucket for backups off the server ([exact steps](../../../docs/deployment/OracleStagingDeployment/Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md), H11a), the hourly backup on, the clean environment (R3); then a timed restore with the real data | User, then an agent |
 | P15-T020 | The daily alert is on `main`; did its email arrive; a yes to a five-minute certificate swap with the site down; two settings in Cloudflare | User, then an agent |
 | P15-T031 | Public approval key and a yes for the live run. Control withdrawal is out of scope since 25 December | User, then an agent |
-| P15-T008 | A yes to one run of `host_setup.py`, which turns the server's crash reporter off; everything else is met ([result](../p15-recovery-oracle/P15-T008.md)) | User, then an agent |
 | P15-T023 | The [policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md) is adopted; five parts are to be built, after a yes to start. The live publishing address answers 404 | User, then an agent |
 | P15-T025 | The [screen-reader checklist](../../../phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md), now with the present button names | A person |
 | P15-T026 | The restore from the runbook | A person who did not write it |
@@ -54,7 +53,7 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 
 **On this branch since, not on `main`; nothing in it changes the running services:**
 
-- `host_setup.py` turns the server's crash reporter off. It takes effect only when somebody runs it on the server.
+- `host_setup.py` turns the server's crash reporter off. It ran on the server on 25 December, 02:29 IST; P15-T008 passed after it.
 - The VoiceOver journeys follow the present page. Their silent check passed; they have never been run with VoiceOver, which needs the user at the Mac.
 - The isolated recovery stack starts again: since `90f1da74c` no recovery drill could.
 
@@ -74,7 +73,7 @@ Between `fa9ae0857` and `eb2bf02a8` no page, sign-in, data or contract file chan
 
 Not run: the full CI on the merged code.
 
-`execution/STATE.json` had no row for P07-T034, whose receipt passed on 13 November; it has one now, so both files say 493.
+`execution/STATE.json` had no row for P07-T034, whose receipt passed on 13 November; it has one now, so both files agree.
 
 **P06-T026 is recorded.** No new run was needed:
 

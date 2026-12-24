@@ -1,0 +1,15 @@
+now 2026-12-24T21:00:08Z; container, first line, mode, owner
+assets 2026-12-23T13:33:28 640 root
+database 2026-12-23T03:33:24 640 root
+edge 2026-12-24T20:09:11 640 root
+gateway 2026-12-24T20:09:26 640 root
+martin 2026-12-23T03:33:31 640 root
+nominatim 2026-12-24T09:20:45 640 root
+proxy 2026-12-24T20:09:41 640 root
+public 2026-12-23T10:03:20 640 root
+release 2026-12-24T20:09:30 640 root
+routing 2026-12-24T20:09:01 640 root
+secrets-init empty 640 root
+spatial 2026-12-24T20:09:01 640 root
+valhalla 2026-12-24T16:32:34 640 root
+timer active, next 2026-12-25 00:00:00 UTC; last run success, 2026-12-24 20:09:48 UTC

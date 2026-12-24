@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "converge",
+  "captured_utc": "20261224T205903Z",
+  "config_sha256": "f25c70ecdf50734b7b25b94d401f31e140f536e974c962109f64fa12c24f8c97",
+  "changed": [
+    "apport_off",
+    "core_pattern"
+  ],
+  "checks": {
+    "docker_version": true,
+    "compose_version": true,
+    "packages_pinned": true,
+    "packages_held": true,
+    "daemon_json": true,
+    "data_volume": true,
+    "data_roots": true,
+    "swap": true,
+    "swappiness": true,
+    "forward_reject_absent": true,
+    "docker_user_policy": true,
+    "input_ports": true,
+    "rules_persisted": true,
+    "external_interface": true,
+    "no_global_ipv6": true,
+    "layout": true,
+    "journald": true,
+    "no_crash_reports": true,
+    "container_network": true
+  },
+  "failed": [],
+  "boot_id": "73d5723f-40f7-4f77-a4e3-d7177a81d1b6",
+  "docker_version": "29.10.1",
+  "compose_version": "5.8.1"
+}

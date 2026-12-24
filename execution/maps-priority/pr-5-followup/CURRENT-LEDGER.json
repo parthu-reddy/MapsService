@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 493,
-  "new_passed": 197,
-  "remaining": 14,
+  "current_passed": 494,
+  "new_passed": 198,
+  "remaining": 13,
   "production_ready": false,
   "rows": [
     {
@@ -9806,7 +9806,7 @@
       "title": "Telemetry secrets and location retention audit",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "waiting_for_integrated_acceptance",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T008",
         "phase_id": "P15",
@@ -9873,16 +9873,16 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
-      "verified_receipt": null,
+      "decision": "Passed on 2026-12-25 under the adopted policy. Private and failing requests on the isolated stack and the live server's own logs show no token, private coordinate, address or metadata; metric labels are few and fixed; no diagnostic capture is kept, and logs and access follow the adopted policy. Limits: No removal of a 14-day-old line has been seen on the server: its oldest line is from 23 December, so the first can happen after 6 January. The removal itself is shown by tests/deploy/test_log_age.py, and the server's timer and first run by the deploy. The live edge's metrics were not read, as that needs the gateway's private key; the isolated drill read both edges. IdentityService runs on the Food Delivery server; its live logs were not read. The isolated drill scanned IdentityService and the gateway. The drill ran with the engine and gateway base images already on the Mac, not the newest pins. The reporter staying off after a restart is read from the settings; the server was not restarted. The operating system's own journal is outside the 14 days (policy section 6).",
+      "verified_receipt": "evidence/P15/P15-T008/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
       "identity_gateway_dependency_reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "waiting for the user",
-      "next_action": "One thing is missing: a yes to run scripts/deploy/host_setup.py once, which turns the server's own crash reporter off. The adopted policy keeps no diagnostic captures, but the server holds one crash report of a test script and would keep any new one for about 8 days. Then look once more and record. Everything else was met on 25 December (execution/maps-priority/p15-recovery-oracle/P15-T008.md).",
+      "blocked_by": null,
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -15181,7 +15181,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T20:34:35.382249+00:00",
+  "updated_at_utc": "2026-12-24T21:00:52.321763+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
