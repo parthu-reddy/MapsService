@@ -1,7 +1,7 @@
 # Handover: approval when the security history is lost (P15-T031 step 5)
 
-24 December 2026, branch `claude/recovery-drills-466f27`, not pushed. **The step passed its isolated drill on two edges**, last with the rules
-of 24 December, 10:35 IST. The ledger (`CURRENT-LEDGER.json`) is unchanged: its owner has not accepted P15-T031 and XC-T020 and reviews them again. Results of the other procedures: [overnight-20261224.md](overnight-20261224.md).
+24 December 2026. The code is on `main` and has been live since 24 December, 14:00 IST. **The step passed its isolated drill on two edges**, last with the rules
+of 24 December, 10:35 IST. XC-T020 is recorded as passed. P15-T031 stays open: it needs the live run and the user's decisions below. Results of the other procedures: [overnight-20261224.md](overnight-20261224.md).
 
 ## State
 
@@ -31,18 +31,18 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
 
 - **Their public key** in `config/operator/recovery-approver.pub`: one `ssh-ed25519` line. Only the user makes and holds the private key.
   Nothing but a run on the live server needs it; the drill uses a throwaway key.
-- **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge with this code must be shipped first.
+- **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge it needs is live.
 - R5 (a publisher and a routing-control account on staging) for the full original scope on the server; R2, R3 and R10 for P15-T011.
 - The origin-certificate swap (R9), the expiry alert (R8) and the retention policy (P15-T008).
 - **Control withdrawal in P15-T031:** a product route for it, or a decision that it is out of scope.
 
 ## Before the live run
 
-- Ship the edge first, and take T0 after that. The new edge begins the journal's register, and the journal covers changes from then on.
+- Take T0 fresh. The live edge began the journal's register on 24 December, 08:29:59 UTC, and the journal covers changes from then on.
   Backups from before it can only be reopened with an approval.
 - `python3 scripts/recovery/live_check.py` reads, and changes nothing: the edge's mode, restarts and log, whether every journal file agrees with
   the register, and `ready_for_recovery_run`. That is yes when neither permission ledger's newest change is older than the register; an empty
-  ledger is fine.
+  ledger is fine. On the edge of 24 December, 16:32 UTC, every check passed and the answer was yes.
 
 ## Limits to know
 

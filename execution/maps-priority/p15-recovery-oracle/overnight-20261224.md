@@ -1,6 +1,6 @@
 # Recovery, certificate and telemetry checks: night of 23–24 December 2026
 
-Branch `claude/recovery-drills-466f27`, not pushed. The session that owns the ledger decides the ledger changes; this file
+Branch `claude/recovery-drills-466f27`; on `main` since 24 December. The session that owns the ledger decides the ledger changes; this file
 only reports. Receipts are under `evidence/P15/` in the worktree of this branch. Git ignores that folder, so the results
 are written out here. "Isolated" means an owned copy of the server stack on the Mac
 (`scripts/recovery/isolated_stack.py`), not the live site.
@@ -9,9 +9,9 @@ are written out here. "Isolated" means an owned copy of the server stack on the 
 
 | Procedure | Result | What is missing |
 |---|---|---|
-| XC-T020 | Not accepted by the ledger owner yet. The isolated drill passes with the rules of 24 December, 10:35 IST | The ledger owner's new review |
+| XC-T020 | Recorded as passed on 24 December. The isolated drill passes with the rules of 24 December, 10:35 IST | Nothing |
 | P15-T011 | **Every step passed at fixture size**: useful service back 217 s after the declared loss (limit 14400 s) | The time to bring back the real map data, search and routing files. Fixtures cannot show it |
-| P15-T031 | Not accepted by the ledger owner yet. The isolated drill passes, step 5 included | Control withdrawal needs a product route, or the user's decision to leave it out of scope. The ledger owner's new review. The live run needs the user's yes, their approval key and a release |
+| P15-T031 | Open. The isolated drill passes, step 5 included | Control withdrawal needs a product route, or the user's decision to leave it out of scope. The live run needs the user's yes and their approval key |
 | P15-T008 | No private data in any log or metric, isolated or live | The user has not adopted a retention policy, which is the precondition |
 | P15-T020 | Redirects, ranges, cookies, proxy path, bad certificates and internal renewal passed | The expiry alert (R8), a bad origin certificate behind Cloudflare (R9), and the two live findings below |
 | P15-T030 | The restore with the newest edits passed as a rehearsal | It must run last, after the other core procedures close |

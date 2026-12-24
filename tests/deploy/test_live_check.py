@@ -98,6 +98,17 @@ class Answer(unittest.TestCase):
         self.assertFalse(live_check.judge(self.good | dict(permissions=''))['ready_for_recovery_run'])
 
 
+class Log(unittest.TestCase):
+    def test_warnings_are_counted_with_their_times_and_no_text_of_theirs(self):
+        lines = [dict(time='2026-12-24T16:32:46.1Z', level='WARN', msg='status_unavailable', error_kind='timeout'), dict(time='2026-12-24T16:40:00Z', level='WARN', msg='status_unavailable', error_kind='timeout'),
+                 dict(time='someone', level='ERROR', msg='failed for someone@example.test', error_kind='x y'), dict(time='2026-12-24T16:41:00Z', level='INFO', msg='http_request')]
+        text = subprocess.run([sys.executable, '-c', live_check.LOG_PY], input=''.join(json.dumps(x)+'\n' for x in lines)+'plain\n', capture_output=True, text=True, check=True).stdout
+        self.assertNotIn('someone', text)
+        found = live_check.read(text)['log']
+        self.assertEqual((found['lines'], [(r['msg'], r['lines'], r['first'], r['last']) for r in found['notable']]),
+                         (5, [('other', 1, None, None), ('status_unavailable', 2, '2026-12-24T16:32:46', '2026-12-24T16:40:00'), ('-', 1, None, None)]))
+
+
 class Script(unittest.TestCase):
     def test_the_programs_and_the_query_survive_the_shell(self):
         text = live_check.script('compose', 'project', 'sha256:'+'0'*64)

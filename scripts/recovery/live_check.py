@@ -78,7 +78,7 @@ print('journal=' + json.dumps(out))
 """
 
 LOG_PY = r"""import collections, json, re, sys
-rows, lines = collections.Counter(), 0
+rows, times, lines = collections.Counter(), {}, 0
 name = lambda v: v if isinstance(v, str) and re.fullmatch(r'[A-Za-z_]{1,60}', v) else '-' if v in (None, '') else 'other'
 for line in sys.stdin:
     lines += 1
@@ -88,8 +88,12 @@ for line in sys.stdin:
         rows[('unstructured', '-', '-')] += 1
         continue
     if row.get('level') in ('WARN', 'ERROR') or name(row.get('msg')).startswith(('recovery_', 'security_journal')):
-        rows[(name(row.get('level')), name(row.get('msg')), name(row.get('error_kind')))] += 1
-print('log=' + json.dumps(dict(lines=lines, notable=[dict(level=k[0], msg=k[1], error_kind=k[2], lines=n) for k, n in sorted(rows.items())])))
+        kind = (name(row.get('level')), name(row.get('msg')), name(row.get('error_kind')))
+        rows[kind] += 1
+        at = str(row.get('time'))[:19]
+        if re.fullmatch(r'[0-9T:-]{19}', at):  # a warning at the start of the services means less than one now
+            times.setdefault(kind, [at, at])[1] = at
+print('log=' + json.dumps(dict(lines=lines, notable=[dict(level=k[0], msg=k[1], error_kind=k[2], lines=n, first=times.get(k, [None])[0], last=times.get(k, [None])[-1]) for k, n in sorted(rows.items())])))
 """
 
 SQL = """BEGIN READ ONLY;
