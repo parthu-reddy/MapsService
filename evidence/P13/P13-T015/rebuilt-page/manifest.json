@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "P13-T015",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/releasecomposition/probe.py --workspace --search-skew  # 20261224T000150.515650Z, selection {\"automatic_retries\": 0, \"base\": \"/\", \"browser_executions\": 1, \"native\": \"Durable fixture publication and over-limit refusal with last-good map, search and POI serving\", \"ordinary_race\": [\"releasepool\", \"releasegraph\"], \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-24T00:03:18.684000+00:00",
+  "finished_at_utc": "2026-12-24T00:03:38.144239+00:00",
+  "inputs_sha256": {
+    "evidence/P13/P13-T015/rebuilt-page/inputs/7325ae5d55fe-workspace-live.spec.ts.snapshot": "7325ae5d55fe13acd708e472f8db40f3ef7a6fa3d5a87ee0b2eb2d3dbb3f46ea"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T015/rebuilt-page/browser-steps.json",
+      "sha256": "ab4f951e4c0636c7cf8caa380379c01c8275a49a0e2207a7ff94ee017191d9a7"
+    },
+    {
+      "path": "evidence/P13/P13-T015/rebuilt-page/runs/composition-20261224T000150.515650Z-report.json",
+      "sha256": "c03366e866e6984eca5fedf2f6d4508122a1379ba8a08ee5e5a66960ef1ec096"
+    },
+    {
+      "path": "evidence/P13/P13-T015/rebuilt-page/runs/composition-20261224T000150.515650Z-playwright.json",
+      "sha256": "d50f6c68c09802834d74ec06f5b1054a35cef0d5a9939c7bd81436000b61bea6"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}

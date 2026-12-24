@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "P06-T028",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T230715.363863Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T232534.015754Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T020812.193715Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T020915.064488Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021001.226358Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}"
+  ],
+  "started_at_utc": "2026-12-23T23:07:17.681000+00:00",
+  "finished_at_utc": "2026-12-24T02:10:47.528303+00:00",
+  "inputs_sha256": {
+    "evidence/P06/P06-T028/rebuilt-page/inputs/97b3811aa86c-overlays.spec.ts.snapshot": "97b3811aa86cd3a13fee17f7ad9b936b06a6661f058febf82528c3fac1ae754a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/browser-steps.json",
+      "sha256": "d270a4c775a8b465e64acaf7402ea7037b52c878fd945cac4ffc66e1aa64c657"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261223T230715.363863Z-report.json",
+      "sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261223T230715.363863Z-playwright.json",
+      "sha256": "bd8f4f713071bcc497dc2583c11e9bc3d09a0a94471eaa52a42b027c1025fb47"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261223T232534.015754Z-report.json",
+      "sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261223T232534.015754Z-playwright.json",
+      "sha256": "df927281b411493d75bbd4ed78328e1b4cbc91f2ef10123cfd52fff0a5bafd33"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261224T020812.193715Z-report.json",
+      "sha256": "24c501b08b94b46e3279ad5650d9bb7aa3e6d5df9b7d7813778ddf9fa381a8ef"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261224T020812.193715Z-playwright.json",
+      "sha256": "75444b340b372c87b8ee1af0533c221e10c8c2062dd7e71f6abd82cf75855a78"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261224T020915.064488Z-report.json",
+      "sha256": "d92a1018b1e0c3f4ab360cbc765187969f6f34f95d1812e878610d47368a4f62"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261224T020915.064488Z-playwright.json",
+      "sha256": "4a23648bd191be9f26c272839e1e8ea7f24a9cbeea9aab12115e308c62cf4db1"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261224T021001.226358Z-report.json",
+      "sha256": "96a8bd68af836d6e1a05d948f9c7b64dcacb3b1d68dfd80152e1739d2f68a34e"
+    },
+    {
+      "path": "evidence/P06/P06-T028/rebuilt-page/runs/session-20261224T021001.226358Z-playwright.json",
+      "sha256": "2bd404cf02fd34b0d68979176eeddbfb9672691f47b7a8a2eb0198ff075fa32f"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

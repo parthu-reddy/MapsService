@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 457,
-  "new_passed": 161,
-  "remaining": 50,
+  "current_passed": 476,
+  "new_passed": 180,
+  "remaining": 31,
   "production_ready": false,
   "rows": [
     {
@@ -515,7 +515,7 @@
       "title": "Publish permission is distinct from create/edit",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T004",
         "phase_id": "P05",
@@ -567,11 +567,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+index+' latitude'), getByLabel('Stop '+index+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P05-T011\"; \"original P05-T004\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P05/P05-T004/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P05-T005",
@@ -2304,7 +2304,7 @@
       "title": "Unapproved origin cannot receive private credentialed overlays",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T013",
         "phase_id": "P06",
@@ -2363,11 +2363,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Dark') and 3 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T018\"; \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T013/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T017",
@@ -2467,7 +2467,7 @@
       "title": "Filter changes agree with decoded allowed feature sets",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T018",
         "phase_id": "P06",
@@ -2529,8 +2529,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Search PIN') and 1 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T018/rebuilt-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2546,7 +2546,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -2634,7 +2634,7 @@
       "title": "Equivalent filter order produces equivalent cache identity",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T020",
         "phase_id": "P06",
@@ -2698,11 +2698,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Search PIN') and 1 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T020/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T021",
@@ -2778,7 +2778,7 @@
       "title": "Safe view link restores public view without private payload",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T026",
         "phase_id": "P06",
@@ -2836,18 +2836,18 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the safe link came from \"Create public view link\", which is gone. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/rebuilt-page/manifest.json). The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T026/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T027",
       "title": "Private overlay cache is separated by actor revision and grants",
       "owner": "OG10",
       "group": "implementation",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T027",
         "phase_id": "P06",
@@ -2898,8 +2898,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Dark'), getByRole(button 'Search PIN') and 2 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T027/rebuilt-page/manifest.json",
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -2908,7 +2908,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "closed",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -2928,7 +2928,7 @@
       "title": "Committed edit refreshes live overlay without basemap rebuild",
       "owner": "OG10",
       "group": "implementation",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T028",
         "phase_id": "P06",
@@ -2977,8 +2977,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Dark'), getByRole(button 'Search PIN') and 2 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T028/rebuilt-page/manifest.json",
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -2987,7 +2987,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "closed",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -3007,7 +3007,7 @@
       "title": "Style switch reconstructs authorised overlays and selection",
       "owner": "OG10",
       "group": "implementation",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T029",
         "phase_id": "P06",
@@ -3058,8 +3058,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Dark'), getByRole(button 'Search PIN') and 2 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T029/rebuilt-page/manifest.json",
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -3068,7 +3068,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "closed",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -4579,7 +4579,7 @@
       "title": "Revocation invalidates new route and map responses",
       "owner": "OG22",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P10-T025",
         "phase_id": "P10",
@@ -4645,11 +4645,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+index+' latitude'), getByLabel('Stop '+index+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P10-T025\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P10-T043",
@@ -5082,7 +5082,7 @@
       "title": "Boundary ambiguity in area and address lookup",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T007",
         "phase_id": "P11",
@@ -5148,8 +5148,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude'), getByLabel('Search longitude') and 6 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P11-T007\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5165,7 +5165,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -5416,7 +5416,7 @@
       "title": "Private content search applies actor resource grants",
       "owner": "OG15",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T011",
         "phase_id": "P11",
@@ -5478,13 +5478,13 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Stop '+index+' latitude'), getByLabel('Stop '+index+' longitude'), getByRole(button 'Calculate directions') and 1 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P11-T011\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P11/P11-T011/rebuilt-page/manifest.json",
       "verified_report": "evidence/P11/P11-T011/search-authz-matrix.json",
       "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
       "out_of_date_receipt": "evidence/P11/P11-T011/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P11-T023",
@@ -5557,7 +5557,7 @@
       "title": "Search release skew and stale feature selection",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T025",
         "phase_id": "P11",
@@ -5627,11 +5627,11 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the stale selection was made in the old search and route panels. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
+      "verified_receipt": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P11/P11-T025/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P12-T002",
@@ -5813,7 +5813,7 @@
       "title": "Layer state and public filters survive complete workflows",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T003",
         "phase_id": "P12",
@@ -5893,8 +5893,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByRole(button 'Browse visible features'), getByRole(button 'Search PIN') and 1 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T003\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P12/P12-T003/rebuilt-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5910,7 +5910,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -5923,7 +5923,7 @@
       "title": "Safe map view links contain approved view state only",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T004",
         "phase_id": "P12",
@@ -5989,8 +5989,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Indian PIN'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop '+i+' latitude') and 8 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P12/P12-T004/rebuilt-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -6006,7 +6006,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -6864,7 +6864,7 @@
       "title": "Search POI and map allowed skew is explicit",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T015",
         "phase_id": "P13",
@@ -6927,11 +6927,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop 1 latitude'), getByLabel('Stop 1 longitude') and 9 more. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
+      "verified_receipt": "evidence/P13/P13-T015/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P13/P13-T015/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P13-T020",
@@ -11814,7 +11814,7 @@
       "title": "Revoked private overlay with warm shared URL",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T001",
         "phase_id": "P15",
@@ -11887,13 +11887,13 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(checkbox /My areas/). The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original XC-T001\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/XC/XC-T001/rebuilt-page/manifest.json",
       "verified_report": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
       "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
       "out_of_date_receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "XC-T002",
@@ -13501,7 +13501,7 @@
     {
       "scenario_id": "P06-T030",
       "title": "Stale viewport responses cannot overwrite latest view",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T030",
         "phase_id": "P06",
@@ -13537,11 +13537,11 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T030/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place, address, PIN or coordinate'), getByLabel('Stop 1 longitude'), getByLabel(`Stop ${i} latitude`) and 5 more. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"expired workspace\" at / in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P07-T004",
@@ -15060,7 +15060,7 @@
     {
       "scenario_id": "P13-T013",
       "title": "Old browser sessions retain versioned map assets",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T013",
         "phase_id": "P13",
@@ -15097,16 +15097,16 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P13/P13-T013/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P13/scenarios/P13-T013/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the retained session drove the old search and route panels. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "XC-T014",
       "title": "Old browser assets survive a new release",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T014",
         "phase_id": "P15",
@@ -15147,14 +15147,14 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P15/scenarios/XC-T014/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the retained styles were rendered in the old workspace. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T01:35:22.589108+00:00",
+  "updated_at_utc": "2026-12-24T02:23:00.568164+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

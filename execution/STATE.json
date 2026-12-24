@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T01:35:22.589108+00:00",
+  "updated_at_utc": "2026-12-24T02:23:00.568164+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -40381,10 +40381,16 @@
   },
   "scenarios": {
     "P06-T020": {
-      "status": "out_of_date",
-      "scope": "Original P06-T020 with two current Java-backed actors, rendered independent Chromium public and private views, pinned synthetic archive/style, and concurrent filtered tile IDs, headers, canonical keys, distinct-control and conditional request.",
-      "evidence_path": "evidence/P06/scenarios/P06-T020/manifest.json",
-      "run_id": "20261114T064601.045972Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T020/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T001228.711873Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Original P06-T020 with two current Java-backed actors, rendered independent Chromium public and private views, pinned synthetic archive/style, and concurrent filtered tile IDs, headers, canonical keys, distinct-control and conditional request.",
+        "evidence_path": "evidence/P06/scenarios/P06-T020/manifest.json",
+        "run_id": "20261114T064601.045972Z"
+      }
     },
     "P00-T001": {
       "status": "passed",
@@ -43377,10 +43383,16 @@
       }
     },
     "P06-T030": {
-      "status": "out_of_date",
-      "scope": "five_profile_public_tile_filter_style_and_release_response_ordering",
-      "evidence_path": "evidence/P06/scenarios/P06-T030/manifest.json",
-      "run_id": "20261027T100214.445900Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"expired workspace\" at / in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261223T235857.360732Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "five_profile_public_tile_filter_style_and_release_response_ordering",
+        "evidence_path": "evidence/P06/scenarios/P06-T030/manifest.json",
+        "run_id": "20261027T100214.445900Z"
+      }
     },
     "P09-T003": {
       "status": "passed",
@@ -43959,16 +43971,28 @@
       }
     },
     "P13-T013": {
-      "status": "out_of_date",
-      "scope": "Versioned old-browser map asset retention and explicit expiry/reload procedure.",
-      "evidence_path": "evidence/P13/scenarios/P13-T013/manifest.json",
-      "run_id": "20261027T193305.531809Z"
+      "status": "passed",
+      "evidence_path": "evidence/P13/P13-T013/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T000031.446574Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Versioned old-browser map asset retention and explicit expiry/reload procedure.",
+        "evidence_path": "evidence/P13/scenarios/P13-T013/manifest.json",
+        "run_id": "20261027T193305.531809Z"
+      }
     },
     "XC-T014": {
-      "status": "out_of_date",
-      "scope": "Cross-service browser retained style/schema/glyph/sprite procedure.",
-      "evidence_path": "evidence/P15/scenarios/XC-T014/manifest.json",
-      "run_id": "20261027T193305.531809Z"
+      "status": "passed",
+      "evidence_path": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T000031.446574Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Cross-service browser retained style/schema/glyph/sprite procedure.",
+        "evidence_path": "evidence/P15/scenarios/XC-T014/manifest.json",
+        "run_id": "20261027T193305.531809Z"
+      }
     },
     "P08-T014": {
       "status": "passed",
@@ -44043,10 +44067,16 @@
       "run_id": "maps-public-fixture-review-20261028T061208"
     },
     "P06-T026": {
-      "status": "out_of_date",
-      "scope": "Declared pinned fixture/browser procedure: Safe view link restores public view without private payload",
-      "evidence_path": "evidence/P06/scenarios/P06-T026/manifest.json",
-      "run_id": "maps-public-fixture-review-20261028T061208"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T026/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/rebuilt-page/manifest.json).",
+      "run_id": "20261224T021349.426265Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Declared pinned fixture/browser procedure: Safe view link restores public view without private payload",
+        "evidence_path": "evidence/P06/scenarios/P06-T026/manifest.json",
+        "run_id": "maps-public-fixture-review-20261028T061208"
+      }
     },
     "P06-T019": {
       "status": "passed",
@@ -44091,10 +44121,16 @@
       "run_id": "20261030T024926.829231Z"
     },
     "P13-T015": {
-      "status": "out_of_date",
-      "scope": "Original P13-T015 in an owned synthetic Maps release registry and Chromium desktop. Two source timestamps, real Martin tile bytes and Nominatim/PostGIS search and POI, durable allowed and refused publication, unchanged last-good serving and rendered moved/deleted feature behavior.",
-      "evidence_path": "evidence/P13/P13-T015/manifest.json",
-      "run_id": "20261114T032627.026449Z"
+      "status": "passed",
+      "evidence_path": "evidence/P13/P13-T015/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T000150.515650Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Original P13-T015 in an owned synthetic Maps release registry and Chromium desktop. Two source timestamps, real Martin tile bytes and Nominatim/PostGIS search and POI, durable allowed and refused publication, unchanged last-good serving and rendered moved/deleted feature behavior.",
+        "evidence_path": "evidence/P13/P13-T015/manifest.json",
+        "run_id": "20261114T032627.026449Z"
+      }
     },
     "P13-T014": {
       "status": "passed",
@@ -44151,10 +44187,16 @@
       "run_id": "20261030T061912.386118Z"
     },
     "P11-T025": {
-      "status": "out_of_date",
-      "scope": "Complete declared local permitted search/tiles skew procedure on two actual separately imported/sealed/restored native Nominatim/PostGIS indexes: immutable S1 changed/deleted source bytes, T2 archive independently bound to exact S2source SHA, explicit86400secondskew review bound by manifest hash and actual adapter compatibility. Real rendered S1 detail request spans active publication switch and retains original source/index/geometry/endpoint; fresh S2 client explicitly refuses changed-index and absent deleted identities, and ordinary fresh S2 search selects exact new source coordinates. Native read models, retained graph/tile adapters, real release pool, pin headers/credential stripping and graceful peer cleanup pass;1exactChromiumcase/112credentialfreepublicrequests/14CIgates. Synthetic source review is honest; no source/India/privateJava/production admission.",
-      "evidence_path": "evidence/P11/P11-T025/manifest.json",
-      "run_id": "20261030T061912.386118Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T000150.515650Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete declared local permitted search/tiles skew procedure on two actual separately imported/sealed/restored native Nominatim/PostGIS indexes: immutable S1 changed/deleted source bytes, T2 archive independently bound to exact S2source SHA, explicit86400secondskew review bound by manifest hash and actual adapter compatibility. Real rendered S1 detail request spans active publication switch and retains original source/index/geometry/endpoint; fresh S2 client explicitly refuses changed-index and absent deleted identities, and ordinary fresh S2 search selects exact new source coordinates. Native read models, retained graph/tile adapters, real release pool, pin headers/credential stripping and graceful peer cleanup pass;1exactChromiumcase/112credentialfreepublicrequests/14CIgates. Synthetic source review is honest; no source/India/privateJava/production admission.",
+        "evidence_path": "evidence/P11/P11-T025/manifest.json",
+        "run_id": "20261030T061912.386118Z"
+      }
     },
     "P14-T002": {
       "status": "passed",
@@ -44459,40 +44501,64 @@
       "completed_at_utc": "2026-11-03T11:41:07.035840+00:00"
     },
     "P06-T027": {
-      "status": "out_of_date",
-      "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
-      "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json",
-      "evidence": [
-        "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json"
-      ],
-      "run_id": "20261107T055015.762119Z",
-      "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T027/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021001.226358Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
+        "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json",
+        "evidence": [
+          "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json"
+        ],
+        "run_id": "20261107T055015.762119Z",
+        "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+      }
     },
     "P06-T028": {
-      "status": "out_of_date",
-      "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
-      "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json",
-      "evidence": [
-        "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json"
-      ],
-      "run_id": "20261107T055015.762119Z",
-      "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T028/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021001.226358Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
+        "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json",
+        "evidence": [
+          "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json"
+        ],
+        "run_id": "20261107T055015.762119Z",
+        "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+      }
     },
     "P06-T029": {
-      "status": "out_of_date",
-      "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
-      "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json",
-      "evidence": [
-        "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json"
-      ],
-      "run_id": "20261107T055015.762119Z",
-      "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T029/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021001.226358Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
+        "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json",
+        "evidence": [
+          "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json"
+        ],
+        "run_id": "20261107T055015.762119Z",
+        "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+      }
     },
     "P06-T013": {
-      "status": "out_of_date",
-      "scope": "original_acceptance_procedure",
-      "evidence_path": "evidence/P06/scenarios/P06-T013/manifest.json",
-      "completed_at_utc": "2026-11-13T04:48:43.635769+00:00"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T013/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P06-T018\"; \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021001.226358Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "original_acceptance_procedure",
+        "evidence_path": "evidence/P06/scenarios/P06-T013/manifest.json",
+        "completed_at_utc": "2026-11-13T04:48:43.635769+00:00"
+      }
     },
     "P15-T004": {
       "status": "passed",
@@ -44513,16 +44579,28 @@
       "run_id": "20261115T024333.726673Z"
     },
     "P11-T011": {
-      "status": "out_of_date",
-      "scope": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
-      "evidence_path": "evidence/P11/P11-T011/manifest.json",
-      "run_id": "20261115T024622.945865Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T011/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P11-T011\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261223T230251.033590Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
+        "evidence_path": "evidence/P11/P11-T011/manifest.json",
+        "run_id": "20261115T024622.945865Z"
+      }
     },
     "XC-T001": {
-      "status": "out_of_date",
-      "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
-      "evidence_path": "evidence/P15/scenarios/XC-T001/manifest.json",
-      "run_id": "20261115T024622.945865Z"
+      "status": "passed",
+      "evidence_path": "evidence/XC/XC-T001/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original XC-T001\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261223T230251.033590Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
+        "evidence_path": "evidence/P15/scenarios/XC-T001/manifest.json",
+        "run_id": "20261115T024622.945865Z"
+      }
     },
     "P13-T012": {
       "status": "passed",
@@ -44537,27 +44615,15 @@
       "run_id": "20261115T145413.123974Z"
     },
     "P10-T025": {
-      "status": "out_of_date",
-      "scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
-      "evidence_path": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
-      "run_id": "20261117T062742.665302Z",
+      "status": "passed",
+      "evidence_path": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P10-T025\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T001400.863795Z",
       "previous_state": {
-        "status": "passed",
-        "scope": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
-        "evidence_path": "evidence/P10/scenarios/P10-T025/p05-completion-regression/manifest.json",
-        "run_id": "20261117T043011.784706Z",
-        "previous_state": {
-          "status": "passed",
-          "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
-          "evidence_path": "evidence/P10/scenarios/P10-T025/manifest.json",
-          "run_id": "20261117T031108.935631Z",
-          "previous_state": {
-            "status": "open",
-            "scope": "Grant-revocation variant passed on the owned Java/Go composition; publication-withdrawal variant waits on the Java publisher and Gateway route contract.",
-            "evidence_path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
-            "run_id": "20261117T002600.810412Z"
-          }
-        }
+        "status": "out_of_date",
+        "scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
+        "evidence_path": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
+        "run_id": "20261117T062742.665302Z"
       }
     },
     "P05-T001": {
@@ -44691,13 +44757,19 @@
       }
     },
     "P05-T004": {
-      "status": "out_of_date",
-      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
-      "run_id": "20261117T062427.933888Z",
-      "previous_receipt": {
-        "path": "evidence/P05/scenarios/P05-T004/p05-xc-nine/manifest.json",
-        "run_id": "20261117T055411.846992Z"
+      "status": "passed",
+      "evidence_path": "evidence/P05/P05-T004/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P05-T011\"; \"original P05-T004\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T020638.170279Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+        "run_id": "20261117T062427.933888Z",
+        "previous_receipt": {
+          "path": "evidence/P05/scenarios/P05-T004/p05-xc-nine/manifest.json",
+          "run_id": "20261117T055411.846992Z"
+        }
       }
     },
     "P05-T011": {
@@ -45188,6 +45260,34 @@
       "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
       "run_id": "20261222T072503.107836Z",
       "previous_state": null
+    },
+    "P06-T018": {
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T018/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T001228.711873Z",
+      "previous_state": {}
+    },
+    "P12-T004": {
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T004/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021349.426265Z",
+      "previous_state": {}
+    },
+    "P12-T003": {
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T003/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P12-T003\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021502.198313Z",
+      "previous_state": {}
+    },
+    "P11-T007": {
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P11-T007\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021120.236008Z",
+      "previous_state": {}
     }
   },
   "external_gates": {

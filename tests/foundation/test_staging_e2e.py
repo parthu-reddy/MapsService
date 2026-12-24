@@ -25,11 +25,12 @@ class Runner(unittest.TestCase):
         argv = staging.command(['chromium-desktop'])
         self.assertEqual(argv[-4:], ['--config', str(ROOT/'tests/e2e/staging.config.ts'), '--project', 'chromium-desktop'])
         self.assertTrue(argv[1].endswith('tests/e2e/node_modules/@playwright/test/cli.js'))
+        self.assertEqual(staging.command(['webkit-desktop'], 'one café')[-4:], ['--project', 'webkit-desktop', '--grep', 'one café'])
 
     def test_inputs_cover_the_runner_configs_and_every_staging_spec(self):
         recorded = staging.inputs()
         for name in ('scripts/e2e/staging.py', 'tests/e2e/staging.config.ts', 'tests/e2e/playwright.config.ts',
-                     'tests/e2e/package-lock.json', 'tests/e2e/staging/route.spec.ts'):
+                     'tests/e2e/package-lock.json', 'tests/e2e/staging/place.spec.ts', 'tests/e2e/staging/route.spec.ts'):
             self.assertIn(name, recorded)
 
     def test_a_run_passes_only_with_exit_zero_and_passing_counts(self):

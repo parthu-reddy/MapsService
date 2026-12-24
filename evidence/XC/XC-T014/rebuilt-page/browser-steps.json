@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "id": "XC-T014",
+  "verdict": "passed",
+  "recorded_at_commit": "2299ec46b0d4eaf549095469583a306111623c06",
+  "passed_tests": [
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "chromium-desktop",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "firefox-desktop",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "webkit-desktop",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "chromium-desktop",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "firefox-desktop",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "webkit-desktop",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T020039.502156Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "chromium-desktop",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "firefox-desktop",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "webkit-desktop",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "chromium-desktop",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "firefox-desktop",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "webkit-desktop",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T000031.446574Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T000031.446574Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261223T224228.017437Z",
+      "browser": "chromium-desktop",
+      "test": "retains old map and all services across switch",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T231801.252880Z",
+      "browser": "chromium-desktop",
+      "test": "retains old map and all services across switch",
+      "error": "TimeoutError: locator.screenshot: Timeout 5796.435999999998ms exceeded."
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261224T020039.502156Z": [
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/shell/Shell.tsx",
+      "internal/areas/editor_native_integration_test.go",
+      "internal/releasepool/browser_fixture_test.go",
+      "internal/releasepool/composition_startup_integration_test.go",
+      "internal/releasepool/pool.go",
+      "internal/releasepool/pool_test.go",
+      "internal/routinggraph/route_test.go",
+      "scripts/releasepool/browser.py",
+      "tests/e2e/playwright.config.ts",
+      "tests/e2e/releasepool/workspace-fixture.ts",
+      "tests/e2e/releasepool/workspace-live.spec.ts",
+      "tests/e2e/releasepool/workspace.spec.ts"
+    ],
+    "20261224T000031.446574Z": [
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/shell/Shell.tsx",
+      "internal/areas/editor_native_integration_test.go",
+      "internal/releasepool/browser_fixture_test.go",
+      "internal/releasepool/composition_startup_integration_test.go",
+      "internal/releasepool/pool.go",
+      "internal/releasepool/pool_test.go",
+      "internal/routinggraph/route_test.go",
+      "scripts/releasepool/browser.py",
+      "tests/e2e/playwright.config.ts",
+      "tests/e2e/releasepool/workspace-fixture.ts",
+      "tests/e2e/releasepool/workspace-live.spec.ts",
+      "tests/e2e/releasepool/workspace.spec.ts"
+    ]
+  },
+  "earlier_receipt": "evidence/P15/scenarios/XC-T014/manifest.json",
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

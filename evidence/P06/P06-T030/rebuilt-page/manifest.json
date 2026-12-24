@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P06-T030",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"expired workspace\" at / in 5 browsers, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/releasepool/browser.py  # 20261223T235857.360732Z, selection {\"base\": \"/\", \"grep\": \"expired workspace\", \"kind\": \"selective\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"workspace\": true}"
+  ],
+  "started_at_utc": "2026-12-23T23:59:13.212000+00:00",
+  "finished_at_utc": "2026-12-24T00:00:30.622500+00:00",
+  "inputs_sha256": {
+    "evidence/P06/P06-T030/rebuilt-page/inputs/4bf01dc85acf-workspace.spec.ts.snapshot": "4bf01dc85acf1bdba4c6103ddc18b3f3d788d981e1da577ad7957c0d4ca2ba1c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T030/rebuilt-page/browser-steps.json",
+      "sha256": "b3642b0d7d256a10802c1155a5d7692b7106d5353a2292c2d4efd312b2fcac8d"
+    },
+    {
+      "path": "evidence/P06/P06-T030/rebuilt-page/runs/pool-20261223T235857.360732Z-report.json",
+      "sha256": "173aab137f10b347cb6afc597da167961f0c5e92f3f82684cb62f53563472c1e"
+    },
+    {
+      "path": "evidence/P06/P06-T030/rebuilt-page/runs/pool-20261223T235857.360732Z-playwright.json",
+      "sha256": "41e9c47e9c53c0f21b03a52ac73741eff196ce42cd9138ac4bf04ff6bb771e40"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

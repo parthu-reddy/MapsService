@@ -64,6 +64,7 @@ SPECS = {
     'session-recovery/recovery': {'session'},
     'specs/editor': {'areas'},
     'specs/map': {'map'},
+    'staging/place': {'search', 'map'},
     'staging/route': {'routes'},
     'terrain/terrain': {'terrain', 'links'},
     'voiceover/fixture': {'map', 'search', 'postal', 'routes', 'areas'},
