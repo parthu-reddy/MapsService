@@ -3,7 +3,7 @@
 **Cause: Valhalla's HTTP library keeps two small records for every request it has answered.** One is freed only when the connection
 closes, the other never. Closing a connection that has carried many requests also causes a burst of work and memory.
 The leak is proven from source, matches the soak and is reproduced on this Mac. A two-part fix is made on this branch, not shipped.
-**The fix removes the burst. That it also stops the slow growth is likely, not yet confirmed: the check's preset verdict was "does not hold".**
+**The fix does not pass. The 40-minute check failed both its limits: the large burst is gone, but memory still grows slowly. Do not ship it as finished.**
 
 The server was only read. The check ran on this Mac.
 
@@ -83,21 +83,43 @@ Paced run: 500 requests a second for 17 minutes, about 505,000 requests a case, 
 | Both | 244 | 244 | 0.04 s | 57 | 8 |
 
 - **The burst is reproduced and fixed.** It cost 409 MiB and 3.4 s as deployed, and nothing with recycling. The timeout alone does not help it.
-- **Slow growth: the preset verdict failed.** It judged from minute 11 and wanted at most a tenth of the unfixed growth; it measured 57 bytes
-  against 53. The curve explains why: with both parts memory was still settling, then stayed between 240 and 251 MiB from minute 13. The last column
-  shows that, but its start was chosen after seeing the data, so it is not a pass.
-- **Both parts look necessary.** Each alone kept growing after minute 13.
+- **Slow growth: the preset verdict failed**, 57 bytes against 53 from minute 11. Memory then looked level from minute 13, but the run ended at
+  minute 17. The 40-minute run below shows that level did not last.
+- **Neither part is enough alone.** Each alone kept growing after minute 13.
 - **The fix holds more memory at first.** Both parts send interrupts, and every worker remembers each one for 600 s. That is a level, not a
   leak: about 190 MiB at 500 requests a second, so about 8 MiB at the soak's 20 (scaled, not measured).
 - **An earlier burst run misled.** It sent 200,000 requests in under two minutes, inside those 600 s, and showed the fix growing at 720 bytes a request.
 
-**Still to do before calling the growth fixed:** the check now runs 40 minutes and judges from minute 15. That version has not been run; the
-battery was at 26%. It needs power, Docker and up to 4 GiB:
+### The 40-minute run: failed
 
-    python3 execution/maps-priority/p14-t007-oracle/valhalla_request_history.py \
-      --graph /Users/parthureddy/Documents/MapsService.nosync/.tools/P01/20261019T090525.437721Z --image <pinned Valhalla image>
+24 December 2026, 18:45 to 19:25 IST, the check as committed at `5750b7ae4`, about 1,202,000 requests a case, judged from minute 15.
+Raw output: `steady-20261224.txt`, machine log `steady-20261224-machine.txt`.
 
-## Shipping it
+| Case | End of load, MiB | After closing, MiB | First answer after closing | Bytes a request |
+|---|---|---|---|---|
+| As deployed | 150 | 783 | 7.6 s | 79.7 |
+| Timeout only | 231 | 1,008 | 8.5 s | 48.8 |
+| Recycling only | 263 | 269 | under 0.01 s | 87.1 |
+| Both | 268 | 276 | under 0.01 s | 40.2 |
+
+- **Growth: failed.** The limit was a tenth of the unfixed growth, 8.0 bytes. It measured 40.2, about half the unfixed growth.
+- **Closing: failed narrowly.** The limit was 8 MiB; it measured 8.3. Single 15-second readings also move by up to 9 MiB, so this may be noise.
+  It still counts as a fail. As deployed, the same step was 633 MiB.
+- **The growth is not the 10-minute warm-up.** With both parts memory was level from minute 13 to about 21, then rose from about 245 to 268 MiB.
+  From minute 25 to 37 it rose steadily, at 33 bytes a request.
+- **Machine:** on power throughout, never stopped by a limit. Load was under 10 at the start and passed 24 later; the rate fell to about 469 a second in minutes 20 to 25.
+  All four cases shared that, and the unfixed case matched the expected 80 bytes.
+
+**Best explanation, not proven: something is kept for every connection closed.** In minutes 25 to 37 the two cases without recycling match the source:
+80 bytes as deployed (expected 80) and 36 with the timeout only (expected 32). The two cases with recycling are above it: 98 (expected 48) and 33
+(expected 0). So the extra comes with recycling. `prime_server` 0.12.0's own lists show no record that outlives both parts. At 1,000 requests a connection,
+33 bytes a request is about 33 KB a closed connection, which would fit the socket library's buffers for one connection (not checked in its source).
+Fragmentation from the interrupts is the other candidate. The level stretch before minute 21 would be freed gaps being refilled; also not checked.
+
+**A short test separates the two:** one container, 10,000 connections of one request each. If each closed connection keeps 33 KB, memory rises by about 330 MiB; if
+not, by about 7 MiB (the interrupts). Not run.
+
+## Shipping it (only once the check passes)
 
 In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare` and `push`.
 Until `write` is run, `prepare` refuses the old file, because its hash no longer matches the pin.
