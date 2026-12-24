@@ -1,0 +1,2872 @@
+{
+  "schema_version": 1,
+  "id": "P12-T029",
+  "verdict": "passed",
+  "recorded_at_commit": "55cbc8224e1700808611e8b980b7e16adf094b5c",
+  "passed_tests": [
+    {
+      "test": "original P12-T003",
+      "browser": "chromium-desktop",
+      "run": "20261223T230415.041457Z"
+    },
+    {
+      "test": "original P12-T003",
+      "browser": "firefox-desktop",
+      "run": "20261223T232100.940869Z"
+    },
+    {
+      "test": "original P12-T003",
+      "browser": "webkit-desktop",
+      "run": "20261223T234220.466653Z"
+    },
+    {
+      "test": "original P12-T003",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T001515.973656Z"
+    },
+    {
+      "test": "original P12-T003",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T021502.198313Z"
+    },
+    {
+      "test": "original P12-T004",
+      "browser": "chromium-desktop",
+      "run": "20261223T230527.591338Z"
+    },
+    {
+      "test": "original P12-T004",
+      "browser": "firefox-desktop",
+      "run": "20261223T232222.652904Z"
+    },
+    {
+      "test": "original P12-T004",
+      "browser": "webkit-desktop",
+      "run": "20261224T021150.887822Z"
+    },
+    {
+      "test": "original P12-T004",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T021245.686230Z"
+    },
+    {
+      "test": "original P12-T004",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T021349.426265Z"
+    },
+    {
+      "test": "original P06-T018",
+      "browser": "chromium-desktop",
+      "run": "20261224T000759.989917Z"
+    },
+    {
+      "test": "original P06-T018",
+      "browser": "firefox-desktop",
+      "run": "20261224T000905.788165Z"
+    },
+    {
+      "test": "original P06-T018",
+      "browser": "webkit-desktop",
+      "run": "20261224T001020.357993Z"
+    },
+    {
+      "test": "original P06-T018",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T001120.909464Z"
+    },
+    {
+      "test": "original P06-T018",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T001228.711873Z"
+    },
+    {
+      "test": "original P06-T027",
+      "browser": "chromium-desktop",
+      "run": "20261223T230715.363863Z"
+    },
+    {
+      "test": "original P06-T027",
+      "browser": "firefox-desktop",
+      "run": "20261223T232534.015754Z"
+    },
+    {
+      "test": "original P06-T027",
+      "browser": "webkit-desktop",
+      "run": "20261224T020812.193715Z"
+    },
+    {
+      "test": "original P06-T027",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T020915.064488Z"
+    },
+    {
+      "test": "original P06-T027",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T021001.226358Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "chromium-desktop",
+      "run": "20261224T023122.276646Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "firefox-desktop",
+      "run": "20261223T232642.227802Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "webkit-desktop",
+      "run": "20261223T234701.557138Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T001859.599913Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T021621.044700Z"
+    },
+    {
+      "test": "real Java sign-in saves and reloads",
+      "browser": "chromium-desktop",
+      "run": "20261224T021802.206104Z"
+    },
+    {
+      "test": "real Java sign-in saves and reloads",
+      "browser": "firefox-desktop",
+      "run": "20261223T232841.791516Z"
+    },
+    {
+      "test": "real Java sign-in saves and reloads",
+      "browser": "webkit-desktop",
+      "run": "20261223T234857.702730Z"
+    },
+    {
+      "test": "real Java sign-in saves and reloads",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T021844.890122Z"
+    },
+    {
+      "test": "real Java sign-in saves and reloads",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T022237.731452Z"
+    },
+    {
+      "test": "real native directions save exact",
+      "browser": "chromium-desktop",
+      "run": "20261223T230948.575709Z"
+    },
+    {
+      "test": "real native directions save exact",
+      "browser": "firefox-desktop",
+      "run": "20261223T233004.850465Z"
+    },
+    {
+      "test": "real native directions save exact",
+      "browser": "webkit-desktop",
+      "run": "20261223T235004.158628Z"
+    },
+    {
+      "test": "real native directions save exact",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T024211.708710Z"
+    },
+    {
+      "test": "real native directions save exact",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T024236.370471Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "chromium-desktop",
+      "run": "20261223T231012.768790Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "firefox-desktop",
+      "run": "20261223T233047.952459Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "webkit-desktop",
+      "run": "20261224T021052.623599Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T002048.884235Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T021120.236008Z"
+    },
+    {
+      "test": "original P07-T034",
+      "browser": "chromium-desktop",
+      "run": "20261223T231043.910242Z"
+    },
+    {
+      "test": "original P07-T034",
+      "browser": "firefox-desktop",
+      "run": "20261223T233138.815061Z"
+    },
+    {
+      "test": "original P07-T034",
+      "browser": "webkit-desktop",
+      "run": "20261223T235120.629550Z"
+    },
+    {
+      "test": "original P07-T034",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T021955.586494Z"
+    },
+    {
+      "test": "original P07-T034",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T022356.534364Z"
+    },
+    {
+      "test": "original P15-T004 browser refuses",
+      "browser": "chromium-desktop",
+      "run": "20261223T231105.221240Z"
+    },
+    {
+      "test": "original P15-T004 browser refuses",
+      "browser": "firefox-desktop",
+      "run": "20261223T233219.430140Z"
+    },
+    {
+      "test": "original P15-T004 browser refuses",
+      "browser": "webkit-desktop",
+      "run": "20261223T235141.107676Z"
+    },
+    {
+      "test": "original P15-T004 browser refuses",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T022008.787595Z"
+    },
+    {
+      "test": "original P15-T004 browser refuses",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T022411.450453Z"
+    },
+    {
+      "test": "real sign-in and sign-out hold",
+      "browser": "chromium-desktop",
+      "run": "20261224T000531.122184Z"
+    },
+    {
+      "test": "real sign-in and sign-out hold",
+      "browser": "firefox-desktop",
+      "run": "20261223T233251.061668Z"
+    },
+    {
+      "test": "real sign-in and sign-out hold",
+      "browser": "webkit-desktop",
+      "run": "20261223T235155.538275Z"
+    },
+    {
+      "test": "real sign-in and sign-out hold",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T022016.412708Z"
+    },
+    {
+      "test": "real sign-in and sign-out hold",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T022420.169557Z"
+    },
+    {
+      "test": "original P15-T016",
+      "browser": "chromium-desktop",
+      "run": "20261223T231227.010529Z"
+    },
+    {
+      "test": "original P15-T016",
+      "browser": "firefox-desktop",
+      "run": "20261224T022709.143749Z"
+    },
+    {
+      "test": "original P15-T016",
+      "browser": "webkit-desktop",
+      "run": "20261223T235300.023194Z"
+    },
+    {
+      "test": "original P15-T016",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T022048.063977Z"
+    },
+    {
+      "test": "original P15-T016",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T023327.364824Z"
+    },
+    {
+      "test": "cold warm viewports",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "cold warm viewports",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "cold warm viewports",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "cold warm viewports",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "cold warm viewports",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "long session",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "long session",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "long session",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "long session",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "long session",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "public selection filters",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "public selection filters",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "public selection filters",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "public selection filters",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "public selection filters",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "PIN boundary and corner filter",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "PIN boundary and corner filter",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "PIN boundary and corner filter",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "PIN boundary and corner filter",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "PIN boundary and corner filter",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "selected public tile",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "selected public tile",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "selected public tile",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "selected public tile",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "selected public tile",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "private saved path",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "private saved path",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "private saved path",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "private saved path",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "private saved path",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "denied and late private path",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "denied and late private path",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "denied and late private path",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "denied and late private path",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "denied and late private path",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "hostile oversized duplicate",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "hostile oversized duplicate",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "hostile oversized duplicate",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "hostile oversized duplicate",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "hostile oversized duplicate",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "saved area restoration",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "saved area restoration",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "saved area restoration",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "saved area restoration",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "saved area restoration",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "restored search missing",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "restored search missing",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "restored search missing",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "restored search missing",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "restored search missing",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "restored search changed",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "restored search changed",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "restored search changed",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "restored search changed",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "restored search changed",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "restored search malformed",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "restored search malformed",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "restored search malformed",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "restored search malformed",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "restored search malformed",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "repeated saved route selection",
+      "browser": "chromium-desktop",
+      "run": "20261224T050630.263638Z"
+    },
+    {
+      "test": "repeated saved route selection",
+      "browser": "firefox-desktop",
+      "run": "20261224T051623.686244Z"
+    },
+    {
+      "test": "repeated saved route selection",
+      "browser": "webkit-desktop",
+      "run": "20261224T052104.579370Z"
+    },
+    {
+      "test": "repeated saved route selection",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062116.211078Z"
+    },
+    {
+      "test": "repeated saved route selection",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T061527.493066Z"
+    },
+    {
+      "test": "keyboard public selection",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "keyboard public selection",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "keyboard public selection",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "keyboard public selection",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "keyboard public selection",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "high DPR viewport",
+      "browser": "chromium-desktop",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "high DPR viewport",
+      "browser": "firefox-desktop",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "high DPR viewport",
+      "browser": "webkit-desktop",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "high DPR viewport",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "high DPR viewport",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "location stale",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location stale",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location stale",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location stale",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location stale",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location future",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location future",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location future",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location future",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location future",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location inaccurate",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location inaccurate",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location inaccurate",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location inaccurate",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location inaccurate",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location invalid",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location invalid",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location invalid",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location invalid",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location invalid",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location clear",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location clear",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location clear",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location clear",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "location clear",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "permission revocation",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "permission revocation",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "permission revocation",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "permission revocation",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "permission revocation",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "real graphics context loss",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "real graphics context loss",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "real graphics context loss",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "real graphics context loss",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "real graphics context loss",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "unsupported graphics",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "unsupported graphics",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "unsupported graphics",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "unsupported graphics",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "unsupported graphics",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "reduced motion forced colours",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "reduced motion forced colours",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "reduced motion forced colours",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "reduced motion forced colours",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "reduced motion forced colours",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "slow network keeps",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "slow network keeps",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "slow network keeps",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "slow network keeps",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "slow network keeps",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "dropped and stalled requests",
+      "browser": "chromium-desktop",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "dropped and stalled requests",
+      "browser": "firefox-desktop",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "dropped and stalled requests",
+      "browser": "webkit-desktop",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "dropped and stalled requests",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "dropped and stalled requests",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T063958.057160Z"
+    },
+    {
+      "test": "controls, status regions",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "controls, status regions",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "controls, status regions",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "controls, status regions",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "controls, status regions",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "text meets contrast",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "text meets contrast",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "text meets contrast",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "text meets contrast",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "text meets contrast",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "Devanagari and Kannada",
+      "browser": "chromium-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "Devanagari and Kannada",
+      "browser": "firefox-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "Devanagari and Kannada",
+      "browser": "webkit-desktop",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "Devanagari and Kannada",
+      "browser": "chromium-android-emulated",
+      "run": "20261224T062742.099330Z"
+    },
+    {
+      "test": "Devanagari and Kannada",
+      "browser": "webkit-ios-emulated",
+      "run": "20261224T062742.099330Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261224T002152.230119Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P12-T003 layer state and public filters survive complete workflows with real identities and edit return",
+      "error": "TimeoutError: locator.click: Timeout 25000ms exceeded."
+    },
+    {
+      "run": "20261223T234330.951851Z",
+      "browser": "webkit-desktop",
+      "test": "original P12-T004 copies safe view links and checks current destination authority",
+      "error": "TimeoutError: locator.selectOption: Timeout 12000ms exceeded."
+    },
+    {
+      "run": "20261224T001643.539475Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P12-T004 copies safe view links and checks current destination authority",
+      "error": "Error: expect(received).toEqual(expected) // deep equality"
+    },
+    {
+      "run": "20261224T002509.013260Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P12-T004 copies safe view links and checks current destination authority",
+      "error": "Error: browserContext.newPage: Target page, context or browser has been closed"
+    },
+    {
+      "run": "20261223T223551.815209Z",
+      "browser": "chromium-desktop",
+      "test": "original P06-T018 compares public filters and private access to the fixture oracle",
+      "error": "Error: expect(received).toEqual(expected) // deep equality"
+    },
+    {
+      "run": "20261223T224309.920527Z",
+      "browser": "chromium-desktop",
+      "test": "original P06-T018 compares public filters and private access to the fixture oracle",
+      "error": "Error: expect(received).toBe(expected) // Object.is equality"
+    },
+    {
+      "run": "20261223T234609.421132Z",
+      "browser": "webkit-desktop",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "TimeoutError: locator.click: Timeout 6000ms exceeded."
+    },
+    {
+      "run": "20261224T003224.169205Z",
+      "browser": "webkit-desktop",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: browserContext.newPage: Target page, context or browser has been closed"
+    },
+    {
+      "run": "20261224T004316.861854Z",
+      "browser": "webkit-desktop",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261224T001817.878239Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "TimeoutError: locator.click: Timeout 6000ms exceeded."
+    },
+    {
+      "run": "20261224T003256.347619Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: expect(locator).toBeVisible() failed"
+    },
+    {
+      "run": "20261224T004415.151647Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T002529.807958Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: browserContext.newPage: Target page, context or browser has been closed"
+    },
+    {
+      "run": "20261224T003410.472158Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: P06-T029: style rebuild must not accumulate owned application DOM listeners"
+    },
+    {
+      "run": "20261224T004526.863473Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery",
+      "error": "Error: browserContext.newPage: Target page, context or browser has been closed"
+    },
+    {
+      "run": "20261223T223747.181182Z",
+      "browser": "chromium-desktop",
+      "test": "original P12-T002 selection persists across style changes and reload",
+      "error": "TimeoutError: locator.click: Timeout 25000ms exceeded."
+    },
+    {
+      "run": "20261223T224347.020364Z",
+      "browser": "chromium-desktop",
+      "test": "original P12-T002 selection persists across style changes and reload",
+      "error": "Error: road_metadata overlay at streets"
+    },
+    {
+      "run": "20261223T230806.969904Z",
+      "browser": "chromium-desktop",
+      "test": "original P12-T002 selection persists across style changes and reload",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261224T000343.896113Z",
+      "browser": "chromium-desktop",
+      "test": "original P12-T002 selection persists across style changes and reload",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261224T002619.595922Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P12-T002 selection persists across style changes and reload",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T224539.941709Z",
+      "browser": "chromium-desktop",
+      "test": "real Java sign-in saves and reloads a private area then clears access across tabs",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261223T230903.847426Z",
+      "browser": "chromium-desktop",
+      "test": "real Java sign-in saves and reloads a private area then clears access across tabs",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261224T000446.988473Z",
+      "browser": "chromium-desktop",
+      "test": "real Java sign-in saves and reloads a private area then clears access across tabs",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261224T021930.531396Z",
+      "browser": "chromium-android-emulated",
+      "test": "real native directions save exact private paths and road notes through Java authority",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T023023.850647Z",
+      "browser": "chromium-android-emulated",
+      "test": "real native directions save exact private paths and road notes through Java authority",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T022329.494867Z",
+      "browser": "webkit-ios-emulated",
+      "test": "real native directions save exact private paths and road notes through Java authority",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T023051.574507Z",
+      "browser": "webkit-ios-emulated",
+      "test": "real native directions save exact private paths and road notes through Java authority",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261223T235038.405783Z",
+      "browser": "webkit-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261224T002813.111739Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "Error: browserContext.newPage: Target page, context or browser has been closed"
+    },
+    {
+      "run": "20261223T231121.948612Z",
+      "browser": "chromium-desktop",
+      "test": "real sign-in and sign-out hold the same cookie, proof and cross-tab boundaries in every engine",
+      "error": "Error: expect(locator).toBeVisible() failed"
+    },
+    {
+      "run": "20261223T233426.003737Z",
+      "browser": "firefox-desktop",
+      "test": "original P15-T016 Identity outage fails closed and recovers on the owned stack",
+      "error": "Error: expect(locator).toBeVisible() failed"
+    },
+    {
+      "run": "20261224T032114.361449Z",
+      "browser": "chromium-desktop",
+      "test": "long session retains saved route and draft through style remount and native context recovery",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T032512.211465Z",
+      "browser": "chromium-desktop",
+      "test": "long session retains saved route and draft through style remount and native context recovery",
+      "error": "Error: expect(received).toBeLessThanOrEqual(expected)"
+    },
+    {
+      "run": "20261224T031545.832063Z",
+      "browser": "chromium-desktop",
+      "test": "selected public tile is refetched on style recreation and link opening",
+      "error": "Error: expect(locator).not.toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T052544.981310Z",
+      "browser": "chromium-android-emulated",
+      "test": "private saved path uses current native store and survives style and reload without entering a link",
+      "error": "Error: expect(received).toBe(expected) // Object.is equality"
+    },
+    {
+      "run": "20261224T053410.953990Z",
+      "browser": "webkit-ios-emulated",
+      "test": "private saved path uses current native store and survives style and reload without entering a link",
+      "error": "Test timeout of 120000ms exceeded."
+    },
+    {
+      "run": "20261224T031545.832063Z",
+      "browser": "chromium-desktop",
+      "test": "hostile oversized duplicate and stale public links recover without arbitrary fetches",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261224T031545.832063Z",
+      "browser": "chromium-desktop",
+      "test": "saved area restoration rechecks its reference without replacing a new draft and keeps metadata out of links",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261224T031545.832063Z",
+      "browser": "chromium-desktop",
+      "test": "restored search missing detail clears selection and recovers safely",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261224T031545.832063Z",
+      "browser": "chromium-desktop",
+      "test": "restored search changed detail clears selection and recovers safely",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261224T031545.832063Z",
+      "browser": "chromium-desktop",
+      "test": "restored search malformed detail clears selection and recovers safely",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261223T223949.676043Z",
+      "browser": "chromium-desktop",
+      "test": "real graphics context loss restore and repeated retry retain route results and area draft",
+      "error": "Error: expect(received).toBeGreaterThan(expected)"
+    },
+    {
+      "run": "20261223T223949.676043Z",
+      "browser": "chromium-desktop",
+      "test": "reduced motion forced colours and large layout retain labels focus and touch targets",
+      "error": "Error: expect(locator).toBeVisible() failed"
+    },
+    {
+      "run": "20261224T062742.099330Z",
+      "browser": "chromium-desktop",
+      "test": "dropped and stalled requests are reported in readable words and a retry recovers",
+      "error": "Error: expect(received).toMatch(expected)"
+    },
+    {
+      "run": "20261224T062742.099330Z",
+      "browser": "chromium-android-emulated",
+      "test": "dropped and stalled requests are reported in readable words and a retry recovers",
+      "error": "Error: expect(received).toMatch(expected)"
+    },
+    {
+      "run": "20261223T223949.676043Z",
+      "browser": "chromium-desktop",
+      "test": "controls, status regions and landmarks are named and announcements reuse their live region",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    },
+    {
+      "run": "20261223T230712.253782Z",
+      "browser": "chromium-desktop",
+      "test": "controls, status regions and landmarks are named and announcements reuse their live region",
+      "error": "Error: <div role=\"status\" aria-live=\"polite\" class=\"sr-only\"></div>"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261223T230415.041457Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T232100.940869Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T234220.466653Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T001515.973656Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021502.198313Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T230527.591338Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T232222.652904Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021150.887822Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021245.686230Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021349.426265Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T000759.989917Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T000905.788165Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T001020.357993Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T001120.909464Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T001228.711873Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T230715.363863Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T232534.015754Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T020812.193715Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T020915.064488Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021001.226358Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T023122.276646Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T232642.227802Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T234701.557138Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T001859.599913Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021621.044700Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021802.206104Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T232841.791516Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T234857.702730Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021844.890122Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022237.731452Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T230948.575709Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T233004.850465Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T235004.158628Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T024211.708710Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T024236.370471Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T231012.768790Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T233047.952459Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021052.623599Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T002048.884235Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021120.236008Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T231043.910242Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T233138.815061Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T235120.629550Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T021955.586494Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022356.534364Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T231105.221240Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T233219.430140Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T235141.107676Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022008.787595Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022411.450453Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T000531.122184Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T233251.061668Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T235155.538275Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022016.412708Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022420.169557Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T231227.010529Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/session-security.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022709.143749Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261223T235300.023194Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T022048.063977Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T023327.364824Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/map/useMapInstance.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ],
+    "20261224T050630.263638Z": [
+      "tests/e2e/workflows/flows.spec.ts"
+    ],
+    "20261224T051623.686244Z": [
+      "tests/e2e/workflows/flows.spec.ts"
+    ],
+    "20261224T052104.579370Z": [
+      "tests/e2e/workflows/flows.spec.ts"
+    ],
+    "20261224T062116.211078Z": [],
+    "20261224T061527.493066Z": [],
+    "20261224T062742.099330Z": [
+      "tests/e2e/compatibility/client.spec.ts"
+    ],
+    "20261224T063958.057160Z": []
+  },
+  "earlier_receipt": "evidence/P12/P12-T029/manifest.json",
+  "limitations": [
+    "Some runs used the rebuilt page before the two branches were merged; it differs from this one in map/camera.ts, map/postal.ts, map/useCamera.ts, map/useMapInstance.ts, search/SearchLevel.tsx, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+    "The workflow and compatibility suites use fixed test accounts and stored answers of the search and PIN services."
+  ]
+}

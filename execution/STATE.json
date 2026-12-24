@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T03:08:01.486083+00:00",
+  "updated_at_utc": "2026-12-24T06:42:15.510236+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -45273,11 +45273,16 @@
       "previous_state": null
     },
     "P12-T029": {
-      "status": "out_of_date",
-      "evidence_path": "evidence/P12/P12-T029/manifest.json",
-      "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
-      "run_id": "20261222T072503.107836Z",
-      "previous_state": null
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T029/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers, run on claude/signed-in-checks-e662c9, the workflow and compatibility suites on this branch.",
+      "run_id": "20261224T063958.057160Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "evidence_path": "evidence/P12/P12-T029/manifest.json",
+        "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
+        "run_id": "20261222T072503.107836Z"
+      }
     },
     "P06-T018": {
       "status": "passed",

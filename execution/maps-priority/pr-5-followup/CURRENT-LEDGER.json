@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 485,
-  "new_passed": 189,
-  "remaining": 22,
+  "current_passed": 486,
+  "new_passed": 190,
+  "remaining": 21,
   "production_ready": false,
   "rows": [
     {
@@ -6291,7 +6291,7 @@
       "title": "Chromium Firefox WebKit workflow compatibility",
       "owner": "OG25",
       "group": "browser_scope_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T029",
         "phase_id": "P12",
@@ -6369,8 +6369,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the five-browser journeys ran on the old page. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers, run on claude/signed-in-checks-e662c9, the workflow and compatibility suites on this branch. Some runs used the rebuilt page before the two branches were merged; it differs from this one in map/camera.ts, map/postal.ts, map/useCamera.ts, map/useMapInstance.ts, search/SearchLevel.tsx, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images. The workflow and compatibility suites use fixed test accounts and stored answers of the search and PIN services.",
+      "verified_receipt": "evidence/P12/P12-T029/rebuilt-page/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -6379,7 +6379,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -15154,7 +15154,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T03:08:01.486083+00:00",
+  "updated_at_utc": "2026-12-24T06:42:15.510236+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
