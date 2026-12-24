@@ -159,14 +159,16 @@ Deploy receipt `20261224T163344Z-deploy.json`: passed, 147 s. Two samples about 
 in the 3 minutes answered. Valhalla was replaced at 16:32:24Z and started at 16:32:34Z; the release service that directions need started at 16:32:41Z.
 
 - The running engine has `timeout_seconds` 60 and a different `libprime_server.so.0.12.0` from the one before. No limit hit, no restart.
-- Directions: 2.9 km, 143 km and 569 km answered in 0.7 to 2.1 s. Bengaluru to Delhi is refused (`ROUTE_ACCESS_REJECTED`) after 12 s, as it was on
-  13 December (P13-T011 DECISIONS). Not caused by this change.
+- Directions: 2.9 km, 143 km and 569 km answered in 0.7 to 2.1 s. Bengaluru to one point in New Delhi is refused (`ROUTE_ACCESS_REJECTED`) after 12 s.
+  The refusal is as old as 13 December (P13-T011 DECISIONS), when it took 2.9 s. The extra time is not from this change but from `b8540cc9f`
+  (CP-146), which searches again from the nearest open roads. The recorded Delhi to Bengaluru route answers in 2.3 s with its recorded 2,172,322 m (25 December).
 - Watched for ten minutes (11 readings): 12 services up, none unhealthy, no restart, no limit hit, over 20 GiB available.
 - Valhalla held 101 MiB after the start and 530 after the first requests, about what the engine before held (533). In the minute of the long routes above, the
   refused 2,000 km one among them, it rose to 1,617 MiB (peak 1,747 of 3,072 with file cache) and then stayed flat for six minutes. The Delhi to Bengaluru route
   raised it the same way on 13 December (P13-T011 DECISIONS): route working memory that is kept for reuse, not the leak.
 - The four images from before are still on the server, so a rollback does not depend on the registry, where they are deleted. Not rehearsed.
-- Journeys: all 23 checks on Chromium passed. Safari and Firefox were not run (not installed on the Mac).
+- Journeys: all 23 checks on Chromium passed. The full set of 32, with Firefox and the iPhone view in WebKit, passed on 25 December
+  (`staging_main_checks.mjs` with `PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers`).
 
 ## Shipping it
 

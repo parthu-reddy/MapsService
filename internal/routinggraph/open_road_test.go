@@ -77,6 +77,25 @@ func TestEachStepAsksForLargerRoads(t *testing.T) {
 	}
 }
 
+// Every class often names the same road. A route across India takes about a second a search, so asking it again from there
+// only delays the same refusal; a class that names another road is still searched.
+func TestTheSameOpenRoadsAreSearchedOnce(t *testing.T) {
+	other := strings.ReplaceAll(nearbyRoads, "12.97,", "12.9705,")
+	for name, c := range map[string]struct {
+		locates []string
+		routes  int32
+	}{
+		"the same roads each time":       {[]string{nearbyRoads, nearbyRoads, nearbyRoads}, 2},
+		"another road in the last class": {[]string{nearbyRoads, nearbyRoads, other}, 3},
+		"back to an earlier road":        {[]string{nearbyRoads, other, nearbyRoads}, 3},
+	} {
+		f, r := openRoadPool(t, 9, c.locates...)
+		if _, e := r.Directions(context.Background(), parkStops, ProfileOptions{Profile: "car"}); !errors.Is(e, ErrNoNearbyRoad) || f.routes.Load() != c.routes || len(f.asked) != 3 {
+			t.Error(name, e, f.routes.Load(), len(f.asked))
+		}
+	}
+}
+
 func TestAFurtherSearchNeverMakesTheAnswerWorse(t *testing.T) {
 	far := strings.NewReplacer("12.97,", "12.9,", "12.969,", "12.9,").Replace(nearbyRoads)
 	private := strings.NewReplacer(`"way_id":3`, `"way_id":1`, `"way_id":4`, `"way_id":2`).Replace(nearbyRoads)
@@ -89,7 +108,7 @@ func TestAFurtherSearchNeverMakesTheAnswerWorse(t *testing.T) {
 		"only private roads":      {1, private, 1},
 		"the engine fails":        {1, "", 1},
 		"an answer cut short":     {1, `[{"edges":[]}]`, 1},
-		"no route from there too": {9, nearbyRoads, 4},
+		"no route from there too": {9, nearbyRoads, 2},
 	} {
 		f, r := openRoadPool(t, c.refuses, c.locates)
 		if _, e := r.Directions(context.Background(), parkStops, ProfileOptions{Profile: "car"}); !errors.Is(e, ErrNoNearbyRoad) || f.routes.Load() != c.routes {

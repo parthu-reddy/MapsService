@@ -6195,6 +6195,10 @@ Prevention rules:
 - The engine does not know the original-source access rules. Ask it for candidates (`/locate`) and choose among them with those rules.
 - Try a routing change on the pinned India graph with real places before trusting it. The fixtures have no private grounds.
 - A further attempt must not replace a clear refusal with an outage code (`TestAFurtherSearchNeverMakesTheAnswerWorse`).
+- Count what a refusal costs, not only a success. On 24 December 2026 Bengaluru to one point in New Delhi (28.614, 77.209, among the closed
+  roads of Raisina Hill) was refused after 12 searches and 11 to 12 s on the live site; before this change such a refusal took 3 searches and
+  2.9 s. The road classes named the same roads again and each was searched anew. The same roads are now searched once
+  (`TestTheSameOpenRoadsAreSearchedOnce`): 6 searches on the pinned India graph.
 
 ## CP-147: The first search for a name can wait for the disk although every repeat is fast
 
