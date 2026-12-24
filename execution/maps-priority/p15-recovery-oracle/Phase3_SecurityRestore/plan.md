@@ -14,7 +14,7 @@ The original preconditions and how staging meets them:
 | Fence for protected serving, public immutable assets available | `MAPS_RECOVERY_MODE=fenced`, four scopes; the public paths are probed in every matrix |
 | Administrator reapproval defined | The user's signed list (R4), `scripts/recovery/reapprove.py`. It needs their public key in `config/operator/recovery-approver.pub`, and an edge release that has it |
 
-R1 is adopted and R6 is built (24 Dec 2026). R4 is built but has not been run against a database copy yet. A pass needs that proof, the user's key and R5. Running it
+R1 is adopted and R6 is built (24 Dec 2026). R4 is built and passed the isolated drill. A pass here needs an edge release with it, the user's key and R5. Running it
 earlier still yields current evidence for every other gate. Whether to run before the decisions is the user's call: a
 second run of record after the decisions would need a new RUN and its own justification.
 

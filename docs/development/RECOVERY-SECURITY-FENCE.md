@@ -221,8 +221,9 @@ journal look older than the newest event, and an automatic start would open
 scopes nobody had reviewed.
 
 State on 24 December 2026: the rules are covered by unit tests and by the database case
-`ASignedApprovalStandsInForLostHistory`. The plan's SQL and the edge step have not
-yet run against a database or a container.
+`ASignedApprovalStandsInForLostHistory`. The isolated
+`fence` drill (20261224T030717Z) used all of it on two edges, with a throwaway
+key. It has not run on the server.
 
 ## Drill commands
 

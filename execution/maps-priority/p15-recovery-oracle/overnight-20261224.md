@@ -11,7 +11,7 @@ are written out here. "Isolated" means an owned copy of the server stack on the 
 |---|---|---|
 | XC-T020 | **Every original step and assertion passed**, in the isolated recovery environment the procedure asks for | The ledger owner's review of the limits below |
 | P15-T011 | **Every step passed at fixture size**: useful service back 217 s after the declared loss (limit 14400 s) | The time to bring back the real map data, search and routing files. Fixtures cannot show it |
-| P15-T031 | Passed except step 5 | The administrator's approval when the security history is lost is built and unit-tested, not yet drilled ([HANDOVER.md](HANDOVER.md)) |
+| P15-T031 | **Every step passed** in the isolated environment, step 5 included | Control withdrawal was shown with fixed people, not sign-in (no product route). The live run needs the user's yes, their approval key and a release |
 | P15-T008 | No private data in any log or metric, isolated or live | The user has not adopted a retention policy, which is the precondition |
 | P15-T020 | Redirects, ranges, cookies, proxy path, bad certificates and internal renewal passed | The expiry alert (R8), a bad origin certificate behind Cloudflare (R9), and the two live findings below |
 | P15-T030 | The restore with the newest edits passed as a rehearsal | It must run last, after the other core procedures close |
@@ -95,7 +95,6 @@ Everything in the XC-T020 table, and:
   instances and two routes show it withdrawn. Without history it stays closed. The product mounts no routing-control
   decisions yet, so this uses the domain code with fixed people, not sign-in.
 
-Missing: the drill of step 5, an administrator's approval of named resources when history is lost ("Step 5" below).
 R5 (a publisher and a control on staging) blocks only a run on the live server.
 
 **The live run**, only on the user's yes. It replaces the staging database with a copy taken a minute earlier. Private
@@ -104,27 +103,45 @@ again. No load run may be active. The commands are in
 [Phase 3](Phase3_SecurityRestore/plan.md), without the former 15-minute wait. Step 5 adds a second restore of the same copy and the
 time the user needs to decide, so private features stop for longer than those 8 minutes.
 
-### Step 5, continued on 24 December (no Docker proof yet)
+### Step 5, finished on 24 December
 
-The user decided R4: only the user may approve. Built: the edge accepts an approval file only when it is signed by the
-approver's SSH key, is at most a day old and lists every open grant, publication and approved account of this exact
-database. What is not kept is closed through its own domain. The journal records the gap, so changes made after a loss
-no longer make the journal look complete for a scope nobody approved. Unit tests and the database integration case
-`ASignedApprovalStandsInForLostHistory` pass (`make controls-test`, run 20261224T012803Z; that run ended failed only because the
-probe expected 11 cases and there are now 12). The count is corrected. All 12 cases passed
-again in the next run, which failed with `unrelated resource disappeared` because another session's container stopped. A
-clean run of the probe is still to do.
+The user decided R4: only the user may approve. The edge accepts an approval file only when it is signed by the approver's SSH key, is
+at most a day old and lists every open grant, publication and approved account of this exact database. What is not kept is closed
+through its own domain. The journal records the gap, so changes made after a loss do not make it look complete for a scope nobody approved.
 
-Later on 24 December, without Docker:
+- **Database cases:** `make controls-test` run 20261224T030415Z passed, 12 of 12, with `ASignedApprovalStandsInForLostHistory`. The two
+  runs before it had ended failed for other reasons (the case count, and another session's container stopping).
+- **Drill:** `fence` run 20261224T030717Z passed at its first attempt, at commit `8b655eaff`, on two edges:
+  - Without the journal, 14 protected paths, plain and conditional, stayed closed for 14 s (24 refusals, all `journal_coverage`).
+  - The plan listed 5 open items and 7 accounts, all set to close. A signed list with one account missing opened nothing
+    (`approval_incomplete`) and changed no ledger.
+  - The full list closed 3 items (the viewer's grant and both notes) and kept 2. All 8 scopes opened by `reapproval`, 3.1 s after
+    the start request. Two edges closed each item once.
+  - Old sessions were dead. After new sign-ins the viewer got 404, the kept grant worked, both notes were gone from the public
+    answers, and an export waiting since before the loss was refused.
+  - A restart without the approval opened by `history` and added no event.
+  - T0 was restored again and Variant A passed as before. Useful service was back 80 s after the incident, approval included.
+- **Planted faults:** 33 of 33 caught for the approval (`p15_reapproval.json`) and 33 of 33 in the older specification.
 
-- The new tests were seen to fail with their rule removed: 33 of 33 planted faults caught
-  (`mutate.py tests/deploy/mutations/p15_reapproval.json`), among them `History.Unproven`, the ledger digest and the unlisted grant.
-  These use a stand-in for the database, so they test the rules and not the SQL.
-- `scripts/recovery/reapprove.py` (`plan`, `sign`), `staging_restore.py edge approved` and `restore --again`, the drill's
-  Variant B with the approval, and the recorder's gate are written. A file signed by the Python command loads in the Go code.
-- The 33 faults of the older specification are still caught. One of the former 34 (`reapproval_claimed`) went away with the blocked gate it
-  tested; the new gate has four of its own.
-- **Not run:** the plan's SQL, the edge step on real containers, and the drill. [HANDOVER.md](HANDOVER.md) has the commands.
+## P15-T031 and XC-T020 by original assertion
+
+"Shown" means observed on the isolated stack with synthetic records. The owner of the ledger decides whether that closes a row.
+
+| P15-T031 assertion | Result | Evidence and limit |
+|---|---|---|
+| A restore within the loss limit is not proof; nothing stale opens before reconciliation | Shown | Variant B before the approval |
+| Public immutable map keeps serving, without private content | Shown | Map, style, tile and capabilities answered 200 while 14 protected paths and directions were refused |
+| Variant A applies lost changes once and in order, on all instances, caches and queued jobs | Shown, controls in part | `fence` for grants, notes and jobs on two edges. Control withdrawal only in `probe.py`, with the domain code and fixed people: the product mounts no control decisions |
+| Old sessions and credentials end; sign-in alone revives nothing | Shown | Ended by both restores; checked after the approval and after Variant A. IdentityService's own session list is not touched |
+| Only verified scopes reopen; a repeat changes nothing | Shown | Second reconciliation and the restart after the approval added no event |
+| Variant B needs explicit approval with current authority; what is unresolved stays closed | Shown | The approval steps above. The signer was a throwaway key, not the user. An item that is not kept is revoked or withdrawn; a scope that is not fully listed stays closed |
+| Evidence of lost updates, restore point, checksums, scope timing, probes; separate times | Shown | Receipt 20261224T030717Z: loss 1.7 s, database restore 4.3 s, reconciliation 0.8 s, approval 28.5 s, useful service 80 s |
+
+| XC-T020 assertion | Result | Evidence and limit |
+|---|---|---|
+| No stale grant or withdrawal opens anything; unknown history needs ended credentials and approval; public map independent | Shown | As above, now including the approval branch |
+| Public, editor, revoked and saved-road-note journeys after the restore | Shown | After the approval, after Variant A and in normal mode |
+| Measured loss and recovery time meet the adopted limits, or fail explicitly | Shown for the drill | 1.7 s and 80 s against 3900 s and 14400 s. On the server the loss limit is not met today (hourly backup off, R2) |
 
 ## P15-T008
 
@@ -208,6 +225,8 @@ Read from their original texts and human-task files. Nothing was run for them.
 | probe 225120Z, 225354Z | failed: a saved input, then an old engine image, not on the Mac |
 | probe 225500Z, 225521Z | failed: `preexisting_resource_changed`, other containers changed beside it; in 225500Z the tool was also edited while it ran (`input_drift`) |
 | probe 225806Z | passed |
+| controls-test 20261224T030415Z | passed, 12 of 12 |
+| fence 20261224T030717Z | passed, with the approval, at its first attempt; load 3, 58% memory free |
 | planted defects | 34 of 34 caught (`mutate.py tests/deploy/mutations/p15_recovery.json`) |
 
 One product behaviour to know: soon after IdentityService starts, a sign-in can fail with 503 and work on the next try. It was
@@ -218,6 +237,8 @@ seen on this Mac, which was under load for part of the night; it was not measure
 | Receipt under `evidence/P15/` | SHA-256 |
 |---|---|
 | `isolated-recovery/20261223T231307Z-fence/receipt.json` | `6fc046320333f26cc0ce22b551755827af919d33cec9ae1f160ba0bbf5c019a8` |
+| `isolated-recovery/20261224T030717Z-fence/receipt.json` | `358fa5acf934afee095620fe85c3c3768779b4468f4184d0abf7af4a0e1a0725` |
+| `../P05/controls-runs/20261224T030415.689046Z/report.json` | `de5fb4d1eea7e36307b472bad0fee183678578ddc7c58b65dbedd2b763cbe439` |
 | `isolated-recovery/20261223T235309Z-rebuild/receipt.json` | `fdf5fb3e08429a6d2060b72e6db6e9dcc3f96b97668f8bd3cbf1428afd7b9c9a` |
 | `isolated-recovery/20261223T225120Z-logs/receipt.json` | `bc4034d1c5f4db4ce5d5a87dcde3daa38da116145eb5bc57b7c52db9e6aab585` |
 | `isolated-recovery/20261223T230207Z-certificates/receipt.json` | `3d0f7460edada85be1972dfe292557e93f5613f29caa0d823665ee917a3e6f73` |
