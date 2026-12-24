@@ -69,6 +69,12 @@ func runPublicationBrowser(t *testing.T, repo areas.Repository, v *areas.Validat
 			_ = json.NewEncoder(w).Encode(map[string]string{"status": "owned-publication-ready"})
 			return
 		}
+		// Studio opens for a signed-in account only, so the page is given the fixture's one. This is not Java
+		// authentication: publishing is decided by the owned grants above.
+		if r.URL.Path == "/api/v1/auth/session" {
+			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": "owned-fixture", "csrf": strings.Repeat("a", 43), "expires_at": time.Now().Add(time.Hour).UTC().Format(time.RFC3339)})
+			return
+		}
 		if r.URL.Path == "/api/v1/areas/_publication-fixture" {
 			_ = json.NewEncoder(w).Encode(map[string]string{"area_id": candidate.ResourceID, "public_record_id": publicRecord, "private_record_id": privateRecord})
 			return

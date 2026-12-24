@@ -106,7 +106,8 @@ if(process.env.MAPS_ROAD_CLOSED_EDGE==='owned')test('single closed physical edge
  await editor.getByLabel('Metadata attributes JSON',{exact:true}).fill('{"closed":true,"exact":0.12345678901234567890123456789}');
  await editor.getByLabel('Metadata sources JSON',{exact:true}).fill('["self-authored closed-loop browser source"]');
  await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(editor.getByLabel('Metadata revision',{exact:true})).toContainText('revision 1 · draft');
- await chooseStyle(page,'Dark','studio');await ready(page);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);
+ // Choosing a style leaves Studio, which returns the map to the public view, about 6 km from this road.
+ await chooseStyle(page,'Dark','studio');await ready(page);for(let i=0;i<3;i++){await page.locator('.map-canvas canvas').focus();await page.keyboard.press('-');await ready(page);}await expect.poll(()=>pixels(page)).toBeGreaterThan(30);
  await page.reload();await ready(page);await roadTool(page);await expect(status(page)).toContainText('Saved section restored from reference.');await expect(page.getByLabel('Saved section reference',{exact:true})).toHaveValue(reference);await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(exact!);await inspect(page);
  await button(page,'Refresh roads').click();await page.getByLabel('Road catalogue',{exact:true}).selectOption(full.selection.road_id);await button(page,'Load road').click();await expect(status(page)).toContainText('Road loaded.');
  await page.getByLabel('Road scope',{exact:true}).selectOption('point');await page.getByLabel('Road start percent',{exact:true}).fill('0');await button(page,'Select road point').click();const seamStart=await preview(page);
