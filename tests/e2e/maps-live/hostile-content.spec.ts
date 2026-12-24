@@ -30,11 +30,16 @@ test('original XC-T022 adversarial literals across current product representatio
   routing_image:image
  };
  const requests:string[]=[];
+ // The front door's log outlives a run. Count from this run's own control request, and every line after it, so an earlier
+ // run's request is not counted and no number of later lines can push a hostile fetch out of view.
+ const control='?run='+randomUUID(),begun=new Date(Date.now()-60000).toISOString();
  const canaryHits=async()=>{
-  const output=await command(['logs','--tail','25',project+'-proxy-1'],true);
-  return output.split('\n').filter(line=>{
-   try{return new URL(JSON.parse(line)?.request?.uri,origin).pathname===canaryPath;}catch{return false;}
-  }).length;
+  const output=await command(['logs','--since',begun,project+'-proxy-1'],true);
+  const fetched=output.split('\n').flatMap(line=>{
+   try{const url=new URL(JSON.parse(line)?.request?.uri,origin);return url.pathname===canaryPath?[url.search]:[];}catch{return [];}
+  });
+  const first=fetched.indexOf(control);
+  return first<0?0:fetched.length-first;
  };
  let observing=false;
  let anonymous:BrowserContext|undefined;
@@ -58,7 +63,7 @@ test('original XC-T022 adversarial literals across current product representatio
   expect(requests).toEqual([]);
  };
  try {
-  expect((await context.request.get(origin+canaryPath)).status()).toBe(204);
+  expect((await context.request.get(origin+canaryPath+control)).status()).toBe(204);
   await expect.poll(canaryHits).toBe(1);
   const owner=await authenticate(context,phone);
   watch(page);

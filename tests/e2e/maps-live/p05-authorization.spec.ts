@@ -113,8 +113,26 @@ async function provePublisher(publisher:Actor,otpOnly:Actor){
  expect(published.status()).toBe(200);
  const committed=await state();
  expect(committed.split('|').slice(2)).toEqual(['public','published']);
+ await withdraw(publisher,id,published);
  return {otp_only:denied.status(),otp_and_password:published.status(),publication:committed.split('|')[3],
   request_ids:[requestID(denied),requestID(published)]};
+}
+// A published road note is public to every later journey on the same stack, so a fixture takes back what it published.
+async function withdraw(publisher:Actor,id:string,answer:APIResponse){
+ const etag=answer.headers()['etag'];expect(etag).toBeTruthy();
+ const withdrawn=await publisher.ctx.request.post(origin+'/api/v1/road-metadata/records/'+id+'/withdraw',{
+  data:{},headers:mutationHeaders(publisher.csrf,origin,{'If-Match':etag,'X-Change-Reason':'P05 fixture cleanup'})});
+ expect(withdrawn.status()).toBe(200);
+ expect(await scalar(`SELECT visibility,publication FROM routing.resource_authorities WHERE id='${id}'`)).toBe('private|draft');
+}
+// What a run that stopped early left published, withdrawn the same way.
+async function withdrawLeft(publisher:Actor){
+ const left=await scalar(`SELECT coalesce(string_agg(a.id::text,','),'') FROM routing.resource_authorities a WHERE a.kind='metadata' AND a.visibility='public'
+  AND (a.owner_subject='${publisher.subject}' OR EXISTS(SELECT 1 FROM routing.resource_grants g WHERE g.resource_id=a.id AND g.subject='${publisher.subject}' AND 'publish'=ANY(g.permissions)))`);
+ for(const id of left.split(',').filter(Boolean)){
+  const record=await publisher.ctx.request.get(origin+'/api/v1/road-metadata/records/'+id);expect(record.status()).toBe(200);
+  await withdraw(publisher,id,record);
+ }
 }
 async function saveSection(actor:Actor){
  const road='71000000-0000-4000-8000-000000000001';
@@ -515,6 +533,7 @@ test.describe('original P05 shared actors',()=>{
   expect(publisher.subject).toBe(expected.subject);
   expect(otpOnly.subject).toBe(publisher.subject);
   await provision(publisher.subject,'publisher');
+  await withdrawLeft(publisher);
   const revokedCtx=await open(),revoked=await authenticate(revokedCtx,25,'revoked');await provision(revoked.subject,'viewer');
   expect(new Set([A.subject,B.subject,viewer.subject,publisher.subject,revoked.subject]).size).toBe(5);
   // Resources: A-private, explicitly granted (viewer and revoked user), and public map data.
@@ -735,6 +754,7 @@ test.describe('original P05 shared actors',()=>{
     state:{draft,committed},audit:{operation:audit.operation,actor_hash_matches_publisher:true,revision:audit.revision,epoch:audit.epoch,contains_subject_or_content:false},
     public_projection:{before:{status:draftPublic.status,contains_note:false},after:{status:publicView.status,contains_note:true,contains_record_id:true,cache_control:publicView.cache_control,request_id:publicView.request_id},
      excluded:['author subject','editor subject','change reason','recorded_at']}});
+   await withdraw(P,id,published);
   }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
 
@@ -1917,7 +1937,9 @@ console.log(JSON.stringify(out));`;
    await page.getByLabel('Area longitude',{exact:true}).fill(String(edited));
    await page.getByRole('button',{name:'Apply area coordinate',exact:true}).click();
    const saveResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/areas/'+area.id&&r.request().method()==='PUT');
-   const refreshed=page.waitForResponse(async r=>new URL(r.url()).pathname.includes('/areas/overlay/')&&r.status()===200&&(await r.json()).features.some((f:{id:string;properties:{revision:number}})=>f.id===area.id&&f.properties.revision===2));
+   const refreshed=page.waitForResponse(async r=>new URL(r.url()).pathname.includes('/areas/overlay/')&&r.status()===200
+    // The page drops an overlay answer it no longer needs; its body cannot be read and it is not the one awaited.
+    &&!!(await r.json().catch(()=>null))?.features.some((f:{id:string;properties:{revision:number}})=>f.id===area.id&&f.properties.revision===2));
    await page.getByRole('button',{name:'Save area',exact:true}).click();
    const saved=await saveResponse;expect(saved.status()).toBe(200);const savedAt=Date.now();
    await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 2');
@@ -1927,6 +1949,7 @@ console.log(JSON.stringify(out));`;
    const ownerView=await ownerRead.json();expect(ownerView.revision).toBe(2);
    expect(JSON.stringify(JSON.parse(ownerView.document_json).geometry.coordinates)).toContain(String(edited));
    await page.getByRole('button',{name:'Close area studio',exact:true}).click();
+   await openLevel(page,'layers');
    await expect(privateChoice(page,area.id)).toContainText('revision 2');
    const visibleMs=Date.now()-savedAt;
    // Ungranted B stays denied exactly like an unknown ID; public bytes are unchanged.
@@ -2032,7 +2055,8 @@ console.log(JSON.stringify(out));`;
    await expect(privateChoice(pX,area.id)).toHaveCount(1,{timeout:15000});
    await expect.poll(()=>pinkPixels(pX),{timeout:15000}).toBeGreaterThan(10);
    await openOwnArea(pX,searchName,searchName);
-   await searchField(pX).fill(searchName);await expect(pX.getByRole('option').filter({hasText:searchName})).toHaveCount(1,{timeout:15000});
+   // The field still holds the name, and the same text again is no change, so the visitor clears it first.
+   await searchField(pX).fill('');await searchField(pX).fill(searchName);await expect(pX.getByRole('option').filter({hasText:searchName})).toHaveCount(1,{timeout:15000});
    // The search level keeps the opened area while other levels are shown, so it is read in the page and not only on screen.
    const matches=pX.locator('[data-level="results"]');
    await expect(matches.getByRole('article',{name:'Private area',exact:true})).toContainText(searchName);
@@ -2053,12 +2077,13 @@ console.log(JSON.stringify(out));`;
    expect(await pinkPixels(pX)).toBe(0);
    const clearedMs=Date.now()-expiry;expect(clearedMs).toBeLessThanOrEqual(8000);
    expect((await session(X)).authenticated).toBe(false);expect((await session(Y)).authenticated).toBe(false);
-   const expiredMessage=await pX.locator('body').innerText();
    mark('private_ui_cleared');
    // P08-T036: saving after expiry fails safely and creates nothing.
    const areasBefore=Number(await scalar('SELECT count(*) FROM spatial.area_records'));
    // After expiry Studio is closed altogether, so there is no control that could save.
    await openLevel(pX,'account');
+   // The account level carries the notice of the ended session; it is read before anyone signs in again.
+   const expiredMessage=await pX.locator('body').innerText();
    await expect(pX.getByRole('button',{name:'Open Studio',exact:true})).toHaveCount(0);
    const studio=pX.getByRole('dialog',{name:'Area studio'});
    await expect(pX.getByRole('button',{name:/^Save (as new )?area$/,includeHidden:true})).toHaveCount(0);
