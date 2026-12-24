@@ -248,14 +248,15 @@ class ValhallaEngine(unittest.TestCase):
         self.assertIsNotNone(memory)
         # Every graph reader fills its own cache (never synchronized: that crashed 3.9.3), and each thread holds a reader in
         # its loki and its thor stage, so slots x readers x cache must fit with room for the searches' working memory and
-        # the process: at least 1 GiB spare (two long national routes peaked at 1.91 GiB with 4 x 512 MiB caches).
+        # the process: at least 2 GiB spare. 1 GiB was too little: after the eight-hour soak of 24 December 2026 the engine
+        # reached its 2 GiB limit with 4 x 256 MiB caches (execution/maps-priority/p14-t007-oracle/VALHALLA-MEMORY.md).
         country = (ROOT/'internal/countryrouting/country.go').read_text()
         cache = re.search(r'^const ServingCacheBytes = 1 << (\d+)$', country, re.M)
         readers = re.search(r'^const ReadersPerEngineThread = (\d+)$', country, re.M)
         self.assertIsNotNone(cache)
         self.assertIsNotNone(readers)
         self.assertGreaterEqual(int(readers.group(1)), 2, 'valhalla_service gives every worker thread a loki and a thor graph reader')
-        self.assertGreaterEqual(int(memory.group(1)) << 20, slots * int(readers.group(1)) * (1 << int(cache.group(1))) + (1 << 30))
+        self.assertGreaterEqual(int(memory.group(1)) << 20, slots * int(readers.group(1)) * (1 << int(cache.group(1))) + (2 << 30))
 
     def test_one_replica_is_derived_from_the_slots_and_the_threads_and_is_what_compose_runs(self):
         """The release service is the engine's only client and sends it at most CountryEngineSlots operations at once; one

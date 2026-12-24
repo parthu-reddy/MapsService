@@ -494,7 +494,7 @@
       "profiles": [
         "map-data"
       ],
-      "mem_limit": "2048m",
+      "mem_limit": "3072m",
       "cpus": 2,
       "deploy": {
         "replicas": 1

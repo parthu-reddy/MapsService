@@ -32,9 +32,18 @@ not look at, already showed 1,997 MiB, and the limit has been reached.
 - **Whether the next long route would be killed.** P13-T011 D8 saw long national routes take the engine to 1.58 GiB on a fresh start. Freed memory
   may be reused, so this is a risk, not a prediction. A kill would restart Valhalla and interrupt routing.
 
-## Proposed, not done (each needs the user's yes)
+## Prepared at the user's request, not shipped
 
-1. **Raise Valhalla's limit from 2,048 to 3,072 MiB** (`mem_limit` in `deploy/compose.production.json`), shipped normally. The host kept
-   over 18 GiB available in the soak. This gives room; it does not stop the growth. The deploy also recreates the container, which clears it.
-2. **Find the cause with a bounded routing-only run** on staging, comparing the current settings with fewer allocator regions
-   (`glibc.malloc.arena_max`). Check route latency too: P13-T011 D8 chose the present allocator settings to fix slow routes.
+**Valhalla's limit goes from 2,048 to 3,072 MiB** (`deploy/compose.production.json`).
+
+- `test_engine_threads_cpus_and_memory_match_the_release_service` now asks for 2 GiB beside the tile caches instead of 1 GiB. It failed
+  with the old limit and passes with the new one. The other suites that read the compose file pass too.
+- It gives room and does not stop the growth. Shipping it recreates the container, which clears the memory for a while.
+- All service limits together become 24,864 MiB, about 24.3 GiB, on a 24 GB server (23,840 MiB before). Limits are ceilings, not
+  reservations: at least 18.3 GiB stayed available through the soak. Only several services at their ceilings at once would exhaust the server.
+- **After the ship:** `python3 scripts/deploy/stack.py status`, then read the container's `memory.max`: it must be 3,221,225,472.
+
+## Proposed, not done (needs the user's yes)
+
+**Find the cause with a bounded routing-only run** on staging, comparing the current settings with fewer allocator regions
+(`glibc.malloc.arena_max`). Check route latency too: P13-T011 D8 chose the present allocator settings to fix slow routes.
