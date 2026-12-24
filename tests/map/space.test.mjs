@@ -23,29 +23,39 @@ test('a place is under the sheet below the free part of a phone, or beside the c
   assert.equal(underSheet({x:EDGE+CARD_WIDTH+15,y:100},card,800),true);assert.equal(underSheet({x:EDGE+CARD_WIDTH+16,y:790},card,800),false);
 });
 
-// A flat map of one unit per pixel, whose centre is drawn in the middle of its free part, as MapLibre does.
+// A flat map of one unit per pixel, whose centre is drawn in the middle of its free part, as MapLibre does. Like
+// MapLibre it works with the size it last measured, which its container can already have left behind.
 function flatMap(padding={}){
-  const size={clientWidth:1000,clientHeight:800},calls=[];let centre={lng:0,lat:0},pad={top:0,left:0,right:0,bottom:0,...padding};
+  const box={clientWidth:1000,clientHeight:800},calls=[],resizes=[];let size={...box},centre={lng:0,lat:0},pad={top:0,left:0,right:0,bottom:0,...padding};
   const middle=()=>[(pad.left+size.clientWidth-pad.right)/2,(pad.top+size.clientHeight-pad.bottom)/2];
-  return {calls,getPadding:()=>padding.top===undefined&&!calls.length?{}:pad,getContainer:()=>size,centre:()=>centre,
-    unproject:([x,y])=>({lng:centre.lng+x-middle()[0],lat:centre.lat+y-middle()[1]}),
-    jumpTo(options,data){calls.push(data);if(options.center)centre=options.center;pad=options.padding;}};
+  return {calls,resizes,box,centre:()=>centre,getPadding:()=>pad,getContainer:()=>box,resize(data){size={...box};resizes.push(data);},
+    unproject:([x,y])=>{const [cx,cy]=middle();return {lng:centre.lng+x-cx,lat:centre.lat+y-cy};},
+    jumpTo(o,data){calls.push(data);centre=o.center??centre;pad=o.padding;}};
 }
 const at=(map,x,y)=>map.unproject([x,y]);
 test('the picture stays still when the free part changes, and the centre is then the middle of it',()=>{
-  const map=flatMap(),before=at(map,700,300);
-  keepClear(map,{top:84,left:0,right:0,bottom:400},false);
+  const map=flatMap(),before=at(map,700,300);let given=keepClear(map,map.getPadding(),null);assert.equal(map.calls.length,0);
+  keepClear(map,{top:84,left:0,right:0,bottom:400},given);
   assert.deepEqual(at(map,700,300),before);assert.deepEqual(map.centre(),{lng:0,lat:-158});
-  keepClear(map,{top:0,left:396,right:0,bottom:0},false);
+  keepClear(map,{top:0,left:396,right:0,bottom:0},given);
   assert.deepEqual(at(map,700,300),before);
 });
 test('a map that was just built keeps its centre, which moves into the free part',()=>{
-  const map=flatMap();keepClear(map,{top:0,left:396,right:0,bottom:0},true);
+  const map=flatMap();keepClear(map,{top:0,left:396,right:0,bottom:0},null);
   assert.deepEqual(map.centre(),{lng:0,lat:0});assert.deepEqual(at(map,698,400),{lng:0,lat:0});
 });
 test('making room is told apart from a visitor\'s move, and the same room moves nothing',()=>{
-  const map=flatMap();keepClear(map,{top:0,left:0,right:0,bottom:0},true);assert.equal(map.calls.length,0);
-  keepClear(map,{top:84,left:0,right:0,bottom:112},false);keepClear(map,{top:84,left:0,right:0,bottom:112},false);
+  const map=flatMap();let given=keepClear(map,{top:0,left:0,right:0,bottom:0},null);assert.equal(map.calls.length,0);
+  given=keepClear(map,{top:84,left:0,right:0,bottom:112},given);keepClear(map,{top:84,left:0,right:0,bottom:112},given);
   assert.equal(map.calls.length,1);assert.equal(madeRoom({type:'movestart',...map.calls[0]}),true);
   assert.equal(madeRoom({type:'movestart',originalEvent:{}}),false);
+});
+test('a window made narrow shows the same place, in the free part of the new shape',()=>{
+  const map=flatMap();let given=keepClear(map,{top:0,left:396,right:0,bottom:0},null);
+  map.box.clientWidth=400;given=keepClear(map,{top:84,left:0,right:0,bottom:400},given);
+  assert.deepEqual(map.centre(),{lng:0,lat:0});assert.deepEqual(at(map,200,242),{lng:0,lat:0});
+  assert.equal(map.resizes.length,1);assert.equal(madeRoom({type:'movestart',...map.resizes[0]}),true);
+  // From then on the size is known again, and the picture stays still.
+  const before=at(map,100,200);keepClear(map,{top:84,left:0,right:0,bottom:112},given);
+  assert.deepEqual(at(map,100,200),before);assert.equal(map.resizes.length,1);
 });

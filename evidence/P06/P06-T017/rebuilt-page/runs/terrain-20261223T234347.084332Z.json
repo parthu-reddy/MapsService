@@ -1,0 +1,279 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain.config.ts",
+      "--project",
+      "chromium-desktop"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/terrain",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P06/map-runs/20261223T234347.084332Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "terrain.spec.ts",
+      "file": "terrain.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "elevation renders derived content restores after style and withdraws without breaking streets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26425,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:44:24.706Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1c58c11f97ca81ac327-8817589a06d372ef052e",
+          "file": "terrain.spec.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "known DEM pixels adjoining tiles void refusal and native overzoom remain explicit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3765,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:44:52.737Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1c58c11f97ca81ac327-ae872212d3f34b04b30c",
+          "file": "terrain.spec.ts",
+          "line": 55,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T23:44:24.094Z",
+    "duration": 33167.185,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

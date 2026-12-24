@@ -1,0 +1,3207 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility.config.ts"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium",
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "firefox",
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "webkit",
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 412,
+            "height": 839
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+          "screen": {
+            "width": 412,
+            "height": 915
+          },
+          "deviceScaleFactor": 2.625,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium",
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-android-emulated"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 664
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "screen": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-ios-emulated"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "client.spec.ts",
+      "file": "client.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keyboard public selection PIN route validation save export and deterministic modal focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8861,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:27:58.744Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-2d4d9f76ede038fb60e4",
+          "file": "client.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "location stale fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1192,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:14.888Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-a08ed4b56a421b617bf1",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location future fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1190,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:16.090Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-0d1cf1c9abe0edb358a8",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location inaccurate fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1198,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:17.291Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-6c416d0fd3000e1a659c",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location invalid fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1702,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:18.498Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-6cc5781509ffbcd160cb",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1169,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:20.209Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-f291a3e29f73b387cc4f",
+          "file": "client.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "permission revocation removes a location and rejects late callbacks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1117,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:21.387Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-84df36ed0afb6a015bd3",
+          "file": "client.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "real graphics context loss restore and repeated retry retain route results and area draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6100,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:22.513Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-faaa0e9c410e9088d679",
+          "file": "client.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "unsupported graphics leaves textual search import save and retry available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4097,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:28.623Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-5a3913c01d17f4a7660f",
+          "file": "client.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "reduced motion forced colours and large layout retain labels focus and touch targets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5248,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:32.730Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-c570718f97343c1c0e41",
+          "file": "client.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "slow network keeps public search PIN directions and area journeys working",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14264,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:37.986Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-97cf037982266be8e6e1",
+          "file": "client.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11144,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/unavailable|try again|retry|timed out/i\u001b[39m\nReceived string:  \u001b[31m\"Choose a start and a destination.\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/unavailable|try again|retry|timed out/i\u001b[39m\nReceived string:  \u001b[31m\"Choose a start and a destination.\"\u001b[39m\n    at /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts:169:240",
+                    "location": {
+                      "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts",
+                      "column": 240,
+                      "line": 169
+                    },
+                    "snippet": "  167 |  const directions=page.getByRole('status',{name:'Directions status',exact:true});\n  168 |  await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);\n> 169 |  await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);\n      |                                                                                                                                                                                                                                                ^\n  170 |  await routeReplay(page);await button(page,LABEL.tryAgain).click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');\n  171 |  await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));\n  172 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts",
+                        "column": 240,
+                        "line": 169
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/unavailable|try again|retry|timed out/i\u001b[39m\nReceived string:  \u001b[31m\"Choose a start and a destination.\"\u001b[39m\n\n  167 |  const directions=page.getByRole('status',{name:'Directions status',exact:true});\n  168 |  await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);\n> 169 |  await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);\n      |                                                                                                                                                                                                                                                ^\n  170 |  await routeReplay(page);await button(page,LABEL.tryAgain).click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');\n  171 |  await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));\n  172 | });\n    at /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts:169:240"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:28:52.257Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-desktop/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts",
+                    "column": 240,
+                    "line": 169
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-5b225b56ffc6f5fc4428",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "controls, status regions and landmarks are named and announcements reuse their live region",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12547,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:04.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-61acd24d29ac6dee335c",
+          "file": "client.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "text meets contrast minimums in both themes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16028,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:16.996Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-de40f8ed30700929acc8",
+          "file": "client.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "Devanagari and Kannada render with real glyphs and shaped conjuncts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1144,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:33.033Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-78804dc3c89f6c935f23",
+          "file": "client.spec.ts",
+          "line": 236,
+          "column": 1
+        },
+        {
+          "title": "keyboard public selection PIN route validation save export and deterministic modal focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11300,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:34.597Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-a48f522f9217c1a4d141",
+          "file": "client.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "location stale fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1779,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:55.136Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-0d3fe0589dfe1ad31cb0",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location future fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1818,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:56.922Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-b94260bc5ecf8d9310f4",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location inaccurate fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1764,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:29:58.747Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-de49eb967947d684dec2",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location invalid fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1817,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:00.518Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-c74cb4613725363bd64a",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2086,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:02.341Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-4f038b6e8a4c17084269",
+          "file": "client.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "permission revocation removes a location and rejects late callbacks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1710,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:04.434Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-cdf9be54e2eb767cdbba",
+          "file": "client.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "real graphics context loss restore and repeated retry retain route results and area draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8235,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:06.151Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-32690017ab146360aabf",
+          "file": "client.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "unsupported graphics leaves textual search import save and retry available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5026,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:14.393Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-54f63d0183f042b5175f",
+          "file": "client.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "reduced motion forced colours and large layout retain labels focus and touch targets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6115,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:19.425Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-232e483122891565ae9a",
+          "file": "client.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "slow network keeps public search PIN directions and area journeys working",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15252,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:25.547Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-dae0db4b272dfb779b3a",
+          "file": "client.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11818,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:40.805Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-a169180cc3b4fc1515ee",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "controls, status regions and landmarks are named and announcements reuse their live region",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16550,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:30:52.629Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-d033579af11811a0e848",
+          "file": "client.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "text meets contrast minimums in both themes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17557,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:09.186Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-baf659b4239205b3ae22",
+          "file": "client.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "Devanagari and Kannada render with real glyphs and shaped conjuncts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1626,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:26.751Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-5971d27e0cff79e51657",
+          "file": "client.spec.ts",
+          "line": 236,
+          "column": 1
+        },
+        {
+          "title": "keyboard public selection PIN route validation save export and deterministic modal focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11937,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:29.141Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-8f0d6d701786ba99f761",
+          "file": "client.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "location stale fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1880,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:49.676Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-766faaba140f98151e22",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location future fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1459,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:51.563Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-5666cea57d0f73bab29f",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location inaccurate fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1445,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:53.029Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-be89cd7f459e5e178eb1",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location invalid fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1878,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:54.481Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-1e6a577b34599d0f120a",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2104,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:56.366Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-12f04612fe08467129e3",
+          "file": "client.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "permission revocation removes a location and rejects late callbacks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1911,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:31:58.478Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-62e175520c69ec73b213",
+          "file": "client.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "real graphics context loss restore and repeated retry retain route results and area draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8035,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:32:00.398Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-2a4808d0295e3f84352d",
+          "file": "client.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "unsupported graphics leaves textual search import save and retry available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4735,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:32:08.440Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-1a01180b737267fc6ab7",
+          "file": "client.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "reduced motion forced colours and large layout retain labels focus and touch targets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6495,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:32:13.182Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-f81f88d036c62c9d5ebf",
+          "file": "client.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "slow network keeps public search PIN directions and area journeys working",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15586,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:32:19.684Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-3eb5d663ca787f3718d5",
+          "file": "client.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12105,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:32:35.277Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-043e29dde889a61e81e7",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "controls, status regions and landmarks are named and announcements reuse their live region",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14447,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:32:47.389Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-4a69e7b8b746273e8dff",
+          "file": "client.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "text meets contrast minimums in both themes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17758,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:01.843Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-2563d6676ddb0d14c161",
+          "file": "client.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "Devanagari and Kannada render with real glyphs and shaped conjuncts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1885,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:19.608Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-67d47e5ffad24372d9de",
+          "file": "client.spec.ts",
+          "line": 236,
+          "column": 1
+        },
+        {
+          "title": "keyboard public selection PIN route validation save export and deterministic modal focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7906,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:21.910Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-aff510c3d53b53bd47f7",
+          "file": "client.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "location stale fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1632,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:37.023Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-e46c05f33242374a11e2",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location future fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1615,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:38.663Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-676cc22b86234f5e62b0",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location inaccurate fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1595,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:40.287Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-9490057c233a2e3db55a",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location invalid fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1613,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:41.889Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-acb50880b4cb39fed43d",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1680,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:43.510Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-2c49ed6c6c5156a2561e",
+          "file": "client.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "permission revocation removes a location and rejects late callbacks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 918,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:45.198Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-d0262f30d8b2cf0b6fb9",
+          "file": "client.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "real graphics context loss restore and repeated retry retain route results and area draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5889,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:46.123Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-c098ad16ceab2e9f9b80",
+          "file": "client.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "unsupported graphics leaves textual search import save and retry available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4844,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:52.020Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-bbeef0225fde57fc96dc",
+          "file": "client.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "reduced motion forced colours and large layout retain labels focus and touch targets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5398,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:33:56.873Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-5788caead3b2809a76f5",
+          "file": "client.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "slow network keeps public search PIN directions and area journeys working",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14585,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:34:02.278Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-832ac64cdce7a6379825",
+          "file": "client.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11091,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/unavailable|try again|retry|timed out/i\u001b[39m\nReceived string:  \u001b[31m\"Choose a start and a destination.\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/unavailable|try again|retry|timed out/i\u001b[39m\nReceived string:  \u001b[31m\"Choose a start and a destination.\"\u001b[39m\n    at /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts:169:240",
+                    "location": {
+                      "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts",
+                      "column": 240,
+                      "line": 169
+                    },
+                    "snippet": "  167 |  const directions=page.getByRole('status',{name:'Directions status',exact:true});\n  168 |  await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);\n> 169 |  await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);\n      |                                                                                                                                                                                                                                                ^\n  170 |  await routeReplay(page);await button(page,LABEL.tryAgain).click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');\n  171 |  await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));\n  172 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts",
+                        "column": 240,
+                        "line": 169
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/unavailable|try again|retry|timed out/i\u001b[39m\nReceived string:  \u001b[31m\"Choose a start and a destination.\"\u001b[39m\n\n  167 |  const directions=page.getByRole('status',{name:'Directions status',exact:true});\n  168 |  await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);\n> 169 |  await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);\n      |                                                                                                                                                                                                                                                ^\n  170 |  await routeReplay(page);await button(page,LABEL.tryAgain).click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');\n  171 |  await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));\n  172 | });\n    at /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts:169:240"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:34:16.869Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-android-emulated/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-android-emulated/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-android-emulated/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T062742.099330Z/artifacts/client-dropped-and-stalled-9e0c7--words-and-a-retry-recovers-chromium-android-emulated/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility/client.spec.ts",
+                    "column": 240,
+                    "line": 169
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-be869bd43658a9ab8b0f",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "controls, status regions and landmarks are named and announcements reuse their live region",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14430,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:34:28.632Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-4018030d09b937fff762",
+          "file": "client.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "text meets contrast minimums in both themes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20775,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:34:43.443Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-b6772f48fa01607d563c",
+          "file": "client.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "Devanagari and Kannada render with real glyphs and shaped conjuncts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 918,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:04.226Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-b619d421a7d0d257caa0",
+          "file": "client.spec.ts",
+          "line": 236,
+          "column": 1
+        },
+        {
+          "title": "keyboard public selection PIN route validation save export and deterministic modal focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10716,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:05.599Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-b15f915304d76ef27ad1",
+          "file": "client.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "location stale fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2023,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:24.552Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-2bd49f4acb03ccec40dc",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location future fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2043,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:26.581Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-e98ace2afb27ad52b549",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location inaccurate fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2504,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:28.631Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-7fc5a1f26d8b77dee811",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location invalid fix is rejected with manual continuation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2042,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:31.143Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-0f7480435552f4de3e8d",
+          "file": "client.spec.ts",
+          "line": 108,
+          "column": 62
+        },
+        {
+          "title": "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2601,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:33.191Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-8d3b223508133950d225",
+          "file": "client.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "permission revocation removes a location and rejects late callbacks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1209,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:35.800Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-1f28026e9f1780e29451",
+          "file": "client.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "real graphics context loss restore and repeated retry retain route results and area draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7385,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:37.018Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-d1560f751cae4926061b",
+          "file": "client.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "unsupported graphics leaves textual search import save and retry available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5497,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:44.410Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-90408279df987064ac52",
+          "file": "client.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "reduced motion forced colours and large layout retain labels focus and touch targets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6678,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:49.913Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-505e2ccac16c88fe9d81",
+          "file": "client.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "slow network keeps public search PIN directions and area journeys working",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15034,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:35:56.597Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-0e5644f8ab50480e0698",
+          "file": "client.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11896,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:36:11.637Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-8adfb9d25c764bb244e4",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "controls, status regions and landmarks are named and announcements reuse their live region",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16328,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:36:23.540Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-ff808836017f90c673fe",
+          "file": "client.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "text meets contrast minimums in both themes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23071,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:36:39.875Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-297a99eae2ca6ee737ee",
+          "file": "client.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "Devanagari and Kannada render with real glyphs and shaped conjuncts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1188,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:37:02.952Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-46e0b6762a6cdd2364e5",
+          "file": "client.spec.ts",
+          "line": 236,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "high DPR touch and layout",
+          "file": "client.spec.ts",
+          "line": 66,
+          "column": 6,
+          "specs": [
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6491,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:28:08.387Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-73fc92f382e61fa36fff",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox-desktop",
+                  "projectName": "firefox-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8396,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:29:46.734Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-d47449eda7a498241abb",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit-desktop",
+                  "projectName": "webkit-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8183,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:31:41.487Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-3ebc65c616d833cdabde",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-android-emulated",
+                  "projectName": "chromium-android-emulated",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6431,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:33:30.585Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-884a268285f464ab1ef0",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit-ios-emulated",
+                  "projectName": "webkit-ios-emulated",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7876,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:35:16.669Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-08990ee27c7d512d3948",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T06:27:58.387Z",
+    "duration": 545857.0160000001,
+    "expected": 78,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

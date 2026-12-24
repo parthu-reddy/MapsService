@@ -1,0 +1,739 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility.config.ts",
+      "--grep",
+      "high DPR viewport|dropped and stalled"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium",
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "firefox",
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "webkit",
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 412,
+            "height": 839
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+          "screen": {
+            "width": 412,
+            "height": 915
+          },
+          "deviceScaleFactor": 2.625,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium",
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-android-emulated"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/compatibility",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 65000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 664
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "screen": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-ios-emulated"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P12/compatibility-browser/20261224T063958.057160Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "client.spec.ts",
+      "file": "client.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:40:22.685Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-5b225b56ffc6f5fc4428",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11828,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:40:44.257Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-a169180cc3b4fc1515ee",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11596,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:41:06.318Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-043e29dde889a61e81e7",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11080,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:41:25.666Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-be869bd43658a9ab8b0f",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "dropped and stalled requests are reported in readable words and a retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11931,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T06:41:45.540Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e8997666eb3abf7f4bb0-8adfb9d25c764bb244e4",
+          "file": "client.spec.ts",
+          "line": 159,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "high DPR touch and layout",
+          "file": "client.spec.ts",
+          "line": 66,
+          "column": 6,
+          "specs": [
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7448,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:40:14.522Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-73fc92f382e61fa36fff",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox-desktop",
+                  "projectName": "firefox-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9312,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:40:34.230Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-d47449eda7a498241abb",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit-desktop",
+                  "projectName": "webkit-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9244,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:40:56.722Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-3ebc65c616d833cdabde",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-android-emulated",
+                  "projectName": "chromium-android-emulated",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6668,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:41:18.299Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-884a268285f464ab1ef0",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            },
+            {
+              "title": "high DPR viewport orientation resize and style preserve selection and unsaved draft",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit-ios-emulated",
+                  "projectName": "webkit-ios-emulated",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8047,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T06:41:37.180Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e8997666eb3abf7f4bb0-08990ee27c7d512d3948",
+              "file": "client.spec.ts",
+              "line": 68,
+              "column": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T06:40:14.161Z",
+    "duration": 103357.723,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

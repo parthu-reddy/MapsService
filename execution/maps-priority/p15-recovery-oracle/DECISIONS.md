@@ -60,7 +60,8 @@ probed on the VM.
     fence exists.
   - Martin is not stopped: public tiles must stay up. Its restart count is recorded.
 - **B2. The rest of `staging_restore.py`.**
-  - `journal aside|back` moves the journal to a private tar beside the backups (SHA-256 checked) and back.
+  - `journal aside|back` moves the journal to a private tar beside the backups (SHA-256 checked) and back. Only the last copy taken
+    aside, with nothing recorded since, comes back as the whole history.
   - `edge stop|fenced|normal` recreates only the edge with the recovery mode for that process. `stack.py up` would
     report `reused`.
   - `scopes` reads only the fixed recovery log fields.
@@ -84,8 +85,9 @@ probed on the VM.
   cleanup removes the drill's data, and outside P14-T005's six users.
 - **R-B2. Variant B holds at least 60 s** (12 reconcile attempts) before its probe matrix.
 - **R-B3. Each reconciliation receipt is taken once, 120 s after the fenced start** (`reconcile_deadline_s`).
-- **R-B4. Session policy (proposed, R6): absolute expiry.** The first scope may reopen only at least 900 s after the
-  declared incident, and the pre-loss viewer session must then be dead.
+- **R-B4. Session policy (changed 24 Dec 2026, before any run of record): ended at the restore.** `staging_restore.py
+  restore` deletes every browser session and revokes every worker credential the dump brought back, before any service
+  starts. The recorder requires that proof and a dead pre-loss viewer session. The 900 s wait is gone.
 - **R-B5. `public_paths` is the one open value.** Phase 2 fills it once, from the live bootstrap, before the run of
   record. The recorder refuses while it is null.
 
@@ -93,12 +95,12 @@ probed on the VM.
 
 | # | Decision | Evidence | Blocks |
 |---|---|---|---|
-| R1 | **Adopt an RPO and RTO** (or keep declining). Draft: [RECOVERY-OBJECTIVES-DRAFT.md](../../../docs/development/RECOVERY-OBJECTIVES-DRAFT.md). | User declined on 26 Nov 2026 (`INPUT-DECISIONS.md`); F2 limits the achievable RPO to the dump interval | P15-T031, XC-T020, P15-T011, P15-T030 pass |
+| R1 | **Adopted 20 Dec 2026: loss at most 3900 s, recovery at most 14400 s** (`config/operator/recovery-objectives.v1.json`; not met on staging while the hourly backup is off). Was: adopt an RPO and RTO (or keep declining). Draft: [RECOVERY-OBJECTIVES-DRAFT.md](../../../docs/development/RECOVERY-OBJECTIVES-DRAFT.md). | User declined on 26 Nov 2026 (`INPUT-DECISIONS.md`); F2 limits the achievable RPO to the dump interval | P15-T031, XC-T020, P15-T011, P15-T030 pass |
 | R2 | **Where off-VM backups live.** Either create H11a's bucket, or approve the Mac as the interim off-VM copy. | F1; H11a missing since 3 Dec | P15-T011 |
 | R3 | **What counts as the "clean isolated environment".** No second VM exists. Options: (a) tear the Maps stack down on staging and rebuild it from images, Vault and backups, with hours of downtime; (b) a new OCI VM. | H7 allows destructive drills on Maps-owned data while staging (`INPUT-DECISIONS.md`, 3 Dec) | P15-T011 |
-| R4 | **Who the recovery administrator is, and whether to build the reapproval path.** Needs an edge operation that calls `Reapprove` under a named authority, for example a labouffe admin role or the release-admin config. | F4 | P15-T031 step 5, XC-T020 unknown-history branch |
+| R4 | **Decided by the user, 24 Dec 2026: only the user may reopen private features when the security history is lost.** The approval is a list signed with the user's own SSH key; the server holds only the public half (`internal/securityrecovery/reapprove.go`). The edge part, the plan and sign command (`scripts/recovery/reapprove.py`), the edge step and the recorder's gate are built, and the isolated drill passed with a throwaway key (24 Dec, `fence` 20261224T045330Z). The user has not provided the approver key. Was: who the recovery administrator is, and whether to build the reapproval path. Needs an edge operation that calls `Reapprove` under a named authority, for example a labouffe admin role or the release-admin config. | F4 | P15-T031 step 5, XC-T020 unknown-history branch |
 | R5 | **A staging publisher and routing-control authority.** Needed to seed the lost publication withdrawal and routing-control withdrawal. Without one, the drill covers grant revocation only. | F8 | P15-T031 steps 1 and 4 in full |
-| R6 | **The session invalidation policy.** Proposed: keep the fence closed for at least the 15-minute absolute expiry, so every pre-loss session dies without touching the Food Delivery VM. The alternative is IdentityService session revocation, which uses that service. | F5 | P15-T031, XC-T020 |
+| R6 | **The session invalidation policy.** Built 24 Dec 2026 and stricter than both options below: the restore step ends every old session itself (R-B4), without the Food Delivery VM. The user can still choose otherwise. Earlier proposal: keep the fence closed for at least the 15-minute absolute expiry, so every pre-loss session dies without touching the Food Delivery VM. The alternative is IdentityService session revocation, which uses that service. | F5 | P15-T031, XC-T020 |
 | R7 | **Decided 18 Dec 2026: yes.** Reuse Dev customers 489/490 and the Dev OTP lookup on labouffe.in for these drills (`INPUT-DECISIONS.md`). It does not touch the Food Delivery VM's shell. | `load_users_vm.py` docstring | Phases 2 and 3 |
 | R8 | **The certificate expiry alert.** Alert delivery is deferred (3 Dec). Either build the alert path, or accept a firing rule without delivery as the drill. | `INPUT-DECISIONS.md` item 4 | P15-T020 alert assertion |
 | R9 | **Approve a short invalid-origin-TLS drill.** Swap the origin certificate for a non-matching one for about 5 minutes: Cloudflare must answer 526 and never serve over HTTP. Then put the original back by rename, because the key exists only on the VM (F6). This is a proxy change and a short outage. | F6, F7 | P15-T020 "invalid TLS does not fall back" |

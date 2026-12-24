@@ -4,7 +4,7 @@ import path from 'node:path';
 import {test,expect,type APIResponse,type BrowserContext} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,scalar,root} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,scalar,root,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 // Original P10-T025 on the owned Java/Go composition. Every request goes through
@@ -65,7 +65,7 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
  const rows:Row[]=[];
  observations.requests=rows;
  const contexts:BrowserContext[]=[];
- const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:false}));contexts.push(ctx);return ctx;};
+ const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:loopbackReview}));contexts.push(ctx);return ctx;};
  try{
   // Actors: owner signs in through the rendered client; recipient and a separately
   // signed-in ungranted editor use the same Java OTP transport; anonymous has no cookie.
@@ -91,20 +91,11 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
 
   // (b) Private saved route from a real calculation, with 21 path annotations so the
   // route inspection issues a sealed continuation cursor (page size 20).
-  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
-  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
-  for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
-   await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
-   await page.getByLabel('Stop '+index+' latitude',{exact:true}).fill('12.95');
-  }
   const calculated=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/routes/directions'&&r.request().method()==='POST');
-  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
+  await calculateRoute(page);
   const directions=await (await calculated).json();
   expect(directions.save_selection).toMatch(/^[a-f0-9]{64}$/);
-  await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
-  await page.getByLabel('New saved route name',{exact:true}).fill('P10-T025 private route');
-  await page.getByRole('button',{name:'Save selected route',exact:true}).click();
-  await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('P10-T025 private route');
+  await saveRoute(page,'P10-T025 private route');
   const routeId=await page.getByLabel('Saved route reference',{exact:true}).inputValue();
   expect(routeId).toMatch(uuid);
   const routeCanary='p10t025-route-'+randomUUID();
@@ -125,7 +116,7 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
 
   // (c) Private road note on a private road section (rendered road editor).
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openRoadSelector(roads.page());
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   await roads.getByRole('button',{name:'Load road',exact:true}).click();
@@ -310,7 +301,7 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
 
   // The other original path withdraws a published record from fresh public
   // reads. Use a separate Java publisher and the real bound path used above.
-  const credentials=JSON.parse(await readFile(path.join(root,'.tools/p10-review/control/publisher-login.json'),'utf8')) as {phone:string;subject:string;password:string};
+  const credentials=JSON.parse(await readFile(path.join(root,'.tools/p05-complete/control/publisher-login.json'),'utf8')) as {phone:string;subject:string;password:string};
   expect(credentials.subject).toMatch(uuid);
   const weak=await open(),strong=await open();
   const wrongPassword=await login(strong,credentials.phone,randomUUID());

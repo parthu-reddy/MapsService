@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "id": "P12-T026",
+  "verdict": "passed",
+  "commit": "33e25f0148c5f59d628bb2663b426ba374dd9030",
+  "passed_tests": {
+    "map": {
+      "chromium-desktop": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "firefox-desktop": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "webkit-desktop": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "chromium-android-emulated": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "webkit-ios-emulated": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ]
+    },
+    "compatibility": {
+      "chromium-desktop": [
+        "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+        "location future fix is rejected with manual continuation",
+        "location inaccurate fix is rejected with manual continuation",
+        "location invalid fix is rejected with manual continuation",
+        "location stale fix is rejected with manual continuation",
+        "permission revocation removes a location and rejects late callbacks"
+      ],
+      "firefox-desktop": [
+        "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+        "location future fix is rejected with manual continuation",
+        "location inaccurate fix is rejected with manual continuation",
+        "location invalid fix is rejected with manual continuation",
+        "location stale fix is rejected with manual continuation",
+        "permission revocation removes a location and rejects late callbacks"
+      ],
+      "webkit-desktop": [
+        "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+        "location future fix is rejected with manual continuation",
+        "location inaccurate fix is rejected with manual continuation",
+        "location invalid fix is rejected with manual continuation",
+        "location stale fix is rejected with manual continuation",
+        "permission revocation removes a location and rejects late callbacks"
+      ],
+      "chromium-android-emulated": [
+        "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+        "location future fix is rejected with manual continuation",
+        "location inaccurate fix is rejected with manual continuation",
+        "location invalid fix is rejected with manual continuation",
+        "location stale fix is rejected with manual continuation",
+        "permission revocation removes a location and rejects late callbacks"
+      ],
+      "webkit-ios-emulated": [
+        "location clear fences a delayed fix and exposes uncertainty on an accepted one",
+        "location future fix is rejected with manual continuation",
+        "location inaccurate fix is rejected with manual continuation",
+        "location invalid fix is rejected with manual continuation",
+        "location stale fix is rejected with manual continuation",
+        "permission revocation removes a location and rejects late callbacks"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P12/scenarios/P12-T026/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

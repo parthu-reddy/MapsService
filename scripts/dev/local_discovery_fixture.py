@@ -59,6 +59,7 @@ def main():
     install_cancellation()
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--retained-runtime',type=Path)
+    parser.add_argument('--nominatim-image',help='build on this image, already here, instead of the pinned one')
     args=parser.parse_args()
     if os.environ.get('DOCKER_HOST') or os.environ.get('DOCKER_CONTEXT'):raise ValueError('Default local Docker required')
     endpoint=call('docker','context','inspect','--format','{{.Endpoints.docker.Host}}').decode().strip()
@@ -117,7 +118,12 @@ def main():
         config_file.write_text(json.dumps(config,indent=2)+'\n');config_file.chmod(0o400)
     recipe=work/'native-init.sh';recipe.write_text(native_recipe((ROOT/'scripts/searchindex/native.sh').read_text()))
     _stage='image'
-    stack.image_from(ROOT/'deploy/Dockerfile.discovery',{'maps-discovery':tools/'maps-discovery','maps-probe':tools/'maps-probe','native-init.sh':recipe,'native.py':ROOT/'scripts/discovery/native.py','discovery.sh':ROOT/'deploy/local/discovery.sh'},IMAGE)
+    dockerfile=ROOT/'deploy/Dockerfile.discovery'
+    if args.nominatim_image:
+        recipe_lines=dockerfile.read_text().splitlines()
+        if not recipe_lines[0].startswith('FROM '):raise ValueError('Discovery image base changed')
+        dockerfile=work/'Dockerfile';dockerfile.write_text('\n'.join(['FROM '+args.nominatim_image,*recipe_lines[1:]])+'\n')
+    stack.image_from(dockerfile,{'maps-discovery':tools/'maps-discovery','maps-probe':tools/'maps-probe','native-init.sh':recipe,'native.py':ROOT/'scripts/discovery/native.py','discovery.sh':ROOT/'deploy/local/discovery.sh'},IMAGE)
     _stage='credential_volume'
     volume=stack.PROJECT+'-discovery-inputs'
     check=subprocess.run(['docker','volume','inspect',volume],capture_output=True)

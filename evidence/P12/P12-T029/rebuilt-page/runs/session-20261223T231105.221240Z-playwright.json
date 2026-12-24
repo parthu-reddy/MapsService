@@ -1,0 +1,253 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original\\ P15\\-T004\\ browser\\ refuses\\ cross\\-origin,\\ fixed\\-session\\ and\\ logout\\ replay\\ mutations$"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 420000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T231105.221240Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "session-security.spec.ts",
+      "file": "session-security.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "original P15-T004 browser refuses cross-origin, fixed-session and logout replay mutations",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8542,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:11:10.253Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "session-security-observations",
+                      "contentType": "application/json",
+                      "body": "ewogICJiZWZvcmUiOiAyMywKICAiY29va2llcyI6IHsKICAgICJob3N0X3ByZWZpeCI6IHRydWUsCiAgICAiaHR0cF9vbmx5IjogdHJ1ZSwKICAgICJzZWN1cmUiOiB0cnVlLAogICAgInNhbWVfc2l0ZSI6ICJTdHJpY3QiLAogICAgInBhdGgiOiAiLyIsCiAgICAibG9naW5fY29va2llX3JlbW92ZWQiOiB0cnVlLAogICAgImNzcmZfcm90YXRlZCI6IHRydWUKICB9LAogICJjb250cm9sIjogewogICAgInN0YXR1cyI6IDIwMCwKICAgICJwZXJzaXN0ZWQiOiAxCiAgfSwKICAiY3NyZl9yZWZ1c2FscyI6IFsKICAgIDQwMywKICAgIDQwMywKICAgIDQwMwogIF0sCiAgImZpeGF0aW9uIjogewogICAgImF1dGhlbnRpY2F0ZWQiOiBmYWxzZSwKICAgICJzdGF0dXMiOiA0MDEKICB9LAogICJjb3JzIjogewogICAgImJyb3dzZXIiOiAiZmV0Y2hfYmxvY2tlZCIsCiAgICAicHJlZmxpZ2h0IjogNDA1LAogICAgImFsbG93X29yaWdpbiI6IG51bGwsCiAgICAiYWxsb3dfY3JlZGVudGlhbHMiOiBudWxsLAogICAgImZvcmNlZF9vcmlnaW5fd3JpdGUiOiA0MDMKICB9LAogICJsb2dvdXQiOiB7CiAgICAic3RhdHVzIjogMjAwLAogICAgInJlcGxheWVkX3JlYWQiOiA0MDEsCiAgICAicmVwbGF5ZWRfd3JpdGUiOiA0MDEsCiAgICAicGVyc2lzdGVkX2FmdGVyIjogMjQKICB9Cn0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d1d2cfb5ccf975b0cb91-ee6a142444c5918017a0",
+          "file": "session-security.spec.ts",
+          "line": 9,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T23:11:09.046Z",
+    "duration": 10914.45,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

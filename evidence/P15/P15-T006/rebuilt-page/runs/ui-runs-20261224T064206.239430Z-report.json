@@ -1,0 +1,2306 @@
+{
+  "status": "passed",
+  "started_at_utc": "2026-12-24T06:42:07.026265+00:00",
+  "inputs_sha256": {
+    "scripts/discovery/bbox_oracle.py": "e212b18b875b25a6642bd95f7f4e219dc619265c00b1a833430e9569eb75e9f6",
+    "scripts/searchui/probe.py": "62e9aae614ec0636f4756f75482f62907101c94093f9e59eef17df7b39a6991d",
+    "scripts/discovery/native.py": "b77a976d8359799eca88693390f1fbec8eb30238c798420742eba9beeaae8351",
+    "scripts/discovery/check-schema.mjs": "71186bd8ad5f5310959563d35e3fd13af085d603dc2247da514ace4fcb7bacd4",
+    "contracts/openapi/discovery-candidate-v1.json": "0275032861ce4b839d27ad4a1c8c2af2b7025c2e454b95e8d82a8f896e43a279",
+    "scripts/searchindex/native.sh": "e15b1692e8049f819487e80079cac30e0e653cb1fecb04ef2e54255d2032540c",
+    "tests/fixtures/discovery/ui.osm": "46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1",
+    "config/searchindex/candidate-v1.json": "f44e4a1342435ca764f9c0d82eef709f204f5ce2d56454e2259cfbbb9a75deed",
+    "tests/fixtures/osm/config.json": "4c03602038f7bb9e924d77e6c9df97fb0ef609d824a87f5d812eb9821c34d3a9",
+    "go.mod": "506eb244d64144b4d020506a65d7b4e1b1ec39957d97caab3cdf089b3368ba72",
+    "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
+    "scripts/searchui/finalize.py": "313c9ce1824defaddadaeb88760c8f0619f8149b7bb89783c257ba6be7304d48",
+    "scripts/searchui/preserve.py": "797cf934391f03768db31c286e8b2e4933a453e81ed1229e7965e7ee216a772f",
+    "scripts/searchui/record.py": "07fa3c9f62af4ccbba832b08a1263e1736b0e72263fede7ef3cd06f0f1850c13",
+    "scripts/searchui/regressions.py": "ba1fad559a49d101c26649139e29711ef955168979be4385522a5a20cdee4870",
+    "scripts/searchui/runtime_audit.py": "cd42091a2240bcb6b6d7963905f5c43279940e160ad36773f2756b6bcc4fa7cd",
+    "scripts/searchui/validate.py": "38d58480e317c66a3ce7d74b4af10eaa3f926ec10641a230e79ab7434e002fbd",
+    "scripts/directions/probe.py": "2f69bbaff95cfd9d8a41c98e96c724d4f5b8823ac333c2dc4ee39849417ac16e",
+    "scripts/directions/browser.py": "9059c86f8cd828bf7f0c9c1ab27e4df98209ff1d83bea70ba8ecd85e386d1b0f",
+    "tests/e2e/serve-directions.mjs": "4669b11c88b3de41ee9a92de68b9ceaba443894f7e0285892cb980c6ca22c7f8",
+    "tests/e2e/release-fixture.mjs": "89e9aa38937581f6ee7d611a369f59abba0819dfb9eabb25abc79bf07ed00fd0",
+    "scripts/searchquality/evaluate.py": "e3f5c8f41bd910d430caa7ab41775b853e601a7e265d057f21cf8455cfdcb16a",
+    "scripts/searchquality/finalize.py": "aa55edcb1472eeae2b09302167f013052848d8732b4d4aa630dcb043a772ecbc",
+    "scripts/searchquality/native_probe.py": "43d5ef31d009f2dfc8c1cf329774c562a5ec334a679a7b3a0c43b7e4b14dee09",
+    "scripts/searchquality/probe.py": "5f105080ba3a23110a68a2b64655eab579bc77d729c79b399002fa8b25d067d3",
+    "scripts/searchquality/record.py": "9506b6d9f4524f8ffd4beafaedb293cdac66524b3c527d1a569bc24d35e1ee6a",
+    "scripts/searchquality/repair_context.py": "e332d7b923cef54f9d6bf73571db7aa53866e53744234e663749ed30bef66780",
+    "scripts/searchquality/selective_regressions.py": "154170f40d91fe950c823b3711136a4ff1274d45f878fbc5fda1e4ecce9edacb",
+    "scripts/searchquality/validate.py": "8831fa370692d80e0233a36b6cfda754ba4c33938930ea707fb4ded1a893dd5c",
+    "scripts/searchquality/check-schema.mjs": "94a61a3906d47f86ad8bf8141d55ae9892b4140a2b5dc5952bddcf29915b1dad",
+    "tests/fixtures/discovery/english-corpus.json": "a5b58a6646d94ccdcf59814ec20e6c9251cbffd518340e6b7dbda0c7b1c467d1",
+    "tests/testing/test_searchquality.py": "97cd70497911dce34dca291204d44e9565278b5390743c997406e8a30a20921f",
+    "internal/discovery/load_native_integration_test.go": "706f4870e638837585bcb4910906f19491a92ac8d9f8da285035fee76c2ad650",
+    "internal/discovery/query.go": "b77b8292f7bb1ddded96d1effae27ec368bd53ad5341dec214d94bdcb47b1455",
+    "internal/discovery/native_integration_test.go": "74cc920d216d1cfe1ac1903254220c791799d488a92f5d34b1b4768af79fcb48",
+    "internal/discovery/handler.go": "7804f8f70892f1ab2b2cec4ebefa4275d422a001fcb6d9e0596253bfaca94530",
+    "internal/discovery/query_test.go": "2d9ed1a64fa34d2bce0d9d9aa5ce62fcc27f6c63bc4c28e6e807020002b49ed3",
+    "internal/discovery/browser_native_integration_test.go": "f17632c9908dfd04cbd38545257037e5c6a708d2a86786bbacd3bb3f3b551746",
+    "internal/discovery/store.go": "b83cd2a8b884286a1aae6325b091caa2ee8c4dfa42f7f2b34d7b762f6a8d8d7d",
+    "internal/discovery/policy_native_integration_test.go": "7e1848982c609e4f975d5350e8dfda66981e29983eb897d58605b40767f54ef3",
+    "internal/discovery/english.go": "e53aea57dc14cd0042d60d01e4362ca8d158e8adffc04778023f66e4b2a30d6f",
+    "internal/discovery/presentation_test.go": "241ffc7e4de3921868f34258e2313a1a6fa3e036423f39ecdc533424bb9e85eb",
+    "internal/discovery/quality_native_integration_test.go": "68a0145f94ac15e81f3ecfa2e65946fbf3fd623cfe0f515c0419ac88f80f5b09",
+    "internal/discovery/presentation.go": "7dad294c6456f0650718f6bc84a5bbc45e4c283b4c8774a1750012f735c8c7ab",
+    "internal/discovery/binding.go": "9ba0307dc32a04e971a3cd1fe3bfd7dcb1a733c4e8ad0b4ef7eeba310bc3729b",
+    "internal/discovery/english_test.go": "d2f666ed0e31e9c09407bbb0fa58ac66635d12b2364bcaea772e65ca1dc133f9",
+    "internal/searchindex/index.go": "d9d3959019571dfb7476918001ef690beab8bc0b72efb272f5ba108b5f9f979f",
+    "internal/searchindex/index_test.go": "e5bbd3656ee78ef69671abc4735e0e847b357d7163b9cb3ae7cf40f3296caf98",
+    "internal/searchindex/native.go": "a8831fb6e6ad1149f2013ac852e8a55c83b78d95b64d800c823aecaeba4e484d",
+    "cmd/maps-search-index/main.go": "563a400141f0c62709012d6d1fa947c8fc339f5093443c6b130cfb0b565300ad",
+    "internal/ingestion/pbf_stream.go": "a2d57456f20a59f60da8d4aa8d199e69f2f01ab982e4c5adfb31d55ac253b0e4",
+    "internal/ingestion/postal_source_test.go": "511ad83104b382fcf11b11189435423de576a795b4577a7b8be0387e2af4552d",
+    "internal/ingestion/native_integration_test.go": "e63241abae8aeb0f35b899f30fd86b94f7d86f8115bd520cbefbd859c82c1140",
+    "internal/ingestion/postal_native_integration_test.go": "0f3e388a19f1787a3e27335fcb33ab4d4cded41a16fb27fb6c30dc41c662d3db",
+    "internal/ingestion/projection_input_test.go": "6010ad9d25c5db28e5190b9349048b450378bd8e5700dcfb090e146497114c3d",
+    "internal/ingestion/osm_test.go": "373a47ac41fdb106947cde270eca21a5e33deada2bf908ab2a868d97313b8cda",
+    "internal/ingestion/postal.go": "ebf4dadc3306d2fbfc44104b4a4eedda907fbc26c7bcd4123d6cc12b1f7ef5e1",
+    "internal/ingestion/validate_test.go": "5c7cf11b2f79a5852a8999bedcd8f3e23410ee6e8e8e344dcc3abd01b22e7545",
+    "internal/ingestion/osm_native_integration_test.go": "d6ad9c8286c2076ad41e7b10ad1df5b2e71325b5422463cfef604442f1b4f268",
+    "internal/ingestion/pbf_projection.go": "e09e37231f5550324e538829ff29be0b43b793f8267edb3bc39ab4e10494c990",
+    "internal/ingestion/osm.go": "52f5c2425b7efe8db93ea513895bfc00a230888fc0c5415810dc86de6455242d",
+    "internal/ingestion/pbf.go": "a0056363557fc921e0a3550f63b85a64ecb6e64b66418e8bd48bf54de09e153c",
+    "internal/ingestion/build_input_test.go": "ced5d97131db603361e0c5dac38adef2a1b33c015c8c32a7e837388a6c239fa0",
+    "internal/ingestion/osm_projection.go": "355d9fa391392a0fb7c948587d53432ac1dccc804d7eab1ec7e7cfb17dca5bd3",
+    "internal/ingestion/pbf_projection_test.go": "68a0cfff000499ee8b0934994265b84090dc3efd0824e77d99ddc9763554f152",
+    "internal/ingestion/build_input.go": "0429ca8495434c2738c5b8d847531c32bea7422211588b953bccd6b3745e0f2b",
+    "internal/ingestion/pbf_stream_test.go": "dd77738e3c74c55458c9f40836c3cb7f4975d359d796edc5b631a64dc0a3f0e5",
+    "internal/ingestion/validate.go": "7b85ba4c6bc2ded89de4d972245bb8a498acf3600b636121edfc714e282c6de2",
+    "internal/ingestion/pbf_test.go": "db2bda69baaf6f27db5a36a5725fe86dc46d6f5adc9bb7fefd15801bd7433877",
+    "internal/ingestion/postal_test.go": "b14e037e7b3967e6c4199dc6200fed9c42533aa7ae74a3acd22791a8b67e6373",
+    "internal/ingestion/source_json.go": "ba6b46d8963bf19bb6644fce00e27b6e156099d07a29b7732b4230b5933d60af",
+    "internal/ingestion/postal_source.go": "493e39a1e31a85aa7b388a83b0683cdd226a53291ad1faaa7f4a38d4c9a4046a",
+    "internal/ingestion/stage.go": "29def0367eb7edb31a390d89872562a6234a51c2e2b673e0a8ab3c641ea14da9",
+    "internal/ingestion/projection_input.go": "65097810c4cbf4de93fa5b667d587ddc3ffbd957e99e1590d7984e853268de6a",
+    "internal/postal/cache_security_native_integration_test.go": "518fa2111f906c898ee2270bd0a3f2e726f6e3512ec5cc9b79f775d39fa70ce0",
+    "internal/postal/native_integration_test.go": "e5c23560380172ee0a70883e2e255712eeb1d62bdc4d0c1ce84dd9ed9141366c",
+    "internal/postal/handler.go": "f5d1081d125f0e57cb36193dd2b11ad3ab93e6ee70a9af18a3952e5b6f2516e2",
+    "internal/postal/config.go": "aea432b107d8d5f312b5d04080611a145ba44f50c378b369d0b71d15841b4bfb",
+    "internal/postal/cache_test.go": "dce93c6cb706449a7f7eda7b5fcbc658d427c9b78e3a3e9b3e73400a0da95c2c",
+    "internal/postal/store.go": "fae69fc1e25e94c5fb3ceb6b364e7c19ea711f64319c7be5247dc35ee6f80172",
+    "internal/postal/cache_native_integration_test.go": "5a5e83584a61f02a2b2dec79e087fd95d2764c00d1daf81382c6edf8ec099fad",
+    "internal/postal/page.go": "000f971256a58a5f9d798aab2704543f26e29f14f4984e7b2a196326c075e167",
+    "internal/postal/cache.go": "fe8fd249f218a5f5e073286ba607d76a123a6b9e46ab287db9c1d508965aceb7",
+    "internal/postal/page_test.go": "ee65bb67d7d641f8901f39ceb8c412de1f11f96b950ad53dad20b125aec775fe",
+    "internal/postal/handler_test.go": "47d627ee953fb96b9f5e4bc5bd576c452928c5837619bd6bda22dedfa11cb47c",
+    "internal/postal/binding.go": "a429716b36523ebf64c0cf5b94918574f78cae0011af7c712730c1e909aff735",
+    "internal/postal/cache_variants_native_integration_test.go": "25608c5a63f2967e5435186dcef2bb2fbd612d45bc19d4c461585ec7cb2c0bb1",
+    "internal/postal/explorer_fixture_integration_test.go": "ad9b2cdf5d92147a2b5fc4b027f6ff5d95f3b0016211d27f7636f9925c357ca2",
+    "internal/platform/database/native_integration_test.go": "59eaa7e8b0acb6ef0c95216ac62b3318f014ebad77e6fcdb284bb851fd78a9ac",
+    "internal/platform/database/rolling_native_integration_test.go": "7f7027c499ef5b0236f59d451783daa4ddf4e3969d190566725c36bef670f7dd",
+    "internal/platform/database/spatial.go": "9261ee3db398759d72c3b97f355d0d4bf866437eab4ec83321383ed3f965419d",
+    "internal/platform/database/consumers_native_integration_test.go": "8ed3b495583674c9ca31275fe067f157ab8ecc4aa526555363133411f86fef1b",
+    "internal/platform/database/schema_window.go": "7006deca46eec88911935b9c662f7fadc97196d86ba503840fba97606de08ed7",
+    "internal/platform/database/database.go": "2e234065d43e4f8eacf7d2fb204a734ee4018fbf6c9a79566f8b33a5c2b4b0de",
+    "internal/platform/database/routing_test.go": "619ae64e9f0013d39d5216040a8c1d453b48134801fd65cde9b8205b9f177e27",
+    "internal/platform/database/database_test.go": "2c1f87a6050be8c1f355848c1752bcd18483dcf448671afb1062fcb68c114d78",
+    "internal/platform/database/routing.go": "5eef3c2524562bdc642ca44ea5e205ea704b2840ab2473ba5a44c2e1b7505ed6",
+    "internal/platform/database/schema.go": "6776d995a33a98764dd6a165934f1a52345ce942349297e3d388e90778f8520d",
+    "internal/platform/database/schema_window_test.go": "2360ec9040e3e410aa9cf4610325ef03355ac2699c7a21eca47138c9465ac860",
+    "internal/platform/database/upgrade_fixture/contract.sql": "4cdef5463ff944ac57e6d11ff10b17f00c0dff508622649354c550828173bf8e",
+    "internal/platform/database/upgrade_fixture/expand.sql": "af88a2b7b335ed5d96386f56390f9c4faaefcedceeefd5e16f5c9033996147e0",
+    "internal/platform/database/upgrade_fixture/prepare.sql": "8532cd4aa4986f3ca292da1b06b2aed3fc239d5ccd8cd65dc69fc08ab20d6206",
+    "internal/platform/database/sql/fixtures.sql": "6f33328fc026341452704cf6c3545f92c5ba98d0a1ae87fc50ef87278ed5ee9d",
+    "internal/platform/database/sql/bootstrap.sql": "44ca8baad16641943cdbc3ee067e9817d25f9660c7764fea2d1fe948bddefd2a",
+    "internal/platform/database/sql/migrations/0022_layer_catalogue.sql": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+    "internal/platform/database/sql/migrations/0033_delivery_job_audit.sql": "2191116868f4bb1b59670df65b23467017636afa3f317d66104762f28358afd4",
+    "internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+    "internal/platform/database/sql/migrations/0016_road_sections.sql": "2e771027b0daa84840bbc7abfe2651dc3f475cf291f578646bde4f77bde53b05",
+    "internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+    "internal/platform/database/sql/migrations/0020_road_corrections.sql": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+    "internal/platform/database/sql/migrations/0031_application_schema.sql": "fc7e80fb79c97f94243ef920d694065f4975607336ef432644b836c24c6ad2b7",
+    "internal/platform/database/sql/migrations/0027_regional_osm_staging.sql": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114",
+    "internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+    "internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+    "internal/platform/database/sql/migrations/0018_saved_routes.sql": "48b1242cf6a94b728c68af8b7cf8a94a86751dfc49ac430f8c18f33d8f81d2fa",
+    "internal/platform/database/sql/migrations/0004_osm_candidates.sql": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+    "internal/platform/database/sql/migrations/0013_area_drafts.sql": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+    "internal/platform/database/sql/migrations/0032_browser_identity_relays.sql": "2e790e837d75480977e3283f099f99e0965ccb2417cc357179f084627912932b",
+    "internal/platform/database/sql/migrations/0029_reviewed_area_publication.sql": "370e98193b30ad6f1e7a707550c472caef273e45d442e1c0a23d342ea3cc473d",
+    "internal/platform/database/sql/migrations/0015_metadata_contracts.sql": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+    "internal/platform/database/sql/migrations/0005_resource_permissions.sql": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "internal/platform/database/sql/migrations/0002_ingestion_staging.sql": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+    "internal/platform/database/sql/migrations/0021_typed_routing_controls.sql": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+    "internal/platform/database/sql/migrations/0030_native_release_retirements.sql": "f338880a9e8693f0a654866c61549ff952118b7ddd3626df9c98c1ab982e753a",
+    "internal/platform/database/sql/migrations/0023_compatible_releases.sql": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+    "internal/platform/database/sql/migrations/0019_road_metadata.sql": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+    "internal/platform/database/sql/migrations/0035_saved_places.sql": "e2cd13ef9aba577d756a1b79b4add56bcbf013c00ec1d6eae0db9cd437d814b8",
+    "internal/platform/database/sql/migrations/0014_area_revisions.sql": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+    "internal/platform/database/sql/migrations/0009_postal_read_models.sql": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+    "internal/platform/database/sql/migrations/0010_postal_graph_builds.sql": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+    "internal/platform/database/sql/migrations/0012_public_discovery.sql": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+    "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql": "76d633610ef18c2b83c72df6cb936a336b905e671add24286a24d3791852e68b",
+    "internal/platform/database/sql/migrations/0028_area_repair_consents.sql": "8f647105fe65f0969f9671c6447186e08d810509954ac8962406e512fef9993a",
+    "internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+    "internal/platform/database/sql/migrations/0003_postal_candidates.sql": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+    "internal/platform/database/sql/migrations/0011_spatial_relation_read.sql": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+    "internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+    "internal/platform/database/sql/migrations/0036_first_place_account.sql": "3efab1ed7a11181f70af495848b23527386dc168e9755188a8686ee7cc8c3864",
+    "internal/platform/database/sql/migrations/0001_fixture_tables.sql": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71",
+    "internal/platform/httpapi/query.go": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663",
+    "internal/platform/httpapi/analysis.go": "c86bc895a36487baa48e465c1cbce9ab98a9a66f49b8b90acf61e1af5cec429d",
+    "internal/platform/httpapi/telemetry_test.go": "3b5848bf8c318dbb1072e77ad63b3dd558a6d66522491f70945df9e592fe7239",
+    "internal/platform/httpapi/controls.go": "7051a4f6cd2d757ec52325b85fe470a33d94ee91b4ce99b48484600d5619b090",
+    "internal/platform/httpapi/controls_test.go": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836",
+    "internal/platform/httpapi/coordinate.go": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a",
+    "internal/platform/httpapi/telemetry.go": "0d3a697f6505ccf33bd2c5e121c8abf814bab072627752bc41ee0e728536b60b",
+    "internal/platform/httpapi/deadline_test.go": "72e9eaede71d7df48db5de8e1c507fd37cac03a1e60e6d599a5021484974e0b5",
+    "internal/platform/httpapi/http_integration_test.go": "3964d004a07fde2a816f37064865d5b109db4d628801057be7b0a3655e455ebb",
+    "internal/platform/httpapi/strict.go": "e9afb81602d0b9864a09308d10fa0f0605bc4e1a6e781bdb0326ae86ad560d1d",
+    "internal/platform/httpapi/road.go": "ec126818392b7553161baf5e2f4b854c5cabe7fad4eb0f3d536a031ffb180367",
+    "internal/platform/httpapi/http.go": "26b8befaa9866803036b467e67204394294ed869f1d96c8bdd5dcbb7a628101f",
+    "internal/platform/httpapi/read_bounded_test.go": "a9b77739993192711d933f3ea9f0e6fcc703377b1b7dc83bf8f2894fa6c90c1e",
+    "internal/platform/httpapi/diagnostic.go": "622fbbe186b97690de3b84592a909853650135476348e85004534fc251160964",
+    "internal/platform/httpapi/negotiation.go": "4d397cbf9fea882cdac8fce316e48d816c3749afa072b7d17bacbec8f0826533",
+    "internal/platform/httpapi/deadline.go": "51cb1552917fae543599ea53a3424db57b7e5e45794c9246831e0510fa70dd1e",
+    "scripts/dev/owned_process.py": "af9a23bf05418060d660759077ce1ba99e4495ba74b4c0cc35042c02833fbe51",
+    "internal/nativeosm/pb/fileformat.pb.go": "68c9b75ce35cd06281766976516cf1e16acd83edc6b3cae5b48fda27a088657c",
+    "internal/nativeosm/pb/osmformat.pb.go": "be0fb7584b9f4175bce130b32e3381694612b9e2352a5924cc829e7600cf893d",
+    "internal/platform/database/schema_window.json": "f6ee19d3422ef08613f42fc00c93c1d6eaff37fd3ef5f9e30cfe59aa9374e65c",
+    "internal/platform/hop/hop.go": "36df332edd867be96718f5361d1a5d40e193d0ed7e79ca31d5f89f8786cda0c2",
+    "internal/platform/hop/hop_test.go": "a45cee179a35142d721861a8958c575975e346a11eda12e8649781a66755b1fd",
+    "internal/platform/hop/policies.go": "f1059bfc1e52295c344eedfb1e3e5f974857d3ff3e68e8774f5166f5007e9f94",
+    "internal/platform/readiness/config.go": "b7afafd1da5e79e27b5d1a22ee5d1da41ebf547bd682a767ea2305122ac34220",
+    "internal/platform/readiness/dependencies.go": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a",
+    "internal/platform/readiness/dependencies_test.go": "f72d9db389ed0e036ef485ae9acea7f5e0e85d4a2dbc277d96347fce4abb823d",
+    "internal/platform/readiness/monitor.go": "41aecff5d6a7fbd46b8aaa0ea3544fc4802af031c2960ebc7d356385cab14a4a",
+    "internal/platform/readiness/monitor_test.go": "18826056e5624a948d46ef3236f707d253140f1ac4855e60614084935d8c991c",
+    "internal/platform/readiness/native_integration_test.go": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29",
+    "internal/platform/server/admission_test.go": "756e25b5107a88613fffc81c983bb7a92f12b472f636560fd356de2a171afb4c",
+    "internal/platform/server/server.go": "92b120941bfa7194516519c6dcdab1c46565b635707a050a775229cb9b563731",
+    "scripts/testing/go_closure.py": "69b3ad49c277eb224176c37298fbfd6d9a010593b27e746e73cf0dbe37bfa265"
+  },
+  "commands": [
+    {
+      "name": "docker-context",
+      "argv": [
+        "docker",
+        "context",
+        "inspect",
+        "--format",
+        "{{.Endpoints.docker.Host}}"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:07.038122+00:00",
+      "finished_at_utc": "2026-12-24T06:42:07.061413+00:00"
+    },
+    {
+      "name": "resources-before",
+      "argv": [
+        "docker",
+        "ps",
+        "--all",
+        "--quiet",
+        "--no-trunc"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:07.061440+00:00",
+      "finished_at_utc": "2026-12-24T06:42:07.123321+00:00"
+    },
+    {
+      "name": "unit-race",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+        "test",
+        "-race",
+        "-count=1",
+        "-json",
+        "-timeout=60s",
+        "./internal/discovery",
+        "./internal/searchindex",
+        "./internal/platform/database",
+        "./internal/postal"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:07.123353+00:00",
+      "finished_at_utc": "2026-12-24T06:42:11.985819+00:00"
+    },
+    {
+      "name": "vet",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+        "vet",
+        "./internal/discovery"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:11.985853+00:00",
+      "finished_at_utc": "2026-12-24T06:42:12.328343+00:00"
+    },
+    {
+      "name": "build-host",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/index-host",
+        "./cmd/maps-search-index"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:12.328365+00:00",
+      "finished_at_utc": "2026-12-24T06:42:13.430699+00:00"
+    },
+    {
+      "name": "build-native",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/index",
+        "./cmd/maps-search-index"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:13.430732+00:00",
+      "finished_at_utc": "2026-12-24T06:42:14.371407+00:00"
+    },
+    {
+      "name": "build-test",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+        "test",
+        "-tags",
+        "integration",
+        "-c",
+        "-o",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/discovery.test",
+        "./internal/discovery"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:14.371431+00:00",
+      "finished_at_utc": "2026-12-24T06:42:15.500422+00:00"
+    },
+    {
+      "name": "independent-geodesic",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/topology-oracle/bin/python",
+        "-c",
+        "from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(12.98,77.6,12.981,77.601)['s12']}))"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:15.544446+00:00",
+      "finished_at_utc": "2026-12-24T06:42:15.582656+00:00"
+    },
+    {
+      "name": "independent-bbox-areas",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/topology-oracle/bin/python",
+        "scripts/discovery/bbox_oracle.py"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:15.582814+00:00",
+      "finished_at_utc": "2026-12-24T06:42:15.654372+00:00"
+    },
+    {
+      "name": "second-latitude-geodesic",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/topology-oracle/bin/python",
+        "-c",
+        "from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(28.6,77.6,28.601,77.601)['s12']}))"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:15.654534+00:00",
+      "finished_at_utc": "2026-12-24T06:42:15.689227+00:00"
+    },
+    {
+      "name": "prepare",
+      "argv": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/index-host",
+        "prepare",
+        "--root",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/candidate",
+        "--acquired-root",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/acquired"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:15.689386+00:00",
+      "finished_at_utc": "2026-12-24T06:42:16.264574+00:00"
+    },
+    {
+      "name": "fixture-network",
+      "argv": [
+        "docker",
+        "network",
+        "create",
+        "--label",
+        "mapsservice.discovery.run=20261224T064206.239430Z",
+        "maps-searchui-383155656c-net"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:16.265299+00:00",
+      "finished_at_utc": "2026-12-24T06:42:16.307771+00:00"
+    },
+    {
+      "name": "start-engine",
+      "argv": [
+        "docker",
+        "run",
+        "--detach",
+        "--name",
+        "maps-searchui-383155656c",
+        "--label",
+        "mapsservice.discovery.run=20261224T064206.239430Z",
+        "--platform",
+        "linux/arm64",
+        "--pull",
+        "never",
+        "--network",
+        "maps-searchui-383155656c-net",
+        "--publish",
+        "127.0.0.1:61401:8794",
+        "--memory",
+        "2g",
+        "--memory-swap",
+        "2g",
+        "--cpus",
+        "1",
+        "--pids-limit",
+        "256",
+        "--shm-size",
+        "128m",
+        "--security-opt",
+        "no-new-privileges",
+        "--env",
+        "MAPS_SEARCH_FIXTURE=owned-disposable",
+        "--env",
+        "MAPS_DISCOVERY_FIXTURE=owned-disposable",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/candidate,dst=/candidate",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/acquired,dst=/acquired,readonly",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P11/ui-runs/20261224T064206.239430Z/results,dst=/results",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/index,dst=/maps-search-index,readonly",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/discovery.test,dst=/discovery.test,readonly",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/native.sh,dst=/native.sh,readonly",
+        "--mount",
+        "type=bind,src=/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/scripts/discovery/native.py,dst=/native.py,readonly",
+        "--env",
+        "MAPS_SEARCH_BROWSER=owned-disposable",
+        "--env",
+        "MAPS_DISCOVERY_POLICY=owned-disposable",
+        "--env",
+        "MAPS_DISCOVERY_QUALITY=owned-disposable",
+        "--entrypoint",
+        "/bin/bash",
+        "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+        "/native.sh"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:16.307842+00:00",
+      "finished_at_utc": "2026-12-24T06:42:16.495092+00:00"
+    },
+    {
+      "name": "wait-engine",
+      "argv": [
+        "docker",
+        "exec",
+        "maps-searchui-383155656c",
+        "python3",
+        "-c",
+        "import urllib.request,time\nfor i in range(130):\n try:\n  print(urllib.request.urlopen('http://127.0.0.1:8080/status?format=json',timeout=2).read().decode());break\n except OSError:time.sleep(1)\nelse:raise RuntimeError('native index unavailable')"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:16.495112+00:00",
+      "finished_at_utc": "2026-12-24T06:42:37.757840+00:00"
+    },
+    {
+      "name": "native-canary-diagnostics",
+      "argv": [
+        "docker",
+        "exec",
+        "maps-searchui-383155656c",
+        "python3",
+        "-c",
+        "import json,urllib.request,urllib.parse;cfg=json.load(open('/candidate/config.json'));paths=['/status?format=json'];paths += [path for c in cfg['canaries'] for path in ['/search?format=jsonv2&limit=5&q='+urllib.parse.quote(c['query']),'/reverse?format=jsonv2&lat='+str(c['lat'])+'&lon='+str(c['lon'])]];print(json.dumps({p:json.load(urllib.request.urlopen('http://127.0.0.1:8080'+p,timeout=3)) for p in paths}))"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:37.757876+00:00",
+      "finished_at_utc": "2026-12-24T06:42:38.223969+00:00"
+    },
+    {
+      "name": "seal-index",
+      "argv": [
+        "docker",
+        "exec",
+        "--user",
+        "nominatim",
+        "maps-searchui-383155656c",
+        "/maps-search-index",
+        "seal",
+        "--root",
+        "/candidate"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:38.224010+00:00",
+      "finished_at_utc": "2026-12-24T06:42:41.070731+00:00"
+    },
+    {
+      "name": "fixture-local-auth",
+      "argv": [
+        "docker",
+        "exec",
+        "maps-searchui-383155656c",
+        "python3",
+        "-c",
+        "from pathlib import Path;Path('/etc/postgresql/16/main/pg_hba.conf').write_text('local all all trust\\n')"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:41.070752+00:00",
+      "finished_at_utc": "2026-12-24T06:42:41.147499+00:00"
+    },
+    {
+      "name": "reload-local-auth",
+      "argv": [
+        "docker",
+        "exec",
+        "maps-searchui-383155656c",
+        "pg_ctlcluster",
+        "16",
+        "main",
+        "reload"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:41.147531+00:00",
+      "finished_at_utc": "2026-12-24T06:42:41.223218+00:00"
+    },
+    {
+      "name": "create-app-db",
+      "argv": [
+        "docker",
+        "exec",
+        "--user",
+        "nominatim",
+        "maps-searchui-383155656c",
+        "createdb",
+        "maps"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:41.223237+00:00",
+      "finished_at_utc": "2026-12-24T06:42:41.319784+00:00"
+    },
+    {
+      "name": "native-integration",
+      "argv": [
+        "docker",
+        "exec",
+        "--user",
+        "nominatim",
+        "maps-searchui-383155656c",
+        "/discovery.test",
+        "-test.v",
+        "-test.run",
+        "^TestNativeDiscovery$",
+        "-test.timeout",
+        "3000s"
+      ],
+      "owned_pid": 5092
+    },
+    {
+      "name": "browser-ingress-ready",
+      "argv": [
+        "python3",
+        "-c",
+        "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:61401/api/v1/search-fixture-status',timeout=4).read().decode())"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:48.408223+00:00",
+      "finished_at_utc": "2026-12-24T06:42:48.527683+00:00"
+    },
+    {
+      "name": "routes-and-browsers",
+      "argv": [
+        "python3",
+        "scripts/directions/probe.py",
+        "--discovery-url",
+        "http://127.0.0.1:61401",
+        "--grep",
+        "same-name state|PIN and coordinate|reverse and category"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:42:48.527721+00:00",
+      "finished_at_utc": "2026-12-24T06:46:36.021886+00:00"
+    },
+    {
+      "name": "https-schema",
+      "argv": [
+        "node",
+        "scripts/discovery/check-schema.mjs",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P11/ui-runs/20261224T064206.239430Z/results/http.json"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:36.142137+00:00",
+      "finished_at_utc": "2026-12-24T06:46:36.600646+00:00"
+    },
+    {
+      "name": "english-https-schema",
+      "argv": [
+        "node",
+        "scripts/searchquality/check-schema.mjs",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P11/ui-runs/20261224T064206.239430Z/results/quality-observations.json"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:36.600668+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.390232+00:00"
+    },
+    {
+      "name": "evaluate-english",
+      "argv": [
+        "python3",
+        "scripts/searchquality/evaluate.py",
+        "--corpus",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/.tools/P11/searchui/20261224T064206.239430Z/acquired/english-corpus.json",
+        "--observations",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P11/ui-runs/20261224T064206.239430Z/results/quality-observations.json",
+        "--output",
+        "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P11/ui-runs/20261224T064206.239430Z/results/quality-metrics.json"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.390256+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.457932+00:00"
+    },
+    {
+      "name": "owner",
+      "argv": [
+        "docker",
+        "inspect",
+        "--format",
+        "{{index .Config.Labels \"mapsservice.discovery.run\"}}",
+        "maps-searchui-383155656c"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.458245+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.487173+00:00"
+    },
+    {
+      "name": "engine-logs",
+      "argv": [
+        "docker",
+        "logs",
+        "maps-searchui-383155656c"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.487201+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.519071+00:00"
+    },
+    {
+      "name": "resources",
+      "argv": [
+        "docker",
+        "inspect",
+        "--format",
+        "{{json .HostConfig}}",
+        "maps-searchui-383155656c"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.519387+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.550528+00:00"
+    },
+    {
+      "name": "peak-memory",
+      "argv": [
+        "docker",
+        "exec",
+        "maps-searchui-383155656c",
+        "cat",
+        "/sys/fs/cgroup/memory.peak"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.550552+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.623404+00:00"
+    },
+    {
+      "name": "versions",
+      "argv": [
+        "docker",
+        "exec",
+        "--user",
+        "nominatim",
+        "maps-searchui-383155656c",
+        "psql",
+        "-d",
+        "maps",
+        "-At",
+        "-c",
+        "SELECT version();SELECT PostGIS_Full_Version();"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.623432+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.721363+00:00"
+    },
+    {
+      "name": "cleanup",
+      "argv": [
+        "docker",
+        "rm",
+        "--force",
+        "maps-searchui-383155656c"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.721386+00:00",
+      "finished_at_utc": "2026-12-24T06:46:37.987505+00:00"
+    },
+    {
+      "name": "network-owner",
+      "argv": [
+        "docker",
+        "network",
+        "inspect",
+        "--format",
+        "{{index .Labels \"mapsservice.discovery.run\"}}",
+        "maps-searchui-383155656c-net"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:37.987537+00:00",
+      "finished_at_utc": "2026-12-24T06:46:38.018102+00:00"
+    },
+    {
+      "name": "network-cleanup",
+      "argv": [
+        "docker",
+        "network",
+        "rm",
+        "maps-searchui-383155656c-net"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:38.018130+00:00",
+      "finished_at_utc": "2026-12-24T06:46:38.121039+00:00"
+    },
+    {
+      "name": "resources-after",
+      "argv": [
+        "docker",
+        "ps",
+        "--all",
+        "--quiet",
+        "--no-trunc"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-24T06:46:38.121067+00:00",
+      "finished_at_utc": "2026-12-24T06:46:38.177386+00:00"
+    }
+  ],
+  "errors": [],
+  "production_ready": false,
+  "engine_image": "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+  "scope": "Inactive synthetic public discovery over actual Nominatim/PostGIS, predecessor native inventories and the English fixture corpus; native routing legality/directions and rendered search/directions matrices are retained in child reports. No admitted actual-source corpus, mounted private/product release, physical-device or India/production acceptance.",
+  "resources_before": [
+    "c413bdd3d8094e2672677dd124c09fe06b677d78fde6e7ec896ad42f08c06902",
+    "bac588c7339bee83164fa6213a69c95978b03392e5b5704a3c4ae1823054d707",
+    "199664c5a6876a49c7e7befb6ffb96112d134b790a75aca652dbcfefaab35f9f",
+    "9b39bdcb665297ce6079883298c266cab40e03d4b9529aa4fe918b627863de9c",
+    "8753e3568c3e90e6f0ebf931198640d867be65e40ff6cca6516bb32c9e1ee152",
+    "9a290b8e542e172974b68df28ec4a3e03944550d25c459ee4afcdc7ab56a1916",
+    "089cdeb6e5a6ac92e19ab75b533457fe44cc7338a8a3baff4c1ff811b4d670ef",
+    "2030d4027e2d2182020a5bfb8f6bc1a523702274f822f1230f9ff524ef7c164c",
+    "36282c49c43ca4cd1f2d45417a3d521e1652596f2d685ca2ffcfcf10963d2a84",
+    "8def729b9daf1a33c8c445a3f31a6702d983ca0b837bd4407c1017d8654935c0",
+    "a867c41807588234e75477c25c2cdb5f885ec2209c2459aaabfd342eaec28ed6",
+    "cfba767954342c58d2af4e8ca798b1c53c6189050ae14c3f4d99c18b876200e0",
+    "8b06731184c78abba31b4876642bfe31299241302a3d52ea83e665b33141e6c6",
+    "e8a250d4880dee4479efb8066319d9d7675658c0455b0b3ca87301db97ad0146",
+    "b7de81a462ddf0a2f94fdca929808fee825a692527c35ed1c487209d4c7c8c23",
+    "6da983e4d869b9fa36415ba3647fa1f81a89bc09b8402329588f71eeda1d6306",
+    "2611e7fb73866a72c1bab9c72062f94d7fd6f637b923c34309ad215bda57e131",
+    "c8c7f06a495563c2cd57b8869bf3155ebb450a9ed093d296f564a5b756e85fb1",
+    "10d2a96cfaed02ae755ec5368da34624fd5c5eba5f7fc3161fe5adf55e6faa95",
+    "9ee70bc8f40c9c3032b4326704324388cd3fdbc8837323e690c3a9e80f7e38d5"
+  ],
+  "binaries_sha256": {
+    "index-host": "78f3133e464c5b4035b87948603764f8ac951071ced52997f1e133faf068e054",
+    "index": "35ec58592727738851532d545ed81e455c48a54cdef826a52f14b12abbd34a40",
+    "discovery.test": "d913dfb2a5e2ba74bde28b7fffb95b1bff234e3a2ce3c3f316badd7ee17bf9d6"
+  },
+  "index_plan": {
+    "version": "search-index-v1",
+    "index_release": "sha256:e530369cb008518a5b4988fd051c453cd597ba99f52dc636b3a1069840cc921d",
+    "engine_image": "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+    "source_id": "synthetic-discovery",
+    "inputs_sha256": {
+      "config.json": "f44e4a1342435ca764f9c0d82eef709f204f5ce2d56454e2259cfbbb9a75deed",
+      "osm-config.json": "4c03602038f7bb9e924d77e6c9df97fb0ef609d824a87f5d812eb9821c34d3a9",
+      "source-manifest.json": "91689f707f8c0b3f458498d944b331c2298ff24a847da6cdc577c97a0529132e",
+      "source.osm": "46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1"
+    },
+    "production_admitted": false,
+    "coverage_validated": false
+  },
+  "routing_report": "evidence/P09/directions-runs/20261224T064248.619350Z/report.json",
+  "cases_passed": [
+    "AcquiredProjectionSnapshotContextNoClobber",
+    "ExactDispatchPostalStatesAndOutageIndependence",
+    "NativeForwardReverseAndOwnedFeatureIntersection",
+    "StableTypedDetailsMissingOptionalFields",
+    "BoundedCategoryPaginationCursorReleaseIsolation",
+    "MetricRadiusIndependentGeodesicAndCoverageFiltering",
+    "NativeReadonlyCancellationAndRecovery",
+    "HTTPSControlsPrivacyAndUnavailableStates",
+    "CountryHintNeverExpandsProductFootprint",
+    "PolicyLanguageFallbackAndStableIdentity",
+    "PolicyCoverageHolesGapsWholeGeometryAndBorders",
+    "PolicyReverseCandidateOutsideCoverageAndHonestSemantics",
+    "PolicySecondLatitudeMetricAndLanguageCursor",
+    "EnglishCorpusCapture-native",
+    "EnglishCorpusCapture-english",
+    "EnglishSameNameStateAndTypoUncertainty",
+    "ReverseAddressRuralWaterSourceTruth",
+    "EnglishSourceContextCoverageAndNoNativeBypass"
+  ],
+  "https_observations": 74,
+  "english_quality": {
+    "schema_version": 1,
+    "execution_status": "passed",
+    "corpus_sha256": "508c9863971da6b91d03c626393b352451c656680bf13876296a7b6a7848e7f8",
+    "source_sha256": "46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1",
+    "index_release": "sha256:e530369cb008518a5b4988fd051c453cd597ba99f52dc636b3a1069840cc921d",
+    "targets": {
+      "exact_accuracy": 1.0,
+      "mrr_at_5": 0.85,
+      "recall_at_5": 0.95,
+      "typo_recall_at_5": 0.8,
+      "negative_accuracy": 1.0
+    },
+    "variants": {
+      "native": {
+        "splits": {
+          "development": {
+            "aggregate": {
+              "status": "failed",
+              "queries": 12,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 0.5,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 0.5,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "southern-fixture/en": {
+              "status": "failed",
+              "queries": 6,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 3,
+                  "value": 0.6666666666666666,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 3,
+                  "value": 0.6666666666666666,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 1,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 1,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "northern-fixture/en": {
+              "status": "failed",
+              "queries": 6,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 3,
+                  "value": 0.3333333333333333,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 3,
+                  "value": 0.3333333333333333,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 1,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 1,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "language/en": {
+              "status": "failed",
+              "queries": 12,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 0.5,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 0.5,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            }
+          },
+          "acceptance": {
+            "aggregate": {
+              "status": "failed",
+              "queries": 26,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 12,
+                  "value": 0.5833333333333334,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 12,
+                  "value": 0.5833333333333334,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 4,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 10,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "southern-fixture/en": {
+              "status": "failed",
+              "queries": 13,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 0.6666666666666666,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 0.6666666666666666,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 5,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "northern-fixture/en": {
+              "status": "failed",
+              "queries": 13,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 0.5,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 0.5,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 5,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "language/en": {
+              "status": "failed",
+              "queries": 26,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 12,
+                  "value": 0.5833333333333334,
+                  "target": 0.85,
+                  "status": "failed"
+                },
+                "recall_at_5": {
+                  "n": 12,
+                  "value": 0.5833333333333334,
+                  "target": 0.95,
+                  "status": "failed"
+                },
+                "typo_recall_at_5": {
+                  "n": 4,
+                  "value": 0.0,
+                  "target": 0.8,
+                  "status": "failed"
+                },
+                "negative_accuracy": {
+                  "n": 10,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "south-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-name",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-casefold",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-delete",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "south-insert",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "south-substitute",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "south-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-ambiguous",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-state",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-wrong-house",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-short-prefix",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-unknown-pin",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-ambiguous-pair",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-dev-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-dev-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-dev-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-dev-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-name",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-casefold",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-delete",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "north-insert",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "north-substitute",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "north-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "north-ambiguous",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-state",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-wrong-house",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-short-prefix",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-unknown-pin",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-ambiguous-pair",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-dev-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-dev-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-dev-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 0.0,
+            "recall": 0.0,
+            "negative": null
+          },
+          {
+            "id": "north-dev-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          }
+        ]
+      },
+      "english": {
+        "splits": {
+          "development": {
+            "aggregate": {
+              "status": "passed",
+              "queries": 12,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "southern-fixture/en": {
+              "status": "passed",
+              "queries": 6,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 3,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 3,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 1,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 1,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "northern-fixture/en": {
+              "status": "passed",
+              "queries": 6,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 3,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 3,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 1,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 1,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "language/en": {
+              "status": "passed",
+              "queries": 12,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            }
+          },
+          "acceptance": {
+            "aggregate": {
+              "status": "passed",
+              "queries": 26,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 12,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 12,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 10,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "southern-fixture/en": {
+              "status": "passed",
+              "queries": 13,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 5,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "northern-fixture/en": {
+              "status": "passed",
+              "queries": 13,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 6,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 2,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 5,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            },
+            "language/en": {
+              "status": "passed",
+              "queries": 26,
+              "missing_kinds": [],
+              "operational_failures": 0,
+              "metrics": {
+                "exact_accuracy": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                },
+                "mrr_at_5": {
+                  "n": 12,
+                  "value": 1.0,
+                  "target": 0.85,
+                  "status": "passed"
+                },
+                "recall_at_5": {
+                  "n": 12,
+                  "value": 1.0,
+                  "target": 0.95,
+                  "status": "passed"
+                },
+                "typo_recall_at_5": {
+                  "n": 4,
+                  "value": 1.0,
+                  "target": 0.8,
+                  "status": "passed"
+                },
+                "negative_accuracy": {
+                  "n": 10,
+                  "value": 1.0,
+                  "target": 1.0,
+                  "status": "passed"
+                }
+              }
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "south-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-name",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-casefold",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-delete",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-insert",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-substitute",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-ambiguous",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-state",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-wrong-house",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-short-prefix",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-unknown-pin",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-ambiguous-pair",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "south-dev-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-dev-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "south-dev-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "south-dev-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-name",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-casefold",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-delete",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-insert",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-substitute",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-ambiguous",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-state",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-wrong-house",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-short-prefix",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-unknown-pin",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-ambiguous-pair",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          },
+          {
+            "id": "north-dev-pin",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-dev-coord",
+            "operational_failure": false,
+            "exact": true,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": null
+          },
+          {
+            "id": "north-dev-address",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": 1.0,
+            "recall": 1.0,
+            "negative": null
+          },
+          {
+            "id": "north-dev-unknown",
+            "operational_failure": false,
+            "exact": null,
+            "reciprocal_rank": null,
+            "recall": null,
+            "negative": true
+          }
+        ]
+      }
+    },
+    "quality_status": "passed",
+    "full_acceptance": {
+      "status": "blocked",
+      "blockers": [
+        "actual-source admission is missing; fixture geography is synthetic",
+        "only 0 independently judged acceptance queries; at least 1000 required",
+        "acceptance judgments are not all independently reviewed"
+      ],
+      "independent_judgments_declared": 0,
+      "source_and_reviewer_admission_automatically_granted": false
+    },
+    "parked_languages": "All further non-English relevance work, by direct user instruction on 21 October 2026."
+  },
+  "native_log_privacy_passed": true,
+  "runtime_directory": ".tools/P11/searchui/20261224T064206.239430Z",
+  "retained_files_sha256": {
+    "index-host": "78f3133e464c5b4035b87948603764f8ac951071ced52997f1e133faf068e054",
+    "index": "35ec58592727738851532d545ed81e455c48a54cdef826a52f14b12abbd34a40",
+    "discovery.test": "d913dfb2a5e2ba74bde28b7fffb95b1bff234e3a2ce3c3f316badd7ee17bf9d6",
+    "native.sh": "8535a7c1a307d29c486555470cc5f26f3342bdfa06bc799710bbd10a5f19d15e",
+    "candidate/source-manifest.json": "91689f707f8c0b3f458498d944b331c2298ff24a847da6cdc577c97a0529132e",
+    "candidate/plan.json": "8e916c84ebd33fbcc5df25a93755f4ef6de8cadc45c5298c60e74d62733a96ec",
+    "candidate/config.json": "f44e4a1342435ca764f9c0d82eef709f204f5ce2d56454e2259cfbbb9a75deed",
+    "candidate/index.dump": "2c9094b8e4770c43892b2534a1825a14ad2c6d545f60dc06f3cf3d1b049bc9f9",
+    "candidate/osm-config.json": "4c03602038f7bb9e924d77e6c9df97fb0ef609d824a87f5d812eb9821c34d3a9",
+    "candidate/source.osm": "46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1",
+    "candidate/manifest.json": "0d4783bee84c8a64c09f4ff17fe0da63c1f96e9ddaeb1b41ecfc7a7021cf0645",
+    "acquired/source-manifest.json": "91689f707f8c0b3f458498d944b331c2298ff24a847da6cdc577c97a0529132e",
+    "acquired/config.json": "f44e4a1342435ca764f9c0d82eef709f204f5ce2d56454e2259cfbbb9a75deed",
+    "acquired/bbox-areas.json": "d8d523de0afa25a11a062e787a0715b5f38c583fb4a4f8dabde47359c72deafd",
+    "acquired/osm-config.json": "4c03602038f7bb9e924d77e6c9df97fb0ef609d824a87f5d812eb9821c34d3a9",
+    "acquired/second-distance.json": "abeca720a773ec61ce6457d223dccdbfa8cda705736920de834d5a35e06d79e2",
+    "acquired/distance.json": "ac15df3efa8b83bc816eaae34ed76fb0abe70e2d5495763b3c336f89537ec6b2",
+    "acquired/coverage.json": "1d78f047ce2e3302b380786a5b0632f566c36928b9eabc6ce0782fda9d8864d4",
+    "acquired/english-corpus.json": "508c9863971da6b91d03c626393b352451c656680bf13876296a7b6a7848e7f8",
+    "acquired/data/originals/sha256/46/46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1/original": "46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1"
+  },
+  "inputs_unchanged": true,
+  "finished_at_utc": "2026-12-24T06:46:38.259607+00:00",
+  "artifacts_sha256": {
+    "native-canary-diagnostics.stdout": "2b22a75b76bc6945d41ace017419423e62d062960b16a6b10bbbde3120fe9fb7",
+    "engine-logs.stdout": "d960d04c959c189e033c45bd13a2430b42007c51e3a7f127a042783849c136e8",
+    "seal-index.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "second-latitude-geodesic.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-app-db.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resources-before.stdout": "94e65ef4e2bcb1ee7f98d2d66f16ffb07ffc6f587373a95b802cedc64726c969",
+    "vet.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-cleanup.stdout": "0e55cc294d58e504abc8f74e62962699044798b64e99b1940d498c04d206565f",
+    "cleanup.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-owner.stdout": "4b9e369e6e392bd1b85c11c9c5a62b2658fa2f4c57b8fdf9106c05be75ef89bb",
+    "browser-ingress-ready.stdout": "cf09cb9474e19fd5b4db1ccd90b1fddc130b92a1dbe604ec016ceac54022ccee",
+    "fixture-local-auth.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-test.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-integration.stderr": "e9890531f298265d9106762e6a949e26b80eb6cf9a16b6396b12f8d6ff938d52",
+    "https-schema.stdout": "39e51c8d205269ae790903a8bf8147ffc0f38f8ed67d5177aa3a3a7b981529a7",
+    "docker-context.stdout": "de8431e5efe51bd662742922d160ea48ff0594dbd71a52e318c87ac7b96b3f26",
+    "https-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docker-context.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-native.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "browser-ingress-ready.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-test.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-local-auth.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-integration.stdout": "6137b679cdccea1c720a6ded39cdca05c7289d51e621db64221a0a4755ccc532",
+    "resources-before.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-app-db.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-cleanup.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vet.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-owner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup.stdout": "6762faae1c8a2d13e76b40e362f7f4feab1b2aaf5f1ddf42d6e44d605d757a4f",
+    "engine-logs.stderr": "2b85b9ba46aa7796d35d24e0665dbe4f47e473c0616a7fa2d2b2d0c9806db72a",
+    "native-canary-diagnostics.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "second-latitude-geodesic.stdout": "abeca720a773ec61ce6457d223dccdbfa8cda705736920de834d5a35e06d79e2",
+    "seal-index.stdout": "fb6e370af243596375bccc153459ddb39ff5c19cc3ac0c4e4e2f4473f402648d",
+    "resources.stdout": "dcea5ba423e48f47607774719cd97821e978803eb3231a5bfe0b5726f0c0132b",
+    "resources-after.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wait-engine.stdout": "8a3ad4b3ed10e4509c894e9e74f478391fbec026073ad1cf801195eb35209a24",
+    "prepare.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-host.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unit-race.stdout": "ba205f2bdb5b503c5b7b542908bee965ee13eb0ab50a853ac4fb842cc588e0e9",
+    "independent-bbox-areas.stdout": "d8d523de0afa25a11a062e787a0715b5f38c583fb4a4f8dabde47359c72deafd",
+    "independent-geodesic.stdout": "ac15df3efa8b83bc816eaae34ed76fb0abe70e2d5495763b3c336f89537ec6b2",
+    "evaluate-english.stdout": "e466b059b4bb20c95e391283ea392df573485304010e08b7cfb92c9b619c04a1",
+    "peak-memory.stdout": "25761cfe473fd730b19f2ad4b00906a84445bdd1f36fcbdda35ca501ce941296",
+    "routes-and-browsers.stdout": "c63cbf894e5a54b29f9eae4fa3a5789a262ee68ee9ef4cb1643f388eef1bc7c8",
+    "fixture-network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "english-https-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "versions.stdout": "081cd30c2df7540a0b75b4b68e06039b5ec6cba4664421da013d2341d5c6f9e4",
+    "start-engine.stdout": "277aef47ad1e362896a95051b17322c2005e6501e6f4bceeb98c8377b6ef317f",
+    "owner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reload-local-auth.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "start-engine.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owner.stdout": "4b9e369e6e392bd1b85c11c9c5a62b2658fa2f4c57b8fdf9106c05be75ef89bb",
+    "reload-local-auth.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-network.stdout": "6792f23cf3e658110397e0a48f8c04473aa930488ca95b0dab1b917ddc70dbdd",
+    "routes-and-browsers.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "versions.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "english-https-schema.stdout": "4ad30df0add671720a95de0197eda52a6572061a47b106d7c4336259fd2307c5",
+    "peak-memory.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "independent-geodesic.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evaluate-english.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resources-after.stdout": "94e65ef4e2bcb1ee7f98d2d66f16ffb07ffc6f587373a95b802cedc64726c969",
+    "resources.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unit-race.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "independent-bbox-areas.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare.stdout": "0146a5371dd74e8f6d3043feee0e72044cebd05d87c581ab09c06263688f3221",
+    "wait-engine.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/policy.json": "3df513843e97f3105c6ed0cc0072ca184adde501efdcf54eca579db5146c6764",
+    "results/same-name-policy.json": "beea812b3c2dd5067eb9d62a2474a26f02607a800fd22687c4c673292a885824",
+    "results/quality-observations.json": "200f9b3201034b36dfce532d2f4aa1b6ebb6bb96cdc18bc69f0c6303a8ae011a",
+    "results/mixed-load.json": "46f19212d14e1b4365c92c15a604cc8efc54f5fac91756b0ec498e2086205703",
+    "results/http.json": "b5131b5ef482a6df5317736144cd467cbc61667d16cc5cd4aaa8811149617f4d",
+    "results/bbox-areas.json": "d8d523de0afa25a11a062e787a0715b5f38c583fb4a4f8dabde47359c72deafd",
+    "results/radius.json": "900138ed17e1aadc68683ae992ead8a0ae57900179e7d64ef449f593e2e75298",
+    "results/reverse-strata.json": "9bc236e38ce379de59478f8cb61622aa1f1a04af124b434a418dd938536219e0",
+    "results/quality-metrics.json": "e7b94c2d19aae46fcc006788478c11b2e62326100f70aa352203f13799124341",
+    "results/browser-ready.json": "b342fc286d0216cc212e0d7ba234894e2e7283ddf14f959adf0fe7fd5924308a",
+    "results/pagination.json": "1e2cb54183e346520450b74eb8011ff7338d26146a7ef653ef9b778691c60301",
+    "results/browser-cancellation.json": "d8ad68123f987a2b2aac7cdf41c0e36a7a400a563b054c94a82927b2564e7ce6",
+    "results/telemetry.jsonl": "8f01f86b7c9b6db8fe51ad1e09acde8b2ce69c1a67cefa5c3d38e55fff0055c7",
+    "results/browser-done": "a4c3ed04a95a3da14a9d235c83d868bed7c0f45cf7f3faa751ee8f50598d2211",
+    "inputs/go.mod.snapshot": "506eb244d64144b4d020506a65d7b4e1b1ec39957d97caab3cdf089b3368ba72",
+    "inputs/go.sum.snapshot": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
+    "inputs/scripts/directions/browser.py.snapshot": "9059c86f8cd828bf7f0c9c1ab27e4df98209ff1d83bea70ba8ecd85e386d1b0f",
+    "inputs/scripts/directions/probe.py.snapshot": "2f69bbaff95cfd9d8a41c98e96c724d4f5b8823ac333c2dc4ee39849417ac16e",
+    "inputs/scripts/discovery/native.py.snapshot": "b77a976d8359799eca88693390f1fbec8eb30238c798420742eba9beeaae8351",
+    "inputs/scripts/discovery/bbox_oracle.py.snapshot": "e212b18b875b25a6642bd95f7f4e219dc619265c00b1a833430e9569eb75e9f6",
+    "inputs/scripts/discovery/check-schema.mjs.snapshot": "71186bd8ad5f5310959563d35e3fd13af085d603dc2247da514ace4fcb7bacd4",
+    "inputs/scripts/searchindex/native.sh.snapshot": "e15b1692e8049f819487e80079cac30e0e653cb1fecb04ef2e54255d2032540c",
+    "inputs/scripts/testing/go_closure.py.snapshot": "69b3ad49c277eb224176c37298fbfd6d9a010593b27e746e73cf0dbe37bfa265",
+    "inputs/scripts/searchquality/evaluate.py.snapshot": "e3f5c8f41bd910d430caa7ab41775b853e601a7e265d057f21cf8455cfdcb16a",
+    "inputs/scripts/searchquality/record.py.snapshot": "9506b6d9f4524f8ffd4beafaedb293cdac66524b3c527d1a569bc24d35e1ee6a",
+    "inputs/scripts/searchquality/selective_regressions.py.snapshot": "154170f40d91fe950c823b3711136a4ff1274d45f878fbc5fda1e4ecce9edacb",
+    "inputs/scripts/searchquality/finalize.py.snapshot": "aa55edcb1472eeae2b09302167f013052848d8732b4d4aa630dcb043a772ecbc",
+    "inputs/scripts/searchquality/validate.py.snapshot": "8831fa370692d80e0233a36b6cfda754ba4c33938930ea707fb4ded1a893dd5c",
+    "inputs/scripts/searchquality/check-schema.mjs.snapshot": "94a61a3906d47f86ad8bf8141d55ae9892b4140a2b5dc5952bddcf29915b1dad",
+    "inputs/scripts/searchquality/native_probe.py.snapshot": "43d5ef31d009f2dfc8c1cf329774c562a5ec334a679a7b3a0c43b7e4b14dee09",
+    "inputs/scripts/searchquality/probe.py.snapshot": "5f105080ba3a23110a68a2b64655eab579bc77d729c79b399002fa8b25d067d3",
+    "inputs/scripts/searchquality/repair_context.py.snapshot": "e332d7b923cef54f9d6bf73571db7aa53866e53744234e663749ed30bef66780",
+    "inputs/scripts/dev/owned_process.py.snapshot": "af9a23bf05418060d660759077ce1ba99e4495ba74b4c0cc35042c02833fbe51",
+    "inputs/scripts/searchui/runtime_audit.py.snapshot": "cd42091a2240bcb6b6d7963905f5c43279940e160ad36773f2756b6bcc4fa7cd",
+    "inputs/scripts/searchui/record.py.snapshot": "07fa3c9f62af4ccbba832b08a1263e1736b0e72263fede7ef3cd06f0f1850c13",
+    "inputs/scripts/searchui/finalize.py.snapshot": "313c9ce1824defaddadaeb88760c8f0619f8149b7bb89783c257ba6be7304d48",
+    "inputs/scripts/searchui/validate.py.snapshot": "38d58480e317c66a3ce7d74b4af10eaa3f926ec10641a230e79ab7434e002fbd",
+    "inputs/scripts/searchui/regressions.py.snapshot": "ba1fad559a49d101c26649139e29711ef955168979be4385522a5a20cdee4870",
+    "inputs/scripts/searchui/preserve.py.snapshot": "797cf934391f03768db31c286e8b2e4933a453e81ed1229e7965e7ee216a772f",
+    "inputs/scripts/searchui/probe.py.snapshot": "62e9aae614ec0636f4756f75482f62907101c94093f9e59eef17df7b39a6991d",
+    "inputs/internal/postal/cache_security_native_integration_test.go.snapshot": "518fa2111f906c898ee2270bd0a3f2e726f6e3512ec5cc9b79f775d39fa70ce0",
+    "inputs/internal/postal/config.go.snapshot": "aea432b107d8d5f312b5d04080611a145ba44f50c378b369d0b71d15841b4bfb",
+    "inputs/internal/postal/explorer_fixture_integration_test.go.snapshot": "ad9b2cdf5d92147a2b5fc4b027f6ff5d95f3b0016211d27f7636f9925c357ca2",
+    "inputs/internal/postal/page_test.go.snapshot": "ee65bb67d7d641f8901f39ceb8c412de1f11f96b950ad53dad20b125aec775fe",
+    "inputs/internal/postal/binding.go.snapshot": "a429716b36523ebf64c0cf5b94918574f78cae0011af7c712730c1e909aff735",
+    "inputs/internal/postal/native_integration_test.go.snapshot": "e5c23560380172ee0a70883e2e255712eeb1d62bdc4d0c1ce84dd9ed9141366c",
+    "inputs/internal/postal/cache.go.snapshot": "fe8fd249f218a5f5e073286ba607d76a123a6b9e46ab287db9c1d508965aceb7",
+    "inputs/internal/postal/page.go.snapshot": "000f971256a58a5f9d798aab2704543f26e29f14f4984e7b2a196326c075e167",
+    "inputs/internal/postal/cache_native_integration_test.go.snapshot": "5a5e83584a61f02a2b2dec79e087fd95d2764c00d1daf81382c6edf8ec099fad",
+    "inputs/internal/postal/handler_test.go.snapshot": "47d627ee953fb96b9f5e4bc5bd576c452928c5837619bd6bda22dedfa11cb47c",
+    "inputs/internal/postal/handler.go.snapshot": "f5d1081d125f0e57cb36193dd2b11ad3ab93e6ee70a9af18a3952e5b6f2516e2",
+    "inputs/internal/postal/store.go.snapshot": "fae69fc1e25e94c5fb3ceb6b364e7c19ea711f64319c7be5247dc35ee6f80172",
+    "inputs/internal/postal/cache_variants_native_integration_test.go.snapshot": "25608c5a63f2967e5435186dcef2bb2fbd612d45bc19d4c461585ec7cb2c0bb1",
+    "inputs/internal/postal/cache_test.go.snapshot": "dce93c6cb706449a7f7eda7b5fcbc658d427c9b78e3a3e9b3e73400a0da95c2c",
+    "inputs/internal/ingestion/osm_native_integration_test.go.snapshot": "d6ad9c8286c2076ad41e7b10ad1df5b2e71325b5422463cfef604442f1b4f268",
+    "inputs/internal/ingestion/pbf_stream_test.go.snapshot": "dd77738e3c74c55458c9f40836c3cb7f4975d359d796edc5b631a64dc0a3f0e5",
+    "inputs/internal/ingestion/postal_native_integration_test.go.snapshot": "0f3e388a19f1787a3e27335fcb33ab4d4cded41a16fb27fb6c30dc41c662d3db",
+    "inputs/internal/ingestion/validate_test.go.snapshot": "5c7cf11b2f79a5852a8999bedcd8f3e23410ee6e8e8e344dcc3abd01b22e7545",
+    "inputs/internal/ingestion/osm_projection.go.snapshot": "355d9fa391392a0fb7c948587d53432ac1dccc804d7eab1ec7e7cfb17dca5bd3",
+    "inputs/internal/ingestion/postal.go.snapshot": "ebf4dadc3306d2fbfc44104b4a4eedda907fbc26c7bcd4123d6cc12b1f7ef5e1",
+    "inputs/internal/ingestion/native_integration_test.go.snapshot": "e63241abae8aeb0f35b899f30fd86b94f7d86f8115bd520cbefbd859c82c1140",
+    "inputs/internal/ingestion/projection_input_test.go.snapshot": "6010ad9d25c5db28e5190b9349048b450378bd8e5700dcfb090e146497114c3d",
+    "inputs/internal/ingestion/pbf_stream.go.snapshot": "a2d57456f20a59f60da8d4aa8d199e69f2f01ab982e4c5adfb31d55ac253b0e4",
+    "inputs/internal/ingestion/pbf_test.go.snapshot": "db2bda69baaf6f27db5a36a5725fe86dc46d6f5adc9bb7fefd15801bd7433877",
+    "inputs/internal/ingestion/build_input_test.go.snapshot": "ced5d97131db603361e0c5dac38adef2a1b33c015c8c32a7e837388a6c239fa0",
+    "inputs/internal/ingestion/projection_input.go.snapshot": "65097810c4cbf4de93fa5b667d587ddc3ffbd957e99e1590d7984e853268de6a",
+    "inputs/internal/ingestion/validate.go.snapshot": "7b85ba4c6bc2ded89de4d972245bb8a498acf3600b636121edfc714e282c6de2",
+    "inputs/internal/ingestion/postal_source.go.snapshot": "493e39a1e31a85aa7b388a83b0683cdd226a53291ad1faaa7f4a38d4c9a4046a",
+    "inputs/internal/ingestion/osm_test.go.snapshot": "373a47ac41fdb106947cde270eca21a5e33deada2bf908ab2a868d97313b8cda",
+    "inputs/internal/ingestion/pbf_projection.go.snapshot": "e09e37231f5550324e538829ff29be0b43b793f8267edb3bc39ab4e10494c990",
+    "inputs/internal/ingestion/postal_test.go.snapshot": "b14e037e7b3967e6c4199dc6200fed9c42533aa7ae74a3acd22791a8b67e6373",
+    "inputs/internal/ingestion/build_input.go.snapshot": "0429ca8495434c2738c5b8d847531c32bea7422211588b953bccd6b3745e0f2b",
+    "inputs/internal/ingestion/postal_source_test.go.snapshot": "511ad83104b382fcf11b11189435423de576a795b4577a7b8be0387e2af4552d",
+    "inputs/internal/ingestion/source_json.go.snapshot": "ba6b46d8963bf19bb6644fce00e27b6e156099d07a29b7732b4230b5933d60af",
+    "inputs/internal/ingestion/pbf_projection_test.go.snapshot": "68a0cfff000499ee8b0934994265b84090dc3efd0824e77d99ddc9763554f152",
+    "inputs/internal/ingestion/pbf.go.snapshot": "a0056363557fc921e0a3550f63b85a64ecb6e64b66418e8bd48bf54de09e153c",
+    "inputs/internal/ingestion/osm.go.snapshot": "52f5c2425b7efe8db93ea513895bfc00a230888fc0c5415810dc86de6455242d",
+    "inputs/internal/ingestion/stage.go.snapshot": "29def0367eb7edb31a390d89872562a6234a51c2e2b673e0a8ab3c641ea14da9",
+    "inputs/internal/discovery/presentation_test.go.snapshot": "241ffc7e4de3921868f34258e2313a1a6fa3e036423f39ecdc533424bb9e85eb",
+    "inputs/internal/discovery/presentation.go.snapshot": "7dad294c6456f0650718f6bc84a5bbc45e4c283b4c8774a1750012f735c8c7ab",
+    "inputs/internal/discovery/english.go.snapshot": "e53aea57dc14cd0042d60d01e4362ca8d158e8adffc04778023f66e4b2a30d6f",
+    "inputs/internal/discovery/query.go.snapshot": "b77b8292f7bb1ddded96d1effae27ec368bd53ad5341dec214d94bdcb47b1455",
+    "inputs/internal/discovery/english_test.go.snapshot": "d2f666ed0e31e9c09407bbb0fa58ac66635d12b2364bcaea772e65ca1dc133f9",
+    "inputs/internal/discovery/binding.go.snapshot": "9ba0307dc32a04e971a3cd1fe3bfd7dcb1a733c4e8ad0b4ef7eeba310bc3729b",
+    "inputs/internal/discovery/browser_native_integration_test.go.snapshot": "f17632c9908dfd04cbd38545257037e5c6a708d2a86786bbacd3bb3f3b551746",
+    "inputs/internal/discovery/native_integration_test.go.snapshot": "74cc920d216d1cfe1ac1903254220c791799d488a92f5d34b1b4768af79fcb48",
+    "inputs/internal/discovery/query_test.go.snapshot": "2d9ed1a64fa34d2bce0d9d9aa5ce62fcc27f6c63bc4c28e6e807020002b49ed3",
+    "inputs/internal/discovery/policy_native_integration_test.go.snapshot": "7e1848982c609e4f975d5350e8dfda66981e29983eb897d58605b40767f54ef3",
+    "inputs/internal/discovery/handler.go.snapshot": "7804f8f70892f1ab2b2cec4ebefa4275d422a001fcb6d9e0596253bfaca94530",
+    "inputs/internal/discovery/store.go.snapshot": "b83cd2a8b884286a1aae6325b091caa2ee8c4dfa42f7f2b34d7b762f6a8d8d7d",
+    "inputs/internal/discovery/load_native_integration_test.go.snapshot": "706f4870e638837585bcb4910906f19491a92ac8d9f8da285035fee76c2ad650",
+    "inputs/internal/discovery/quality_native_integration_test.go.snapshot": "68a0145f94ac15e81f3ecfa2e65946fbf3fd623cfe0f515c0419ac88f80f5b09",
+    "inputs/internal/searchindex/native.go.snapshot": "a8831fb6e6ad1149f2013ac852e8a55c83b78d95b64d800c823aecaeba4e484d",
+    "inputs/internal/searchindex/index_test.go.snapshot": "e5bbd3656ee78ef69671abc4735e0e847b357d7163b9cb3ae7cf40f3296caf98",
+    "inputs/internal/searchindex/index.go.snapshot": "d9d3959019571dfb7476918001ef690beab8bc0b72efb272f5ba108b5f9f979f",
+    "inputs/internal/platform/database/rolling_native_integration_test.go.snapshot": "7f7027c499ef5b0236f59d451783daa4ddf4e3969d190566725c36bef670f7dd",
+    "inputs/internal/platform/database/schema.go.snapshot": "6776d995a33a98764dd6a165934f1a52345ce942349297e3d388e90778f8520d",
+    "inputs/internal/platform/database/database_test.go.snapshot": "2c1f87a6050be8c1f355848c1752bcd18483dcf448671afb1062fcb68c114d78",
+    "inputs/internal/platform/database/database.go.snapshot": "2e234065d43e4f8eacf7d2fb204a734ee4018fbf6c9a79566f8b33a5c2b4b0de",
+    "inputs/internal/platform/database/native_integration_test.go.snapshot": "59eaa7e8b0acb6ef0c95216ac62b3318f014ebad77e6fcdb284bb851fd78a9ac",
+    "inputs/internal/platform/database/schema_window.json.snapshot": "f6ee19d3422ef08613f42fc00c93c1d6eaff37fd3ef5f9e30cfe59aa9374e65c",
+    "inputs/internal/platform/database/spatial.go.snapshot": "9261ee3db398759d72c3b97f355d0d4bf866437eab4ec83321383ed3f965419d",
+    "inputs/internal/platform/database/schema_window.go.snapshot": "7006deca46eec88911935b9c662f7fadc97196d86ba503840fba97606de08ed7",
+    "inputs/internal/platform/database/consumers_native_integration_test.go.snapshot": "8ed3b495583674c9ca31275fe067f157ab8ecc4aa526555363133411f86fef1b",
+    "inputs/internal/platform/database/routing.go.snapshot": "5eef3c2524562bdc642ca44ea5e205ea704b2840ab2473ba5a44c2e1b7505ed6",
+    "inputs/internal/platform/database/routing_test.go.snapshot": "619ae64e9f0013d39d5216040a8c1d453b48134801fd65cde9b8205b9f177e27",
+    "inputs/internal/platform/database/schema_window_test.go.snapshot": "2360ec9040e3e410aa9cf4610325ef03355ac2699c7a21eca47138c9465ac860",
+    "inputs/internal/platform/hop/policies.go.snapshot": "f1059bfc1e52295c344eedfb1e3e5f974857d3ff3e68e8774f5166f5007e9f94",
+    "inputs/internal/platform/hop/hop.go.snapshot": "36df332edd867be96718f5361d1a5d40e193d0ed7e79ca31d5f89f8786cda0c2",
+    "inputs/internal/platform/hop/hop_test.go.snapshot": "a45cee179a35142d721861a8958c575975e346a11eda12e8649781a66755b1fd",
+    "inputs/internal/platform/server/admission_test.go.snapshot": "756e25b5107a88613fffc81c983bb7a92f12b472f636560fd356de2a171afb4c",
+    "inputs/internal/platform/server/server.go.snapshot": "92b120941bfa7194516519c6dcdab1c46565b635707a050a775229cb9b563731",
+    "inputs/internal/platform/httpapi/road.go.snapshot": "ec126818392b7553161baf5e2f4b854c5cabe7fad4eb0f3d536a031ffb180367",
+    "inputs/internal/platform/httpapi/http.go.snapshot": "26b8befaa9866803036b467e67204394294ed869f1d96c8bdd5dcbb7a628101f",
+    "inputs/internal/platform/httpapi/query.go.snapshot": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663",
+    "inputs/internal/platform/httpapi/controls_test.go.snapshot": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836",
+    "inputs/internal/platform/httpapi/deadline_test.go.snapshot": "72e9eaede71d7df48db5de8e1c507fd37cac03a1e60e6d599a5021484974e0b5",
+    "inputs/internal/platform/httpapi/telemetry.go.snapshot": "0d3a697f6505ccf33bd2c5e121c8abf814bab072627752bc41ee0e728536b60b",
+    "inputs/internal/platform/httpapi/analysis.go.snapshot": "c86bc895a36487baa48e465c1cbce9ab98a9a66f49b8b90acf61e1af5cec429d",
+    "inputs/internal/platform/httpapi/strict.go.snapshot": "e9afb81602d0b9864a09308d10fa0f0605bc4e1a6e781bdb0326ae86ad560d1d",
+    "inputs/internal/platform/httpapi/http_integration_test.go.snapshot": "3964d004a07fde2a816f37064865d5b109db4d628801057be7b0a3655e455ebb",
+    "inputs/internal/platform/httpapi/read_bounded_test.go.snapshot": "a9b77739993192711d933f3ea9f0e6fcc703377b1b7dc83bf8f2894fa6c90c1e",
+    "inputs/internal/platform/httpapi/telemetry_test.go.snapshot": "3b5848bf8c318dbb1072e77ad63b3dd558a6d66522491f70945df9e592fe7239",
+    "inputs/internal/platform/httpapi/controls.go.snapshot": "7051a4f6cd2d757ec52325b85fe470a33d94ee91b4ce99b48484600d5619b090",
+    "inputs/internal/platform/httpapi/diagnostic.go.snapshot": "622fbbe186b97690de3b84592a909853650135476348e85004534fc251160964",
+    "inputs/internal/platform/httpapi/negotiation.go.snapshot": "4d397cbf9fea882cdac8fce316e48d816c3749afa072b7d17bacbec8f0826533",
+    "inputs/internal/platform/httpapi/deadline.go.snapshot": "51cb1552917fae543599ea53a3424db57b7e5e45794c9246831e0510fa70dd1e",
+    "inputs/internal/platform/httpapi/coordinate.go.snapshot": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a",
+    "inputs/internal/platform/readiness/dependencies.go.snapshot": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a",
+    "inputs/internal/platform/readiness/config.go.snapshot": "b7afafd1da5e79e27b5d1a22ee5d1da41ebf547bd682a767ea2305122ac34220",
+    "inputs/internal/platform/readiness/native_integration_test.go.snapshot": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29",
+    "inputs/internal/platform/readiness/monitor_test.go.snapshot": "18826056e5624a948d46ef3236f707d253140f1ac4855e60614084935d8c991c",
+    "inputs/internal/platform/readiness/dependencies_test.go.snapshot": "f72d9db389ed0e036ef485ae9acea7f5e0e85d4a2dbc277d96347fce4abb823d",
+    "inputs/internal/platform/readiness/monitor.go.snapshot": "41aecff5d6a7fbd46b8aaa0ea3544fc4802af031c2960ebc7d356385cab14a4a",
+    "inputs/internal/platform/database/upgrade_fixture/contract.sql.snapshot": "4cdef5463ff944ac57e6d11ff10b17f00c0dff508622649354c550828173bf8e",
+    "inputs/internal/platform/database/upgrade_fixture/prepare.sql.snapshot": "8532cd4aa4986f3ca292da1b06b2aed3fc239d5ccd8cd65dc69fc08ab20d6206",
+    "inputs/internal/platform/database/upgrade_fixture/expand.sql.snapshot": "af88a2b7b335ed5d96386f56390f9c4faaefcedceeefd5e16f5c9033996147e0",
+    "inputs/internal/platform/database/sql/bootstrap.sql.snapshot": "44ca8baad16641943cdbc3ee067e9817d25f9660c7764fea2d1fe948bddefd2a",
+    "inputs/internal/platform/database/sql/fixtures.sql.snapshot": "6f33328fc026341452704cf6c3545f92c5ba98d0a1ae87fc50ef87278ed5ee9d",
+    "inputs/internal/platform/database/sql/migrations/0011_spatial_relation_read.sql.snapshot": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+    "inputs/internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql.snapshot": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+    "inputs/internal/platform/database/sql/migrations/0010_postal_graph_builds.sql.snapshot": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+    "inputs/internal/platform/database/sql/migrations/0001_fixture_tables.sql.snapshot": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71",
+    "inputs/internal/platform/database/sql/migrations/0030_native_release_retirements.sql.snapshot": "f338880a9e8693f0a654866c61549ff952118b7ddd3626df9c98c1ab982e753a",
+    "inputs/internal/platform/database/sql/migrations/0002_ingestion_staging.sql.snapshot": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+    "inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot": "2e771027b0daa84840bbc7abfe2651dc3f475cf291f578646bde4f77bde53b05",
+    "inputs/internal/platform/database/sql/migrations/0031_application_schema.sql.snapshot": "fc7e80fb79c97f94243ef920d694065f4975607336ef432644b836c24c6ad2b7",
+    "inputs/internal/platform/database/sql/migrations/0004_osm_candidates.sql.snapshot": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+    "inputs/internal/platform/database/sql/migrations/0009_postal_read_models.sql.snapshot": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+    "inputs/internal/platform/database/sql/migrations/0014_area_revisions.sql.snapshot": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+    "inputs/internal/platform/database/sql/migrations/0032_browser_identity_relays.sql.snapshot": "2e790e837d75480977e3283f099f99e0965ccb2417cc357179f084627912932b",
+    "inputs/internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql.snapshot": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+    "inputs/internal/platform/database/sql/migrations/0019_road_metadata.sql.snapshot": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+    "inputs/internal/platform/database/sql/migrations/0012_public_discovery.sql.snapshot": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+    "inputs/internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql.snapshot": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+    "inputs/internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql.snapshot": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+    "inputs/internal/platform/database/sql/migrations/0028_area_repair_consents.sql.snapshot": "8f647105fe65f0969f9671c6447186e08d810509954ac8962406e512fef9993a",
+    "inputs/internal/platform/database/sql/migrations/0015_metadata_contracts.sql.snapshot": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+    "inputs/internal/platform/database/sql/migrations/0035_saved_places.sql.snapshot": "e2cd13ef9aba577d756a1b79b4add56bcbf013c00ec1d6eae0db9cd437d814b8",
+    "inputs/internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql.snapshot": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+    "inputs/internal/platform/database/sql/migrations/0018_saved_routes.sql.snapshot": "48b1242cf6a94b728c68af8b7cf8a94a86751dfc49ac430f8c18f33d8f81d2fa",
+    "inputs/internal/platform/database/sql/migrations/0027_regional_osm_staging.sql.snapshot": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114",
+    "inputs/internal/platform/database/sql/migrations/0033_delivery_job_audit.sql.snapshot": "2191116868f4bb1b59670df65b23467017636afa3f317d66104762f28358afd4",
+    "inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot": "76d633610ef18c2b83c72df6cb936a336b905e671add24286a24d3791852e68b",
+    "inputs/internal/platform/database/sql/migrations/0020_road_corrections.sql.snapshot": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+    "inputs/internal/platform/database/sql/migrations/0005_resource_permissions.sql.snapshot": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+    "inputs/internal/platform/database/sql/migrations/0034_delivery_job_relay.sql.snapshot": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "inputs/internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql.snapshot": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+    "inputs/internal/platform/database/sql/migrations/0036_first_place_account.sql.snapshot": "3efab1ed7a11181f70af495848b23527386dc168e9755188a8686ee7cc8c3864",
+    "inputs/internal/platform/database/sql/migrations/0022_layer_catalogue.sql.snapshot": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+    "inputs/internal/platform/database/sql/migrations/0013_area_drafts.sql.snapshot": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+    "inputs/internal/platform/database/sql/migrations/0021_typed_routing_controls.sql.snapshot": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+    "inputs/internal/platform/database/sql/migrations/0029_reviewed_area_publication.sql.snapshot": "370e98193b30ad6f1e7a707550c472caef273e45d442e1c0a23d342ea3cc473d",
+    "inputs/internal/platform/database/sql/migrations/0023_compatible_releases.sql.snapshot": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+    "inputs/internal/platform/database/sql/migrations/0003_postal_candidates.sql.snapshot": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+    "inputs/internal/nativeosm/pb/fileformat.pb.go.snapshot": "68c9b75ce35cd06281766976516cf1e16acd83edc6b3cae5b48fda27a088657c",
+    "inputs/internal/nativeosm/pb/osmformat.pb.go.snapshot": "be0fb7584b9f4175bce130b32e3381694612b9e2352a5924cc829e7600cf893d",
+    "inputs/tests/testing/test_searchquality.py.snapshot": "97cd70497911dce34dca291204d44e9565278b5390743c997406e8a30a20921f",
+    "inputs/tests/e2e/serve-directions.mjs.snapshot": "4669b11c88b3de41ee9a92de68b9ceaba443894f7e0285892cb980c6ca22c7f8",
+    "inputs/tests/e2e/release-fixture.mjs.snapshot": "89e9aa38937581f6ee7d611a369f59abba0819dfb9eabb25abc79bf07ed00fd0",
+    "inputs/tests/fixtures/osm/config.json.snapshot": "4c03602038f7bb9e924d77e6c9df97fb0ef609d824a87f5d812eb9821c34d3a9",
+    "inputs/tests/fixtures/discovery/ui.osm.snapshot": "46bb609ebbc74ac71d7bdca02018b14805fc15fd481dcb87ce616f02957184e1",
+    "inputs/tests/fixtures/discovery/english-corpus.json.snapshot": "a5b58a6646d94ccdcf59814ec20e6c9251cbffd518340e6b7dbda0c7b1c467d1",
+    "inputs/contracts/openapi/discovery-candidate-v1.json.snapshot": "0275032861ce4b839d27ad4a1c8c2af2b7025c2e454b95e8d82a8f896e43a279",
+    "inputs/config/searchindex/candidate-v1.json.snapshot": "f44e4a1342435ca764f9c0d82eef709f204f5ce2d56454e2259cfbbb9a75deed",
+    "inputs/cmd/maps-search-index/main.go.snapshot": "563a400141f0c62709012d6d1fa947c8fc339f5093443c6b130cfb0b565300ad"
+  }
+}

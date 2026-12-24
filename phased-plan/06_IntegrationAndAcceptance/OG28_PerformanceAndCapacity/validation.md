@@ -189,7 +189,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t007"></a>
 ### P14-T007 — Eight-hour soak detects growth and recurring failures
 
-**Status:** failed on staging, run 20261217T081025Z ([receipt](../../../evidence/P14/P14-T007/manifest.json)). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R24, U44, U45.
+**Status:** passed on staging, run 20261223T225301Z ([receipt](../../../evidence/P14/P14-T007/manifest.json)). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R24, U44, U45.
 
 **Preconditions**
 

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "P11-T011",
+  "verdict": "passed",
+  "recorded_at_commit": "2299ec46b0d4eaf549095469583a306111623c06",
+  "passed_tests": [
+    {
+      "test": "original P11-T011",
+      "browser": "chromium-desktop",
+      "run": "20261223T230251.033590Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261223T224845.514723Z",
+      "browser": "chromium-desktop",
+      "test": "original P11-T011 private search and detail reauthorize each native domain",
+      "error": "Error: apiRequestContext.get: unable to get local issuer certificate"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261223T230251.033590Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/shell/Shell.tsx",
+      "tests/e2e/maps-live/boundaries.spec.ts",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/hostile-content.spec.ts",
+      "tests/e2e/maps-live/lifecycle.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts",
+      "tests/e2e/maps-live/overlays.spec.ts",
+      "tests/e2e/maps-live/p05-authorization.spec.ts",
+      "tests/e2e/maps-live/private-search.spec.ts",
+      "tests/e2e/maps-live/revocation.spec.ts",
+      "tests/e2e/maps-live/selection.spec.ts",
+      "tests/e2e/maps-live/workflows.spec.ts",
+      "tests/e2e/playwright.config.ts"
+    ]
+  },
+  "earlier_receipt": "evidence/P11/P11-T011/manifest.json",
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

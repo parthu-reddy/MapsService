@@ -7,7 +7,6 @@ import json
 import os
 import secrets
 import subprocess
-import shutil
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
@@ -113,9 +112,8 @@ def main():
         if '--- PASS: TestNativeReleases/AdmittedLookupFenceAndPayloadIntegrity (' not in output: raise ValueError('Missing durable lookup inventory')
         report['lookup_native_passed']=True
         report['integration_cases_passed']=expected
-        schema=runtime/'schema';schema.mkdir()
-        for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
-        call('schema-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+        # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+        schema=ROOT/'apps/web'
         call('schema',['node','scripts/releases/check-schema.mjs',str(run/'native/manifest.json'),str(schema/'package.json')])
         report['runtime_directory']=str(runtime.relative_to(ROOT))
         call('database-stop',base+['stop','database'])

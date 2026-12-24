@@ -5,13 +5,14 @@ import {createHash} from 'node:crypto';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
-import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,clipboardPad,bodyOf,jsonOf,panIntoView,panClientIntoView} from './fixtures';
-import {openLevel} from '../shell';
+import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,clipboardPad,bodyOf,jsonOf,panIntoView,panClientIntoView,openAreaStudio,openRoadSelector,calculateRoute,saveRoute,openPINFromMap,keptPIN,backTo} from './fixtures';
+import {MAP_ONLY,openLevel,searchFor} from '../shell';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 const list=(page:Page)=>page.getByRole('list',{name:'Private areas',exact:true});
 const choice=(page:Page,id:string)=>list(page).locator('[data-area-id="'+id+'"]');
-async function pink(page:Page){const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled'}));let count=0;for(let i=0;i<p.data.length;i+=4)if(p.data[i]>145&&p.data[i]<215&&p.data[i+1]<75&&p.data[i+2]>65&&p.data[i+2]<150)count++;return count;}
+async function pink(page:Page){const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled',style:MAP_ONLY}));let count=0;for(let i=0;i<p.data.length;i+=4)if(p.data[i]>145&&p.data[i]<215&&p.data[i+1]<75&&p.data[i+2]>65&&p.data[i+2]<150)count++;return count;}
 async function mapReady(page:Page,theme='Streets'){await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText(theme+' map ready.',{timeout:25000});}
 async function overlay(context:BrowserContext){
  const response=await context.request.get(origin+'/api/v1/areas/overlay/0/0/0');expect(response.status()).toBe(200);
@@ -44,7 +45,7 @@ async function cleanupStep(failures:string[],name:string,action:()=>Promise<unkn
 }
 
 async function createArea(page:Page,document:unknown){
- await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await openAreaStudio(page);
  await page.getByText('Import area',{exact:true}).click();
  await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document}));
  await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -163,10 +164,10 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await mapReady(page);
 
   // Baseline private check
-  await ownAreas.check();
-  await otherAreas.check();
+  await openLevel(page,'layers');await ownAreas.check();
+  await openLevel(comparison,'layers');await otherAreas.check();
   await expect(choice(page,id)).toBeVisible();
-  await openLevel(comparison,'layers');await expect(comparison.getByRole('status',{name:'Private areas status'})).toHaveText('No permitted private areas in this view.');
+  await expect(comparison.getByRole('status',{name:'Private areas status'})).toHaveText('No permitted private areas in this view.');
   await expect.poll(()=>pink(page)).toBeGreaterThan(10);
   expect(await pink(comparison)).toBe(0);
 
@@ -176,96 +177,102 @@ test('original P12-T003 layer state and public filters survive complete workflow
 
   const stateSelect=page.getByLabel('State',{exact:true});
   const highwayDetails=page.getByText('Highway classes',{exact:true});
-  const highwayPrimary=page.getByRole('checkbox',{name:'primary',exact:true});
-  const poiCheckbox=page.getByRole('checkbox',{name:'Places of interest',exact:true});
-  const roadsCheckbox=page.getByRole('checkbox',{name:'Roads',exact:true});
+  const highwayPrimary=page.getByLabel('primary',{exact:true});
+  const poiCheckbox=page.getByLabel('Places of interest',{exact:true});
+  const roadsCheckbox=page.getByLabel('Roads',{exact:true});
   const postal=page.getByRole('region',{name:'Postal explorer',exact:true});
 
   // Filter Sequence 1: POI uncheck -> highway primary uncheck -> State hidden -> presentation toggle of My areas -> POI recheck (assert highway & state still excluded) -> restore
   stage='filter_sequence_1';
-  await poiCheckbox.uncheck();
-  const withoutPOI=baseline.filter(f=>f!==cafe);
+  await openLevel(page,'layers');await poiCheckbox.uncheck();
+  // The map fills the window, so it also shows the bench east of the pinned tile. Every oracle place goes, except one
+  // that another layer still draws.
+  const references=basemap.z14_references as Record<string,string[]>;
+  const others=new Set(Object.entries(references).flatMap(([layer,ids])=>layer==='pois'?[]:ids));
+  const onlyPOIs=references.pois.filter(feature=>!others.has(feature));
+  const withoutPOI=baseline.filter(f=>!onlyPOIs.includes(f));
   await expect.poll(visible).toEqual(withoutPOI);
 
-  await highwayDetails.click();
-  await highwayPrimary.uncheck();
+  await openLevel(page,'layers');await highwayDetails.click();
+  await openLevel(page,'layers');await highwayPrimary.uncheck();
   const withoutPOIAndPrimary=withoutPOI.filter(f=>f!==primary);
   await expect.poll(visible).toEqual(withoutPOIAndPrimary);
 
-  await stateSelect.selectOption('hidden');
+  await openLevel(page,'layers');await stateSelect.selectOption('hidden');
   const withoutPOIPrimaryState=withoutPOIAndPrimary.filter(f=>f!==state);
   await expect.poll(visible).toEqual(withoutPOIPrimaryState);
 
   // Presentation filtering never substitutes for private-resource authorization:
-  await ownAreas.uncheck();
+  await openLevel(page,'layers');await ownAreas.uncheck();
   await expect.poll(()=>pink(page)).toBe(0);
   const accessWhileHidden=await privateAccess();
   expect(accessWhileHidden.owner).toEqual([id]);
   expect(accessWhileHidden.ungranted).toEqual([]);
 
   // Check interaction: Re-checking POI must NOT reset highway or state filters!
-  await poiCheckbox.check();
+  await openLevel(page,'layers');await poiCheckbox.check();
   const poiRestoredHighwayStateStillExcluded=baseline.filter(f=>f!==primary&&f!==state);
   await expect.poll(visible).toEqual(poiRestoredHighwayStateStillExcluded);
   expect(await highwayPrimary.isChecked()).toBe(false);
   expect(await stateSelect.inputValue()).toBe('hidden');
 
   // Restore ownAreas, State, highway primary
-  await ownAreas.check();
+  await openLevel(page,'layers');await ownAreas.check();
   await expect.poll(()=>pink(page)).toBeGreaterThan(10);
-  await stateSelect.selectOption(state);
+  await openLevel(page,'layers');await stateSelect.selectOption(state);
   await expect.poll(visible).toEqual(baseline.filter(f=>f!==primary));
-  await highwayPrimary.check();
+  await openLevel(page,'layers');await highwayPrimary.check();
   await expect.poll(visible).toEqual(baseline);
   steps.push({sequence:'sequence_1',observed:await visible(),private:await privateAccess()});
 
   // Filter Sequence 2: Roads uncheck -> State hidden -> POI uncheck -> POI recheck -> State select specific -> roads recheck
   stage='filter_sequence_2';
-  await roadsCheckbox.uncheck();
+  await openLevel(page,'layers');await roadsCheckbox.uncheck();
   const withoutRoads=baseline.filter(f=>!expected.roads.includes(f));
   await expect.poll(visible).toEqual(withoutRoads);
   expect(await visible()).toEqual(expect.arrayContaining([cafe,state]));
 
-  await stateSelect.selectOption('hidden');
+  await openLevel(page,'layers');await stateSelect.selectOption('hidden');
   const withoutRoadsAndState=withoutRoads.filter(f=>f!==state);
   await expect.poll(visible).toEqual(withoutRoadsAndState);
   expect(await roadsCheckbox.isChecked()).toBe(false);
 
-  await poiCheckbox.uncheck();
-  const withoutRoadsStatePOI=withoutRoadsAndState.filter(f=>f!==cafe);
+  await openLevel(page,'layers');await poiCheckbox.uncheck();
+  const withoutRoadsStatePOI=withoutRoadsAndState.filter(f=>!onlyPOIs.includes(f));
   await expect.poll(visible).toEqual(withoutRoadsStatePOI);
 
   // Re-check POI: verify roads still unchecked and state still hidden (no unwanted reset)
-  await poiCheckbox.check();
+  await openLevel(page,'layers');await poiCheckbox.check();
   expect(await roadsCheckbox.isChecked()).toBe(false);
   expect(await stateSelect.inputValue()).toBe('hidden');
   await expect.poll(visible).toEqual(withoutRoadsAndState);
 
   // Re-select specific state: verify roads still unchecked and POI still checked (no unwanted reset)
-  await stateSelect.selectOption(state);
+  await openLevel(page,'layers');await stateSelect.selectOption(state);
   expect(await stateSelect.inputValue()).toBe(state);
   expect(await roadsCheckbox.isChecked()).toBe(false);
   expect(await poiCheckbox.isChecked()).toBe(true);
   await expect.poll(visible).toEqual(withoutRoads);
 
   // Re-check roads: verify back to full baseline
-  await roadsCheckbox.check();
+  await openLevel(page,'layers');await roadsCheckbox.check();
   await expect.poll(visible).toEqual(baseline);
   expect(await stateSelect.inputValue()).toBe(state);
   steps.push({sequence:'sequence_2',observed:await visible(),private:await privateAccess()});
 
   // 3. Selection Variant 1: POI selection across edit mode (Area Studio) enter and return
   stage='poi_edit_return';
-  await highwayPrimary.uncheck();
+  await openLevel(page,'layers');await highwayPrimary.uncheck();
   const poiExpected=baseline.filter(ref=>ref!==primary);
   await expect.poll(visible).toEqual(poiExpected);
   await page.getByRole('button',{name:'Inspect '+cafe,exact:true}).click();
   const inspector=page.getByLabel('Feature inspector');
+  await inspector.getByText(LABEL.aboutThisData,{exact:true}).click();
   await expect(inspector.getByText(cafe,{exact:true}).last()).toBeVisible();
   const poiHeading=await inspector.locator(':scope > h3').textContent();
 
   // Enter edit mode
-  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openAreaStudio(page);
   const areaDialog=page.getByRole('dialog',{name:'Area studio'});
   await expect(areaDialog).toBeVisible();
   await expect(areaDialog.getByRole('status',{name:'Persistence status'})).toBeVisible();
@@ -277,13 +284,14 @@ test('original P12-T003 layer state and public filters survive complete workflow
 
   // Assertions after returning from edit mode:
   // - Selected feature persists in feature inspector
-  await expect(inspector).toContainText(cafe);
+  await backTo(page,LABEL.placeDetails);
+  await expect(inspector.getByText(cafe,{exact:true}).last()).toBeVisible();
   expect(await inspector.locator(':scope > h3').textContent()).toBe(poiHeading);
   // - UI filter state preserved
   expect(await poiCheckbox.isChecked()).toBe(true);
   expect(await roadsCheckbox.isChecked()).toBe(true);
   await expect(highwayPrimary).not.toBeChecked();
-  await expect(ownAreas).toBeChecked();
+  await openLevel(page,'layers');await expect(ownAreas).toBeChecked();
   expect(await stateSelect.inputValue()).toBe(state);
   // - Visible features match baseline
   await expect.poll(visible).toEqual(poiExpected);
@@ -297,9 +305,8 @@ test('original P12-T003 layer state and public filters survive complete workflow
 
   // 4. Selection Variant 2: PIN selection across edit mode enter and return
   stage='pin_edit_return';
-  await openLevel(postal.page(),'pin-code');await postal.getByLabel('Indian PIN',{exact:true}).fill('123456');
   const pinGeom2=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/123456/geometry'),{timeout:25000});
-  await postal.getByRole('button',{name:'Search PIN',exact:true}).click();
+  await openPINFromMap(page,'123456');
   const geomResp2=await pinGeom2;
   expect(geomResp2.status()).toBe(200);
   const postalFeature=await jsonOf(page,geomResp2);
@@ -312,15 +319,15 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await mapReady(page);
   await expect.poll(visible).toContain(state);
   const pinVisible=await visible();
-  await highwayPrimary.check();
+  await openLevel(page,'layers');await highwayPrimary.check();
   const pinBaseline=[...pinVisible,primary].sort();
   await expect.poll(visible).toEqual(pinBaseline);
-  await roadsCheckbox.uncheck();
+  await openLevel(page,'layers');await roadsCheckbox.uncheck();
   const pinExpected=pinBaseline.filter(ref=>!expected.roads.includes(ref));
   await expect.poll(visible).toEqual(pinExpected);
 
   // Enter edit mode
-  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await openAreaStudio(page);
   await expect(areaDialog).toBeVisible();
 
   // Return to map
@@ -330,12 +337,11 @@ test('original P12-T003 layer state and public filters survive complete workflow
 
   // Assertions after returning:
   // - Selected PIN and neighbour remain displayed
-  await expect(postal.getByRole('heading',{name:'PIN 123456',exact:true})).toBeVisible();
-  await openLevel(postal.page(),'pin-code');await expect(postal.getByRole('button',{name:'Select PIN 234567',exact:true})).toBeVisible();
+  await keptPIN(page,'123456','234567');
   // - Filter values and administrative state preserved
   expect(await stateSelect.inputValue()).toBe(state);
   await expect(roadsCheckbox).not.toBeChecked();
-  await expect(ownAreas).toBeChecked();
+  await openLevel(page,'layers');await expect(ownAreas).toBeChecked();
   expect(await poiCheckbox.isChecked()).toBe(true);
   // - Unrelated public features and visible IDs preserved
   await expect.poll(visible).toEqual(pinExpected);
@@ -411,6 +417,8 @@ test('original P12-T004 copies safe view links and checks current destination au
  async function copy():Promise<URL>{
   await pad.arm('maps-p12-copy-sentinel');
   await page.bringToFront();
+  // The home level and every place card offer the link; the other levels do not.
+  if(!await shareButton(page).isVisible())await openLevel(page,'home');
   await shareButton(page).click();
   const input=linkField(page);
   await expect(input).toBeVisible();
@@ -481,14 +489,23 @@ test('original P12-T004 copies safe view links and checks current destination au
   positive.add(endpoint.split('/').at(3)!);
  }
  async function returnFromPrivate(label:string,previous:URL,endpoint:string,fields:string[],checkSelection:(page:Page)=>Promise<void>){
-  await expect(shareButton(page)).toBeDisabled();
+  await expect(page.locator('.workspace').getByRole('status').filter({hasText:COPY.map.privateView})).toBeVisible();
   await expect(linkField(page)).toHaveCount(0);
-  await expect(page.getByText('You can\'t share this view, because it shows something private.')).toBeVisible();
+  // Studio offers no link at all, and leaving it already returns to the public view.
+  if(label==='road_metadata')await expect(shareButton(page)).toHaveCount(0);
+  else{await openLevel(page,'home');await expect(shareButton(page)).toBeDisabled();}
   await page.getByRole('button',{name:'Return to public map view',exact:true}).click();
   await mapReady(page);
   const restored=await copy();
   verifyLink(restored,fields);
-  expect(cameraFields.map(key=>restored.searchParams.get(key))).toEqual(cameraFields.map(key=>previous.searchParams.get(key)));
+  // The same view: a restored camera is computed again, so its numbers may differ in the last digits (a phone gave 77.59599999999773
+  // for 77.596). A billionth of a degree is a tenth of a millimetre on the ground.
+  expect(restored.searchParams.get('style')).toBe(previous.searchParams.get('style'));
+  for(const key of cameraFields.slice(0,-1)){
+   const [now,then]=[restored,previous].map(link=>link.searchParams.get(key));
+   expect(now,key).not.toBeNull();expect(then,key).not.toBeNull();
+   expect(Math.abs(Number(now)-Number(then)),key).toBeLessThan(1e-9);
+  }
   await ownerCanRead(endpoint);
   await openForRecipients(label,restored,[areaPath(area),endpoint],checkSelection,true);
  }
@@ -518,7 +535,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
   await mapReady(page);
   const areas=page.getByRole('switch',{name:/My areas/});
-  await areas.check();
+  await openLevel(page,'layers');await areas.check();
   await choice(page,area).click();
   await expect(choice(page,area)).toHaveAttribute('aria-pressed','true');
   await expect.poll(()=>pink(page)).toBeGreaterThan(10);
@@ -526,7 +543,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   verifyLink(selectedAreaLink,[]);
   await ownerCanRead(areaPath(area),canaries[1]);
   await openForRecipients('private_area_selected',selectedAreaLink,[areaPath(area)]);
-  await areas.uncheck();
+  await openLevel(page,'layers');await areas.uncheck();
   const baseline=await copy();
   verifyLink(baseline,[]);
   await openForRecipients('public_camera',baseline,[areaPath(area)]);
@@ -541,14 +558,15 @@ test('original P12-T004 copies safe view links and checks current destination au
   const snapshot=await readFile(path.join(root,'.tools/local-identity/public-maps/snapshot/manifest.json'));
   expect(tileLink.searchParams.get('tile_release')).toBe(sha(snapshot));
   await openForRecipients('public_tile',tileLink,[areaPath(area)],async tab=>{
-   await expect(tab.getByRole('region',{name:'Feature inspector'}).getByText(tileID,{exact:true}).last()).toBeVisible();
+   const inspector=tab.getByRole('region',{name:'Feature inspector'});
+   await inspector.getByText(LABEL.aboutThisData,{exact:true}).click();
+   await expect(inspector.getByText(tileID,{exact:true}).last()).toBeVisible();
   });
 
   stage='public_search';
   await reloadWithRelease(page,true);
   const search=page.getByRole('region',{name:'Location search'});
-  await openLevel(search.page(),'results');await search.getByLabel('Place, address, PIN or coordinate').fill('Meridian Test Cafe');
-  await search.getByRole('button',{name:'Search places',exact:true}).click();
+  await searchFor(page,'Meridian Test Cafe');
   const publicFeature='osm:node:101';
   const featureRead=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/features/'+publicFeature)||decodeURIComponent(new URL(response.url()).pathname).endsWith('/features/'+publicFeature));
   await search.getByRole('button',{name:'Select '+publicFeature,exact:true}).click();
@@ -563,16 +581,15 @@ test('original P12-T004 copies safe view links and checks current destination au
   expect(searchLink.searchParams.get('index')).toBe(feature.release.index_release);
   await openForRecipients('public_search',searchLink,[areaPath(area)],async tab=>{
    await expect(tab.getByLabel('Selected search detail',{exact:true})).toContainText(publicFeature);
-   await expect(tab.getByLabel('Place, address, PIN or coordinate',{exact:true})).toHaveValue('');
+   await expect(tab.getByRole('combobox',{name:LABEL.searchPlacesAddressesPin,exact:true,includeHidden:true})).toHaveValue('');
   });
-  await search.getByRole('button',{name:'Clear search',exact:true}).click();
+  await openLevel(page,'results');await search.getByRole('button',{name:'Clear search',exact:true}).click();
   await reloadWithRelease(page,false);
 
   stage='public_pin';
   const postal=page.getByRole('region',{name:'Postal explorer'});
-  await openLevel(postal.page(),'pin-code');await postal.getByLabel('Indian PIN',{exact:true}).fill('123456');
   const postalRead=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/123456'));
-  await postal.getByRole('button',{name:'Search PIN',exact:true}).click();
+  await openPINFromMap(page,'123456');
   const postalResponse=await postalRead;
   expect(postalResponse.status()).toBe(200);
   const pin=await jsonOf(page,postalResponse);
@@ -594,23 +611,14 @@ test('original P12-T004 copies safe view links and checks current destination au
   await openForRecipients('public_pin',pinLink,[areaPath(area)],checkPIN);
 
   stage='saved_route';
-  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
-  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
-  for(const [i,lon] of [[1,'77.65'],[2,'77.655']] as const){
-   await page.getByLabel('Stop '+i+' longitude',{exact:true}).fill(lon);
-   await page.getByLabel('Stop '+i+' latitude',{exact:true}).fill('12.95');
-  }
-  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
-  await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
+  await calculateRoute(page);
   await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.596');
   await page.getByLabel('Latitude',{exact:true}).fill('12.974');
   await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
   await expect(publicView(page)).toContainText('77.596000, 12.974000');
   await mapReady(page);
   const beforeRoute=await copy();
-  await openLevel(page,'directions');await page.getByLabel('New saved route name',{exact:true}).fill('Owned native link route');
-  await page.getByRole('button',{name:'Save selected route',exact:true}).click();
-  await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('Owned native link route');
+  await saveRoute(page,'Owned native link route');
   route=await page.getByLabel('Saved route reference',{exact:true}).inputValue();
   expect(route).toMatch(uuid);
   canaries.push(route);
@@ -624,7 +632,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   stage='road_metadata';
   const beforeRoad=await copy();
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openRoadSelector(roads.page());
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   await roads.getByRole('button',{name:'Load road',exact:true}).click();
@@ -646,7 +654,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   await inspector.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();
   await expect(inspector).toContainText('road-note-T004');
   await returnFromPrivate('road_metadata',beforeRoad,'/api/v1/roads/sections/'+section,pinFields,checkPIN);
-  await openLevel(page,'directions');await page.getByRole('button',{name:'Archive saved route',exact:true}).click();
+  await openLevel(page,'account');await page.getByRole('button',{name:'Archive saved route',exact:true}).click();
   await expect(page.getByRole('status',{name:'Saved route status',exact:true})).toContainText('archived');
   stage='complete';
  }catch(error){firstFailure=error;}

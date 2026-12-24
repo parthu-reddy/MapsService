@@ -12,7 +12,11 @@ The recorder `record.py` is the only judge. Gates (each `pass`, `fail` or `block
    - no scope opened, and `journal_coverage` was logged;
    - the hold lasted at least 60 s;
    - the journal volume was empty.
-4. `variant_b_administrator_reapproval`: blocked until R4 is built. It cannot pass in this version of the recorder.
+4. `variant_b_administrator_reapproval` (changed 24 Dec 2026, before any run of record, when R4 was built):
+   - the edge started fenced with the signed approval, and at least one item was closed;
+   - all four scopes opened, each by `reapproval` and none by `history`;
+   - newly signed-in sessions see the approved state: the viewer is refused, the owner reads, public paths answer 200;
+   - the same dump was restored again before Variant A, with every restore check passing.
 5. `variant_a_reconciled`:
    - all four scopes opened;
    - the pre-loss viewer gets 404 on the area and its export;

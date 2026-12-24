@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rendered standalone release-pinned MapLibre fixture with five pinned projects."""
 from pathlib import Path
-import argparse,datetime as dt,hashlib,json,os,shutil,socket,subprocess,sys,time,urllib.request
+import argparse,datetime as dt,hashlib,json,os,re,shutil,socket,subprocess,sys,time,urllib.request
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run,install_cancellation
@@ -46,6 +46,8 @@ def main():
   else:
    tsconfig=dict(compilerOptions=dict(target='ES2022',module='ES2022',moduleResolution='bundler',strict=True,skipLibCheck=True,lib=['ES2022','DOM'],rootDir=str(ROOT),outDir=str(assets),paths={'maplibre-gl':[str(pkg/'node_modules/maplibre-gl/dist/maplibre-gl.d.ts')]}),include=[str(ROOT/'examples/release-pinned-client/*.ts')])
    (runtime/'tsconfig.json').write_text(json.dumps(tsconfig,indent=2)+'\n');call('client-typecheck-build',['node',pkg/'node_modules/typescript/bin/tsc','--project',runtime/'tsconfig.json'])
+   # The page's own bundler finds '../online'; a browser that loads the modules as they are needs the file's name.
+   for p in assets.rglob('*.js'):p.write_text(re.sub(r"(from\s*|import\s*)(['\"])(\.{1,2}/[^'\"]*?)(?<!\.js)(?<!\.mjs)\2",r"\1\2\3.js\2",p.read_text()))
    shutil.copyfile(ROOT/'examples/release-pinned-client/index.html',assets/'index.html')
    for p in (assets/'examples/release-pinned-client').glob('*.js'):shutil.copyfile(p,assets/p.name)
    # Preserve the shared module's relative import path from /client.js.

@@ -1,0 +1,642 @@
+{
+  "schema_version": 1,
+  "id": "P12-T029",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers, run on claude/signed-in-checks-e662c9, the workflow and compatibility suites on this branch.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T230415.041457Z, selection {\"grep\": \"original\\\\ P12\\\\-T003\\\\ layer\\\\ state\\\\ and\\\\ public\\\\ filters\\\\ survive\\\\ complete\\\\ workflows\\\\ with\\\\ real\\\\ identities\\\\ and\\\\ edit\\\\ return$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T232100.940869Z, selection {\"grep\": \"original\\\\ P12\\\\-T003\\\\ layer\\\\ state\\\\ and\\\\ public\\\\ filters\\\\ survive\\\\ complete\\\\ workflows\\\\ with\\\\ real\\\\ identities\\\\ and\\\\ edit\\\\ return$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T234220.466653Z, selection {\"grep\": \"original\\\\ P12\\\\-T003\\\\ layer\\\\ state\\\\ and\\\\ public\\\\ filters\\\\ survive\\\\ complete\\\\ workflows\\\\ with\\\\ real\\\\ identities\\\\ and\\\\ edit\\\\ return$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T001515.973656Z, selection {\"grep\": \"original\\\\ P12\\\\-T003\\\\ layer\\\\ state\\\\ and\\\\ public\\\\ filters\\\\ survive\\\\ complete\\\\ workflows\\\\ with\\\\ real\\\\ identities\\\\ and\\\\ edit\\\\ return$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021502.198313Z, selection {\"grep\": \"original\\\\ P12\\\\-T003\\\\ layer\\\\ state\\\\ and\\\\ public\\\\ filters\\\\ survive\\\\ complete\\\\ workflows\\\\ with\\\\ real\\\\ identities\\\\ and\\\\ edit\\\\ return$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T230527.591338Z, selection {\"grep\": \"original\\\\ P12\\\\-T004\\\\ copies\\\\ safe\\\\ view\\\\ links\\\\ and\\\\ checks\\\\ current\\\\ destination\\\\ authority$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T232222.652904Z, selection {\"grep\": \"original\\\\ P12\\\\-T004\\\\ copies\\\\ safe\\\\ view\\\\ links\\\\ and\\\\ checks\\\\ current\\\\ destination\\\\ authority$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021150.887822Z, selection {\"grep\": \"original\\\\ P12\\\\-T004\\\\ copies\\\\ safe\\\\ view\\\\ links\\\\ and\\\\ checks\\\\ current\\\\ destination\\\\ authority$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021245.686230Z, selection {\"grep\": \"original\\\\ P12\\\\-T004\\\\ copies\\\\ safe\\\\ view\\\\ links\\\\ and\\\\ checks\\\\ current\\\\ destination\\\\ authority$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021349.426265Z, selection {\"grep\": \"original\\\\ P12\\\\-T004\\\\ copies\\\\ safe\\\\ view\\\\ links\\\\ and\\\\ checks\\\\ current\\\\ destination\\\\ authority$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T000759.989917Z, selection {\"grep\": \"original\\\\ P06\\\\-T018\\\\ compares\\\\ public\\\\ filters\\\\ and\\\\ private\\\\ access\\\\ to\\\\ the\\\\ fixture\\\\ oracle$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T000905.788165Z, selection {\"grep\": \"original\\\\ P06\\\\-T018\\\\ compares\\\\ public\\\\ filters\\\\ and\\\\ private\\\\ access\\\\ to\\\\ the\\\\ fixture\\\\ oracle$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T001020.357993Z, selection {\"grep\": \"original\\\\ P06\\\\-T018\\\\ compares\\\\ public\\\\ filters\\\\ and\\\\ private\\\\ access\\\\ to\\\\ the\\\\ fixture\\\\ oracle$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T001120.909464Z, selection {\"grep\": \"original\\\\ P06\\\\-T018\\\\ compares\\\\ public\\\\ filters\\\\ and\\\\ private\\\\ access\\\\ to\\\\ the\\\\ fixture\\\\ oracle$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T001228.711873Z, selection {\"grep\": \"original\\\\ P06\\\\-T018\\\\ compares\\\\ public\\\\ filters\\\\ and\\\\ private\\\\ access\\\\ to\\\\ the\\\\ fixture\\\\ oracle$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T230715.363863Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T232534.015754Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T020812.193715Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T020915.064488Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021001.226358Z, selection {\"grep\": \"original\\\\ P06\\\\-T027\\\\ T028\\\\ T029\\\\ use\\\\ real\\\\ actors\\\\ for\\\\ overlay\\\\ isolation\\\\ committed\\\\ refresh\\\\ and\\\\ pending\\\\ style\\\\ recovery$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T023122.276646Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T232642.227802Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T234701.557138Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T001859.599913Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021621.044700Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021802.206104Z, selection {\"grep\": \"real\\\\ Java\\\\ sign\\\\-in\\\\ saves\\\\ and\\\\ reloads\\\\ a\\\\ private\\\\ area\\\\ then\\\\ clears\\\\ access\\\\ across\\\\ tabs$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T232841.791516Z, selection {\"grep\": \"real\\\\ Java\\\\ sign\\\\-in\\\\ saves\\\\ and\\\\ reloads\\\\ a\\\\ private\\\\ area\\\\ then\\\\ clears\\\\ access\\\\ across\\\\ tabs$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T234857.702730Z, selection {\"grep\": \"real\\\\ Java\\\\ sign\\\\-in\\\\ saves\\\\ and\\\\ reloads\\\\ a\\\\ private\\\\ area\\\\ then\\\\ clears\\\\ access\\\\ across\\\\ tabs$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021844.890122Z, selection {\"grep\": \"real\\\\ Java\\\\ sign\\\\-in\\\\ saves\\\\ and\\\\ reloads\\\\ a\\\\ private\\\\ area\\\\ then\\\\ clears\\\\ access\\\\ across\\\\ tabs$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022237.731452Z, selection {\"grep\": \"real\\\\ Java\\\\ sign\\\\-in\\\\ saves\\\\ and\\\\ reloads\\\\ a\\\\ private\\\\ area\\\\ then\\\\ clears\\\\ access\\\\ across\\\\ tabs$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T230948.575709Z, selection {\"grep\": \"real\\\\ native\\\\ directions\\\\ save\\\\ exact\\\\ private\\\\ paths\\\\ and\\\\ road\\\\ notes\\\\ through\\\\ Java\\\\ authority$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T233004.850465Z, selection {\"grep\": \"real\\\\ native\\\\ directions\\\\ save\\\\ exact\\\\ private\\\\ paths\\\\ and\\\\ road\\\\ notes\\\\ through\\\\ Java\\\\ authority$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T235004.158628Z, selection {\"grep\": \"real\\\\ native\\\\ directions\\\\ save\\\\ exact\\\\ private\\\\ paths\\\\ and\\\\ road\\\\ notes\\\\ through\\\\ Java\\\\ authority$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T024211.708710Z, selection {\"grep\": \"real\\\\ native\\\\ directions\\\\ save\\\\ exact\\\\ private\\\\ paths\\\\ and\\\\ road\\\\ notes\\\\ through\\\\ Java\\\\ authority$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T024236.370471Z, selection {\"grep\": \"real\\\\ native\\\\ directions\\\\ save\\\\ exact\\\\ private\\\\ paths\\\\ and\\\\ road\\\\ notes\\\\ through\\\\ Java\\\\ authority$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T231012.768790Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T233047.952459Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021052.623599Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T002048.884235Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021120.236008Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T231043.910242Z, selection {\"grep\": \"original\\\\ P07\\\\-T034\\\\ rejects\\\\ private\\\\ relation\\\\ enumeration\\\\ on\\\\ the\\\\ pinned\\\\ postal\\\\ pair$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T233138.815061Z, selection {\"grep\": \"original\\\\ P07\\\\-T034\\\\ rejects\\\\ private\\\\ relation\\\\ enumeration\\\\ on\\\\ the\\\\ pinned\\\\ postal\\\\ pair$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T235120.629550Z, selection {\"grep\": \"original\\\\ P07\\\\-T034\\\\ rejects\\\\ private\\\\ relation\\\\ enumeration\\\\ on\\\\ the\\\\ pinned\\\\ postal\\\\ pair$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T021955.586494Z, selection {\"grep\": \"original\\\\ P07\\\\-T034\\\\ rejects\\\\ private\\\\ relation\\\\ enumeration\\\\ on\\\\ the\\\\ pinned\\\\ postal\\\\ pair$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022356.534364Z, selection {\"grep\": \"original\\\\ P07\\\\-T034\\\\ rejects\\\\ private\\\\ relation\\\\ enumeration\\\\ on\\\\ the\\\\ pinned\\\\ postal\\\\ pair$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T231105.221240Z, selection {\"grep\": \"original\\\\ P15\\\\-T004\\\\ browser\\\\ refuses\\\\ cross\\\\-origin,\\\\ fixed\\\\-session\\\\ and\\\\ logout\\\\ replay\\\\ mutations$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T233219.430140Z, selection {\"grep\": \"original\\\\ P15\\\\-T004\\\\ browser\\\\ refuses\\\\ cross\\\\-origin,\\\\ fixed\\\\-session\\\\ and\\\\ logout\\\\ replay\\\\ mutations$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T235141.107676Z, selection {\"grep\": \"original\\\\ P15\\\\-T004\\\\ browser\\\\ refuses\\\\ cross\\\\-origin,\\\\ fixed\\\\-session\\\\ and\\\\ logout\\\\ replay\\\\ mutations$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022008.787595Z, selection {\"grep\": \"original\\\\ P15\\\\-T004\\\\ browser\\\\ refuses\\\\ cross\\\\-origin,\\\\ fixed\\\\-session\\\\ and\\\\ logout\\\\ replay\\\\ mutations$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022411.450453Z, selection {\"grep\": \"original\\\\ P15\\\\-T004\\\\ browser\\\\ refuses\\\\ cross\\\\-origin,\\\\ fixed\\\\-session\\\\ and\\\\ logout\\\\ replay\\\\ mutations$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T000531.122184Z, selection {\"grep\": \"real\\\\ sign\\\\-in\\\\ and\\\\ sign\\\\-out\\\\ hold\\\\ the\\\\ same\\\\ cookie,\\\\ proof\\\\ and\\\\ cross\\\\-tab\\\\ boundaries\\\\ in\\\\ every\\\\ engine$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T233251.061668Z, selection {\"grep\": \"real\\\\ sign\\\\-in\\\\ and\\\\ sign\\\\-out\\\\ hold\\\\ the\\\\ same\\\\ cookie,\\\\ proof\\\\ and\\\\ cross\\\\-tab\\\\ boundaries\\\\ in\\\\ every\\\\ engine$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T235155.538275Z, selection {\"grep\": \"real\\\\ sign\\\\-in\\\\ and\\\\ sign\\\\-out\\\\ hold\\\\ the\\\\ same\\\\ cookie,\\\\ proof\\\\ and\\\\ cross\\\\-tab\\\\ boundaries\\\\ in\\\\ every\\\\ engine$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022016.412708Z, selection {\"grep\": \"real\\\\ sign\\\\-in\\\\ and\\\\ sign\\\\-out\\\\ hold\\\\ the\\\\ same\\\\ cookie,\\\\ proof\\\\ and\\\\ cross\\\\-tab\\\\ boundaries\\\\ in\\\\ every\\\\ engine$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022420.169557Z, selection {\"grep\": \"real\\\\ sign\\\\-in\\\\ and\\\\ sign\\\\-out\\\\ hold\\\\ the\\\\ same\\\\ cookie,\\\\ proof\\\\ and\\\\ cross\\\\-tab\\\\ boundaries\\\\ in\\\\ every\\\\ engine$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T231227.010529Z, selection {\"grep\": \"original\\\\ P15\\\\-T016\\\\ Identity\\\\ outage\\\\ fails\\\\ closed\\\\ and\\\\ recovers\\\\ on\\\\ the\\\\ owned\\\\ stack$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022709.143749Z, selection {\"grep\": \"original\\\\ P15\\\\-T016\\\\ Identity\\\\ outage\\\\ fails\\\\ closed\\\\ and\\\\ recovers\\\\ on\\\\ the\\\\ owned\\\\ stack$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T235300.023194Z, selection {\"grep\": \"original\\\\ P15\\\\-T016\\\\ Identity\\\\ outage\\\\ fails\\\\ closed\\\\ and\\\\ recovers\\\\ on\\\\ the\\\\ owned\\\\ stack$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T022048.063977Z, selection {\"grep\": \"original\\\\ P15\\\\-T016\\\\ Identity\\\\ outage\\\\ fails\\\\ closed\\\\ and\\\\ recovers\\\\ on\\\\ the\\\\ owned\\\\ stack$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T023327.364824Z, selection {\"grep\": \"original\\\\ P15\\\\-T016\\\\ Identity\\\\ outage\\\\ fails\\\\ closed\\\\ and\\\\ recovers\\\\ on\\\\ the\\\\ owned\\\\ stack$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}",
+    "python3 scripts/implementation/probe_metadata_browser.py --workflows  # 20261224T050630.263638Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"selective\", \"projects\": [\"chromium-desktop\"], \"resource_observer\": \"owned-test\"}",
+    "python3 scripts/implementation/probe_metadata_browser.py --workflows  # 20261224T051623.686244Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"selective\", \"projects\": [\"firefox-desktop\"], \"resource_observer\": \"owned-test\"}",
+    "python3 scripts/implementation/probe_metadata_browser.py --workflows  # 20261224T052104.579370Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"selective\", \"projects\": [\"webkit-desktop\"], \"resource_observer\": \"owned-test\"}",
+    "python3 scripts/implementation/probe_metadata_browser.py --workflows  # 20261224T062116.211078Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"selective\", \"projects\": [\"chromium-android-emulated\"], \"resource_observer\": \"owned-test\"}",
+    "python3 scripts/implementation/probe_metadata_browser.py --workflows  # 20261224T061527.493066Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"selective\", \"projects\": [\"webkit-ios-emulated\"], \"resource_observer\": \"owned-test\"}",
+    "python3 scripts/implementation/probe_metadata_browser.py --compatibility  # 20261224T062742.099330Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"fresh_current_inventory\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"resource_observer\": \"owned-test\"}",
+    "python3 scripts/implementation/probe_metadata_browser.py --compatibility  # 20261224T063958.057160Z, selection {\"base\": \"/\", \"grep\": \"high DPR viewport|dropped and stalled\", \"kind\": \"selective\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"resource_observer\": \"owned-test\"}"
+  ],
+  "started_at_utc": "2026-12-23T23:04:18.605000+00:00",
+  "finished_at_utc": "2026-12-24T06:41:57.518723+00:00",
+  "inputs_sha256": {
+    "evidence/P12/P12-T029/rebuilt-page/inputs/5bd6b064429c-workflows.spec.ts.snapshot": "5bd6b064429cb27d1b391dd996b10f36377d4c27824c80d11f235fd646243f9a",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/50de057a8c2c-workflows.spec.ts.snapshot": "50de057a8c2cbbf5c5498728d9122acc5c746a39d9d9627d6dd53788e4b1ac37",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/97b3811aa86c-overlays.spec.ts.snapshot": "97b3811aa86cd3a13fee17f7ad9b936b06a6661f058febf82528c3fac1ae754a",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/fd85c552e0a0-selection.spec.ts.snapshot": "fd85c552e0a02d7a2318cda4ed19ef341af80eaf5ced160f09decb3c6069b3c6",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/ca6694bb118b-lifecycle.spec.ts.snapshot": "ca6694bb118b7cc2e922a3b305e9fc27436f7f0886dc2e4f73d1dc84f32fd993",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/f034df077ce2-lifecycle.spec.ts.snapshot": "f034df077ce2e8eb162e62560590c5069d37b5bc43af13760c707ea4246588e3",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/35b71aeea1c2-boundaries.spec.ts.snapshot": "35b71aeea1c2e02d5f70ad5db502d3f4fab5e043c0514c796ffa2dd6671574d1",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/fa90423e72e9-session-security.spec.ts.snapshot": "fa90423e72e993f48ea1802493baf64e1c2ffc67bd4747d12a797bda8eaa2750",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/7113278823cc-session-security.spec.ts.snapshot": "7113278823cc444e3f4262ce28e90da6f79cbf2be0c1f7fb5eb14d8525a46871",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/c394c62692d0-browser-profile.spec.ts.snapshot": "c394c62692d0ea41845c57c36d4492a8a7962e256d82c2c01753cf2d4b5783c5",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/2a45cfc98eab-flows.spec.ts.snapshot": "2a45cfc98eabcbfa4b215f11961dc2c1b0ac458bf4e38df8bfab8fdf43627ddd",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/da5a290524b5-route-selection.spec.ts.snapshot": "da5a290524b5153ee27bd98603b458341ba69257e1ca3e5bb355ca212a38492a",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/a99a1780ff42-flows.spec.ts.snapshot": "a99a1780ff42f0e6cd310dcc812658db7bd55819fd5e89b922b4fbd64a106c80",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/3459518bb108-client.spec.ts.snapshot": "3459518bb108caf3ac093da99ab837a420755f84d1a114021e96b9ca88d8cc8d",
+    "evidence/P12/P12-T029/rebuilt-page/inputs/f1e84c42d52c-client.spec.ts.snapshot": "f1e84c42d52c89df07ccdb0fc522a055f77ee155b085e121c94abd3dcc84c9e2"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/browser-steps.json",
+      "sha256": "6dcb855cab30126ed2344b83e83fd021e7df795815a6ee649b1d5dae2922ec39"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230415.041457Z-report.json",
+      "sha256": "4b9b12eacf96ecd9a71403299c12aab4561bd6ff515a80138252c3271f13d263"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230415.041457Z-playwright.json",
+      "sha256": "b1e40bb80ff785a89e3776c68f909676c635259fc6988865cbf20f3a50604fbf"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232100.940869Z-report.json",
+      "sha256": "fe75c9ff9d507c872ef705ba8b301de89e84322650d8cf784fde5de982c9255c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232100.940869Z-playwright.json",
+      "sha256": "421a2535c5224ec4d954b91608198876cc294d4d61a14af601b8725c9bf75e7a"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T234220.466653Z-report.json",
+      "sha256": "6e392c1f93ef87468bbf8b951b0556717e131662df1f57d9f0159ce048aec526"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T234220.466653Z-playwright.json",
+      "sha256": "ce8e6a1127b14da4ce11ac0a415f3b1086842d80049d975db831d370bd323dd2"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001515.973656Z-report.json",
+      "sha256": "609b4d95e0c269ab26f854811e73ab4d4d0e10a8b0b177cfc763589a67d1031f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001515.973656Z-playwright.json",
+      "sha256": "9cdb31cabdb7fcccdcb431a3e0a7cc86a259a2adff530e7eba0b16127f5e2d25"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021502.198313Z-report.json",
+      "sha256": "f4b2c3acfb35577b3d92f8e8faf991d8ff461af5d9ac7a028e78895d416a46c3"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021502.198313Z-playwright.json",
+      "sha256": "4d5379c97af8cec139c86b3a8b634ffa96faa4425948872352c9d6e5eaaa7ab5"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230527.591338Z-report.json",
+      "sha256": "2539247860dab1d039822b2d57c89679802b7889c5689130dd726c264a64eeae"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230527.591338Z-playwright.json",
+      "sha256": "cf1882e18b0340bc4bd3b5c4a8d9a281000ecc725638a9eba11b30ee88570067"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232222.652904Z-report.json",
+      "sha256": "a6b657c704d34ab17898aa4e61668587b70f6b0b1acfd835a01007c3396b20b5"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232222.652904Z-playwright.json",
+      "sha256": "5da6cd9bcaf017ec4d819a633c0e9fa031b07f12d2c46f63e14226d13e47cece"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021150.887822Z-report.json",
+      "sha256": "064b2163d9ebdf0eaee325828420428cfa7c800201944771fc32e4a0baf17c9e"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021150.887822Z-playwright.json",
+      "sha256": "ad86b8b3b01592bf61ea1ec303b45c756b77f3b5df571cc81535c81a372102fe"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021245.686230Z-report.json",
+      "sha256": "fff8b7ec74d71a5ffb14fbc3db0586f530782f128248f804bb67e36e1dc2209d"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021245.686230Z-playwright.json",
+      "sha256": "4e9626df7afd997546c72269465fcd290dd02f281c8352b627934646ae32fef7"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021349.426265Z-report.json",
+      "sha256": "0576834d3556ef8432ac87ef45dc702ff602432bb094cdcbb42aa27ee727a2cb"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021349.426265Z-playwright.json",
+      "sha256": "d7d0b8767b26d67c6713ca72b7cb19b42b0ec36288f07b4d708ccab20940e88c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T000759.989917Z-report.json",
+      "sha256": "e5f2732d5c0a6065c34fe73b1a338437a0b9f9326e95135e45d73f28b059fcb3"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T000759.989917Z-playwright.json",
+      "sha256": "18e462b38d09bd30cf435f52d19abe5d1ba7a3e33f6747cfa29da44a63a7ec7b"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T000905.788165Z-report.json",
+      "sha256": "6fbb9c52cc10e50d7d5a39757fb57428a30f9563393db5f48e0cad6d57ac763f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T000905.788165Z-playwright.json",
+      "sha256": "28c223f9d49cda2aff0133ac6fd5db3ec10223c194aa0bf30f2e21b68e873f64"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001020.357993Z-report.json",
+      "sha256": "e66ba6da418ed1c79b2d70302d098c30e598325ec7f0695a8c3ab3aa0b2391fd"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001020.357993Z-playwright.json",
+      "sha256": "0292d6d79cb425a7521554f86c6294f12cb02e0fa4026f1578c65438cb7e1726"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001120.909464Z-report.json",
+      "sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001120.909464Z-playwright.json",
+      "sha256": "bb424023575a9d9c6b779dda4cb37f0db837a4c4a4f2cc3897dd0d6bbcd2dc41"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001228.711873Z-report.json",
+      "sha256": "124375e384a0ba9a976552474e711dd7238d0e9d0ef372b452f22fc54eb7134f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001228.711873Z-playwright.json",
+      "sha256": "24382cef314f14c6cf89305b5700b9ef5218bdc106ee3e70310bef23277c49e2"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230715.363863Z-report.json",
+      "sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230715.363863Z-playwright.json",
+      "sha256": "bd8f4f713071bcc497dc2583c11e9bc3d09a0a94471eaa52a42b027c1025fb47"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232534.015754Z-report.json",
+      "sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232534.015754Z-playwright.json",
+      "sha256": "df927281b411493d75bbd4ed78328e1b4cbc91f2ef10123cfd52fff0a5bafd33"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T020812.193715Z-report.json",
+      "sha256": "24c501b08b94b46e3279ad5650d9bb7aa3e6d5df9b7d7813778ddf9fa381a8ef"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T020812.193715Z-playwright.json",
+      "sha256": "75444b340b372c87b8ee1af0533c221e10c8c2062dd7e71f6abd82cf75855a78"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T020915.064488Z-report.json",
+      "sha256": "d92a1018b1e0c3f4ab360cbc765187969f6f34f95d1812e878610d47368a4f62"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T020915.064488Z-playwright.json",
+      "sha256": "4a23648bd191be9f26c272839e1e8ea7f24a9cbeea9aab12115e308c62cf4db1"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021001.226358Z-report.json",
+      "sha256": "96a8bd68af836d6e1a05d948f9c7b64dcacb3b1d68dfd80152e1739d2f68a34e"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021001.226358Z-playwright.json",
+      "sha256": "2bd404cf02fd34b0d68979176eeddbfb9672691f47b7a8a2eb0198ff075fa32f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T023122.276646Z-report.json",
+      "sha256": "b553399847c6b0c09d7cf132ab99c18786af7988760fd3afda5788fa746f75b7"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T023122.276646Z-playwright.json",
+      "sha256": "a4e0743b8992d4bf3c27ac3366a5f8d6d74d3c3a3074f94305993ea20238a7d9"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232642.227802Z-report.json",
+      "sha256": "6b8387bf0fbad161d344a799d32c6b585724256c21c4724b6454f88d67f47218"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232642.227802Z-playwright.json",
+      "sha256": "82748900efcb8ac3c62caf9c8990e8ff1607ca10832db31ebfb333eb253f098f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T234701.557138Z-report.json",
+      "sha256": "3dd96b1783d201fe4a70e5816115c00d06a3b322484eee92480b57bb41cca631"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T234701.557138Z-playwright.json",
+      "sha256": "288b7db488e217aae37f7ffb53b37d47a29e30d411b29db54cd6fcf8e617a46b"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001859.599913Z-report.json",
+      "sha256": "b3c8ffd6461604005d9d648dc57d242172598d788b8f94fde038fd2628ebb483"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T001859.599913Z-playwright.json",
+      "sha256": "1136a8ba5e69f00123e53c0dc84cc4a35561f479c1c094bd6eab1547c8151dbd"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021621.044700Z-report.json",
+      "sha256": "42a22de042f07f63f3d1a0210f1707ed8032765d6973f55ef04e924db8673f07"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021621.044700Z-playwright.json",
+      "sha256": "7648fba28bbf74c78ef815c3f420a7306759dd5ac0534ebb7aadb55b553f133f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021802.206104Z-report.json",
+      "sha256": "b4b7b108f5ef0a929e60e003afdfbfa771a9c61a18e0cd23e3c0abec6d29f605"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021802.206104Z-playwright.json",
+      "sha256": "f294608c4f6ec3a1a0ccb32844ea0975ed86238e7344990442572efc6881a0e8"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232841.791516Z-report.json",
+      "sha256": "b4b64f01cd3a49d11a6e01bdd351233a4a23b3dd8d7c5bfee8d77fd936d1e21d"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T232841.791516Z-playwright.json",
+      "sha256": "d43e1ad0574339b480793779ade16eda15bcfb76415f973b147600b98be7dbdf"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T234857.702730Z-report.json",
+      "sha256": "7e9a367dcb8739af8a2f9a14ad980e5fff7c04f9f79e876ff151273eaf15f97c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T234857.702730Z-playwright.json",
+      "sha256": "a5e15acce97dc8f2360dc5542dd14a19d93c9cbc50ccbbb981e6cac9f42a7f79"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021844.890122Z-report.json",
+      "sha256": "6aabdba13e1091590b6fe51a15cd1949468c402001ae798d1d648f8651880b7c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021844.890122Z-playwright.json",
+      "sha256": "36216809c04afcd3d09f2acc28266bf711cbaffaf514a767e3edf7a66fa27623"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022237.731452Z-report.json",
+      "sha256": "fd18ab754787c8458b1cfcf3d746f58bdcd410eebec948c8ebe7db85761f86c9"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022237.731452Z-playwright.json",
+      "sha256": "577bbe39fddb290246188533820c35ef0823adbcd3ac51e147928cd62ca96d9f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230948.575709Z-report.json",
+      "sha256": "ae87f4cc8f9ecdb55c214eebac6ba10e25011db333bc439bf0dbf1db7f53b311"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T230948.575709Z-playwright.json",
+      "sha256": "5e4cdf665f45df3498fa38385744dd0e459cf9be233480643b3c141a2fea26fa"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233004.850465Z-report.json",
+      "sha256": "dedac18b728144bb8c2088c3090a8d00412cbbed33c0aced3918d0efcf456361"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233004.850465Z-playwright.json",
+      "sha256": "ff16970d68248a0dad5d939477e5dc2ca3fbcf0d43b5215b8d25fb95082602d4"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235004.158628Z-report.json",
+      "sha256": "9fcc6ce7cde5463d82f5ac14c87cc8f70a6004062824c6be05de828feda740d0"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235004.158628Z-playwright.json",
+      "sha256": "6e72bcfa32e8da406352f7b49d5358dbcfd01eabdfa5ff0055bb766e135181ca"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T024211.708710Z-report.json",
+      "sha256": "56ec3a9d9a894f8c054ce19d8bbe36fd436cf7c1057a5da65c1e92d59bcaf1fd"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T024211.708710Z-playwright.json",
+      "sha256": "5a215ba14ec2a7e4ccd21db66d03b5f25e828dbcf71e6f419c9a7cf01a0469f5"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T024236.370471Z-report.json",
+      "sha256": "30130f090da9d5b991d9ceddccad81a210f143cc8cb769352bbfee06245bbd5b"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T024236.370471Z-playwright.json",
+      "sha256": "75079840625c8dcbe1dd0d05b315c8234998d5070e5994f76c0cda759c79ce32"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231012.768790Z-report.json",
+      "sha256": "2881c57e6b694418ab2a5c4dd36fed3a1423575f6d96001e53c203fa63135f66"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231012.768790Z-playwright.json",
+      "sha256": "2310acae33dc15a62acb94f1b13b1a0c27d85e718346cf2e96c58030157f548a"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233047.952459Z-report.json",
+      "sha256": "805ddcc0aa98d114f3b5524cfaf85672d7f876df7925308edbd5e5dcc8b3cb27"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233047.952459Z-playwright.json",
+      "sha256": "7c380ade7b5701e598871c4623fcd607faefac4a9e561a2418a801849a1553b5"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021052.623599Z-report.json",
+      "sha256": "e3833bb4fd9e54db468b3e4d6e0696f8a1467c6c032bf896cbdc1a6eddf13149"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021052.623599Z-playwright.json",
+      "sha256": "abdee802b4e7315ed14e7cd41185a4ff12e87ca1447f9dc2544a1c7acf93b31b"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T002048.884235Z-report.json",
+      "sha256": "5df900fa33dd3f03e8c6c460cbab86ee21d1e40b85c5fba8843cd427c43b1278"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T002048.884235Z-playwright.json",
+      "sha256": "4970b4f28a568710a9358f9117f9a21e99762a3e6ecbf92c5b772495226d13a4"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021120.236008Z-report.json",
+      "sha256": "8d966b7db62c0463c35110f26b7c2bb84bb85f0bd71b11818b6381077f33cb05"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021120.236008Z-playwright.json",
+      "sha256": "8b026f21908f0ca0ae9063222424edfd92ceaf4b237ee62907c45a9acb13c1da"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231043.910242Z-report.json",
+      "sha256": "01b636f2fae461f42547158d7963abcb78a4d279eec74e4ecfde2e89771c9432"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231043.910242Z-playwright.json",
+      "sha256": "ea4846beb847dec045d4deabc021ed000949177cf8b0f77fd135d95684d421ec"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233138.815061Z-report.json",
+      "sha256": "5d0efb1833154b2c3e9f5d1079cdffe813e9c50e90c112256a09cdf316a4be18"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233138.815061Z-playwright.json",
+      "sha256": "996af71231d153eb59a7ac17ae5ca332a9a95f057ab4bd8494a42870f83ada3e"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235120.629550Z-report.json",
+      "sha256": "b435f08aa4da5081f04e064b86549f322e83ca89753d072cd27ce02c829443d7"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235120.629550Z-playwright.json",
+      "sha256": "e9361bac6b324f4cf5450daefc2dbeaf2df625cc8d011e280d83e9203a186029"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021955.586494Z-report.json",
+      "sha256": "f09435db1947e59f67c843a1f0e385c974e8e02a55a2a9aa31bfaa63a3d7cc13"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T021955.586494Z-playwright.json",
+      "sha256": "1c837d9264def9346ce0eee6f3a094af114b48f768ad14baffdebb7b03a64eb9"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022356.534364Z-report.json",
+      "sha256": "05e76f88ffe1f503404a6c5b1818f4236ea69486a606376c8ad174806060f5c8"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022356.534364Z-playwright.json",
+      "sha256": "9114d71ad5db3f58e2c83c9f4ac058fce73f8ceee0fb3899931b9fa392731f76"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231105.221240Z-report.json",
+      "sha256": "42eced915c9f1cec9549f1e1e7cadf22c03bbe4f62b5563d292adcd79284aa37"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231105.221240Z-playwright.json",
+      "sha256": "edc98847c9463c249ce0aa1574f6b1f3ef238fb68ffe33fe3970527a80d61365"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233219.430140Z-report.json",
+      "sha256": "ac784e3adee9e76a455209ad9c97582bc457eb7d49c0ad666411b18a997563c4"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233219.430140Z-playwright.json",
+      "sha256": "811761707fb8ed7e16dd9e75bfffeebf766bc76a851f8072f6e2ecdd4206f14c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235141.107676Z-report.json",
+      "sha256": "18345a4e0f6885818567d1df62ddd13f688e75f837e7e8cfb72eaa2d2d92e1a2"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235141.107676Z-playwright.json",
+      "sha256": "4d8e8d95dc8d49d1b7d220864fa35484f04393e46b89d773366b9b18229062fc"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022008.787595Z-report.json",
+      "sha256": "b13edfcad5e5c1c1c67ab471416e77b84f73e07f0fc6b7215f4e588c9538966f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022008.787595Z-playwright.json",
+      "sha256": "bbd16a6690e808ad399cd3936899dbe42dc3bafe6f8fd5b4c5a39a79b9aa431c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022411.450453Z-report.json",
+      "sha256": "da7c5d53e17599264f5af8fe8bce287e11aba4e2f3376c98f43c93f528e5496a"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022411.450453Z-playwright.json",
+      "sha256": "3e3f8f8f03ebeeac675284133e0e055fa09febec5f5829bf4da96c81458fd5ea"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T000531.122184Z-report.json",
+      "sha256": "3c5b15cc2d6750ca3c50ef1b58cb56c8476d0b7df04484e61c058d5894674798"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T000531.122184Z-playwright.json",
+      "sha256": "efc1fcd0e82261afb1f70c1da44c9bff458819d2c5f292687966fb99e36c7162"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233251.061668Z-report.json",
+      "sha256": "b77b2ae3b19e114673d459f4357aeccee8c2dd42218b52c610cbc76782fe3a89"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T233251.061668Z-playwright.json",
+      "sha256": "b823a611b85bc80e7a556958d39ec403000bca4e781f9e535247c7207e06f45f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235155.538275Z-report.json",
+      "sha256": "4b8bd78d0a687223beb2f82acf42eb573e492c441d5d51d7352f3d164bfca753"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235155.538275Z-playwright.json",
+      "sha256": "d0aff884781442170196a4adb59118f4e07beab37d4e641dccb949af9888f569"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022016.412708Z-report.json",
+      "sha256": "69398fddc76416c7ea93cb2c7d21b9002edd5f94ce60efadf7cece2531634e80"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022016.412708Z-playwright.json",
+      "sha256": "a9cd46a35e716476878408882ee3580617e9b7150cd40f953a9fc2a5d9a35f60"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022420.169557Z-report.json",
+      "sha256": "dc000321a0c415bfd7b39301d2b52e44a9d4966abc02f2a56f3be7f818af7eeb"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022420.169557Z-playwright.json",
+      "sha256": "c8768ce98fd38c6119bf55117ff56cff47a85be9218476f23b169120df2f0df8"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231227.010529Z-report.json",
+      "sha256": "b382b83821bc09d29870edd122e8cea6d8aa9fb3c488622ee6fbdf99eef8a26e"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T231227.010529Z-playwright.json",
+      "sha256": "62ed9391dd3c2303c2a08bce61fa2f3857caf922041e16af82af2f9b08a735f8"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022709.143749Z-report.json",
+      "sha256": "b24b519789a04f9cf08f56bad4b6eb668a5108433c04d081f5b8cc592da8437d"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022709.143749Z-playwright.json",
+      "sha256": "08cfd22d765c100cbafab71d2681faf65e627a56622ced8e8831783a17d5ef6c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235300.023194Z-report.json",
+      "sha256": "cff04a8f99b7efc4cb8ae946cbeef34bfb8cb8bd27be99137c195bd232a62a55"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261223T235300.023194Z-playwright.json",
+      "sha256": "e1888136151498fd3f9c30d52930726e55bfc4d6c0cf0062760287a9ffa8659e"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022048.063977Z-report.json",
+      "sha256": "130e42ff39c908450f54df99426008ecac8b6b57f2b028ac25b1cc392bb3d974"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T022048.063977Z-playwright.json",
+      "sha256": "a1155b564c75b97d2107ba7263f488a6505b1de3aff5471105adacffcfa0815c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T023327.364824Z-report.json",
+      "sha256": "0bfde7b65c152252837b66b573d370038849f9f7afefce0728b290402f2c7e9f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/session-20261224T023327.364824Z-playwright.json",
+      "sha256": "88b0faddeb74ded41d0068837962ba612787f9f120b423176ea59c10d39c7183"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T050630.263638Z-report.json",
+      "sha256": "918e150e92d77da43bb04a292024de4371e5bb91f0c5137207087c69b97119e1"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T050630.263638Z-playwright.json",
+      "sha256": "531a27399362479fd450c6c3010722039820bd114a56d491a5e9a2af0d6012c8"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T051623.686244Z-report.json",
+      "sha256": "f04fd19231a6a8803785f13345487f532f36639e26f4859cefb9be76aa8d810b"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T051623.686244Z-playwright.json",
+      "sha256": "78e937db2415a027d564b52dd5004bdc079c6e7c07da3e371abfbce74ecc9949"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T052104.579370Z-report.json",
+      "sha256": "423d5de2c7694dad61bbe0fdf052475427df7fcbc7678fbe750265f7dd3e2170"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T052104.579370Z-playwright.json",
+      "sha256": "607ec825e0d4aaed1111567ac912ed6e5b28fa43743743d361cdbd7b105d920c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T062116.211078Z-report.json",
+      "sha256": "525100312e7748f5dc6dda3a243a31d185aa765d5c91dc1d786dc0eed21e2428"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T062116.211078Z-playwright.json",
+      "sha256": "bb9d63ce8adea422ec8fa8f44707069a030d0d0c5c82328c4dc7dafe6cb10981"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T061527.493066Z-report.json",
+      "sha256": "8319f2814e7662cc0260c6b768fe06819aaacdb31593bc9a17faefc7942c30bb"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/workflow-20261224T061527.493066Z-playwright.json",
+      "sha256": "186f6d16fe417f1f0df1b349ba82f39626008670c16d1abb0814fe69dda4a813"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/compatibility-20261224T062742.099330Z-report.json",
+      "sha256": "a88ea6e285f4f66d02420edbbc9336dfd1c84e0649dfadbac8a143f5addf1f7f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/compatibility-20261224T062742.099330Z-playwright.json",
+      "sha256": "3ce1c29b5721892a7365524dffe975ca49617a81a6a79b5c1cbd38601019347c"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/compatibility-20261224T063958.057160Z-report.json",
+      "sha256": "814a0109b29a3a02143caff5cfdf44d8437a9289e36b9656554617423bb54587"
+    },
+    {
+      "path": "evidence/P12/P12-T029/rebuilt-page/runs/compatibility-20261224T063958.057160Z-playwright.json",
+      "sha256": "9c39cca9447f50c873525c17d82982f85aebe67ab0dbe22ee9fff8e43e3e184b"
+    }
+  ],
+  "limitations": [
+    "Some runs used the rebuilt page before the two branches were merged; it differs from this one in map/camera.ts, map/postal.ts, map/useCamera.ts, map/useMapInstance.ts, search/SearchLevel.tsx, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+    "The workflow and compatibility suites use fixed test accounts and stored answers of the search and PIN services."
+  ]
+}

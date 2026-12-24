@@ -114,7 +114,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const hidden=wasSignedIn.current&&/^Private content is hidden (because|while)/.test(accountMessage)?accountMessage:'',offline=!useOnline();
  // The hint waits for a map that is ready and for a toast with nothing else to say.
  const urgent=failed||!!place.problem||!!hidden||offline,hint=hinting&&ready&&level==='home'&&!urgent,toast=urgent||hint;
- return <div className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
+ return <main className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
   <nav className="skip-links" aria-label={LABEL.skipLinks}><a href="#map-viewport">{LABEL.skipToMap}</a><a href="#map-search">{LABEL.skipToSearch}</a><a href="#map-panel">{LABEL.skipToPanel}</a></nav>
   <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label={LABEL.publicMap}><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label={LABEL.mapView}>{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
   <Surface as="nav" variant="glass-float" radius="full" elevation={3} className="search-pill" data-covered={!wide&&detent==='full'||undefined} aria-label={LABEL.searchAndAccount}>
@@ -137,5 +137,5 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin:()=>setPin(null),
    instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
- </div>;
+ </main>;
 }

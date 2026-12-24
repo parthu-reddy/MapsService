@@ -5,6 +5,8 @@ registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.paren
 const {placeHeading,searchOptions,entered,detailRows,nearbyRadius,metres,distanceText,featurePoint,addressLine}=await import('../../apps/web/src/search/results.ts');
 const {CATEGORIES,categoryWords}=await import('../../apps/web/src/search/categories.ts');
 const {createTypeahead,roughly}=await import('../../apps/web/src/search/typeahead.ts');
+const {textSearch}=await import('../../apps/web/src/search/text-search.ts');
+const {COPY}=await import('../../apps/web/src/shell/copy.ts');
 const {levelFor}=await import('../../apps/web/src/shell/navigation.ts');
 
 const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:kind==='place'?'amenity:cafe':'',point:[77,12]});
@@ -78,4 +80,25 @@ test('a card is headed by the name alone, with the rest of the label as its addr
  // A label that does not start with the name is shown whole; nothing is guessed.
  assert.deepEqual(of('Park','Parkside, Bengaluru'),{title:'Parkside, Bengaluru',where:''});
  assert.deepEqual(of(null,'12, MG Road'),{title:'12, MG Road',where:''});
+});
+test('a PIN is still found while search is down, words are not, and the postal service is asked for nothing else',async t=>{
+ t.mock.method(console,'info',()=>{});
+ const json=(status,value)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}}),down=()=>json(503,{error:{code:'SEARCH_UNAVAILABLE'}});
+ const asked=[],release=(search,postal)=>({fetch:async(service,suffix)=>{asked.push([service,suffix.split('?')[0]]);return service==='search'?search():postal();}});
+ const run=(q,client,postal=true)=>{asked.length=0;return textSearch(q,new URLSearchParams({q}),new AbortController().signal,client,postal);};
+ const code={postal_code:'560001'},never=()=>assert.fail('postal asked');
+ assert.deepEqual(await run('PIN: 560001',release(down,()=>json(200,code))),{kind:'pin',postal:code});
+ assert.deepEqual(asked,[['search','search'],['postal','560001']]);
+ // A search that answers is the answer.
+ assert.deepEqual(await run('560001',release(()=>json(200,{kind:'pin',postal:code}),never)),{kind:'pin',postal:code});
+ await assert.rejects(run('cafe',release(down,never)));
+ await assert.rejects(run('560001',release(down,never),false));
+ // The postal service's own answer is told, not that search is down.
+ await assert.rejects(run('560001',release(down,()=>json(404,{error:{code:'UNKNOWN_POSTAL_CODE'}}))),{message:COPY.postal.unknown});
+ // Search has answered that there is no such PIN: nothing is left to ask.
+ await assert.rejects(run('999999',release(()=>json(404,{error:{code:'UNKNOWN_POSTAL_CODE'}}),never)),{message:COPY.postal.unknown});
+ assert.deepEqual(asked,[['search','search']]);
+ // A search the visitor gave up asks nothing more.
+ const stopped=new AbortController();stopped.abort();
+ await assert.rejects(textSearch('560001',new URLSearchParams({q:'560001'}),stopped.signal,release(down,never),true),{name:'AbortError'});
 });

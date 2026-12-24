@@ -189,15 +189,14 @@ def main():
   if not proof['passed'] or len(proof['observations'])<12:raise ValueError('native legality incomplete')
   report['cases_passed']=[row['case'] for row in proof['observations'] if row['passed']]
   report['profile_gate']=proof['profile_gate'];report['corpus_cases']=proof['corpus_cases'];report['analysis_cases']=len(proof['observations'])
-  schema=runtime/'schema';schema.mkdir()
-  for name in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/name,schema/name)
-  call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+  # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+  schema=ROOT/'apps/web'
   call('schema',['node','scripts/analyses/check-schema.mjs',str(results/'http.jsonl'),str(schema/'package.json')])
   report['https_observations']=len((results/'http.jsonl').read_text().splitlines())
   invalid_requests=[row for row in [json.loads(line) for line in (results/'http.jsonl').read_text().splitlines()] if row.get('request_was_valid_json') is False]
   if len(invalid_requests)!=2 or any(row['status']!=400 or row['response']['error']['code']!='MALFORMED_REQUEST' or not base64.b64decode(row['request_raw_base64']) for row in invalid_requests):raise ValueError('malformed request capture incomplete')
   report['malformed_json_requests_retained_exactly']=len(invalid_requests)
-  report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',*acquired.rglob('*'),*coverage.rglob('*'),*gap.rglob('*'),schema/'package.json',schema/'package-lock.json'] if p.is_file()}
+  report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',*acquired.rglob('*'),*coverage.rglob('*'),*gap.rglob('*')] if p.is_file()}
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
  finally:

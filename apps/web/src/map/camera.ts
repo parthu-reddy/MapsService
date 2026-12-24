@@ -24,16 +24,22 @@ export function coordinateMessage(lat:number):string{
 }
 
 type Padded={getPadding():Partial<Space>;getContainer():{clientWidth:number;clientHeight:number};unproject(point:[number,number]):{lng:number;lat:number};
- jumpTo(options:{padding:Space;center?:{lng:number;lat:number}},data:object):unknown};
+ resize(data:object):unknown;jumpTo(options:{padding:Space;center?:{lng:number;lat:number}},data:object):unknown};
+/** The size a map had when it was last told its free part; a map not told yet has none. */
+export type Given={map:object;width:number;height:number}|null;
 const ROOM={makingRoom:true};
 /** Whether a map event comes from keepClear, and so says nothing about what the visitor wants. */
 export const madeRoom=(event:object)=>'makingRoom' in event;
-/** Tells the map which part of it is free, so every camera move aims there. The picture stays where it is, except on a map
- * that has not been given its space yet (`fresh`): that one was built for a centre, which belongs in the free part. */
-export function keepClear(map:Padded,space:Space,fresh:boolean){
- const now=map.getPadding();
- if((['top','left','right','bottom'] as const).every(side=>(now[side]??0)===space[side]))return;
- const {clientWidth,clientHeight}=map.getContainer();
- const middle:[number,number]=[(space.left+clientWidth-space.right)/2,(space.top+clientHeight-space.bottom)/2];
- map.jumpTo(fresh?{padding:space}:{padding:space,center:map.unproject(middle)},ROOM);
+/** Tells the map which part of it is free, so every camera move aims there, and returns the size it did that for. The
+ * picture stays where it is while only the sheet moves. A map that has not been given its space yet, or whose own size has
+ * changed since, keeps its centre instead, now in the middle of the new free part: a turned phone or a narrower window
+ * shows the same place. The map notices its new size late, so it is measured first. */
+export function keepClear(map:Padded,space:Space,given:Given):Given{
+ const now=map.getPadding(),{clientWidth:width,clientHeight:height}=map.getContainer(),known=given?.map===map,resized=known&&(given.width!==width||given.height!==height);
+ if(resized)map.resize(ROOM);
+ if(!(['top','left','right','bottom'] as const).every(side=>(now[side]??0)===space[side])){
+  const middle:[number,number]=[(space.left+width-space.right)/2,(space.top+height-space.bottom)/2];
+  map.jumpTo(known&&!resized?{padding:space,center:map.unproject(middle)}:{padding:space},ROOM);
+ }
+ return {map,width,height};
 }

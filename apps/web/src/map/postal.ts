@@ -1,4 +1,4 @@
-import {publicJSON,type ReleaseClient} from './release';
+import {publicJSON,ReleaseError,type ReleaseClient} from './release';
 import type {Feature,MultiPolygon,Polygon} from 'geojson';
 import type {components} from '../api-schema';
 import {COPY} from '../shell/copy';
@@ -55,8 +55,15 @@ export function bounds(features:PostalFeature[]):[[number,number],[number,number
 export const postalMessages:Record<string,string>={UNKNOWN_POSTAL_CODE:COPY.postal.unknown,GEOMETRY_UNAVAILABLE:COPY.postal.noBoundary,INCOMPLETE_DATASET:COPY.postal.maybeMore,COMPLETE_EMPTY:'No exact neighbours in this complete postal release.',OUT_OF_COVERAGE:'This point is outside supported postal coverage.',DATA_RELEASE_UNAVAILABLE:COPY.postal.notYet,POSTAL_UNAVAILABLE:COPY.postal.temporarily,ADJACENCY_UNAVAILABLE:'The neighbour graph is unavailable. Retry the search.',RELEASE_MISMATCH:COPY.postal.released,TOO_COMPLEX:COPY.postal.tooComplex};
 export async function postalRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
  const suffix=path+(params.size?'?'+params:'');
- const response=release?await release.fetch('postal',suffix,signal):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+suffix,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/geo+json, application/json'}}),signal);
- const value=await publicJSON(response,1048576);
+ let response:Response,value:any;
+ try{
+  response=release?await release.fetch('postal',suffix,signal):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+suffix,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/geo+json, application/json'}}),signal);
+  value=await publicJSON(response,1048576);
+ }catch(error){
+  // A release error carries only its code, which is for the log, not for a visitor.
+  if(signal.aborted)throw error;
+  throw Error(error instanceof ReleaseError&&['RELEASE_RELOAD_REQUIRED','RELEASE_CONTEXT_MISMATCH'].includes(error.code)?COPY.postal.released:COPY.postal.temporarily);
+ }
  if(!response.ok)throw Error(postalMessages[value?.error?.code]??COPY.postal.unavailable);
  return value as T;
 }

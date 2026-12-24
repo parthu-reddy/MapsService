@@ -1,0 +1,769 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads.config.ts",
+      "--grep",
+      "single closed physical edge|keyboard controls"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 412,
+            "height": 839
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+          "screen": {
+            "width": 412,
+            "height": 915
+          },
+          "deviceScaleFactor": 2.625,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium",
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-android-emulated"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 664
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "screen": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-ios-emulated"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "selection.spec.ts",
+      "file": "selection.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "single closed physical edge saves full and reverse traversal with distinct seam positions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18257,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:20:55.049Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-3c42409bea8175fd50e3",
+          "file": "selection.spec.ts",
+          "line": 93,
+          "column": 48
+        },
+        {
+          "title": "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5170,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:21:14.090Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-f5ede905233f2b7c5f04",
+          "file": "selection.spec.ts",
+          "line": 252,
+          "column": 1
+        },
+        {
+          "title": "single closed physical edge saves full and reverse traversal with distinct seam positions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24777,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:21:20.134Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-df42d5c66b0c22b7d736",
+          "file": "selection.spec.ts",
+          "line": 93,
+          "column": 48
+        },
+        {
+          "title": "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7875,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:21:46.088Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-f2db3aae807986f4f1b1",
+          "file": "selection.spec.ts",
+          "line": 252,
+          "column": 1
+        },
+        {
+          "title": "single closed physical edge saves full and reverse traversal with distinct seam positions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21069,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:21:54.871Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-ad28914dcc2af0fdb375",
+          "file": "selection.spec.ts",
+          "line": 93,
+          "column": 48
+        },
+        {
+          "title": "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6205,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:22:17.015Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-f371046e9604353417d8",
+          "file": "selection.spec.ts",
+          "line": 252,
+          "column": 1
+        },
+        {
+          "title": "single closed physical edge saves full and reverse traversal with distinct seam positions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:22:23.886Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-bd5e6493fc6f71eadc4c",
+          "file": "selection.spec.ts",
+          "line": 93,
+          "column": 48
+        },
+        {
+          "title": "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3850,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:22:40.847Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-ef63169ac4bca3352ea9",
+          "file": "selection.spec.ts",
+          "line": 252,
+          "column": 1
+        },
+        {
+          "title": "single closed physical edge saves full and reverse traversal with distinct seam positions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17792,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:22:45.361Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-6276a1ed877157e24523",
+          "file": "selection.spec.ts",
+          "line": 93,
+          "column": 48
+        },
+        {
+          "title": "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 74429,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status', { name: 'Road selection status', exact: true })\nExpected substring: \u001b[32m\"\u001b[7mSelection preview ready\u001b[27m.\"\u001b[39m\nReceived string:    \u001b[31m\"\u001b[7mPrivate road section cleared after access changed\u001b[27m.\"\u001b[39m\nTimeout: 7000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('status', { name: 'Road selection status', exact: true }) with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status', { name: 'Road selection status', exact: true })\u001b[22m\n\u001b[2m    4 × locator resolved to <p role=\"status\" aria-label=\"Road selection status\">Checking road selection…</p>\u001b[22m\n\u001b[2m      - unexpected value \"Checking road selection…\"\u001b[22m\n\u001b[2m    3 × locator resolved to <p role=\"status\" aria-label=\"Road selection status\">Private road section cleared after access changed.</p>\u001b[22m\n\u001b[2m      - unexpected value \"Private road section cleared after access changed.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status', { name: 'Road selection status', exact: true })\nExpected substring: \u001b[32m\"\u001b[7mSelection preview ready\u001b[27m.\"\u001b[39m\nReceived string:    \u001b[31m\"\u001b[7mPrivate road section cleared after access changed\u001b[27m.\"\u001b[39m\nTimeout: 7000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('status', { name: 'Road selection status', exact: true }) with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status', { name: 'Road selection status', exact: true })\u001b[22m\n\u001b[2m    4 × locator resolved to <p role=\"status\" aria-label=\"Road selection status\">Checking road selection…</p>\u001b[22m\n\u001b[2m      - unexpected value \"Checking road selection…\"\u001b[22m\n\u001b[2m    3 × locator resolved to <p role=\"status\" aria-label=\"Road selection status\">Private road section cleared after access changed.</p>\u001b[22m\n\u001b[2m      - unexpected value \"Private road section cleared after access changed.\"\u001b[22m\n\n    at preview (/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts:53:105)\n    at /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts:254:218",
+                    "location": {
+                      "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts",
+                      "column": 105,
+                      "line": 53
+                    },
+                    "snippet": "  51 | async function openCatalogue(p:Page){await roadTool(p);await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const option=process.env.MAPS_ROAD_CLOSED_EDGE==='owned'?select.locator('option').nth(1):select.getByRole('option',{name:/^Owned native curve ·/});const v=await option.getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}\n  52 | async function add(p:Page,from='12.3403',to='87.3543'){await p.getByLabel('Road start percent',{exact:true}).fill(from);await p.getByLabel('Road end percent',{exact:true}).fill(to);await button(p,'Add directed interval').click();}\n> 53 | async function preview(p:Page){await button(p,'Preview road selection').click();await expect(status(p)).toContainText('Selection preview ready.');return JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');}\n     |                                                                                                         ^\n  54 | async function save(p:Page){await button(p,'Save road section').click();await expect(status(p)).toContainText('Saved private road section.');const id=await p.getByLabel('Saved section reference',{exact:true}).inputValue();await inspect(p);return id;}\n  55 | const inspector=(p:Page)=>p.getByRole('region',{name:'Selected road metadata',exact:true});\n  56 | async function inspect(p:Page){const region=inspector(p);await region.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(region.getByRole('article')).toHaveCount(2);await expect(region).toContainText('0.12345678901234567890123456789');await expect(region).toContainText('independent-map-source-0');await expect(region).toContainText('independent-map-source-1');await expect(region).toContainText('<script>inert</script>');expect(await region.locator('script').count()).toBe(0);const v=JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');const matches=await region.getByRole('article').first().locator('details pre').first().textContent();const m=JSON.parse(matches!);expect(m.every((x:any)=>x.kind==='road_selection'&&v.selection.spans.some((s:any,i:number)=>x.sequence===i&&[s.from_ppm,s.to_ppm].sort((a,b)=>a-b).join() === [x.from_ppm,x.to_ppm].sort((a,b)=>a-b).join()))).toBe(true);return region.getByRole('article').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')));}"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts",
+                        "column": 105,
+                        "line": 53
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status', { name: 'Road selection status', exact: true })\nExpected substring: \u001b[32m\"\u001b[7mSelection preview ready\u001b[27m.\"\u001b[39m\nReceived string:    \u001b[31m\"\u001b[7mPrivate road section cleared after access changed\u001b[27m.\"\u001b[39m\nTimeout: 7000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('status', { name: 'Road selection status', exact: true }) with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status', { name: 'Road selection status', exact: true })\u001b[22m\n\u001b[2m    4 × locator resolved to <p role=\"status\" aria-label=\"Road selection status\">Checking road selection…</p>\u001b[22m\n\u001b[2m      - unexpected value \"Checking road selection…\"\u001b[22m\n\u001b[2m    3 × locator resolved to <p role=\"status\" aria-label=\"Road selection status\">Private road section cleared after access changed.</p>\u001b[22m\n\u001b[2m      - unexpected value \"Private road section cleared after access changed.\"\u001b[22m\n\n\n  51 | async function openCatalogue(p:Page){await roadTool(p);await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const option=process.env.MAPS_ROAD_CLOSED_EDGE==='owned'?select.locator('option').nth(1):select.getByRole('option',{name:/^Owned native curve ·/});const v=await option.getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}\n  52 | async function add(p:Page,from='12.3403',to='87.3543'){await p.getByLabel('Road start percent',{exact:true}).fill(from);await p.getByLabel('Road end percent',{exact:true}).fill(to);await button(p,'Add directed interval').click();}\n> 53 | async function preview(p:Page){await button(p,'Preview road selection').click();await expect(status(p)).toContainText('Selection preview ready.');return JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');}\n     |                                                                                                         ^\n  54 | async function save(p:Page){await button(p,'Save road section').click();await expect(status(p)).toContainText('Saved private road section.');const id=await p.getByLabel('Saved section reference',{exact:true}).inputValue();await inspect(p);return id;}\n  55 | const inspector=(p:Page)=>p.getByRole('region',{name:'Selected road metadata',exact:true});\n  56 | async function inspect(p:Page){const region=inspector(p);await region.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(region.getByRole('article')).toHaveCount(2);await expect(region).toContainText('0.12345678901234567890123456789');await expect(region).toContainText('independent-map-source-0');await expect(region).toContainText('independent-map-source-1');await expect(region).toContainText('<script>inert</script>');expect(await region.locator('script').count()).toBe(0);const v=JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');const matches=await region.getByRole('article').first().locator('details pre').first().textContent();const m=JSON.parse(matches!);expect(m.every((x:any)=>x.kind==='road_selection'&&v.selection.spans.some((s:any,i:number)=>x.sequence===i&&[s.from_ppm,s.to_ppm].sort((a,b)=>a-b).join() === [x.from_ppm,x.to_ppm].sort((a,b)=>a-b).join()))).toBe(true);return region.getByRole('article').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')));}\n    at preview (/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts:53:105)\n    at /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts:254:218"
+                    },
+                    {
+                      "message": "\u001b[31mTearing down \"context\" exceeded the test timeout of 60000ms.\u001b[39m"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:23:03.808Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts/selection-keyboard-control-dc240-exact-decimal-edge-identity-webkit-ios-emulated/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts/selection-keyboard-control-dc240-exact-decimal-edge-identity-webkit-ios-emulated/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/evidence/P10/road-selection-browser/20261224T002028.150927Z/artifacts/selection-keyboard-control-dc240-exact-decimal-edge-identity-webkit-ios-emulated/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/roads/selection.spec.ts",
+                    "column": 105,
+                    "line": 53
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-a4adf2d6ca58db7f08ca",
+          "file": "selection.spec.ts",
+          "line": 252,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T00:20:54.583Z",
+    "duration": 241745.383,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

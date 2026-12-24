@@ -151,12 +151,11 @@ def main():
   if options.temporal:
    report['temporal']=json.loads((results/'temporal.json').read_text())
    if report['temporal']['status']!='passed':raise ValueError('temporal assertions incomplete')
-  schema=runtime/'schema';schema.mkdir()
-  for name in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/name,schema/name)
-  call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+  # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+  schema=ROOT/'apps/web'
   call('schema',['node','scripts/routingprofiles/check-schema.mjs',str(results/'http.jsonl'),str(schema/'package.json')])
   report['https_observations']=len((results/'http.jsonl').read_text().splitlines())
-  report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',runtime/'preferences.json',*inventory.rglob('*'),*acquired.rglob('*'),*coverage.rglob('*'),schema/'package.json',schema/'package-lock.json'] if p.is_file()}
+  report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',runtime/'preferences.json',*inventory.rglob('*'),*acquired.rglob('*'),*coverage.rglob('*')] if p.is_file()}
   if options.temporal:
    report['candidate_files_sha256'].update({str(p.relative_to(runtime)):sha(p) for p in [runtime/'valhalla-build.json',runtime/'zones/timezones.sqlite']})
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'

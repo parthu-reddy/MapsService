@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "P06-T023",
+  "verdict": "passed",
+  "commit": "99e76b9d0e027c6730dec9b52911a73098332ca4",
+  "passed_tests": {
+    "map": {
+      "chromium-desktop": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select",
+        "late tile response cannot restore old style filter or selection",
+        "superseded resource request cannot restore the old style; Retry recovers resource failure"
+      ],
+      "firefox-desktop": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select",
+        "late tile response cannot restore old style filter or selection",
+        "superseded resource request cannot restore the old style; Retry recovers resource failure"
+      ],
+      "webkit-desktop": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select",
+        "late tile response cannot restore old style filter or selection",
+        "superseded resource request cannot restore the old style; Retry recovers resource failure"
+      ],
+      "chromium-android-emulated": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select",
+        "late tile response cannot restore old style filter or selection",
+        "superseded resource request cannot restore the old style; Retry recovers resource failure"
+      ],
+      "webkit-ios-emulated": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select",
+        "late tile response cannot restore old style filter or selection",
+        "superseded resource request cannot restore the old style; Retry recovers resource failure"
+      ]
+    }
+  },
+  "selective_retries": [
+    {
+      "suite": "map",
+      "browser": "chromium-android-emulated",
+      "test": "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+      "retry": "evidence/P06/map-runs/20261224T013428.096867Z",
+      "why_the_first_run_failed": "Phones show the scale only after a zoom, and their centre is that of the free part of the map, both by design. The test now zooms first and reads the centre with the sheet already open."
+    },
+    {
+      "suite": "map",
+      "browser": "webkit-ios-emulated",
+      "test": "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+      "retry": "evidence/P06/map-runs/20261224T013428.096867Z",
+      "why_the_first_run_failed": "Phones show the scale only after a zoom, and their centre is that of the free part of the map, both by design. The test now zooms first and reads the centre with the sheet already open."
+    }
+  ],
+  "earlier_receipt": "evidence/P06/scenarios/P06-T023/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

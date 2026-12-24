@@ -8,6 +8,7 @@ import {existsSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import {resolve,sep,extname,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
+import {liveRelease} from './release-fixture.mjs';
 const [directory,configPath,readyFile,cert,key]=process.argv.slice(2);
 const config=JSON.parse(await readFile(configPath,'utf8')),root=resolve(directory);
 const replay=config.workflowReplay?JSON.parse(await readFile(config.workflowReplay,'utf8')).responses:null;
@@ -79,14 +80,8 @@ const handleClient=national=>async(req,res)=>{
       const handled=nationalRelease(pathname,u.searchParams,(status,body,headers)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store',...headers});res.end(JSON.stringify(body));return true;});
       if(handled)return;
     }
+    if(config.postal&&!replay&&await liveRelease({base:config.base,services:{postal:config.postal}},req,res))return;
     if(pathname.startsWith(config.base+'api/')){
-      // The search service answers a PIN with the postal directory's own entry (internal/discovery/handler.go), so the
-      // postal fixture does too: the entry and its refusals are the postal service's.
-      const code=/^\d{6}$/.exec(new URL(req.url,'https://fixture.invalid').searchParams.get('q')??'')?.[0];
-      if(config.postal&&!replay&&code&&req.method==='GET'&&pathname===config.base+'api/v1/search'){
-       const found=await fetch(config.postal+'/api/v1/countries/IN/postal-codes/'+code),body=await found.json();
-       res.writeHead(found.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(found.ok?{kind:'pin',postal:body}:body));return;
-      }
       if(replay&&req.method==='GET'){
        const u=new URL(req.url,'https://fixture.invalid'),q=u.searchParams;let k='/'+pathname.slice(config.base.length);
        if(k==='/api/v1/search')k+='?q='+encodeURIComponent(q.get('q')??'');

@@ -3,14 +3,15 @@ import {test,expect,type BrowserContext,type Page} from '@playwright/test';
 import {PNG} from 'pngjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,session,signIn,sql,scalar,command} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,session,signIn,sql,scalar,command,loopbackReview} from './fixtures';
+import {MAP_ONLY,openLevel} from '../shell';
 
 const visibleArea='Owned warm private overlay';
 const hostileTitle=visibleArea+' ಕನ್ನಡ <img src=/maps-popup-execution-canary onerror=window.mapsPopupExecuted=1>';
 const geometry={type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]};
 const mapStatus=(page:Page)=>page.getByRole('status',{name:'Map status',exact:true});
 async function privatePixels(page:Page){
- const png=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled'}));
+ const png=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled',style:MAP_ONLY}));
  let count=0;
  for(let offset=0;offset<png.data.length;offset+=4){
   const [red,green,blue]=png.data.subarray(offset,offset+3);
@@ -41,7 +42,7 @@ test('original XC-T001 revokes the warmed private overlay across two replicas',a
   return actor;
  }
  async function peer(){
-  const ctx=await browser.newContext({ignoreHTTPSErrors:false});peers.push(ctx);return ctx;
+  const ctx=await browser.newContext({ignoreHTTPSErrors:loopbackReview});peers.push(ctx);return ctx;
  }
  try{
   const owner=await peer(),ownerPage=await owner.newPage(),ownerActor=await authenticated(ownerPage,owner,11,'editor');
@@ -96,7 +97,7 @@ test('original XC-T001 revokes the warmed private overlay across two replicas',a
   }
   const box=page.getByRole('switch',{name:/My areas/}),area=page.getByRole('button',{name:/Owned warm private overlay/});
   expect(await privatePixels(page)).toBe(0);
-  await box.check();
+  await openLevel(page,'layers');await box.check();
   await expect(area).toBeVisible();
   await expect.poll(()=>privatePixels(page)).toBeGreaterThan(10);
   const before=await privatePixels(page);

@@ -33,7 +33,8 @@ GROUP_TOOLS={'quick':('go','node','npm'),'go':('go','node'),'web':('node','npm')
              **{shard:('node',) for shard in SHARDS}}
 # Seconds a stage may take, 120 when unnamed. Cold native/race instrumentation compilation needs its own bounded budget.
 # The shards run each generator test in real time, 78 to 87 s recorded; 240 leaves room for a slow runner.
-BUDGETS={**dict.fromkeys(('go-vet','integration-compile','go-race','proxy-module'),300),**dict.fromkeys(SHARDS,240)}
+# The deploy suite starts many processes: 171 s on a quiet Mac (CP-138), 289 s on a busy one (24 December 2026).
+BUDGETS={**dict.fromkeys(('go-vet','integration-compile','go-race','proxy-module'),300),**dict.fromkeys(SHARDS,240),'deploy':420}
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
  # that actually name a declared top-level test, never Output or subtest text.

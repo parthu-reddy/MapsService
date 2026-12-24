@@ -1,4 +1,4 @@
-import {expect,type Page} from '@playwright/test';
+import {expect,type Page,type Route} from '@playwright/test';
 import {PNG} from 'pngjs';
 import {COPY} from '../../apps/web/src/shell/copy';
 
@@ -94,11 +94,12 @@ export async function rebuildMap(p:Page,beforeRetry?:()=>Promise<unknown>){
 }
 /** Pixels of the map in the colour the page marks a found place or a chosen route with, which the theme decides.
  * Stop pins are left out: they share the colour. */
-export async function markedPixels(p:Page){
- const [r,g,b]=await p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d')!;c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--color-maps-accent-ink').trim();c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data];});
- return pixels(p,[r,g,b]);
-}
+export const markedPixels=async(p:Page)=>pixels(p,await themeColour(p,'--color-maps-accent-ink'));
+/** A colour of the theme now shown, as the canvas paints it. */
+export const themeColour=(p:Page,token:string)=>p.evaluate(name=>{const c=document.createElement('canvas').getContext('2d')!;c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(name).trim();c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data].slice(0,3);},token);
 export async function pixels(p:Page,[r,g,b]:number[]){
  const png=PNG.sync.read(await p.locator('.map-canvas').screenshot({style:MAP_ONLY+'.maplibregl-marker{visibility:hidden!important}'}));
  let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-r)<4&&Math.abs(png.data[i+1]-g)<4&&Math.abs(png.data[i+2]-b)<4)n++;return n;
 }
+/** The headers every real answer of a pinned release carries; without them the page refuses an answer unread. */
+export const pinned=(route:Route)=>({'X-Maps-Release':/\/sets\/([0-9a-f]{64})\//.exec(route.request().url())![1],'X-Maps-Contract':'1'});

@@ -1,0 +1,301 @@
+{
+ "drill": "fence",
+ "elapsed_s": 115.1,
+ "images": {
+  "caddy": {
+   "current": false,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/caddy@sha256:d1c29a55606db84c129ead308e66cc56b28a7d76f0a541e569cbd360ebd9fb09",
+   "pin_commit": "8a80d00bf127707487818d166d78165349ca788a",
+   "source": "MapsService@42eae8e9169d29508e143e3e77c75caf7fe12551 deploy/Dockerfile.proxy"
+  },
+  "gateway": {
+   "base": {
+    "current": false,
+    "image": "hyd.ocir.io/axboggo7hxqm/maps/gateway@sha256:9352a20287d3a768f2bd26319181c6968e4d3039d4d7425aba76542407f12481",
+    "pin_commit": "8a80d00bf127707487818d166d78165349ca788a",
+    "source": "ApiGateway@b769c66f33370fb6a8e2a6d479b59d099ff4277d"
+   },
+   "classes_commit": "bae227aa4382230b38132a6a096c9fddd40f7354",
+   "current": false,
+   "image": "maps-review-recovery-gateway:current"
+  },
+  "martin": {
+   "current": true,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/martin@sha256:209f3e0e78368a84cd40f0abc8f9f1e802baad29715d059184849628241764d5",
+   "pin_commit": "working tree",
+   "source": "ghcr.io/maplibre/martin:2.0.0@sha256:9659eacbf8b5f5c0dcba6f011dd79d05d3e0cb6d32134202f43af5d8cb25b86d"
+  },
+  "postgis": {
+   "current": true,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/postgis@sha256:15565eedd4d2f3db9bbb8db90edf453341a346f4d9561b84f5ec326bbeb9599d",
+   "pin_commit": "working tree",
+   "source": "MapsService@cc3bb479e905132f9f60c2f30f0941935357968a deploy/Dockerfile.postgis"
+  },
+  "redis": {
+   "current": false,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/redis@sha256:d2a6cb1083b26a955126e77c68aaadf1d876ce53f3340a9f983fd3c8f6b811e9",
+   "pin_commit": "8a80d00bf127707487818d166d78165349ca788a",
+   "source": "MapsService@42eae8e9169d29508e143e3e77c75caf7fe12551 deploy/Dockerfile.identity-cache"
+  },
+  "valhalla": {
+   "current": true,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/valhalla@sha256:5e600c1a9253d169579a20f2f95847e6de07178d67376771fcef39799e22c5f6",
+   "pin_commit": "working tree",
+   "source": "MapsService@cc3bb479e905132f9f60c2f30f0941935357968a deploy/Dockerfile.valhalla"
+  }
+ },
+ "isolated": true,
+ "java": {
+  "ApiGateway": "bae227aa4382230b38132a6a096c9fddd40f7354",
+  "Deployment": "ec80be215bb7000ea5b281927bf2119f31d7d511",
+  "IdentityService": "7451e9037d612997f3a27318ef5034b368200fe6",
+  "description": "The Java commits this deploy builds (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). ApiGateway is bae227aa on codex/maps-production-integration (PR #14, merged 23 December 2026): ec651aaa plus admitting Overture place ids in the release set's place lookup. ec651aaa is on codex/maps-production-integration (PR #13, merged 23 December 2026): b769c66f plus closing the two release-discovery names MapsService no longer serves, and admitting type-ahead on the release set, saved places as private owner-only routes, and the map fonts of seven more Indian scripts. b769c66f is PR #12 (merged 19 December 2026): 19f5a391 plus a 2 s backend address cache with round-robin (drill 20261219T073906Z: 6cbe61cf alone left the added edge replica unused, Docker's 600 s DNS answer stayed cached) and a 30 s maximum life for a pooled upstream connection, so a replica added by scaling out is reached (P14-T020 drill 20261219T053751Z: the added edge replica completed 0 requests in 150 s). 19f5a391 is PR #11 (open for Java review, 18 December 2026): 4ba6a12 plus LIFO leasing, a 5 s idle limit and a 2 s eviction pass on the Maps upstream pool, so the pool shrinks after overload instead of keeping every connection busy (P14-T006 run 20261218T010130Z kept 333 gateway connections against 45 at baseline). 4ba6a12 is PR #10 (merged 15 December 2026): 9efd9aee plus sizing the Maps upstream pool at 512 connections per backend host after the pool of 64 failed the rated tile load with PoolAcquireTimeoutException, and a comment correction. 9efd9aee is PR #9 (merged 12 December 2026): main 9de88ef9 plus applying Ubuntu's security updates in the runtime image, which clears CVE-2026-136270 (glibc) and CVE-2026-119586 (libsqlite3-0) that supply-chain-scan run 48808301185 reported on maps/gateway. main 9de88ef9 is PR #8 (merged 6 December 2026): c36a4cae (Spring Boot 4.2.0 / Spring Cloud 2026.0.0) plus admitting every glyph range by shape. IdentityService is main 7451e903 (PR #5, fast-forward merged 6 December 2026): fc58d52b (Boot 4 plus the wagon transport pin) plus the fix that stops the Maps filter interrupting its async worker mid-answer. Deployment is main ec80be21, whose api-gateway.yml uses Gateway 5's spring.cloud.gateway.server.webflux.* keys that ApiGateway's tests read. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit."
+ },
+ "journal": {
+  "name": "journal-aside-20261224T045351Z.tar",
+  "sha256": "6e1406ebcde12d69914be9d0d51d553018e1e62f265ce0fa1bf07c3f68cd9449",
+  "whole": "yes"
+ },
+ "lost_file_restart": {
+  "cause": "journal_coverage",
+  "elapsed_s": 14.1,
+  "fenced_for_s": 13.2,
+  "files_lost": 1,
+  "protected_paths": 14,
+  "refusals": 24,
+  "same_containers": true
+ },
+ "lost_security_updates": {
+  "revoke": {
+   "epoch": 4,
+   "event_id": "7b7cb107-14a6-417c-8373-4aedc3529fb4"
+  },
+  "withdraw_area_note": {
+   "epoch": 3,
+   "event_id": "d598c979-f024-4260-b6ff-4254c45a2971"
+  },
+  "withdraw_road_note": {
+   "epoch": 3,
+   "event_id": "d04feea7-d769-45e4-8020-78e5ccad921b"
+  }
+ },
+ "maps_commit": "b67e320229684a0e8e6018c4ab63a10a1446a718",
+ "objectives": {
+  "rpo_s": 3900,
+  "rto_s": 14400
+ },
+ "passed": true,
+ "reapproval": {
+  "answers": {
+   "leaver_area": 200,
+   "owner_area": 200,
+   "owner_draft": 200,
+   "owner_export": 200,
+   "owner_history": 200,
+   "owner_road_notes": 200,
+   "owner_search": 200,
+   "owner_section": 200,
+   "public_area_note": 404,
+   "route_road_notes": 200,
+   "viewer_area": 404,
+   "viewer_export": 404,
+   "viewer_job": 404,
+   "viewer_search": 200
+  },
+  "approval_sha256": "768a80136bf58da660c830ae82578d026db16df70a39a180d53bb6bcd6b1865a",
+  "closed": 3,
+  "elapsed_s": 29.8,
+  "incomplete_list": "refused: approval_incomplete",
+  "kept": 2,
+  "listed": {
+   "accounts": 7,
+   "items": 5
+  },
+  "opened": {
+   "every_scope_s": 3.11,
+   "first_scope_s": 2.98,
+   "scopes_opened": 8
+  },
+  "restart_without_approval": {
+   "every_scope_s": 0.9,
+   "first_scope_s": 0.68,
+   "scopes_opened": 8
+  }
+ },
+ "recovery_events": [
+  {
+   "attempt": "1",
+   "elapsed_ms": "20",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "controls",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.583005501Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "125",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "roads",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.687957543Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "163",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "areas",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.726463418Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "164",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "jobs",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.726979126Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "25",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "roads",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.774710751Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "26",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "controls",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.775866668Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "29",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "areas",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.779511335Z"
+  },
+  {
+   "attempt": "1",
+   "elapsed_ms": "38",
+   "error_kind": "none",
+   "mode": "history",
+   "msg": "recovery_scope_opened",
+   "scope": "jobs",
+   "stage": "opened",
+   "time": "2026-12-24T04:54:11.787916001Z"
+  }
+ ],
+ "repeat": {
+  "every_scope_s": 0.8,
+  "first_scope_s": 0.63,
+  "scopes_opened": 8
+ },
+ "restore": {
+  "checks": {
+   "backup_verified": true,
+   "edge_left_stopped": true,
+   "no_failed_stage": true,
+   "old_credentials_ended": true,
+   "schema_restored": true,
+   "stages_in_order": true
+  },
+  "database_restored_s": 4.36,
+  "dump": "maps-20261224T045333Z.dump",
+  "martin_restarts": [
+   "0",
+   "0"
+  ],
+  "restore_started_at": 1798088015.237464,
+  "sha256": "dff8e5cae82fd9f31e1de31062884b67c83c46a22e8d6ed12d99df7364e13275"
+ },
+ "restore_again": {
+  "checks": {
+   "backup_verified": true,
+   "edge_left_stopped": true,
+   "no_failed_stage": true,
+   "old_credentials_ended": true,
+   "schema_restored": true,
+   "stages_in_order": true
+  },
+  "database_restored_s": 3.997,
+  "dump": "maps-20261224T045333Z.dump",
+  "martin_restarts": [
+   "0",
+   "0"
+  ],
+  "restore_started_at": 1798088058.97859,
+  "sha256": "dff8e5cae82fd9f31e1de31062884b67c83c46a22e8d6ed12d99df7364e13275"
+ },
+ "restored_without_updates": {
+  "events": {
+   "routing": 4,
+   "spatial": 5
+  },
+  "notes": [
+   "published",
+   "published"
+  ],
+  "stale_grant": 1
+ },
+ "run": "20261224T045330Z",
+ "sign_ins_tried_again": [],
+ "synthetic_records": true,
+ "timeline": {
+  "data_loss_window_s": 1.7,
+  "incident": 1798088015.167385,
+  "restore_point": 1798088013.4613278,
+  "useful_recovery_s": 38.9
+ },
+ "tools": {
+  "scripts/recovery/isolated_drill.py": "e661f680d18c05ce11d8d56bb539d664e0afec761ab771af9ef4a1a0932dad1b",
+  "scripts/recovery/reapprove.py": "2cef2f713f474c04d3e2d5d5df44a35bd0d0a22251d94286ffa6356031674053",
+  "scripts/recovery/staging_restore.py": "2ca969af36b573661e90c86d3f993bdff8af5921d082378afa7b54fbbbaf0ca7"
+ },
+ "variant_a": {
+  "answers": {
+   "leaver_area": 200,
+   "owner_area": 200,
+   "owner_draft": 200,
+   "owner_export": 200,
+   "owner_history": 200,
+   "owner_road_notes": 200,
+   "owner_search": 200,
+   "owner_section": 200,
+   "public_area_note": 404,
+   "route_road_notes": 200,
+   "viewer_area": 404,
+   "viewer_export": 404,
+   "viewer_job": 404,
+   "viewer_search": 200
+  },
+  "every_scope_s": 0.93,
+  "first_scope_s": 0.73,
+  "scopes_opened": 8
+ },
+ "variant_b": {
+  "cause": "journal_coverage",
+  "fenced_for_s": 14.4,
+  "protected_paths": 14,
+  "refusals": 24
+ },
+ "waited_for_limits_s": 1
+}

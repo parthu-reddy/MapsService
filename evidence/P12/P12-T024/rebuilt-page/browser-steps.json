@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "P12-T024",
+  "verdict": "passed",
+  "commit": "33e25f0148c5f59d628bb2663b426ba374dd9030",
+  "passed_tests": {
+    "compatibility": {
+      "chromium-desktop": [
+        "keyboard public selection PIN route validation save export and deterministic modal focus",
+        "real graphics context loss restore and repeated retry retain route results and area draft",
+        "unsupported graphics leaves textual search import save and retry available"
+      ],
+      "firefox-desktop": [
+        "keyboard public selection PIN route validation save export and deterministic modal focus",
+        "real graphics context loss restore and repeated retry retain route results and area draft",
+        "unsupported graphics leaves textual search import save and retry available"
+      ],
+      "webkit-desktop": [
+        "keyboard public selection PIN route validation save export and deterministic modal focus",
+        "real graphics context loss restore and repeated retry retain route results and area draft",
+        "unsupported graphics leaves textual search import save and retry available"
+      ],
+      "chromium-android-emulated": [
+        "keyboard public selection PIN route validation save export and deterministic modal focus",
+        "real graphics context loss restore and repeated retry retain route results and area draft",
+        "unsupported graphics leaves textual search import save and retry available"
+      ],
+      "webkit-ios-emulated": [
+        "keyboard public selection PIN route validation save export and deterministic modal focus",
+        "real graphics context loss restore and repeated retry retain route results and area draft",
+        "unsupported graphics leaves textual search import save and retry available"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P12/scenarios/P12-T024/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

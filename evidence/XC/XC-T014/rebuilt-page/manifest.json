@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "XC-T014",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/releasepool/browser.py  # 20261224T020039.502156Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"full_pool_inventory\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"workspace\": false}",
+    "python3 scripts/releasepool/browser.py  # 20261224T000031.446574Z, selection {\"base\": \"/maps-service/\", \"grep\": null, \"kind\": \"full_pool_inventory\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"workspace\": false}"
+  ],
+  "started_at_utc": "2026-12-24T00:00:39.595000+00:00",
+  "finished_at_utc": "2026-12-24T02:01:09.523990+00:00",
+  "inputs_sha256": {
+    "evidence/XC/XC-T014/rebuilt-page/inputs/841a513692bc-pinning.spec.ts.snapshot": "841a513692bc9a3dd6257ffe8730e32635e9a26f0e3b4b4d016db5e52202d371"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/XC/XC-T014/rebuilt-page/browser-steps.json",
+      "sha256": "fd62c096e8e55a6ba5001c7ca9d1787eb59ebbc497cadf1d214bf9fe755cd22a"
+    },
+    {
+      "path": "evidence/XC/XC-T014/rebuilt-page/runs/pool-20261224T020039.502156Z-report.json",
+      "sha256": "ff6c46db6016038d6400b1393d23e67226c44cf50591637b9f9e973f6dd5b198"
+    },
+    {
+      "path": "evidence/XC/XC-T014/rebuilt-page/runs/pool-20261224T020039.502156Z-playwright.json",
+      "sha256": "5ff2b1d73294812eef01329cf1915ec6b374c30fc017dd8a083d6a644a0b3ab9"
+    },
+    {
+      "path": "evidence/XC/XC-T014/rebuilt-page/runs/pool-20261224T000031.446574Z-report.json",
+      "sha256": "3a4d3866f027d334eb2efe5d399d718cd865abed1d2fd6f6dbe17fda74a659b9"
+    },
+    {
+      "path": "evidence/XC/XC-T014/rebuilt-page/runs/pool-20261224T000031.446574Z-playwright.json",
+      "sha256": "c65d3a7006f9f40dcefeb38195648fbc4465c6a96a61c08028935ccbe87a7d76"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

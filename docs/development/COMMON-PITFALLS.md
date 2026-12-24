@@ -6208,3 +6208,144 @@ Prevention rules:
 - Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
 - `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
+
+## CP-148: A restored database signs people back in
+
+Observed 24 Dec 2026 in the isolated restore drill. The database dump holds the sealed browser sessions and worker credentials of its
+moment. After a restore, sessions from before the loss worked again although every lost grant change had been applied again. The
+earlier drills accepted this because they only checked what those sessions could read.
+
+Prevention rules:
+
+- A restore ends every session and worker credential the copy holds before any service starts (`INVALIDATE_SQL` in
+  `scripts/recovery/staging_restore.py`), and its check requires that none is left.
+- When a new table holds a sign-in, key or token, decide what a restored copy of it may still do, and add it to that step.
+- In a drill, ask old sessions whether they are still signed in, not only whether they can read a revoked record.
+
+## CP-149: A refusal test can pass for the wrong reason
+
+Observed 24 Dec 2026. The first proxy certificate drill reported that an expired certificate was refused. The client had refused it because
+the throwaway certificate lacked a key identifier, and it refused the good certificate for the same reason.
+
+Prevention rules:
+
+- Assert the reason of a refusal (`certificate has expired`, `unable to get local issuer`, `not valid for`), not only that one happened.
+- Run the good case through the same client first. If it is refused too, the refusals prove nothing.
+
+## CP-150: A resized map container answers with its old size until the map is told
+
+Observed 24 Dec 2026. After the window was narrowed, the page asked the map which point lay under the free part of the screen while the map
+still held its old size, and the view jumped about 840 px west. `keepClear` (`apps/web/src/map/camera.ts`) now resizes the map first and keeps
+its centre.
+
+- Call `map.resize()` before `project` or `unproject` whenever the container may have changed size. `tests/map/space.test.mjs` covers it.
+
+## CP-151: An internal code can reach a visitor through an error's message
+
+Observed 24 Dec 2026. With the PIN service down on a pinned release, the page said "RELEASE_UNAVAILABLE". A `ReleaseError` carries only its
+code, and one of four callers showed `error.message` unchanged.
+
+- Turn a `ReleaseError` into words where the request is made (`apps/web/src/map/postal.ts`), and test the refusal, not only the answer.
+
+## CP-152: A browser fixture must offer what the page asks for before it shows a tool
+
+Observed 24 Dec 2026. The rebuilt page shows search, PIN codes and directions only when its startup document offers them, and Studio, route
+saving and road details only to a signed-in account. Older fixtures offered neither, so whole suites failed at their first step.
+
+- `tests/e2e/release-fixture.mjs` serves the startup document in front of live fixture services. A release attached hides saved routes, so the
+  directions suite has an account instead of a release.
+- A made-up answer to a pinned release needs that release's headers (`pinned` in `tests/e2e/shell.ts`); without them the page refuses it unread.
+
+## CP-153: A test's own time limit can turn a busy machine into a product failure
+
+Observed 24 Dec 2026. Every case of a routing fault test had 100 ms, although only one was about time: it failed 2 of 40 runs on a loaded Mac.
+Chromium drawing in software slowed the browser suites the same way.
+
+- Give a short limit only to the case that measures one. Set `MAPS_E2E_ANGLE=metal` on a Mac.
+- Before raising a limit, read each case: here the stalled engine did need its short one.
+
+## CP-154: Parallel suites can run the Mac out of memory, and then every result is noise
+
+Seen 24 December 2026, 05:52 to after 06:20 IST. Two browser suites here, a 19-container signed-in stack and a release
+suite in another session took swap from 5 to more than 10 GB. macOS then ended and restarted its own services in a loop:
+the load average passed 600, unit tests timed out and starting a program failed with `Operation not permitted`.
+The load stayed high for many minutes after our runs had stopped, because Docker's virtual machine kept its 8 GB.
+
+- Before a heavy run read `sysctl kern.memorystatus_vm_pressure_level` (1 is normal, 4 is critical) and `vm.swapusage`.
+  At 2 or more start nothing.
+- Count other sessions' stacks. With a full review stack up, run one browser suite at a time.
+- Rerun what failed in such a window and keep the first failure. Do not raise a limit because of it.
+
+## CP-155: A test edited beside a recorded run makes that run worthless
+
+A queued edit to two test files landed while another suite that hashes them was running. All its tests passed and its
+report said `inputs changed during run`. The record tool counted it.
+
+- Let a queued edit take every lane's lock, so that it lands when no suite is running.
+- `execution/maps-priority/ux-out-of-date/rerun.py` now refuses such a run (`tests/testing/test_ux_rerun.py`).
+
+## CP-156: A copied lock file cannot install a package that is a folder beside it
+
+Seven probes copied `apps/web/package.json` and its lock file elsewhere and ran `npm ci` there for the schema check. Since
+`@labouffe/ui` is `file:.labouffe-ui`, that install fails, so the schema check after it never ran. The browser part before
+it passed, which hid the failure.
+
+- Use the packages installed for the page build. Read a runner's own exit and errors, not only the test counts.
+
+## CP-157: One drill's containers make another drill fail
+
+Observed 24 Dec 2026. `scripts/recovery/probe.py` failed twice with `preexisting_resource_changed` because a second drill replaced its own
+containers at the same time. A rebuild drill failed with `ROUTING_UNAVAILABLE` (`upstream_deadline`) while other sessions held the Mac at load 58.
+
+Prevention rules:
+
+- Run recovery drills one at a time, and do not edit a drill's files while it runs (`input_drift`).
+- Check `uptime` before a drill with product time limits. Record the load with a failure, and repeat the run when the Mac is calm.
+- Do not lengthen a product time limit to make a loaded Mac pass.
+
+## CP-158: New entries make a lost history look complete
+
+Observed 24 Dec 2026 while building the approval for a lost security journal. A journal counts as covering a restored database when it began
+before the database's newest change. After a loss, a new journal starts empty, and the first revoke made under an approval is newer than
+it. Age alone therefore says nothing after a loss.
+
+Prevention rules:
+
+- Write the loss itself into the new history (`gap` in `internal/securityjournal`) before the first change, and require a proof per scope after it.
+- Test a coverage rule with later, ordinary work added, not only with an empty history.
+- A list that stands in for lost history must name the exact state it was made for, and everything open in it. Refuse it whole when one item is missing.
+- Give a one-time decision an end. It names the journal it was made for, and the next loss or the next decision ends it.
+- Test it a second time: the same copy again, an earlier and a later copy, one scope open and the others not, and a second edge.
+- Use what history there is, also when a decision stands in for the rest.
+- A set of files needs a list of its members and how far each goes, kept in one place all writers lock. A missing or older member is then visible.
+- A start must not create or reopen what a check looks for. Give each start its own file, and record a loss before going on.
+- A backup of two stores at one moment agrees with itself, also when both are old. Mark a copy that may lack later work, so that it cannot pass as whole, and let only a copy that provably ends the history go without the mark.
+- A record that every change rewrites or rereads must not grow with the changes. Measure one change after 100,000 others.
+- Write every state against every kind of start as one table test, the healthy ones too, before fixing the case that was found.
+
+## CP-160: A live check that leaves something behind fails a later one
+
+Observed 24 Dec 2026 on the shared signed-in stack. Each fault showed only on a second run, so a first pass hid it.
+
+- P05-T011 and P05-T004 published road notes and left them public. The lifecycle journey then read them on its route, where it expects none.
+- XC-T022 counted fetch-canary requests in the last 25 log lines of the front door, so an earlier run's request was counted, and later
+  lines could have pushed a real one out of view.
+- Runs close together used up the fixture publisher's ten sign-in codes in ten minutes: sign-in answered 429.
+- Every PIN lookup had come to depend on the search service. Only the check that stops search (P15-T018) showed it.
+
+Prevention rules:
+
+- A live check withdraws what it published, through the product, before it ends (`withdraw` in `tests/e2e/maps-live/p05-authorization.spec.ts`).
+- Read a log from a marker unique to the run, never from a fixed number of lines.
+- Run a repaired live check twice in a row before calling it fixed.
+- A result script lets a later failure take an earlier pass away (`execution/maps-priority/ux-out-of-date/signed_in_results.py`).
+- When an entry point moves, ask which services it now needs. A feature that must survive an outage keeps its own way to its service.
+
+## CP-161: Events wired in a React effect keep every value of the render that wired them
+
+Observed 24 Dec 2026. The map's events call functions of the render that built it. On Retry that render still held the old map in state, whose
+events held the render before it, and so on: one whole map stayed in memory for each rebuild. Clearing the state when the effect
+is cleaned up is too late, because the new effect already belongs to the render that saw the old value.
+
+- When what a long-lived object is built from changes, clear the old one from state while rendering, before the effect runs.
+- `tests/map/map-rebuild.test.mjs` fails without that. The browser proof is the "long session" workflow test; a heap snapshot names the holder.

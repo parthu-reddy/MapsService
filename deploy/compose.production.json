@@ -176,6 +176,8 @@
         "MAPS_SECURITY_JOURNAL_DIR": "/run/maps-journal",
         "MAPS_SECURITY_JOURNAL_KEY_FILE": "/run/maps/security-journal-key",
         "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}",
+        "MAPS_RECOVERY_APPROVER": "${MAPS_RECOVERY_APPROVER:-}",
+        "MAPS_RECOVERY_APPROVAL_FILE": "${MAPS_RECOVERY_APPROVAL_FILE:-}",
         "MAPS_RELEASE_STATUS_URL": "http://release:8794/status"
       },
       "depends_on": {

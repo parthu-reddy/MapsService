@@ -3,6 +3,7 @@ import https from 'node:https';
 import http from 'node:http';
 import {readFile,stat,writeFile} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
+import {liveRelease} from './release-fixture.mjs';
 const [directory,configPath,readyFile,cert,key]=process.argv.slice(2);
 const config=JSON.parse(await readFile(configPath,'utf8')),root=resolve(directory);
 const tls={cert:await readFile(cert),key:await readFile(key)};
@@ -16,6 +17,12 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'t
 const client=https.createServer(tls,async(req,res)=>{
   try{
     const pathname=new URL(req.url,'https://fixture.invalid').pathname;
+    if(config.discovery&&await liveRelease({base:config.base,services:{search:config.discovery,routing:config.routing}},req,res))return;
+    // The routing fixture serves one fixed principal; the page is told of it at the fixture session address.
+    if(!config.discovery&&req.method==='GET'&&pathname===config.base+'api/v1/auth/session'){
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({available:true,authenticated:true,mfa:false,subject:'owned-fixture',csrf:'f'.repeat(43),expires_at:new Date(Date.now()+3600000).toISOString()}));return;
+    }
     if(pathname.startsWith(config.base+'api/')){
       const relative=pathname.slice(config.base.length);
       const upstream=config.routing&&(relative.startsWith('api/v1/routes/')||relative.startsWith('api/v1/saved-routes')||relative.startsWith('api/v1/inspection/'))?config.routing:config.discovery&&/^api\/v1\/(?:search|reverse|features|pois)(?:[/-]|$)/.test(relative)?config.discovery:config.edge;

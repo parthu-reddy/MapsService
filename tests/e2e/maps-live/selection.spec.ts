@@ -3,15 +3,17 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {PNG} from 'pngjs';
-import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,jsonOf} from './fixtures';
+import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,jsonOf,openTool,openAreaStudio,openRoadSelector,openPINFromMap,calculateRoute,backTo} from './fixtures';
 import {observeResources,resourceCounts} from '../areas/resources';
-import {chooseStyle,openLevel} from '../shell';
+import {MAP_ONLY,chooseStyle,openLevel,searchFor} from '../shell';
+import {LABEL} from '../../../apps/web/src/shell/copy';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 async function mapReady(page:Page,theme='Streets'){await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText(theme+' map ready.',{timeout:25000});}
 async function enableTerrain(page:Page){
+ await openLevel(page,'layers');
  await expect(page.getByRole('status',{name:'Elevation status',exact:true})).toContainText('Elevation available',{timeout:25000});
- await page.getByRole('checkbox',{name:'Terrain',exact:true}).check();
+ await page.getByRole('switch',{name:'Terrain',exact:true}).check();
  await expect(page.getByRole('status',{name:'Elevation display',exact:true})).toHaveText('Terrain shown.',{timeout:25000});
 }
 
@@ -22,7 +24,7 @@ async function cleanupStep(failures:string[],name:string,action:()=>Promise<unkn
 }
 
 async function createArea(page:Page,document:unknown){
- await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await openAreaStudio(page);
  await page.getByText('Import area',{exact:true}).click();
  await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document}));
  await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -104,7 +106,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
  let variantTerrainBefore=0;
  const overlayColors:Record<string,number[]>={custom_area:[18,90,85],road_metadata:[192,77,22],saved_route:[161,63,130]};
  async function overlayPixels(tab:Page,color:number[]){
-  const image=PNG.sync.read(await tab.locator('.map-canvas canvas').screenshot({animations:'disabled'}));
+  const image=PNG.sync.read(await tab.locator('.map-canvas canvas').screenshot({animations:'disabled',style:MAP_ONLY}));
   let count=0;
   for(let i=0;i<image.data.length;i+=4){
    if(color.every((channel,index)=>Math.abs(image.data[i+index]-channel)<4))count++;
@@ -169,9 +171,8 @@ test('original P12-T002 selection persists across style changes and reload', asy
   // 1. PIN Selection Journey
   stage = 'pin';
   const postal = page.getByRole('region', {name: 'Postal explorer', exact: true});
-  await openLevel(postal.page(),'pin-code');await postal.getByLabel('Indian PIN', {exact: true}).fill('123456');
   const postalRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/postal-codes/123456') && r.status() === 200);
-  await postal.getByRole('button', {name: 'Search PIN', exact: true}).click();
+  await openPINFromMap(page, '123456');
   const postalResponse = await postalRead;
   const pinData = await jsonOf(page, postalResponse);
   await expect(postal.getByRole('status', {name: 'Postal status'})).toContainText('loaded');
@@ -182,12 +183,14 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   await streets();
   await dark();
+  await openLevel(page,'pin-code');
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
   await expect(postal.getByRole('button', {name: 'Select PIN 234567', exact: true})).toBeVisible();
   await expect(postal.getByLabel('Include corner contacts', {exact: true})).toBeChecked();
 
   // Terrain
   await terrain();
+  await openLevel(page,'pin-code');
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
   await expect(postal.getByRole('button', {name: 'Select PIN 234567', exact: true})).toBeVisible();
 
@@ -224,25 +227,27 @@ test('original P12-T002 selection persists across style changes and reload', asy
   stage = 'poi';
   await reloadWithRelease(page, true);
   const search = page.getByRole('region', {name: 'Location search', exact: true});
-  await openLevel(search.page(),'results');await search.getByLabel('Place, address, PIN or coordinate', {exact: true}).fill('Meridian Test Cafe');
   const searchRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/search') && r.status() === 200);
-  await search.getByRole('button', {name: 'Search places', exact: true}).click();
+  // From home, so that Back leads from the layers level to the place again.
+  await openLevel(page,'home');
+  await searchFor(page, 'Meridian Test Cafe');
   const searchResp = await searchRead;
   const searchData = await jsonOf(page, searchResp);
   const poiId = 'osm:node:101';
   expect(searchData.features.map((feature:{id:string})=>feature.id)).toContain(poiId);
   await expect(search.getByRole('button', {name: 'Select ' + poiId, exact: true})).toBeVisible();
   await search.getByRole('button', {name: 'Select ' + poiId, exact: true}).click();
-  await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
 
   await streets();
   await dark();
-  await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
 
   await terrain();
-  await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
 
   // Reload
+  await backTo(page, LABEL.placeDetails);
   let restoredPoiData: any;
   const restorePoiRead = page.waitForResponse(async r => {
    const path = new URL(r.url()).pathname;
@@ -257,8 +262,8 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredPoiData.release.release_id).toBe(searchData.release.release_id);
   expect(restoredPoiData.release.index_release).toBe(searchData.release.index_release);
   expect(restoredPoiData.features[0].id).toBe(poiId);
-  await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
-  await expect(search.getByRole('status', {name: 'Search status', exact: true})).toContainText('Opened from your link, with today\'s details.');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(page.getByRole('status', {name: 'Search status', exact: true})).toContainText('Opened from your link, with today\'s details.');
 
   await measure('reload');
   await chooseStyle(page, 'Light');
@@ -272,13 +277,16 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(page.getByRole('status', {name: 'Persistence status', exact: true})).toContainText('Saved revision 1');
   await page.getByRole('button', {name: 'Close area studio', exact: true}).click();
   await mapReady(page);
-  await openLevel(page,'studio');await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
+  await openTool(page, 'Areas');
+  await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
   await streets();
   await dark();
+  await openTool(page, 'Areas');
   await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
   await terrain();
+  await openTool(page, 'Areas');
   await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
   // Reload
@@ -294,10 +302,11 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await restoreAreaRead;
   expect(restoredArea?.id).toBe(areaId);
   expect(restoredArea?.revision).toBe(1);
+  await openTool(page, 'Areas');
   await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
   // Open area studio and load selected area to verify complete persistence
-  await page.getByRole('button', {name: 'Open area studio', exact: true}).click();
+  await openAreaStudio(page);
   await page.getByRole('button', {name: 'Refresh saved areas', exact: true}).click();
   await expect(page.getByRole('status', {name: 'Persistence status', exact: true})).toContainText('Choose an area');
   await page.getByLabel('Saved area', {exact: true}).selectOption(areaId);
@@ -320,8 +329,14 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   // 4. Road Metadata Journey
   stage = 'road_metadata';
+  // Leaving Studio gives the public view back, so the public view is put over the road first: its line can then be
+  // counted from the other levels as well.
+  await openLevel(page, 'home');
+  await page.getByLabel('Longitude', {exact: true}).fill('77.6525');
+  await page.getByLabel('Latitude', {exact: true}).fill('12.95');
+  await page.getByRole('button', {name: 'Show coordinate', exact: true}).click();
   const roads = page.getByRole('region', {name: 'Road sections', exact: true});
-  await openLevel(roads.page(),'studio');await roads.getByRole('button', {name: 'Open road selector', exact: true}).click();
+  await openRoadSelector(roads.page());
   await roads.getByRole('button', {name: 'Refresh roads', exact: true}).click();
   await roads.getByLabel('Road catalogue', {exact: true}).selectOption(road);
   await roads.getByRole('button', {name: 'Load road', exact: true}).click();
@@ -359,10 +374,12 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   await streets();
   await dark();
+  await openTool(page, 'Road notes');
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await expect(roadInspector).toContainText('Owned road note');
 
   await terrain();
+  await openTool(page, 'Road notes');
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await expect(roadInspector).toContainText('Owned road note');
 
@@ -380,7 +397,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredSectionBody.id).toBe(section.id);
   expect(restoredSectionBody.revision).toBe(section.revision);
   expect(restoredSectionBody.document_json).toBe(section.document_json);
-  await openLevel(roads.page(),'studio');await expect(roads.getByRole('status', {name: 'Road selection status', exact: true})).toContainText('Saved section restored from reference.');
+  await openTool(page, 'Road notes');await expect(roads.getByRole('status', {name: 'Road selection status', exact: true})).toContainText('Saved section restored from reference.');
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await roadInspector.getByRole('button', {name: 'Inspect matching metadata', exact: true}).click();
   await expect(roadInspector).toContainText('0.98765432109876543210987654321');
@@ -395,24 +412,17 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(await overlayPixels(comparison,overlayColors.road_metadata)).toBe(0);
 
   // Close road selector
-  await roads.getByRole('button', {name: 'Close road selector', exact: true}).click();
+  await openTool(page, 'Road notes');await roads.getByRole('button', {name: 'Close road selector', exact: true}).click();
   await expect.poll(()=>overlayPixels(page,overlayColors.road_metadata)).toBe(0);
   steps.push({variant:'road_metadata',id:restoredSectionBody.id,revision:restoredSectionBody.revision,graph:binding.graph_release,metadata_id:metadataId,reload_status:restoredSection.status(),ungranted_status:ungrantedSectionResp.status(),metadata_denial:ungrantedMetaResp.status(),cleared_pixels:await overlayPixels(page,overlayColors.road_metadata)});
 
   // 5. Saved Route Journey
   stage = 'saved_route';
   const directions = page.getByRole('region', {name: 'Directions', exact: true});
-  await openLevel(directions.page(),'directions');await directions.getByRole('button', {name: 'Check routing availability', exact: true}).click();
-  await expect(directions.getByRole('status', {name: 'Directions status', exact: true})).toContainText('Choose stops');
-  for (const [i, lon] of [[1, '77.65'], [2, '77.655']] as const) {
-   await directions.getByLabel('Stop ' + i + ' longitude', {exact: true}).fill(lon);
-   await directions.getByLabel('Stop ' + i + ' latitude', {exact: true}).fill('12.95');
-  }
   const routeCalculateRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/directions') && r.status() === 200);
-  await directions.getByRole('button', {name: 'Calculate directions', exact: true}).click();
+  await calculateRoute(page);
   const routeCalculated = await routeCalculateRead;
   expect(routeCalculated.status()).toBe(200);
-  await expect(directions.getByLabel('Selected route summary', {exact: true})).toContainText('Route 1');
 
   const saveRegion = page.getByRole('region', {name: 'Save selected route', exact: true});
   await saveRegion.getByLabel('New saved route name', {exact: true}).fill('Owned native route');
@@ -428,6 +438,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(savedPathSha).toMatch(/^[0-9a-f]{64}$/);
 
   const savedRoute = page.getByRole('region', {name: 'Saved routes', exact: true});
+  await openLevel(page,'account');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText(routeId!);
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
 
@@ -446,10 +457,12 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   await streets();
   await dark();
+  await openLevel(page,'account');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('revision 2');
 
   await terrain();
+  await openLevel(page,'account');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
 
@@ -466,9 +479,10 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await mapReady(page, 'Streets');
   const restoredRouteResp = await restoreRouteRead;
   expect(restoredRouteResp.status()).toBe(200);
+  await openLevel(page,'account');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('revision 2');
-  await openLevel(savedRoute.page(),'directions');await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
+  await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
   const reloadedRoute = await jsonOf(page, restoredRouteResp);
   expect(reloadedRoute.id).toBe(routeId);
   expect(reloadedRoute.revision).toBe(2);

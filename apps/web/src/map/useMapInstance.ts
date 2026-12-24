@@ -27,6 +27,10 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
  const {releaseURL,release,countryURL,terrainURL,isCountry,assets}=source,{theme}=style;
  const [instance,setInstance]=useState<MapGL|null>(null),[country,setCountry]=useState<CountryMap|null>(null);
  const [status,setStatus]=useState(COPY.map.loading),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+ // What the map is built from. When it changes, the old map leaves this render at once: the next map's events keep the
+ // functions of the render that built it, and through them every map before it (one whole map leaked per Retry).
+ const parts=[releaseURL,release,countryURL,scope,attempt,terrainURL,assets],[built,setBuilt]=useState(parts);
+ if(parts.some((part,i)=>part!==built[i])){setBuilt(parts);setInstance(null);}
  const epoch=useRef(new RequestEpoch()),chosen=useRef(theme);chosen.current=theme;
  // The living map's own way to another theme; it answers false where only a new map will do.
  const restyle=useRef<((next:Theme)=>boolean)|null>(null),building=useRef(theme);
@@ -94,7 +98,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
    }catch(error){if(live()&&!abort.signal.aborted)fail(error instanceof Error?error.message:COPY.map.unavailable);}
   })();
   return ()=>{epoch.current.next();abort.abort();restyle.current=null;place.detach();m?.remove();verified?.close();map.current=null;style.styled.current=null;setInstance(null);};
- },[releaseURL,release,countryURL,scope,attempt,terrainURL,assets]);
+ },parts);
  // A map still being built, a failed one or one without graphics is built again in the chosen theme.
  useEffect(()=>{if(restyle.current?!restyle.current(theme):building.current!==theme)setAttempt(n=>n+1);},[theme]);
  return {instance,country,status,failed,ready,retry:()=>setAttempt(n=>n+1)};

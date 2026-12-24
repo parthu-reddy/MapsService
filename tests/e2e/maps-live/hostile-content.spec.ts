@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {test,expect,type BrowserContext,type Page} from '@playwright/test';
-import {authority,command,fixtureOwner,origin,phone,root,scalar,session,sql,uuid} from './fixtures';
+import {authority,command,fixtureOwner,origin,phone,root,scalar,session,sql,uuid,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 const canaryPath='/maps-XC022-fetch-canary';
@@ -30,11 +30,16 @@ test('original XC-T022 adversarial literals across current product representatio
   routing_image:image
  };
  const requests:string[]=[];
+ // The front door's log outlives a run. Count from this run's own control request, and every line after it, so an earlier
+ // run's request is not counted and no number of later lines can push a hostile fetch out of view.
+ const control='?run='+randomUUID(),begun=new Date(Date.now()-60000).toISOString();
  const canaryHits=async()=>{
-  const output=await command(['logs','--tail','25',project+'-proxy-1'],true);
-  return output.split('\n').filter(line=>{
-   try{return new URL(JSON.parse(line)?.request?.uri,origin).pathname===canaryPath;}catch{return false;}
-  }).length;
+  const output=await command(['logs','--since',begun,project+'-proxy-1'],true);
+  const fetched=output.split('\n').flatMap(line=>{
+   try{const url=new URL(JSON.parse(line)?.request?.uri,origin);return url.pathname===canaryPath?[url.search]:[];}catch{return [];}
+  });
+  const first=fetched.indexOf(control);
+  return first<0?0:fetched.length-first;
  };
  let observing=false;
  let anonymous:BrowserContext|undefined;
@@ -58,7 +63,7 @@ test('original XC-T022 adversarial literals across current product representatio
   expect(requests).toEqual([]);
  };
  try {
-  expect((await context.request.get(origin+canaryPath)).status()).toBe(204);
+  expect((await context.request.get(origin+canaryPath+control)).status()).toBe(204);
   await expect.poll(canaryHits).toBe(1);
   const owner=await authenticate(context,phone);
   watch(page);
@@ -112,14 +117,12 @@ test('original XC-T022 adversarial literals across current product representatio
   expect(JSON.parse(canonical.document_json).attributes).toEqual({...fields,url:origin+canaryPath});
   observations.typed_url={rejected,accepted:stored.status(),revision:canonical.revision};
 
-  const searchPanel=page.getByRole('region',{name:'Private content search',exact:true});
-  await openLevel(searchPanel.page(),'results');await searchPanel.getByLabel('Private saved area name',{exact:true}).fill('XC022');
-  await searchPanel.getByRole('button',{name:'Search my areas',exact:true}).click();
-  await searchPanel.getByRole('button',{name:'Inspect saved area '+id,exact:true}).click();
-  const searchDetail=searchPanel.getByLabel('Private search area details',{exact:true});
+  await reloadWithRelease(page,true);
+  const searchDetail=await openOwnArea(page,'XC022','XC022');
   await expect(searchDetail).toContainText(literal);
   await expect(searchDetail.locator('img,script,a')).toHaveCount(0);
-  await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await reloadWithRelease(page,false);
+  await openAreaStudio(page);
   const saved=page.getByRole('region',{name:'Saved areas',exact:true});
   await saved.getByLabel('Saved area search',{exact:true}).fill('XC022');
   await saved.getByRole('button',{name:'Find saved areas'}).click();
@@ -151,17 +154,10 @@ test('original XC-T022 adversarial literals across current product representatio
    '--entrypoint','python3',image,'-u','/observe.py']);
   observing=true;
   await expect.poll(()=>command(['logs',observer])).toContain('{"ready":true}');
-  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
-  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
-  for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
-   await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
-   await page.getByLabel('Stop '+index+' latitude',{exact:true}).fill('12.95');
-  }
   const calculating=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.includes('directions'));
-  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
+  await calculateRoute(page);
   const calculated=await calculating;
   expect(calculated.status()).toBe(200);
-  await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
   await expect.poll(async()=>(await readNative()).length).toBeGreaterThan(0);
   const transport=await readNative();
   const nativeSelection=calculated.request().postDataJSON();
@@ -179,9 +175,7 @@ test('original XC-T022 adversarial literals across current product representatio
    expect(request.body_sha256).toMatch(/^[a-f0-9]{64}$/);
   }
 
-  await page.getByLabel('New saved route name',{exact:true}).fill(literal);
-  await page.getByRole('button',{name:'Save selected route',exact:true}).click();
-  await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText(literal);
+  await saveRoute(page,literal);
   const routeId=await page.getByLabel('Saved route reference',{exact:true}).inputValue();
   expect(routeId).toMatch(uuid);
   await page.getByLabel('Annotation fields (JSON)',{exact:true}).fill(JSON.stringify(fields));
@@ -205,8 +199,8 @@ test('original XC-T022 adversarial literals across current product representatio
    metadata_sha256:canonical.document_sha256,route_revision:savedRoute.revision,path_sha256:savedRoute.path_sha256,
    graph_release:nativeSelection.graph_release,profile_gate:nativeSelection.profile_gate};
 
-  anonymous=await browser.newContext({ignoreHTTPSErrors:false});
-  const denied=await browser.newContext({ignoreHTTPSErrors:false});
+  anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview});
+  const denied=await browser.newContext({ignoreHTTPSErrors:loopbackReview});
   try{
    const peer=await authenticate(denied,'9000'+String((Number(phone.slice(4))+1)%1000000).padStart(6,'0'));
    expect(peer.subject).not.toBe(owner.subject);

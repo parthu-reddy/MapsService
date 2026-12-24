@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
-const {borderLength,checkCode,checkGeometry,checkPage,checkPostalPoint,validPIN,bounds}=await import('../../apps/web/src/map/postal.ts');
+const {borderLength,checkCode,checkGeometry,checkPage,checkPostalPoint,postalRequest,validPIN,bounds}=await import('../../apps/web/src/map/postal.ts');
 const release={release_id:'00000000-0000-4000-8000-000000000701',boundary_release_id:'00000000-0000-4000-8000-000000000701',country_iso:'IN',sources:[]};
 const target={country_iso:'IN',postal_code:'123456',release,offices:[],state:'AVAILABLE',geometry_available:true,dataset_complete:true};
 const feature=(code='234567')=>({type:'Feature',id:'IN:'+code,properties:{postal_code:code,country_iso:'IN',boundary_release_id:release.boundary_release_id,relation:'EDGE_NEIGHBOUR',shared_border_m:.0001},geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]}});
@@ -54,4 +54,13 @@ test('postal point candidates preserve exact coverage, ambiguity and distinct PI
   {...single,matches:[{...a,country_iso:'US'}]},{...single,matches:[{...a,on_boundary:'true'}]},
   {...both,matches:Array.from({length:129},(_,i)=>({...a,postal_code:String(i).padStart(6,'0')}))}
  ])assert.throws(()=>checkPostalPoint(invalid),/postal point result/);
+});
+test('a failed PIN request never tells a visitor an internal code',async()=>{
+ const {COPY}=await import('../../apps/web/src/shell/copy.ts'),{ReleaseError}=await import('../../apps/web/src/map/release.ts');
+ const ask=(answer,signal=new AbortController().signal)=>postalRequest('123456',new URLSearchParams(),signal,{fetch:async()=>answer()});
+ for(const [code,said] of [['RELEASE_UNAVAILABLE',COPY.postal.temporarily],['RELEASE_CAPABILITY_UNAVAILABLE',COPY.postal.temporarily],['RELEASE_RELOAD_REQUIRED',COPY.postal.released],['RELEASE_CONTEXT_MISMATCH',COPY.postal.released]])
+  await assert.rejects(ask(()=>{throw new ReleaseError(code);}),{message:said});
+ await assert.rejects(ask(()=>new Response('<html>')),{message:COPY.postal.temporarily});
+ await assert.rejects(ask(()=>Response.json({error:{code:'UNKNOWN_POSTAL_CODE'}},{status:404})),{message:COPY.postal.unknown});
+ const stopped=new AbortController();stopped.abort();await assert.rejects(ask(()=>{throw new DOMException('Request cancelled','AbortError');},stopped.signal),{name:'AbortError'});
 });

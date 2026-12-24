@@ -3,7 +3,8 @@ import {bengaluruSummary} from './route-oracle';
 import {readFileSync} from 'node:fs';
 const canaries=JSON.parse(readFileSync(new URL('../../../evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json',import.meta.url),'utf8')).canaries;
 import {test,state,color,pins} from '../releasepool/workspace-fixture';
-import {chooseStyle,openLevel,zoomIn,rebuildMap} from '../shell';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
+import {chooseStyle,openLevel,openPIN,searchFor,typeStop,zoomIn,rebuildMap} from '../shell';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
 // The existing synthetic selection tests cover stale/detail/ACL faults. This
 // distinct source-gated journey uses the user-reviewed actual source records.
@@ -18,11 +19,10 @@ if(process.env.MAPS_ACTUAL_SEARCH_REVIEW)test('approved actual local place and s
  await expect.poll(async()=>Number((await page.getByLabel('Map view',{exact:true}).innerText()).split(',')[0])).toBeLessThanOrEqual(77.66);
  for(const row of review.cases){
   const source=records.find((r:any)=>r.id===row.expected_source_id);expect(source).toBeTruthy();
-  await page.getByLabel('Longitude',{exact:true}).fill('77.56');await page.getByLabel('Latitude',{exact:true}).fill('12.93');
+  await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.56');await page.getByLabel('Latitude',{exact:true}).fill('12.93');
   await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
-  await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(row.query);
   const response=page.waitForResponse(r=>r.url().includes('/search/search?')&&new URL(r.url()).searchParams.get('q')===row.query);
-  await page.getByRole('button',{name:'Search places',exact:true}).click();
+  await searchFor(page,row.query);
   expect((await response).status()).toBe(200);await settleAudit();
   const captured=audit.filter(r=>r.url.includes('/search/search?')&&new URL(r.url).searchParams.get('q')===row.query&&r.status===200).at(-1);
   expect(captured).toBeTruthy();const found=JSON.parse(captured.body);
@@ -56,24 +56,22 @@ test('real regional map search directions source and postal remain usable throug
  await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('78');await page.getByLabel('Latitude',{exact:true}).fill('12.94');await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  await expect.poll(async()=>Number((await page.getByLabel('Map view',{exact:true}).textContent())!.split(',')[0])).toBeLessThanOrEqual(77.66);
 
- async function select(q:string,id:string){await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(q);await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Select '+id,exact:true}).click();await expect(page.getByLabel('Selected search detail')).toContainText(id);}
+ const directions=page.getByRole('status',{name:'Directions status',exact:true}),summaryOf=page.getByLabel(LABEL.selectedRouteSummary,{exact:true});
+ async function select(q:string,id:string){await searchFor(page,q);await page.getByRole('button',{name:'Select '+id,exact:true}).click();await expect(page.getByLabel('Selected search detail')).toContainText(id);}
  await select('Canara Bank Jayanagar','osm:node:307414664');
- await page.getByRole('button',{name:'Load source detail',exact:true}).click();
- await expect(page.getByLabel('Canonical feature detail')).toContainText('osm:node:307414664');
- await page.getByRole('button',{name:'Use as start',exact:true}).click();
+ await page.getByRole('button',{name:'Directions from here',exact:true}).click();
  await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('osm:node:307414664');
  await select('Shanti Hospital','osm:node:303924572');
- await page.getByRole('button',{name:'Use as destination',exact:true}).click();
- await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
- await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
+ await page.getByRole('button',{name:'Directions to here',exact:true}).click();
+ await expect(directions).toHaveText(LABEL.directionsReady,{timeout:20000});
  await bengaluruSummary(page,audit,settleAudit);
- await expect(page.getByLabel('Selected route summary')).toContainText('static-model estimate');
- await expect(page.getByRole('region',{name:'Directions',exact:true})).toContainText('No live traffic.');
- await expect(page.getByLabel('Travel mode',{exact:true}).locator('option[value=transit]')).toHaveJSProperty('disabled',true);
- const summary=await page.getByLabel('Selected route summary').textContent();
+ const about=page.getByRole('region',{name:'Directions',exact:true});await about.getByText(LABEL.aboutTheseDirections,{exact:true}).click();
+ await expect(about).toContainText(/no live traffic/i);
+ await expect(about.getByText(/transit/i)).toHaveCount(0);
+ const summary=await summaryOf.textContent();
  await chooseStyle(page,'Dark');await expect(state(page)).toHaveText('Dark map ready.',{timeout:25000});
  await rebuildMap(page);await expect(state(page)).toHaveText('Dark map ready.',{timeout:25000});
- await expect(page.getByLabel('Selected route summary')).toHaveText(summary!);
+ await openLevel(page,'directions');await expect(summaryOf).toHaveText(summary!);
  // Actual tile properties retain source type and exact original OSM identity.
  await openLevel(page,'home');await page.getByRole('button',{name:'In this view',exact:true}).click();
  const source=canaries.find((c:any)=>c.osm_id===303924572),identity=`osm:${source.osm_type}:${source.osm_id}`;
@@ -83,34 +81,37 @@ test('real regional map search directions source and postal remain usable throug
  await expect.poll(async()=>{await page.getByRole('button',{name:'In this view',exact:true}).click();return page.getByLabel('Visible public features').getByRole('button',{name:'Inspect '+identity,exact:true}).count();},{timeout:10000}).toBe(1);
  const feature=page.getByLabel('Visible public features').getByRole('button',{name:'Inspect '+identity,exact:true});await expect(feature).toBeVisible();await feature.click();
  const detailResponse=page.waitForResponse(r=>r.url().includes('/features/'+identity)&&r.status()===200);
- await openLevel(page,'results');await page.getByRole('button',{name:'Load source detail',exact:true}).click();await detailResponse;await settleAudit();const detail=JSON.parse(audit.filter(r=>r.url.includes('/features/'+identity)&&r.status===200).at(-1)!.body);await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
+ await page.getByRole('button',{name:'Load source detail',exact:true}).click();await detailResponse;await settleAudit();const detail=JSON.parse(audit.filter(r=>r.url.includes('/features/'+identity)&&r.status===200).at(-1)!.body);await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
  const record=detail.features[0];expect(record.id).toBe(identity);expect(record.osm_type).toBe(source.osm_type);expect(record.osm_id).toBe(String(source.osm_id));expect(record.geometry).toEqual({type:'Point',coordinates:[source.lon,source.lat]});expect(record.name).toBe(source.name);
  await expect(page.getByLabel('Canonical feature detail')).toContainText(detail.release.source_id);await expect(page.getByLabel('Canonical feature detail')).toContainText(detail.release.release_id);
- await openLevel(page,'results');await page.getByText('Nearby places',{exact:true}).click();await page.getByLabel('Search longitude',{exact:true}).fill(String(source.lon));await page.getByLabel('Search latitude',{exact:true}).fill(String(source.lat));await page.getByLabel('Place category',{exact:true}).selectOption('amenity:hospital');
- const nearbyResponse=page.waitForResponse(r=>r.url().includes('/pois?')&&r.status()===200);await page.getByRole('button',{name:'Find nearby places',exact:true}).click();await nearbyResponse;await settleAudit();const nearby=JSON.parse(audit.filter(r=>r.url.includes('/pois?')&&r.status===200).at(-1)!.body);
+ // Category discovery is a chip that looks around the middle of the map, which is still on this place.
+ await openLevel(page,'results');const nearbyResponse=page.waitForResponse(r=>r.url().includes('/pois?')&&r.status()===200);await page.getByRole('button',{name:'Hospitals',exact:true}).click();await nearbyResponse;await settleAudit();const nearby=JSON.parse(audit.filter(r=>r.url.includes('/pois?')&&r.status===200).at(-1)!.body);
  expect(nearby.exhaustive).toBe(false);expect(nearby.features.length).toBeLessThanOrEqual(10);const discovered=nearby.features.find((f:any)=>f.id===identity);expect(discovered).toBeDefined();expect(discovered.geometry).toEqual(record.geometry);expect(discovered.osm_type).toBe(record.osm_type);expect(discovered.osm_id).toBe(record.osm_id);expect(nearby.release).toEqual(detail.release);
- await expect(page.getByRole('region',{name:'Location search',exact:true})).toContainText('Results may be incomplete.');await expect(page.getByRole('button',{name:'Select '+identity,exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Location search',exact:true})).toContainText('incomplete');await expect(page.getByRole('button',{name:'Select '+identity,exact:true})).toBeVisible();
  await info.attach('tile-detail-discovery-oracle',{body:JSON.stringify({source,detail,nearby}),contentType:'application/json'});
  // The source-backed partial postal sample displays its boundary, never a
  // fabricated complete-empty neighbour list.
- await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('pin:560001');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();
- await openLevel(page,'pin-code');await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText('Postal coverage is incomplete');
- await expect(page.getByRole('heading',{name:'PIN 560001',exact:true})).toBeVisible();await expect(page.getByLabel('Postal page count')).toHaveCount(0);
- // Editing route stops follows the ordinary controls and invalidates old results.
- await openLevel(page,'directions');await page.getByLabel('Stop 1 longitude',{exact:true}).fill('77.6285803');await page.getByLabel('Stop 1 latitude',{exact:true}).fill('12.9408286');await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.6291682');await page.getByLabel('Stop 2 latitude',{exact:true}).fill('12.9384931');
- await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
- await page.getByRole('button',{name:'Add stop',exact:true}).click();await expect(page.getByLabel('Stop 2 longitude',{exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeEnabled();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('New stop added.');await expect(page.getByLabel('Stop 3 longitude',{exact:true})).toBeVisible();await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.62885');await page.getByLabel('Stop 2 latitude',{exact:true}).fill('12.93965');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route instructions')).toContainText('Leg 2');await page.getByRole('button',{name:'Remove stop 2',exact:true}).click();
+ await openPIN(page,'560001');await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText(/incomplete|part of/i);
+ await expect(page.getByRole('heading',{name:/560001/})).toBeVisible();await expect(page.getByLabel('Postal page count')).toHaveCount(0);
+ // Changing a stop calculates again and takes the old result away.
+ const near=[['77.6285803','12.9408286'],['77.6291682','12.9384931']] as const;
+ for(const [i,p] of near.entries())await typeStop(page,i+1,p[0],p[1]);
+ await expect(summaryOf).toContainText('269 m');
+ await page.getByRole('button',{name:'Add stop',exact:true}).click();await expect(summaryOf).toHaveCount(0);
+ await typeStop(page,2,'77.62885','12.93965');await typeStop(page,3,...near[1]);await expect(directions).toHaveText(LABEL.directionsReady,{timeout:20000});
+ await page.getByRole('button',{name:LABEL.steps,exact:true}).click();await expect(page.getByLabel(LABEL.selectedRouteInstructions,{exact:true}).getByRole('heading')).toHaveCount(2);await page.getByRole('button',{name:LABEL.backToRoutes,exact:true}).click();
+ await page.getByRole('button',{name:'Remove stop 2',exact:true}).click();await expect(summaryOf).toContainText('269 m');
  // Hold an actual browser request at the transport boundary, then cancel it
  // through the rendered control; no application state is injected.
  let unblock!:()=>void;let started!:()=>void;const waiting=new Promise<void>(r=>unblock=r),entered=new Promise<void>(r=>started=r);
  await page.route('**/graph/directions',async r=>{started();await waiting;try{await r.abort();}catch{}});
- await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await entered;await page.getByRole('button',{name:'Cancel directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('cancelled');unblock();await page.unroute('**/graph/directions');
+ await typeStop(page,2,'77.62885','12.93965');await entered;await page.getByRole('button',{name:'Cancel directions',exact:true}).click();await expect(directions).toHaveText(COPY.route.cancelled);unblock();await page.unroute('**/graph/directions');
  // Reproducible transport outage, followed by a real native retry.
- await page.route('**/graph/directions',r=>r.fulfill({status:503,contentType:'application/json',headers:{'x-maps-fixture-fault':'transport-outage'},body:'{}'}));await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('The map service is having trouble. Wait a moment, then try again.');await page.unroute('**/graph/directions');
- await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
- await expect(page.getByRole('status',{name:'Map version status',exact:true})).toContainText('recovered');
- await page.getByLabel('Stop 2 longitude',{exact:true}).fill(process.env.MAPS_COUNTRY_ROUTING==='1'?'120':'78');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('leaves supported coverage');
- await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.6291682');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
+ await page.route('**/graph/directions',r=>r.fulfill({status:503,contentType:'application/json',headers:{'x-maps-fixture-fault':'transport-outage'},body:'{}'}));await typeStop(page,2,...near[1]);await expect(directions).toHaveText(COPY.route.mapsDown);await page.unroute('**/graph/directions');
+ await page.getByRole('button',{name:LABEL.tryAgain,exact:true}).click();await expect(summaryOf).toContainText('269 m');
+ await expect(page.getByRole('status',{name:'Map version status',exact:true})).toHaveCount(0);
+ await typeStop(page,2,process.env.MAPS_COUNTRY_ROUTING==='1'?'120':'78',near[1][1]);await expect(directions).toHaveText(COPY.route.outside);await expect(summaryOf).toHaveCount(0);
+ await typeStop(page,2,...near[1]);await expect(summaryOf).toContainText('269 m');
  if(secure){expect(await page.evaluate(()=>window.isSecureContext)).toBe(true);expect(insecure).toEqual([]);if(info.project.name.includes('emulated')){const current=page.viewportSize()!;await page.setViewportSize({width:current.height,height:current.width});await expect(state(page)).toHaveText('Dark map ready.');await page.setViewportSize(current);await expect.poll(async()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),{timeout:5000}).toBe(true);await info.attach('emulated-layout',{body:JSON.stringify(await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth}))),contentType:'application/json'});}}
  if(secure)await settleAudit();
  const contexts=pins(audit);expect(contexts).toHaveLength(1);const pin=contexts[0];expect(pin.synthetic).toBe(false);

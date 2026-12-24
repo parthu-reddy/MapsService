@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P09-T018",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+  "command": [
+    "python3 scripts/directions/probe.py --saved-selection"
+  ],
+  "started_at_utc": "2026-12-23T23:45:04.551000+00:00",
+  "finished_at_utc": "2026-12-23T23:55:00.899767+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "0a5f536f5eee63a0928dfbbc6bc09f80bddc1b83d3ec752ddec7e32ea65f36f3",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "87c779f58695f422426e5d4e25e49280010e809bc14dc86a07d568bdac0fb17f",
+    "tests/e2e/directions/routes.spec.ts": "5c5b7099af927a4d8602d4031ba0ed68856adc32b3b1cd5a2e7b461cb1f1f309"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P09/P09-T018/rebuilt-page/browser-steps.json",
+      "sha256": "b0ffb319ad50c99b3c6a31b1cbe562ce23d9f3d101c3d004328c8346330d4280"
+    },
+    {
+      "path": "evidence/P09/P09-T018/rebuilt-page/runs/directions-20261223T234417.111042Z.json",
+      "sha256": "82d9e187484b0d236e5ac90e601927a96a2a59c21d162f725e877eb6e973cdb1"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

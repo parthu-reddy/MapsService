@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "P09-T018",
+  "verdict": "passed",
+  "commit": "ec75a774186b08a246066cb0a883e0cfd39392fa",
+  "passed_tests": {
+    "directions": {
+      "chromium-desktop": [
+        "cancel aborts owned native work and recovers routing capacity",
+        "late success and failure cannot replace a newer request or resurrect a cleared route",
+        "strict input truck controls modes limits and static estimate remain explicit",
+        "three intermediate stops retain order reordering changes route and edits clear actions"
+      ],
+      "firefox-desktop": [
+        "cancel aborts owned native work and recovers routing capacity",
+        "late success and failure cannot replace a newer request or resurrect a cleared route",
+        "strict input truck controls modes limits and static estimate remain explicit",
+        "three intermediate stops retain order reordering changes route and edits clear actions"
+      ],
+      "webkit-desktop": [
+        "cancel aborts owned native work and recovers routing capacity",
+        "late success and failure cannot replace a newer request or resurrect a cleared route",
+        "strict input truck controls modes limits and static estimate remain explicit",
+        "three intermediate stops retain order reordering changes route and edits clear actions"
+      ],
+      "chromium-android-emulated": [
+        "cancel aborts owned native work and recovers routing capacity",
+        "late success and failure cannot replace a newer request or resurrect a cleared route",
+        "strict input truck controls modes limits and static estimate remain explicit",
+        "three intermediate stops retain order reordering changes route and edits clear actions"
+      ],
+      "webkit-ios-emulated": [
+        "cancel aborts owned native work and recovers routing capacity",
+        "late success and failure cannot replace a newer request or resurrect a cleared route",
+        "strict input truck controls modes limits and static estimate remain explicit",
+        "three intermediate stops retain order reordering changes route and edits clear actions"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P09/scenarios/P09-T018/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

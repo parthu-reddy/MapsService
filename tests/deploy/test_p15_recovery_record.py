@@ -29,6 +29,8 @@ def probes(kind):
     fence = dict(status=503, code=FENCED, leaks=False, etag=False)
     if kind == 'fenced':
         out = {n: dict(fence) for n in record.PROTECTED}
+    elif kind == 'ended':
+        out = {n: dict(status=401, code='SIGN_IN_REQUIRED', leaks=False, etag=False) for n in record.PROTECTED}
     else:
         out = dict(viewer_area=dict(status=404, code='NOT_FOUND', leaks=False, etag=False),
                    viewer_export=dict(status=404, code='NOT_FOUND', leaks=False, etag=False),
@@ -41,9 +43,9 @@ def probes(kind):
     return out
 
 
-def scopes(opened_at=None, kinds=None):
+def scopes(opened_at=None, kinds=None, mode='history'):
     opened = {s: iso(opened_at + i) for i, s in enumerate(('areas', 'jobs', 'roads', 'controls'))} if opened_at else {}
-    return dict(logs_read=True, opened=opened, all_opened=len(opened) == 4, none_opened=not opened,
+    return dict(logs_read=True, opened=opened, all_opened=len(opened) == 4, none_opened=not opened, modes={s: [mode] for s in opened},
                 failure_kinds=kinds or {})
 
 
@@ -54,17 +56,23 @@ def passing():
         'probe-revoke-t1': dict(checks=dict(answered=True, acknowledged=True, viewer_refused_after=True),
                                 result=dict(acknowledged=dict(event_id='e1', acknowledged_at=ACK), viewer_after_revoke=404)),
         'incident': dict(checks=dict(declared=True), at=INCIDENT),
-        'restore': dict(checks=dict(no_failed_stage=True, backup_verified=True, stages_in_order=True, schema_restored=True, edge_left_stopped=True),
+        'restore': dict(checks=dict(no_failed_stage=True, backup_verified=True, stages_in_order=True, schema_restored=True, old_credentials_ended=True, edge_left_stopped=True),
                         backup=BACKUP, timing=dict(restore_started_at=INCIDENT + 5, database_restored_s=40.0)),
         'journal-aside': dict(checks=dict(no_failed_stage=True, journal_kept=True, volume_emptied=True)),
         'edge-fenced-variant-b': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(INCIDENT + 100)),
         'probe-matrix-variant-b': dict(checks=dict(answered=True, probed=True), label='variant-b', result=dict(at=INCIDENT + 200, probes=probes('fenced'))),
         'scopes-variant-b': dict(checks=dict(logs_read=True), summary=scopes(kinds={'areas': ['journal_coverage']})),
-        'edge-stop-variant-a': dict(checks=dict(no_failed_stage=True, edge_stopped=True), at=str(INCIDENT + 300)),
-        'journal-back': dict(checks=dict(no_failed_stage=True, journal_kept=True, journal_restored=True)),
+        'edge-approved-variant-b': dict(checks=dict(no_failed_stage=True, edge_mode=True, edge_has_approval=True), requested_at=str(a_start + 300),
+                                        at=str(a_start + 303), approval_sha256='c' * 64, kept=4, closed=1),
+        'scopes-variant-b-approved': dict(checks=dict(logs_read=True), summary=scopes(a_start + 305, mode='reapproval')),
+        'probe-matrix-variant-b-approved': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 400, fresh=True, probes=probes('current'))),
+        'restore-again': dict(checks=dict(no_failed_stage=True, backup_verified=True, edge_left_stopped=True), backup=BACKUP),
+        'journal-aside-again': dict(checks=dict(no_failed_stage=True, journal_kept=True, volume_emptied=True)),
+        'edge-fenced-variant-b-approved': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(a_start + 200)),
+        'journal-back': dict(checks=dict(no_failed_stage=True, journal_kept=True, journal_restored=True), whole='yes'),
         'edge-fenced-variant-a': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(a_start + 3), requested_at=str(a_start)),
         'scopes-variant-a': dict(checks=dict(logs_read=True), summary=scopes(a_start + 6)),
-        'probe-matrix-variant-a-preloss': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 30, probes=probes('current'))),
+        'probe-matrix-variant-a-preloss': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 30, probes=probes('ended'))),
         'probe-matrix-variant-a-fresh': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 60, fresh=True, probes=probes('current'))),
         'events-once': dict(checks=dict(counted=True), revoke_events=1),
         'edge-stop-variant-a-repeat': dict(checks=dict(no_failed_stage=True, edge_stopped=True), at=str(a_start + 90)),
@@ -96,21 +104,21 @@ class Recorder(unittest.TestCase):
         path.write_text(json.dumps(dict(status='adopted', rpo_s=rpo, rto_s=rto)))
         self.bounds['objectives_file'] = str(path)
 
-    def test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives(self):
+    def test_a_clean_run_is_blocked_only_by_unadopted_objectives(self):
         verdict = self.judge(passing())
         blocked = {n for n, g in verdict['gates'].items() if g['state'] == 'blocked'}
-        self.assertEqual(blocked, {'variant_b_administrator_reapproval', 'rpo_rto'})
+        self.assertEqual(blocked, {'rpo_rto'})
         self.assertEqual({g['state'] for n, g in verdict['gates'].items() if n not in blocked}, {'pass'})
         self.assertEqual(verdict['result'], 'blocked')
         self.assertEqual(verdict['measured']['data_loss_window_s'], 60.0)
         # From the start request, not the healthy instant: rehearsal 2 opened every scope before `up --wait` returned.
         self.assertEqual(verdict['measured']['security_reconciliation_s'], 9.0)
 
-    def test_adopted_objectives_are_judged_and_reapproval_still_blocks(self):
+    def test_adopted_objectives_are_judged(self):
         self.adopt(900, 14400)
         verdict = self.judge(passing())
         self.assertEqual(verdict['gates']['rpo_rto']['state'], 'pass')
-        self.assertEqual(verdict['result'], 'blocked')
+        self.assertEqual(verdict['result'], 'passed')
         self.adopt(30, 14400)
         self.assertEqual(self.judge(passing())['gates']['rpo_rto']['state'], 'fail')
 
@@ -129,16 +137,29 @@ class Recorder(unittest.TestCase):
         s = passing(); s['journal-aside']['checks']['volume_emptied'] = False; cases.append(('variant_b_stays_fenced', s))
         s = passing(); s['probe-matrix-variant-a-preloss']['result']['probes']['viewer_export']['status'] = 200; cases.append(('variant_a_reconciled', s))
         s = passing(); s['probe-matrix-variant-a-preloss']['result']['probes']['viewer_search']['leaks'] = True; cases.append(('variant_a_reconciled', s))
-        s = passing(); s['probe-matrix-variant-a-preloss']['result']['probes']['owner_area']['status'] = 503; cases.append(('variant_a_reconciled', s))
+        s = passing(); s['probe-matrix-variant-a-preloss']['result']['probes']['owner_area']['status'] = 200; cases.append(('variant_a_reconciled', s))
+        s = passing(); s['probe-matrix-variant-a-fresh']['result']['probes']['owner_area']['status'] = 503; cases.append(('variant_a_fresh_identities', s))
         s = passing(); s['scopes-variant-a']['summary'] = scopes(); cases.append(('variant_a_reconciled', s))
         s = passing(); s['probe-matrix-variant-a-fresh']['result']['probes']['viewer_area']['status'] = 200; cases.append(('variant_a_fresh_identities', s))
         s = passing(); s['probe-matrix-variant-a-fresh']['result']['fresh'] = False; cases.append(('variant_a_fresh_identities', s))
         s = passing(); s['events-repeat']['revoke_events'] = 2; cases.append(('replay_idempotent', s))
         s = passing(); s['events-once']['revoke_events'] = 0; cases.append(('replay_idempotent', s))
         s = passing(); s['scopes-variant-a-repeat']['summary'] = scopes(); cases.append(('replay_idempotent', s))
-        s = passing(); s['scopes-variant-a']['summary'] = scopes(INCIDENT + 400); cases.append(('preloss_sessions_invalidated', s))
+        s = passing(); s['restore']['checks']['old_credentials_ended'] = False; cases.append(('preloss_sessions_invalidated', s))
         s = passing(); s['probe-matrix-variant-a-preloss']['result']['probes']['viewer_session']['authenticated'] = True
         cases.append(('preloss_sessions_invalidated', s))
+        s = passing(); s['journal-back']['whole'] = 'no'; cases.append(('variant_a_reconciled', s))
+        approval = 'variant_b_administrator_reapproval'
+        for step, change in (('edge-approved-variant-b', lambda v: v['checks'].update(edge_has_approval=False)), ('edge-approved-variant-b', lambda v: v.update(closed=0)),
+                             ('scopes-variant-b-approved', lambda v: v.update(summary=scopes())),
+                             ('scopes-variant-b-approved', lambda v: v['summary']['modes'].update(roads=['history'])),
+                             ('probe-matrix-variant-b-approved', lambda v: v['result']['probes']['viewer_area'].update(status=200)),
+                             ('probe-matrix-variant-b-approved', lambda v: v['result']['probes']['owner_area'].update(status=503)),
+                             ('probe-matrix-variant-b-approved', lambda v: v['result']['probes']['public_tile'].update(status=503)),
+                             ('probe-matrix-variant-b-approved', lambda v: v['result'].update(fresh=False)),
+                             ('restore-again', lambda v: v['checks'].update(edge_left_stopped=False)), ('restore-again', lambda v: v.update(backup='maps-20251217T193326Z.dump')),
+                             ('journal-aside-again', lambda v: v['checks'].update(volume_emptied=False)), ('edge-approved-variant-b', lambda v: v.update(requested_at=str(INCIDENT + 300)))):
+            s = passing(); change(s[step]); cases.append((approval, s))
         for gate, steps in cases:
             with self.subTest(gate=gate):
                 verdict = self.judge(steps)
@@ -167,7 +188,7 @@ class Recorder(unittest.TestCase):
 
     def test_frozen_bounds(self):
         bounds = json.loads((ROOT/'execution/maps-priority/p15-recovery-oracle/bounds.json').read_text())
-        self.assertEqual((bounds['variant_b_hold_s'], bounds['session_policy']['absolute_expiry_s']), (60, 900))
+        self.assertEqual((bounds['variant_b_hold_s'], bounds['session_policy']['kind']), (60, 'ended_at_restore'))
         self.assertNotIn(bounds['actors']['owner'], range(481, 489))
 
 

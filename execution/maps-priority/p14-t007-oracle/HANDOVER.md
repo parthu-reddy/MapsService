@@ -5,29 +5,13 @@ Updated 24 December 2026, 13:10 IST.
 **The soak passed.** Run `20261223T225301Z` holds all 15 gates. It is collected, cleaned up and judged; S26 in
 [DECISIONS.md](DECISIONS.md) has every gate's result. **The server is free for other sessions.** Nothing of this run is left on it.
 
-## Next step: record the pass in the ledger
+## Recorded
 
-The owner of `CURRENT-LEDGER.json` (the "Remaining work beyond current session" session) does this once, in one checkout. It has not been run.
+The pass is in the ledger: 492 of 507 passed, 15 open. The user asked for the merge and the record on 24 December 2026. Both are on
+`claude/rerun-84-checks`, not on `main`, and nothing is pushed. The first attempt stopped on a stale file name in the recorder (S27).
 
-1. The checkout needs this branch's recorder and validation file: `main` has older versions. Merge `refs/heads/claude/load-and-soak-07436b`
-   first, if the user agrees.
-2. In that checkout's root, copy the run's evidence, which Git ignores:
-
-   ```bash
-   cp -Rcn /Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/load-and-soak-07436b/evidence/P14/P14-T007/generator-runs/20261223T225301Z evidence/P14/P14-T007/generator-runs/
-   ```
-
-3. Record it, without `--check`:
-
-   ```bash
-   python3 execution/maps-priority/p14-t007-oracle/record.py 20261223T225301Z
-   ```
-
-It writes the report, manifest, ledger row, `execution/STATE.json` and the OG28 checklist and validation status. It refuses a second time.
-Do not edit [Phase3_Soak/validation.md](Phase3_Soak/validation.md) before then: the recorder compares its hash.
-
-**Do not remove this worktree** before the run is recorded and its evidence kept elsewhere. The raw rows (884 MB) exist only in its
-Git-ignored `evidence/` folder; the server's copy is gone.
+The raw rows are Git-ignored. Copies are in `evidence/P14/P14-T007/generator-runs/20261223T225301Z/` of two worktrees:
+`load-and-soak-07436b` (original) and `ux-phase-8-9-finish`. Keep at least one, or archive it, before removing either worktree.
 
 ## Watch: Valhalla's memory
 
@@ -50,8 +34,7 @@ The cause is not known. If it kept rising under this load, it would reach its li
 
 ## Not run
 
-- The whole recorder test file after commit `94ed53678` (only its new test class was run), and the full Node test suite.
-- `record.py` without `--check`.
+- The full Node test suite.
 
 ## Git state
 
@@ -60,6 +43,6 @@ The cause is not known. If it kept rising under this load, it would reach its li
 
 ## Needs the user's yes
 
-- Pushing or merging this branch, and any ship, deploy or repository visibility change.
+- Pushing, merging into `main`, and any ship, deploy or repository visibility change.
 - A load generator on another host, or a larger server, for P14-T004. The separate Food Delivery server must not be used without asking.
 - Any further load run, and deleting this worktree or its evidence.

@@ -364,3 +364,7 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     rebuilds `.tools/deploy/oracle-staging/public-maps`, which is a link here; it refused and changed nothing. Its own check functions were
     run with a scratch runtime folder instead, so there is no verify receipt.
   - **Scope:** the small-pilot mix (about 220 requests a second) for eight hours. It proves no capacity, longer horizon or P14-T004.
+- **S27. The recorder's input list named a test file that no longer exists (24 December 2026).** Commit `14b9190f1` split
+  `p14-load.test.mjs`; the recorder now names `p14-t007.test.mjs` and `p14-fixture.mjs`, and a unit test checks that every named input
+  exists. The first recording attempt stopped there after writing only the report, which was restored before the next attempt. The list
+  only fingerprints files: no gate, limit or row changed, and all 15 gates were derived again with the same result.

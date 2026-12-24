@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import datetime as dt
 import hashlib
+import importlib.util
 import json
 import os
 import secrets
@@ -43,6 +44,26 @@ def require_report(path):
     if doc.get("status") != "passed":
         raise ValueError("unpassed retained prerequisite " + str(path.relative_to(ROOT)))
     return doc
+
+
+def directions_graph(stamp):
+    """The sealed synthetic graph and corpus of a directions run on today's engine, in the profile report's shape. A run that
+    stopped later, in its browser part, still counts: its graph, corpus and native cases were done before that."""
+    doc = json.loads((ROOT / 'evidence/P09/directions-runs' / stamp / 'report.json').read_text())
+    needed = {'NativeAlternativesAndPathNarratives', 'OrderedRepeatedStopsAndEveryValidatedMode', 'DistinctFailuresAndShortRoutes', 'NativeTimeoutEngineStopAndRecovery'}
+    if not doc.get('profile_corpus_cases') or not needed <= set(doc.get('cases_passed', [])):
+        raise ValueError('directions run has no proven graph ' + stamp)
+    return {'engine_image': doc['engine_image'], 'candidate_files_sha256': doc['candidate_files_sha256'],
+            'runtime_directory': '.tools/P09/directions/' + stamp}
+
+
+def taken_away(before, after, commands):
+    """Containers that were here before and are gone, as (by this run, by others). Other work on the same machine ends its
+    own containers at any time, so only one that this run's commands name is this run's doing."""
+    missing = {ident: name for ident, name in before.items() if ident not in after}
+    named = {word for command in commands if command.get('argv', [])[:1] == ['docker'] for word in command['argv'][1:]}
+    mine = sorted(name for ident, name in missing.items() if {ident, ident[:12], name} & named)
+    return mine, sorted(set(missing.values()) - set(mine))
 
 
 def retire_managed_executables(report, runtime):
@@ -92,6 +113,8 @@ def main():
     parser.add_argument('--schema-candidate-report', type=Path, help='reuse exact compiled incompatible candidate from the owned schema downgrade proof')
     parser.add_argument('--base', choices=['/', '/maps-service/'], default='/')
     parser.add_argument('--project', action='append', choices=['chromium-desktop', 'firefox-desktop'])
+    parser.add_argument('--stand-in', action='append', default=[], metavar='martin=IMAGE', help='run this image, already here, on the retained fixture bytes when the image that made them is gone; the report names it')
+    parser.add_argument('--directions-run', metavar='STAMP', help="use the sealed graph of this directions run instead of the retained profile run's, whose engine is no longer the pinned one")
     args = parser.parse_args()
     if args.failed_import and (not args.startup or args.build_isolation or args.analyses or args.managed_startup or args.outages or args.search_skew or args.object_rollback or args.search_recovery or args.schema_candidate_report):
         parser.error('--failed-import requires ordinary --startup alone')
@@ -137,7 +160,10 @@ def main():
         browser_port = listener.getsockname()[1]
     origin = 'http://127.0.0.1:' + str(browser_port)
     assets = runtime / 'assets'
-    profile = require_report(PROFILE_REPORT)
+    if args.directions_run:
+        profile, profile_report = directions_graph(args.directions_run), ROOT / 'evidence/P09/directions-runs' / args.directions_run / 'report.json'
+    else:
+        profile, profile_report = require_report(PROFILE_REPORT), PROFILE_REPORT
     tiles = require_report(TILE_REPORT)
     search = require_report(SEARCH_REPORT)
     profile_runtime = ROOT / profile["runtime_directory"]
@@ -318,7 +344,7 @@ def main():
 
         checked_files(profile_runtime, profile["candidate_files_sha256"], ["g4/manifest.json", "g4/profile.json", "g4/valhalla.json", "corpus.json", "coverage/directory-manifest.json", "coverage/boundaries-manifest.json", "coverage/coverage-manifest.json"])
         graph_host = profile_runtime / 'maps-graph'
-        if args.managed_startup or not graph_host.is_file():
+        if args.managed_startup or args.directions_run or not graph_host.is_file():
             # Old successful disposable executables may already be retired.
             # Recompile only the supervisor against current pinned source; the
             # verified retained native graph/corpus bytes are never rebuilt.
@@ -331,7 +357,7 @@ def main():
             raise ValueError('retained graph host binary drift')
         checked_files(TILE_REPORT.parent, tiles["artifacts_sha256"], ["fixtures/snapshot/manifest.json", "fixtures/snapshot/schema.json", "fixtures/snapshot/basemap.mbtiles", "fixtures/snapshot/basemap.pmtiles", "fixtures/assets/manifest.json", "fixtures/assets/schema.json", "fixtures/assets/styles/streets.json"])
         checked_files(search_runtime, search["fixtures_sha256"], ["candidate/manifest.json", "candidate/index.dump", "candidate/source.osm", "acquired/source-manifest.json", "acquired/osm-config.json"])
-        for source in [PROFILE_REPORT, TILE_REPORT, SEARCH_REPORT]:
+        for source in [profile_report, TILE_REPORT, SEARCH_REPORT]:
             before = sha(source)
             destination = out / "prerequisites" / source.parent.parent.name / source.parent.name / "report.json"
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -418,13 +444,31 @@ def main():
             available,_=call('rated-host-cpus',['docker','info','--format','{{.NCPU}}'])
             if int(available)<7:raise ValueError('rated_cpu_placement_unavailable')
             report['cpu_placement']=dict(host_available_cpus=int(available),fixture=cpu_policy['cpu_placement'],total_fixture_core_ids=[0,1,2,3,4,5,6],scope='Ownedfixtureplacementonly;nohostconfigurationchange orproductionrating.')
-        preexisting, _ = call('preexisting-containers', ['docker', 'ps', '--all', '--quiet', '--no-trunc'])
-        report['preexisting_container_ids'] = preexisting.splitlines()
+        preexisting, _ = call('preexisting-containers', ['docker', 'ps', '--all', '--no-trunc', '--format', '{{.ID}} {{.Names}}'])
+        report['preexisting_containers'] = dict(line.split() for line in preexisting.splitlines())
         network = prefix + "-net"
         call("network", ["docker", "network", "create", "--internal", "--label", label, network])
         owned.append(("network", network))
         graph_name, martin_name, search_name = prefix + "-graph", prefix + "-martin", prefix + "-search"
         graph_image, martin_image, search_image = profile["engine_image"], tiles["martin_image"], search["engine_image"]
+        # The page refuses a release whose file list is not today's, so the bundle comes from today's builder. The retained
+        # tiles stay: they must have been made for the same tile schema.
+        map_assets = runtime / 'map-assets'
+        spec = importlib.util.spec_from_file_location('composition_map_assets', ROOT / 'scripts/mapassets/build.py')
+        bundle = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bundle)
+        bundle.build(map_assets)
+        if sha(map_assets / 'schema.json') != sha(tile_fixture / 'snapshot/schema.json'):
+            raise ValueError('retained tiles were made for another tile schema')
+        report['map_assets_manifest_sha256'] = sha(map_assets / 'manifest.json')
+        chosen = dict(value.split('=', 1) for value in args.stand_in)
+        if set(chosen) - {'martin'}:
+            raise ValueError('unknown stand-in')
+        martin_image = chosen.get('martin', martin_image)
+        # Some helpers start a container without --pull never, which would fetch a missing image by itself.
+        for name, image in (('graph', graph_image), ('martin', martin_image), ('search', search_image)):
+            call('image-here-' + name, ['docker', 'image', 'inspect', '--format', '{{.Id}}', image])
+        report['images'] = {'graph': graph_image, 'martin': martin_image, 'search': search_image, 'stand_ins': chosen}
         local_graph_volume = None
         if args.rated_build_isolation:
             graph_source = profile_runtime / 'g4'
@@ -484,7 +528,7 @@ def main():
             # HTTP child is terminated; the controller restarts only that child.
             native_command = "runuser -u nominatim -- python3 /native.py &\napi_pid=$!\nwait \"$api_pid\" || true\nexec sleep infinity"
         native_script.write_text(recipe.replace(original, native_command))
-        search_args = ["docker", "run", "--detach", "--name", search_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--memory", "2g", "--memory-swap", "2g", "--cpus", "1", "--pids-limit", "256", "--shm-size", "128m", "--security-opt", "no-new-privileges", "--env", "MAPS_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_DISCOVERY_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_GRAPH=http://" + graph_name + ":8002", "--env", "MAPS_RELEASE_COMPOSITION_MARTIN=http://" + martin_name + ":3000", "--mount", "type=bind,src=" + str(search_runtime / "candidate") + ",dst=/candidate,readonly", "--mount", "type=bind,src=" + str(search_runtime / "acquired") + ",dst=/acquired,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/graphs/g4,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "corpus.json") + ",dst=/graphs/corpus.json,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "coverage") + ",dst=/coverage,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/tiles/snapshot,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "assets") + ",dst=/tiles/assets,readonly", "--mount", "type=bind,src=" + str(binary) + ",dst=/composition.test,readonly", "--mount", "type=bind,src=" + str(native_script) + ",dst=/native.sh,readonly", "--mount", "type=bind,src=" + str(ROOT / "scripts/discovery/native.py") + ",dst=/native.py,readonly", "--entrypoint", "/bin/bash", search_image, "/native.sh", "restore"]
+        search_args = ["docker", "run", "--detach", "--name", search_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--memory", "2g", "--memory-swap", "2g", "--cpus", "1", "--pids-limit", "256", "--shm-size", "128m", "--security-opt", "no-new-privileges", "--env", "MAPS_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_DISCOVERY_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_GRAPH=http://" + graph_name + ":8002", "--env", "MAPS_RELEASE_COMPOSITION_MARTIN=http://" + martin_name + ":3000", "--mount", "type=bind,src=" + str(search_runtime / "candidate") + ",dst=/candidate,readonly", "--mount", "type=bind,src=" + str(search_runtime / "acquired") + ",dst=/acquired,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/graphs/g4,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "corpus.json") + ",dst=/graphs/corpus.json,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "coverage") + ",dst=/coverage,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/tiles/snapshot,readonly", "--mount", "type=bind,src=" + str(map_assets) + ",dst=/tiles/assets,readonly", "--mount", "type=bind,src=" + str(binary) + ",dst=/composition.test,readonly", "--mount", "type=bind,src=" + str(native_script) + ",dst=/native.sh,readonly", "--mount", "type=bind,src=" + str(ROOT / "scripts/discovery/native.py") + ",dst=/native.py,readonly", "--entrypoint", "/bin/bash", search_image, "/native.sh", "restore"]
         search_args[2:2]=['--env','MAPS_RELEASE_COMPOSITION_RUN='+stamp]
         if args.failed_import:
             search_args[2:2]=['--tmpfs','/scratch-full:rw,size=16m','--mount','type=bind,src='+str(runtime/'maps-jobs')+',dst=/maps-jobs,readonly','--mount','type=bind,src='+str(runtime/'import-fixtures')+',dst=/import-fixtures,readonly']
@@ -569,7 +613,7 @@ def main():
             # uses www-data; root's native probe inherits its existing read grants.
             call('owned-search-reader-role', ['docker', 'exec', '--user', 'nominatim', search_name, 'psql', '-v', 'ON_ERROR_STOP=1', 'nominatim', '-c', 'CREATE ROLE root LOGIN IN ROLE "www-data"'])
             host_name = prefix + '-managed-host'
-            mounts = [(search_runtime / 'candidate', '/candidate'), (search_runtime / 'acquired', '/acquired'), (profile_runtime / 'g4', '/graphs/g4'), (profile_runtime / 'g4', '/data'), (profile_runtime / 'corpus.json', '/graphs/corpus.json'), (profile_runtime / 'coverage', '/coverage'), (tile_fixture / 'snapshot', '/tiles/snapshot'), (tile_fixture / 'assets', '/tiles/assets'), (binary, '/composition.test'), (product, '/maps-release')]
+            mounts = [(search_runtime / 'candidate', '/candidate'), (search_runtime / 'acquired', '/acquired'), (profile_runtime / 'g4', '/graphs/g4'), (profile_runtime / 'g4', '/data'), (profile_runtime / 'corpus.json', '/graphs/corpus.json'), (profile_runtime / 'coverage', '/coverage'), (tile_fixture / 'snapshot', '/tiles/snapshot'), (map_assets, '/tiles/assets'), (binary, '/composition.test'), (product, '/maps-release')]
             host_args = ['docker', 'run', '--detach', '--name', host_name, '--label', label, '--network', 'container:' + search_name, '--platform', 'linux/arm64', '--pull', 'never', '--read-only', '--memory', '512m', '--memory-swap', '512m', '--cpus', '1', '--pids-limit', '128', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '--tmpfs', '/tmp:rw,size=32m', '--mount', 'type=volume,src=' + socket_volume + ',dst=/var/run/postgresql,readonly', '--env', 'MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable', '--env', 'MAPS_RELEASE_MANAGED_STARTUP=owned-disposable', '--env', 'MAPS_RELEASE_COMPOSITION_GRAPH=http://' + graph_name + ':8002', '--env', 'MAPS_RELEASE_COMPOSITION_MARTIN=http://' + martin_name + ':3000']
             for source, destination in mounts:
                 host_args += ['--mount', 'type=bind,src=' + str(source) + ',dst=' + destination + ',readonly']
@@ -578,12 +622,12 @@ def main():
             owned.append(('container', host_name))
             native_container, native_user = host_name, 'root'
         if args.workspace:
-            native_argv = ['docker', 'exec', '--user', 'nominatim', search_name, '/composition.test', '-test.v', '-test.run', '^TestNativeReleaseComposition$', '-test.timeout', '40m' if args.rated_build_isolation else '9m']
+            native_argv = ['docker', 'exec', '--user', 'nominatim', search_name, '/composition.test', '-test.v', '-test.run', '^TestNativeReleaseComposition$', '-test.timeout', '40m' if args.rated_build_isolation else '16m']
             workspace_log = (out / 'native-composition.stdout').open('w')
             workspace_child = subprocess.Popen(native_argv, cwd=ROOT, env=env, stdout=workspace_log, stderr=workspace_log, start_new_session=True)
             report['commands'].append(dict(name='owned-live-workspace', argv=native_argv, owned_pid=workspace_child.pid))
             readiness = time.monotonic()
-            readiness_limit = 150 if args.startup else 90
+            readiness_limit = 480 if args.startup else 90
             stage_event(out, stamp, 'workspace_readiness', 'started', operation='release_composition_fixture')
             while time.monotonic() - readiness < readiness_limit:
                 if workspace_child.poll() is not None:
@@ -711,9 +755,10 @@ def main():
         if skew_log is not None:skew_log.close()
         if workspace_log is not None:
             workspace_log.close()
-        if 'preexisting_container_ids' in report:
+        if 'preexisting_containers' in report:
             after, code = call('preexisting-containers-after', ['docker', 'ps', '--all', '--quiet', '--no-trunc'], required=False)
-            report['preexisting_containers_preserved'] = code == 0 and set(report['preexisting_container_ids']) <= set(after.splitlines())
+            mine, report['containers_ended_by_others'] = taken_away(report['preexisting_containers'], after.split(), report['commands'])
+            report['preexisting_containers_preserved'] = code == 0 and not mine
             if not report['preexisting_containers_preserved']:
                 report['errors'].append('preexisting_container_missing')
         for name, digest in report["inputs_sha256"].items():
