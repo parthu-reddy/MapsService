@@ -937,7 +937,7 @@ PY
         self.assertEqual(puts, [f'journal-{stamp}.tar', f'journal-{stamp}.tar.sha256',
                                 f'maps-{stamp}.dump.sha256', f'maps-{stamp}.dump'])
         self.assertEqual(saved_tar, {'edge.jsonl': b'{"seq":1}\n', 'register.jsonl': b'{"names":"edge"}\n'})
-        self.assertLess(operate.BACKUP_SCRIPT.index('named = whole_lines(register)'), operate.BACKUP_SCRIPT.index('for name in sorted(os.listdir(source))'))
+        self.assertLess(operate.BACKUP_SCRIPT.index('fcntl.flock(held, fcntl.LOCK_SH)'), operate.BACKUP_SCRIPT.index('for name in sorted(os.listdir(source))'))
         # Keep newest 2 (new stamp + 20261202T020000Z) across 2 days (new day + 20261202):
         # 20261202T010000Z and 20261201T000000Z are pruned together with their journals and checksums.
         expected = sorted([

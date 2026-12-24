@@ -107,24 +107,51 @@ receipt replays, and the entry is written then.
 - **Keys.** A keyless revoke or withdraw is refused while a journal is
   installed, because it could not be replayed under its original
   idempotency key.
-- **Files.** Each instance appends to `<dir>/<instance>.jsonl`, defaulting to
-  the container hostname. Every line is HMAC-SHA256 authenticated and chained,
-  and every file starts with a genesis line.
-- **Register.** `<dir>/register.jsonl` is shared by all edges and written under a
-  file lock. It names every edge's file: at its start, and again before each
-  change is acknowledged if the name is not there. A named file that is missing
-  is lost history (`journal_coverage`). The register also holds the `gap` and
-  `reapproved` lines, so losses and approvals have one order across all edges.
-  Its first line is when the journal began, and identifies it.
+- **Files.** Each start of an edge writes to a file of its own,
+  `<dir>/<instance>-<random>.jsonl`, begun at its first change. The instance is
+  the container hostname by default. A later start never opens it again, also not
+  under the same name. Every line is HMAC-SHA256 authenticated and chained.
+- **Register.** `<dir>/register.jsonl` is shared by all edges. Every change to the
+  journal holds its file lock. It keeps the position each file has reached: the
+  number and code of its last line. A change is acknowledged after its line and its
+  position are both on disk. The register also holds the `loss`, `gap` and
+  `reapproved` lines, so they have one order across all edges.
+- **Loss.** A file that does not hold the line the register names, or a register
+  that is behind its files, is lost history. The next check writes a `loss` line,
+  and every scope stays closed (`journal_coverage`) until an approval stands in for
+  it. Putting only the file back does not end it; putting the whole journal back
+  from its copy does.
 - **Mounts.** The key file is `MAPS_SECURITY_JOURNAL_KEY_FILE`, placed by
   `secrets-init`. The journal is the `security_journal` volume. Neither is on
   the database volume.
-- **Failing load.** Any foreign file, wrong key, reordering, removed genesis
-  or torn tail fails the whole load. So does an empty directory, which is
-  "no proof", not "nothing to replay".
-- **Truncation.** A cleanly truncated tail, of an edge's file or of the
-  register, cannot be detected from the files alone. Replicating the volume off the database host is a deployment
-  obligation (P15-T031). It is not proven here.
+- **Failing load.** Any foreign file, wrong key, reordering or removed genesis
+  fails the whole load. So does an empty directory, which is "no proof", not
+  "nothing to replay".
+
+**Which journal states open.** Each row holds for every kind of start: none (a
+running edge checks), the same name restarted, a recreated container or new edge,
+an edge that changed nothing, and two edges together. "Closed" needs an approval
+made after the loss; one from before it is refused. `TestEveryStateOfTheJournalForEveryStart`
+checks every pair twice, and the start with an approval for every row.
+
+| State | Result |
+|---|---|
+| First start on an empty system | Opens; no file is created before the first change |
+| Whole journal; a retired edge whose file stays | Opens |
+| An unfinished last line, in a file or the register, after a crash | Opens: that change was never acknowledged |
+| A new file without its first position, after a crash | Opens, for the same reason |
+| File missing, empty, recreated, or another one of the same name | Closed |
+| File older than its position, or cut at or inside a line | Closed |
+| File or register that fails its check | Closed (`journal_integrity`); no approval opens it. An edge does not start on such a register, in any mode. Set the journal aside first |
+| Register missing or empty, with files that belong to it | Closed; the first start begins a new one and records the loss |
+| Register behind its files | Closed |
+| Files from before there was a register | Opens for a database newer than the register, closed for an older one |
+| Files and register cut back together, or the whole journal replaced by an older copy | Cannot be seen here. Only a copy off the database host shows it |
+| Register and all files gone | A new journal. Closed for any database older than it |
+
+The copy off the host is a deployment obligation (P15-T031). It is not proven
+here. The hourly backup copies the journal under the register's lock, so the copy
+is one moment of all its files.
 
 **Reconciliation.** `internal/securityrecovery` supplies the fence's three
 callbacks for each scope. Scopes come from the path, per
@@ -133,7 +160,7 @@ own, and an unknown path needs all four. Identity, release capability
 documents and terrain stay unfenced.
 
 1. **History** loads the journal and refuses with `journal_coverage` when
-   a named file is missing, or the register began later than the restored
+   a loss is on record, or the register began later than the restored
    database's newest authority event. After an approved loss the second rule is
    another one: see "When the security history is lost". It then replays each entry through its owning domain with
    the original key and actor. A surviving change replays its stored receipt,
@@ -223,8 +250,8 @@ stops the edge from starting. Otherwise a scope opens only when all of this hold
   own scope had been reopened under this approval. Any other copy is refused,
   an earlier or a later one, also after the approval has been used.
 - **List.** It names every open item of the scope and every approved account.
-- **Journal.** It is the one of the plan, and no file is missing that the plan
-  does not name. An approval is good until the next loss of history or the next
+- **Journal.** It is in the state the plan names: the same journal, with no loss
+  and no other approval since. An approval is good until the next loss of history or the next
   approval, whichever comes first. After that a new plan is needed.
 
 Then the journal is replayed as after any restore, so what was closed since the
@@ -235,7 +262,7 @@ refuses to close it. The refusals are logged as `approval_expired`,
 `approval_other_database`, `approval_incomplete` and `approval_spent`.
 
 The register then holds a `gap` line with the approval's checksum, the reviewed
-ledgers and the files that count from there, and a `reapproved` line for each
+ledgers, and a `reapproved` line for each
 scope that was verified, with the database's time. A start without the approval
 opens those scopes only, and applies the same database rule. A later approval
 stands in for everything before it, also for scopes an earlier one never opened.
@@ -248,10 +275,13 @@ Limits:
   covered by that approval. Reopen all scopes before a normal start.
 - The database and its journal must come from the same system. A backup's journal
   from before the register existed needs an approval.
+- An edge without private routing never opens under an approval. A plan always
+  covers both ledgers, and an edge that has only one cannot check the other
+  (`approval_other_database`). Start it with private routing.
 
 State on 24 December 2026: the rules are covered by unit tests and by the database case
 `ASignedApprovalStandsInForLostHistory`. The isolated
-`fence` drill (20261224T035042Z) used all of it on two edges, with a throwaway
+`fence` drill (20261224T041408Z) used all of it on two edges, with a throwaway
 key. It has not run on the server.
 
 ## Drill commands

@@ -30,11 +30,12 @@ def ledgers():
             for s, n, c, item in (('spatial', 7, 'a', grant), ('routing', 4, 'b', note))}
 
 
-REGISTER = [dict(kind='genesis', mac='register-mac'), dict(kind='member', members=['aaaa'], mac='1'), dict(kind='member', members=['bbbb'], mac='2')]
+REGISTER = [dict(kind='genesis', mac='register-mac'), dict(kind='position', file='aaaa', mac='1'), dict(kind='loss', file='bbbb', mac='loss-mac'),
+            dict(kind='position', file='aaaa', mac='2')]
 
 
-def answer(value, register=REGISTER, files='aaaa.jsonl\nregister.jsonl\n'):
-    parts = dict(plan=json.dumps(value), register='\n'.join(map(json.dumps, register)), files=files)
+def answer(value, register=REGISTER):
+    parts = dict(plan=json.dumps(value), register=''.join(json.dumps(r)+'\n' for r in register)+'{"kind":"loss","fi')
     return ''.join(f'{k}={base64.b64encode(v.encode()).decode()}\n' for k, v in parts.items())
 
 
@@ -53,15 +54,17 @@ class Plan(unittest.TestCase):
         self.assertEqual(got['ledgers'], {'spatial': dict(events=7, sha256='a' * 64), 'routing': dict(events=4, sha256='b' * 64)})
         self.assertEqual([a['schema'] for a in got['accounts']], ['spatial', 'routing'])
 
-    def test_the_plan_names_its_journal_and_the_files_that_are_gone(self):
-        self.assertEqual(plan()['journal'], dict(register='register-mac', missing=['bbbb']))
-        # After a loss that was approved, only the files that were there then can be missing.
-        later = [*REGISTER, dict(kind='gap', members=['aaaa', 'cccc'], mac='3'), dict(kind='member', members=['dddd'], mac='4')]
-        self.assertEqual(ra.read_plan(answer(ledgers(), later))['journal']['missing'], ['cccc', 'dddd'])
+    def test_the_plan_names_the_state_of_its_journal(self):
+        for register, state, lost in ((REGISTER[:2], 'register-mac', []), (REGISTER, 'loss-mac', ['bbbb']),
+                                      ([*REGISTER, dict(kind='gap', mac='gap-mac'), dict(kind='reapproved', mac='4')], 'gap-mac', [])):
+            got = ra.read_plan(answer(ledgers(), register))
+            self.assertEqual((got['journal'], got['lost']), (state, lost))
+        with self.assertRaisesRegex(ra.Refused, 'start the edge fenced once'):
+            ra.read_plan(answer(ledgers(), []))
 
     def test_an_unread_ledger_is_not_an_empty_plan(self):
         whole = answer(ledgers())
-        for text in ('failed:query\n', '', 'plan=\n', *(whole.replace(f'{k}=', 'other=') for k in ('plan', 'register', 'files'))):
+        for text in ('failed:query\n', '', 'plan=\n', *(whole.replace(f'{k}=', 'other=') for k in ('plan', 'register'))):
             with self.assertRaisesRegex(ra.Refused, 'not read'):
                 ra.read_plan(text)
 
@@ -70,7 +73,7 @@ class Plan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             def run(mode, exit_code=0, journal='printf r'):
                 for name, body in (('compose', f'case "$1" in ps) echo edge-1;; exec) grep -q "json_build_object(.spatial." || exit 9; printf \'{{"a": "b c"}}\\n\'; exit {exit_code};; esac'),
-                                   ('docker', f'case "$*" in *"cat /j/register.jsonl"*) {journal};; *"ls /j"*) printf f;; *) printf "PATH=/\\nMAPS_RECOVERY_MODE={mode}\\n";; esac')):
+                                   ('docker', f'case "$*" in *"cat /j/register.jsonl"*) {journal};; *) printf "PATH=/\\nMAPS_RECOVERY_MODE={mode}\\n";; esac')):
                     Path(folder, name).write_text(f'#!/bin/sh\n{body}\n')
                     Path(folder, name).chmod(0o755)
                 script = sr.render(ra.PLAN_SCRIPT, compose='compose', volume='journal', plan_sql=ra.PLAN_SQL)
@@ -79,7 +82,7 @@ class Plan(unittest.TestCase):
                 return sr.lines(done.stdout)
             values, failed, _ = run('fenced')
             self.assertEqual((json.loads(base64.b64decode(values['plan'])), failed), ({'a': 'b c'}, []))
-            self.assertEqual([base64.b64decode(values[k]) for k in ('register', 'files')], [b'r', b'f'])
+            self.assertEqual(base64.b64decode(values['register']), b'r')
             self.assertEqual(run('fenced', journal='exit 1')[1], ['journal_missing'])
             self.assertEqual(run('')[1], ['edge_not_fenced'])
             self.assertEqual(run('fenced', 3)[1], ['query'])

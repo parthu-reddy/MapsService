@@ -70,13 +70,6 @@ type Item struct {
 // Ledger names the exact database state that was reviewed.
 type Ledger = securityjournal.Ledger
 
-// Journal names the security journal of the plan: its register, and the files
-// that were already missing.
-type Journal struct {
-	Register string   `json:"register"`
-	Missing  []string `json:"missing"`
-}
-
 // Approval is the administrator's decision when security history is lost. The
 // signature is made with ssh-keygen by a key that never reaches the server.
 type Approval struct {
@@ -84,7 +77,7 @@ type Approval struct {
 	CreatedAt time.Time         `json:"created_at"`
 	ExpiresAt time.Time         `json:"expires_at"`
 	Scopes    []string          `json:"scopes"`
-	Journal   Journal           `json:"journal"`
+	Journal   string            `json:"journal"` // the security journal's State
 	Ledgers   map[string]Ledger `json:"ledgers"`
 	Accounts  []Account         `json:"accounts"`
 	Items     []Item            `json:"items"`
@@ -122,7 +115,7 @@ func LoadApproval(path, approver string) (*Approval, error) {
 		return nil, ErrApproval
 	}
 	a := &Approval{}
-	if strict([]byte(signed.Statement), a) != nil || a.Schema != 1 || len(a.Scopes) == 0 || a.Journal.Register == "" || !a.ExpiresAt.After(a.CreatedAt) || a.ExpiresAt.Sub(a.CreatedAt) > approvalLife {
+	if strict([]byte(signed.Statement), a) != nil || a.Schema != 1 || len(a.Scopes) == 0 || a.Journal == "" || !a.ExpiresAt.After(a.CreatedAt) || a.ExpiresAt.Sub(a.CreatedAt) > approvalLife {
 		return nil, ErrApproval
 	}
 	for i, s := range a.Scopes {
@@ -369,7 +362,7 @@ func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) e
 			return err
 		}
 	}
-	if err := r.Journal.Gap(securityjournal.Approved{SHA256: r.Approval.digest, Ledgers: r.Approval.Ledgers, Register: r.Approval.Journal.Register, Missing: r.Approval.Journal.Missing}); err != nil {
+	if err := r.Journal.Gap(securityjournal.Approved{SHA256: r.Approval.digest, Ledgers: r.Approval.Ledgers, Journal: r.Approval.Journal}); err != nil {
 		return err
 	}
 	outcomes, report, err := r.replay(ctx, scope, h)

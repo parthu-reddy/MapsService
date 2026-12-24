@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -38,7 +39,7 @@ func TestRoundTripAcrossInstancesAndReopen(t *testing.T) {
 	dir := t.TempDir()
 	write(t, dir, "edge-1", "a", "b")
 	write(t, dir, "edge-2", "c")
-	write(t, dir, "edge-1", "d") // reopen continues the verified chain
+	write(t, dir, "edge-1", "d") // a later start of the same edge has its own file
 	h, err := Load(dir, key)
 	if err != nil {
 		t.Fatal(err)
@@ -47,7 +48,7 @@ func TestRoundTripAcrossInstancesAndReopen(t *testing.T) {
 	for _, l := range h.Entries {
 		got = append(got, l.Entry.Command.ID)
 	}
-	if len(got) != 4 || len(h.Files) != 2 || h.Since.IsZero() {
+	if len(got) != 4 || len(h.Files) != 3 || h.Since.IsZero() {
 		t.Fatal(got, h.Files)
 	}
 	seen := map[string]bool{}
@@ -65,55 +66,40 @@ func TestRoundTripAcrossInstancesAndReopen(t *testing.T) {
 }
 
 func TestEveryAlterationFailsTheWholeLoad(t *testing.T) {
-	for _, tc := range []struct {
-		name  string
-		alter func(dir string, raw []byte) []byte
-		want  error
-	}{
-		{"flipped byte", func(_ string, raw []byte) []byte {
-			i := bytes.Index(raw, []byte(`"viewer"`))
-			raw[i+1] = 'V'
-			return raw
-		}, ErrIntegrity},
-		{"swapped lines", func(_ string, raw []byte) []byte {
+	for name, alter := range map[string]func(dir string, raw []byte) []byte{
+		"flipped byte": func(_ string, raw []byte) []byte {
+			return bytes.Replace(raw, []byte(`"viewer"`), []byte(`"Viewer"`), 1)
+		},
+		"swapped lines": func(_ string, raw []byte) []byte {
 			l := bytes.SplitAfter(raw, []byte("\n"))
 			return bytes.Join([][]byte{l[0], l[2], l[1]}, nil)
-		}, ErrIntegrity},
-		{"genesis removed", func(_ string, raw []byte) []byte { return raw[bytes.IndexByte(raw, '\n')+1:] }, ErrIntegrity},
-		{"torn tail", func(_ string, raw []byte) []byte { return raw[:len(raw)-5] }, ErrIntegrity},
-		{"foreign file", func(dir string, raw []byte) []byte {
+		},
+		"genesis removed": func(_ string, raw []byte) []byte { return raw[bytes.IndexByte(raw, '\n')+1:] },
+		"foreign file": func(dir string, raw []byte) []byte {
 			os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("x"), 0o600)
 			return raw
-		}, ErrIntegrity},
-		{"emptied", func(_ string, raw []byte) []byte { return nil }, ErrIntegrity},
+		},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			dir := t.TempDir()
-			write(t, dir, "edge-1", "a", "b")
-			path := filepath.Join(dir, "edge-1.jsonl")
-			raw, _ := os.ReadFile(path)
-			if err := os.WriteFile(path, tc.alter(dir, raw), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := Load(dir, key); !errors.Is(err, tc.want) {
-				t.Fatal(err)
-			}
-			if _, err := Open(dir, "edge-1", key); tc.name != "foreign file" && err == nil {
-				t.Fatal("writer continued an unverifiable chain")
-			}
-		})
+		dir := t.TempDir()
+		write(t, dir, "edge-1", "a", "b")
+		path := fileOf(t, dir, "edge-1")
+		if err := os.WriteFile(path, alter(dir, all(path)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
+			t.Error(name, err)
+		}
 	}
 	dir := t.TempDir()
 	write(t, dir, "edge-1", "a")
 	if _, err := Load(dir, bytes.Repeat([]byte{8}, 32)); !errors.Is(err, ErrIntegrity) {
 		t.Fatal("wrong key accepted", err)
 	}
-	// A line moved into another instance's file names the wrong instance.
+	// A line moved into another file names the wrong one.
 	write(t, dir, "edge-2", "b")
-	one, _ := os.ReadFile(filepath.Join(dir, "edge-1.jsonl"))
-	os.WriteFile(filepath.Join(dir, "edge-2.jsonl"), one, 0o600)
+	os.WriteFile(fileOf(t, dir, "edge-2"), all(fileOf(t, dir, "edge-1")), 0o600)
 	if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
-		t.Fatal("copied file accepted under another instance", err)
+		t.Fatal("copied file accepted under another name", err)
 	}
 }
 
@@ -164,7 +150,7 @@ func approval(t *testing.T, dir, name string) Approved {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Approved{SHA256: name, Register: h.Register, Missing: h.Missing, Ledgers: map[string]Ledger{"spatial": {7, name}}}
+	return Approved{SHA256: name, Journal: h.State, Ledgers: map[string]Ledger{"spatial": {7, name}}}
 }
 
 func unproven(t *testing.T, dir, scope string) bool {
@@ -208,7 +194,7 @@ func TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved(t *testing.T) {
 		t.Fatal("a second edge")
 	}
 	h, err := Load(dir, key)
-	if err != nil || len(h.Entries) != 1 || len(h.Files) != 2 || h.Approval != "first" || h.Ledgers["spatial"].SHA256 != "first" || !h.Opened("first", "areas").Equal(at) {
+	if err != nil || len(h.Entries) != 1 || len(h.Files) != 1 || h.Approval != "first" || h.Ledgers["spatial"].SHA256 != "first" || !h.Opened("first", "areas").Equal(at) {
 		t.Fatal("the reopening is not the first edge's", err, h.Approval, h.Opened("first", "areas"))
 	}
 	// A second approval stands in for the whole history before it, also for scopes
@@ -233,32 +219,20 @@ func TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved(t *testing.T) {
 	if h, _ := Load(dir, key); !h.Opened("first", "areas").IsZero() || h.Opened("second", "areas").IsZero() {
 		t.Fatal("one approval vouches with another one's reopening")
 	}
-	if w.Gap(Approved{Register: h.Register}) != nil {
-		t.Fatal("append")
+	if err := registering(dir, key, 0, func(b *book) error { _, err := b.append(Line{Kind: "gap"}); return err }); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
 		t.Fatal("a gap without its approval loads", err)
 	}
 }
 
-func TestEveryInstancesFileIsNamed(t *testing.T) {
-	remove := func(dir, instance string) {
-		if err := os.Remove(filepath.Join(dir, instance+".jsonl")); err != nil {
-			t.Fatal(err)
-		}
-	}
+func TestAnApprovalEndsWithTheNextLoss(t *testing.T) {
 	dir := t.TempDir()
 	w := opened(t, dir, "edge-1")
 	write(t, dir, "edge-2", "a")
-	if unproven(t, dir, "areas") {
-		t.Fatal("two whole files")
-	}
 	before := approval(t, dir, "before")
-	remove(dir, "edge-2")
-	h, err := Load(dir, key)
-	if err != nil || len(h.Missing) != 1 || h.Missing[0] != "edge-2" || !h.Unproven("areas") {
-		t.Fatal("a missing file is not a loss", err, h.Missing)
-	}
+	os.Remove(fileOf(t, dir, "edge-2"))
 	// An approval made before that loss did not know of it; one made after stands in.
 	if err := w.Gap(before); !errors.Is(err, ErrSpent) {
 		t.Fatal("an approval from before the loss", err)
@@ -267,102 +241,142 @@ func TestEveryInstancesFileIsNamed(t *testing.T) {
 	if w.Gap(after) != nil || w.Reapproved("after", "areas", time.Now()) != nil || unproven(t, dir, "areas") {
 		t.Fatal("the approval made after the loss")
 	}
-	// And only until the next loss.
 	write(t, dir, "edge-3", "b")
-	remove(dir, "edge-3")
-	if !unproven(t, dir, "areas") {
-		t.Fatal("a file lost after an approval is not a loss")
+	if unproven(t, dir, "areas") {
+		t.Fatal("work after an approval")
 	}
-	if err := w.Gap(after); !errors.Is(err, ErrSpent) {
+	os.Remove(fileOf(t, dir, "edge-3"))
+	if err := w.Reapproved("after", "roads", time.Now()); !errors.Is(err, ErrSpent) {
+		t.Fatal("a scope opened over a loss", err)
+	}
+	if err := w.Gap(after); !errors.Is(err, ErrSpent) || !unproven(t, dir, "areas") {
 		t.Fatal("an approval used again after a loss", err)
 	}
-	if err := w.Reapproved("after", "roads", time.Now()); !errors.Is(err, ErrSpent) {
-		t.Fatal("a scope opened over a missing file", err)
-	}
-	// Without the register nothing says which files there were.
-	remove(dir, register)
+	// A journal begun again does not take an approval made for the one before.
+	next := approval(t, dir, "next")
+	os.Remove(filepath.Join(dir, register+".jsonl"))
 	if _, err := Load(dir, key); !errors.Is(err, ErrUnavailable) {
-		t.Fatal("files without a register", err)
+		t.Fatal("a journal without its register", err)
 	}
-	// An edge that still runs is named again before its next change is acknowledged,
-	// in a journal that starts now and that earlier approvals do not fit.
-	since := time.Now()
-	if err := w.Record(context.Background(), entry("c")); err != nil {
-		t.Fatal(err)
-	}
-	h, err = Load(dir, key)
-	if err != nil || h.Since.Before(since) || !h.members["edge-1"] {
-		t.Fatal("the new register", err, h.Since, h.members)
-	}
-	if err := w.Gap(approvalFor(after, "again")); !errors.Is(err, ErrSpent) {
+	if err := opened(t, dir, "edge-4").Gap(next); !errors.Is(err, ErrSpent) {
 		t.Fatal("an approval made for another journal", err)
 	}
 }
 
-func approvalFor(a Approved, name string) Approved { a.SHA256 = name; return a }
-
-func TestTheRegisterIsVerifiedLikeEveryFile(t *testing.T) {
-	path := func(dir string) string { return filepath.Join(dir, register+".jsonl") }
-	dir := t.TempDir()
-	write(t, dir, "edge-1", "a")
-	whole, _ := os.ReadFile(path(dir))
-	for name, raw := range map[string][]byte{
-		"flipped byte":    bytes.Replace(whole, []byte(`"edge-1"`), []byte(`"edge-9"`), 1),
-		"genesis removed": whole[bytes.IndexByte(whole, '\n')+1:],
+// A running edge keeps every change it acknowledges, whatever happens to its file
+// or the register, and goes on in a file that the register follows.
+func TestARunningEdgeGoesOnInAFileTheRegisterFollows(t *testing.T) {
+	for name, change := range map[string]func(dir, file string){
+		"its file is lost":     func(_, file string) { os.Remove(file) },
+		"the register is lost": func(dir, _ string) { os.Remove(filepath.Join(dir, register+".jsonl")) },
 	} {
-		os.WriteFile(path(dir), raw, 0o600)
-		if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
-			t.Error(name, err)
+		dir := t.TempDir()
+		w := opened(t, dir, "edge-1")
+		if err := w.Record(context.Background(), entry("a")); err != nil {
+			t.Fatal(err)
 		}
-		if _, err := Open(dir, "edge-1", key); !errors.Is(err, ErrIntegrity) {
-			t.Error("an edge starts on it:", name, err)
+		change(dir, fileOf(t, dir, "edge-1"))
+		if err := opened(t, dir, "edge-2").Record(context.Background(), entry("b")); err != nil {
+			t.Fatal(err)
 		}
-	}
-	// A crash can cut the last line before anything relied on it. The next start
-	// drops it and names its own file.
-	os.WriteFile(path(dir), whole[:len(whole)-5], 0o600)
-	if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
-		t.Fatal("cut line", err)
-	}
-	write(t, dir, "edge-1")
-	if h, err := Load(dir, key); err != nil || !h.members["edge-1"] {
-		t.Fatal("not repaired", err)
-	}
-	// No edge can take its name, and no edge's file can hold its lines.
-	if _, err := Open(dir, register, key); !errors.Is(err, ErrConfiguration) {
-		t.Fatal(err)
-	}
-	w := opened(t, dir, "edge-2")
-	if w.append(Line{Kind: "member", Members: []string{"edge-1"}}) != nil {
-		t.Fatal("append")
-	}
-	if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
-		t.Fatal("a register line in an edge's file", err)
+		if !unproven(t, dir, "areas") {
+			t.Fatal(name, "is not a loss")
+		}
+		if err := w.Gap(approval(t, dir, "x")); err != nil {
+			t.Fatal(name, err)
+		}
+		if err := w.Record(context.Background(), entry("c")); err != nil {
+			t.Fatal(name, err)
+		}
+		h, err := Load(dir, key)
+		if err != nil || len(h.Lost) > 0 || h.Entries[len(h.Entries)-1].Entry.Command.ID != "c" {
+			t.Fatal(name, "the next change is not covered", err, h.Lost)
+		}
 	}
 }
 
-func TestEdgesThatStartTogetherAreAllNamed(t *testing.T) {
+// A crash between a change and its position leaves the file one line ahead. That
+// change was never acknowledged, so it is not a loss.
+func TestACrashBetweenAChangeAndItsPositionIsNoLoss(t *testing.T) {
+	for lines := range 2 {
+		dir := t.TempDir()
+		w := opened(t, dir, "edge-1")
+		if lines > 0 {
+			if err := w.Record(context.Background(), entry("a")); err != nil {
+				t.Fatal(err)
+			}
+		} else if err := registering(dir, key, 0, func(b *book) error {
+			return w.begin(&book{registered: b.registered})
+		}); err == nil {
+			t.Fatal("no crash")
+		}
+		if lines > 0 {
+			if _, err := w.own.append(Line{Kind: "mutation", Entry: new(entry("b"))}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if unproven(t, dir, "areas") {
+			t.Fatal("a loss after", lines)
+		}
+		if err := w.Record(context.Background(), entry("c")); err != nil || unproven(t, dir, "areas") {
+			t.Fatal("the next change", err)
+		}
+	}
+}
+
+func TestEdgesThatStartTogetherAreAllCovered(t *testing.T) {
 	dir := t.TempDir()
 	var all sync.WaitGroup
 	for i := range 8 {
 		all.Go(func() {
-			w, err := Open(dir, fmt.Sprintf("edge-%d", i), key)
+			w, err := Open(dir, "edge", key) // the same name, too
 			if err != nil {
 				t.Error(err)
 				return
 			}
 			defer w.Close()
-			if err := w.Record(context.Background(), entry(fmt.Sprint(i))); err != nil {
-				t.Error(err)
-			}
-			if _, err := Load(dir, key); errors.Is(err, ErrUnavailable) {
-				t.Error(err)
+			for _, id := range []string{"a", "b"} {
+				if err := w.Record(context.Background(), entry(fmt.Sprint(id, i))); err != nil {
+					t.Error(err)
+				}
+				if h, err := Load(dir, key); err != nil || h.Unproven("areas") {
+					t.Error("a check beside running edges", err, h.Lost)
+				}
 			}
 		})
 	}
 	all.Wait()
 	h, err := Load(dir, key)
-	if err != nil || len(h.members) != 8 || len(h.Entries) != 8 || len(h.Missing) != 0 {
-		t.Fatal(err, h.members, len(h.Entries))
+	if err != nil || len(h.Files) != 8 || len(h.Entries) != 16 || len(h.Lost) != 0 {
+		t.Fatal(err, h.Lost, len(h.Entries))
+	}
+}
+
+// A file must hold the very line the register names, and only an edge's lines.
+func TestAFileIsTheOneTheRegisterFollows(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "edge-1", "a")
+	file := fileOf(t, dir, "edge-1")
+	os.Remove(file)
+	// As long as the lost one, valid, under the same name, but with another change.
+	f, err := os.Create(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	c := chain{file: f, name: strings.TrimSuffix(filepath.Base(file), ".jsonl"), key: key}
+	for _, line := range []Line{{Kind: "genesis", Register: "x"}, {Kind: "mutation", Entry: new(entry("b"))}} {
+		if _, err := c.append(line); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !unproven(t, dir, "areas") {
+		t.Fatal("another file of the same name and length")
+	}
+	if _, err := c.append(Line{Kind: "gap", Approval: "x", Ledgers: map[string]Ledger{"spatial": {}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
+		t.Fatal("a register line in an edge's file", err)
 	}
 }

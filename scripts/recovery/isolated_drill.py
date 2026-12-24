@@ -322,6 +322,27 @@ def journal_lines():
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 
+def lost_file_restart(world, paths, people, validators, journal):
+    """The file with the acknowledged changes is lost and the same two edges restart, as after a crash. Nothing opens until
+    the journal is put back."""
+    began, files = time.time(), {l['instance'] for l in journal_lines() if l['kind'] == 'mutation'}
+    need(files, 'no journal file holds a change')
+    docker('run', '--rm', '--pull', 'never', '--network', 'none', '--user', '0:0', '--entrypoint', 'rm', '-v', f'{PROJECT}_security_journal:/j',
+           docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-database-1').strip(), *(f'/j/{f}.jsonl' for f in sorted(files)))
+    edges, started = (f'{PROJECT}-edge-1', f'{PROJECT}-edge-2'), time.time()
+    names = lambda: [docker('inspect', '--format', '{{.Id}} {{.Config.Hostname}}', e).strip() for e in edges]  # noqa: E731
+    before = names()
+    docker('restart', *edges)
+    need(names() == before, 'the edges are not the same containers')
+    time.sleep(12)
+    fenced_everywhere(world, paths, people, validators)
+    seen = scope_events(started)
+    need(seen and all(e['msg'] != 'recovery_scope_opened' for e in seen) and {e['error_kind'] for e in seen} == {'journal_coverage'}, 'a restart after a lost file', seen[:2])
+    shell(live.EDGE_SCRIPT, mode='stop')
+    summary(live.journal_checks(shell(live.JOURNAL_BACK_SCRIPT, volume=f'{PROJECT}_security_journal', backups=VAULT, name=journal), 'back'), 'journal back')
+    return dict(files_lost=len(files), refusals=len(seen), cause='journal_coverage', same_containers=True, put_back=reopened(edges_up('fenced')), elapsed_s=round(time.time()-began, 1))
+
+
 def edges_up(mode, project_logs=True):
     text = shell(live.EDGE_SCRIPT, mode=mode)
     summary(live.edge_checks(text, mode), f'edge {mode}')
@@ -539,6 +560,8 @@ def fence(report):
     shell(live.EDGE_SCRIPT, mode='stop')
     report['repeat'] = reopened(edges_up('fenced'))
     need(events() == after, 'a second reconciliation changed state', after, events())
+    report['lost_file_restart'] = lost_file_restart(world, paths, old, validators, journal)
+    need(events() == after, 'the restart after a lost file changed state', after, events())
     edges_up('normal')
     current_state(world)
     old_sessions_dead(world, old)

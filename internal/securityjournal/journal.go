@@ -5,33 +5,38 @@
 // reconciler replays it before any protected response is served
 // (docs/development/RECOVERY-SECURITY-FENCE.md).
 //
-// Each process appends to its own file, <dir>/<instance>.jsonl. Every line is
+// A process writes its changes to a file of its own, <dir>/<instance>-<random>.jsonl,
+// begun at its first change and never opened again by a later start. Every line is
 // HMAC-SHA256 authenticated with a key held outside the journal volume and
-// chained to the previous line, and every file begins with a genesis line, so
-// tampering, reordering, a foreign line, a missing file prefix or a wrong key
-// fails the whole load. The shared <dir>/register.jsonl (register.go) names
-// every instance's file, so a missing file shows too. A truncated tail is not
-// detectable from the files alone: the volume must be replicated off the
+// chained to the previous line, so tampering, reordering, a foreign line, a
+// missing file prefix or a wrong key fails the whole load.
+//
+// The shared <dir>/register.jsonl (register.go) holds the position each file has
+// reached. A file that does not reach it, and a register that is behind its files,
+// are both lost history, whatever started since. Only when both are cut back
+// together do the files not show it: the volume must be replicated off the
 // database host.
 package securityjournal
 
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"mapsservice.local/maps/internal/access"
@@ -52,19 +57,29 @@ const (
 
 var instancePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,62}$`)
 
+// filePattern is an instance name and what a start adds to it.
+var filePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,95}$`)
+
 // Ledger names one exact state of a permission ledger: its events so far.
 type Ledger struct {
 	Events int64  `json:"events"`
 	SHA256 string `json:"sha256"`
 }
 
-// Line is one authenticated record. Kind "genesis" opens a file; an instance's
-// file then holds only "mutation" lines, one acknowledged change each. The other
-// kinds are the register's: "member" names an instance's file; "gap" says that
-// history before it is incomplete, that an administrator's approval (its
-// SHA-256) of these ledgers stands in for it, and which files count from there;
-// "reapproved" says one scope was verified under that approval, and when by the
-// database's clock.
+// Position is how far a file goes: its last line's number and code.
+type Position struct {
+	Sequence int64  `json:"sequence"`
+	MAC      string `json:"mac"`
+}
+
+// Line is one authenticated record. Kind "genesis" opens a file, and in a
+// process's file it names the register the file belongs to; such a file then holds
+// only "mutation" lines, one acknowledged change each. The other kinds are the
+// register's: "position" says how far a file goes; "loss" says that a file is not
+// what the register held of it, and how far it goes now, if it is there; "gap" says
+// that an administrator's approval (its SHA-256) of these ledgers stands in for all
+// history before it; "reapproved" says one scope was verified under that approval,
+// and when by the database's clock.
 type Line struct {
 	Schema     int               `json:"schema_version"`
 	Instance   string            `json:"instance"`
@@ -72,8 +87,10 @@ type Line struct {
 	Previous   string            `json:"previous_sha256"`
 	Kind       string            `json:"kind"`
 	RecordedAt time.Time         `json:"recorded_at"`
+	Register   string            `json:"register,omitempty"`
 	Entry      *access.Journaled `json:"entry,omitempty"`
-	Members    []string          `json:"members,omitempty"`
+	File       string            `json:"file,omitempty"`
+	Position   *Position         `json:"position,omitempty"`
 	Approval   string            `json:"approval_sha256,omitempty"`
 	Ledgers    map[string]Ledger `json:"ledgers,omitempty"`
 	Scope      string            `json:"scope,omitempty"`
@@ -108,69 +125,56 @@ func ReadKey(path string) ([]byte, error) {
 	return key, nil
 }
 
-// Writer appends to one instance's file. It is safe for concurrent use.
+// chain is one file being appended to.
+type chain struct {
+	file     *os.File
+	name     string
+	key      []byte
+	at       Position
+	previous string
+}
+
+func (c *chain) append(line Line) (Line, error) {
+	line.Schema, line.Instance, line.Sequence, line.Previous, line.RecordedAt = 1, c.name, c.at.Sequence+1, c.previous, time.Now().UTC()
+	body := line.body()
+	line.MAC = mac(c.key, body)
+	raw, err := json.Marshal(line)
+	if err != nil || len(raw) >= maxLine {
+		return line, ErrUnavailable
+	}
+	if _, err := c.file.Write(append(raw, '\n')); err != nil {
+		return line, ErrUnavailable
+	}
+	if c.file.Sync() != nil {
+		return line, ErrUnavailable
+	}
+	c.at, c.previous = Position{line.Sequence, line.MAC}, digest(body)
+	return line, nil
+}
+
+// Writer records one process's changes. It is safe for concurrent use.
 type Writer struct {
 	mu       sync.Mutex
 	dir      string
-	file     *os.File
 	key      []byte
 	instance string
-	sequence int64
-	previous string
-	now      func() time.Time
+	own      *chain
+	closed   bool
 }
 
-// Open verifies the instance's existing file (if any) and continues its chain;
-// a new file is created with a durable genesis line. The register names the file
-// before Open returns.
+// Open begins the journal if there is none. It creates no file for this process:
+// one that changed nothing leaves nothing that could be lost.
 func Open(dir, instance string, key []byte) (*Writer, error) {
-	if !instancePattern.MatchString(instance) || instance == register || len(key) != keyBytes {
+	if !instancePattern.MatchString(instance) || len(key) != keyBytes {
 		return nil, ErrConfiguration
 	}
 	info, err := os.Stat(dir)
 	if err != nil || !info.IsDir() {
 		return nil, ErrConfiguration
 	}
-	w, err := open(dir, instance, key)
-	if err != nil {
+	w := &Writer{dir: dir, key: append([]byte(nil), key...), instance: instance}
+	if err := registering(dir, key, os.O_CREATE, func(*book) error { return nil }); err != nil {
 		return nil, err
-	}
-	if err := w.enrol(); err != nil {
-		w.file.Close()
-		return nil, err
-	}
-	return w, nil
-}
-
-func open(dir, instance string, key []byte) (*Writer, error) {
-	path := filepath.Join(dir, instance+".jsonl")
-	w := &Writer{dir: dir, key: append([]byte(nil), key...), instance: instance, now: time.Now}
-	raw, err := os.ReadFile(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, ErrUnavailable
-	}
-	if err == nil && (instance != register || len(raw) > 0) {
-		lines, err := verify(raw, key, instance)
-		if err != nil {
-			return nil, err
-		}
-		last := lines[len(lines)-1]
-		w.sequence, w.previous = last.Sequence, digest(last.body())
-	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600)
-	if err != nil {
-		return nil, ErrUnavailable
-	}
-	w.file = f
-	if w.sequence == 0 {
-		if err := w.append(Line{Kind: "genesis"}); err != nil {
-			f.Close()
-			return nil, err
-		}
-		if err := syncDir(dir); err != nil {
-			f.Close()
-			return nil, err
-		}
 	}
 	return w, nil
 }
@@ -187,76 +191,108 @@ func syncDir(dir string) error {
 	return nil
 }
 
-func (w *Writer) append(line Line) error {
-	line.Schema, line.Instance, line.Sequence, line.Previous, line.RecordedAt = 1, w.instance, w.sequence+1, w.previous, w.now().UTC()
-	body := line.body()
-	line.MAC = mac(w.key, body)
-	raw, err := json.Marshal(line)
-	if err != nil || len(raw) >= maxLine {
-		return ErrUnavailable
-	}
-	if _, err := w.file.Write(append(raw, '\n')); err != nil {
-		return ErrUnavailable
-	}
-	if w.file.Sync() != nil {
-		return ErrUnavailable
-	}
-	w.sequence, w.previous = line.Sequence, digest(body)
-	return nil
-}
-
-// Record implements access.SecurityJournal: the entry is on stable storage
-// when it returns nil.
+// Record implements access.SecurityJournal: the entry and its position are on
+// stable storage when it returns nil.
 func (w *Writer) Record(ctx context.Context, e access.Journaled) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.file == nil {
+	if w.closed {
 		return ErrUnavailable
 	}
-	if err := w.enrol(); err != nil {
+	return registering(w.dir, w.key, os.O_CREATE, func(b *book) error {
+		// Only a file that the register holds at exactly this writer's position is
+		// continued. After a failed write, a loss or a new register it is a new one.
+		if w.own == nil || b.positions[w.own.name] != w.own.at {
+			if err := w.begin(b); err != nil {
+				return err
+			}
+		}
+		return w.write(b, Line{Kind: "mutation", Entry: &e})
+	})
+}
+
+func (w *Writer) begin(b *book) error {
+	w.release()
+	part := make([]byte, 8)
+	if _, err := rand.Read(part); err != nil {
+		return ErrUnavailable
+	}
+	name := w.instance + "-" + hex.EncodeToString(part)
+	f, err := os.OpenFile(filepath.Join(w.dir, name+".jsonl"), os.O_WRONLY|os.O_APPEND|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return ErrUnavailable
+	}
+	w.own = &chain{file: f, name: name, key: w.key}
+	if err := syncDir(w.dir); err != nil {
 		return err
 	}
-	return w.append(Line{Kind: "mutation", Entry: &e})
+	return w.write(b, Line{Kind: "genesis", Register: b.Register})
+}
+
+// write puts one line in the file and then its position in the register. A crash
+// between the two leaves the file one line ahead, with a change nobody was told of.
+func (w *Writer) write(b *book, line Line) error {
+	if _, err := w.own.append(line); err != nil {
+		w.release() // its end is unknown: never append to it again
+		return err
+	}
+	at := w.own.at
+	return b.add(Line{Kind: "position", File: w.own.name, Position: &at})
+}
+
+func (w *Writer) release() {
+	if w.own != nil {
+		_ = w.own.file.Close()
+		w.own = nil
+	}
 }
 
 func (w *Writer) Close() error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.file == nil {
-		return nil
-	}
-	err := w.file.Close()
-	w.file = nil
-	return err
+	w.closed = true
+	w.release()
+	return nil
 }
 
 func (l Line) wellFormed() bool {
-	carries := func(entry, members, approval, ledgers, scope bool) bool {
-		return entry == (l.Entry != nil) && members == (len(l.Members) > 0) && approval == (l.Approval != "") &&
-			ledgers == (len(l.Ledgers) > 0) && scope == (l.Scope != "") && scope == (l.OpenedAt != nil)
-	}
-	if l.Kind == "genesis" {
-		return carries(false, false, false, false, false)
+	carries := func(want ...string) bool {
+		for field, has := range map[string]bool{"entry": l.Entry != nil, "register": l.Register != "", "file": l.File != "", "position": l.Position != nil,
+			"approval": l.Approval != "", "ledgers": len(l.Ledgers) > 0, "scope": l.Scope != "", "opened": l.OpenedAt != nil} {
+			if has != slices.Contains(want, field) {
+				return false
+			}
+		}
+		return l.Position == nil || l.Position.Sequence > 0 && l.Position.MAC != ""
 	}
 	if l.Instance != register {
-		return l.Kind == "mutation" && carries(true, false, false, false, false)
+		// A file from before there was a register names none.
+		return l.Kind == "genesis" && (carries() || carries("register")) || l.Kind == "mutation" && carries("entry")
 	}
 	switch l.Kind {
-	case "member":
-		return carries(false, true, false, false, false)
+	case "genesis":
+		return carries()
+	case "position":
+		return carries("file", "position")
+	case "loss":
+		return carries("file", "position") || carries("file")
 	case "gap":
-		return carries(false, true, true, true, false)
+		return carries("approval", "ledgers")
 	case "reapproved":
-		return carries(false, false, true, false, true)
+		return carries("approval", "scope", "opened")
 	}
 	return false
 }
 
+// verify returns the file's whole lines. An unfinished last line is a write that
+// never completed, so nobody was told of it; whether the lines before it are all
+// there is for the positions to say.
 func verify(raw, key []byte, instance string) ([]Line, error) {
 	lines := []Line{}
+	raw = raw[:bytes.LastIndexByte(raw, '\n')+1]
 	scanner := bufio.NewScanner(bytes.NewReader(raw))
 	scanner.Buffer(make([]byte, 0, 4096), maxLine)
 	previous := ""
@@ -280,82 +316,99 @@ func verify(raw, key []byte, instance string) ([]Line, error) {
 			return nil, ErrIntegrity
 		}
 	}
-	// A file without a trailing newline or with an unreadable line is a torn or
-	// tampered write; neither is evidence of a complete history.
-	if scanner.Err() != nil || len(lines) == 0 || len(raw) > 0 && raw[len(raw)-1] != '\n' {
+	if scanner.Err() != nil {
 		return nil, ErrIntegrity
 	}
 	return lines, nil
 }
 
-// History is every instance's verified journal, read together with the register.
+// History is every file's verified changes, read together with the register.
 type History struct {
 	registered
 	Entries []Line
-	// Files maps each instance to the SHA-256 of its verified file.
+	// Files maps each file's name to its SHA-256.
 	Files map[string]string
-	// Missing are the files the register names and the directory does not have.
-	Missing []string
 }
 
-// Unproven reports whether history is incomplete for this scope: a file is
-// missing, or a loss is on record and the scope has not been verified under the
-// approval that stands in for it.
+// Unproven reports whether history is incomplete for this scope: a loss is on
+// record, or the scope has not been verified under the approval that stands in for
+// the last one.
 func (h History) Unproven(scope string) bool {
-	return len(h.Missing) > 0 || h.Approval != "" && h.Opened(h.Approval, scope).IsZero()
+	return len(h.Lost) > 0 || h.Approval != "" && h.Opened(h.Approval, scope).IsZero()
 }
 
-// Load verifies the register and every instance's file under dir. Any
-// unreadable, foreign or unauthenticated file fails the whole load: a partial
-// history is not proof.
-func Load(dir string, key []byte) (History, error) {
+// Load verifies the register and every file under dir, and puts each new loss on
+// record. Any unreadable, foreign or unauthenticated file fails the whole load: a
+// partial history is not proof.
+func Load(dir string, key []byte) (h History, err error) {
 	if len(key) != keyBytes {
-		return History{}, ErrConfiguration
+		return h, ErrConfiguration
 	}
-	held, err := lock(dir, os.O_RDONLY, syscall.LOCK_SH)
-	if err != nil {
-		return History{}, err
-	}
-	defer held.Close()
-	return load(dir, key)
+	err = registering(dir, key, 0, func(b *book) error {
+		h, err = b.survey()
+		return err
+	})
+	return h, err
 }
 
-// load is Load for a caller that holds the register's lock.
-func load(dir string, key []byte) (History, error) {
-	names, err := os.ReadDir(dir)
+func (b *book) survey() (History, error) {
+	names, err := os.ReadDir(b.dir)
 	if err != nil {
 		return History{}, ErrUnavailable
 	}
-	h := History{Files: map[string]string{}}
+	h, found := History{Files: map[string]string{}}, map[string][]Line{}
 	for _, n := range names {
-		name := n.Name()
-		instance, ok := strings.CutSuffix(name, ".jsonl")
-		if !ok || !instancePattern.MatchString(instance) || !n.Type().IsRegular() {
+		name, ok := strings.CutSuffix(n.Name(), ".jsonl")
+		if !ok || !filePattern.MatchString(name) || !n.Type().IsRegular() {
 			return History{}, ErrIntegrity
 		}
-		raw, err := os.ReadFile(filepath.Join(dir, name))
+		if name == register {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(b.dir, n.Name()))
 		if err != nil {
 			return History{}, ErrUnavailable
 		}
-		lines, err := verify(raw, key, instance)
-		if err != nil {
+		if found[name], err = verify(raw, b.key, name); err != nil {
 			return History{}, err
 		}
-		if instance == register {
-			if h.registered, err = read(lines); err != nil {
-				return History{}, err
-			}
+		h.Files[name] = digest(raw)
+		if len(found[name]) > 0 {
+			h.Entries = append(h.Entries, found[name][1:]...)
+		}
+	}
+	for name := range b.positions {
+		if _, there := found[name]; !there {
+			found[name] = nil
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(found)) {
+		lines := found[name]
+		if b.accounts(name, lines) {
 			continue
 		}
-		h.Files[instance] = digest(raw)
-		h.Entries = append(h.Entries, lines[1:]...)
-	}
-	for instance := range h.members {
-		if h.Files[instance] == "" {
-			h.Missing = append(h.Missing, instance)
+		loss := Line{Kind: "loss", File: name}
+		if n := len(lines); n > 0 {
+			loss.Position = &Position{lines[n-1].Sequence, lines[n-1].MAC}
+		}
+		if err := b.add(loss); err != nil {
+			return History{}, err
 		}
 	}
-	sort.Strings(h.Missing)
-	sort.SliceStable(h.Entries, func(i, j int) bool { return h.Entries[i].RecordedAt.Before(h.Entries[j].RecordedAt) })
+	h.registered = b.registered
+	slices.SortStableFunc(h.Entries, func(x, y Line) int {
+		return cmp.Or(x.RecordedAt.Compare(y.RecordedAt), strings.Compare(x.Instance, y.Instance))
+	})
 	return h, nil
+}
+
+// accounts reports whether the register and the file agree. The file must hold the
+// line the register names, and may be one line ahead of it (Writer.write). A file
+// the register does not name was just begun, or is from before the register.
+func (b *book) accounts(name string, lines []Line) bool {
+	if at, named := b.positions[name]; named {
+		n := int64(len(lines))
+		return n >= at.Sequence && n <= at.Sequence+1 && lines[at.Sequence-1].MAC == at.MAC
+	}
+	return len(lines) == 0 || lines[0].Register == "" || lines[0].Register == b.Register && len(lines) == 1
 }

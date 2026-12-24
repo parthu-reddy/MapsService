@@ -32,9 +32,9 @@
   "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
  },
  {
-  "name": "missing_file_reads_as_whole",
+  "name": "recorded_loss_reads_as_whole",
   "file": "internal/securityjournal/journal.go",
-  "old": "return len(h.Missing) > 0 || ",
+  "old": "return len(h.Lost) > 0 || ",
   "new": "return ",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
@@ -45,12 +45,44 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestEveryInstancesFileIsNamed"
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
  },
  {
-  "name": "file_not_named_at_the_start",
+  "name": "lost_file_not_looked_for",
   "file": "internal/securityjournal/journal.go",
-  "old": "\tif err := w.enrol(); err != nil {\n\t\tw.file.Close()\n\t\treturn nil, err\n\t}\n",
+  "old": "\t\tif _, there := found[name]; !there {\n\t\t\tfound[name] = nil\n\t\t}\n",
+  "new": "\t\t_ = name\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "short_file_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "n >= at.Sequence && n <= at.Sequence+1 && lines[at.Sequence-1].MAC == at.MAC",
+  "new": "n <= at.Sequence+1 && (n < at.Sequence || lines[at.Sequence-1].MAC == at.MAC)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "other_file_of_that_name_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": " && lines[at.Sequence-1].MAC == at.MAC",
   "new": "",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
@@ -61,13 +93,13 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestTheRegisterIsVerifiedLikeEveryFile"
+  "expect": "TestAFileIsTheOneTheRegisterFollows"
  },
  {
-  "name": "file_not_named_before_a_change",
+  "name": "register_behind_its_files_accepted",
   "file": "internal/securityjournal/journal.go",
-  "old": "\tif err := w.enrol(); err != nil {\n\t\treturn err\n\t}\n\treturn w.append",
-  "new": "\treturn w.append",
+  "old": "n >= at.Sequence && n <= at.Sequence+1 && ",
+  "new": "n >= at.Sequence && ",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -77,13 +109,13 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestEveryInstancesFileIsNamed"
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
  },
  {
-  "name": "edge_takes_the_registers_name",
+  "name": "crash_before_the_position_is_a_loss",
   "file": "internal/securityjournal/journal.go",
-  "old": " || instance == register || ",
-  "new": " || ",
+  "old": "n <= at.Sequence+1",
+  "new": "n <= at.Sequence",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -93,7 +125,135 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestTheRegisterIsVerifiedLikeEveryFile"
+  "expect": "TestACrashBetweenAChangeAndItsPositionIsNoLoss"
+ },
+ {
+  "name": "unnamed_file_with_changes_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "lines[0].Register == b.Register && len(lines) == 1",
+  "new": "lines[0].Register == b.Register",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "new_file_of_a_crashed_edge_is_a_loss",
+  "file": "internal/securityjournal/journal.go",
+  "old": "lines[0].Register == b.Register && len(lines) == 1",
+  "new": "lines[0].Register == b.Register && len(lines) == 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestACrashBetweenAChangeAndItsPositionIsNoLoss"
+ },
+ {
+  "name": "file_of_another_register_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "lines[0].Register == b.Register && len(lines) == 1",
+  "new": "len(lines) >= 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "loss_not_recorded",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\t\tif err := b.add(loss); err != nil {",
+  "new": "\t\tif err := b.apply(loss); err != nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "position_not_recorded",
+  "file": "internal/securityjournal/journal.go",
+  "old": "return b.add(Line{Kind: \"position\", File: w.own.name, Position: &at})",
+  "new": "return b.apply(Line{Kind: \"position\", File: w.own.name, Position: &at})",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "writer_goes_on_in_a_lost_file",
+  "file": "internal/securityjournal/journal.go",
+  "old": "if w.own == nil || b.positions[w.own.name] != w.own.at {",
+  "new": "if w.own == nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestARunningEdgeGoesOnInAFileTheRegisterFollows"
+ },
+ {
+  "name": "starts_share_a_file",
+  "file": "internal/securityjournal/journal.go",
+  "old": "name := w.instance + \"-\" + hex.EncodeToString(part)",
+  "new": "name := w.instance + \"-\" + hex.EncodeToString(part[:0])",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestRoundTripAcrossInstancesAndReopen"
+ },
+ {
+  "name": "unfinished_line_stops_the_load",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\traw = raw[:bytes.LastIndexByte(raw, '\\n')+1]\n\tscanner",
+  "new": "\tscanner",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
  },
  {
   "name": "register_lines_in_an_edges_file",
@@ -109,10 +269,10 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestTheRegisterIsVerifiedLikeEveryFile"
+  "expect": "TestAFileIsTheOneTheRegisterFollows"
  },
  {
-  "name": "cut_register_line_blocks_every_start",
+  "name": "cut_register_line_stays",
   "file": "internal/securityjournal/register.go",
   "old": "held.Truncate(int64(whole)) != nil",
   "new": "whole < 0",
@@ -125,7 +285,7 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestTheRegisterIsVerifiedLikeEveryFile"
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
  },
  {
   "name": "register_written_without_its_lock",
@@ -141,12 +301,12 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestEdgesThatStartTogetherAreAllNamed"
+  "expect": "TestEdgesThatStartTogetherAreAllCovered"
  },
  {
-  "name": "approval_fits_every_journal",
+  "name": "approval_fits_every_state",
   "file": "internal/securityjournal/register.go",
-  "old": "if a.Register != h.Register {",
+  "old": "if a.Journal != b.State {",
   "new": "if false {",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
@@ -157,13 +317,45 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestEveryInstancesFileIsNamed"
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
  },
  {
-  "name": "approval_used_after_another",
+  "name": "approval_goes_on_after_a_loss",
   "file": "internal/securityjournal/register.go",
-  "old": "if a.SHA256 != h.Approval || len(h.Missing) > 0 {\n\t\t\t\treturn ErrSpent",
-  "new": "if len(h.Missing) > 0 {\n\t\t\t\treturn ErrSpent",
+  "old": "if a.SHA256 == b.Approval && len(b.Lost) == 0 {",
+  "new": "if a.SHA256 == b.Approval {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "loss_does_not_change_the_state",
+  "file": "internal/securityjournal/register.go",
+  "old": "r.State, r.Lost = line.MAC, append(r.Lost, line.File)",
+  "new": "r.Lost = append(r.Lost, line.File)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "gap_does_not_change_the_state",
+  "file": "internal/securityjournal/register.go",
+  "old": "r.State, r.Lost, r.Approval, r.Ledgers, r.opened = line.MAC, nil,",
+  "new": "r.State, r.Lost, r.Approval, r.Ledgers, r.opened = r.State, nil,",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -176,10 +368,10 @@
   "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
  },
  {
-  "name": "approval_used_after_a_loss",
+  "name": "approval_does_not_look_for_losses",
   "file": "internal/securityjournal/register.go",
-  "old": "if a.SHA256 != h.Approval || len(h.Missing) > 0 {\n\t\t\t\treturn ErrSpent",
-  "new": "if a.SHA256 != h.Approval {\n\t\t\t\treturn ErrSpent",
+  "old": "\t\tif _, err := b.survey(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif a.SHA256",
+  "new": "\t\tif a.SHA256",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -189,13 +381,13 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestEveryInstancesFileIsNamed"
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
  },
  {
-  "name": "approval_ignores_an_unknown_loss",
+  "name": "scope_opened_over_a_loss",
   "file": "internal/securityjournal/register.go",
-  "old": "if !slices.Contains(a.Missing, m) {",
-  "new": "if false && !slices.Contains(a.Missing, m) {",
+  "old": "if approval != b.Approval || len(b.Lost) > 0 {",
+  "new": "if approval != b.Approval {",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -205,29 +397,13 @@
    "./internal/securityrecovery",
    "./internal/securityjournal"
   ],
-  "expect": "TestEveryInstancesFileIsNamed"
- },
- {
-  "name": "scope_opened_over_a_missing_file",
-  "file": "internal/securityjournal/register.go",
-  "old": "if approval != h.Approval || len(h.Missing) > 0 {\n\t\t\treturn ErrSpent",
-  "new": "if approval != h.Approval {\n\t\t\treturn ErrSpent",
-  "command": [
-   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
-   "test",
-   "-p",
-   "2",
-   "-count=1",
-   "./internal/securityrecovery",
-   "./internal/securityjournal"
-  ],
-  "expect": "TestEveryInstancesFileIsNamed"
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
  },
  {
   "name": "scope_opened_under_an_earlier_approval",
   "file": "internal/securityjournal/register.go",
-  "old": "if approval != h.Approval || len(h.Missing) > 0 {\n\t\t\treturn ErrSpent",
-  "new": "if len(h.Missing) > 0 {\n\t\t\treturn ErrSpent",
+  "old": "if approval != b.Approval || len(b.Lost) > 0 {",
+  "new": "if len(b.Lost) > 0 {",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -338,7 +514,7 @@
  {
   "name": "approval_without_a_journal",
   "file": "internal/securityrecovery/reapprove.go",
-  "old": " || a.Journal.Register == \"\"",
+  "old": " || a.Journal == \"\"",
   "new": "",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
@@ -466,8 +642,8 @@
  {
   "name": "spent_approval_goes_on",
   "file": "internal/securityrecovery/reapprove.go",
-  "old": "Missing: r.Approval.Journal.Missing}); err != nil {",
-  "new": "Missing: r.Approval.Journal.Missing}); err != nil && r.Journal == nil {",
+  "old": "Journal: r.Approval.Journal}); err != nil {",
+  "new": "Journal: r.Approval.Journal}); err != nil && r.Journal == nil {",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
@@ -624,7 +800,7 @@
  {
   "name": "failed_read_is_a_plan",
   "file": "scripts/recovery/reapprove.py",
-  "old": "if failed or not all(values.get(k) for k in ('plan', 'register', 'files')):",
+  "old": "if failed or not all(values.get(k) for k in ('plan', 'register')):",
   "new": "if False:",
   "command": [
    "python3",
@@ -637,10 +813,10 @@
   "expect": "test_an_unread_ledger_is_not_an_empty_plan"
  },
  {
-  "name": "lost_file_not_in_the_plan",
+  "name": "plan_ignores_a_loss",
   "file": "scripts/recovery/reapprove.py",
-  "old": "missing=sorted(members - ",
-  "new": "missing=sorted(set() - ",
+  "old": "in ('genesis', 'loss', 'gap')",
+  "new": "in ('genesis', 'gap')",
   "command": [
    "python3",
    "-m",
@@ -649,7 +825,22 @@
    "tests.deploy.test_staging_restore",
    "tests.deploy.test_p15_recovery_record"
   ],
-  "expect": "test_the_plan_names_its_journal_and_the_files_that_are_gone"
+  "expect": "test_the_plan_names_the_state_of_its_journal"
+ },
+ {
+  "name": "unfinished_register_line_in_the_plan",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "register[:register.rfind('\\n')+1].splitlines()",
+  "new": "register.splitlines()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_the_plan_names_the_state_of_its_journal"
  },
  {
   "name": "plan_without_a_journal",

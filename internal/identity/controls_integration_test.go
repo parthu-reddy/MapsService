@@ -19,6 +19,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -680,7 +681,7 @@ func TestNativeMutationControls(t *testing.T) {
 		if grants(lost) != 0 || count("permission_events", lost) != events+1 {
 			t.Fatal("lost revoke was not replayed")
 		}
-		if rep := r.Reports(); len(rep) != 1 || rep[0].Replayed != 1 || rep[0].AlreadyApplied != 1 || rep[0].JournalFiles["edge-fixture"] == "" {
+		if rep := r.Reports(); len(rep) != 1 || rep[0].Replayed != 1 || rep[0].AlreadyApplied != 1 || len(rep[0].JournalFiles) != 1 {
 			t.Fatal("reconciliation report", rep)
 		}
 		var watermark, epoch int64
@@ -801,7 +802,7 @@ func TestNativeMutationControls(t *testing.T) {
 				return object{"schema": "spatial", "id": id, "kind": "area", "revision": 1, "grantee": party(subject), "permissions": []string{"read"}, "by": party(ownerSubject), "decision": decision}
 			}
 			value := object{"schema_version": 1, "created_at": time.Now(), "expires_at": time.Now().Add(time.Hour), "scopes": []string{"areas"},
-				"journal": object{"register": h.Register, "missing": h.Missing}, "ledgers": object{"spatial": object{"events": events, "sha256": digest}}, "accounts": accounts, "items": []object{item(other, "keep"), item(viewer, "close")}}
+				"journal": h.State, "ledgers": object{"spatial": object{"events": events, "sha256": digest}}, "accounts": accounts, "items": []object{item(other, "keep"), item(viewer, "close")}}
 			change(value)
 			statement, _ := json.Marshal(value)
 			sum := sha512.Sum512(statement)
@@ -855,7 +856,7 @@ func TestNativeMutationControls(t *testing.T) {
 			"an approved account left out": {func(v object) { v["accounts"] = v["accounts"].([]object)[1:] }, securityrecovery.ErrUnreviewed},
 			"another role than now":        {func(v object) { v["accounts"].([]object)[0]["role"] = "viewer" }, securityrecovery.ErrUnreviewed},
 			"another database":             {func(v object) { v["ledgers"].(object)["spatial"].(object)["events"] = 1 }, securityrecovery.ErrLedger},
-			"another journal":              {func(v object) { v["journal"].(object)["register"] = "other" }, securityjournal.ErrSpent},
+			"another journal":              {func(v object) { v["journal"] = "other" }, securityjournal.ErrSpent},
 			"no ledger":                    {func(v object) { v["ledgers"] = object{} }, securityrecovery.ErrLedger},
 			"expired": {func(v object) {
 				v["created_at"], v["expires_at"] = time.Now().Add(-2*time.Hour), time.Now().Add(-time.Hour)
@@ -983,16 +984,40 @@ func TestNativeMutationControls(t *testing.T) {
 		if e := s.Grant(ctx, owner, later, 1, c.Issuer, other, []string{"read"}); e != nil {
 			t.Fatal(e)
 		}
+		exec(t, `CREATE SCHEMA t2`)
+		defer exec(t, `DROP SCHEMA t2 CASCADE`)
+		for _, n := range ledger {
+			exec(t, `CREATE TABLE t2.`+n+` AS SELECT * FROM spatial.`+n)
+		}
 		access.UseSecurityJournal(second)
 		revoke(later, viewer)
 		if e := automatic(recoveryfence.Areas); e != nil {
 			t.Fatal("a whole journal of two edges", e)
 		}
-		if e := os.Remove(dir + "/edge-2.jsonl"); e != nil {
+		lost, _ := filepath.Glob(dir + "/edge-2*.jsonl")
+		if len(lost) != 1 {
+			t.Fatal(lost)
+		}
+		if e := os.Remove(lost[0]); e != nil {
 			t.Fatal(e)
 		}
-		if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
-			t.Error("a journal without one edge's file passes as whole", e)
+		// The edge starts again under its own name before anybody checks, and the copy
+		// from before its change is restored. The scope stays closed.
+		second.Close()
+		again, e := securityjournal.Open(dir, "edge-2", journalKey)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer again.Close()
+		sql := `BEGIN; SET LOCAL session_replication_role=replica;`
+		for _, n := range ledger {
+			sql += `DELETE FROM spatial.` + n + `; INSERT INTO spatial.` + n + ` SELECT * FROM t2.` + n + `;`
+		}
+		exec(t, sql+`COMMIT`)
+		for range 2 {
+			if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
+				t.Error("a journal without one edge's file passes as whole", e)
+			}
 		}
 	})
 	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark")

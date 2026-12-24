@@ -9,7 +9,7 @@ are written out here. "Isolated" means an owned copy of the server stack on the 
 
 | Procedure | Result | What is missing |
 |---|---|---|
-| XC-T020 | Not accepted by the ledger owner yet. The isolated drill passes with the rules of 24 December, 09:20 IST | The ledger owner's new review |
+| XC-T020 | Not accepted by the ledger owner yet. The isolated drill passes with the rules of 24 December, 09:45 IST | The ledger owner's new review |
 | P15-T011 | **Every step passed at fixture size**: useful service back 217 s after the declared loss (limit 14400 s) | The time to bring back the real map data, search and routing files. Fixtures cannot show it |
 | P15-T031 | Not accepted by the ledger owner yet. The isolated drill passes, step 5 included | Control withdrawal needs a product route, or the user's decision to leave it out of scope. The ledger owner's new review. The live run needs the user's yes, their approval key and a release |
 | P15-T008 | No private data in any log or metric, isolated or live | The user has not adopted a retention policy, which is the precondition |
@@ -111,24 +111,27 @@ through its own domain. The rules that hold (guide: `docs/development/RECOVERY-S
 
 - An approval opens the reviewed database only. Later work counts only when it was done after its own scope had been reopened.
 - What the journal holds is applied again on every start, with an approval too.
-- The journal names every edge's file. A missing one is lost history.
-- An approval names its journal. It ends with the next loss of history or the next approval.
+- The journal's register holds how far every edge's file goes. A file or a register that does not match is lost history, whatever started
+  since. Each start has a file of its own. Every state against every kind of start is in the guide's table and in one table test.
+- An approval names one state of the journal. It ends with the next loss of history or the next approval.
 - A later approval stands in for all history before it.
 
-- **Database cases:** `make controls-test` run 20261224T034456Z passed, 12 of 12, with `ASignedApprovalStandsInForLostHistory`. Each
+- **Database cases:** `make controls-test` run 20261224T041123Z passed, 12 of 12, with `ASignedApprovalStandsInForLostHistory`. Each
   rule's test was seen failing without the rule.
-- **Drill:** `fence` run 20261224T035042Z passed at its first attempt with these rules, on two edges. It ran on the files of the commit
+- **Drill:** `fence` run 20261224T041408Z passed at its first attempt with these rules, on two edges. It ran on the files of the commit
   that adds this line, before they were committed (the receipt names the commit before):
   - Without the journal, 14 protected paths, plain and conditional, stayed closed for 13.8 s (24 refusals, all `journal_coverage`).
   - The plan listed 5 open items and 7 accounts, all set to close. A signed list with one account missing opened nothing
     (`approval_incomplete`) and changed no ledger.
-  - The full list closed 3 items (the viewer's grant and both notes) and kept 2. All 8 scopes opened by `reapproval`, 3.1 s after
+  - The full list closed 3 items (the viewer's grant and both notes) and kept 2. All 8 scopes opened by `reapproval`, 3.0 s after
     the start request. Two edges closed each item once.
   - Old sessions were dead. After new sign-ins the viewer got 404, the kept grant worked, both notes were gone from the public
     answers, and an export waiting since before the loss was refused.
   - A restart without the approval opened by `history` and added no event.
-  - T0 was restored again and Variant A passed as before. Useful service was back 81 s after the incident, approval included.
-- **Planted faults:** 55 of 55 caught for the approval and the journal (`p15_reapproval.json`). The 33 of the older specification were caught
+  - The file with the changes was removed and the same two containers restarted: closed for 12 s (24 refusals, all `journal_coverage`).
+    With the journal put back, all 8 scopes opened and no event was added.
+  - T0 was restored again and Variant A passed as before. Useful service was back 80 s after the incident, approval included.
+- **Planted faults:** 67 of 67 caught for the approval and the journal (`p15_reapproval.json`). The 33 of the older specification were caught
   before these rules and not run again; its files did not change.
 
 ## P15-T031 and XC-T020 by original assertion
@@ -144,13 +147,13 @@ this folder's own reading, and the review decides.
 | Old sessions and credentials end; sign-in alone revives nothing | Shown | Ended by both restores; checked after the approval and after Variant A. IdentityService's own session list is not touched |
 | Only verified scopes reopen; a repeat changes nothing | Shown | Second reconciliation and the restart after the approval added no event |
 | Variant B needs explicit approval with current authority; what is unresolved stays closed | Shown | The approval steps above. The signer was a throwaway key, not the user. An item that is not kept is revoked or withdrawn; a scope that is not fully listed stays closed |
-| Evidence of lost updates, restore point, checksums, scope timing, probes; separate times | Shown | Receipt 20261224T035042Z: loss 0.9 s, database restore 4.4 s, reconciliation 0.9 s, approval 30.4 s, useful service 81.2 s |
+| Evidence of lost updates, restore point, checksums, scope timing, probes; separate times | Shown | Receipt 20261224T041408Z: loss 1.3 s, database restore 4.3 s, reconciliation 0.8 s, approval 29.2 s, useful service 79.7 s |
 
 | XC-T020 assertion | Result | Evidence and limit |
 |---|---|---|
 | No stale grant or withdrawal opens anything; unknown history needs ended credentials and approval; public map independent | Shown | As above, now including the approval branch |
 | Public, editor, revoked and saved-road-note journeys after the restore | Shown | After the approval, after Variant A and in normal mode |
-| Measured loss and recovery time meet the adopted limits, or fail explicitly | Shown for the drill | 0.9 s and 81.2 s against 3900 s and 14400 s. On the server the loss limit is not met today (hourly backup off, R2) |
+| Measured loss and recovery time meet the adopted limits, or fail explicitly | Shown for the drill | 1.3 s and 79.7 s against 3900 s and 14400 s. On the server the loss limit is not met today (hourly backup off, R2) |
 
 ## P15-T008
 
@@ -239,6 +242,9 @@ Read from their original texts and human-task files. Nothing was run for them.
 | controls-test 20261224T033559Z | failed as intended: new cases run without their rules |
 | controls-test 20261224T034456Z | passed, 12 of 12, with the rules |
 | fence 20261224T035042Z | passed, with the rules, at its first attempt; 64% memory free |
+| controls-test 20261224T040249Z | failed as intended: a new case run without its rule |
+| controls-test 20261224T041123Z | passed, 12 of 12, with the positions in the register |
+| fence 20261224T041408Z | passed, with the restart after a lost file, at its first attempt; 62% memory free |
 | planted defects | 34 of 34 caught (`mutate.py tests/deploy/mutations/p15_recovery.json`) |
 
 One product behaviour to know: soon after IdentityService starts, a sign-in can fail with 503 and work on the next try. It was
@@ -250,6 +256,8 @@ seen on this Mac, which was under load for part of the night; it was not measure
 |---|---|
 | `isolated-recovery/20261223T231307Z-fence/receipt.json` | `6fc046320333f26cc0ce22b551755827af919d33cec9ae1f160ba0bbf5c019a8` |
 | `isolated-recovery/20261224T030717Z-fence/receipt.json` | `358fa5acf934afee095620fe85c3c3768779b4468f4184d0abf7af4a0e1a0725` |
+| `isolated-recovery/20261224T041408Z-fence/receipt.json` | `7961f0139c52fdfd81e81439a85ff3c88d5e2a6eac701cbf99a701519a763ae1` |
+| `../P05/controls-runs/20261224T041123.193605Z/report.json` | `195b19b7fd218b6425e6d0424535ddb5bdfaef5d0d816a4859d616922a4c7ff1` |
 | `isolated-recovery/20261224T035042Z-fence/receipt.json` | `f03f872f07a207dab8bfc2cc760366e258a5822e25d16ea545877975101e9306` |
 | `../P05/controls-runs/20261224T034456.738796Z/report.json` | `f7cb23d0105577ffd9a585ce3ec9d08983b91faa0f5b17bebf0218b071dc292a` |
 | `../P05/controls-runs/20261224T030415.689046Z/report.json` | `de5fb4d1eea7e36307b472bad0fee183678578ddc7c58b65dbedd2b763cbe439` |

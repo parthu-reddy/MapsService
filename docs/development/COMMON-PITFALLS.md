@@ -6252,4 +6252,6 @@ Prevention rules:
 - Give a one-time decision an end. It names the journal it was made for, and the next loss or the next decision ends it.
 - Test it a second time: the same copy again, an earlier and a later copy, one scope open and the others not, and a second edge.
 - Use what history there is, also when a decision stands in for the rest.
-- A set of files needs a list of its members, kept in one place all writers lock. A missing member is then visible.
+- A set of files needs a list of its members and how far each goes, kept in one place all writers lock. A missing or older member is then visible.
+- A start must not create or reopen what a check looks for. Give each start its own file, and record a loss before going on.
+- Write every state against every kind of start as one table test, the healthy ones too, before fixing the case that was found.

@@ -266,29 +266,27 @@ exec 9>"$dir/.backup.lock"; flock -w 600 9 || { echo backup_lock_timeout >&2; ex
 work=$(mktemp -d "$dir/.upload.XXXXXX"); trap 'rm -rf "$work"' EXIT
 stamp=$(date -u +%Y%m%dT%H%M%SZ); dump=maps-$stamp.dump; journal=journal-$stamp.tar
 $C exec -T database pg_dump -U maps_bootstrap -d maps -Fc </dev/null > "$work/$dump"
-# The edge may be appending. Its loader refuses the whole history over one line without a newline, and a line is only
-# acknowledged once it is complete on disk, so an unfinished last line is left out.
+# A crash can leave an unfinished last line. A change is only acknowledged once its line is complete on disk, so that is left out.
 python3 - "$(docker volume inspect --format '{{.Mountpoint}}' __VOLUME__)" "$work/journal" <<'PY'
+import fcntl
 import os
 import sys
 
 source, copy = sys.argv[1:3]
 os.mkdir(copy)
 kept = 0
-
-def whole_lines(name):
-    with open(os.path.join(source, name), 'rb') as handle:
-        raw = handle.read()
-    return raw[:raw.rfind(b'\n') + 1]
-
-# The register names every edge's file. It is read before the files are listed, so it never names one this copy lacks.
-register = 'register.jsonl'
-named = whole_lines(register) if os.path.exists(os.path.join(source, register)) else b''
+# Every change to the journal holds the register's lock, so this copy is one moment of all its files.
+register = os.path.join(source, 'register.jsonl')
+if os.path.exists(register):
+    held = open(register, 'rb')
+    fcntl.flock(held, fcntl.LOCK_SH)
 for name in sorted(os.listdir(source)):
     path = os.path.join(source, name)
     if not name.endswith('.jsonl'):
         continue
-    raw = named if name == register else whole_lines(name)
+    with open(path, 'rb') as handle:
+        raw = handle.read()
+    raw = raw[:raw.rfind(b'\n') + 1]
     if not raw:
         continue
     target = os.path.join(copy, name)

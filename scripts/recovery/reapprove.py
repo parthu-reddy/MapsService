@@ -16,7 +16,7 @@ config/operator/recovery-approver.pub, which the user provides; this tool never 
 
 The edge does the deciding (internal/securityrecovery/reapprove.go): it accepts the list only with that signature, for
 LIFE after signing, only when it covers every open grant, publication and account of that exact database, and only until
-history is lost again: it names the journal it was made for.
+history is lost again: it names the state of the journal it was made for.
 """
 import argparse
 import base64
@@ -86,14 +86,12 @@ done
 # The journal of the lost history is the one the fenced edge has begun. The approval holds for this one only.
 register=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j:ro "$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))" \
   -c 'cat /j/register.jsonl' 2>/dev/null | base64 | tr -d '\n') || fail journal_missing
-files=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j:ro "$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))" -c 'ls /j' | base64 | tr -d '\n') || fail journal_missing
 plan=$($C exec -T database psql -X -q -At -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps 2>/dev/null <<'SQL' | base64 | tr -d '\n'
 __PLAN_SQL__
 SQL
 ) || fail query
 echo "plan=$plan"
 echo "register=$register"
-echo "files=$files"
 """
 
 
@@ -101,22 +99,26 @@ class Refused(Exception):
     pass
 
 
-def read_journal(register, files):
-    """Which journal the approval is for, and which of its files are missing. The edge checks both, with the journal's key."""
-    rows = [json.loads(line) for line in register.splitlines()]
-    members = set()
-    for row in rows:
-        members = set(row.get('members', ())) | (set() if row['kind'] == 'gap' else members)
-    return dict(register=rows[0]['mac'], missing=sorted(members - {name.removesuffix('.jsonl') for name in files.split()}))
+def read_journal(register):
+    """The state of the journal the approval is for, and the files with a loss on record. The fenced edge found and wrote
+    the losses; it checks the state again, with the journal's key."""
+    state, lost = '', []
+    for row in map(json.loads, register[:register.rfind('\n')+1].splitlines()):
+        if row['kind'] in ('genesis', 'loss', 'gap'):
+            state, lost = row['mac'], [*lost, row['file']] if row['kind'] == 'loss' else []
+    if not state:
+        raise Refused('the journal is empty: start the edge fenced once, then plan')
+    return state, lost
 
 
 def read_plan(text):
     """The plan from the script's output: the journal, the two ledgers, every account, and every item set to close."""
     values, failed, _ = staging_restore.lines(text)
-    if failed or not all(values.get(k) for k in ('plan', 'register', 'files')):
+    if failed or not all(values.get(k) for k in ('plan', 'register')):
         raise Refused('the ledgers and the journal were not read: ' + (','.join(failed) or 'no answer'))
-    read, register, files = json.loads(base64.b64decode(values['plan'])), *(base64.b64decode(values[k]).decode() for k in ('register', 'files'))
-    plan = dict(journal=read_journal(register, files), ledgers={s: v['ledger'] for s, v in read.items()}, accounts=[a for v in read.values() for a in v['accounts']], items=[])
+    read = json.loads(base64.b64decode(values['plan']))
+    state, lost = read_journal(base64.b64decode(values['register']).decode())
+    plan = dict(journal=state, lost=lost, ledgers={s: v['ledger'] for s, v in read.items()}, accounts=[a for v in read.values() for a in v['accounts']], items=[])
     for ledger in read.values():
         for item in ledger['items']:
             plan['items'].append(dict(decision='close', name=item.pop('name'), closable=item['by'] is not None, **item))
@@ -201,8 +203,8 @@ def main(argv=None):
             text = remote.run(remote.load_target(), script, 'recovery_reapproval', 'plan', root=True, timeout=300, retain_stderr=False)
             plan = read_plan(text)
             private(path, json.dumps(plan, indent=1, ensure_ascii=False)+'\n')
-            if plan['journal']['missing']:
-                print(f"journal files missing: {', '.join(plan['journal']['missing'])}")
+            if plan['lost']:
+                print(f"journal files with a loss: {', '.join(plan['lost'])}")
             print(f"{len(plan['items'])} open grants and publications, all set to close, and {len(plan['accounts'])} approved accounts: {path.relative_to(ROOT)}")
             return 0
         plan = json.loads(args.plan.read_text())

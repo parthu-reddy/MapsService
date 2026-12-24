@@ -85,7 +85,7 @@ func TestApprovalIsBoundedAndComplete(t *testing.T) {
 	load := func(change func(map[string]any)) (*Approval, error) {
 		now := time.Now().UTC()
 		value := map[string]any{"schema_version": 1, "created_at": now, "expires_at": now.Add(time.Hour), "scopes": []string{"areas", "roads", "controls", "jobs"},
-			"journal": map[string]any{"register": "mac", "missing": []string{}}, "ledgers": map[string]any{}, "accounts": []any{}, "items": []any{}}
+			"journal": "state", "ledgers": map[string]any{}, "accounts": []any{}, "items": []any{}}
 		change(value)
 		statement, _ := json.Marshal(value)
 		raw, _ := json.Marshal(map[string]string{"statement": string(statement), "signature": s.sign(string(statement))})
@@ -115,7 +115,7 @@ func TestApprovalIsBoundedAndComplete(t *testing.T) {
 			undecided["decision"] = ""
 			v["items"] = []any{undecided}
 		},
-		"no journal named":       func(v map[string]any) { v["journal"] = map[string]any{} },
+		"no journal named":       func(v map[string]any) { v["journal"] = "" },
 		"another schema version": func(v map[string]any) { v["schema_version"] = 2 },
 	} {
 		if _, err := load(change); !errors.Is(err, ErrApproval) {
@@ -220,7 +220,7 @@ func lostLedger(t *testing.T, db *ledgerDB, a *Approval) *Reconciler {
 	if h, err := securityjournal.Load(dir, key); err != nil {
 		t.Fatal(err)
 	} else if a != nil {
-		a.Journal.Register = h.Register
+		a.Journal = h.State
 	}
 	return &Reconciler{Dir: dir, Key: key, Journal: w, Approval: a, Domains: []*Domain{{Schema: "spatial", Authority: access.Store{DB: db},
 		Scope: func(string) recoveryfence.Scope { return recoveryfence.Areas }}}}
@@ -323,7 +323,7 @@ func TestChangesSinceALossDoNotProveTheLostHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gap := securityjournal.Approved{SHA256: "approval", Register: h.Register, Ledgers: map[string]Ledger{"spatial": {Events: 7, SHA256: "reviewed"}}}
+	gap := securityjournal.Approved{SHA256: "approval", Journal: h.State, Ledgers: map[string]Ledger{"spatial": {Events: 7, SHA256: "reviewed"}}}
 	if r.Journal.Gap(gap) != nil || r.Journal.Reapproved("approval", "areas", time.Now()) != nil {
 		t.Fatal("not recorded")
 	}
@@ -348,11 +348,11 @@ func TestAnApprovalDoesNotReplaceTheJournalThatIsThere(t *testing.T) {
 	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrUnsupported) {
 		t.Fatal("a journaled change was passed over", err)
 	}
-	a.Journal.Register = "another journal"
+	r.Approval.digest, a.Journal = "approval 2", "another journal"
 	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, securityjournal.ErrSpent) || Kind(err) != "approval_spent" {
 		t.Fatal("an approval made for another journal", err)
 	}
-	if err := os.WriteFile(filepath.Join(r.Dir, "edge-2.jsonl"), []byte("x"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(r.Dir, "edge-2.jsonl"), []byte("x\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, securityjournal.ErrIntegrity) {
@@ -371,7 +371,7 @@ func TestTheOperatorCommandsFileLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(a.Scopes) != 4 || a.Ledgers["spatial"].Events != 7 || a.Journal.Register != "register-mac" || len(a.Journal.Missing) != 1 || len(a.Accounts) != 2 || a.Accounts[0].Role != "publisher" || len(a.Items) != 2 {
+	if len(a.Scopes) != 4 || a.Ledgers["spatial"].Events != 7 || a.Journal != "loss-mac" || len(a.Accounts) != 2 || a.Accounts[0].Role != "publisher" || len(a.Items) != 2 {
 		t.Fatalf("%+v", a)
 	}
 	grant, note := a.Items[0], a.Items[1]
