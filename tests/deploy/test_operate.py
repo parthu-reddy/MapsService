@@ -250,10 +250,8 @@ class Order(unittest.TestCase):
                 mock.patch.object(stack, 'remote_compose', side_effect=compose), \
                 mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES), \
                 mock.patch.object(stack, 'configure', record('configure', {'paths_changed': 0})), \
-                mock.patch.object(stack, 'secrets_vault', record('vault')), \
-                mock.patch.object(stack, 'secrets_certificates', record('certificates')), \
-                mock.patch.object(stack, 'ca_key_search', searched), \
-                mock.patch.object(stack, 'deliver_national', record('national')), \
+                mock.patch.multiple(stack, secrets_vault=record('vault'), secrets_certificates=record('certificates'),
+                                    ca_key_search=searched, deliver_national=record('national')), \
                 mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
                 mock.patch.object(stack, 'image_checks', return_value=pinned or {}), \
                 mock.patch.object(stack, 'status_checks', return_value=healthy or {}), \
