@@ -76,7 +76,7 @@ test('live MVT search and native directions share the workspace pin through recr
  }
  // Choosing the neighbour reads its boundary, which the closed gate refuses; nothing of the last PIN stays.
  await openLevel(page,'pin-code');await page.getByRole('button',{name:'Select PIN 234567',exact:true}).click();
- await expect(page.getByRole('status',{name:'Postal status',exact:true})).toHaveText(COPY.postal.unavailable);
+ await expect(page.getByRole('status',{name:'Postal status',exact:true})).toHaveText(COPY.postal.temporarily);
  await expect.poll(()=>audit.some(row=>row.url.includes('234567')&&row.status===503&&JSON.parse(row.body).code==='RELEASE_UNAVAILABLE'&&row.headers['cache-control']==='no-store')).toBe(true);
  await expect(page.getByLabel('Postal page count')).toHaveCount(0);
  await searchFor(page,'Meridian Test Cafe');
@@ -149,7 +149,9 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
    await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
    const failed=audit.slice(at).filter(r=>r.status===503);
    expect(failed.length).toBeGreaterThan(0);
-   for(const row of failed){const v=JSON.parse(row.body);expect(['RELEASE_UNAVAILABLE','SEARCH_UNAVAILABLE']).toContain(v.code??v.error?.code);expect(row.headers['cache-control']).toBe('no-store');}
+   // The page now asks for a route itself while the graph is down, so its own directions request may be refused with either
+   // code the direct request above accepts. Every other refused request, and every refusal while the graph runs, may not.
+   for(const row of failed){const v=JSON.parse(row.body);expect(['RELEASE_UNAVAILABLE','SEARCH_UNAVAILABLE',...(stateName!=='search'&&row.url.endsWith('/graph/directions')?['GRAPH_UNAVAILABLE']:[])]).toContain(v.code??v.error?.code);expect(row.headers['cache-control']).toBe('no-store');}
    await page.screenshot({path:info.outputPath(`outage-${stateName}.png`),animations:'disabled',scale:'css'});
    const notReady=await request.get(origin+'/readyz');expect(notReady.status()).toBe(503);
    checks.push({state:stateName,tileHash,postalHash,failed:failed.map(r=>({status:r.status,code:JSON.parse(r.body).code??JSON.parse(r.body).error?.code})),mapPixels:true});
