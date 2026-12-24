@@ -1,6 +1,6 @@
 # Handover: eight-hour soak (P14-T007) and 500 requests/s smoke (P14-T004)
 
-Updated 24 December 2026, 13:10 IST.
+Updated 24 December 2026, 14:25 IST.
 
 **The soak passed.** Run `20261223T225301Z` holds all 15 gates. It is collected, cleaned up and judged; S26 in
 [DECISIONS.md](DECISIONS.md) has every gate's result. **The server is free for other sessions.** Nothing of this run is left on it.
@@ -8,15 +8,16 @@ Updated 24 December 2026, 13:10 IST.
 ## Recorded
 
 The pass is in the ledger: 492 of 507 passed, 15 open. The user asked for the merge and the record on 24 December 2026. Both are on
-`claude/rerun-84-checks`, not on `main`, and nothing is pushed. The first attempt stopped on a stale file name in the recorder (S27).
+`main` since the ship of 24 December (`b18a57f7f`). The first attempt stopped on a stale file name in the recorder (S27).
 
 The raw rows are Git-ignored. Copies are in `evidence/P14/P14-T007/generator-runs/20261223T225301Z/` of two worktrees:
 `load-and-soak-07436b` (original) and `ux-phase-8-9-finish`. Keep at least one, or archive it, before removing either worktree.
 
-## Watch: Valhalla's memory
+## Open: Valhalla's memory reached its limit
 
-It rose about 5.8 MiB an hour from hour 2 to hour 8 and peaked at 1,858 of 2,048 MiB. That is inside the gate, but it had not levelled off.
-The cause is not known. If it kept rising under this load, it would reach its limit after about 40 more hours and routing would restart.
+After the load ended it jumped to 1,997 MiB, reached its 2,048 MiB limit and stayed close to it. Nothing was killed. A 3,072 MiB limit
+**was shipped on 24 December** (`b18a57f7f`); it gives room and does not stop the growth. Findings, the correction to S26 and what is left are in [VALHALLA-MEMORY.md](VALHALLA-MEMORY.md).
+A test to find the cause needs the user's yes.
 
 ## P14-T004: cannot pass on the live release
 

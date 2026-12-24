@@ -33,13 +33,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+sys.path.insert(0, str(ROOT/'scripts/national'))
 import stack_build  # noqa: E402
+import valhalla_serving  # noqa: E402
 
 CONFIG = ROOT/'config/deploy/national-services.json'
 OUT = ROOT/'.tools/deploy/oracle-staging/national-services'
 RECEIPTS = ROOT/'evidence/deploy/oracle-staging/national'
 DATA = '/opt/maps/data/national'
-MANIFEST = '/opt/maps/data/national.sha256'
+MANIFEST = '/opt/maps/data/national.sha256'  # written only after every file in it was verified on the VM
+WANTED = f'{MANIFEST}.wanted'  # what a push or check compares the files with
 RESERVE_BYTES = 8 << 30  # the VM keeps this much free on the data root after a push
 EARTH_RADIUS_M = 6371008.8
 ADJACENCY_ALGORITHM = 'exact-shared-segment-v1'  # internal/nationalrelease AdjacencyAlgorithm
@@ -218,8 +221,8 @@ def remove(target, paths, stage):
 def remote_state(target, shipment):
     """vm paths that are missing or differ on the VM, and files under DATA that the shipment does not list."""
     import remote
-    send(target, MANIFEST, manifest_text(shipment).encode())
-    out = remote.run(target, f'sha256sum -c {MANIFEST} 2>/dev/null | grep -v ": OK$" || true; echo "--extra--"; find {DATA} -type f | sort',
+    send(target, WANTED, manifest_text(shipment).encode())
+    out = remote.run(target, f'sha256sum -c {WANTED} 2>/dev/null | grep -v ": OK$" || true; echo "--extra--"; find {DATA} -type f | sort',
                      'national_services_push', 'verify', timeout=1200, root=True)
     failed, _, listed = out.partition('--extra--\n')
     bad = sorted({line.rsplit(': ', 1)[0] for line in failed.splitlines() if line.strip()})
@@ -261,11 +264,46 @@ def push(out=OUT):
             if process.wait() != 0:
                 raise Refused('the tar stream to the VM failed; run push again to resume')
         remote.run(target, f'chmod -R a+rX {DATA}', 'national_services_push', 'permissions', root=True)
-        bad, extra = remote_state(target, shipment)
-        if bad or extra:
-            raise Refused(f'{len(bad)} files still differ and {len(extra)} unlisted files remain after the push; run push again')
+        # Only these again: the running release service refuses its graph from the moment a pinned file is replaced until a
+        # deploy restarts it, and the other files were verified a moment ago.
+        lines = ''.join(f"{shipment['files'][vm]}  {vm}\n" for vm in bad)
+        # Each must be named as OK: a check that could not run says nothing.
+        said = remote.run(target, f"sha256sum -c - 2>/dev/null <<'LIST' || true\n{lines}LIST", 'national_services_push', 'verify_sent',
+                          timeout=1200, root=True).splitlines()
+        differ = {f'{vm}: OK' for vm in bad} - set(said)
+        if differ:
+            raise Refused(f'{len(differ)} files still differ after the push; run push again')
+    send(target, MANIFEST, manifest_text(shipment).encode())
     return dict(operation='national_services_push', files=len(shipment['files']), sent_bytes=sent, removed_unlisted=len(extra),
                 elapsed_seconds=round(time.monotonic()-started, 1))
+
+
+def restore_serving(earlier):
+    """For a rollback of the release image: make the serving file that its configuration (this text) pinned the current one again,
+    here and in the shipment. The image accepts only the file it was built with. Refuses before it changes anything."""
+    then, config = json.loads(earlier)['routing'], load_config(CONFIG)
+    now = config['routing']
+    if then['serving_sha256'] == now['serving_sha256']:
+        return
+    if then['build_sha256'] != now['build_sha256']:
+        raise Refused('the earlier release image was built for another routing graph')
+    serving = ROOT/now['serving_file']
+    copy = valhalla_serving.kept(then['serving_sha256'], serving)
+    if not copy.is_file() or sha256_file(copy) != then['serving_sha256']:
+        raise Refused(f'the serving file of the earlier release image is not at {copy}')
+    valhalla_serving.keep(serving)
+    serving.write_bytes(copy.read_bytes())
+    CONFIG.write_text(CONFIG.read_text().replace(now['serving_sha256'], then['serving_sha256']))
+    prepare()
+
+
+def deliver(target, out=OUT):
+    """For a deploy, just before it restarts services: send the files only when the VM's verified list is not this shipment's."""
+    import remote
+    shipment = json.loads((Path(out)/'shipment.json').read_text())
+    if remote.run(target, f'cat {MANIFEST} 2>/dev/null || true', 'national_services_push', 'listed', root=True) == manifest_text(shipment):
+        return None
+    return push(out)
 
 
 def check(out=OUT):

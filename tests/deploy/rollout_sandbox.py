@@ -146,6 +146,7 @@ class Sandbox:
         self.containers, self.events, self.faults = {}, [], []
         self.on_server, self.in_registry = True, False  # the pinned images, as after the registry's clean-up
         self.pulled = []
+        self.search = ['finished']  # what search says of its files, in turn; the last one stays
         self.fail = None  # a service whose start fails, or a maps-db action that does
         self.own_python, self.compiled = False, (None, None)
         self.ids = itertools.count(1)
@@ -196,7 +197,7 @@ class Sandbox:
         scripts = dict(
             docker=f'case " $* " in *" exec "*) cat >/dev/null;; esac\n{ask}{answer}',
             python3=f'[ -z "$OWN_PYTHON" ] || exec "{sys.executable}" -S "$@"\n{ask}[ "$code" = 0 ] || exec >&2\n{answer}',
-            flock='exit 0', systemctl='exit 0',
+            flock='exit 0', systemctl='exit 0', sleep='exit 0',
             paste='exec /usr/bin/paste "$@" -')  # BSD paste needs the file that GNU paste assumes
         for name, body in scripts.items():
             (bin_/name).write_text(f'#!/bin/bash\n{body}\n')
@@ -252,6 +253,10 @@ class Sandbox:
             return self.pull('tools', missing=False)
         if command == 'rm':
             return 0, ''
+        if command == 'exec' and rest == [self.containers['nominatim']['Id'], 'cat', stack.SEARCH_FILES]:
+            state = self.search.pop(0) if len(self.search) > 1 else self.search[0]
+            self.events.append(('search', state))
+            return 0, state + '\n'
         raise ValueError('unknown docker command')
 
     def pull(self, what, missing):

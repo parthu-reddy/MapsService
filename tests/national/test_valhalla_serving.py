@@ -75,6 +75,16 @@ class Derivation(unittest.TestCase):
 
 
 class PinnedServingFile(unittest.TestCase):
+    def test_write_keeps_the_file_it_replaces_for_a_rollback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            graph, out = Path(folder)/'graph', Path(folder)/'valhalla-serving.json'
+            graph.mkdir()
+            (graph/'valhalla.json').write_bytes((FIXTURES/'valhalla-native.json').read_bytes())
+            out.write_text('earlier')
+            valhalla_serving.write(graph, out)
+            sha = hashlib.sha256(b'earlier').hexdigest()
+            self.assertEqual(valhalla_serving.kept(sha, out).read_text(), 'earlier')
+
     def test_the_shipped_serving_file_is_the_derivation_of_the_pinned_graph(self):
         config = json.loads((ROOT/'config/deploy/national-services.json').read_text())['routing']
         graph, serving = ROOT/config['graph_directory'], ROOT/config['serving_file']

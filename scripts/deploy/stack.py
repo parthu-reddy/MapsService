@@ -420,6 +420,22 @@ SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 INPUTS_OVERRIDE = f'{SERVER_RUNTIME}/compose.inputs.json'
 
 
+SEARCH_FILES = '/tmp/search-files'  # deploy/nominatim-serve.sh writes it: loading, then finished or failed
+SEARCH_WAIT = 300  # seconds; 11.8 GB took 86 to 103 s on 24 December 2026
+# search_load waits until search has read its files into memory, SEARCH_WAIT at most, and says how that ended.
+SEARCH_LOAD = r"""search_load() {
+  local id from=$SECONDS state
+  id=$(__COMPOSE__ ps -q nominatim)
+  while state=$(docker exec "$id" cat __FILES__ 2>/dev/null) || state=absent
+    [ "$state" = loading ] || [ "$state" = absent ] && [ $((SECONDS - from)) -lt __WAIT__ ]; do sleep 2; done
+  echo "$state"
+}"""
+
+
+def search_load():
+    return SEARCH_LOAD.replace('__COMPOSE__', COMPOSE).replace('__FILES__', SEARCH_FILES).replace('__WAIT__', str(SEARCH_WAIT))
+
+
 UP_SCRIPT = r"""set -euo pipefail
 # One rollout at a time on the VM. On 3 Dec 2026 a failed `up` left containers created a minute before its own database
 # step, consistent with two overlapping runs; a second run now fails at once with a named cause instead.
@@ -443,6 +459,7 @@ start() {
   python3 __SERVICE_INPUTS__ label __INPUTS_OVERRIDE__ $C
   $C -f __INPUTS_OVERRIDE__ up --detach --pull never --wait --wait-timeout "$seconds" --no-deps "$@" 2>>__RUNTIME__/up-compose.log </dev/null
 }
+__SEARCH_LOAD__
 containers() { docker ps -a --no-trunc --filter label=com.docker.compose.project=__PROJECT__ --format '{{.Label "com.docker.compose.service"}} {{.ID}}' | sort; }
 before=$(containers)
 # Vault values are interpolated into SQL literals below; refuse anything but the 64-hex form vault_secrets.sh generates.
@@ -539,7 +556,13 @@ printf '%s\n' '__TOOLS_IMAGE__' > __TOOLS__/applied
 start 240 martin
 # Everything not started above, each service after the ones it calls.
 waves=$(python3 __SERVICE_INPUTS__ waves '__STARTED__' $C)
-while read -r wave; do start 300 $wave; done <<<"$waves"
+# What follows search (release, edge, gateway, proxy) waits until search has read its files: on 24 Dec 2026 that reading
+# kept the disk so busy that the new gateway stood still for 61 s with the old one already gone. The old ones serve until
+# then. However the load ends, the start goes on; the deploy's own check (search_loaded) judges it.
+while read -r wave; do
+  start 300 $wave
+  case " $wave " in *' nominatim '*) echo "search_files=$(search_load </dev/null)" ;; esac
+done <<<"$waves"
 # Boot order (see BOOT_UNIT). Installed and activated while this run holds the lock, so the unit's own start finds the
 # lock taken and returns at once; it only marks the unit active so that shutdown runs its ordered stop.
 unit=/etc/systemd/system/__BOOT_NAME__
@@ -594,7 +617,8 @@ def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     script = UP_SCRIPT
-    for name, value in dict(COMPOSE=COMPOSE, TOOLS=TOOLS, RUNTIME=SERVER_RUNTIME, BASEMAP=SERVER_BASEMAP, PROJECT=PROJECT,
+    for name, value in dict(SEARCH_LOAD=search_load(), COMPOSE=COMPOSE, TOOLS=TOOLS, RUNTIME=SERVER_RUNTIME,
+                            BASEMAP=SERVER_BASEMAP, PROJECT=PROJECT,
                             NATIONAL_MANIFEST=SERVER_NATIONAL_MANIFEST, SEARCH_MANIFEST=SERVER_SEARCH_MANIFEST,
                             SERVICE_INPUTS=SERVICE_INPUTS, INPUTS_OVERRIDE=INPUTS_OVERRIDE, PULL=PULL, TOOLS_IMAGE=tools_image,
                             STARTED='|'.join(STARTED_FIRST), BOOT_UNIT_B64=base64.b64encode(BOOT_UNIT.encode()).decode(),
@@ -725,10 +749,19 @@ def tools_image():
     return pins.reference('tools', found['tools'])
 
 
+def deliver_national(target):
+    """Changed routing, postal or type-ahead files reach the VM here and not earlier: from the moment a pinned file is replaced,
+    the running release service refuses its graph until `up` restarts it. A new one refuses to start without them."""
+    try:
+        return national_services.deliver(target)
+    except national_services.Refused as refusal:
+        raise CheckFailed(f'national_files: {refusal}') from None
+
+
 def up(config, target, images):
     """Start the pinned images. It makes no secrets pass: the caller has just made one (run_deploy, the `up` action)."""
     try:
-        output = remote.run(target, up_script(tools_image()), 'stack_up', 'compose_up', timeout=900, root=True,
+        output = remote.run(target, up_script(tools_image()), 'stack_up', 'compose_up', timeout=900 + SEARCH_WAIT, root=True,
                             retain_stderr=False)  # psql errors can echo a password; up-compose.log is the safe record
     except remote.RemoteError:
         print(f'diagnostics: {diagnostics(target, "up-failure")}', file=sys.stderr)
@@ -845,19 +878,12 @@ def expected_services():
     return names
 
 
-SEARCH_FILES = '/tmp/search-files'  # deploy/nominatim-serve.sh writes it: loading, then finished or failed
-SEARCH_WAIT = 300  # seconds; 11.4 GB took 103 s on 24 December 2026
-
-
 def search_loaded(target):
     """Wait until search has read its files into memory; returns (checks, detail). On 24 December 2026 the public checks
     ran meanwhile: the gateway, just started, took over the 2 s that the edge gives a TLS handshake, and three checks
     failed that passed minutes later. A failed load, or one that is not over in SEARCH_WAIT, fails the check."""
-    script = (f'id=$({COMPOSE} ps -q nominatim)\n'
-              f'while state=$(docker exec "$id" cat {SEARCH_FILES} 2>/dev/null) || state=absent\n'
-              f'  [ "$state" = loading ] || [ "$state" = absent ] && [ "$SECONDS" -lt {SEARCH_WAIT} ]; do sleep 2; done\n'
-              'echo "$state"')
-    state = remote.run(target, script, 'stack_search', 'files_loaded', timeout=SEARCH_WAIT + 60, root=True).strip()
+    state = remote.run(target, search_load() + '\nsearch_load', 'stack_search', 'files_loaded', timeout=SEARCH_WAIT + 60,
+                       root=True).strip()
     return {'search_loaded': state == 'finished'}, {'search_files': state}
 
 
@@ -1375,10 +1401,19 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
         if rollback:
             earlier = operate.previous_pin(rollback)
             try:
-                pins.parse(rollback, earlier)
+                pin = pins.parse(rollback, earlier)
             except pins.PinError as failure:
                 reason = str(failure).removeprefix(f'{rollback}: ')
                 raise CheckFailed(f'rollback_unavailable:{rollback}: the earlier pin is refused, {reason}') from None
+            if rollback == 'release':
+                shown = subprocess.run(['git', 'show', f"{pin['commit']}:config/deploy/national-services.json"], cwd=ROOT,
+                                       capture_output=True, text=True)
+                try:
+                    if shown.returncode:
+                        raise national_services.Refused('its commit is not in this checkout')
+                    national_services.restore_serving(shown.stdout)
+                except national_services.Refused as refusal:
+                    raise CheckFailed(f'rollback_unavailable:release: {refusal}') from None
             (pins.PINS/f'{rollback}.env').write_text(earlier)
             images = pins.compose_images()
         _, failures = pins.load()
@@ -1416,6 +1451,8 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
             stages['pull'] = 'done' if pulled else 'reused'
         with timings.part('ca_key_search_wait'):
             ca_key_copies = search.result()  # a refusal stops the deploy before anything decides on `up`
+    with timings.part('national_files'):
+        deliver_national(target)
     with timings.part('up'):
         pinned = image_checks(running_images(target), images)
         healthy = status_checks(services(target))

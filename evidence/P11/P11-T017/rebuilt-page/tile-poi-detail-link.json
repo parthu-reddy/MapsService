@@ -1,0 +1,502 @@
+{
+  "chromium-android-emulated": {
+    "id": "osm:node:11962616017",
+    "listed": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": 255.883
+    },
+    "detail": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": null
+    },
+    "release": {
+      "release_id": "9cef3635-5077-44b6-a7c4-1f8bcff9e4fe",
+      "index_release": "sha256:9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "source_id": "osm-india-261018-nominatim",
+      "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+      "prepared_sha256": "9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "coverage_release_id": "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176",
+      "source_effective_at": null,
+      "production_admitted": false
+    },
+    "release_set": "52fd58579d65eb1e2c405ea4ec6f4fad8e61e70c52b3a74410c6a6c24a51335d",
+    "tile": {
+      "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11724/7596.mvt",
+      "properties": {
+        "name": "The Living Room",
+        "osm_id": "11962616017",
+        "osm_type": "node",
+        "class": "amenity:cafe",
+        "feature_ref": "osm:node:11962616017"
+      },
+      "at": [
+        339,
+        1794
+      ],
+      "expected": [
+        339.22132650762796,
+        1793.7501863464713
+      ]
+    }
+  },
+  "chromium-desktop": {
+    "id": "osm:node:11962616017",
+    "listed": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": 254.341
+    },
+    "detail": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": null
+    },
+    "release": {
+      "release_id": "9cef3635-5077-44b6-a7c4-1f8bcff9e4fe",
+      "index_release": "sha256:9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "source_id": "osm-india-261018-nominatim",
+      "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+      "prepared_sha256": "9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "coverage_release_id": "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176",
+      "source_effective_at": null,
+      "production_admitted": false
+    },
+    "release_set": "52fd58579d65eb1e2c405ea4ec6f4fad8e61e70c52b3a74410c6a6c24a51335d",
+    "tile": {
+      "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11724/7596.mvt",
+      "properties": {
+        "name": "The Living Room",
+        "osm_id": "11962616017",
+        "osm_type": "node",
+        "class": "amenity:cafe",
+        "feature_ref": "osm:node:11962616017"
+      },
+      "at": [
+        339,
+        1794
+      ],
+      "expected": [
+        339.22132650762796,
+        1793.7501863464713
+      ]
+    }
+  },
+  "firefox-desktop": {
+    "id": "osm:node:11962616017",
+    "listed": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": 254.341
+    },
+    "detail": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": null
+    },
+    "release": {
+      "release_id": "9cef3635-5077-44b6-a7c4-1f8bcff9e4fe",
+      "index_release": "sha256:9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "source_id": "osm-india-261018-nominatim",
+      "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+      "prepared_sha256": "9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "coverage_release_id": "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176",
+      "source_effective_at": null,
+      "production_admitted": false
+    },
+    "release_set": "52fd58579d65eb1e2c405ea4ec6f4fad8e61e70c52b3a74410c6a6c24a51335d",
+    "tile": {
+      "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11724/7596.mvt",
+      "properties": {
+        "name": "The Living Room",
+        "osm_id": "11962616017",
+        "osm_type": "node",
+        "class": "amenity:cafe",
+        "feature_ref": "osm:node:11962616017"
+      },
+      "at": [
+        339,
+        1794
+      ],
+      "expected": [
+        339.22132650762796,
+        1793.7501863464713
+      ]
+    }
+  },
+  "webkit-desktop": {
+    "id": "osm:node:11962616017",
+    "listed": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": 254.341
+    },
+    "detail": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": null
+    },
+    "release": {
+      "release_id": "9cef3635-5077-44b6-a7c4-1f8bcff9e4fe",
+      "index_release": "sha256:9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "source_id": "osm-india-261018-nominatim",
+      "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+      "prepared_sha256": "9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "coverage_release_id": "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176",
+      "source_effective_at": null,
+      "production_admitted": false
+    },
+    "release_set": "52fd58579d65eb1e2c405ea4ec6f4fad8e61e70c52b3a74410c6a6c24a51335d",
+    "tile": {
+      "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11724/7596.mvt",
+      "properties": {
+        "name": "The Living Room",
+        "osm_id": "11962616017",
+        "osm_type": "node",
+        "class": "amenity:cafe",
+        "feature_ref": "osm:node:11962616017"
+      },
+      "at": [
+        339,
+        1794
+      ],
+      "expected": [
+        339.22132650762796,
+        1793.7501863464713
+      ]
+    }
+  },
+  "webkit-ios-emulated": {
+    "id": "osm:node:11962616017",
+    "listed": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": 165.308
+    },
+    "detail": {
+      "label": {
+        "text": "The Living Room, 1st Cross Road, Ashok Nagar, Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India",
+        "language": null,
+        "basis": "openstreetmap_nominatim_display_name"
+      },
+      "id": "osm:node:11962616017",
+      "osm_type": "node",
+      "osm_id": "11962616017",
+      "name": "The Living Room",
+      "category": "amenity:cafe",
+      "names": {},
+      "address": {
+        "addr:city": "Bengaluru",
+        "addr:city_district": "Bengaluru Central City Corporation",
+        "addr:country": "India",
+        "addr:county": "Bangalore North",
+        "addr:district": "Bengaluru Urban",
+        "addr:postcode": "560025",
+        "addr:state": "Karnataka",
+        "addr:street": "1st Cross Road",
+        "addr:suburb": "Ashokanagar"
+      },
+      "geometry": {
+        "coordinates": [
+          77.6092416,
+          12.9737711
+        ],
+        "type": "Point"
+      },
+      "geometry_status": "available",
+      "supported_coverage": true,
+      "distance_m": null
+    },
+    "release": {
+      "release_id": "9cef3635-5077-44b6-a7c4-1f8bcff9e4fe",
+      "index_release": "sha256:9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "source_id": "osm-india-261018-nominatim",
+      "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+      "prepared_sha256": "9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
+      "coverage_release_id": "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176",
+      "source_effective_at": null,
+      "production_admitted": false
+    },
+    "release_set": "52fd58579d65eb1e2c405ea4ec6f4fad8e61e70c52b3a74410c6a6c24a51335d",
+    "tile": {
+      "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11724/7596.mvt",
+      "properties": {
+        "name": "The Living Room",
+        "osm_id": "11962616017",
+        "osm_type": "node",
+        "class": "amenity:cafe",
+        "feature_ref": "osm:node:11962616017"
+      },
+      "at": [
+        339,
+        1794
+      ],
+      "expected": [
+        339.22132650762796,
+        1793.7501863464713
+      ]
+    }
+  }
+}

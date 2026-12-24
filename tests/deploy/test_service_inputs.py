@@ -155,12 +155,29 @@ class Rollout(Rolled):
         starts = box.events
         self.assertEqual(starts[:5], [('up', ('secrets-init',)), ('up', ('database',)), ('database', 'bootstrap'),
                                       ('database', 'migrate'), ('up', ('martin',))])
-        ready, waves = {'secrets-init', 'database', 'martin'}, [names for _, names in starts[5:]]
+        ready, waves = {'secrets-init', 'database', 'martin'}, [names for what, names in starts[5:] if what == 'up']
         for names in waves:
             for name in names:
                 self.assertLessEqual(follows.get(name, set()), ready, name)
             ready |= set(names)
         self.assertEqual(sorted(name for names in waves for name in names), sorted(ALL - {'secrets-init', 'database', 'martin'}))
+
+    def test_what_follows_search_restarts_only_when_its_files_are_loaded(self):
+        # 24 Dec 2026: the new gateway stood still for 61 s, until search had read its 11.8 GB, and the map was away meanwhile.
+        # The old release service, edge, gateway and proxy now go on serving until the load is over.
+        for states in (['loading', 'loading', 'finished'], ['loading', 'failed']):
+            with self.subTest(states):
+                box = self.box()
+                box.search = list(states)
+                self.run_box(box, set())
+                names = [names for what, names in box.events if what == 'up']
+                after = next(i for i, wave in enumerate(names) if 'nominatim' in wave) + 1
+                waited = [i for i, event in enumerate(box.events) if event[0] == 'search']
+                self.assertEqual([box.events[i][1] for i in waited], states)
+                self.assertEqual(waited, list(range(waited[0], waited[-1] + 1)))
+                self.assertIn('nominatim', box.events[waited[0] - 1][1])
+                self.assertEqual(box.events[waited[-1] + 1], ('up', names[after]))
+                self.assertIn('release', names[after])
 
     def test_each_mounted_source_restarts_exactly_its_readers_and_their_followers(self):
         box = self.box(rolled=False)

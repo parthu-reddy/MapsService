@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "P11-T017",
+  "status": "passed",
+  "scope": "On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles.",
+  "command": [
+    "node",
+    "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/node_modules/@playwright/test/cli.js",
+    "test",
+    "--config",
+    "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/ux-phase-8-9-finish/tests/e2e/staging.config.ts",
+    "--project",
+    "chromium-desktop",
+    "--project",
+    "firefox-desktop",
+    "--project",
+    "webkit-desktop",
+    "--project",
+    "chromium-android-emulated",
+    "--project",
+    "webkit-ios-emulated",
+    "--grep",
+    "one source object"
+  ],
+  "started_at_utc": "2026-12-24T08:54:12.555000+00:00",
+  "finished_at_utc": "2026-12-24T08:55:29.646077+00:00",
+  "inputs_sha256": {
+    "scripts/e2e/staging.py": "8cbbbe27a2e29f07bbb46a08f83757240caa2af073d8e9c019275c04f3a6c835",
+    "tests/e2e/package-lock.json": "cf0c29f2ddc47b52a2541b741ea45d3ba5671de09aa8048487cb1bf5330a1351",
+    "tests/e2e/package.json": "e56a1908dd58c397a57104f9ddc751a04badcd64941481d12e56e37c05d93adc",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "tests/e2e/staging.config.ts": "be9419cd9586f658cad39c99255e8e684e95ddefc7f870483de56510a9a8c025",
+    "tests/e2e/staging/place.spec.ts": "5f4f9d746eed393233124830b70ba413f845e16d58907eaa6887b892782d6c5b",
+    "tests/e2e/staging/route.spec.ts": "25be7a90993d3bab09f62e3b7faf67eaa8986193e7f3637d9df26c25ddd51807"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/report.json",
+      "sha256": "043c10d95252088011ee72ceee40f6ce74149a0dac41d79089c660e3ce29800f"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/playwright.json",
+      "sha256": "ef1cf9688f376a7edf6205eeb51064b20bb58bbd44b305d4f64719622f04b7ac"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/earlier/20261224T084817Z-report.json",
+      "sha256": "4e3fd0498acecf5ba90f3589b29150c1ff19ebd0eaa3ed94b21955800b09a2d8"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/earlier/20261224T084817Z-playwright.json",
+      "sha256": "cdb047983ea98f6e918249b671602b5dc55940363b9f619b70a78418b54d2611"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/earlier/20261224T085009Z-report.json",
+      "sha256": "898de9f47f0d29f28a020acd1d0e4f086a88307d727a6fbf932add89a434bc16"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/earlier/20261224T085009Z-playwright.json",
+      "sha256": "09be1c662bcef5ba53b85a354c17687b54a4b0043147689ca9e2e42ed03cd618"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/earlier/20261224T085130Z-report.json",
+      "sha256": "930f398867f08fd054246a78e7932d1ab2986d7dfe6be96db0a8391c320f98dc"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/earlier/20261224T085130Z-playwright.json",
+      "sha256": "173e5c2e5565ed057a25a7c9c7d2d22df03a2c5164d307177e844396d951c148"
+    },
+    {
+      "path": "evidence/P11/P11-T017/rebuilt-page/tile-poi-detail-link.json",
+      "sha256": "1f4b769d59a55cf0495dd287433fb795b5c413330efc8227b01ddc696255b323"
+    }
+  ],
+  "limitations": [
+    "The live page has no source-detail button on a place picked from the map, because its map and its search are separate releases. The detail is the one the place card reads for the same id.",
+    "One café in Bengaluru. Emulated phones, not physical devices.",
+    "Earlier run 20261224T084817Z failed: the live site answered the category search with 504 after 3.3 s, the first such search after a start; the index it needs was not read into memory. Fixed in 3720d8883, not shipped",
+    "Earlier run 20261224T085009Z failed: the test looked for .pbf tile addresses, the live site serves .mvt",
+    "Earlier run 20261224T085130Z failed: the Android profile asked about the part of the map above its sheet, where there is no café; the test now opens the link so that this part is around the same point"
+  ]
+}

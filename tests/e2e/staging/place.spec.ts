@@ -45,9 +45,12 @@ test('a café is one source object in category search, in its detail and on the 
  const source:string=(await config('national-services.json')).osm_source_sha256;
  const changing:string[]=[],tiles=new Set<string>();
  page.on('request',r=>{const u=new URL(r.url());if(u.origin===origin&&u.pathname.startsWith('/api/')&&r.method()!=='GET')changing.push(r.method()+' '+u.pathname);});
- page.on('response',r=>{if(r.ok()&&/\/public\/[a-f0-9]{64}\/\d+\/\d+\/\d+\.pbf$/.test(new URL(r.url()).pathname))tiles.add(r.url());});
+ page.on('response',r=>{if(r.ok()&&/\/public\/[a-f0-9]{64}\/tiles\/\d+\/\d+\/\d+\.mvt$/.test(new URL(r.url()).pathname))tiles.add(r.url());});
  await keepAnswers(page);
- await page.goto(`${origin}/?lon=${row.lon}&lat=${row.lat}&z=16`);
+ // The page asks for places in the part of the map that its sheet leaves free. On a phone that part lies above the link's centre and is
+ // small, so the link starts lower and one level out: its free part is then around the same point as on a desktop.
+ const phone=page.viewportSize()!.width<768;
+ await page.goto(`${origin}/?lon=${row.lon}&lat=${phone?(row.lat-.0032).toFixed(4):row.lat}&z=${phone?15:16}`);
  const ready=()=>expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:30000});
  await ready();
 
@@ -86,7 +89,7 @@ test('a café is one source object in category search, in its detail and on the 
  await expect(inspector.getByText(id,{exact:true}).last()).toBeVisible();await expect(inspector.getByText(detail.osm_type,{exact:true})).toBeVisible();
 
  // The tile's own bytes, not what the page says about them.
- const place=inTile([lon,lat]),url=[...tiles].find(t=>t.endsWith(`/${DETAIL_ZOOM}/${place.x}/${place.y}.pbf`));
+ const place=inTile([lon,lat]),url=[...tiles].find(t=>t.endsWith(`/${DETAIL_ZOOM}/${place.x}/${place.y}.mvt`));
  expect(url,'the map read the tile that holds the café').toBeDefined();
  const response=await page.request.get(url!);expect(response.status()).toBe(200);
  const layer=new VectorTile(new PbfReader(await response.body())).layers.pois;expect(layer.extent).toBe(EXTENT);

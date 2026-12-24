@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 13:15 IST. The counts live in
+State on 24 December 2026, 15:15 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**491 of 507 passed, 16 open** (407 passed when the night began). Nothing of this is pushed or shipped.
+**493 of 507 passed, 14 open** (407 passed when the night began). Shipped on 24 December, see "Shipped" below.
 
 ## How to carry on
 
@@ -23,21 +23,31 @@ State on 24 December 2026, 13:15 IST. The counts live in
 
 ## Open: this branch
 
-| Check | What is left |
-|---|---|
-| P11-T017 | The live check is written, never run. Command and warnings below. Only after the soak is collected |
+Nothing. **P11-T017 is recorded** from `20261224T085412Z` on the live site, five browsers, by `record_live.py`. Three earlier runs failed and stay named in the receipt: one real fault (next
+paragraph), a wrong tile address in the test, and a phone view that held no café.
 
-**P11-T017**, read-only (GET), one place as the same source object on the tile, in its detail and in category search
-(`tests/e2e/staging/place.spec.ts`):
+**Shipped in `132d191a0`:** the first search for cafés near a point after the ship of `b18a57f7f` took 3.3 s and was answered with 504. The index it asks (`idx_placex_geometry`,
+437 MB) was not on the list of files that search reads into memory at start. It is now (`187358c1f` on `main`, `3720d8883` here).
 
-```bash
-python3 scripts/e2e/staging.py --grep "one source object" --project chromium-desktop --project firefox-desktop --project webkit-desktop --project chromium-android-emulated --project webkit-ios-emulated
-```
+**The signed-in API works on the live site at `132d191a0`.** With the user's yes, `scripts/performance/load_users.py smoke` ran once on 24 December (`20261224T093952Z`): ten owned fixture accounts
+signed in, made two areas each, read and changed one, wrote and read a note and asked for a relation. All answers were right and the page's own checks accept them. It deleted its 30 items; a second
+clean-up found none. Not covered: the signed-in page in a browser, sharing, publishing, imports and exports on the live site.
 
-- Checked without a browser only: the test is listed for five browsers and its types compile. Its first run may need selector fixes.
-- It also joins the ordinary staging run after a ship, in the two default browsers.
-- On the live site a place picked **from the map** has no source-detail button, because the page also has the national search
-  release (`PlaceCard.tsx`). The test reads the detail from the search result's card. Name this in the receipt.
+## The checks still open
+
+| Check | What is missing | Who |
+|---|---|---|
+| P14-T004 | A load generator on another host, probably a larger server | User |
+| P14-T018 | A separate build machine | User |
+| P15-T008 | Adopt or edit the telemetry retention policy; its gaps are then built | User, then an agent |
+| P15-T011 | A place for backups off the server and the hourly backup on; then a timed restore with the real data | User, then an agent |
+| P15-T020 | The expiry alert, a five-minute certificate swap with the site down, and two settings in Cloudflare | User, then an agent |
+| P15-T023 | Adopt the publication and moderation policy; then a run under it | User, then an agent |
+| P15-T025 | The screen-reader checklist | A person |
+| P15-T026 | The restore from the runbook | A person who did not write it |
+| P15-T031 | Decide on control withdrawal; public approval key and a yes for the live run | User, then an agent |
+| P15-T030, P15-T001 | They come last, after the others | An agent, then a reviewer |
+| P11-T008, P11-T009, XC-T026 | Parked by the user (languages) | User |
 
 **P06-T026 is recorded.** No new run was needed:
 
@@ -58,7 +68,7 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - P12-T029, P12-T025, P14-T014, P14-T016 and P15-T006 were open there and are recorded now, from the runs below.
   - Limits of every receipt: that branch's page lacks this branch's later changes in `camera.ts`, `useCamera.ts` and `Shell.tsx` (the runs
     before `2afd51139` also `postal.ts`); some service images are stand-ins; the data is synthetic.
-- **`claude/recovery-drills-466f27`**, reviewed at `f54dff82f`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`. Not merged here.
+- **`claude/recovery-drills-466f27`**, reviewed at `f54dff82f`, report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`. Merged here in `c61251e20`.
   - **XC-T020 is recorded** by `record_recovery.py`. The new database case fails without its rule (`20261224T042427Z`: a backup's journal passed as
     whole) and passes with it (`20261224T045043Z`, 12 of 12, on exactly the committed Go code). Drills `20261224T045330Z-fence` and
     `20261224T050026Z-rebuild` pass. Run again for this review, from a copy of the commit: its journal, recovery, fence and edge unit tests with the
@@ -66,10 +76,10 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - P15-T031 is not recorded.
   - P15-T031 lacks its routing-control part. The original withdraws a control and tests two corridors "using old and fresh identities".
     It was shown only with fixed people and domain code, because the product has no route for it. That needs the route, or the user's decision.
-  - P15-T011, P15-T020, P15-T030, P15-T008: what is missing is in the report.
-- **`claude/load-and-soak-07436b`** (`f01fa595c`). P14-T007: the eight-hour soak `20261223T225301Z` lost its controller. The Mac slept from 11:03 to
-  11:37 IST and restarted after a kernel panic at 11:40, before the planned end at 12:27. What the server did and saved after that is **not known**; it was not looked at
-  from here. Steps are in `execution/maps-priority/p14-t007-oracle/COLLECT.md`. P14-T004 fails: 206 of 500 requests a second with the processors full.
+- **`claude/load-and-soak-07436b`**. P14-T007 passed and is recorded: soak `20261223T225301Z`, 15 of 15 gates. The load and its samplers ran on the server, so the
+  Mac's sleep and kernel panic only stopped the controller; the run was then resumed once, collected and cleaned up. **Do not collect it again: the server's copy is
+  gone**, and the only raw rows (922 MB) are in that worktree's Git-ignored `evidence/`, so keep that worktree. P14-T004 fails: 206 of 500 requests a second with the
+  processors full. After the load the routing engine reached its memory limit without being stopped; a higher limit (3 GB) is live since 24 December.
 
 ## Merged here: the signed-in branch, the leak fix and the PIN correction
 
@@ -156,15 +166,7 @@ then ran all 24 cycles and failed on the leak that is now fixed (`20261224T03251
 
 ## Merge list
 
-All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Signed-in is merged here. The rest needs the user's yes,
-one at a time:
-
-1. **This branch** into `main`.
-2. **Recovery** (`f54dff82f`): conflicts only in `docs/development/COMMON-PITFALLS.md`; keep both sides (CP-157 and CP-158).
-3. **Soak** (`f01fa595c`), last and after collection. No conflict.
-
-Main checkout: `docs/deployment/OracleStagingDeployment/DEPLOY_LOG.md` and `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` have
-uncommitted edits there and changes here. Keep both.
+Nothing waits: signed-in, recovery and soak are merged here and in `main`.
 
 The unit test "browser projects do not drift" passes here (`9d70187c3`). It fails only on branches without that commit.
 
@@ -175,27 +177,8 @@ Each is in that session's own worktree: `execution/maps-priority/ux-out-of-date/
 Not reviewed here. In the main checkout, `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` is changed but not committed;
 its item 6 also changed on this branch, so keep both changes when merging.
 
-## Is the merged commit fit to ship?
+## Shipped
 
-**Yes, as far as it can be tested on this Mac, once the four steps below are done.** Choose it over the older signed-in commit `63268d921`: that one lacks the fix for old maps
-staying in memory and the PIN correction. The newest commit of this branch differs from `e07ca0fe1` only in tests, records and evidence.
-
-**Not tested:** the published images, the real gateway in front of this page, the live site, real phones, and national data. The signed-in checks ran before the merge. The
-live test files `route.spec.ts` and `place.spec.ts` have not run against the live site in their present form.
-
-**First, in this order (each needs the user's yes):**
-
-1. Settle the soak: collect what the server saved, and decide whether to repeat it. No ship or restart there before that.
-2. Push `claude/name-search-status` (`39b3870d`) of FoodDeliveryAppUI, worktree `FoodDeliveryAppUI-search-status` in the dependency clones.
-   `apps/web/labouffe-ui.pin.json` names that commit, so neither CI nor a ship can build the page without it. No pushed copy is known on this Mac.
-3. Merge this branch into `main`. It is 70 and more commits ahead, and two files have other uncommitted edits in the main checkout (see "Merge list").
-4. One public window and one ship. It also carries `5b166d595`, never deployed: the search service reads its files (11.4 GB) into memory when it starts, and its
-   memory limit goes from 3 GB to 12.5 GB. All container limits together are then 23.3 GB on the 24 GB server. They are limits and not reservations, and file
-   memory can be given back, but watch the server's memory during and after this ship.
-
-Afterwards: `scripts/e2e/staging.py`, then P11-T017. The recovery branch is a separate decision; this ship does not need it.
-
-## Not for an agent, or parked
-
-P15-T001, P15-T023, P15-T025 and P15-T026 need the user or another person. P14-T018 waits for a build machine. P11-T008,
-P11-T009 and XC-T026 are parked by the user.
+`b18a57f7f` went live on 24 December 2026, 14:03 IST, with everything of this branch up to `50be4404b`: the rebuilt-page checks and page fixes, the recovery work, and the search and
+routing memory limits. `main` is at the pins commit `5311afdbc`. The deploy itself is recorded as FAILED (`20261224T083208Z`): three checks failed while search was loading its files. `stack.py verify`
+passed right after, and so did 32 main checks in the browser. The browser runs and the full CI run above cover `e2d102aaf`, not the two merges after it.

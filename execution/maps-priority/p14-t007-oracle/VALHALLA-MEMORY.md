@@ -46,7 +46,7 @@ The server was only read. The check ran on this Mac.
 
 ## What it means
 
-- The 3,072 MiB limit gives room; it does not stop the growth.
+- The 3,072 MiB limit (shipped on 24 December 2026, `b18a57f7f`) gives room; it does not stop the growth.
 - The burst grows with the requests a connection has carried. Long steady traffic followed by a quiet 90 s, or a restart of the
   release service, is the risky moment: memory jumps and directions wait. The soak's burst lasted about 10 s.
 - On staging's normal light traffic, connections close often, so the first record stays small. The second is about 1 MiB a day from health checks.
@@ -158,7 +158,8 @@ The library patch above removes these interrupts instead.
 **First publish the image:** the `valhalla` image must be built by `publish-images.yml` and its new digest pinned with every reference that follows it
 (`pins.py --sync-references`). Until then the pin still names the unpatched image.
 
-In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare` and `push`.
+In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare`. Never `push`
+by hand: the deploy sends the file right before it restarts the services (COMMON-PITFALLS CP-164).
 Until `write` is run, `prepare` refuses the old file, because its hash no longer matches the pin.
 
 **It restarts** Valhalla, release, edge, spatial, routing, gateway and proxy: the serving file restarts the first two and what follows them

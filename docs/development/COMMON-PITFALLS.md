@@ -6365,9 +6365,25 @@ The preflight tests a clean copy, so it passed; the ship published the images an
 Observed 24 Dec 2026. Search answers its health check at once and then reads 11.4 GB for about 100 s. The public checks ran meanwhile. The
 gateway, started 25 s before, took over the 2 s that the edge gives a TLS handshake, so `session`, `tls_edge` and `private_not_cached` failed;
 they passed minutes later. Of 71 recorded deploys that restarted the gateway, only this one had search loading, and only this one failed there.
-That the loading slowed the gateway is therefore likely, not proven.
+The next deploy that day showed more: the old gateway was gone at 09:21:20Z, and Docker started the new one only at 09:22:21Z, 10 s after search
+had finished reading. Processes waited for the disk 13% of those five minutes. The disk has no scheduler, so a low I/O priority would do nothing.
+
+- The rollout restarts search first and waits for its load before it restarts what follows it (release, edge, gateway, proxy). The old ones
+  serve until then (`search_load` in `scripts/deploy/stack.py`). Not yet seen on the server.
 
 - Search writes its state to `/tmp/search-files`. A deploy and a reboot check wait for `finished` before the public checks, 300 s at most, and
   fail as `search_loaded` when the load fails or does not end. They do not try the public checks again.
 - The health check stays as it is: the release service waits for a healthy search, so waiting there would keep the whole map away meanwhile.
-- Not solved: visitors can still meet slower searches, and a first request the edge drops, while the files load after a restart.
+- Not solved: searches can be slower while the files load. After a reboot everything starts at once, so the wait does not help there.
+
+## CP-164: A file that a running service has pinned must change together with that service
+
+Found 24 Dec 2026 by reading the code, before it could happen. The release service looks at its pinned national files again at most every second
+(`stable` in `internal/countryrouting/country.go`) and refuses its graph once one is replaced. `national_services.py push` was a step by hand:
+done early it breaks the running map, forgotten it stops the new release service from starting.
+
+- A deploy sends the files itself, directly before it restarts services, when the server's verified list is not the shipment's
+  (`deliver_national` in `scripts/deploy/stack.py`). It verifies again only what it sent, and writes the list last.
+- After a change of `config/deploy/national-services.json`, run `python3 scripts/deploy/national_services.py prepare` in the shipping checkout first.
+- A release image accepts only the serving file it was built with. `deploy --rollback release` therefore brings that file back too, from the copy
+  `valhalla_serving.py write` keeps beside it, and refuses before it changes the server when it cannot.

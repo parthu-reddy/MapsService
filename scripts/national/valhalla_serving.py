@@ -63,10 +63,21 @@ def render(serving):
     return json.dumps(serving, indent=2) + '\n'
 
 
+def kept(sha, out=SERVING):
+    """Where an earlier serving file stays: the release image built with it accepts no other (a rollback needs it)."""
+    return out.with_name(f'{out.stem}.{sha[:16]}.json')
+
+
+def keep(out=SERVING):
+    if out.exists():
+        kept(hashlib.sha256(out.read_bytes()).hexdigest(), out).write_bytes(out.read_bytes())
+
+
 def write(graph=GRAPH, out=SERVING):
     raw = render(derive(json.loads((graph/'valhalla.json').read_text())))
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists() or out.read_text() != raw:
+        keep(out)
         out.write_text(raw)
     return hashlib.sha256(raw.encode()).hexdigest()
 
