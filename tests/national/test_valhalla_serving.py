@@ -33,6 +33,8 @@ class Derivation(unittest.TestCase):
                              *[('thor', f) for f in valhalla_serving.LABEL_FIELDS]):
             stripped[section][key] = self.native[section][key]
         stripped['service_limits']['status']['allow_verbose'] = self.native['service_limits']['status']['allow_verbose']
+        self.assertEqual(serving['httpd']['service']['timeout_seconds'], 60, 'without a timeout the engine keeps every request it ever answered')
+        stripped['httpd']['service']['timeout_seconds'] = self.native['httpd']['service']['timeout_seconds']
         self.assertEqual(stripped, self.native)
 
     def test_python_and_go_cache_constants_agree(self):
@@ -41,10 +43,18 @@ class Derivation(unittest.TestCase):
         self.assertIsNotNone(match)
         self.assertEqual(1 << int(match.group(1)), valhalla_serving.SERVING_CACHE_BYTES)
 
+    def test_python_and_go_timeout_constants_agree(self):
+        go = (ROOT/'internal/countryrouting/country.go').read_text()
+        match = re.search(r'^const ServingTimeoutSeconds = (\d+)$', go, re.M)
+        self.assertIsNotNone(match)
+        self.assertEqual(int(match.group(1)), valhalla_serving.SERVING_TIMEOUT_SECONDS)
+
     def test_a_recipe_the_release_service_would_refuse_is_refused(self):
         for mutate in (lambda d: d['mjolnir'].__setitem__('global_synchronized_cache', True),
                        lambda d: d['mjolnir'].pop('max_cache_size'),
                        lambda d: d.pop('mjolnir'),
+                       lambda d: d.pop('httpd'),
+                       lambda d: d['httpd']['service'].__setitem__('timeout_seconds', 5),
                        lambda d: d['thor'].__setitem__('clear_reserved_memory', True),
                        lambda d: d['thor'].pop('max_reserved_labels_count_astar')):
             doc = copy.deepcopy(self.native)

@@ -2,9 +2,10 @@
 
 **Cause: Valhalla's HTTP library keeps two small records for every request it has answered.** One is freed only when the connection
 closes, the other never. Closing a connection that has carried many requests also causes a burst of work and memory.
-The leak is proven from source and its size matches the soak. It has not been reproduced in isolation, and no fix is made.
+The leak is proven from source, matches the soak and is reproduced on this Mac. A two-part fix is made on this branch, not shipped.
+**The fix removes the burst. That it also stops the slow growth is likely, not yet confirmed: the check's preset verdict was "does not hold".**
 
-Everything here came from saved samples, source code and read-only looks at the server. No load, restart or setting change.
+The server was only read. The check ran on this Mac.
 
 ## Proven
 
@@ -28,8 +29,7 @@ Everything here came from saved samples, source code and read-only looks at the 
 
 - **Slow growth.** With glibc's block sizes the records take 32 and 48 bytes: 80 a request. At about 20 engine requests a second that is
   5.5 MiB an hour; the soak measured 5.4 to 6.0. One user route makes about four engine requests, hence about 340 bytes a route.
-- **The jump.** The engine had answered about 620,000 requests since it started, most of them in the soak. Six workers each store the ids they are sent, for
-  at least the moment of the burst. This explains the timing and the CPU use. The exact 141 MiB was not derived.
+- **The jump.** The engine had answered about 620,000 requests since it started, most of them in the soak. Six workers each store the ids they are sent. This explains the timing and the CPU use. The exact 141 MiB was not derived.
 - **Why it stayed high.** The workers do drop old ids, but our allocator settings (P13-T011 D8) keep freed memory for reuse.
 
 ## Not explained
@@ -50,28 +50,61 @@ Everything here came from saved samples, source code and read-only looks at the 
   release service, is the risky moment: memory jumps and directions wait. The soak's burst lasted about 10 s.
 - On staging's normal light traffic, connections close often, so the first record stays small. The second is about 1 MiB a day from health checks.
 
-## Recommended fix (not made)
+## The fix (made, not shipped)
 
-1. **Set `httpd.service.timeout_seconds` to 60** in the serving configuration. This bounds `request_history`. The routing client gives up at
-   18 s, so no live request is cut. Change together: `scripts/national/valhalla_serving.py`, `DeriveServing` in `internal/countryrouting`,
-   both fixtures and the pinned hash in `config/deploy/national-services.json`.
-2. **Close each engine connection after 1,000 requests** in `internal/routinggraph`. This bounds the per-connection list and makes each
-   burst tiny, at the cost of one local connection setup per 1,000 requests.
+1. **`httpd.service.timeout_seconds` is 60** in the serving configuration. This bounds `request_history`. It is set in
+   `scripts/national/valhalla_serving.py` and `DeriveServing`, with both constants, the shared fixture and the pinned hash.
+2. **Each engine connection is replaced after 1,000 requests** (`internal/routinggraph/engine.go`). This bounds the per-connection list.
 
-Step 2 can go once we run a Valhalla release with `prime_server` 0.14.1. Step 1 must stay. Building our own Valhalla now would also fix the
-first record, but it replaces a pinned upstream build and is more work.
+Step 2 can go once we run a Valhalla release with `prime_server` 0.14.1. Step 1 must stay.
 
-## Local check: prepared, not run
+**The timeout cannot cut off a valid route.** The longest engine budget is 18 s (`CountryBudget`), enforced by the pool's own client, so the
+caller has gone 42 s before the engine gives up. A test keeps the timeout at three budgets or more. No product code calls the matrix
+endpoint. When the timeout fires the engine answers 504, which callers see as `ErrUnavailable`, like any engine outage. Seen on the real engine
+with a 0 s timeout: 17 answers of 504, and the next request on that slot was served each time.
 
-`valhalla_request_history.py` runs three small containers one after another (as deployed, with step 1, with both steps), sends each 240,000
-`/status` requests and compares memory. It is a leak check, not a performance measurement. Its judging was tested on made-up readings only.
+**Closing a connection loses nothing.** The engine answers the last request in full before closing. With the real engine and both slots busy,
+6,000 answers of 426 KB all arrived unchanged. Times were no worse: p50 21 ms and p99 86 ms, against 25 and 101 ms with connections kept open.
+
+**Each unit test was seen to fail** with its part of the fix removed, in Go and in Python.
+
+## Local check (24 December 2026)
+
+`valhalla_request_history.py` sends only `/status` to the pinned engine on a tiny graph. It is a leak check, not a performance measurement.
+Raw output: `evidence/P14/P14-T007/valhalla-memory/` (Git-ignored).
+
+Paced run: 500 requests a second for 17 minutes, about 505,000 requests a case, all four cases side by side.
+
+| Case | End of load, MiB | After closing, MiB | First answer after closing | Bytes a request, minute 11 on | Minute 13 on |
+|---|---|---|---|---|---|
+| As deployed | 91 | 499 | 3.4 s | 53 | 73 |
+| Timeout only | 206 | 577 | 3.2 s | 104 | 95 |
+| Recycling only | 208 | 208 | 0.02 s | 54 | 49 |
+| Both | 244 | 244 | 0.04 s | 57 | 8 |
+
+- **The burst is reproduced and fixed.** It cost 409 MiB and 3.4 s as deployed, and nothing with recycling. The timeout alone does not help it.
+- **Slow growth: the preset verdict failed.** It judged from minute 11 and wanted at most a tenth of the unfixed growth; it measured 57 bytes
+  against 53. The curve explains why: with both parts memory was still settling, then stayed between 240 and 251 MiB from minute 13. The last column
+  shows that, but its start was chosen after seeing the data, so it is not a pass.
+- **Both parts look necessary.** Each alone kept growing after minute 13.
+- **The fix holds more memory at first.** Both parts send interrupts, and every worker remembers each one for 600 s. That is a level, not a
+  leak: about 190 MiB at 500 requests a second, so about 8 MiB at the soak's 20 (scaled, not measured).
+- **An earlier burst run misled.** It sent 200,000 requests in under two minutes, inside those 600 s, and showed the fix growing at 720 bytes a request.
+
+**Still to do before calling the growth fixed:** the check now runs 40 minutes and judges from minute 15. That version has not been run; the
+battery was at 26%. It needs power, Docker and up to 4 GiB:
 
     python3 execution/maps-priority/p14-t007-oracle/valhalla_request_history.py \
       --graph /Users/parthureddy/Documents/MapsService.nosync/.tools/P01/20261019T090525.437721Z --image <pinned Valhalla image>
 
-- **Needs:** Docker, 1 GiB for the container, and the pinned image already on this Mac (it never pulls; whether the image is here was not checked).
-- **Expected:** about 80 bytes a request as deployed, about 32 with step 1, near 0 with both. Below 50 as deployed means this explanation is wrong.
-- Whether the engine starts on that tiny graph with the serving configuration is untested.
+## Shipping it
+
+In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare` and `push`.
+Until `write` is run, `prepare` refuses the old file, because its hash no longer matches the pin.
+
+**It restarts** Valhalla, release, edge, spatial, routing, gateway and proxy: the serving file restarts the first two and what follows them
+(`tests/deploy/test_service_inputs.py`), and the changed Go package is in the application image too. Directions stop while Valhalla starts.
+The database, map tiles and search engine are not restarted. Read from code; `ship.py --plan` reads only `origin/main`.
 
 ## Server test: planned, not run, needs the user's yes
 
@@ -83,10 +116,10 @@ Not needed to find the cause. Use it once, after the fix ships, to show memory s
   stall of a few seconds at the end. Search and map tiles do not use Valhalla.
 - **Stop at once if:** Valhalla passes 2,304 MiB, any limit hit or restart, any failed request, a directions probe fails or takes over 3 s, or
   the server has under 4 GiB available.
-- **What it decides:** unfixed, 100,000 requests keep about 7.6 MiB and closing causes a burst. Under 2 MiB and no burst: the fix holds.
-  7 MiB or more: it does not. In between: repeat the local check before trusting either.
+- **What it decides:** whether closing still causes a burst. It is too short to judge slow growth: the fix's own 10-minute level (about 20 MiB at this
+  rate) is larger than the 7.6 MiB an unfixed engine would keep. Slow growth needs the local check, then the next long run.
 
-## Until it is fixed
+## Until it is shipped
 
 - **No alert exists.** Maps runs no Prometheus or Alertmanager; the user deferred alerts on 3 December 2026 (Phase 11, H11b).
 - **The deploy check does not warn.** `national_services_check.py` passes memory whenever the peak is at or under the limit, so it also passes at

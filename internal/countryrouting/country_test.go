@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"mapsservice.local/maps/internal/routinggraph"
 )
 
 func TestOriginalWayPolicyLookupModesMissingAndStableIdentity(t *testing.T) {
@@ -159,6 +161,9 @@ func TestServingDerivationMatchesSharedFixtureAndRefusesOtherDocuments(t *testin
 	if m["max_cache_size"] != float64(1<<28) || m["global_synchronized_cache"] != false {
 		t.Fatalf("serving cache %v %v", m["max_cache_size"], m["global_synchronized_cache"])
 	}
+	if s := got["httpd"].(map[string]any)["service"].(map[string]any); s["timeout_seconds"] != float64(ServingTimeoutSeconds) {
+		t.Fatalf("serving timeout %v: without one the engine keeps every request it ever answered", s["timeout_seconds"])
+	}
 	// The build recipe keeps its own 64 MiB cap; only serving changes.
 	var original map[string]any
 	_ = json.Unmarshal(native, &original)
@@ -168,7 +173,11 @@ func TestServingDerivationMatchesSharedFixtureAndRefusesOtherDocuments(t *testin
 	for name, mutate := range map[string]func(map[string]any){
 		"already synchronized": func(d map[string]any) { d["mjolnir"].(map[string]any)["global_synchronized_cache"] = true },
 		"no cache limit":       func(d map[string]any) { delete(d["mjolnir"].(map[string]any), "max_cache_size") },
-		"no mjolnir":           func(d map[string]any) { delete(d, "mjolnir") },
+		"no httpd":             func(d map[string]any) { delete(d, "httpd") },
+		"timeout already set": func(d map[string]any) {
+			d["httpd"].(map[string]any)["service"].(map[string]any)["timeout_seconds"] = float64(5)
+		},
+		"no mjolnir": func(d map[string]any) { delete(d, "mjolnir") },
 		"verbose already on": func(d map[string]any) {
 			d["service_limits"].(map[string]any)["status"].(map[string]any)["allow_verbose"] = true
 		},
@@ -180,5 +189,13 @@ func TestServingDerivationMatchesSharedFixtureAndRefusesOtherDocuments(t *testin
 		if _, err := DeriveServing(raw); err != ErrInvalid {
 			t.Fatalf("%s: accepted", name)
 		}
+	}
+}
+
+// The engine's timeout counts from the arrival of the request, so it must leave a whole country route, the longest
+// request there is, and the client's own deadline far behind.
+func TestTheEngineTimeoutCannotCutOffTheLongestRoute(t *testing.T) {
+	if timeout := ServingTimeoutSeconds * time.Second; timeout < 3*routinggraph.CountryBudget {
+		t.Fatalf("engine timeout %s against a country budget of %s", timeout, routinggraph.CountryBudget)
 	}
 }

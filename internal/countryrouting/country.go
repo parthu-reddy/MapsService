@@ -145,6 +145,12 @@ const ServingCacheBytes = 1 << 28
 // valhalla_service worker thread holds: loki and thor.
 const ReadersPerEngineThread = 2
 
+// ServingTimeoutSeconds bounds the engine's own record of requests. With the build recipe's -1 (no timeout) Valhalla
+// 3.9.3 and every later release so far keep 48 bytes for each request ever answered and never free them
+// (execution/maps-priority/p14-t007-oracle/VALHALLA-MEMORY.md). It is far above routinggraph.CountryBudget, after which
+// the caller has already gone, so it never cuts off an answer someone is waiting for; if it fires the engine answers 504.
+const ServingTimeoutSeconds = 60
+
 // DeriveServing is the only accepted serving document: the pinned build recipe with
 // exactly these overrides. scripts/national/valhalla_serving.py derives the same
 // document; testdata/valhalla-{native,serving}.json pins both implementations.
@@ -180,8 +186,13 @@ func DeriveServing(nativeRaw []byte) (map[string]any, error) {
 	if _, ok := mjolnir["max_cache_size"].(float64); !ok {
 		return nil, ErrInvalid
 	}
-	// Worker threads share one cache instead of holding one each.
 	mjolnir["max_cache_size"] = float64(ServingCacheBytes)
+	httpd, _ := original["httpd"].(map[string]any)
+	service, ok := httpd["service"].(map[string]any)
+	if !ok || service["timeout_seconds"] != float64(-1) {
+		return nil, ErrInvalid
+	}
+	service["timeout_seconds"] = float64(ServingTimeoutSeconds)
 	return original, nil
 }
 
