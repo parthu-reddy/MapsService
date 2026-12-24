@@ -54,7 +54,9 @@ test('coordinate precision, rejection, picking, z0 and z22 overzoom, scale and c
  const scaleMetres=async()=>{const label=(await page.locator('.maplibregl-ctrl-scale').textContent())!.trim();expect(label).toMatch(/^[0-9.,]+\s*(m|km)$/);return Number(label.replace(/[^0-9.]/g,''))*(label.endsWith('km')?1000:1);};
  await page.goto(url+'?lon=77.6&lat=0&z=14');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const equator=await scaleMetres();
  await page.goto(url+'?lon=77.6&lat=60&z=14');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const north=await scaleMetres();expect(north/equator).toBeGreaterThan(.2);expect(north/equator).toBeLessThan(.9);
- await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await scaleMetres()).toBe(north);await expect(page.getByLabel('Map view')).toContainText('60.000000');
+ await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await scaleMetres()).toBe(north);
+ // On a phone the open Layers sheet moves the map up; closing it returns the exact centre.
+ await openLevel(page,'home');await expect(page.getByLabel('Map view')).toContainText('60.000000');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('public view link restores allowed state and rejects forged role and private payload',async({page})=>{
