@@ -64,8 +64,41 @@ def current(name):
     return sha(path) if path.is_file() else None
 
 
+# check -> the runs of other runners that together are its procedure; each must have passed.
+RUNS = {**dict.fromkeys(('P15-T018', 'P15-T019'), ('evidence/P13/release-composition-runs/20261224T025821.776606Z',)),
+        **dict.fromkeys(('P13-T013', 'XC-T014'), ('evidence/P13/pool-browser/20261224T020039.502156Z', 'evidence/P13/pool-browser/20261224T000031.446574Z'))}
+
+
+def refresh_changes(row):
+    """What changed after the runs a pass rests on, for every pass and not only those recomputed here."""
+    evidence = row['evidence']
+    items = [item for group in evidence.values() for item in group] if isinstance(evidence, dict) else evidence
+    changed = set()
+    for item in items:
+        report = json.loads((ROOT/item['report']).read_text())
+        parts = [report] if 'inputs_sha256' in report else [json.loads((ROOT/entry['evidence']/'report.json').read_text()) for entry in report.get('rows', []) if entry.get('evidence')]
+        changed |= {name for part in parts for name, digest in part['inputs_sha256'].items() if current(name) != digest}
+    row['inputs_changed_since'] = sorted(changed)
+
+
+def record_runs(data):
+    for check, folders in RUNS.items():
+        row, evidence, changed = data['checks'][check], [], set()
+        for folder in folders:
+            path = ROOT/folder/'report.json'
+            report = json.loads(path.read_text())
+            if report['status'] != 'passed' or report['errors']:
+                raise SystemExit(f'{check}: {folder} did not pass')
+            changed |= {name for name, digest in report['inputs_sha256'].items() if current(name) != digest}
+            evidence.append({'report': f'{folder}/report.json', 'report_sha256': sha(path), 'inputs': len(report['inputs_sha256']), 'started_at_utc': report['started_at_utc']})
+        row.update(status='passed', evidence=evidence, inputs_changed_since=sorted(changed))
+        if 'blocked' in row:
+            row['earlier_attempts'] = row.pop('blocked')
+
+
 def main():
     data, found = json.loads(RESULTS.read_text()), passes()
+    record_runs(data)
     for check, (titles, browsers) in CHECKS.items():
         row, evidence, changed = data['checks'][check], {}, set()
         for browser in browsers:
@@ -85,6 +118,9 @@ def main():
     for row in data['checks'].values():
         counts[row['status']] = counts.get(row['status'], 0)+1
     data['counts'] = counts
+    for row in data['checks'].values():
+        if row['status'] == 'passed':
+            refresh_changes(row)
     RESULTS.write_text(json.dumps(data, indent=1)+'\n')
     print(counts, *(f'{name}: {row["not_passed"]}' for name, row in data['checks'].items() if row.get('not_passed')), sep='\n')
 

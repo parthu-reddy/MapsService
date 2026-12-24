@@ -10,10 +10,10 @@
    "evidence": {
     "chromium-desktop": [
      {
-      "report": "evidence/integration/java-identity/browser/20261224T020638.170279Z/report.json",
-      "report_sha256": "43e0dcb1a4992a817ab379115645d56449d2a4b02b7d125081830374568ed5fa",
+      "report": "evidence/integration/java-identity/browser/20261224T025240.385566Z/report.json",
+      "report_sha256": "59d6af880d97c58fb526b082fb5b0aa39025818653b820adcac2ba4408a93f7d",
       "inputs": 196,
-      "started_at_utc": "20261224T020638.170279Z"
+      "started_at_utc": "20261224T025240.385566Z"
      }
     ]
    },
@@ -25,14 +25,27 @@
     "run": "failed"
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "inputs_changed_since": []
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx"
+   ]
   },
   "P05-T024": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {},
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T025302.022655Z/report.json",
+      "report_sha256": "38ba13cfda805c6f570875f376c7bfb340e0c897a72b86b0797eccbeb0e7dac0",
+      "inputs": 196,
+      "started_at_utc": "20261224T025302.022655Z"
+     }
+    ]
+   },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -41,17 +54,27 @@
     "run": "failed"
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "inputs_changed_since": [],
-   "not_passed": [
-    "original P05-T024 in chromium-desktop"
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx"
    ]
   },
   "P05-T029": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {},
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T024422.130226Z/report.json",
+      "report_sha256": "d0848d7d1dad4bff123d5f421d21ed2ee325eb0e85ac79979d04cb5cdf61b5da",
+      "inputs": 196,
+      "started_at_utc": "20261224T024422.130226Z"
+     }
+    ]
+   },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -60,10 +83,11 @@
     "run": "failed"
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\".",
-   "inputs_changed_since": [],
-   "not_passed": [
-    "original P05-T029 in chromium-desktop"
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/maps-live/p05-authorization.spec.ts"
    ]
   },
   "P06-T013": {
@@ -156,11 +180,16 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -225,6 +254,11 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
   },
@@ -247,7 +281,14 @@
      "started_at_utc": null
     }
    ],
-   "inputs_changed_since": []
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
+    "tests/e2e/maps-live/workflows.spec.ts"
+   ]
   },
   "P06-T027": {
    "status": "passed",
@@ -309,11 +350,16 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -378,11 +424,16 @@
    },
    "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -447,11 +498,16 @@
    },
    "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -476,15 +532,27 @@
     }
    ],
    "inputs_changed_since": [
-    "internal/releasepool/composition_startup_integration_test.go"
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "internal/releasepool/composition_startup_integration_test.go",
+    "tests/e2e/releasepool/workspace-live.spec.ts"
    ]
   },
   "P08-T032": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {},
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T025302.022655Z/report.json",
+      "report_sha256": "38ba13cfda805c6f570875f376c7bfb340e0c897a72b86b0797eccbeb0e7dac0",
+      "inputs": 196,
+      "started_at_utc": "20261224T025302.022655Z"
+     }
+    ]
+   },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -493,18 +561,27 @@
     "run": "failed"
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\".",
-   "inputs_changed_since": [],
-   "not_passed": [
-    "original P08-T032 in chromium-desktop"
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx"
    ]
   },
   "P08-T033": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {},
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T025302.022655Z/report.json",
+      "report_sha256": "38ba13cfda805c6f570875f376c7bfb340e0c897a72b86b0797eccbeb0e7dac0",
+      "inputs": 196,
+      "started_at_utc": "20261224T025302.022655Z"
+     }
+    ]
+   },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -513,18 +590,27 @@
     "run": "failed"
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\".",
-   "inputs_changed_since": [],
-   "not_passed": [
-    "original P08-T033 in chromium-desktop"
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx"
    ]
   },
   "P08-T036": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {},
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T024422.130226Z/report.json",
+      "report_sha256": "d0848d7d1dad4bff123d5f421d21ed2ee325eb0e85ac79979d04cb5cdf61b5da",
+      "inputs": 196,
+      "started_at_utc": "20261224T024422.130226Z"
+     }
+    ]
+   },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -533,10 +619,11 @@
     "run": "failed"
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Last run 20261224T004100.142053Z stopped in the shared setup of the group: running the owner export job answered 504. The run before it (20261224T003123.148175Z) got 503 AUTHORITY_UNAVAILABLE. No step of this check has run yet on the new page. From 05:56 IST the Mac was short of memory (171 MB free, 10.4 GB of swap in use) with a load average of 320 to 700; services missed their time limits and WebKit was closed mid-run. Rerun: --grep \"original (P05-T024|P08-T0(32|33)|P05-T029)\".",
-   "inputs_changed_since": [],
-   "not_passed": [
-    "original P05-T029 in chromium-desktop"
+   "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/maps-live/p05-authorization.spec.ts"
    ]
   },
   "P10-T025": {
@@ -563,6 +650,11 @@
    },
    "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
   },
@@ -626,11 +718,16 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -659,11 +756,16 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -683,10 +785,14 @@
      "started_at_utc": "2026-12-24T00:01:50.521948+00:00"
     }
    ],
-   "inputs_changed_since": []
+   "inputs_changed_since": [
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/releasepool/workspace-live.spec.ts"
+   ]
   },
   "P12-T002": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -695,6 +801,14 @@
     "webkit-ios-emulated"
    ],
    "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T023122.276646Z/report.json",
+      "report_sha256": "b553399847c6b0c09d7cf132ab99c18786af7988760fd3afda5788fa746f75b7",
+      "inputs": 196,
+      "started_at_utc": "20261224T023122.276646Z"
+     }
+    ],
     "firefox-desktop": [
      {
       "report": "evidence/integration/java-identity/browser/20261223T232642.227802Z/report.json",
@@ -737,12 +851,14 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
-   ],
-   "not_passed": [
-    "original P12-T002 in chromium-desktop"
    ]
   },
   "P12-T003": {
@@ -805,11 +921,16 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -874,11 +995,16 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -887,11 +1013,11 @@
    "status": "blocked",
    "browsers": [],
    "command": "python3 scripts/testing/review_browser_failover.py \u2026",
-   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: workflow, map assets, compatibility, area identity, failover and cache runs, and a full local CI report (evidence/P03/ci-runs, 14 commands). Run it after the parent session records its suites.",
+   "blocked": "Needs two performance runs (/ and /maps-service/), map assets, mobile, area identity, bridge and failover reports, and a full local CI report. The reviewer script also insists on exactly 14 CI commands (scripts/dev/ci.py now has 20 stages) and 55 database tables (there are now 75). No such report exists in this worktree. The suites that make them were repaired only on claude/rerun-84-checks, and a report is tied to the tree it ran on, so they must run there after both branches are together.",
    "evidence": []
   },
   "P12-T029": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -924,6 +1050,12 @@
       "report_sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd",
       "inputs": 196,
       "started_at_utc": "20261223T230715.363863Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T023122.276646Z/report.json",
+      "report_sha256": "b553399847c6b0c09d7cf132ab99c18786af7988760fd3afda5788fa746f75b7",
+      "inputs": 196,
+      "started_at_utc": "20261224T023122.276646Z"
      },
      {
       "report": "evidence/integration/java-identity/browser/20261224T021802.206104Z/report.json",
@@ -1034,6 +1166,12 @@
       "report_sha256": "b77b2ae3b19e114673d459f4357aeccee8c2dd42218b52c610cbc76782fe3a89",
       "inputs": 196,
       "started_at_utc": "20261223T233251.061668Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022709.143749Z/report.json",
+      "report_sha256": "b24b519789a04f9cf08f56bad4b6eb668a5108433c04d081f5b8cc592da8437d",
+      "inputs": 196,
+      "started_at_utc": "20261224T022709.143749Z"
      }
     ],
     "webkit-desktop": [
@@ -1148,6 +1286,12 @@
       "started_at_utc": "20261224T021844.890122Z"
      },
      {
+      "report": "evidence/integration/java-identity/browser/20261224T024211.708710Z/report.json",
+      "report_sha256": "56ec3a9d9a894f8c054ce19d8bbe36fd436cf7c1057a5da65c1e92d59bcaf1fd",
+      "inputs": 196,
+      "started_at_utc": "20261224T024211.708710Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T002048.884235Z/report.json",
       "report_sha256": "5df900fa33dd3f03e8c6c460cbab86ee21d1e40b85c5fba8843cd427c43b1278",
       "inputs": 196,
@@ -1216,6 +1360,12 @@
       "started_at_utc": "20261224T022237.731452Z"
      },
      {
+      "report": "evidence/integration/java-identity/browser/20261224T024236.370471Z/report.json",
+      "report_sha256": "30130f090da9d5b991d9ceddccad81a210f143cc8cb769352bbfee06245bbd5b",
+      "inputs": 196,
+      "started_at_utc": "20261224T024236.370471Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T021120.236008Z/report.json",
       "report_sha256": "8d966b7db62c0463c35110f26b7c2bb84bb85f0bd71b11818b6381077f33cb05",
       "inputs": 196,
@@ -1238,6 +1388,12 @@
       "report_sha256": "dc000321a0c415bfd7b39301d2b52e44a9d4966abc02f2a56f3be7f818af7eeb",
       "inputs": 196,
       "started_at_utc": "20261224T022420.169557Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T023327.364824Z/report.json",
+      "report_sha256": "0bfde7b65c152252837b66b573d370038849f9f7afefce0728b290402f2c7e9f",
+      "inputs": 196,
+      "started_at_utc": "20261224T023327.364824Z"
      }
     ]
    },
@@ -1249,22 +1405,19 @@
     "run": "failed"
    },
    "notes": "All twelve review journeys. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Needs all twelve journeys in all five browsers; see not_passed.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
-   ],
-   "not_passed": [
-    "original P12-T002 in chromium-desktop",
-    "real native directions save exact in chromium-android-emulated",
-    "real native directions save exact in webkit-ios-emulated",
-    "original P15-T016 in firefox-desktop",
-    "original P15-T016 in webkit-ios-emulated"
    ]
   },
   "P13-T013": {
@@ -1280,10 +1433,10 @@
    "notes": "Root and /maps-service/, 10 of 10 each. First failures kept: 20261223T224228.017437Z, 20261223T224713.096143Z, 20261223T225252.046526Z, 20261223T231801.252880Z.",
    "evidence": [
     {
-     "report": "evidence/P13/pool-browser/20261223T230133.917096Z/report.json",
-     "report_sha256": "e1a227ca5d8a7bf1c24f60f5193c8a4dae7c8ef13f9b427210cef11497a152af",
+     "report": "evidence/P13/pool-browser/20261224T020039.502156Z/report.json",
+     "report_sha256": "ff6c46db6016038d6400b1393d23e67226c44cf50591637b9f9e973f6dd5b198",
      "inputs": 673,
-     "started_at_utc": "2026-12-23T23:01:33.917626+00:00"
+     "started_at_utc": "2026-12-24T02:00:39.502874+00:00"
     },
     {
      "report": "evidence/P13/pool-browser/20261224T000031.446574Z/report.json",
@@ -1293,10 +1446,9 @@
     }
    ],
    "inputs_changed_since": [
-    "internal/releasepool/browser_fixture_test.go",
-    "internal/releasepool/composition_startup_integration_test.go",
-    "internal/releasepool/pool.go",
-    "internal/releasepool/pool_test.go"
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/releasepool/workspace-live.spec.ts"
    ]
   },
   "P13-T015": {
@@ -1314,84 +1466,66 @@
      "started_at_utc": "2026-12-24T00:01:50.521948+00:00"
     }
    ],
-   "inputs_changed_since": []
+   "inputs_changed_since": [
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/releasepool/workspace-live.spec.ts"
+   ]
   },
   "P14-T014": {
    "status": "blocked",
    "browsers": [],
    "command": "python3 scripts/testing/review_browser_failover.py \u2026",
-   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: workflow, map assets, compatibility, area identity, failover and cache runs, and a full local CI report (evidence/P03/ci-runs, 14 commands). Run it after the parent session records its suites.",
+   "blocked": "Needs two performance runs (/ and /maps-service/), map assets, mobile, area identity, bridge and failover reports, and a full local CI report. The reviewer script also insists on exactly 14 CI commands (scripts/dev/ci.py now has 20 stages) and 55 database tables (there are now 75). No such report exists in this worktree. The suites that make them were repaired only on claude/rerun-84-checks, and a report is tied to the tree it ran on, so they must run there after both branches are together.",
    "evidence": []
   },
   "P14-T016": {
    "status": "blocked",
    "browsers": [],
    "command": "python3 scripts/testing/review_cache_session.py \u2026",
-   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: cache run, workflow runs (two browser and two selection), and a full local CI report.",
+   "blocked": "Needs a cache run, two browser runs, two selection-browser runs, a default-build run and a full local CI report. The reviewer script insists on exactly 14 CI commands; scripts/dev/ci.py now has 20 stages. No such report exists in this worktree. The suites that make them were repaired only on claude/rerun-84-checks, and a report is tied to the tree it ran on, so they must run there after both branches are together.",
    "evidence": []
   },
   "P15-T006": {
    "status": "blocked",
    "browsers": [],
    "command": "python3 scripts/testing/review_search_and_compression.py \u2026",
-   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: search page, area revision (compression), cache, outbox contract and ingestion runs, a security-surface inventory, and a full local CI report.",
+   "blocked": "Needs search, compression, cache, outbox, security inventory, ingestion, metadata-browser and identity-proof reports, and a full local CI report. The reviewer script insists on exactly 14 CI commands; scripts/dev/ci.py now has 20 stages. No such report exists in this worktree. The suites that make them were repaired only on claude/rerun-84-checks, and a report is tied to the tree it ran on, so they must run there after both branches are together.",
    "evidence": []
   },
   "P15-T018": {
-   "status": "failed",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
    "command": "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
-   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']; 20261224T004602.473046Z ['ValueError: native workspace exited before ready']",
    "evidence": [
     {
-     "report": "evidence/P13/release-composition-runs/20261223T235522.642649Z/report.json",
-     "report_sha256": "9875859bee1223ce51c838dbbd30b15f74c48b711308af875b1e34cbd3ade0b9",
-     "inputs": 679,
-     "started_at_utc": "2026-12-23T23:55:22.652063+00:00"
-    },
-    {
-     "report": "evidence/P13/release-composition-runs/20261224T000545.174568Z/report.json",
-     "report_sha256": "37bf6452946006abf14dd90021762e3c2040328c27316f9137f3c046303fb115",
-     "inputs": 679,
-     "started_at_utc": "2026-12-24T00:05:45.184388+00:00"
-    },
-    {
-     "report": "evidence/P13/release-composition-runs/20261224T004602.473046Z/report.json",
-     "report_sha256": "b606c817705b32a1982dc5a3c3e24d5f624eeca7e72e33105bff229401b353b7",
-     "inputs": 679,
-     "started_at_utc": "2026-12-24T00:46:02.480941+00:00"
+     "report": "evidence/P13/release-composition-runs/20261224T025821.776606Z/report.json",
+     "report_sha256": "c144ff5f421fee6474b127e1221debf5342c1e4754b133c15229430c5a147021",
+     "inputs": 680,
+     "started_at_utc": "2026-12-24T02:58:21.780088+00:00"
     }
-   ]
+   ],
+   "inputs_changed_since": [],
+   "earlier_attempts": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']; 20261224T004602.473046Z ['ValueError: native workspace exited before ready']"
   },
   "P15-T019": {
-   "status": "failed",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
    "command": "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
-   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']; 20261224T004602.473046Z ['ValueError: native workspace exited before ready']",
    "evidence": [
     {
-     "report": "evidence/P13/release-composition-runs/20261223T235522.642649Z/report.json",
-     "report_sha256": "9875859bee1223ce51c838dbbd30b15f74c48b711308af875b1e34cbd3ade0b9",
-     "inputs": 679,
-     "started_at_utc": "2026-12-23T23:55:22.652063+00:00"
-    },
-    {
-     "report": "evidence/P13/release-composition-runs/20261224T000545.174568Z/report.json",
-     "report_sha256": "37bf6452946006abf14dd90021762e3c2040328c27316f9137f3c046303fb115",
-     "inputs": 679,
-     "started_at_utc": "2026-12-24T00:05:45.184388+00:00"
-    },
-    {
-     "report": "evidence/P13/release-composition-runs/20261224T004602.473046Z/report.json",
-     "report_sha256": "b606c817705b32a1982dc5a3c3e24d5f624eeca7e72e33105bff229401b353b7",
-     "inputs": 679,
-     "started_at_utc": "2026-12-24T00:46:02.480941+00:00"
+     "report": "evidence/P13/release-composition-runs/20261224T025821.776606Z/report.json",
+     "report_sha256": "c144ff5f421fee6474b127e1221debf5342c1e4754b133c15229430c5a147021",
+     "inputs": 680,
+     "started_at_utc": "2026-12-24T02:58:21.780088+00:00"
     }
-   ]
+   ],
+   "inputs_changed_since": [],
+   "earlier_attempts": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']; 20261224T004602.473046Z ['ValueError: native workspace exited before ready']"
   },
   "XC-T001": {
    "status": "passed",
@@ -1417,11 +1551,16 @@
    },
    "notes": "Two gateways and two Maps edges: review_stack.py replicas. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
+    ".tools/local-identity/private/areas-config.json",
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
     "tests/e2e/maps-live/fixtures.ts",
+    "tests/e2e/maps-live/hostile-content.spec.ts",
     "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
+    "tests/e2e/maps-live/p05-authorization.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
    ]
@@ -1439,10 +1578,10 @@
    "notes": "Root and /maps-service/, 10 of 10 each. First failures kept: 20261223T224228.017437Z, 20261223T224713.096143Z, 20261223T225252.046526Z, 20261223T231801.252880Z.",
    "evidence": [
     {
-     "report": "evidence/P13/pool-browser/20261223T230133.917096Z/report.json",
-     "report_sha256": "e1a227ca5d8a7bf1c24f60f5193c8a4dae7c8ef13f9b427210cef11497a152af",
+     "report": "evidence/P13/pool-browser/20261224T020039.502156Z/report.json",
+     "report_sha256": "ff6c46db6016038d6400b1393d23e67226c44cf50591637b9f9e973f6dd5b198",
      "inputs": 673,
-     "started_at_utc": "2026-12-23T23:01:33.917626+00:00"
+     "started_at_utc": "2026-12-24T02:00:39.502874+00:00"
     },
     {
      "report": "evidence/P13/pool-browser/20261224T000031.446574Z/report.json",
@@ -1452,18 +1591,26 @@
     }
    ],
    "inputs_changed_since": [
-    "internal/releasepool/browser_fixture_test.go",
-    "internal/releasepool/composition_startup_integration_test.go",
-    "internal/releasepool/pool.go",
-    "internal/releasepool/pool_test.go"
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/releasepool/workspace-live.spec.ts"
    ]
   },
   "XC-T022": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {},
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T023246.744732Z/report.json",
+      "report_sha256": "c3dd473947cf85d5d3efcabeb6dc3e407761e1b5d51088ea235c584408da38a2",
+      "inputs": 196,
+      "started_at_utc": "20261224T023246.744732Z"
+     }
+    ]
+   },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original XC-T022'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -1472,16 +1619,15 @@
     "run": "failed"
    },
    "notes": "With the fetch canary: review_stack.py canary. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "inputs_changed_since": [],
-   "not_passed": [
-    "original XC-T022 in chromium-desktop"
+   "inputs_changed_since": [
+    "apps/web/src/map/postal.ts",
+    "apps/web/src/search/SearchLevel.tsx",
+    "tests/e2e/maps-live/p05-authorization.spec.ts"
    ]
   }
  },
  "counts": {
-  "passed": 18,
-  "left": 8,
-  "blocked": 4,
-  "failed": 2
+  "passed": 28,
+  "blocked": 4
  }
 }

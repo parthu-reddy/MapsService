@@ -6203,3 +6203,21 @@ Prevention rules:
 - Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
 - `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
+
+## CP-160: A live check that leaves something behind fails a later one
+
+Observed 24 Dec 2026 on the shared signed-in stack. Each fault showed only on a second run, so a first pass hid it.
+
+- P05-T011 and P05-T004 published road notes and left them public. The lifecycle journey then read them on its route, where it expects none.
+- XC-T022 counted fetch-canary requests in the last 25 log lines of the front door, so an earlier run's request was counted, and later
+  lines could have pushed a real one out of view.
+- Runs close together used up the fixture publisher's ten sign-in codes in ten minutes: sign-in answered 429.
+- Every PIN lookup had come to depend on the search service. Only the check that stops search (P15-T018) showed it.
+
+Prevention rules:
+
+- A live check withdraws what it published, through the product, before it ends (`withdraw` in `tests/e2e/maps-live/p05-authorization.spec.ts`).
+- Read a log from a marker unique to the run, never from a fixed number of lines.
+- Run a repaired live check twice in a row before calling it fixed.
+- A result script lets a later failure take an earlier pass away (`execution/maps-priority/ux-out-of-date/signed_in_results.py`).
+- When an entry point moves, ask which services it now needs. A feature that must survive an outage keeps its own way to its service.
