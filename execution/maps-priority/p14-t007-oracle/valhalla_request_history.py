@@ -14,6 +14,9 @@ up to a level, while an unfixed one never stops.
   both      the timeout and the recycling
 --client instead runs the release service's own engine client (internal/routinggraph engine_connection_integration_test.go,
 needs Go on PATH) against the pinned engine: once with the serving timeout, once with a 0 s timeout to see the 504.
+--connections instead asks whether the engine keeps memory for every closed connection: one container with the timeout, 10,000
+connections of one request each that the engine closes, then 10,000 that the client closes. About 700 bytes a connection is
+expected from the interrupts alone; 20 KB or more means the connection itself is kept, 3 KB or less that it is not.
 It never pulls an image, and removes only the containers it created.
 """
 import argparse
@@ -33,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SERVING = ROOT/'internal/countryrouting/testdata/valhalla-serving.json'
 TUNABLES = 'GLIBC_TUNABLES=glibc.malloc.trim_threshold=134217728:glibc.malloc.mmap_threshold=33554432'
+CLOSED = 10_000
 RATE, WINDOW, SECONDS, CONNECTIONS, RECYCLE, TIMEOUT = 500, 900, 2400, 2, 1_000, 60
 CASES = {'current': (-1, None), 'timeout': (TIMEOUT, None), 'recycle': (-1, RECYCLE), 'both': (TIMEOUT, RECYCLE)}
 
@@ -135,6 +139,33 @@ def run_client(image, graph, folder):
     return max(codes)
 
 
+def run_connections(image, graph, folder):
+    """Bytes kept per closed connection, by who closes it, at 100 connections a second."""
+    kept = {}
+    with engine('connections', TIMEOUT, image, graph, folder) as (name, port):
+        for _ in range(500):  # what the first requests allocate once
+            ask(client(port), close=True)
+        time.sleep(10)
+        for closer in ('engine', 'client'):
+            before, started = anon(name), time.monotonic()
+            for n in range(1, CLOSED + 1):
+                connection = client(port)
+                ask(connection, close=closer == 'engine')
+                connection.close()
+                time.sleep(max(0, started + n/100 - time.monotonic()))
+                if n % 1_000 == 0:
+                    print(closer, n, round(time.monotonic() - started), anon(name), flush=True)
+            time.sleep(10)
+            sockets = docker('exec', name, 'sh', '-c', 'ls /proc/1/fd | wc -l')
+            kept[closer] = dict(bytes_per_connection=round((anon(name) - before)/CLOSED), open_files=int(sockets))
+    for result in kept.values():
+        result['connection_kept'] = {True: 'yes', False: 'unclear'}[result['bytes_per_connection'] >= 20_000]
+        if result['bytes_per_connection'] <= 3_000:
+            result['connection_kept'] = 'no'
+    print(json.dumps(kept, indent=2))
+    return 0
+
+
 def run(case, image, graph, folder):
     timeout, recycle = CASES[case]
     with engine(case, timeout, image, graph, folder) as (name, port):
@@ -164,11 +195,14 @@ def main():
     parser.add_argument('--graph', required=True, type=Path)
     parser.add_argument('--case', action='append', choices=tuple(CASES), help='only this case; repeatable (no verdict without all)')
     parser.add_argument('--client', action='store_true', help='test the release service\'s client against the real engine instead')
+    parser.add_argument('--connections', action='store_true', help='measure what each closed connection keeps instead')
     args = parser.parse_args()
     if not (args.graph/'tiles').is_dir():
         parser.error('the graph folder has no tiles/')
     readings = {}
     with tempfile.TemporaryDirectory(dir=args.graph.resolve().parent) as folder:
+        if args.connections:
+            return run_connections(args.image, args.graph.resolve(), folder)
         if args.client:
             return run_client(args.image, args.graph.resolve(), folder)
         with concurrent.futures.ProcessPoolExecutor(len(CASES)) as cases:  # a process each: one would not keep the rate
