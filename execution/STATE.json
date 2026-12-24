@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T01:16:08.959068+00:00",
+  "updated_at_utc": "2026-12-24T01:30:05.532911+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -42609,10 +42609,16 @@
       "run_id": "20261027T054808.351567Z"
     },
     "P12-T026": {
-      "status": "out_of_date",
-      "scope": "browser_location_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T026/manifest.json",
-      "run_id": "20261027T055510.310598Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T026/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers; compatibility tests (location, permission revocation) in 5 browsers.",
+      "run_id": "20261223T233035.516233Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_location_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T026/manifest.json",
+        "run_id": "20261027T055510.310598Z"
+      }
     },
     "XC-T024": {
       "status": "passed",
@@ -43011,16 +43017,28 @@
       "run_id": "20261027T075129.988020Z"
     },
     "P12-T024": {
-      "status": "out_of_date",
-      "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T024/manifest.json",
-      "run_id": "20261027T075638.447683Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T024/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
+      "run_id": "20261224T011946.547918Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T024/manifest.json",
+        "run_id": "20261027T075638.447683Z"
+      }
     },
     "P12-T028": {
-      "status": "out_of_date",
-      "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
-      "evidence_path": "evidence/P12/scenarios/P12-T028/manifest.json",
-      "run_id": "20261027T075638.447683Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T028/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
+      "run_id": "20261224T011946.547918Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
+        "evidence_path": "evidence/P12/scenarios/P12-T028/manifest.json",
+        "run_id": "20261027T075638.447683Z"
+      }
     },
     "P10-T009": {
       "status": "passed",
@@ -43455,10 +43473,16 @@
       "run_id": "20261027T121001.970864Z"
     },
     "P08-T008": {
-      "status": "out_of_date",
-      "scope": "current_native_and_rendered_canonical_area_geometry_roundtrip",
-      "evidence_path": "evidence/P08/scenarios/P08-T008/manifest.json",
-      "run_id": "20261027T120404.383779Z"
+      "status": "passed",
+      "evidence_path": "evidence/P08/P08-T008/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (drawn hole, save reload and canonical, live approximate preview) in 5 browsers; studio tests (explicit canonical import, invalid CRS, native desktop vertex drag) in 5 browsers.",
+      "run_id": "20261224T010529.372118Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "current_native_and_rendered_canonical_area_geometry_roundtrip",
+        "evidence_path": "evidence/P08/scenarios/P08-T008/manifest.json",
+        "run_id": "20261027T120404.383779Z"
+      }
     },
     "P08-T034": {
       "status": "passed",
@@ -43929,10 +43953,16 @@
       "run_id": "20261027T222114.734830Z"
     },
     "XC-T028": {
-      "status": "out_of_date",
-      "scope": "Isolated accepted synthetic core map and actual native editor with arbitrary unadmitted file mounted read-only;10 rendered root/subpath desktop/mobile-profile journeys.",
-      "evidence_path": "evidence/P15/scenarios/XC-T028/manifest.json",
-      "run_id": "20261027T222221.686233Z"
+      "status": "passed",
+      "evidence_path": "evidence/XC/XC-T028/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: studio tests (unadmitted extension) in 5 browsers.",
+      "run_id": "20261224T011822.182933Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Isolated accepted synthetic core map and actual native editor with arbitrary unadmitted file mounted read-only;10 rendered root/subpath desktop/mobile-profile journeys.",
+        "evidence_path": "evidence/P15/scenarios/XC-T028/manifest.json",
+        "run_id": "20261027T222221.686233Z"
+      }
     },
     "P10-T015": {
       "status": "passed",
