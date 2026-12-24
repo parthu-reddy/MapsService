@@ -1,6 +1,6 @@
 # Handover: eight-hour soak (P14-T007) and 500 requests/s smoke (P14-T004)
 
-Updated 24 December 2026, 14:25 IST.
+Updated 25 December 2026, 02:05 IST.
 
 **The soak passed.** Run `20261223T225301Z` holds all 15 gates. It is collected, cleaned up and judged; S26 in
 [DECISIONS.md](DECISIONS.md) has every gate's result. **The server is free for other sessions.** Nothing of this run is left on it.
@@ -13,11 +13,11 @@ The pass is in the ledger: 492 of 507 passed, 15 open. The user asked for the me
 The raw rows are Git-ignored. Copies are in `evidence/P14/P14-T007/generator-runs/20261223T225301Z/` of two worktrees:
 `load-and-soak-07436b` (original) and `ux-phase-8-9-finish`. Keep at least one, or archive it, before removing either worktree.
 
-## Open: Valhalla's memory reached its limit
+## Valhalla's memory: fixed and live
 
-After the load ended it jumped to 1,997 MiB, reached its 2,048 MiB limit and stayed close to it. Nothing was killed. A 3,072 MiB limit
-**was shipped on 24 December** (`b18a57f7f`); it gives room and does not stop the growth. Findings, the correction to S26 and what is left are in [VALHALLA-MEMORY.md](VALHALLA-MEMORY.md).
-A test to find the cause needs the user's yes.
+After the soak's load ended, Valhalla reached its 2,048 MiB limit. The cause is found, and the 3,072 MiB limit (`b18a57f7f`) and the fix (`eb2bf02a8`) are
+both live. The fix passed its 40-minute check on the Mac. On the server, four hours of light traffic show no growth, which does not prove it there.
+Everything is in [VALHALLA-MEMORY.md](VALHALLA-MEMORY.md), with the one open item: an optional 41-minute server test that needs the user's yes.
 
 ## P14-T004: cannot pass on the live release
 
@@ -39,7 +39,8 @@ A test to find the cause needs the user's yes.
 
 ## Git state
 
-- Worktree `.claude/worktrees/load-and-soak-07436b`, branch `claude/load-and-soak-07436b`, based on `f549916ce`. Nothing is pushed.
+- Worktree `.claude/worktrees/load-and-soak-07436b`, branch `claude/load-and-soak-07436b`, level with `main` at `9f42b7ce0` plus the commit of this
+  note, which is not pushed.
 - The worktree also has Git-ignored links to pinned tools and data in the main checkout.
 
 ## Needs the user's yes
