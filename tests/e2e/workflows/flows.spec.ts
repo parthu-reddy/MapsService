@@ -92,8 +92,13 @@ test('private saved path uses current native store and survives style and reload
  test.setTimeout(120000);await open(page,privateURL);
  const publicLink=await share(page),publicCamera=new URL(publicLink).searchParams;
  const remembered=()=>page.evaluate(()=>sessionStorage.getItem('maps.public-view.v1:'+location.pathname));
- const publicView=await remembered(),initialCamera=await page.getByLabel('Map view',{exact:true}).textContent();
- const fixture=await (await context.request.get(new URL('api/fixture-workflow',url).href)).json();await openLevel(page,'account');await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await page.getByRole('region',{name:'Saved routes'}).getByRole('region',{name:'Saved path notes',exact:true}).getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('PERMITTED-WORKFLOW-NOTE');await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('<script>inert</script>');await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('0.12345678901234567890123456789');await page.getByLabel('Saved route reference',{exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('saved-path.png'),animations:'disabled',fullPage:false});await expect.poll(()=>purple(page)).toBeGreaterThan(20);
+ const fixture=await (await context.request.get(new URL('api/fixture-workflow',url).href)).json();await openLevel(page,'account');
+ // On a phone each level's sheet leaves the map another part, so the public centre is read with the account level open, before anything private
+ // is asked for. The picture has not moved: that centre is within a pixel of the shared one.
+ const publicView=(await remembered())!,initialCamera=await page.getByLabel('Map view',{exact:true}).textContent(),before=new URLSearchParams(publicView);
+ for(const key of ['z','bearing','pitch'])expect(before.get(key)).toBe(publicCamera.get(key));
+ const pixel=360/(512*2**Number(before.get('z')));for(const key of ['lon','lat'])expect(Math.abs(Number(before.get(key))-Number(publicCamera.get(key)))).toBeLessThan(pixel);
+ await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await page.getByRole('region',{name:'Saved routes'}).getByRole('region',{name:'Saved path notes',exact:true}).getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('PERMITTED-WORKFLOW-NOTE');await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('<script>inert</script>');await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('0.12345678901234567890123456789');await page.getByLabel('Saved route reference',{exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('saved-path.png'),animations:'disabled',fullPage:false});await expect.poll(()=>purple(page)).toBeGreaterThan(20);
  await expect(page.getByLabel('Map view',{exact:true})).not.toHaveText(initialCamera!);
  await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
  await expect(page.getByLabel('Public view link',{exact:true})).toHaveCount(0);
@@ -104,7 +109,7 @@ test('private saved path uses current native store and survives style and reload
  await page.getByRole('button',{name:'Return to public map view',exact:true}).click();
  await ready(page,'Dark');
  const restoredLink=await share(page),restoredCamera=new URL(restoredLink).searchParams;
- for(const key of ['lon','lat','z','bearing','pitch'])expect(restoredCamera.get(key)).toBe(publicCamera.get(key));
+ for(const key of ['lon','lat','z','bearing','pitch'])expect(restoredCamera.get(key)).toBe(before.get(key));
  expect(restoredLink).not.toContain(fixture.route_id);
  await page.reload();await ready(page,'Dark');await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await expect.poll(()=>purple(page)).toBeGreaterThan(20);const stored=await page.evaluate(()=>JSON.stringify({...sessionStorage,...localStorage}));expect(stored).toContain(fixture.route_id);expect(stored).not.toMatch(/Retained native path|path_json|edge_walks|instructions|graph_release/);
  await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();

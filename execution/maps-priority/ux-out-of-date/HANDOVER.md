@@ -110,6 +110,11 @@ types, web build, `tests/testing`, and the Go tests of `internal/releasepool` an
 
 **Progress, 24 December, on `e07ca0fe1`** (parent runs under `evidence/P12/workflow-runs/`): run 1 `20261224T050555.804602Z`, 13 of 13, with the "long
 session" that used to fail on the leak; run 2 `20261224T051116.598184Z`; run 3 Firefox `20261224T051551.474461Z`. All passed.
+Run 3 Android `20261224T052512.598647Z` failed one test: it read the public centre before the account sheet had taken its room, a quarter of a pixel of
+difference and nothing private. The test now reads it with that sheet open, and checks that it is within a pixel of the shared one. This changed
+`flows.spec.ts`, so the four measured tests of runs 1 and 2 run again (`1b` and `2`). iPhone profile: `20261224T053336.761097Z` stopped halfway because the
+Mac's lid was closed (11:03 to 11:37), the next one was cut off by a kernel panic at 11:40, and `20261224T061452.850392Z` passed, 13 of 13.
+All runs are started by `run_queue.py RUN …`; its log is `.tools/ux-queue/queue.txt`.
 Recorders: `record_signed_in.py --only P12-T029` for that check, `record_reviewed.py` for the four that a reviewer judges.
 
 Wait until **no other session starts or stops containers**: `searchui` and its children fail with `unrelated resources missing` when that happens, and
