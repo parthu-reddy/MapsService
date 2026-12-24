@@ -1,8 +1,8 @@
 import {test,expect,type BrowserContext,type Page} from '@playwright/test';
 import {appendFile,readFile} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
-import {origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql,scalar,loopbackReview,nationalRelease,productPath,wholePixelCentre,tallerWindow} from './fixtures';
-import {openLevel,dropPinAt,freeCentre} from '../shell';
+import {origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql,scalar,loopbackReview,nationalRelease,productPath,wholePixelCentre,tallerWindow,openAreaStudio} from './fixtures';
+import {dropPinAt,freeCentre,searchFor} from '../shell';
 
 // Independent authored fixture: both postal polygons already share x=77.62.
 // Keeping these tiny inputs here includes every byte in the runner's existing
@@ -17,7 +17,7 @@ test.afterEach(async()=>{test.setTimeout(30000);const work=dispose;dispose=undef
 
 async function ready(page:Page){await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});}
 async function create(page:Page,context:BrowserContext,document:typeof authored[number],ids:string[]){
- await openLevel(page,'studio');await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await openAreaStudio(page);
  await page.getByText('Import area',{exact:true}).click();
  await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document}));
  await page.getByRole('button',{name:'Preview import',exact:true}).click();
@@ -46,18 +46,18 @@ async function postal(context:BrowserContext){
  const response=await context.request.get(origin+'/api/v1/countries/IN/postal-codes/at-point?lon='+point[0]+'&lat='+point[1]);expect(response.status()).toBe(200);
  const value=await response.json();expect(value.ambiguous,'P11-T007: shared postal edge must declare ambiguity').toBe(true);expect(value.matches.map((m:{postal_code:string})=>m.postal_code).sort()).toEqual(postalCodes);return value;
 }
-async function renderedMatches(page:Page,expected:string[]){
+/** Every permitted area is named, with its revision, and none is singled out as the answer. */
+async function renderedMatches(page:Page,expected:string[],ids:string[]){
  const region=page.getByRole('region',{name:'Permitted boundary matches',exact:true});
  await expect(region.getByRole('list',{name:'Permitted custom areas',exact:true}).getByRole('listitem')).toHaveCount(expected.length);
- for(const id of expected)await expect(region.getByRole('button',{name:'Inspect area '+id,exact:true})).toBeVisible();
- await expect(region.getByRole('article',{name:'Selected permitted area',exact:true})).toHaveCount(0);
+ for(const id of expected)await expect(region.getByRole('listitem').filter({hasText:authored[ids.indexOf(id)].name+' · revision 1'})).toBeVisible();
+ await expect(region.getByRole('article')).toHaveCount(0);
  await expect(region.getByRole('status',{name:'Boundary lookup status',exact:true})).toContainText(expected.length?'none is an authoritative address':'does not establish a unique address');
  if(expected.length>1)await expect(region.getByLabel('Boundary ambiguity',{exact:true})).toContainText('no unique address');
 }
 async function coordinate(page:Page){
  const input=page.getByRole('region',{name:'Location search',exact:true});
- await openLevel(input.page(),'results');await input.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('lonlat:'+point.join(','));
- await input.getByRole('button',{name:'Search places',exact:true}).click();
+ await searchFor(page,'lonlat:'+point.join(','));
  await expect(input.getByRole('status',{name:'Search status',exact:true})).toHaveText('This exact point is selected. More than one PIN code may cover it.');await ready(page);
 }
 /** A reverse lookup is a dropped pin: its card names the nearest places, the PIN boundaries and the permitted areas there. */
@@ -96,7 +96,7 @@ async function postalOnMap(page:Page){
  // postal() verifies the wire body. Use the click response and rendered choices
  // here, since Chromium may discard a cached response body from its debugger.
  await expect(controls.getByRole('status',{name:'Postal boundary lookup status',exact:true})).toHaveText('More than one PIN code covers this point, so we can\'t say which one is right.');
- for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Explore PIN '+pin,exact:true})).toBeVisible();
+ for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Show boundary of PIN '+pin,exact:true})).toBeVisible();
  await expect(controls.getByRole('heading',{name:/^PIN /})).toHaveCount(0);
 }
 
@@ -125,14 +125,15 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
  const native=await context.request.get(origin+'/api/v1/search?q='+encodeURIComponent('lonlat:'+point.join(',')));expect(native.status()).toBe(200);const coordinateBody=await native.json();expect(coordinateBody.kind).toBe('coordinate');expect(coordinateBody.postal.ambiguous).toBe(true);expect(coordinateBody.postal.matches.map((m:{postal_code:string})=>m.postal_code).sort()).toEqual(postalCodes);
  for(const [label,p,expected] of [['owner',page,ids],['granted-viewer',pageB,[ids[1]]]] as const){
   await p.bringToFront();p.on('response',r=>{const path=productPath(r.url());if(path==='/api/v1/areas/at-point'||path==='/api/v1/reverse')requests.push({operation:path.endsWith('at-point')?'custom-boundary':'reverse',status:r.status()});});
-  await journal(label+'-coordinate');await coordinate(p);await renderedMatches(p,[...expected]);
-  const region=p.getByRole('region',{name:'Permitted boundary matches',exact:true});
-  for(const id of expected){await region.getByRole('button',{name:'Inspect area '+id,exact:true}).click();await expect(region.getByRole('article',{name:'Selected permitted area',exact:true})).toContainText(authored[ids.indexOf(id)].name);await expect(region.getByRole('article',{name:'Selected permitted area',exact:true})).toContainText('not a verified address');}
-  await journal(label+'-reverse');await reverse(p);await renderedMatches(p,[...expected]);
-  await journal(label+'-map-click');await reverseOnMap(p);await renderedMatches(p,[...expected]);await postalOnMap(p);completed.push(label+'-search-reverse-click');
+  await journal(label+'-coordinate');await coordinate(p);
+  // The found coordinate leads to the card about that point, which holds the permitted areas there.
+  await p.getByRole('group',{name:'Search route endpoint',exact:true}).getByRole('button',{name:"What's here",exact:true}).click();
+  await renderedMatches(p,[...expected],ids);
+  await journal(label+'-reverse');await reverse(p);await renderedMatches(p,[...expected],ids);
+  await journal(label+'-map-click');await reverseOnMap(p);await renderedMatches(p,[...expected],ids);await postalOnMap(p);completed.push(label+'-search-reverse-click');
  }
  await journal('anonymous-boundary');anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});const anon=await anonymous.newPage();await anon.goto(origin+'/');await ready(anon);
- expect((await anonymous.request.get(origin+boundaryPath)).status()).toBe(401);await coordinate(anon);await expect(anon.getByRole('button',{name:'Check permitted boundaries',exact:true})).toBeDisabled();await expect(anon.getByRole('list',{name:'Permitted custom areas',exact:true})).toHaveCount(0);await reverse(anon);await reverseOnMap(anon);await postalOnMap(anon);completed.push('anonymous-public-only');
+ expect((await anonymous.request.get(origin+boundaryPath)).status()).toBe(401);await coordinate(anon);await reverse(anon);await expect(anon.getByRole('region',{name:'Permitted boundary matches',exact:true})).toHaveCount(0);await expect(anon.getByRole('list',{name:'Permitted custom areas',exact:true})).toHaveCount(0);await reverseOnMap(anon);await postalOnMap(anon);completed.push('anonymous-public-only');
  expect((await other.request.get(origin+'/api/v1/areas/'+ids[0])).status(),'Ungranted area detail must remain hidden').toBe(404);
  await info.attach('boundary-map-pixels',{body:await anon.locator('.map-canvas canvas').screenshot({animations:'disabled'}),contentType:'image/png'});completed.push('P11-T007');
 });

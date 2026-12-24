@@ -103,6 +103,77 @@ class OwnedOnly(unittest.TestCase):
         with patch.object(review.stack, 'PROJECT', 'maps-local-identity'):
             self.assertNotIn(review.stack.REVIEW_OVERLAY, review.stack.compose_command(), 'Fixture budgets reached the developer stack')
 
+    def test_a_stand_in_must_be_an_image_the_stack_uses_and_already_here(self):
+        with patch.object(review, 'docker', return_value='sha256:1'):
+            self.assertEqual(review.stand_ins(['caddy=owned:local']), {'caddy': 'owned:local'})
+            self.assertEqual(review.stand_ins(None), {})
+            with self.assertRaises(SystemExit):
+                review.stand_ins(['unknown=owned:local'])
+        with patch.object(review, 'docker', return_value=''), self.assertRaises(SystemExit):
+            review.stand_ins(['caddy=absent:local'])
+
+    def test_a_stand_in_is_never_pulled_and_replaces_only_its_own_pin(self):
+        asked = []
+        found = {name: 'sha256:'+'0'*64 for name in review.PULLED}
+        with patch.object(review, 'docker', side_effect=lambda *args, **_: asked.append(args) or 'sha256:1'), \
+             patch.object(review.pins, 'reference', side_effect=lambda name, digest: 'pinned/'+name), \
+             patch.object(review.pins, 'load', return_value=(found, [])):
+            images = review.pull_missing(None, {'caddy': 'owned:local'})
+        self.assertEqual(images, {name: 'pinned/'+name for name in review.PULLED} | {'caddy': 'owned:local'})
+        self.assertNotIn('pinned/caddy', [argument for call in asked for argument in call])
+        self.assertFalse([call for call in asked if call[0] == 'pull'])
+
+    def test_the_second_edge_is_the_first_ones_copy_on_its_own_network(self):
+        first = {'image': 'edge:1', 'networks': {'app': {'aliases': ['edge']}, 'data': None}, 'ports': ['1:1'], 'depends_on': {'database': {}}}
+        pair = review.second_edge({'edge': first, 'gateway': {'image': 'gateway:1', 'networks': {'app': None, 'ingress': None}}})
+        self.assertEqual(pair, {'edge-b': {'image': 'edge:1', 'networks': {'data': None, 'app-b': {'aliases': ['edge']}}},
+                                'gateway-b': {'image': 'gateway:1', 'networks': {'ingress': None, 'app-b': {'aliases': ['gateway']}}}})
+        self.assertIn('ports', first)
+
+    def test_the_front_door_names_the_edge_that_answered_and_refuses_a_file_it_does_not_know(self):
+        written = review.routed_twice((ROOT/'deploy/Caddyfile.production.example').read_text())
+        self.assertEqual(written.count('reverse_proxy gateway-b:8080'), 1)
+        self.assertEqual(written.count('reverse_proxy gateway:8080'), 1)
+        self.assertEqual(written.count('header_up -X-Maps-Review-Replica'), 2)
+        with self.assertRaises(SystemExit):
+            review.routed_twice(written)
+
+    def test_the_canary_joins_the_front_door_once(self):
+        file = (ROOT/'deploy/Caddyfile.production.example').read_text()
+        recipe = (ROOT/'tests/fixtures/local-stack/hostile-content-caddy.conf').read_text()
+        written = review.with_canary(review.routed_twice(file), recipe)
+        self.assertIn(recipe.rstrip(), written)
+        self.assertIn('gateway-b:8080', written)
+        with self.assertRaises(SystemExit):
+            review.with_canary(written, recipe)
+
+    def test_a_publisher_is_one_account_whose_second_factor_only_identity_can_read(self):
+        value = review.publisher_settings(review.overlay({name: name for name in review.PULLED}), 'subject-1')
+        identity = value['services']['identity']
+        self.assertEqual(identity['environment']['IDENTITY_MAPS_PUBLISHERSUBJECT'], 'subject-1')
+        self.assertEqual(identity['volumes'], ['publisher_factor:/run/maps-publisher:ro'])
+        self.assertEqual([name for name, service in value['services'].items() if 'publisher_factor' in json.dumps(service)], ['identity'])
+        self.assertIn('IDENTITY_MAPS_CREDENTIALLIFETIME', identity['environment'])
+
+    def test_the_hole_and_island_coverage_is_loaded_from_the_fixture_the_checks_measure_against(self):
+        raw = (ROOT/'tests/fixtures/areas/geometry.json').read_bytes()
+        text = review.hole_coverage_sql(raw)
+        regions = json.loads(raw)['coverage']
+        self.assertEqual(text.count('INSERT INTO spatial.postal_coverage'), len(regions))
+        for region in regions:
+            self.assertIn(f"'{region['id']}','{region['purpose']}'", text)
+            self.assertIn(json.dumps(region['geometry']), text)
+        self.assertIn(review.hashlib.sha256(raw).hexdigest(), text)
+        # The checks name the release they expect, so the two must stay the same one.
+        spec = (ROOT/'tests/e2e/maps-live/p05-authorization.spec.ts').read_text()
+        self.assertIn(f"const P08_COVERAGE='{review.HOLE_COVERAGE}';", spec)
+        with self.assertRaises(ValueError):
+            review.hole_coverage_sql(raw.replace(b'"product_supported"', b'"anything"'))
+
+    def test_the_plain_coverage_is_the_one_the_routing_fixture_loads(self):
+        fixture = (ROOT/'scripts/dev/local_routing_fixture.py').read_text()
+        self.assertIn(f"COVERAGE='{review.PLAIN_COVERAGE}'", fixture)
+
     def test_an_unverified_identity_jar_is_refused(self):
         jar = self.root/'identity.jar'
         jar.write_bytes(b'not the verified build')

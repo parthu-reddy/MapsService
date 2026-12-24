@@ -7,6 +7,11 @@ analyses, postal, discovery and elevation. This script adds what they lack: veri
 release address (scripts/e2e/review_release.py) and the independent map client.
 
   up      prepare the whole stack (Docker running, the pinned images pullable or present)
+  replicas  add a second gateway and Maps edge to a stack that is up (revocation.spec.ts, XC-T001)
+  publisher  add an owned publisher to a stack that is up (p05-authorization.spec.ts)
+  area-coverage  select the hole and island coverage on a stack that is up (P08 checks in p05-authorization.spec.ts);
+            --plain selects the routing coverage every other journey uses again
+  canary    log fetches by hostile content on a stack that is up (hostile-content.spec.ts, XC-T022)
   run     run the journeys, one browser suite at a time, through scripts/e2e/maps_session.py --live-stack
   down    remove this project's containers, volumes, networks, images and files, and prove none remain
   all     up, run, down
@@ -29,6 +34,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,17 +195,26 @@ def required_inputs(retained):
             ROOT/'apps/web/node_modules', ROOT/'tests/e2e/node_modules']
 
 
-def pull_missing(registry_config):
+def stand_ins(values):
+    """NAME=IMAGE pairs for pinned images that may not be pulled. Each must be one the stack uses, and be here already."""
+    chosen = dict(value.split('=', 1) for value in values or [])
+    for name, image in chosen.items():
+        if name not in PULLED or not docker('image', 'inspect', '--format', '{{.Id}}', image, check=False):
+            raise SystemExit(f'--stand-in {name}={image}: not an image this stack uses, or not on this machine')
+    return chosen
+
+
+def pull_missing(registry_config, chosen):
     found, failures = pins.load()
     if failures:
         raise SystemExit('; '.join(failures))
     for name in PULLED:
         image = pins.reference(name, found[name])
-        if not docker('image', 'inspect', '--format', '{{.Id}}', image, check=False):
+        if name not in chosen and not docker('image', 'inspect', '--format', '{{.Id}}', image, check=False):
             stack.step(f'pulling the pinned {name} image')
             # Only the pull uses the pull-only login: that folder has no build or compose plugin.
             docker(*(('--config', registry_config) if registry_config.is_dir() else ()), 'pull', '--quiet', image, timeout=900)
-    return {name: pins.reference(name, found[name]) for name in PULLED}
+    return {name: pins.reference(name, found[name]) for name in PULLED} | chosen
 
 
 def java_sources():
@@ -282,6 +297,149 @@ def compose(*args, timeout=200):
     return stack.run(*stack.compose_command(), *args, timeout=timeout)
 
 
+def second_edge(services):
+    """The compose services of a second gateway and Maps edge, from the first pair's own resolved settings. The new pair
+    meets on a network of its own, so neither gateway can reach the other's edge."""
+    pair = {}
+    for name in ('edge', 'gateway'):
+        copied = json.loads(json.dumps({key: value for key, value in services[name].items() if key not in ('depends_on', 'ports')}))
+        networks = {key: value for key, value in copied['networks'].items() if key != 'app'}
+        pair[f'{name}-b'] = {**copied, 'networks': {**networks, 'app-b': {'aliases': [name]}}}
+    return pair
+
+
+def routed_twice(caddyfile):
+    """The front door sends a private overlay read to the edge the request names, and says which one answered."""
+    normal = '   reverse_proxy gateway:8080\n'
+    if caddyfile.count(normal) != 1:
+        raise SystemExit('the front door no longer sends requests to the gateway in one place')
+    return caddyfile.replace(normal, """   @second {
+    path /api/v1/resources/*
+    header X-Maps-Review-Replica edge-b
+   }
+   handle @second {
+    header X-Maps-Review-Replica edge-b
+    reverse_proxy gateway-b:8080 {
+     header_up -X-Maps-Review-Replica
+    }
+   }
+   handle {
+    header X-Maps-Review-Replica edge
+    reverse_proxy gateway:8080 {
+     header_up -X-Maps-Review-Replica
+    }
+   }
+""")
+
+
+def replicas(args):
+    """Adds the second pair XC-T001 needs to a stack that is up."""
+    services = json.loads(compose('config', '--format', 'json'))['services']
+    value = json.loads(stack.REVIEW_OVERLAY.read_text())
+    value['services'].update(second_edge(services))
+    value['networks']['app-b'] = {'internal': True}
+    path = stack.RUNTIME/'Caddyfile'
+    # In place: the running front door has this very file mounted.
+    path.write_text(routed_twice(path.read_text()))
+    write_overlay(value)
+    stack.REVIEW_OVERLAY.chmod(0o600)
+    stack.step('adding a second gateway and Maps edge')
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', 'edge-b', 'gateway-b', timeout=240)
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '60', '--force-recreate', 'proxy')
+
+
+def publisher_settings(value, subject):
+    """The one account Identity lets publish, and where its second factor is; the product ships with neither."""
+    value['services']['identity']['environment'].update({
+        'IDENTITY_MAPS_PUBLISHERSUBJECT': subject, 'IDENTITY_MAPS_PUBLISHERPASSWORDFILE': '/run/maps-publisher/password-hash'})
+    value['services']['identity']['volumes'] = ['publisher_factor:/run/maps-publisher:ro']
+    value.setdefault('volumes', {})['publisher_factor'] = {}
+    return value
+
+
+def publisher(args):
+    """Gives a stack that is up what p05-authorization.spec.ts needs: an owned publisher with a second factor, and the
+    reviewed road publication and machine export switches."""
+    login = {'subject': str(uuid.uuid4()), 'phone': '9000'+str(secrets.randbelow(1000000)).zfill(6), 'password': secrets.token_urlsafe(28)}
+    control = ROOT/'.tools/p05-complete/control'
+    control.mkdir(parents=True, exist_ok=True)
+    file = control/'publisher-login.json'
+    file.unlink(missing_ok=True)
+    with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as out:
+        json.dump(login, out)
+    for name, switch in (('java-adapter', 'reviewed_machine_exports'), ('routing-config', 'reviewed_road_publication')):
+        path = stack.PRIVATE/f'{name}.json'
+        path.write_text(json.dumps(json.loads(path.read_text()) | {switch: True}))
+    stack.step('adding an owned publisher with a second factor')
+    hashed = stack.run('/usr/sbin/htpasswd', '-niBC', '12', 'fixture', input=login['password']+'\n').strip().split(':', 1)[1]
+    write_overlay(publisher_settings(json.loads(stack.REVIEW_OVERLAY.read_text()), login['subject']))
+    stack.REVIEW_OVERLAY.chmod(0o600)
+    volume, image = f'{PROJECT}_publisher_factor', docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-database-1')
+    docker('volume', 'create', '--label', f'com.docker.compose.project={PROJECT}', '--label', 'com.docker.compose.volume=publisher_factor', volume)
+    stack.run('docker', 'run', '--rm', '--interactive', '--pull', 'never', '--network', 'none', '--user', '0',
+              '--mount', f'type=volume,src={volume},dst=/factor', '--entrypoint', '/bin/sh', image, '-c',
+              'umask 077; cat > /factor/password-hash && chown 1000:1000 /factor/password-hash', input=hashed+'\n')
+    stack.run(*stack.compose_command(), 'exec', '--no-TTY', 'identity-database', 'sh', '-c',
+              'exec psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+              input=f"INSERT INTO users(id,phone_number) VALUES ('{login['subject']}','{login['phone']}');")
+    compose('run', '--rm', '--no-deps', 'secrets-init')
+    edges = [name for name in ('edge', 'edge-b') if name in json.loads(compose('config', '--format', 'json'))['services']]
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', '--force-recreate', 'identity', *edges, timeout=240)
+
+
+HOLE_COVERAGE = '91000000-0000-4000-8000-000000000108'
+PLAIN_COVERAGE = '91000000-0000-4000-8000-000000000030'
+
+
+def hole_coverage_sql(raw):
+    """The self-authored coverage of tests/fixtures/areas/geometry.json (its bytes in `raw`), with its hole and its island."""
+    regions, one = json.loads(raw)['coverage'], HOLE_COVERAGE
+    rows = [f"INSERT INTO spatial.postal_releases VALUES('{one}','IN','synthetic','{one}','{one}','{one}',false,false) ON CONFLICT DO NOTHING;",
+            f"INSERT INTO spatial.postal_sources(release_id,role,source_id,source_sha256) VALUES('{one}','coverage',"
+            f"'owned-area-geometry-fixture','{hashlib.sha256(raw).hexdigest()}') ON CONFLICT DO NOTHING;"]
+    for region in regions:
+        if not re.fullmatch('[a-z]+', region['id']) or region['purpose'] not in ('product_supported', 'political_display'):
+            raise ValueError('unexpected coverage region')
+        rows.append(f"INSERT INTO spatial.postal_coverage VALUES('{one}','{region['id']}','{region['purpose']}',public.ST_Multi("
+                    f"public.ST_SetSRID(public.ST_GeomFromGeoJSON('{json.dumps(region['geometry'])}'),4326))) ON CONFLICT DO NOTHING;")
+    return 'BEGIN;\n'+'\n'.join(rows)+'\nCOMMIT;\n'
+
+
+def area_coverage(args):
+    """Selects which coverage the areas of a stack that is up are cut by. The hole and island one is loaded when first selected."""
+    release = PLAIN_COVERAGE if args.plain else HOLE_COVERAGE
+    psql = (*stack.compose_command(), 'exec', '--no-TTY', 'database', 'psql', '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'maps_bootstrap', '-d', 'maps')
+    if not args.plain:
+        stack.run(*psql, input=hole_coverage_sql((ROOT/'tests/fixtures/areas/geometry.json').read_bytes()))
+        loaded = stack.run(*psql, input=("SELECT string_agg(region_id||':'||public.ST_NumGeometries(canonical)||':'||public.ST_NumInteriorRings("
+                                         "public.ST_GeometryN(canonical,1)),',' ORDER BY region_id) FROM spatial.postal_coverage "
+                                         f"WHERE release_id='{HOLE_COVERAGE}';")).strip()
+        if loaded != 'east:1:0,island:1:0,north:1:0,political:1:0,west:1:1':
+            raise SystemExit(f'the hole and island coverage is not what the fixture says: {loaded}')
+    path = stack.PRIVATE/'areas-config.json'
+    path.write_text(json.dumps(json.loads(path.read_text()) | {'coverage_release': release}))
+    stack.step(f'selecting area coverage {release}')
+    compose('run', '--rm', '--no-deps', 'secrets-init')
+    edges = [name for name in ('edge', 'edge-b') if name in json.loads(compose('config', '--format', 'json'))['services']]
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', '--force-recreate', *edges, timeout=240)
+
+
+def with_canary(caddyfile, recipe):
+    """The front door also answers, and alone logs, the address hostile content would fetch if it ever ran."""
+    start = '{$MAPS_PUBLIC_HOST} {\n'
+    if caddyfile.count(start) != 1 or recipe in caddyfile:
+        raise SystemExit('the front door has no single site to add the canary to')
+    return caddyfile.replace(start, start+recipe)
+
+
+def canary(args):
+    """Adds the fetch canary XC-T022 needs to a stack that is up."""
+    path = stack.RUNTIME/'Caddyfile'
+    path.write_text(with_canary(path.read_text(), (ROOT/'tests/fixtures/local-stack/hostile-content-caddy.conf').read_text()))
+    stack.step('adding the fetch canary')
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '60', '--force-recreate', 'proxy')
+
+
 def map_images():
     built = {}
     for name, dockerfile in (('public', 'Dockerfile'), ('assets', 'Dockerfile.assets')):
@@ -315,9 +473,10 @@ def map_services(images):
     compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '90', *MAP_SERVICES)
 
 
-def features(retained, routing):
+def features(retained, routing, chosen):
     """The existing fixture scripts, in dependency order."""
-    options = {'routing': ['--analyses', '--retained-runtime', routing], 'discovery': ['--retained-runtime', retained/'discovery']}
+    options = {'routing': ['--analyses', '--retained-runtime', routing], 'discovery': ['--retained-runtime', retained/'discovery',
+                                                                                                     *(['--nominatim-image', chosen['nominatim']] if 'nominatim' in chosen else [])]}
     for name in FEATURES:
         stack.step(f'adding the {name} fixture')
         stack.run(sys.executable, ROOT/f'scripts/dev/local_{name}_fixture.py', *options.get(name, []),
@@ -428,16 +587,18 @@ def up(args):
     origin, started = f'https://localhost:{args.port}', time.monotonic()
     os.environ['PATH'] = f'{GOROOT}/bin{os.pathsep}{os.environ["PATH"]}'
     os.environ['VITE_MAPS_RESOURCE_OBSERVER'] = 'owned-test'
-    images = pull_missing(args.registry_config)
+    chosen = stand_ins(args.stand_in)
+    images = pull_missing(args.registry_config, chosen)
     stack.RUNTIME.mkdir(mode=0o700, parents=True)
     try:
         workspace, commits = java_sources()
         prepared = public_data(origin, args.archive_report)
         write_overlay(overlay(images))
         stack.up(argparse.Namespace(workspace=workspace, port=args.port, java_home=args.java_home, go=GOROOT/'bin/go',
-                                    gateway_image=images['gateway'], identity_jar=jar))
+                                    gateway_image=images['gateway'], identity_jar=jar, proxy_image=chosen.get('caddy'),
+                                    identity_cache_image=chosen.get('redis')))
         map_services(images)
-        features(args.retained, routing)
+        features(args.retained, routing, chosen)
         independent_client(origin, prepared)
         verify(origin, prepared)
     except BaseException:
@@ -451,7 +612,7 @@ def up(args):
                for name in sorted(docker('inspect', '--format', '{{.Name}}', *labelled('container')).replace('/', '').split())}
     receipt = {'status': 'ready', 'project': PROJECT, 'origin': origin, 'base': '/', 'synthetic': True, 'production_admitted': False,
                'maps_commit': stack.run('git', 'rev-parse', 'HEAD').strip(), 'uncommitted': stack.run('git', 'status', '--porcelain').splitlines(),
-               'java': commits, 'identity_jar_sha256': IDENTITY_JAR_SHA256, 'gateway_image': images['gateway'], 'containers': running,
+               'java': commits, 'identity_jar_sha256': IDENTITY_JAR_SHA256, 'gateway_image': images['gateway'], 'stand_ins': chosen, 'containers': running,
                'public_data': prepared, 'elapsed_s': round(time.monotonic()-started)}
     folder = evidence('setup')
     folder.mkdir(parents=True)
@@ -564,7 +725,7 @@ def down(_):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['up', 'run', 'down', 'all'])
+    parser.add_argument('action', choices=['up', 'replicas', 'publisher', 'area-coverage', 'canary', 'run', 'down', 'all'])
     parser.add_argument('--port', type=int, default=8444)
     parser.add_argument('--profile', action='append', choices=PROFILES)
     choice = parser.add_mutually_exclusive_group()
@@ -576,7 +737,9 @@ def main():
     parser.add_argument('--routing-runtime', type=Path, help='a directions probe runtime (g4/ and corpus.json); default the newest current one')
     parser.add_argument('--identity-jar', type=Path, default=CLONES/'IdentityService/target/identity-service-0.0.1-SNAPSHOT.jar')
     parser.add_argument('--registry-config', type=Path, default=ROOT/'.tools/ocir-docker', help='docker config folder holding the pull-only registry login')
+    parser.add_argument('--stand-in', action='append', metavar='NAME=IMAGE', help='use this image, already here, for a pinned one that may not be pulled; the receipt names it (scripts/e2e/review_local_images.py)')
     parser.add_argument('--java-home', type=Path, default=Path('/opt/homebrew/opt/openjdk@21'))
+    parser.add_argument('--plain', action='store_true', help='with area-coverage: select the routing coverage again')
     parser.add_argument('--keep', action='store_true', help='leave a failed setup in place for diagnosis')
     args = parser.parse_args()
     if args.action == 'all':
@@ -585,7 +748,7 @@ def main():
             return 0 if run(args) else 1
         finally:
             down(args)
-    return 1 if {'up': up, 'run': run, 'down': down}[args.action](args) is False else 0
+    return 1 if {'up': up, 'replicas': replicas, 'publisher': publisher, 'area-coverage': area_coverage, 'canary': canary, 'run': run, 'down': down}[args.action](args) is False else 0
 
 
 if __name__ == '__main__':

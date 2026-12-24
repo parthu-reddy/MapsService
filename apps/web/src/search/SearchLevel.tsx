@@ -13,6 +13,7 @@ import {OptionRow} from './OptionRow';
 import type {Reading} from './readings';
 import {forget,recents,remember} from './recents';
 import {addressLine,distanceText,entered,featurePoint,metres,nearbyRadius,NO_MATCHES,searchOptions,type Option} from './results';
+import {pinText,textSearch} from './text-search';
 import {createTypeahead,roughly} from './typeahead';
 import {useResultPins,type ResultPin} from './useResultPins';
 import {PrivateAreaCard,useYourStuff} from './useYourStuff';
@@ -52,9 +53,9 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  /** Where the map is, for the index that ranks businesses by distance; a server without that index is not told. */
  const near=()=>{const centre=suggest?map?.getCenter().wrap():undefined;return roughly(centre&&[centre.lng,centre.lat]);};
  async function search(text:string){let q:string;try{q=searchText(text);}catch(e){clear((e as Error).message);return;}await run(async(signal,token)=>{
-  const v=await discoveryRequest<any>('search',new URLSearchParams({q,limit:'10',lang:'en',...near()}),signal,release);if(!active(token))return;
-  if(v.kind==='postcode_observation'){setObservedPIN(checkCountryPostcodeObservation(v,q.trim().replace(/^pin:/i,'').trim(),countrySearch));setMessage(COPY.search.pinObserved);}
-  else if(v.kind==='pin'){const code=q.trim().replace(/^pin:/i,'').trim();const p=checkCode(v.postal,code);setPin(p);setMessage(p.geometry_available?COPY.search.pinFound:COPY.search.pinNoBoundary);}
+  const v=await textSearch(q,new URLSearchParams({q,limit:'10',lang:'en',...near()}),signal,release,postalBoundaries);if(!active(token))return;
+  if(v.kind==='postcode_observation'){setObservedPIN(checkCountryPostcodeObservation(v,pinText(q),countrySearch));setMessage(COPY.search.pinObserved);}
+  else if(v.kind==='pin'){const code=pinText(q);const p=checkCode(v.postal,code);setPin(p);setMessage(p.geometry_available?COPY.search.pinFound:COPY.search.pinNoBoundary);}
   else if(v.kind==='coordinate'){const e=coordinateEndpoint(q,v,countrySearch);setEndpoint(e);point(e.point);map?.jumpTo({center:e.point});setMessage(COPY.search.coordinate);return;}
   else accept(v);
   remember({text:q});

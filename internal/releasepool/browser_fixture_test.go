@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/mapassets"
 	"mapsservice.local/maps/internal/releasebootstrap"
 )
 
@@ -193,7 +194,7 @@ func TestBrowserReleaseFixture(t *testing.T) {
 			http.ServeFile(w, req, filepath.Join(lib, name))
 			return
 		}
-		if name == "index.html" || name == "client.js" || name == "demo.js" || name == "apps/web/src/map/release.js" || (os.Getenv("MAPS_POOL_WORKSPACE") == "1" && strings.HasPrefix(name, "assets/")) {
+		if name == "index.html" || name == "client.js" || name == "demo.js" || name == "apps/web/src/map/release.js" || name == "apps/web/src/online.js" || (os.Getenv("MAPS_POOL_WORKSPACE") == "1" && strings.HasPrefix(name, "assets/")) {
 			if name == "index.html" {
 				http.SetCookie(w, &http.Cookie{Name: "release_canary", Value: "owned", Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
 			}
@@ -238,8 +239,12 @@ func workspaceTiles(w http.ResponseWriter, r *http.Request, base, hash, name str
 	}
 	style, _ := json.Marshal(map[string]any{"version": 8, "name": name, "sources": map[string]any{"owned": map[string]any{"type": "geojson", "data": prefix + "public/" + revision + "/area1"}}, "layers": []any{map[string]any{"id": "background", "type": "background", "paint": map[string]any{"background-color": "#eef4f2"}}, map[string]any{"id": "roads", "type": "line", "source": "owned", "paint": map[string]any{"line-color": color, "line-width": 8}}}})
 	files := map[string][]byte{"styles/streets.json": style, "styles/dark.json": style}
-	for i := 0; i < 15; i++ {
-		files[fmt.Sprintf("owned/%d.json", i)] = []byte(`{}`)
+	// The page refuses a release that does not list exactly these files. This style draws no text and no icons, so the
+	// others are never read; a glyph range without bytes is a valid, empty one.
+	for _, required := range mapassets.RequiredAssets() {
+		if _, ok := files[required]; !ok {
+			files[required] = nil
+		}
 	}
 	w.Header().Set("Content-Type", "application/json")
 	switch r.URL.Path {
@@ -313,9 +318,39 @@ func workspaceAPI(w http.ResponseWriter, r *http.Request, service, name string) 
 		return
 	}
 	if row, ok := replay.Responses[key]; ok {
+		if key == "/api/v1/routes/capabilities" {
+			row.Body = capabilitiesOfRecordedRoutes(row.Body)
+		}
 		w.WriteHeader(row.Status)
 		_, _ = w.Write(row.Body)
 		return
 	}
 	http.NotFound(w, r)
+}
+
+// The page refuses a route from another graph, coverage or profile gate than the capabilities it read. The two recordings
+// are renewed separately, so the capabilities take those three identities from the routes that are really served.
+func capabilitiesOfRecordedRoutes(capabilities json.RawMessage) json.RawMessage {
+	var rows []struct {
+		Body struct {
+			Coverage string `json:"coverage_snapshot"`
+			Gate     string `json:"profile_gate"`
+			Routes   []struct {
+				Graph string `json:"graph_release"`
+			}
+		}
+	}
+	raw, _ := os.ReadFile(os.Getenv("MAPS_POOL_DIRECTIONS"))
+	var out map[string]any
+	if json.Unmarshal(raw, &rows) != nil || json.Unmarshal(capabilities, &out) != nil {
+		return nil
+	}
+	for _, row := range rows {
+		if len(row.Body.Routes) > 0 {
+			out["graph_release"], out["coverage_snapshot"], out["profile_gate"] = row.Body.Routes[0].Graph, row.Body.Coverage, row.Body.Gate
+			body, _ := json.Marshal(out)
+			return body
+		}
+	}
+	return nil
 }

@@ -255,8 +255,8 @@ def write_environment(state, images, repo, origin, port, http_port):
     values = dict(
         MAPS_REPO_ROOT=ROOT, MAPS_RUNTIME_DIR=RUNTIME, MAPS_PUBLIC_HOST='localhost', MAPS_PUBLIC_ORIGIN=origin,
         MAPS_PROXY_HTTPS_BIND=f'127.0.0.1:{port}', MAPS_PROXY_HTTP_BIND=f'127.0.0.1:{http_port}',
-        MAPS_POSTGIS_IMAGE=pins['postgis'], MAPS_PROXY_IMAGE=pins['gateway'], MAPS_APP_IMAGE=images['maps'],
-        MAPS_GATEWAY_IMAGE=images['gateway'], MAPS_LOCAL_IDENTITY_IMAGE=images['identity'], MAPS_LOCAL_IDENTITY_CACHE_IMAGE=identity_cache_image(),
+        MAPS_POSTGIS_IMAGE=pins['postgis'], MAPS_PROXY_IMAGE=images['proxy'] or pins['gateway'], MAPS_APP_IMAGE=images['maps'],
+        MAPS_GATEWAY_IMAGE=images['gateway'], MAPS_LOCAL_IDENTITY_IMAGE=images['identity'], MAPS_LOCAL_IDENTITY_CACHE_IMAGE=images['identity-cache'] or identity_cache_image(),
         MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=state['store_password'], MAPS_LOCAL_STORE_PASSWORD=state['store_password'],
         MAPS_GATEWAY_CLIENT_KEY_SECRET=state['client_key_secret'],
         MAPS_LOCAL_IDENTITY_PORT=state['identity_port'],
@@ -311,7 +311,7 @@ def up(args):
     write_config(state, origin)
     images = {'identity': java_image(repo/'IdentityService', 'IdentityService', args.java_home, f'{PROJECT}-identity:current', args.identity_jar),
               'gateway': args.gateway_image or java_image(repo/'ApiGateway', 'ApiGateway', args.java_home, f'{PROJECT}-gateway:current'),
-              'maps': maps_image(args.go, arch, f'{PROJECT}-maps:current')}
+              'maps': maps_image(args.go, arch, f'{PROJECT}-maps:current'), 'proxy': args.proxy_image, 'identity-cache': args.identity_cache_image}
     web()
     write_environment(state, images, repo, origin, args.port, free_port())
     relay_database(args.go, arch, state)
@@ -373,6 +373,8 @@ def main():
     parser.add_argument('--java-home', type=Path, default=Path(os.environ.get('JAVA_HOME', '/opt/homebrew/opt/openjdk@21')))
     parser.add_argument('--go', type=Path, default=Path(shutil.which('go') or ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'))
     parser.add_argument('--gateway-image', help='use this published gateway image instead of building ApiGateway')
+    parser.add_argument('--proxy-image', help='use this proxy image, already here, instead of the pinned one')
+    parser.add_argument('--identity-cache-image', help='use this identity cache image, already here, instead of the pinned one')
     parser.add_argument('--identity-jar', type=Path, help='use this packaged IdentityService jar instead of building it')
     args = parser.parse_args()
     if args.action == 'otp' and not args.phone:

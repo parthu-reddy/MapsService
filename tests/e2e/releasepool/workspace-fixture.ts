@@ -2,7 +2,8 @@ import {test as base,expect,type Page} from '@playwright/test';
 import {PNG} from 'pngjs';
 import {writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {MAP_ONLY,openLevel} from '../shell';
+import {MAP_ONLY,openLevel,searchFor,typeStop} from '../shell';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,prefix=process.env.MAPS_POOL_BASE!,run=process.env.MAPS_E2E_RUN_DIR!;
 export const test=base.extend<{audit:any[];settleAudit:()=>Promise<void>}>({audit:[async({page,context,playwright},use,info)=>{
  const forward=await playwright.request.newContext();
@@ -45,5 +46,23 @@ export function pins(audit:any[]):any[]{expect(audit.filter(r=>r.url.endsWith('/
 export const state=(page:Page)=>page.getByRole('status',{name:'Map status',exact:true});
 export async function open(page:Page){await page.goto(origin+(process.env.MAPS_POOL_UI_BASE??prefix)+'?lon=77.6&lat=12.97&z=12');await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});}
 export async function color(page:Page,rgb:number[]){const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({scale:'css',animations:'disabled',style:MAP_ONLY}));let n=0;for(let i=0;i<p.data.length;i+=4)if(rgb.every((v,j)=>Math.abs(p.data[i+j]-v)<16))n++;return n;}
-export async function search(page:Page){await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Twin Stop');await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('Choose a source result');await page.getByRole('button',{name:'Select osm:node:9102',exact:true}).click();await expect(page.getByLabel('Selected search detail')).toBeVisible();await page.getByRole('button',{name:'Use as start',exact:true}).click();await expect(page.getByLabel('Stop 1 source')).toContainText('osm:node:9102');}
-export async function route(page:Page,stops:readonly (readonly [number,readonly [string,string]])[]=[[1,['77.602','13.11']],[2,['77.638','13.11']]]){await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeEnabled();for(const [i,p] of stops){await page.getByLabel(`Stop ${i} longitude`,{exact:true}).fill(p[0]);await page.getByLabel(`Stop ${i} latitude`,{exact:true}).fill(p[1]);}await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toBeVisible();}
+export const searchStatus=(page:Page)=>page.locator('[data-level="results"]').getByRole('status',{name:LABEL.searchStatus,exact:true});
+export const directionsStatus=(page:Page)=>page.getByRole('status',{name:LABEL.directionsStatus,exact:true});
+/** Where the chosen place came from, on its own card. */
+export const provenance=(page:Page)=>page.locator('[data-level="place"] .search-provenance');
+/** Searches for a name and opens one of the places it can mean. */
+export async function find(page:Page,name:string,id:string){
+ await searchFor(page,name);await expect(searchStatus(page)).toHaveText(COPY.search.pick,{timeout:15000});
+ await page.getByRole('button',{name:'Select '+id,exact:true}).click();await expect(page.getByLabel(LABEL.selectedSearchDetail,{exact:true})).toBeVisible();
+}
+/** Uses the place on the card as the start or the destination, and proves the stop kept its source. */
+export async function placeStop(page:Page,stop:1|2,id:string){
+ await page.getByRole('group',{name:LABEL.searchRouteEndpoint,exact:true}).getByRole('button',{name:stop===1?LABEL.directionsFromHere:LABEL.directionsToHere,exact:true}).click();
+ await expect(page.getByLabel('Stop '+stop+' source',{exact:true})).toContainText(id);
+}
+export async function search(page:Page){await find(page,'Twin Stop','osm:node:9102');await placeStop(page,1,'osm:node:9102');}
+/** Two exact stops. The route calculates itself once both are known. */
+export async function route(page:Page,stops:readonly (readonly [number,readonly [string,string]])[]=[[1,['77.602','13.11']],[2,['77.638','13.11']]]){
+ await openLevel(page,'directions');for(const [i,p] of stops)await typeStop(page,i,...p);
+ await expect(directionsStatus(page)).toHaveText(LABEL.directionsReady,{timeout:20000});await expect(page.getByLabel('Selected route summary')).toBeVisible();
+}

@@ -5,11 +5,15 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('owned_outages', ROOT/'scripts/releasecomposition/outages.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
+probe_spec = importlib.util.spec_from_file_location('owned_composition', ROOT/'scripts/releasecomposition/probe.py')
+probe = importlib.util.module_from_spec(probe_spec)
+probe_spec.loader.exec_module(probe)
 
 
 class FakeController(module.OutageController):
@@ -90,6 +94,28 @@ class OwnedFaultRecovery(unittest.TestCase):
                 controller.state('both')
             self.assertEqual(controller.actions, [])
             self.assertFalse(controller.paused or controller.suspended)
+
+
+class SharedMachine(unittest.TestCase):
+    def test_only_a_container_this_run_named_counts_as_taken_away(self):
+        before = {'a' * 64: 'ours', 'b' * 64: 'their-probe', 'c' * 64: 'stays'}
+        removal = [{'argv': ['docker', 'rm', '--force', 'ours']}, {'argv': ['go', 'test', 'their-probe']}]
+        self.assertEqual(probe.taken_away(before, ['c' * 64], removal), (['ours'], ['their-probe']))
+        self.assertEqual(probe.taken_away(before, ['c' * 64], [{'argv': ['docker', 'stop', 'b' * 12]}]), (['their-probe'], ['ours']))
+        self.assertEqual(probe.taken_away(before, list(before), removal), ([], []))
+
+    def test_a_directions_run_without_every_native_case_lends_no_graph(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(probe, 'ROOT', Path(folder)):
+            report = Path(folder)/'evidence/P09/directions-runs/one/report.json'
+            report.parent.mkdir(parents=True)
+            document = {'engine_image': 'engine@sha256:1', 'candidate_files_sha256': {}, 'profile_corpus_cases': 90,
+                        'cases_passed': ['NativeAlternativesAndPathNarratives', 'OrderedRepeatedStopsAndEveryValidatedMode',
+                                         'DistinctFailuresAndShortRoutes', 'NativeTimeoutEngineStopAndRecovery']}
+            report.write_text(json.dumps(document))
+            self.assertEqual(probe.directions_graph('one')['runtime_directory'], '.tools/P09/directions/one')
+            report.write_text(json.dumps(document | {'cases_passed': document['cases_passed'][:3]}))
+            with self.assertRaises(ValueError):
+                probe.directions_graph('one')
 
 
 if __name__ == '__main__':
