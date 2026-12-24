@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "P10-T024",
+  "verdict": "passed",
+  "commit": "cb80e4c8a1086cb87447fdab13546b228b1cd5a3",
+  "passed_tests": {
+    "roads": {
+      "chromium-desktop": [
+        "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+        "single closed physical edge saves full and reverse traversal with distinct seam positions"
+      ],
+      "firefox-desktop": [
+        "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+        "single closed physical edge saves full and reverse traversal with distinct seam positions"
+      ],
+      "webkit-desktop": [
+        "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+        "single closed physical edge saves full and reverse traversal with distinct seam positions"
+      ],
+      "chromium-android-emulated": [
+        "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+        "single closed physical edge saves full and reverse traversal with distinct seam positions"
+      ],
+      "webkit-ios-emulated": [
+        "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+        "single closed physical edge saves full and reverse traversal with distinct seam positions"
+      ]
+    }
+  },
+  "selective_retries": [
+    {
+      "suite": "roads",
+      "browser": "webkit-ios-emulated",
+      "test": "keyboard controls preserve ordered repeated traversals and exact decimal edge identity",
+      "retry": "evidence/P10/road-selection-browser/20261224T010426.564440Z",
+      "why_the_first_run_failed": "The Mac had run out of memory (load above 600), so the access check was not answered in time and the page hid private work, as designed."
+    }
+  ],
+  "earlier_receipt": "evidence/P10/scenarios/P10-T024/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}
