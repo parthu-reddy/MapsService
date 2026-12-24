@@ -13,10 +13,11 @@ The pass is in the ledger: 492 of 507 passed, 15 open. The user asked for the me
 The raw rows are Git-ignored. Copies are in `evidence/P14/P14-T007/generator-runs/20261223T225301Z/` of two worktrees:
 `load-and-soak-07436b` (original) and `ux-phase-8-9-finish`. Keep at least one, or archive it, before removing either worktree.
 
-## Watch: Valhalla's memory
+## Open: Valhalla's memory reached its limit
 
-It rose about 5.8 MiB an hour from hour 2 to hour 8 and peaked at 1,858 of 2,048 MiB. That is inside the gate, but it had not levelled off.
-The cause is not known. If it kept rising under this load, it would reach its limit after about 40 more hours and routing would restart.
+After the load ended it jumped to 1,997 MiB, reached its 2,048 MiB limit and stayed close to it. Nothing was killed. A 3,072 MiB limit is
+committed but **not shipped**. Findings, the correction to S26 and what is left are in [VALHALLA-MEMORY.md](VALHALLA-MEMORY.md).
+Shipping, or a test to find the cause, needs the user's yes.
 
 ## P14-T004: cannot pass on the live release
 
