@@ -332,7 +332,7 @@ func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) e
 		}
 		listed[it.label()] = it
 	}
-	h, err := securityjournal.Load(r.Dir, r.Key)
+	h, err := securityjournal.Load(ctx, r.Dir, r.Key)
 	if err != nil {
 		return err
 	}
@@ -362,7 +362,7 @@ func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) e
 			return err
 		}
 	}
-	if err := r.Journal.Gap(securityjournal.Approved{SHA256: r.Approval.digest, Ledgers: r.Approval.Ledgers, Journal: r.Approval.Journal}); err != nil {
+	if err := r.Journal.Gap(ctx, securityjournal.Approved{SHA256: r.Approval.digest, Ledgers: r.Approval.Ledgers, Journal: r.Approval.Journal}); err != nil {
 		return err
 	}
 	outcomes, report, err := r.replay(ctx, scope, h)
@@ -462,7 +462,7 @@ func (r *Reconciler) verifyReapproved(ctx context.Context, scope recoveryfence.S
 			return err
 		}
 	}
-	if err := r.Journal.Reapproved(r.Approval.digest, scope.String(), now); err != nil {
+	if err := r.Journal.Reapproved(ctx, r.Approval.digest, scope.String(), now); err != nil {
 		return err
 	}
 	if r.Logger != nil {

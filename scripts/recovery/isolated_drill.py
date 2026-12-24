@@ -13,12 +13,14 @@ writes anything outside that project and .tools/recovery-drill.
 
 `fence`: T0 backup; then (T1, acknowledged) a grant is revoked, an area note and a road note are withdrawn, one person
 signs out and a worker credential is revoked; then the database is replaced with T0. Variant B hides the security journal:
-nothing protected may open, until an approval signed by a throwaway administrator key says what to keep (P15-T031 step 5); an
-incomplete one opens nothing. The same T0 copy is restored once more. Variant A then puts the journal back: scopes open only after the lost changes are applied again, on both
-edges, and an old session, an old validator, an old export job or an old worker credential opens nothing.
+nothing protected may open. Variant A puts the journal back: scopes open only after the lost changes are applied again, on both
+edges, and an old session, an old validator, an old export job or an old worker credential opens nothing. Then the same T0 copy is
+restored once more, the journal's files with changes are removed and the same containers start again: closed, until an approval
+signed by a throwaway administrator key says what to keep (P15-T031 step 5). An incomplete one opens nothing.
 
 `rebuild`: all containers, volumes and settings of the project are removed after edits made since the last map
-publication. A first attempt without the security journal key must stay blocked. The recovery time runs from the declared
+publication. What is left is the hourly backup, taken before three acknowledged security changes: the database and its journal
+come back closed, and open by the administrator's approval. A first attempt without the security journal key must stay blocked. The recovery time runs from the declared
 incident until public, editor and revoked-person journeys give the right answers.
 """
 import argparse
@@ -34,6 +36,7 @@ import shutil
 import ssl
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -322,9 +325,9 @@ def journal_lines():
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 
-def lost_file_restart(world, paths, people, validators, journal):
-    """The file with the acknowledged changes is lost and the same two edges restart, as after a crash. Nothing opens until
-    the journal is put back."""
+def lost_file_restart(world, paths, people, validators):
+    """T0 is back in the database. The files with the recorded changes are lost and the same two edges start again, as after a
+    crash. Nothing opens."""
     began, files = time.time(), {l['instance'] for l in journal_lines() if l['kind'] == 'mutation'}
     need(files, 'no journal file holds a change')
     docker('run', '--rm', '--pull', 'never', '--network', 'none', '--user', '0:0', '--entrypoint', 'rm', '-v', f'{PROJECT}_security_journal:/j',
@@ -334,13 +337,37 @@ def lost_file_restart(world, paths, people, validators, journal):
     before = names()
     docker('restart', *edges)
     need(names() == before, 'the edges are not the same containers')
+    return dict(files_lost=len(files), same_containers=True, **stays_closed(world, paths, people, validators, started), elapsed_s=round(time.time()-began, 1))
+
+
+def stays_closed(world, paths, people, validators, started):
     time.sleep(12)
     fenced_everywhere(world, paths, people, validators)
     seen = scope_events(started)
-    need(seen and all(e['msg'] != 'recovery_scope_opened' for e in seen) and {e['error_kind'] for e in seen} == {'journal_coverage'}, 'a restart after a lost file', seen[:2])
-    shell(live.EDGE_SCRIPT, mode='stop')
-    summary(live.journal_checks(shell(live.JOURNAL_BACK_SCRIPT, volume=f'{PROJECT}_security_journal', backups=VAULT, name=journal), 'back'), 'journal back')
-    return dict(files_lost=len(files), refusals=len(seen), cause='journal_coverage', same_containers=True, put_back=reopened(edges_up('fenced')), elapsed_s=round(time.time()-began, 1))
+    need(seen and all(e['msg'] != 'recovery_scope_opened' for e in seen) and {e['error_kind'] for e in seen} == {'journal_coverage'}, 'a scope without its history', seen[:2])
+    return dict(fenced_for_s=round(time.time()-started, 1), refusals=len(seen), cause='journal_coverage', protected_paths=len(world.protected()))
+
+
+def journal_back(name, whole):
+    text = shell(live.JOURNAL_BACK_SCRIPT, volume=f'{PROJECT}_security_journal', backups=VAULT, name=name)
+    summary(live.journal_checks(text, 'back'), 'journal back')
+    values = live.lines(text)[0]
+    need(values['whole'] == whole, 'the copy came back as the wrong kind', values)
+    return dict(name=name, sha256=values['sha256'], whole=whole)
+
+
+def hourly_journal(dump, image):
+    """The hourly backup's journal copy, by its own code (operate.py), named after the dump it goes with."""
+    name = dump.replace('maps-', 'journal-').replace('.dump', '.tar')
+    work = Path(tempfile.mkdtemp(prefix='hourly-', dir=VAULT))  # a failed run keeps its own
+    volume, copy = work/'volume', work/'copy'
+    tar(f'{PROJECT}_security_journal', 'hourly-volume.tar', image)
+    volume.mkdir()
+    subprocess.run(['tar', '-C', str(volume), '-xf', str(VAULT/'hourly-volume.tar')], check=True)
+    subprocess.run([sys.executable, '-c', operate.JOURNAL_COPY_PY, str(volume), str(copy)], check=True)
+    subprocess.run(['tar', '-C', str(copy), '--uid', '65532', '--gid', '65532', '-cf', str(VAULT/name), '.'], check=True, env={**os.environ, 'COPYFILE_DISABLE': '1'})  # macOS tar would add ._ files
+    (VAULT/(name+'.sha256')).write_text(f'{hashlib.sha256((VAULT/name).read_bytes()).hexdigest()}  {name}\n')
+    return name
 
 
 def edges_up(mode, project_logs=True):
@@ -471,7 +498,7 @@ def approved_edges(plan, key):
 
 
 def reapproval(world, paths, old, validators, t0_events):
-    """P15-T031 step 5, on the fenced edges of Variant B: only the administrator's signed list opens anything."""
+    """P15-T031 step 5, on fenced edges without their history: only the administrator's signed list opens anything."""
     began, key = time.time(), VAULT/'approver'
     subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'throwaway drill approver', '-f', str(key)], check=True, capture_output=True)
     read = lambda: reapprove.read_plan(shell(reapprove.PLAN_SCRIPT, volume=f'{PROJECT}_security_journal', plan_sql=reapprove.PLAN_SQL))  # noqa: E731
@@ -498,7 +525,7 @@ def reapproval(world, paths, old, validators, t0_events):
     need(sum(after.values()) == sum(t0_events.values())+closing, 'two edges closed something twice', t0_events, after)
     replayed_once(world)
 
-    # Started again without the approval, the new journal is enough for the scopes that were reviewed.
+    # Started again without the approval, the journal is enough for the scopes that were reviewed.
     shell(live.EDGE_SCRIPT, mode='stop')
     again = edges_up('fenced')
     restart = reopened(again)
@@ -533,18 +560,9 @@ def fence(report):
     summary(live.journal_checks(text, 'aside'), 'journal aside')
     journal = live.lines(text)[0]['journal']
     started = edges_up('fenced')
-    time.sleep(12)
-    fenced_everywhere(world, paths, old, validators)
-    seen = scope_events(started)
-    need(seen and all(e['msg'] != 'recovery_scope_opened' for e in seen) and {e['error_kind'] for e in seen} == {'journal_coverage'}, 'Variant B', seen[:2])
-    report['variant_b'] = dict(fenced_for_s=round(time.time()-started, 1), refusals=len(seen), cause='journal_coverage', protected_paths=len(world.protected()))
-    report['variant_b']['reapproval'] = reapproval(world, paths, old, validators, t0_events)
-    # The approval changed the ledgers, so Variant A starts from the same copy again.
-    report['restore_again'] = restore_t0(world, dump, t0_events)
-
-    text = shell(live.JOURNAL_BACK_SCRIPT, volume=f'{PROJECT}_security_journal', backups=VAULT, name=journal)
-    summary(live.journal_checks(text, 'back'), 'journal back')
-    report['journal'] = dict(name=journal, sha256=live.lines(text)[0]['sha256'])
+    report['variant_b'] = stays_closed(world, paths, old, validators, started)
+    shell(live.EDGE_SCRIPT, mode='stop')
+    report['journal'] = journal_back(journal, 'yes')
     started = edges_up('fenced')
     report['variant_a'] = reopened(started)
     old_sessions_dead(world, old)
@@ -560,8 +578,11 @@ def fence(report):
     shell(live.EDGE_SCRIPT, mode='stop')
     report['repeat'] = reopened(edges_up('fenced'))
     need(events() == after, 'a second reconciliation changed state', after, events())
-    report['lost_file_restart'] = lost_file_restart(world, paths, old, validators, journal)
-    need(events() == after, 'the restart after a lost file changed state', after, events())
+    # The same copy again, now with a file of the journal lost: closed, then opened by the administrator's approval only.
+    report['restore_again'] = restore_t0(world, dump, t0_events)
+    report['lost_file_restart'] = lost_file_restart(world, paths, old, validators)
+    need(events() == t0_events, 'the restart after a lost file changed state', t0_events, events())
+    report['reapproval'] = reapproval(world, paths, old, validators, t0_events)
     edges_up('normal')
     current_state(world)
     old_sessions_dead(world, old)
@@ -572,12 +593,16 @@ def fence(report):
 VOLUMES = ('security_journal', 'edge_secrets', 'gateway_secrets', 'database_tls', 'martin_secrets', 'proxy_data', 'publisher_keys', 'identity_secrets')
 
 
+def make_volume(volume):
+    project = volume.startswith(PROJECT+'_')
+    labels = ['--label', f'com.docker.compose.project={PROJECT}', '--label', f'com.docker.compose.volume={volume.removeprefix(PROJECT+"_")}'] if project else ['--label', 'maps.local.feature=routing']
+    docker('volume', 'create', *labels, volume)
+
+
 def tar(volume, name, image, back=False):
     command = f'cd /v && tar --numeric-owner -xpf /b/{name}' if back else f'cd /v && tar --numeric-owner -cpf /b/{name} .'
     if back:
-        project = volume.startswith(PROJECT+'_')
-        labels = ['--label', f'com.docker.compose.project={PROJECT}', '--label', f'com.docker.compose.volume={volume.removeprefix(PROJECT+"_")}'] if project else ['--label', 'maps.local.feature=routing']
-        docker('volume', 'create', *labels, volume)
+        make_volume(volume)
     docker('run', '--rm', '--pull', 'never', '--network', 'none', '--user', '0:0', '--entrypoint', 'sh', '-v', f'{volume}:/v', '-v', f'{VAULT}:/b', image, '-c', command)
 
 
@@ -592,13 +617,17 @@ def rebuild(report):
     image = docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-database-1').strip()
     identity_env = dict(l.split('=', 1) for l in json.loads(docker('inspect', '--format', '{{json .Config.Env}}', f'{PROJECT}-identity-database-1')) if '=' in l)
     user, name = identity_env['POSTGRES_USER'], identity_env['POSTGRES_DB']
+    before = world.matrix(world.people())
+    validators, t0_events = {k: v['etag'] for k, v in before.items()}, events()
     restore_point, dump = time.time(), dump_maps()
+    journal = hourly_journal(dump, image)
     (VAULT/'roles.sql').write_text(docker('exec', f'{PROJECT}-database-1', 'pg_dumpall', '-U', 'maps_bootstrap', '--globals-only'))
     (VAULT/'identity.dump').write_bytes(docker('exec', f'{PROJECT}-identity-database-1', 'pg_dump', '-U', user, '-d', name, '-Fc', binary=True))
     acks = lose(world)
     drained()
     old = {k: v.copy() for k, v in world.people().items()}
-    for volume in VOLUMES:
+    need(not any(a['event_id'] in (VAULT/journal).read_bytes().decode('utf-8', 'replace') for a in acks.values()), 'the backup already holds the later changes')
+    for volume in VOLUMES[1:]:
         tar(f'{PROJECT}_{volume}', volume+'.tar', image)
     tar(f'{PROJECT}-routing-inputs', 'routing.tar', image)
     subprocess.run(['tar', '-C', str(RUNTIME.parent), '-cpf', str(VAULT/'runtime.tar'), RUNTIME.name], check=True)
@@ -616,8 +645,9 @@ def rebuild(report):
     stage('everything_lost')
 
     subprocess.run(['tar', '-C', str(RUNTIME.parent), '-xpf', str(VAULT/'runtime.tar')], check=True)
-    for volume in VOLUMES:
+    for volume in VOLUMES[1:]:
         tar(f'{PROJECT}_{volume}', volume+'.tar', image, back=True)
+    make_volume(f'{PROJECT}_security_journal')  # a new host has none; the journal comes from the backup
     tar(f'{PROJECT}-routing-inputs', 'routing.tar', image, back=True)
     stage('settings_keys_and_map_data')
     # Compose reads the settings again: the same files, now from the copies.
@@ -639,6 +669,7 @@ def rebuild(report):
                  invalidate=live.INVALIDATE_SQL, left=live.LEFT_SQL)
     summary(live.restore_checks(text, dump), 'restore '+','.join(live.lines(text)[1]))
     docker('exec', '-i', f'{PROJECT}-identity-database-1', 'pg_restore', '-U', user, '-d', name, '--clean', '--if-exists', '--exit-on-error', input=(VAULT/'identity.dump').read_bytes(), binary=True)
+    report['journal'] = journal_back(journal, 'no')
     stage('databases')
 
     # Without the journal key the edge must not start, and nothing may answer.
@@ -666,7 +697,9 @@ def rebuild(report):
     stage('missing_identity_refused')
     up(*services, env=fenced)
     started = edges_up('fenced')
-    report['reconciliation'] = reopened(started)
+    report['backup_alone'] = stays_closed(world, paths, old, validators, started)
+    stage('fenced_with_the_backup')
+    report['reapproval'] = reapproval(world, paths, old, validators, t0_events)
     stage('protected_scopes_open')
     old_sessions_dead(world, old)
     sign_in_again(world)

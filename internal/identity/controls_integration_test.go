@@ -614,7 +614,7 @@ func TestNativeMutationControls(t *testing.T) {
 		// replayed from the independent journal before protected serving resumes.
 		key := []byte("p15-t012-security-journal-key-32")
 		dir := t.TempDir()
-		w, e := securityjournal.Open(dir, "edge-fixture", key)
+		w, e := securityjournal.Open(ctx, dir, "edge-fixture", key)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -650,7 +650,7 @@ func TestNativeMutationControls(t *testing.T) {
 		if e != nil || grants(kept) != 0 {
 			t.Fatal(e)
 		}
-		h, e := securityjournal.Load(dir, key)
+		h, e := securityjournal.Load(ctx, dir, key)
 		if e != nil || len(h.Entries) != 1 || h.Entries[0].Entry.Receipt != acked || h.Entries[0].Entry.Command.Key != "journal-revoke-key-0040" || h.Entries[0].Entry.ActorSubject != ownerSubject {
 			t.Fatal("acknowledged revoke not journaled", e, h.Entries)
 		}
@@ -696,7 +696,7 @@ func TestNativeMutationControls(t *testing.T) {
 		if rep := r.Reports(); rep[0].Replayed != 0 || rep[0].AlreadyApplied != 2 {
 			t.Fatal("repeat replayed again", rep)
 		}
-		if h, e = securityjournal.Load(dir, key); e != nil || len(h.Entries) != 2 {
+		if h, e = securityjournal.Load(ctx, dir, key); e != nil || len(h.Entries) != 2 {
 			t.Fatal("replays were journaled again", e, len(h.Entries))
 		}
 		// Effective state that contradicts the newest journaled revoke stays fenced.
@@ -713,7 +713,7 @@ func TestNativeMutationControls(t *testing.T) {
 		// cannot prove nothing was lost in between.
 		time.Sleep(1100 * time.Millisecond)
 		late := t.TempDir()
-		lw, e := securityjournal.Open(late, "edge-fixture", key)
+		lw, e := securityjournal.Open(ctx, late, "edge-fixture", key)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -733,7 +733,7 @@ func TestNativeMutationControls(t *testing.T) {
 		journalKey := []byte("p15-t031-security-journal-key-32")
 		dir := t.TempDir()
 		time.Sleep(20 * time.Millisecond)
-		w, e := securityjournal.Open(dir, "edge-fixture", journalKey)
+		w, e := securityjournal.Open(ctx, dir, "edge-fixture", journalKey)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -770,7 +770,7 @@ func TestNativeMutationControls(t *testing.T) {
 		// The journal must start after those grants for its history to be lost.
 		w.Close()
 		dir = t.TempDir()
-		if w, e = securityjournal.Open(dir, "edge-fixture", journalKey); e != nil {
+		if w, e = securityjournal.Open(ctx, dir, "edge-fixture", journalKey); e != nil {
 			t.Fatal(e)
 		}
 		access.UseSecurityJournal(w)
@@ -781,7 +781,7 @@ func TestNativeMutationControls(t *testing.T) {
 			if e := admin.QueryRow(ctx, `SELECT count(*),encode(sha256(convert_to(string_agg(id::text,',' ORDER BY recorded_at,id),'UTF8')),'hex') FROM spatial.permission_events`).Scan(&events, &digest); e != nil {
 				t.Fatal(e)
 			}
-			h, e := securityjournal.Load(dir, journalKey)
+			h, e := securityjournal.Load(ctx, dir, journalKey)
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -905,7 +905,7 @@ func TestNativeMutationControls(t *testing.T) {
 			t.Helper()
 			w.Close()
 			dir = t.TempDir()
-			if w, e = securityjournal.Open(dir, instance, journalKey); e != nil {
+			if w, e = securityjournal.Open(ctx, dir, instance, journalKey); e != nil {
 				t.Fatal(e)
 			}
 			access.UseSecurityJournal(w)
@@ -976,7 +976,7 @@ func TestNativeMutationControls(t *testing.T) {
 		journal("edge-1")
 		first := w
 		defer first.Close()
-		second, e := securityjournal.Open(dir, "edge-2", journalKey)
+		second, e := securityjournal.Open(ctx, dir, "edge-2", journalKey)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -989,7 +989,30 @@ func TestNativeMutationControls(t *testing.T) {
 		for _, n := range ledger {
 			exec(t, `CREATE TABLE t2.`+n+` AS SELECT * FROM spatial.`+n)
 		}
+		// The host is lost and only its hourly backup is left: the database and the
+		// journal of one moment, before a change that was acknowledged.
+		live, backup := dir, t.TempDir()
+		if e := hourly(dir, backup); e != nil {
+			t.Fatal(e)
+		}
 		access.UseSecurityJournal(second)
+		revoke(later, other)
+		back := func(schema string) {
+			t.Helper()
+			sql := `BEGIN; SET LOCAL session_replication_role=replica;`
+			for _, n := range ledger {
+				sql += `DELETE FROM spatial.` + n + `; INSERT INTO spatial.` + n + ` SELECT * FROM ` + schema + `.` + n + `;`
+			}
+			exec(t, sql+`COMMIT`)
+		}
+		back("t2")
+		dir = backup
+		for range 2 {
+			if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
+				t.Error("a backup's journal passes as whole", e)
+			}
+		}
+		dir = live
 		revoke(later, viewer)
 		if e := automatic(recoveryfence.Areas); e != nil {
 			t.Fatal("a whole journal of two edges", e)
@@ -1004,16 +1027,12 @@ func TestNativeMutationControls(t *testing.T) {
 		// The edge starts again under its own name before anybody checks, and the copy
 		// from before its change is restored. The scope stays closed.
 		second.Close()
-		again, e := securityjournal.Open(dir, "edge-2", journalKey)
+		again, e := securityjournal.Open(ctx, dir, "edge-2", journalKey)
 		if e != nil {
 			t.Fatal(e)
 		}
 		defer again.Close()
-		sql := `BEGIN; SET LOCAL session_replication_role=replica;`
-		for _, n := range ledger {
-			sql += `DELETE FROM spatial.` + n + `; INSERT INTO spatial.` + n + ` SELECT * FROM t2.` + n + `;`
-		}
-		exec(t, sql+`COMMIT`)
+		back("t2")
 		for range 2 {
 			if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
 				t.Error("a journal without one edge's file passes as whole", e)
@@ -1021,4 +1040,13 @@ func TestNativeMutationControls(t *testing.T) {
 		}
 	})
 	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark")
+}
+
+// hourly is the copy the hourly backup keeps of a journal: its files, without the
+// register (JOURNAL_COPY_PY in scripts/deploy/operate.py).
+func hourly(from, to string) error {
+	if err := os.CopyFS(to, os.DirFS(from)); err != nil {
+		return err
+	}
+	return os.Remove(filepath.Join(to, "register.json"))
 }

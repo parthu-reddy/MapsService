@@ -62,12 +62,14 @@ def passing():
         'edge-fenced-variant-b': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(INCIDENT + 100)),
         'probe-matrix-variant-b': dict(checks=dict(answered=True, probed=True), label='variant-b', result=dict(at=INCIDENT + 200, probes=probes('fenced'))),
         'scopes-variant-b': dict(checks=dict(logs_read=True), summary=scopes(kinds={'areas': ['journal_coverage']})),
-        'edge-approved-variant-b': dict(checks=dict(no_failed_stage=True, edge_mode=True, edge_has_approval=True), requested_at=str(INCIDENT + 300),
-                                        at=str(INCIDENT + 303), approval_sha256='c' * 64, kept=4, closed=1),
-        'scopes-variant-b-approved': dict(checks=dict(logs_read=True), summary=scopes(INCIDENT + 305, mode='reapproval')),
-        'probe-matrix-variant-b-approved': dict(checks=dict(answered=True, probed=True), result=dict(at=INCIDENT + 400, fresh=True, probes=probes('current'))),
+        'edge-approved-variant-b': dict(checks=dict(no_failed_stage=True, edge_mode=True, edge_has_approval=True), requested_at=str(a_start + 300),
+                                        at=str(a_start + 303), approval_sha256='c' * 64, kept=4, closed=1),
+        'scopes-variant-b-approved': dict(checks=dict(logs_read=True), summary=scopes(a_start + 305, mode='reapproval')),
+        'probe-matrix-variant-b-approved': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 400, fresh=True, probes=probes('current'))),
         'restore-again': dict(checks=dict(no_failed_stage=True, backup_verified=True, edge_left_stopped=True), backup=BACKUP),
-        'journal-back': dict(checks=dict(no_failed_stage=True, journal_kept=True, journal_restored=True)),
+        'journal-aside-again': dict(checks=dict(no_failed_stage=True, journal_kept=True, volume_emptied=True)),
+        'edge-fenced-variant-b-approved': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(a_start + 200)),
+        'journal-back': dict(checks=dict(no_failed_stage=True, journal_kept=True, journal_restored=True), whole='yes'),
         'edge-fenced-variant-a': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(a_start + 3), requested_at=str(a_start)),
         'scopes-variant-a': dict(checks=dict(logs_read=True), summary=scopes(a_start + 6)),
         'probe-matrix-variant-a-preloss': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 30, probes=probes('ended'))),
@@ -146,6 +148,7 @@ class Recorder(unittest.TestCase):
         s = passing(); s['restore']['checks']['old_credentials_ended'] = False; cases.append(('preloss_sessions_invalidated', s))
         s = passing(); s['probe-matrix-variant-a-preloss']['result']['probes']['viewer_session']['authenticated'] = True
         cases.append(('preloss_sessions_invalidated', s))
+        s = passing(); s['journal-back']['whole'] = 'no'; cases.append(('variant_a_reconciled', s))
         approval = 'variant_b_administrator_reapproval'
         for step, change in (('edge-approved-variant-b', lambda v: v['checks'].update(edge_has_approval=False)), ('edge-approved-variant-b', lambda v: v.update(closed=0)),
                              ('scopes-variant-b-approved', lambda v: v.update(summary=scopes())),
@@ -154,7 +157,8 @@ class Recorder(unittest.TestCase):
                              ('probe-matrix-variant-b-approved', lambda v: v['result']['probes']['owner_area'].update(status=503)),
                              ('probe-matrix-variant-b-approved', lambda v: v['result']['probes']['public_tile'].update(status=503)),
                              ('probe-matrix-variant-b-approved', lambda v: v['result'].update(fresh=False)),
-                             ('restore-again', lambda v: v['checks'].update(edge_left_stopped=False)), ('restore-again', lambda v: v.update(backup='maps-20251217T193326Z.dump'))):
+                             ('restore-again', lambda v: v['checks'].update(edge_left_stopped=False)), ('restore-again', lambda v: v.update(backup='maps-20251217T193326Z.dump')),
+                             ('journal-aside-again', lambda v: v['checks'].update(volume_emptied=False)), ('edge-approved-variant-b', lambda v: v.update(requested_at=str(INCIDENT + 300)))):
             s = passing(); change(s[step]); cases.append((approval, s))
         for gate, steps in cases:
             with self.subTest(gate=gate):

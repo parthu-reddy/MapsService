@@ -392,8 +392,8 @@
   {
     "name": "journal_in_distroless_edge_image",
     "file": "scripts/recovery/staging_restore.py",
-    "old": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))",
-    "new": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))",
+    "old": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-aside-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))",
+    "new": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-aside-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))",
     "command": [
       "python3",
       "-m",

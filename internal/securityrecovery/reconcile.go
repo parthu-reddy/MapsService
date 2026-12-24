@@ -170,7 +170,7 @@ func Kind(err error) string {
 }
 
 func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) error {
-	h, err := securityjournal.Load(r.Dir, r.Key)
+	h, err := securityjournal.Load(ctx, r.Dir, r.Key)
 	if err != nil {
 		return err
 	}

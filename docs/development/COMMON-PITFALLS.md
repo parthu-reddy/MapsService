@@ -6254,4 +6254,6 @@ Prevention rules:
 - Use what history there is, also when a decision stands in for the rest.
 - A set of files needs a list of its members and how far each goes, kept in one place all writers lock. A missing or older member is then visible.
 - A start must not create or reopen what a check looks for. Give each start its own file, and record a loss before going on.
+- A backup of two stores at one moment agrees with itself, also when both are old. Mark a copy that may lack later work, so that it cannot pass as whole, and let only a copy that provably ends the history go without the mark.
+- A record that every change rewrites or rereads must not grow with the changes. Measure one change after 100,000 others.
 - Write every state against every kind of start as one table test, the healthy ones too, before fixing the case that was found.

@@ -47,17 +47,20 @@ func (r recovery) run(ctx context.Context) {
 // configureRecovery installs the security journal (MAPS_SECURITY_JOURNAL_DIR,
 // MAPS_SECURITY_JOURNAL_KEY_FILE, optional MAPS_INSTANCE) and, with
 // MAPS_RECOVERY_MODE=fenced, a closed recovery fence and its reconciler. A
-// fenced edge without a journal stays fenced: nothing can prove it current.
+// fenced edge without a journal stays fenced: nothing can prove it current. An edge
+// that cannot read its journal starts fenced in every mode: it still serves what needs
+// no proof, refuses revokes and withdrawals, and opens once the journal reads again.
 func configureRecovery(repo *areas.Repository, routing *privaterouting.Runtime) (recovery, error) {
 	var out recovery
 	dir := os.Getenv("MAPS_SECURITY_JOURNAL_DIR")
+	mode := os.Getenv("MAPS_RECOVERY_MODE")
 	var key []byte
 	if dir != "" {
 		var err error
 		if key, err = securityjournal.ReadKey(os.Getenv("MAPS_SECURITY_JOURNAL_KEY_FILE")); err != nil {
 			return out, err
 		}
-		// Each process appends to its own chained file. Replicas of one service
+		// The name begins the files this process writes. Replicas of one service
 		// share their configuration, so the default is the container hostname.
 		instance := os.Getenv("MAPS_INSTANCE")
 		if instance == "" {
@@ -65,12 +68,22 @@ func configureRecovery(repo *areas.Repository, routing *privaterouting.Runtime) 
 				return out, err
 			}
 		}
-		if out.writer, err = securityjournal.Open(dir, instance, key); err != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		out.writer, err = securityjournal.Open(ctx, dir, instance, key)
+		cancel()
+		if out.writer == nil {
 			return out, err
+		}
+		if err != nil {
+			slog.Error("security_journal_unusable", "operation", "edge_startup", "stage", "security_journal", "error_kind", securityrecovery.Kind(err),
+				"effect", "protected_scopes_closed", "requested_mode", mode)
+			if mode == "" {
+				mode = "fenced"
+			}
 		}
 		access.UseSecurityJournal(out.writer)
 	}
-	switch os.Getenv("MAPS_RECOVERY_MODE") {
+	switch mode {
 	case "":
 		return out, nil
 	case "fenced":

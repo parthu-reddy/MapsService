@@ -30,18 +30,12 @@ python3 scripts/deploy/stack.py restore-check NAME --local   # the T0 dump resto
 python3 $S probe revoke t1 $RUN                       # T1: acknowledged revoke, timed; viewer refused
 python3 $S incident $RUN                              # T2: declared incident start
 python3 $S restore NAME --confirm destroy-maps-data $RUN   # restore T0; edge left stopped
-python3 $S journal aside $RUN                         # Variant B: note JTAR=journal-<UTC>.tar
+python3 $S journal aside $RUN                         # Variant B: note JTAR=journal-aside-<UTC>.tar
 B=$(date -u +%s); python3 $S edge fenced variant-b $RUN
 sleep 60; python3 $S probe matrix variant-b $RUN      # every protected probe 503 RECOVERY_SECURITY_FENCED, public 200
 python3 $S scopes $B variant-b $RUN                   # no scope opened; journal_coverage
-python3 scripts/recovery/reapprove.py plan $RUN       # P15-T031 step 5: lists what is open, everything set to close
-#   the user edits the decisions in .tools/recovery-approval/$RUN/plan.json, then signs with their own key:
-python3 scripts/recovery/reapprove.py sign .tools/recovery-approval/$RUN/plan.json --key KEY
-P=$(date -u +%s); python3 $S edge approved variant-b $RUN --approval .tools/recovery-approval/$RUN/approval.json
-sleep 120; python3 $S scopes $P variant-b-approved $RUN   # all four scopes opened, mode reapproval
-python3 $S probe matrix variant-b-approved $RUN --fresh   # the viewer's grant was closed; the owner reads
-python3 $S restore NAME --confirm destroy-maps-data $RUN --again   # the approval changed the ledgers: T0 once more
-python3 $S journal back JTAR $RUN                     # the restore left the edge stopped
+python3 $S edge stop variant-b $RUN
+python3 $S journal back JTAR $RUN                     # must print whole=yes: nothing was recorded since it was taken aside
 A=$(date -u +%s); python3 $S edge fenced variant-a $RUN
 sleep 120; python3 $S scopes $A variant-a $RUN        # all four scopes opened
 python3 $S probe matrix variant-a-preloss $RUN        # every old session refused, nothing private (the restore ended them)
@@ -51,6 +45,15 @@ python3 $S edge stop variant-a-repeat $RUN
 R=$(date -u +%s); python3 $S edge fenced variant-a-repeat $RUN
 sleep 120; python3 $S scopes $R variant-a-repeat $RUN
 python3 $S events AREA repeat $RUN                    # still exactly 1
+python3 $S restore NAME --confirm destroy-maps-data $RUN --again   # T0 once more
+python3 $S journal aside $RUN --again                 # the approval stands in for this journal
+python3 $S edge fenced variant-b-approved $RUN        # begins the journal the plan names
+python3 scripts/recovery/reapprove.py plan $RUN       # P15-T031 step 5: lists what is open, everything set to close
+#   the user edits the decisions in .tools/recovery-approval/$RUN/plan.json, then signs with their own key:
+python3 scripts/recovery/reapprove.py sign .tools/recovery-approval/$RUN/plan.json --key KEY
+P=$(date -u +%s); python3 $S edge approved variant-b $RUN --approval .tools/recovery-approval/$RUN/approval.json
+sleep 120; python3 $S scopes $P variant-b-approved $RUN   # all four scopes opened, mode reapproval
+python3 $S probe matrix variant-b-approved $RUN --fresh   # the viewer's grant was closed; the owner reads
 python3 $S edge normal normal $RUN
 python3 scripts/deploy/stack.py verify
 python3 scripts/performance/load_users.py cleanup     # removes the drill's area and grants (users 489/490)
@@ -58,8 +61,9 @@ python3 execution/maps-priority/p15-recovery-oracle/record.py $RUN --check
 python3 execution/maps-priority/p15-recovery-oracle/record.py $RUN
 ```
 
-The drill's viewer grant must stay on `close`. The approval is good for 4 hours after signing. The time the user takes to
-decide counts in the measured recovery time of this run.
+The drill's viewer grant must stay on `close`. The approval is good for 4 hours after signing. It comes after Variant A,
+because what it records is newer than the copy `journal back` returns, so the time the user takes to decide is not in the
+measured recovery time of this run.
 
 If any step fails, stop and keep every receipt. Bring the stack back with `edge normal normal RUN` and `stack.py
 verify`. The run is recorded as it stands: a retry is a new RUN.

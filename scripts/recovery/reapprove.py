@@ -85,7 +85,7 @@ for e in $($C ps -q --status running edge); do
 done
 # The journal of the lost history is the one the fenced edge has begun. The approval holds for this one only.
 register=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j:ro "$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))" \
-  -c 'cat /j/register.jsonl' 2>/dev/null | base64 | tr -d '\n') || fail journal_missing
+  -c 'cat /j/register.json' 2>/dev/null | base64 | tr -d '\n') || fail journal_missing
 plan=$($C exec -T database psql -X -q -At -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps 2>/dev/null <<'SQL' | base64 | tr -d '\n'
 __PLAN_SQL__
 SQL
@@ -102,13 +102,10 @@ class Refused(Exception):
 def read_journal(register):
     """The state of the journal the approval is for, and the files with a loss on record. The fenced edge found and wrote
     the losses; it checks the state again, with the journal's key."""
-    state, lost = '', []
-    for row in map(json.loads, register[:register.rfind('\n')+1].splitlines()):
-        if row['kind'] in ('genesis', 'loss', 'gap'):
-            state, lost = row['mac'], [*lost, row['file']] if row['kind'] == 'loss' else []
-    if not state:
+    held = json.loads(register or '{}')
+    if not held.get('state'):
         raise Refused('the journal is empty: start the edge fenced once, then plan')
-    return state, lost
+    return held['state'], held['lost']
 
 
 def read_plan(text):

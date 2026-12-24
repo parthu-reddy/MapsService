@@ -111,22 +111,33 @@ receipt replays, and the entry is written then.
   `<dir>/<instance>-<random>.jsonl`, begun at its first change. The instance is
   the container hostname by default. A later start never opens it again, also not
   under the same name. Every line is HMAC-SHA256 authenticated and chained.
-- **Register.** `<dir>/register.jsonl` is shared by all edges. Every change to the
-  journal holds its file lock. It keeps the position each file has reached: the
-  number and code of its last line. A change is acknowledged after its line and its
-  position are both on disk. The register also holds the `loss`, `gap` and
-  `reapproved` lines, so they have one order across all edges.
+- **Register.** `<dir>/register.json` is one small authenticated document, shared
+  by all edges and replaced as a whole. It holds the last position of each file (the
+  number and code of its last line), not one entry for each change, so its size and
+  the cost of a change follow the number of files. There is no limit on the number
+  of changes. It also holds the files with a loss, and the approval with the scopes
+  opened under it. A change is acknowledged after its line and the register are both
+  on disk.
+- **Lock.** Every change, every check and the hourly copy lock the journal's folder. A
+  change that does not get the lock before its deadline answers `ErrUnavailable`;
+  the client's retry with the same key records it.
 - **Loss.** A file that does not hold the line the register names, or a register
-  that is behind its files, is lost history. The next check writes a `loss` line,
-  and every scope stays closed (`journal_coverage`) until an approval stands in for
-  it. Putting only the file back does not end it; putting the whole journal back
-  from its copy does.
+  that is behind its files, is lost history. The next check puts it on record, and
+  every scope stays closed (`journal_coverage`) until an approval stands in for it.
+- **Copies.** A copy that may lack acknowledged changes never carries a register, so
+  it reads as a loss, and what it does hold is still applied. See "Which copies are
+  the whole history".
 - **Mounts.** The key file is `MAPS_SECURITY_JOURNAL_KEY_FILE`, placed by
   `secrets-init`. The journal is the `security_journal` volume. Neither is on
   the database volume.
 - **Failing load.** Any foreign file, wrong key, reordering or removed genesis
-  fails the whole load. So does an empty directory, which is "no proof", not
-  "nothing to replay".
+  fails the whole load. An empty directory begins a journal that covers nothing
+  before that moment: it is "no proof", not "nothing to replay".
+- **Unreadable journal.** An edge that cannot read its register still starts, in
+  every mode, and logs `security_journal_unusable`. It serves what it serves while
+  fenced (terrain, capabilities, sign-in), keeps every protected scope closed and
+  acknowledges no revoke or withdrawal. It opens when the journal reads again and is
+  proven. A wrong setting (no key, no folder, an unknown mode) stops the start.
 
 **Which journal states open.** Each row holds for every kind of start: none (a
 running edge checks), the same name restarted, a recreated container or new edge,
@@ -138,20 +149,35 @@ checks every pair twice, and the start with an approval for every row.
 |---|---|
 | First start on an empty system | Opens; no file is created before the first change |
 | Whole journal; a retired edge whose file stays | Opens |
-| An unfinished last line, in a file or the register, after a crash | Opens: that change was never acknowledged |
-| A new file without its first position, after a crash | Opens, for the same reason |
+| An unfinished last line, or a half-written new register, after a crash | Opens: that change was never acknowledged |
+| A file one change ahead of the register, also a new file, after a crash | Opens, for the same reason; the change is applied |
 | File missing, empty, recreated, or another one of the same name | Closed |
 | File older than its position, or cut at or inside a line | Closed |
-| File or register that fails its check | Closed (`journal_integrity`); no approval opens it. An edge does not start on such a register, in any mode. Set the journal aside first |
-| Register missing or empty, with files that belong to it | Closed; the first start begins a new one and records the loss |
-| Register behind its files | Closed |
+| File or register that fails its check, or an empty register | Closed (`journal_integrity`); no approval opens it. Set the journal aside first |
+| Register missing, with files that belong to it | Closed; a new one is begun and records the loss |
+| Register more than one change behind a file | Closed |
+| Last copy taken aside put back, nothing recorded since | Opens |
+| Any other copy put back: hourly, older, used before, or on a new host | Closed; its changes are applied once an approval is given |
 | Files from before there was a register | Opens for a database newer than the register, closed for an older one |
-| Files and register cut back together, or the whole journal replaced by an older copy | Cannot be seen here. Only a copy off the database host shows it |
 | Register and all files gone | A new journal. Closed for any database older than it |
+| Files and register rolled back together by something other than these tools, such as a volume snapshot | Cannot be seen here. Only a copy off the database host shows it |
 
 The copy off the host is a deployment obligation (P15-T031). It is not proven
-here. The hourly backup copies the journal under the register's lock, so the copy
-is one moment of all its files.
+here.
+
+**Which copies are the whole history.** A backup's database and journal are of the
+same moment. What was acknowledged after it is in neither, so nothing in them can
+show that it is missing.
+
+- `journal aside` (`journal-aside-<UTC>.tar`) is taken with the edges stopped. It
+  empties the volume and leaves a marker that names the copy. `journal back` returns
+  it with its register only while that marker is there and nothing was recorded
+  since. It then prints `whole=yes`.
+- The hourly backup (`journal-<UTC>.tar`) is taken under the journal's lock, so it is
+  one moment of all files, and leaves the register out.
+- `journal back` puts every other copy back without its register (`whole=no`): the
+  scopes stay closed until an administrator approves. After the loss of the host this
+  is always so.
 
 **Reconciliation.** `internal/securityrecovery` supplies the fence's three
 callbacks for each scope. Scopes come from the path, per
@@ -206,7 +232,8 @@ on a timeout.
 - *Isolated stack drills (24 December 2026):* `scripts/recovery/isolated_drill.py`
   runs the live procedure's own steps against an owned copy of the server stack
   with real Java sign-in and two edges. `fence` restores the database alone,
-  `rebuild` rebuilds the whole environment from copies.
+  `rebuild` loses the whole environment and rebuilds it from an hourly backup taken
+  before three acknowledged security changes, which needs the approval.
 
 ## Sessions and worker credentials after a restore
 
@@ -261,9 +288,8 @@ own domain, under an account that may do that today. If nobody may, `sign`
 refuses to close it. The refusals are logged as `approval_expired`,
 `approval_other_database`, `approval_incomplete` and `approval_spent`.
 
-The register then holds a `gap` line with the approval's checksum, the reviewed
-ledgers, and a `reapproved` line for each
-scope that was verified, with the database's time. A start without the approval
+The register then holds the approval's checksum, the reviewed ledgers, and for each
+scope that was verified the database's time. A start without the approval
 opens those scopes only, and applies the same database rule. A later approval
 stands in for everything before it, also for scopes an earlier one never opened.
 
@@ -271,6 +297,8 @@ Limits:
 
 - If the whole journal is lost, the server cannot know what was closed under it.
   The next journal has another identity, so earlier approvals do not fit it.
+- The approval's closures are newer than any copy taken aside before it. Putting such
+  a copy back afterwards needs another approval.
 - Work done in normal mode while a scope is still closed under an approval is not
   covered by that approval. Reopen all scopes before a normal start.
 - The database and its journal must come from the same system. A backup's journal
@@ -281,8 +309,8 @@ Limits:
 
 State on 24 December 2026: the rules are covered by unit tests and by the database case
 `ASignedApprovalStandsInForLostHistory`. The isolated
-`fence` drill (20261224T041408Z) used all of it on two edges, with a throwaway
-key. It has not run on the server.
+`fence` drill (20261224T045330Z) used all of it on two edges, with a throwaway
+key, and `rebuild` (20261224T050026Z) after the loss of the whole host with only an hourly backup left. It has not run on the server.
 
 ## Drill commands
 

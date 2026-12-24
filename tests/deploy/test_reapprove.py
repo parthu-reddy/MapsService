@@ -30,12 +30,11 @@ def ledgers():
             for s, n, c, item in (('spatial', 7, 'a', grant), ('routing', 4, 'b', note))}
 
 
-REGISTER = [dict(kind='genesis', mac='register-mac'), dict(kind='position', file='aaaa', mac='1'), dict(kind='loss', file='bbbb', mac='loss-mac'),
-            dict(kind='position', file='aaaa', mac='2')]
+REGISTER = dict(register='journal', state='loss-mac', lost=['bbbb'], positions=dict(aaaa=dict(sequence=2, mac='2')))
 
 
 def answer(value, register=REGISTER):
-    parts = dict(plan=json.dumps(value), register=''.join(json.dumps(r)+'\n' for r in register)+'{"kind":"loss","fi')
+    parts = dict(plan=json.dumps(value), register=json.dumps(register))
     return ''.join(f'{k}={base64.b64encode(v.encode()).decode()}\n' for k, v in parts.items())
 
 
@@ -55,12 +54,10 @@ class Plan(unittest.TestCase):
         self.assertEqual([a['schema'] for a in got['accounts']], ['spatial', 'routing'])
 
     def test_the_plan_names_the_state_of_its_journal(self):
-        for register, state, lost in ((REGISTER[:2], 'register-mac', []), (REGISTER, 'loss-mac', ['bbbb']),
-                                      ([*REGISTER, dict(kind='gap', mac='gap-mac'), dict(kind='reapproved', mac='4')], 'gap-mac', [])):
-            got = ra.read_plan(answer(ledgers(), register))
-            self.assertEqual((got['journal'], got['lost']), (state, lost))
+        got = ra.read_plan(answer(ledgers()))
+        self.assertEqual((got['journal'], got['lost']), ('loss-mac', ['bbbb']))
         with self.assertRaisesRegex(ra.Refused, 'start the edge fenced once'):
-            ra.read_plan(answer(ledgers(), []))
+            ra.read_plan(answer(ledgers(), {}))
 
     def test_an_unread_ledger_is_not_an_empty_plan(self):
         whole = answer(ledgers())
@@ -73,7 +70,7 @@ class Plan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             def run(mode, exit_code=0, journal='printf r'):
                 for name, body in (('compose', f'case "$1" in ps) echo edge-1;; exec) grep -q "json_build_object(.spatial." || exit 9; printf \'{{"a": "b c"}}\\n\'; exit {exit_code};; esac'),
-                                   ('docker', f'case "$*" in *"cat /j/register.jsonl"*) {journal};; *) printf "PATH=/\\nMAPS_RECOVERY_MODE={mode}\\n";; esac')):
+                                   ('docker', f'case "$*" in *"cat /j/register.json"*) {journal};; *) printf "PATH=/\\nMAPS_RECOVERY_MODE={mode}\\n";; esac')):
                     Path(folder, name).write_text(f'#!/bin/sh\n{body}\n')
                     Path(folder, name).chmod(0o755)
                 script = sr.render(ra.PLAN_SCRIPT, compose='compose', volume='journal', plan_sql=ra.PLAN_SQL)

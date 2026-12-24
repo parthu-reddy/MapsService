@@ -6,7 +6,7 @@ reaches the receipt as a name instead of a bare `remote_failed`. The checks here
 this module contacts the VM until `main` runs.
 
   python3 scripts/recovery/staging_restore.py restore NAME --confirm destroy-maps-data RUN [--again]
-  python3 scripts/recovery/staging_restore.py journal aside RUN
+  python3 scripts/recovery/staging_restore.py journal aside RUN [--again]
   python3 scripts/recovery/staging_restore.py journal back JOURNAL_TAR RUN
   python3 scripts/recovery/staging_restore.py journal retire RUN
   python3 scripts/recovery/staging_restore.py edge stop|fenced|normal LABEL RUN
@@ -26,13 +26,15 @@ reconnects, and the drill records its restart count.
 
 The journal steps run in the database's image: the edge image is distroless (no shell, tar or find), which the first
 rehearsal found (18 Dec 2026). `journal aside` copies the security journal volume to a private tar beside the backups and empties the volume (Variant
-B: history unavailable). `journal back` puts that exact tar back after checking its SHA-256 (Variant A). Both need the
-edge stopped, because it holds the journal file open.
+B: history unavailable). `journal back` puts a tar back after checking its SHA-256 (Variant A). It is the whole history only
+if it is the last one taken aside and nothing was recorded since; any other copy opens nothing without an approval. Both need
+the edge stopped: nothing may be recorded beside them.
 
 `edge stop|fenced|normal` stops or recreates only the edge with MAPS_RECOVERY_MODE set for that process. `stack.py up` cannot do it:
 its generation does not include the shell override, so it would report `reused` and leave the edge as it is.
 `edge approved` starts the edge fenced with the administrator's signed approval (scripts/recovery/reapprove.py), which stands
-in for a lost journal. It changes the ledgers, so the drill restores the same dump once more (`restore --again`) before Variant A.
+in for a lost journal. It changes the ledgers and the journal, so it comes after Variant A, on the same dump restored once more
+(`restore --again`) and with the journal taken aside once more (`journal aside --again`).
 """
 import argparse
 import json
@@ -51,7 +53,8 @@ SCOPES = 4
 WRITERS = ('edge', 'spatial', 'routing')
 CONFIRM = 'destroy-maps-data'
 DUMP_NAME = re.compile(r'^maps-[0-9]{8}T[0-9]{6}Z\.dump$')
-JOURNAL_NAME = re.compile(r'^journal-[0-9]{8}T[0-9]{6}Z\.tar$')
+# `journal aside` makes journal-aside-<UTC>.tar with the edges stopped; the hourly backup makes journal-<UTC>.tar beside them.
+JOURNAL_NAME = re.compile(r'^journal-(aside-)?[0-9]{8}T[0-9]{6}Z\.tar$')
 
 # The edge stays stopped: the drill starts it fenced only after choosing the journal (Variant B empty, A restored), so no
 # protected answer can come from the restored database before the fence exists.
@@ -98,17 +101,30 @@ echo "martin_restarts_after=$(docker inspect --format '{{.RestartCount}}' $($C p
 echo "finished_at=$(now)"
 """
 
+# Taking the journal aside empties the volume and leaves only a marker that names the copy. While that marker is there and
+# nothing was recorded since, the copy is the whole history and may come back with its register. Any other copy may lack
+# acknowledged changes (an hourly one, an older one, one used before, any copy on a new host): it comes back without its
+# register, and the edge keeps every scope closed until an administrator approves.
 JOURNAL_ASIDE_SCRIPT = r"""set -uo pipefail
 C="__COMPOSE__"
 fail() { echo "failed:$1"; exit 0; }
 [ -z "$($C ps -q --status running edge)" ] || fail edge_running
-dir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
+dir=__BACKUPS__; name=journal-aside-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
 install -d -m 0700 "$dir"
 docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$dir":/b "$image" \
-  -c "tar -C /j --numeric-owner -cpf /b/$name . && find /j -mindepth 1 -delete" >/dev/null 2>&1 || fail aside
+  -c "rm -f /j/aside && tar -C /j --numeric-owner -cpf /b/$name . && find /j -mindepth 1 -delete && echo $name > /j/aside" >/dev/null 2>&1 || fail aside
 chmod 0600 "$dir/$name"; (cd "$dir" && sha256sum "$name" > "$name.sha256")
 echo "journal=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
-echo "journal_files_left=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j "$image" -c 'find /j -type f | wc -l')"
+echo "journal_files_left=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j "$image" -c 'find /j -type f ! -name aside | wc -l')"
+"""
+
+# Prints whole=yes when the copy came back as the whole history. The register counts every change ever recorded under it.
+JOURNAL_BACK_SH = r"""whole=no
+if [ "$(cat /j/aside 2>/dev/null)" = "$1" ] && [ -z "$(find /j -name "*.jsonl")" ] && { [ ! -e /j/register.json ] || grep -q "\"changes\":0," /j/register.json; }; then
+  whole=yes; without=
+else without="--exclude ./register.json"; fi
+find /j -mindepth 1 -delete && tar -C /j --numeric-owner $without -xpf "/b/$1" || exit 1
+echo "whole=$whole"
 """
 
 JOURNAL_BACK_SCRIPT = r"""set -uo pipefail
@@ -118,10 +134,11 @@ fail() { echo "failed:$1"; exit 0; }
 dir=__BACKUPS__; name=__NAME__; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
 (cd "$dir" && sha256sum -c --quiet "$name.sha256") || fail checksum
 docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$dir":/b:ro "$image" \
-  -c "find /j -mindepth 1 -delete && tar -C /j --numeric-owner -xpf /b/$name" >/dev/null 2>&1 || fail back
+  -c '__WHOLE__' sh "$name" 2>/dev/null || fail back
 echo "journal=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
 echo "journal_files=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j "$image" -c 'find /j -type f | wc -l')"
 """
+JOURNAL_BACK_SCRIPT = JOURNAL_BACK_SCRIPT.replace('__WHOLE__', JOURNAL_BACK_SH)
 
 # `journal retire`: moves out of the journal volume each instance file whose MAC does not verify with the current key
 # and that holds only its genesis line, so it records no security change (F9: four 1 Dec 2026 files signed before OCI
@@ -161,7 +178,8 @@ def genesis_only(raw):
 
 if len(key) != 32:
     print('failed:key'); sys.exit(0)
-names = sorted(n for n in os.listdir(journal))
+files = lambda: sorted(n for n in os.listdir(journal) if n.endswith('.jsonl'))
+names = files()
 bad = [n for n in names if not verified(open(os.path.join(journal, n), 'rb').read())]
 held = [n for n in bad if not genesis_only(open(os.path.join(journal, n), 'rb').read())]
 print('journal_files=%d unverified=%d' % (len(names), len(bad)))
@@ -180,8 +198,8 @@ if bad:
             os.remove(os.path.join(journal, n))
     os.chmod(os.path.join(dest, 'SHA256SUMS'), 0o600)
     print('retired_dir=%s' % os.path.basename(dest))
-left = [n for n in sorted(os.listdir(journal)) if not verified(open(os.path.join(journal, n), 'rb').read())]
-print('retired=%d journal_files_left=%d unverified_left=%d' % (len(bad), len(os.listdir(journal)), len(left)))
+left = [n for n in files() if not verified(open(os.path.join(journal, n), 'rb').read())]
+print('retired=%d journal_files_left=%d unverified_left=%d' % (len(bad), len(files()), len(left)))
 """
 
 JOURNAL_RETIRE_SCRIPT = r"""set -uo pipefail
@@ -337,8 +355,10 @@ def journal_checks(text, action):
     named = bool(JOURNAL_NAME.match(values.get('journal', ''))) and bool(re.fullmatch(r'[0-9a-f]{64}', values.get('sha256', '')))
     if action == 'aside':
         return {'no_failed_stage': not failed, 'journal_kept': named, 'volume_emptied': values.get('journal_files_left') == '0'}
-    return {'no_failed_stage': not failed, 'journal_kept': named, 'journal_restored': values.get('journal_files', '0').isdigit()
-            and int(values.get('journal_files', '0')) > 0}
+    # A copy that is not the whole history may hold no file at all; one that is has its register.
+    whole, files = values.get('whole'), values.get('journal_files', '')
+    return {'no_failed_stage': not failed, 'journal_kept': named,
+            'journal_restored': files.isdigit() and (whole == 'yes' and int(files) > 0 or whole == 'no')}
 
 
 def retire_checks(text):
@@ -396,6 +416,7 @@ def parse(argv):
     j = sub.add_parser('journal')
     j.add_argument('mode', choices=('aside', 'back', 'retire'))
     j.add_argument('rest', nargs='+')
+    j.add_argument('--again', action='store_true')
     e = sub.add_parser('edge')
     e.add_argument('mode', choices=('stop', 'fenced', 'approved', 'normal'))
     e.add_argument('label', choices=SCOPE_LABELS + ('normal',))
@@ -426,8 +447,10 @@ def parse(argv):
         parser.error('edge approved needs --approval FILE, and no other mode takes one')
     if args.action == 'journal':
         want = 2 if args.mode == 'back' else 1
+        if args.again and args.mode != 'aside':
+            parser.error('only journal aside takes --again')
         if len(args.rest) != want or (args.mode == 'back' and not JOURNAL_NAME.match(args.rest[0])):
-            parser.error('journal aside RUN | journal retire RUN | journal back journal-<UTC>.tar RUN')
+            parser.error('journal aside RUN [--again] | journal retire RUN | journal back journal-aside-<UTC>.tar RUN')
     if args.action == 'events' and not re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', args.area):
         parser.error('events needs an area UUID')
     if not re.fullmatch(r'[0-9]{8}T[0-9]{6}Z', (args.rest[-1] if args.action == 'journal' else args.run)):
@@ -465,8 +488,8 @@ def main(argv=None):
         name = args.rest[0] if args.mode == 'back' else ''
         script = render(JOURNAL_BACK_SCRIPT if args.mode == 'back' else JOURNAL_ASIDE_SCRIPT, volume=volume, **(dict(name=name) if name else {}), **common)
         text = remote.run(target, script, 'recovery_journal', args.mode, root=True, timeout=600, retain_stderr=False)
-        checks, run, step = journal_checks(text, args.mode), args.rest[-1], f'journal-{args.mode}'
-        payload = dict(checks=checks, journal=lines(text)[0].get('journal'), sha256=lines(text)[0].get('sha256'))
+        checks, run, step = journal_checks(text, args.mode), args.rest[-1], f'journal-{args.mode}'+('-again' if args.again else '')
+        payload = dict(checks=checks, **{k: lines(text)[0].get(k) for k in ('journal', 'sha256', *(('whole',) if args.mode == 'back' else ()))})
     elif args.action == 'edge' and args.mode == 'approved':
         import reapprove
         approver, approval = reapprove.public_key(reapprove.APPROVER), args.approval.read_bytes()

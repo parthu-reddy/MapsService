@@ -23,8 +23,8 @@ EVIDENCE = ROOT/'evidence/P15/recovery-oracle'
 FENCED = 'RECOVERY_SECURITY_FENCED'
 PROTECTED = ('viewer_area', 'viewer_export', 'owner_area', 'owner_export', 'viewer_search', 'owner_search')
 REQUIRED = ('probe-seed-t0', 'probe-revoke-t1', 'incident', 'restore', 'journal-aside', 'edge-fenced-variant-b', 'probe-matrix-variant-b',
-            'scopes-variant-b', 'edge-approved-variant-b', 'scopes-variant-b-approved', 'probe-matrix-variant-b-approved', 'restore-again',
-            'journal-back', 'edge-fenced-variant-a', 'scopes-variant-a',
+            'scopes-variant-b', 'restore-again', 'journal-aside-again', 'edge-fenced-variant-b-approved', 'edge-approved-variant-b',
+            'scopes-variant-b-approved', 'probe-matrix-variant-b-approved', 'journal-back', 'edge-fenced-variant-a', 'scopes-variant-a',
             'probe-matrix-variant-a-preloss', 'probe-matrix-variant-a-fresh', 'events-once', 'edge-stop-variant-a-repeat',
             'edge-fenced-variant-a-repeat', 'scopes-variant-a-repeat', 'events-repeat')
 BACKUP = re.compile(r'^maps-([0-9]{8}T[0-9]{6}Z)\.dump$')
@@ -124,14 +124,16 @@ def judge(steps, bounds):
         and held >= bounds['variant_b_hold_s'] and steps['journal-aside']['checks'].get('volume_emptied')
     gates['variant_b_stays_fenced'] = gate('pass' if b_ok else 'fail', 'no scope opens without history; public map serves', failing=b_bad,
                                            held_s=round(held, 1), failure_kinds=b_scopes['failure_kinds'])
-    # P15-T031 step 5: the administrator's signed list, and only that, opens the scopes. Then the same dump again for Variant A.
+    # P15-T031 step 5: the administrator's signed list, and only that, opens the scopes. It comes last, on the same dump without a
+    # journal: what it records is newer than the copy that Variant A puts back.
     signed, r_scopes, reviewed, again = steps['edge-approved-variant-b'], steps['scopes-variant-b-approved']['summary'], \
         steps['probe-matrix-variant-b-approved'], steps['restore-again']
     r_bad = reconciled(reviewed) + public_ok(reviewed, bounds)
     r_ok = all(signed['checks'].values()) and signed.get('closed', 0) >= 1 and r_scopes['all_opened'] and set(map(tuple, r_scopes['modes'].values())) == {('reapproval',)} \
-        and not r_bad and reviewed['result'].get('fresh') is True and all(again['checks'].values()) and again.get('backup') == restore['backup']
+        and not r_bad and reviewed['result'].get('fresh') is True and all(again['checks'].values()) and again.get('backup') == restore['backup'] \
+        and steps['journal-aside-again']['checks'].get('volume_emptied') and float(signed['requested_at']) > float(steps['edge-fenced-variant-a-repeat']['at'])
     gates['variant_b_administrator_reapproval'] = gate('pass' if r_ok else 'fail', 'every scope opens by the signed approval; what it closed is refused, what it kept is served; '
-                                                       'the same backup is restored again before Variant A', failing=r_bad, approval_sha256=signed.get('approval_sha256'),
+                                                       'it follows Variant A, on the same backup without a journal', failing=r_bad, approval_sha256=signed.get('approval_sha256'),
                                                        kept=signed.get('kept'), closed=signed.get('closed'))
 
     # Variant A: history back, scopes reconcile, current state.
@@ -140,7 +142,7 @@ def judge(steps, bounds):
     repeat_scopes = steps['scopes-variant-a-repeat']['summary']
     preloss, fresh = steps['probe-matrix-variant-a-preloss'], steps['probe-matrix-variant-a-fresh']
     a_bad = ended(preloss) + public_ok(preloss, bounds)
-    gates['variant_a_reconciled'] = gate('pass' if a_scopes['all_opened'] and not a_bad and steps['journal-back']['checks'].get('journal_restored') else 'fail',
+    gates['variant_a_reconciled'] = gate('pass' if a_scopes['all_opened'] and not a_bad and steps['journal-back']['checks'].get('journal_restored') and steps['journal-back'].get('whole') == 'yes' else 'fail',
                                          'every scope opens after replay; sessions from before the loss get nothing', failing=a_bad,
                                          opened=a_scopes['opened'])
     f_bad = reconciled(fresh)

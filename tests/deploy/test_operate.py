@@ -928,7 +928,7 @@ PY
             'maps-20261202T020000Z.dump', 'maps-20261202T020000Z.dump.sha256',
             'journal-20261202T020000Z.tar', 'journal-20261202T020000Z.tar.sha256',
         ]
-        journal = {'edge.jsonl': b'{"seq":1}\n{"torn":', 'register.jsonl': b'{"names":"edge"}\n{"tor', 'ignore.txt': b'stray'}
+        journal = {'edge.jsonl': b'{"seq":1}\n{"torn":', 'register.json': b'{"changes":1}\n', 'register.tmp': b'{', 'ignore.txt': b'stray'}
         done, ops, remaining, left_work, last_success, saved_tar, backups, bucket, stub = self._run_backup(
             journal, old_dumps, keep_hourly=2, keep_daily=2)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -936,8 +936,9 @@ PY
         stamp = puts[-1].removeprefix('maps-').removesuffix('.dump')
         self.assertEqual(puts, [f'journal-{stamp}.tar', f'journal-{stamp}.tar.sha256',
                                 f'maps-{stamp}.dump.sha256', f'maps-{stamp}.dump'])
-        self.assertEqual(saved_tar, {'edge.jsonl': b'{"seq":1}\n', 'register.jsonl': b'{"names":"edge"}\n'})
-        self.assertLess(operate.BACKUP_SCRIPT.index('fcntl.flock(held, fcntl.LOCK_SH)'), operate.BACKUP_SCRIPT.index('for name in sorted(os.listdir(source))'))
+        # Later changes are not in this copy, so it does not carry the register that would say it is whole.
+        self.assertEqual(saved_tar, {'edge.jsonl': b'{"seq":1}\n'})
+        self.assertLess(operate.BACKUP_SCRIPT.index('fcntl.flock(held, fcntl.LOCK_SH)'), operate.BACKUP_SCRIPT.index('names = sorted(os.listdir(source))'))
         # Keep newest 2 (new stamp + 20261202T020000Z) across 2 days (new day + 20261202):
         # 20261202T010000Z and 20261201T000000Z are pruned together with their journals and checksums.
         expected = sorted([

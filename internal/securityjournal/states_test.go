@@ -47,18 +47,29 @@ var journalStates = []struct {
 	}, true},
 	{"register missing", func(t *testing.T, _, _, reg string) { os.Remove(reg) }, false},
 	{"register empty", func(t *testing.T, _, _, reg string) { os.Truncate(reg, 0) }, false},
-	{"register unreadable", func(t *testing.T, _, _, reg string) {
-		raw, _ := os.ReadFile(reg)
-		os.WriteFile(reg, bytes.Replace(raw, []byte(`"edge-`), []byte(`"edgy-`), 1), 0o600)
+	{"register cut", func(t *testing.T, _, _, reg string) { os.WriteFile(reg, all(reg)[:len(all(reg))/2], 0o600) }, false},
+	{"register altered", func(t *testing.T, _, _, reg string) {
+		os.WriteFile(reg, bytes.Replace(all(reg), []byte(`"edge-`), []byte(`"edgy-`), 1), 0o600)
 	}, false},
-	{"register older than the files", func(t *testing.T, _, _, reg string) {
-		os.WriteFile(reg, first(reg, bytes.Count(all(reg), []byte("\n"))-2), 0o600)
+	{"register older than the files", func(t *testing.T, dir, _, reg string) { os.WriteFile(reg, all(filepath.Join(dir, "..", older)), 0o600) }, false},
+	{"register from the beginning", func(t *testing.T, dir, _, reg string) {
+		os.WriteFile(reg, all(filepath.Join(dir, "..", oldest)), 0o600)
 	}, false},
-	{"register with only its first line", func(t *testing.T, _, _, reg string) { os.WriteFile(reg, first(reg, 1), 0o600) }, false},
-	{"register with an unfinished last line", func(t *testing.T, _, _, reg string) {
-		os.WriteFile(reg, append(all(reg), `{"schema_ver`...), 0o600)
+	{"register half replaced", func(t *testing.T, dir, _, _ string) {
+		os.WriteFile(filepath.Join(dir, registerNew), []byte(`{"schema_ver`), 0o600)
+	}, true},
+	{"copy without its register", func(t *testing.T, dir, _, reg string) {
+		os.WriteFile(filepath.Join(dir, asideFile), []byte("journal-aside-20261224T000000Z.tar\n"), 0o600)
+		os.Remove(reg)
+	}, false},
+	{"last copy taken aside put back", func(t *testing.T, dir, _, _ string) {
+		os.WriteFile(filepath.Join(dir, asideFile), []byte("journal-aside-20261224T000000Z.tar\n"), 0o600)
 	}, true},
 }
+
+// Earlier registers of a row, kept where the journal does not look: older is from
+// before the last two changes of edge-2, oldest from before the first change.
+const older, oldest = "kept/older", "kept/oldest"
 
 func all(path string) []byte { raw, _ := os.ReadFile(path); return raw }
 
@@ -89,17 +100,32 @@ func TestEveryStateOfTheJournalForEveryStart(t *testing.T) {
 		for start, edges := range starts {
 			t.Run(strings.ReplaceAll(state.name+"/"+start, " ", "_"), func(t *testing.T) {
 				t.Parallel()
-				dir := t.TempDir()
-				write(t, dir, "edge-1", "a")
-				write(t, dir, "edge-2", "b", "c", "d")
+				dir := filepath.Join(t.TempDir(), "journal")
+				kept := filepath.Join(dir, "..", "kept")
+				if os.Mkdir(dir, 0o700) != nil || os.Mkdir(kept, 0o700) != nil {
+					t.Fatal("folders")
+				}
+				reg := filepath.Join(dir, registerFile)
+				keep := func(name string) { os.WriteFile(filepath.Join(dir, "..", name), all(reg), 0o600) }
 				write(t, dir, "edge-3")
+				keep(oldest)
+				write(t, dir, "edge-1", "a")
+				two := opened(t, dir, "edge-2")
+				for _, id := range []string{"b", "c", "d"} {
+					if err := two.Record(context.Background(), entry(id)); err != nil {
+						t.Fatal(err)
+					}
+					if id == "b" {
+						keep(older)
+					}
+				}
 				before := approval(t, dir, "before")
-				state.change(t, dir, fileOf(t, dir, "edge-2"), filepath.Join(dir, "register.jsonl"))
+				state.change(t, dir, fileOf(t, dir, "edge-2"), reg)
 				// Every start also makes a change: work after a loss does not hide it.
 				var together sync.WaitGroup
 				for _, edge := range edges {
 					together.Go(func() {
-						if w, err := Open(dir, edge, key); err == nil {
+						if w, err := Open(context.Background(), dir, edge, key); err == nil {
 							_ = w.Record(context.Background(), entry("after-"+edge))
 							w.Close()
 						}
@@ -107,7 +133,7 @@ func TestEveryStateOfTheJournalForEveryStart(t *testing.T) {
 				}
 				together.Wait()
 				for check := range 2 {
-					h, err := Load(dir, key)
+					h, err := Load(context.Background(), dir, key)
 					if proven := err == nil && !h.Unproven("areas"); proven != state.proven {
 						t.Fatalf("check %d: proven %v, want %v: %v", check, proven, state.proven, err)
 					}
@@ -117,19 +143,23 @@ func TestEveryStateOfTheJournalForEveryStart(t *testing.T) {
 				}
 				// The start with an approval. One from before a loss does not fit it; one made
 				// after it opens the scope. A journal that cannot be read opens nothing.
-				w, err := Open(dir, "edge-5", key)
+				w, err := Open(context.Background(), dir, "edge-5", key)
 				if err != nil {
+					// It keeps a writer that acknowledges nothing until the journal reads again.
+					if w == nil || w.Record(context.Background(), entry("refused")) == nil {
+						t.Fatal("a change acknowledged without a register")
+					}
 					return
 				}
 				defer w.Close()
-				if fits := w.Gap(before) == nil; fits != state.proven {
+				if fits := w.Gap(context.Background(), before) == nil; fits != state.proven {
 					t.Fatal("an approval from before", fits)
 				}
-				h, err := Load(dir, key)
+				h, err := Load(context.Background(), dir, key)
 				if err != nil {
 					return
 				}
-				if w.Gap(Approved{SHA256: "after", Journal: h.State, Ledgers: before.Ledgers}) != nil || w.Reapproved("after", "areas", time.Now()) != nil || unproven(t, dir, "areas") || !unproven(t, dir, "roads") {
+				if w.Gap(context.Background(), Approved{SHA256: "after", Journal: h.State, Ledgers: before.Ledgers}) != nil || w.Reapproved(context.Background(), "after", "areas", time.Now()) != nil || unproven(t, dir, "areas") || !unproven(t, dir, "roads") {
 					t.Fatal("an approval made after")
 				}
 			})
@@ -143,14 +173,14 @@ func TestAJournalCoversWhatHappenedSinceItsRegisterBegan(t *testing.T) {
 	dir := t.TempDir()
 	begun := time.Now()
 	opened(t, dir, "edge-1")
-	h, err := Load(dir, key)
+	h, err := Load(context.Background(), dir, key)
 	if err != nil || h.Unproven("areas") || len(h.Files) != 0 || h.Since.Before(begun) {
 		t.Fatal("a first start", err, h.Files)
 	}
 	first := h.Register
 
 	// All of it gone: a new journal, which covers nothing before it.
-	os.Remove(filepath.Join(dir, register+".jsonl"))
+	os.Remove(filepath.Join(dir, registerFile))
 	f, err := os.Create(filepath.Join(dir, "edge-0.jsonl")) // and one file from before registers
 	if err != nil {
 		t.Fatal(err)
@@ -158,12 +188,12 @@ func TestAJournalCoversWhatHappenedSinceItsRegisterBegan(t *testing.T) {
 	defer f.Close()
 	c := chain{file: f, name: "edge-0", key: key}
 	for _, line := range []Line{{Kind: "genesis"}, {Kind: "mutation", Entry: new(entry("old"))}} {
-		if _, err := c.append(line); err != nil {
+		if err := c.append(line); err != nil {
 			t.Fatal(err)
 		}
 	}
 	opened(t, dir, "edge-1")
-	h, err = Load(dir, key)
+	h, err = Load(context.Background(), dir, key)
 	if err != nil || h.Unproven("areas") || len(h.Entries) != 1 || h.Register == first || !h.Since.After(h.Entries[0].RecordedAt) {
 		t.Fatal("a journal begun later", err, h.Lost, h.Since)
 	}

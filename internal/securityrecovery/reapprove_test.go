@@ -212,12 +212,12 @@ func lostLedger(t *testing.T, db *ledgerDB, a *Approval) *Reconciler {
 	t.Helper()
 	dir := t.TempDir()
 	key := []byte("p15-t031-security-journal-key-32")
-	w, err := securityjournal.Open(dir, "edge-1", key)
+	w, err := securityjournal.Open(context.Background(), dir, "edge-1", key)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { w.Close() })
-	if h, err := securityjournal.Load(dir, key); err != nil {
+	if h, err := securityjournal.Load(context.Background(), dir, key); err != nil {
 		t.Fatal(err)
 	} else if a != nil {
 		a.Journal = h.State
@@ -264,7 +264,7 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 		if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, c.cause) {
 			t.Errorf("%s: %v", name, err)
 		}
-		if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || h.Unproven("areas") {
+		if h, err := securityjournal.Load(context.Background(), r.Dir, r.Key); err != nil || h.Unproven("areas") {
 			t.Errorf("%s: a refusal marked the journal: %v", name, err)
 		}
 	}
@@ -275,7 +275,7 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 	if err := r.reapprove(context.Background(), recoveryfence.Areas); err != nil {
 		t.Fatal("the matching approval", err)
 	}
-	if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || !h.Unproven("areas") {
+	if h, err := securityjournal.Load(context.Background(), r.Dir, r.Key); err != nil || !h.Unproven("areas") {
 		t.Fatal("the gap is not in the journal before the scope is verified", err)
 	}
 	// Something open that the approval does not keep: not verified, still unproven.
@@ -287,7 +287,7 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 	if err := r.verifyReapproved(context.Background(), recoveryfence.Areas); err != nil {
 		t.Fatal(err)
 	}
-	if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || h.Unproven("areas") || !h.Unproven("roads") {
+	if h, err := securityjournal.Load(context.Background(), r.Dir, r.Key); err != nil || h.Unproven("areas") || !h.Unproven("roads") {
 		t.Fatal("only the verified scope is proven", err)
 	}
 	// Work done since that moment, on this edge or another, is not on the list.
@@ -319,12 +319,12 @@ func TestChangesSinceALossDoNotProveTheLostHistory(t *testing.T) {
 	if err := r.reconcile(context.Background(), recoveryfence.Areas); err != nil {
 		t.Fatal("a whole journal", err)
 	}
-	h, err := securityjournal.Load(r.Dir, r.Key)
+	h, err := securityjournal.Load(context.Background(), r.Dir, r.Key)
 	if err != nil {
 		t.Fatal(err)
 	}
 	gap := securityjournal.Approved{SHA256: "approval", Journal: h.State, Ledgers: map[string]Ledger{"spatial": {Events: 7, SHA256: "reviewed"}}}
-	if r.Journal.Gap(gap) != nil || r.Journal.Reapproved("approval", "areas", time.Now()) != nil {
+	if r.Journal.Gap(context.Background(), gap) != nil || r.Journal.Reapproved(context.Background(), "approval", "areas", time.Now()) != nil {
 		t.Fatal("not recorded")
 	}
 	if err := r.reconcile(context.Background(), recoveryfence.Areas); err != nil {
