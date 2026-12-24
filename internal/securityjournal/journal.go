@@ -49,7 +49,10 @@ const (
 var instancePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,62}$`)
 
 // Line is one authenticated journal record. Kind "genesis" opens a file and
-// carries no entry; kind "mutation" carries one acknowledged change.
+// carries no entry; kind "mutation" carries one acknowledged change. Kind "gap"
+// says that history before it is lost and an administrator's approval (its
+// SHA-256) stands in for it; kind "reapproved" says one scope was verified under
+// that approval.
 type Line struct {
 	Schema     int               `json:"schema_version"`
 	Instance   string            `json:"instance"`
@@ -58,6 +61,8 @@ type Line struct {
 	Kind       string            `json:"kind"`
 	RecordedAt time.Time         `json:"recorded_at"`
 	Entry      *access.Journaled `json:"entry,omitempty"`
+	Approval   string            `json:"approval_sha256,omitempty"`
+	Scope      string            `json:"scope,omitempty"`
 	MAC        string            `json:"mac"`
 }
 
@@ -127,7 +132,7 @@ func Open(dir, instance string, key []byte) (*Writer, error) {
 	}
 	w.file = f
 	if w.sequence == 0 {
-		if err := w.append("genesis", nil); err != nil {
+		if err := w.append(Line{Kind: "genesis"}); err != nil {
 			f.Close()
 			return nil, err
 		}
@@ -151,8 +156,8 @@ func syncDir(dir string) error {
 	return nil
 }
 
-func (w *Writer) append(kind string, entry *access.Journaled) error {
-	line := Line{Schema: 1, Instance: w.instance, Sequence: w.sequence + 1, Previous: w.previous, Kind: kind, RecordedAt: w.now().UTC(), Entry: entry}
+func (w *Writer) append(line Line) error {
+	line.Schema, line.Instance, line.Sequence, line.Previous, line.RecordedAt = 1, w.instance, w.sequence+1, w.previous, w.now().UTC()
 	body := line.body()
 	line.MAC = mac(w.key, body)
 	raw, err := json.Marshal(line)
@@ -180,7 +185,25 @@ func (w *Writer) Record(ctx context.Context, e access.Journaled) error {
 	if w.file == nil {
 		return ErrUnavailable
 	}
-	return w.append("mutation", &e)
+	return w.append(Line{Kind: "mutation", Entry: &e})
+}
+
+// Gap durably records that history before this point is lost, before the first
+// change made under the named approval.
+func (w *Writer) Gap(approval string) error { return w.mark(Line{Kind: "gap", Approval: approval}) }
+
+// Reapproved durably records that one scope was verified under the approval.
+func (w *Writer) Reapproved(approval, scope string) error {
+	return w.mark(Line{Kind: "reapproved", Approval: approval, Scope: scope})
+}
+
+func (w *Writer) mark(line Line) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.file == nil {
+		return ErrUnavailable
+	}
+	return w.append(line)
 }
 
 func (w *Writer) Close() error {
@@ -192,6 +215,20 @@ func (w *Writer) Close() error {
 	err := w.file.Close()
 	w.file = nil
 	return err
+}
+
+func (l Line) wellFormed() bool {
+	switch l.Kind {
+	case "genesis":
+		return l.Entry == nil && l.Approval == "" && l.Scope == ""
+	case "mutation":
+		return l.Entry != nil && l.Approval == "" && l.Scope == ""
+	case "gap":
+		return l.Entry == nil && l.Approval != "" && l.Scope == ""
+	case "reapproved":
+		return l.Entry == nil && l.Approval != "" && l.Scope != ""
+	}
+	return false
 }
 
 func verify(raw, key []byte, instance string) ([]Line, error) {
@@ -210,7 +247,7 @@ func verify(raw, key []byte, instance string) ([]Line, error) {
 		want := mac(key, body)
 		first := len(lines) == 0
 		if line.Schema != 1 || line.Instance != instance || line.Sequence != int64(len(lines)+1) || line.Previous != previous ||
-			!hmac.Equal([]byte(line.MAC), []byte(want)) || first != (line.Kind == "genesis") || !first && (line.Kind != "mutation" || line.Entry == nil) || first && line.Entry != nil {
+			!hmac.Equal([]byte(line.MAC), []byte(want)) || first != (line.Kind == "genesis") || !line.wellFormed() {
 			return nil, ErrIntegrity
 		}
 		previous = digest(body)
@@ -233,8 +270,24 @@ type History struct {
 	// from this instant on.
 	Since   time.Time
 	Entries []Line
+	// gaps are the approvals that stand in for lost history; reapproved are the
+	// scopes verified under each.
+	gaps       map[string]bool
+	reapproved map[[2]string]bool
 	// Files maps each instance to the SHA-256 of its verified file.
 	Files map[string]string
+}
+
+// Unproven reports whether history was lost and this scope has not been verified
+// under the approval that stands in for it. Changes made since the loss do not
+// prove the scope: they only make the journal look recent.
+func (h History) Unproven(scope string) bool {
+	for approval := range h.gaps {
+		if !h.reapproved[[2]string{approval, scope}] {
+			return true
+		}
+	}
+	return false
 }
 
 // Load verifies every instance file under dir. Any unreadable, foreign or
@@ -247,7 +300,7 @@ func Load(dir string, key []byte) (History, error) {
 	if err != nil {
 		return History{}, ErrUnavailable
 	}
-	h := History{Files: map[string]string{}}
+	h := History{Files: map[string]string{}, gaps: map[string]bool{}, reapproved: map[[2]string]bool{}}
 	for _, n := range names {
 		name := n.Name()
 		instance, ok := strings.CutSuffix(name, ".jsonl")
@@ -266,7 +319,16 @@ func Load(dir string, key []byte) (History, error) {
 		if h.Since.IsZero() || lines[0].RecordedAt.Before(h.Since) {
 			h.Since = lines[0].RecordedAt
 		}
-		h.Entries = append(h.Entries, lines[1:]...)
+		for _, line := range lines[1:] {
+			switch line.Kind {
+			case "gap":
+				h.gaps[line.Approval] = true
+			case "reapproved":
+				h.reapproved[[2]string{line.Approval, line.Scope}] = true
+			default:
+				h.Entries = append(h.Entries, line)
+			}
+		}
 	}
 	if len(h.Files) == 0 {
 		return History{}, ErrUnavailable

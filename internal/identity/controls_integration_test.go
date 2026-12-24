@@ -4,7 +4,12 @@ package identity
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/sha512"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -718,6 +723,167 @@ func TestNativeMutationControls(t *testing.T) {
 		}
 		if e := r.Review(recoveryfence.Areas).ReconcileHistory(ctx); !errors.Is(e, securityrecovery.ErrCoverage) {
 			t.Fatal("coverage cause", e)
+		}
+	})
+	t.Run("ASignedApprovalStandsInForLostHistory", func(t *testing.T) {
+		// P15-T031 step 5: the journal is gone. Only an approval signed by the
+		// administrator, for this exact database, opens a scope; what it does not
+		// keep is closed, and nothing opens by itself afterwards.
+		journalKey := []byte("p15-t031-security-journal-key-32")
+		dir := t.TempDir()
+		time.Sleep(20 * time.Millisecond)
+		w, e := securityjournal.Open(dir, "edge-fixture", journalKey)
+		if e != nil {
+			t.Fatal(e)
+		}
+		access.UseSecurityJournal(w)
+		defer func() { access.UseSecurityJournal(nil); w.Close() }()
+		public, private, _ := ed25519.GenerateKey(nil)
+		pack := func(parts ...[]byte) []byte {
+			var out []byte
+			for _, p := range parts {
+				out = append(binary.BigEndian.AppendUint32(out, uint32(len(p))), p...)
+			}
+			return out
+		}
+		blob := pack([]byte("ssh-ed25519"), public)
+		approver := "ssh-ed25519 " + base64.StdEncoding.EncodeToString(blob)
+		type object = map[string]any
+		owner := principals["editor-a"]
+		_, ownerSubject, _, _ := owner.Authority()
+		party := func(subject string) object { return object{"issuer": c.Issuer, "subject": subject} }
+		viewer, other := material.Subjects["viewer"], material.Subjects["editor-b"]
+		// Earlier cases leave their own grants and publications; this one starts from none.
+		exec(t, `DELETE FROM spatial.resource_grants`)
+		exec(t, `UPDATE spatial.resource_authorities SET visibility='private',publication='draft'`)
+		id := newID(50)
+		access.UseSecurityJournal(nil) // the state from before the loss is not in this journal
+		if e := s.Create(ctx, owner, id, "area", nil); e != nil {
+			t.Fatal(e)
+		}
+		for _, subject := range []string{viewer, other} {
+			if e := s.Grant(ctx, owner, id, 1, c.Issuer, subject, []string{"read"}); e != nil {
+				t.Fatal(e)
+			}
+		}
+		// The journal must start after those grants for its history to be lost.
+		w.Close()
+		dir = t.TempDir()
+		if w, e = securityjournal.Open(dir, "edge-fixture", journalKey); e != nil {
+			t.Fatal(e)
+		}
+		access.UseSecurityJournal(w)
+		plan := func(change func(object)) *securityrecovery.Approval {
+			t.Helper()
+			var events int64
+			var digest string
+			if e := admin.QueryRow(ctx, `SELECT count(*),encode(sha256(convert_to(string_agg(id::text,',' ORDER BY recorded_at,id),'UTF8')),'hex') FROM spatial.permission_events`).Scan(&events, &digest); e != nil {
+				t.Fatal(e)
+			}
+			accounts := []object{}
+			rows, e := admin.Query(ctx, `SELECT issuer,subject,role FROM spatial.actor_authorities WHERE approved AND active`)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for rows.Next() {
+				var issuer, subject, role string
+				if e := rows.Scan(&issuer, &subject, &role); e != nil {
+					t.Fatal(e)
+				}
+				accounts = append(accounts, object{"schema": "spatial", "issuer": issuer, "subject": subject, "role": role})
+			}
+			rows.Close()
+			item := func(subject, decision string) object {
+				return object{"schema": "spatial", "id": id, "kind": "area", "revision": 1, "grantee": party(subject), "permissions": []string{"read"}, "by": party(ownerSubject), "decision": decision}
+			}
+			value := object{"schema_version": 1, "created_at": time.Now(), "expires_at": time.Now().Add(time.Hour), "scopes": []string{"areas"},
+				"ledgers": object{"spatial": object{"events": events, "sha256": digest}}, "accounts": accounts, "items": []object{item(other, "keep"), item(viewer, "close")}}
+			change(value)
+			statement, _ := json.Marshal(value)
+			sum := sha512.Sum512(statement)
+			body := append([]byte("SSHSIG"), pack([]byte("maps-recovery-approval"), nil, []byte("sha512"), sum[:])...)
+			raw := append([]byte("SSHSIG\x00\x00\x00\x01"), pack(blob, []byte("maps-recovery-approval"), nil, []byte("sha512"), pack([]byte("ssh-ed25519"), ed25519.Sign(private, body)))...)
+			file, _ := json.Marshal(object{"statement": string(statement), "signature": string(pem.EncodeToMemory(&pem.Block{Type: "SSH SIGNATURE", Bytes: raw}))})
+			path := t.TempDir() + "/approval.json"
+			if e := os.WriteFile(path, file, 0o600); e != nil {
+				t.Fatal(e)
+			}
+			a, e := securityrecovery.LoadApproval(path, approver)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return a
+		}
+		start := func(a *securityrecovery.Approval) (*recoveryfence.Fence, *securityrecovery.Reconciler) {
+			f, e := recoveryfence.New([]recoveryfence.Scope{recoveryfence.Areas, recoveryfence.Roads}, 1024, 1, nil)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return f, &securityrecovery.Reconciler{Dir: dir, Key: journalKey, Approval: a, Journal: w, Domains: []*securityrecovery.Domain{{Schema: "spatial", Authority: s, Withdraw: map[string]securityrecovery.Replayer{}, Scope: func(string) recoveryfence.Scope { return recoveryfence.Areas }}}}
+		}
+		reapprove := func(a *securityrecovery.Approval) (bool, error) {
+			f, r := start(a)
+			review := r.Review(recoveryfence.Areas)
+			var cause error
+			e := f.Reapprove(ctx, f.Ticket(), recoveryfence.Areas, func(ctx context.Context) error { cause = review.ReconcileHistory(ctx); return cause }, review.Invalidate, review.VerifyCurrent)
+			return e == nil && f.Ready(recoveryfence.Areas), cause
+		}
+		automatic := func(scope recoveryfence.Scope) error {
+			_, r := start(nil)
+			return r.Review(scope).ReconcileHistory(ctx)
+		}
+		granted := func(subject string) (n int) {
+			if e := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.resource_grants WHERE resource_id=$1 AND subject=$2`, id, subject).Scan(&n); e != nil {
+				t.Fatal(e)
+			}
+			return n
+		}
+		if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
+			t.Fatal("lost history did not fence", e)
+		}
+		before := count("permission_events", id)
+		for name, bad := range map[string]struct {
+			change func(object)
+			cause  error
+		}{
+			"an open grant left out":       {func(v object) { v["items"] = v["items"].([]object)[:1] }, securityrecovery.ErrUnreviewed},
+			"other permissions than now":   {func(v object) { v["items"].([]object)[0]["permissions"] = []string{"edit"} }, securityrecovery.ErrUnreviewed},
+			"an approved account left out": {func(v object) { v["accounts"] = v["accounts"].([]object)[1:] }, securityrecovery.ErrUnreviewed},
+			"another role than now":        {func(v object) { v["accounts"].([]object)[0]["role"] = "viewer" }, securityrecovery.ErrUnreviewed},
+			"another database":             {func(v object) { v["ledgers"].(object)["spatial"].(object)["events"] = 1 }, securityrecovery.ErrLedger},
+			"no ledger":                    {func(v object) { v["ledgers"] = object{} }, securityrecovery.ErrLedger},
+			"expired": {func(v object) {
+				v["created_at"], v["expires_at"] = time.Now().Add(-2*time.Hour), time.Now().Add(-time.Hour)
+			}, securityrecovery.ErrExpired},
+		} {
+			if open, cause := reapprove(plan(bad.change)); open || !errors.Is(cause, bad.cause) {
+				t.Fatal(name, open, cause)
+			}
+		}
+		if granted(viewer) != 1 || count("permission_events", id) != before {
+			t.Fatal("a refused approval changed something")
+		}
+		approval := plan(func(object) {})
+		if open, cause := reapprove(approval); !open {
+			t.Fatal("the signed approval did not open the scope", cause)
+		}
+		if granted(viewer) != 0 || granted(other) != 1 || count("permission_events", id) != before+1 {
+			t.Fatal("the grants do not match the approval")
+		}
+		// The close made the journal look recent. A scope nobody approved stays shut;
+		// the approved one is proven.
+		if e := automatic(recoveryfence.Roads); !errors.Is(e, securityrecovery.ErrCoverage) {
+			t.Fatal("work done under one approval opened another scope", e)
+		}
+		if e := automatic(recoveryfence.Areas); e != nil {
+			t.Fatal("the approved scope is not proven", e)
+		}
+		// Another edge applies the same approval, also after people work again.
+		if e := s.Grant(ctx, owner, id, 1, c.Issuer, viewer, []string{"read"}); e != nil {
+			t.Fatal(e)
+		}
+		if open, cause := reapprove(approval); !open || granted(viewer) != 1 || count("permission_events", id) != before+2 {
+			t.Fatal("a second edge", open, cause)
 		}
 	})
 	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark")

@@ -104,6 +104,24 @@ features stop for about 8 minutes (rehearsal 2 took 10:23 to 10:31 UTC); the pub
 again. No load run may be active. The commands are in
 [Phase 3](Phase3_SecurityRestore/plan.md), without the former 15-minute wait. It would still end `blocked` until R4.
 
+### Step 5, continued on 24 December (unfinished)
+
+The user decided R4: only the user may approve. Built: the edge accepts an approval file only when it is signed by the
+approver's SSH key, is at most a day old and lists every open grant, publication and approved account of this exact
+database. What is not kept is closed through its own domain. The journal records the gap, so changes made after a loss
+no longer make the journal look complete for a scope nobody approved. Unit tests and the database integration case
+`ASignedApprovalStandsInForLostHistory` pass (`make permissions-test`).
+
+Left, in this order:
+
+1. See the new tests fail with their rule removed (`History.Unproven`, the ledger digest, the unlisted-grant check) and add them to
+   a mutation specification.
+2. `scripts/recovery/reapprove.py`: `plan` (read the ledgers, everything defaults to close), `sign` (`ssh-keygen -Y sign -n
+   maps-recovery-approval`), and an `approved` mode of the edge step that places the file and sets `MAPS_RECOVERY_APPROVER`
+   and `MAPS_RECOVERY_APPROVAL_FILE`. The approver's public key goes in `config/operator/recovery-approver.pub`.
+3. The `fence` drill: Variant B continues with a signed approval on both edges, closing an area note and a road note.
+4. The recorder's `variant_b_administrator_reapproval` gate, the guide and a pitfall entry. The user makes the real key.
+
 ## P15-T008
 
 - Isolated (`logs` 20261223T225120Z): signed-in people made areas, addresses, notes, exports, searches and routes, sent

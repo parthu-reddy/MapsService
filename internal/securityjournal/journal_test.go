@@ -153,3 +153,50 @@ func TestConfigurationBounds(t *testing.T) {
 		t.Fatal("closed writer recorded")
 	}
 }
+
+func TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved(t *testing.T) {
+	dir := t.TempDir()
+	w, err := Open(dir, "edge-1", key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	unproven := func(scope string) bool {
+		h, err := Load(dir, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return h.Unproven(scope)
+	}
+	if unproven("areas") {
+		t.Fatal("a whole journal reads as lost")
+	}
+	if w.Gap("first") != nil || w.Record(context.Background(), entry("a")) != nil || w.Reapproved("first", "areas") != nil {
+		t.Fatal("not recorded")
+	}
+	if unproven("areas") || !unproven("roads") {
+		t.Fatal("only the reapproved scope is proven")
+	}
+	// A second loss needs its own approval, on whichever edge it was applied.
+	write(t, dir, "edge-2")
+	other, err := Open(dir, "edge-2", key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	if other.Gap("second") != nil || !unproven("areas") {
+		t.Fatal("an earlier approval covers a later loss")
+	}
+	if other.Reapproved("second", "areas") != nil || unproven("areas") {
+		t.Fatal("reapproved scope still unproven")
+	}
+	if h, err := Load(dir, key); err != nil || len(h.Entries) != 1 {
+		t.Fatal("markers read as changes", err)
+	}
+	if w.Gap("") != nil {
+		t.Fatal("append")
+	}
+	if _, err := Load(dir, key); !errors.Is(err, ErrIntegrity) {
+		t.Fatal("a gap without its approval loads", err)
+	}
+}

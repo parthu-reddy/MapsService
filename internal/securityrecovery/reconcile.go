@@ -16,6 +16,9 @@
 //     event is recorded, and where it is still the resource's newest event the
 //     grant is absent or the resource is unpublished.
 //
+// Where history is lost, an administrator's signed approval can replace the first
+// step (reapprove.go). It is used only when the operator starts the edge with it.
+//
 // A missing, unauthenticated or non-covering journal, an unknown resource kind
 // or a failed replay leaves the scope fenced. Nothing here infers safety from
 // the absence of a revocation in the restored data.
@@ -81,7 +84,14 @@ type Reconciler struct {
 	Key     []byte
 	Domains []*Domain
 	Logger  *slog.Logger
+	// Approval, when set, replaces the history check for the scopes it names
+	// (reapprove.go). Journal records that it did.
+	Approval *Approval
+	Journal  *securityjournal.Writer
 
+	closing  sync.Mutex
+	marked   bool
+	closed   map[string]outcome
 	mu       sync.Mutex
 	outcomes map[recoveryfence.Scope][]outcome
 	reports  map[recoveryfence.Scope]Report
@@ -124,6 +134,13 @@ func (r *Reconciler) Review(scope recoveryfence.Scope) recoveryfence.Review {
 			return err
 		}
 	}
+	if r.Approval != nil && r.Approval.names(scope) {
+		return recoveryfence.Review{
+			ReconcileHistory: logged("reapproval", r.reapprove),
+			Invalidate:       logged("invalidate", r.invalidate),
+			VerifyCurrent:    logged("verify_current", r.verifyReapproved),
+		}
+	}
 	return recoveryfence.Review{
 		ReconcileHistory: logged("history", r.reconcile),
 		Invalidate:       logged("invalidate", r.invalidate),
@@ -139,6 +156,7 @@ func Kind(err error) string {
 	}{
 		{securityjournal.ErrIntegrity, "journal_integrity"}, {securityjournal.ErrUnavailable, "journal_unavailable"},
 		{securityjournal.ErrConfiguration, "journal_configuration"}, {ErrCoverage, "journal_coverage"},
+		{ErrApproval, "approval_invalid"}, {ErrExpired, "approval_expired"}, {ErrLedger, "approval_other_database"}, {ErrUnreviewed, "approval_incomplete"},
 		{ErrUnsupported, "replay_unsupported"}, {ErrReplay, "replay_failed"}, {ErrPending, "invalidation_pending"},
 		{ErrState, "state_contradiction"}, {context.DeadlineExceeded, "timeout"}, {context.Canceled, "cancelled"},
 		{access.ErrUnavailable, "database_unavailable"},
@@ -154,6 +172,9 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 	h, err := securityjournal.Load(r.Dir, r.Key)
 	if err != nil {
 		return err
+	}
+	if h.Unproven(scope.String()) {
+		return ErrCoverage
 	}
 	for _, d := range r.Domains {
 		var newest *time.Time
@@ -364,8 +385,14 @@ func Run(ctx context.Context, f *recoveryfence.Fence, r *Reconciler, scopes []re
 		go func() {
 			for attempt := 1; ctx.Err() == nil && !f.Ready(scope); attempt++ {
 				started := time.Now()
-				if err := f.Reconcile(ctx, f.Ticket(), scope, r.Review(scope)); err == nil {
-					logger.Info("recovery_scope_opened", "operation", "recovery_reconcile", "stage", "opened", "scope", scope.String(), "attempt", attempt, "elapsed_ms", time.Since(started).Milliseconds(), "error_kind", "none")
+				review, release, mode := r.Review(scope), f.Reconcile, "history"
+				if r.Approval != nil && r.Approval.names(scope) {
+					release, mode = func(ctx context.Context, t recoveryfence.Ticket, s recoveryfence.Scope, v recoveryfence.Review) error {
+						return f.Reapprove(ctx, t, s, v.ReconcileHistory, v.Invalidate, v.VerifyCurrent)
+					}, "reapproval"
+				}
+				if err := release(ctx, f.Ticket(), scope, review); err == nil {
+					logger.Info("recovery_scope_opened", "operation", "recovery_reconcile", "stage", "opened", "mode", mode, "scope", scope.String(), "attempt", attempt, "elapsed_ms", time.Since(started).Milliseconds(), "error_kind", "none")
 					return
 				}
 				select {

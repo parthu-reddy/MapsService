@@ -87,7 +87,15 @@ func configureRecovery(repo *areas.Repository, routing *privaterouting.Runtime) 
 	if dir == "" {
 		return out, nil
 	}
-	rec := &securityrecovery.Reconciler{Dir: dir, Key: key, Logger: slog.Default()}
+	rec := &securityrecovery.Reconciler{Dir: dir, Key: key, Logger: slog.Default(), Journal: out.writer}
+	// Lost history: the operator starts the edge with the administrator's signed
+	// approval. A bad one stops the start; it is never skipped.
+	if path := os.Getenv("MAPS_RECOVERY_APPROVAL_FILE"); path != "" {
+		if rec.Approval, err = securityrecovery.LoadApproval(path, os.Getenv("MAPS_RECOVERY_APPROVER")); err != nil {
+			out.close()
+			return recovery{}, err
+		}
+	}
 	if repo != nil {
 		rec.Domains = append(rec.Domains, &securityrecovery.Domain{Schema: "spatial", Authority: repo.Authority,
 			Withdraw: map[string]securityrecovery.Replayer{"metadata": metadata.SpatialStore{Authority: repo.Authority}.ReplayWithdraw},
