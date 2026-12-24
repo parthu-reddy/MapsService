@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "P07-T028",
+  "verdict": "passed",
+  "commit": "accb607c624cf12cd85bc9da26c49f8e41281bb0",
+  "passed_tests": {
+    "postal": {
+      "chromium-desktop": [
+        "changed release and failed next pages cannot merge stale neighbour highlights",
+        "late selection cannot overwrite a newer PIN across a map style change"
+      ],
+      "firefox-desktop": [
+        "changed release and failed next pages cannot merge stale neighbour highlights",
+        "late selection cannot overwrite a newer PIN across a map style change"
+      ],
+      "webkit-desktop": [
+        "changed release and failed next pages cannot merge stale neighbour highlights",
+        "late selection cannot overwrite a newer PIN across a map style change"
+      ],
+      "chromium-android-emulated": [
+        "changed release and failed next pages cannot merge stale neighbour highlights",
+        "late selection cannot overwrite a newer PIN across a map style change"
+      ],
+      "webkit-ios-emulated": [
+        "changed release and failed next pages cannot merge stale neighbour highlights",
+        "late selection cannot overwrite a newer PIN across a map style change"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P07/scenarios/P07-T028/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

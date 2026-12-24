@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T00:10:10.459727+00:00",
+  "updated_at_utc": "2026-12-24T00:15:39.134604+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -42351,28 +42351,52 @@
       "run_id": "20261027T041449.409794Z"
     },
     "P07-T004": {
-      "status": "out_of_date",
-      "scope": "browser_fixture_acceptance",
-      "evidence_path": "evidence/P07/scenarios/P07-T004/manifest.json",
-      "run_id": "20261027T042350.422997Z"
+      "status": "passed",
+      "evidence_path": "evidence/P07/P07-T004/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (malformed unknown, real point lookup) in 5 browsers.",
+      "run_id": "20261224T000933.487991Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_fixture_acceptance",
+        "evidence_path": "evidence/P07/scenarios/P07-T004/manifest.json",
+        "run_id": "20261027T042350.422997Z"
+      }
     },
     "P07-T027": {
-      "status": "out_of_date",
-      "scope": "browser_fixture_acceptance",
-      "evidence_path": "evidence/P07/scenarios/P07-T027/manifest.json",
-      "run_id": "20261027T042350.422997Z"
+      "status": "passed",
+      "evidence_path": "evidence/P07/P07-T027/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (search pages exact, map polygon clicks) in 5 browsers.",
+      "run_id": "20261224T000933.487991Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_fixture_acceptance",
+        "evidence_path": "evidence/P07/scenarios/P07-T027/manifest.json",
+        "run_id": "20261027T042350.422997Z"
+      }
     },
     "P07-T028": {
-      "status": "out_of_date",
-      "scope": "browser_fixture_acceptance",
-      "evidence_path": "evidence/P07/scenarios/P07-T028/manifest.json",
-      "run_id": "20261027T042350.422997Z"
+      "status": "passed",
+      "evidence_path": "evidence/P07/P07-T028/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (late selection, changed release) in 5 browsers.",
+      "run_id": "20261224T000933.487991Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_fixture_acceptance",
+        "evidence_path": "evidence/P07/scenarios/P07-T028/manifest.json",
+        "run_id": "20261027T042350.422997Z"
+      }
     },
     "P07-T029": {
-      "status": "out_of_date",
-      "scope": "browser_fixture_acceptance",
-      "evidence_path": "evidence/P07/scenarios/P07-T029/manifest.json",
-      "run_id": "20261027T042350.422997Z"
+      "status": "passed",
+      "evidence_path": "evidence/P07/P07-T029/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers.",
+      "run_id": "20261224T000933.487991Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_fixture_acceptance",
+        "evidence_path": "evidence/P07/scenarios/P07-T029/manifest.json",
+        "run_id": "20261027T042350.422997Z"
+      }
     },
     "P07-T001": {
       "status": "passed",
