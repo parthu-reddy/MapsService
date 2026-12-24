@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T07:18:32.844840+00:00",
+  "updated_at_utc": "2026-12-24T08:56:05.283525+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -43557,10 +43557,16 @@
       "run_id": "20261027T123011.231270Z"
     },
     "P11-T017": {
-      "status": "out_of_date",
-      "scope": "Current regional source-backed public POI browser/native procedure, five supported profiles",
-      "evidence_path": "evidence/P11/scenarios/P11-T017/manifest.json",
-      "run_id": "20261027T124809.358077Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T017/rebuilt-page/manifest.json",
+      "scope": "On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles.",
+      "run_id": "20261224T085412Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Current regional source-backed public POI browser/native procedure, five supported profiles",
+        "evidence_path": "evidence/P11/scenarios/P11-T017/manifest.json",
+        "run_id": "20261027T124809.358077Z"
+      }
     },
     "P02-T022": {
       "status": "passed",

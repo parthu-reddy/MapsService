@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 13:50 IST. The counts live in
+State on 24 December 2026, 14:35 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**492 of 507 passed, 15 open** (407 passed when the night began). Shipped on 24 December, see "Shipped" below.
+**493 of 507 passed, 14 open** (407 passed when the night began). Shipped on 24 December, see "Shipped" below.
 
 ## How to carry on
 
@@ -23,21 +23,30 @@ State on 24 December 2026, 13:50 IST. The counts live in
 
 ## Open: this branch
 
-| Check | What is left |
-|---|---|
-| P11-T017 | The live check is written, never run. Command and warnings below. Only after the soak is collected |
+Nothing. **P11-T017 is recorded** from `20261224T085412Z` on the live site, five browsers, by `record_live.py`. Three earlier runs failed and stay named in the receipt: one real fault (next
+paragraph), a wrong tile address in the test, and a phone view that held no café.
 
-**P11-T017**, read-only (GET), one place as the same source object on the tile, in its detail and in category search
-(`tests/e2e/staging/place.spec.ts`):
+**Not shipped yet: `3720d8883`.** The first search for cafés near a point after the ship took 3.3 s and was answered with 504. The index it asks (`idx_placex_geometry`, 437 MB) was not on the
+list of files that search reads into memory at start. It is now. Only that service restarts with it.
 
-```bash
-python3 scripts/e2e/staging.py --grep "one source object" --project chromium-desktop --project firefox-desktop --project webkit-desktop --project chromium-android-emulated --project webkit-ios-emulated
-```
+**The signed-in features have not been tried on the live site since the ship.** `scripts/performance/load_users.py smoke` does it with the owned fixture accounts: areas, a note and relations through
+the API, then it deletes its rows. It needs the user's yes, because it signs in with one-time codes and their approval of 14 December was for the load tests. The page itself has no such tool.
 
-- Checked without a browser only: the test is listed for five browsers and its types compile. Its first run may need selector fixes.
-- It also joins the ordinary staging run after a ship, in the two default browsers.
-- On the live site a place picked **from the map** has no source-detail button, because the page also has the national search
-  release (`PlaceCard.tsx`). The test reads the detail from the search result's card. Name this in the receipt.
+## The checks still open
+
+| Check | What is missing | Who |
+|---|---|---|
+| P14-T004 | A load generator on another host, probably a larger server | User |
+| P14-T018 | A separate build machine | User |
+| P15-T008 | Adopt or edit the telemetry retention policy; its gaps are then built | User, then an agent |
+| P15-T011 | A place for backups off the server and the hourly backup on; then a timed restore with the real data | User, then an agent |
+| P15-T020 | The expiry alert, a five-minute certificate swap with the site down, and two settings in Cloudflare | User, then an agent |
+| P15-T023 | Adopt the publication and moderation policy; then a run under it | User, then an agent |
+| P15-T025 | The screen-reader checklist | A person |
+| P15-T026 | The restore from the runbook | A person who did not write it |
+| P15-T031 | Decide on control withdrawal; public approval key and a yes for the live run | User, then an agent |
+| P15-T030, P15-T001 | They come last, after the others | An agent, then a reviewer |
+| P11-T008, P11-T009, XC-T026 | Parked by the user (languages) | User |
 
 **P06-T026 is recorded.** No new run was needed:
 
@@ -66,7 +75,6 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   - P15-T031 is not recorded.
   - P15-T031 lacks its routing-control part. The original withdraws a control and tests two corridors "using old and fresh identities".
     It was shown only with fixed people and domain code, because the product has no route for it. That needs the route, or the user's decision.
-  - P15-T011, P15-T020, P15-T030, P15-T008: what is missing is in the report.
 - **`claude/load-and-soak-07436b`**. P14-T007 passed and is recorded: soak `20261223T225301Z`, 15 of 15 gates. The load and its samplers ran on the server, so the
   Mac's sleep and kernel panic only stopped the controller; the run was then resumed once, collected and cleaned up. **Do not collect it again: the server's copy is
   gone**, and the only raw rows (922 MB) are in that worktree's Git-ignored `evidence/`, so keep that worktree. P14-T004 fails: 206 of 500 requests a second with the
@@ -173,8 +181,3 @@ its item 6 also changed on this branch, so keep both changes when merging.
 `b18a57f7f` went live on 24 December 2026, 14:03 IST, with everything of this branch up to `50be4404b`: the rebuilt-page checks and page fixes, the recovery work, and the search and
 routing memory limits. `main` is at the pins commit `5311afdbc`. The deploy itself is recorded as FAILED (`20261224T083208Z`): three checks failed while search was loading its files. `stack.py verify`
 passed right after, and so did 32 main checks in the browser. The browser runs and the full CI run above cover `e2d102aaf`, not the two merges after it.
-
-## Not for an agent, or parked
-
-P15-T001, P15-T023, P15-T025 and P15-T026 need the user or another person. P14-T018 waits for a build machine. P11-T008,
-P11-T009 and XC-T026 are parked by the user.

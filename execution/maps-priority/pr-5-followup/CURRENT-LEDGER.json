@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 492,
-  "new_passed": 196,
-  "remaining": 15,
+  "current_passed": 493,
+  "new_passed": 197,
+  "remaining": 14,
   "production_ready": false,
   "rows": [
     {
@@ -7658,8 +7658,8 @@
       "identity_gateway_dependency_reason": "Original smoke includes5authenticatedwrites/s.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "adopted_rated_workload_or_source",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "waiting for the user",
+      "next_action": "A load generator on another host, and probably a larger server: this one answered 206 of 500 requests a second with its processors full. Then rerun the original smoke.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -8726,8 +8726,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "adopted_rated_workload_or_source",
-      "blocked_by": "The builder needs a separate worker: on the serving host a national build exceeds the 20% interference bound and its deadline (run 20261218T202320Z).",
-      "next_action": "Operator decision: provision a separate build worker, then rerun the original procedure with the builder on it.",
+      "blocked_by": "waiting for the user",
+      "next_action": "A separate build machine. Then rerun the original procedure with the builder on it.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -9333,8 +9333,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
-      "blocked_by": "Prerequisite source/integration/deployment acceptance and applicable operator review.",
-      "next_action": "The current requirement/feature dossier mapping is refreshed. Resolve the 100 unfinished originals across the wider acceptance ledger or record valid accepted scope amendments, then complete the final independent evidence review.",
+      "blocked_by": "waiting for the other checks",
+      "next_action": "The final audit of every requirement, after the others, with a reviewer.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -9881,8 +9881,8 @@
       "identity_gateway_dependency_reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Prerequisite source/integration/deployment acceptance and applicable operator review.",
-      "next_action": "Prepare exact source/config/recovery/security evidence dossier and missing-review list; final review follows complete prerequisite evidence.",
+      "blocked_by": "waiting for the user",
+      "next_action": "The user adopts or edits docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md. Then an agent builds its rows marked gap and repeats the check. No private data was found in any log or metric.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -10083,8 +10083,8 @@
       "identity_gateway_dependency_reason": "Full environment restore includes identity state and protected critical journeys.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "waiting for the user",
+      "next_action": "A place for backups off the server and the hourly backup switched on. Then a timed restore with the real map, search and routing files; fixtures passed in 217 s.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -10772,8 +10772,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "waiting for the user",
+      "next_action": "The expiry alert, a five-minute swap of the origin certificate with the site down, and the Cloudflare dashboard: renewal of the public certificate and the analytics script. The read-only check was repeated on 24 December after the ship: the same two findings, nothing new.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -11028,8 +11028,8 @@
       "identity_gateway_dependency_reason": "Publication/moderation/correction/retention requires authenticated actor/publisher workflows.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Prerequisite source/integration/deployment acceptance and applicable operator review.",
-      "next_action": "Prepare exact source/config/recovery/security evidence dossier and missing-review list; final review follows complete prerequisite evidence.",
+      "blocked_by": "waiting for the user",
+      "next_action": "The user adopts docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md. Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11216,8 +11216,8 @@
       "identity_gateway_dependency_reason": "Original steps explicitly repeat editor/metadata workflows with functional ACL assertions.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate.",
-      "next_action": "A person completes OG25 HumanResponsibility/screen-reader-checklist.md; then finish the real-account journeys shared with P12-T029.",
+      "blocked_by": "waiting for a person",
+      "next_action": "A person completes OG25 HumanResponsibility/screen-reader-checklist.md. The browser part has passed: weak network, names, contrast, keyboard, scripts, and the signed-in journeys of P12-T029 with synthetic accounts.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11308,8 +11308,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
-      "blocked_by": "Prerequisite source/integration/deployment acceptance and applicable operator review.",
-      "next_action": "A designated operator who did not author the recovery script must complete the original incident/recovery rehearsal, including the actual editor journey. The current packet adds physical lost-history decisions and the required evidence fields.",
+      "blocked_by": "waiting for a person",
+      "next_action": "An operator who did not write the recovery scripts does the restore from the runbook, with an editor journey.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -11675,8 +11675,8 @@
       "identity_gateway_dependency_reason": "Final critical recovery includes actual authenticated editors and their current edits.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "waiting for the other checks",
+      "next_action": "It runs last, after the other core checks. The rehearsal passed; the command is isolated_drill.py rebuild.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11776,8 +11776,8 @@
       "identity_gateway_dependency_reason": "Lost identity/security updates must fence protected serving under actual current authority.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete integrated recovery with actual pre-loss sessions/keys, warmed private caches and queued results, verified public immutable map during the fence, current-authority two-corridor routes across the deployment fleet and actual administrator reapproval with missing history. Physical grant, area publication and routing control replay pass under fixed native principals.",
+      "blocked_by": "waiting for the user",
+      "next_action": "A decision on control withdrawal: a product route for it, or out of scope. For the live run also the user's public approval key and a yes, because it replaces the staging database and signs everybody out. The isolated drill passed.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -14441,7 +14441,7 @@
     {
       "scenario_id": "P11-T017",
       "title": "Click detail and discovery use owned POI inventory",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T017",
         "phase_id": "P11",
@@ -14475,11 +14475,11 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P11/P11-T017/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P11/scenarios/P11-T017/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): places were found with the old category control. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-24. On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles. The live page has no source-detail button on a place picked from the map, because its map and its search are separate releases. The detail is the one the place card reads for the same id. One café in Bengaluru. Emulated phones, not physical devices. Earlier run 20261224T084817Z failed: the live site answered the category search with 504 after 3.3 s, the first such search after a start; the index it needs was not read into memory. Fixed in 3720d8883, not shipped Earlier run 20261224T085009Z failed: the test looked for .pbf tile addresses, the live site serves .mvt Earlier run 20261224T085130Z failed: the Android profile asked about the part of the map above its sheet, where there is no café; the test now opens the link so that this part is around the same point",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P11-T019",
@@ -15154,7 +15154,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T07:50:21.166305+00:00",
+  "updated_at_utc": "2026-12-24T08:56:05.283525+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
