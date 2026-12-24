@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "P11-T013",
+  "verdict": "passed",
+  "commit": "3ee462d13c5c09c8daf458726a03dadf9357b104",
+  "passed_tests": {
+    "search": {
+      "chromium-desktop": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "firefox-desktop": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "webkit-desktop": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "chromium-android-emulated": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "webkit-ios-emulated": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ]
+    }
+  },
+  "selective_retries": [
+    {
+      "suite": "search",
+      "browser": "webkit-desktop",
+      "test": "submit suggestions choose the second same-name point and route preserves its identity",
+      "retry": "evidence/P11/search-browser/20261224T001943.576789Z",
+      "why_the_first_run_failed": "The test release server passed on an engine error as a valid startup document, which the page refused. The server now answers 503 as the real release service does; the page was not changed."
+    }
+  ],
+  "earlier_receipt": "evidence/P11/scenarios/P11-T013/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T00:15:39.134604+00:00",
+  "updated_at_utc": "2026-12-24T00:20:42.505245+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -43035,28 +43035,52 @@
       }
     },
     "P11-T013": {
-      "status": "out_of_date",
-      "scope": "live_native_search_and_route_browser_fixture_acceptance",
-      "evidence_path": "evidence/P11/scenarios/P11-T013/manifest.json",
-      "run_id": "20261027T080939.466661Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T013/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+      "run_id": "20261224T001943.576789Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "live_native_search_and_route_browser_fixture_acceptance",
+        "evidence_path": "evidence/P11/scenarios/P11-T013/manifest.json",
+        "run_id": "20261027T080939.466661Z"
+      }
     },
     "P11-T019": {
-      "status": "out_of_date",
-      "scope": "live_native_search_and_route_browser_fixture_acceptance",
-      "evidence_path": "evidence/P11/scenarios/P11-T019/manifest.json",
-      "run_id": "20261027T080939.466661Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T019/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+      "run_id": "20261224T001943.576789Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "live_native_search_and_route_browser_fixture_acceptance",
+        "evidence_path": "evidence/P11/scenarios/P11-T019/manifest.json",
+        "run_id": "20261027T080939.466661Z"
+      }
     },
     "P11-T020": {
-      "status": "out_of_date",
-      "scope": "live_native_search_and_route_browser_fixture_acceptance",
-      "evidence_path": "evidence/P11/scenarios/P11-T020/manifest.json",
-      "run_id": "20261027T080939.466661Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T020/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+      "run_id": "20261224T001943.576789Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "live_native_search_and_route_browser_fixture_acceptance",
+        "evidence_path": "evidence/P11/scenarios/P11-T020/manifest.json",
+        "run_id": "20261027T080939.466661Z"
+      }
     },
     "P11-T021": {
-      "status": "out_of_date",
-      "scope": "live_native_search_and_route_browser_fixture_acceptance",
-      "evidence_path": "evidence/P11/scenarios/P11-T021/manifest.json",
-      "run_id": "20261027T080939.466661Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T021/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking, reverse and category) in 5 browsers.",
+      "run_id": "20261224T001943.576789Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "live_native_search_and_route_browser_fixture_acceptance",
+        "evidence_path": "evidence/P11/scenarios/P11-T021/manifest.json",
+        "run_id": "20261027T080939.466661Z"
+      }
     },
     "P10-T037": {
       "status": "passed",
@@ -44265,10 +44289,16 @@
       }
     },
     "P11-T004": {
-      "status": "out_of_date",
-      "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
-      "evidence_path": "evidence/P11/scenarios/P11-T004/manifest.json",
-      "run_id": "20261102T144042.512580Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T004/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state, submit suggestions) in 5 browsers.",
+      "run_id": "20261224T001943.576789Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
+        "evidence_path": "evidence/P11/scenarios/P11-T004/manifest.json",
+        "run_id": "20261102T144042.512580Z"
+      }
     },
     "P01-T013": {
       "status": "passed",
