@@ -33,7 +33,7 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
   Nothing but a run on the live server needs it; the drill uses a throwaway key.
 - **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge it needs is live.
 - R2, R3 and R10 for P15-T011. R5 is no longer asked for: see DECISIONS.
-- The origin-certificate swap (R9) and the rest of the retention policy (P15-T008). The expiry alert (R8) is decided and starts with the next ship.
+- The origin-certificate swap (R9). The retention policy (P15-T008) is adopted in full; its check waits for the next ship. The expiry alert (R8) is decided and starts with the next ship.
 - **Control withdrawal in P15-T031** is out of scope by the user's decision of 25 December 2026, as the product serves no such feature.
 
 ## Before the live run

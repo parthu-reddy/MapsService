@@ -40,8 +40,8 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 | P15-T011 | A bucket for backups off the server ([exact steps](../../../docs/deployment/OracleStagingDeployment/Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md), H11a), the hourly backup on, the clean environment (R3); then a timed restore with the real data | User, then an agent |
 | P15-T020 | The expiry alert starts with the next ship; a yes to a five-minute certificate swap with the site down; two settings in Cloudflare | User, then an agent |
 | P15-T031 | Public approval key and a yes for the live run. Control withdrawal is out of scope since 25 December | User, then an agent |
-| P15-T008 | 14 days on the server is adopted and built, not shipped. Four parts of the [policy](../../../docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md) wait for the user | User, then an agent |
-| P15-T023 | The [policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md) is adopted; four consequences wait for the user, five parts are to be built. Publishing is closed in code | User, then an agent |
+| P15-T008 | The [policy](../../../docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md) is adopted and its 14-day job built. Needs a yes to the next ship, then the check on the server | User, then an agent |
+| P15-T023 | The [policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md) is adopted in full; five parts are to be built, after a yes to start. Publishing is closed in code | User, then an agent |
 | P15-T025 | The [screen-reader checklist](../../../phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md), now with the present button names | A person |
 | P15-T026 | The restore from the runbook | A person who did not write it |
 | P14-T004 | A load generator on another host, probably a larger server | User |

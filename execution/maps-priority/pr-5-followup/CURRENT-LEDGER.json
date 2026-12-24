@@ -9882,16 +9882,21 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The four parts of the policy that the user was not told (docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md, \"Not yet accepted\"), and a ship: the 14-day job is built and not on the server yet. Then the check on the server. No private data was found in any log or metric.",
+      "next_action": "A yes to the next ship: the policy is adopted in full (docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md) and the 14-day job is built, but not on the server yet. Then an agent checks retention and access there. No private data was found in any log or metric.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths."
       },
-      "adopted_in_part": {
+      "adopted": {
         "accepted_by": "user",
         "accepted_on": "2026-12-25",
-        "wording": "Logs: adopt the drafted policy, which keeps them for 14 days on the server."
+        "wording": "Logs: adopt the drafted policy, which keeps them for 14 days on the server.",
+        "then": {
+          "accepted_on": "2026-12-25",
+          "question": "Accept the draft policy parts you were not told about, as recommended?",
+          "wording": "Accept them"
+        }
       }
     },
     {
@@ -11034,16 +11039,21 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "Four parts of the policy that the user was not told, then five parts to build (docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md). Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it. Publishing is closed in code until then.",
+      "next_action": "The policy is adopted in full (docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md). Its five parts are to be built, which waits for a yes to start. Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it. Publishing is closed in code until then.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Publication/moderation/correction/retention requires authenticated actor/publisher workflows."
       },
-      "adopted_in_part": {
+      "adopted": {
         "accepted_by": "user",
         "accepted_on": "2026-12-25",
-        "wording": "Public publishing: adopt the drafted policy, and keep publishing closed until its missing parts are built."
+        "wording": "Public publishing: adopt the drafted policy, and keep publishing closed until its missing parts are built.",
+        "then": {
+          "accepted_on": "2026-12-25",
+          "question": "Accept the draft policy parts you were not told about, as recommended?",
+          "wording": "Accept them"
+        }
       }
     },
     {
@@ -15171,7 +15181,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T19:21:53.884497+00:00",
+  "updated_at_utc": "2026-12-24T19:29:08.018961+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

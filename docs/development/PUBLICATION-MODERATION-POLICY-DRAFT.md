@@ -1,7 +1,7 @@
 # Publication, moderation, correction and retention policy: adopted, not built; publishing is closed
 
 Status: **adopted by the user on 25 December 2026, with publishing kept closed until the missing parts are built**
-([INPUT-DECISIONS.md](INPUT-DECISIONS.md)). The parts under "Not yet accepted" were not told to the user and are still proposals. The gate
+([INPUT-DECISIONS.md](INPUT-DECISIONS.md)). Its four consequences at the end were accepted the same day. The gate
 `G-PUBLICATION-RETENTION` and P15-T023 stay open until everything is built and checked.
 
 **How it is closed:** the edge serves the route that publishes a note only when the areas configuration sets `record_publication`
@@ -18,14 +18,14 @@ pass.
 - **Publishers** (approved, signed in with MFA) publish and withdraw. They must own the record or hold both read and
   publish grants. An editor's `publish` grant never creates publication scope: the publisher role is still required.
 - **Operators** have no implicit access to private content and cannot bypass the publisher role.
-- Draft rule: **a publisher may not publish a record they authored.** A second person reviews it. (**gap**: today an
+- **A publisher may not publish a record they authored.** A second person reviews it. (**gap**: today an
   MFA publisher who owns a record may publish it.)
 
 ## 2. Publication
 
 - Every publish and withdraw carries a reason and the expected revision (current behaviour: `Publish`/`Withdraw`
   require `reason` and `expected`).
-- Draft rule: a published record shows its provenance as entered: **"editor-entered, unverified"** unless a publisher
+- A published record shows its provenance as entered: **"editor-entered, unverified"** unless a publisher
   attaches a source reference. Nothing is labelled "official" or "verified" unless it has an admitted source under
   the existing source gates. (**gap**: no provenance label is projected on the public read today.)
 - Public reads expose only the declared public fields of the current published revision (current behaviour:
@@ -38,7 +38,7 @@ pass.
 - A correction to a published record is private until a publisher publishes the new revision. The previously
   published revision stays public until then, unless it is withdrawn.
 
-## 4. Reports and disputes (draft — all **gap**)
+## 4. Reports and disputes (all **gap**)
 
 - Anyone may report a published record through a bounded public form. A report stores the record ID, revision, a
   reason category and optional bounded text, with no reporter identity beyond a rate-limit key.
@@ -53,7 +53,7 @@ pass.
   exports (current behaviour, proved by XC-T002 and P10-T025).
 - History keeps the revision and the reason. History stays private to the owner and grantees.
 
-## 6. Retention and deletion (draft)
+## 6. Retention and deletion
 
 | Data | Retention | Gap |
 |---|---|---|
@@ -71,15 +71,15 @@ each projection (public read, enrichment, export, history, audit) and a restored
 Confirm that an editor-entered record is never labelled official or verified, and that publication stays refused
 while any adopted rule is unimplemented.
 
-## Not yet accepted
+## Consequences the user accepted
 
-The user was told "adopt the drafted policy, and keep publishing closed until its missing parts are built", not these consequences:
+The user was first told "adopt the drafted policy, and keep publishing closed until its missing parts are built". These consequences were then listed for
+them, and they accepted them the same day:
 
 1. **Deletion of data (§6):** a withdrawn record and its history after 1 year; a private draft and its history within 30 days of the owner's request;
-   reports after 1 year; audit entries after 2 years. Backups follow. Recommended: accept, as nothing is deleted before publishing opens.
-2. **A second publisher (§1):** the author may not publish their own record, so the user needs another person with that role. Without one, the
-   rule becomes "the author may publish, and the record says that nobody else reviewed it".
-3. **A duty to answer reports within 7 days (§4),** and another publisher again for a dispute.
+   reports after 1 year; audit entries after 2 years. Backups follow. No such job exists yet, so nothing is deleted today.
+2. **A second publisher (§1):** the author may not publish their own record, so another person needs that role before publishing can be used.
+3. **Reports are answered within 7 days (§4),** and a dispute goes to another publisher.
 4. **A public form through which anybody can report a record (§4).**
 
 ## What has to be built
