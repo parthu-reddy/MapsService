@@ -10,7 +10,7 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
 
 ## Open
 
-1. **A change to sign-in on labouffe.in waits for the user's yes.** The details are not written here, because this repository is public: ask the user.
+1. Two sign-in follow-ups wait for the user; the details are in this project's private Claude memory.
 4. **About 19 old browser test files** name removed controls, among them `private-projections*`, `directions/routes.spec.ts`, `search/search.spec.ts`,
    `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`, `releasepool/workspace-*` and
    `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; also the tools `scripts/searchui/finalize.py`, `scripts/postalexplorer`,
@@ -41,3 +41,25 @@ them; the old bundle is kept in `.tools/deploy/oracle-staging/national` in the m
 
 - Test only the few main things, once (user, 23 December). A ship and any download each need a new yes.
 - Before a push: `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.
+
+## Session record: pull request 41
+
+Written 24 December 2026 by the session that shipped pull request 41 (branch `claude/maps-phases-5-8-ship`). It covers that session's work only.
+
+**Done and verified**
+
+- MapsService pull request 41 and ApiGateway pull request 13 are merged and shipped. The branch's last commit, `6929bf866`, is in `main`, and its worktree has no uncommitted files.
+- `scripts/performance/p14_oracle.py` refuses to record an answer that is not a 200, because a single 504 had been recorded as a real answer.
+
+**Left**
+
+| Item | Why it is open | Next step |
+| --- | --- | --- |
+| Two sign-in follow-ups | They wait for the user | The details are in this project's private Claude memory |
+| Two deploy rows in the food delivery `Deployment/DEPLOY_LOG.md` | Uncommitted, in a checkout that holds other people's edits | Commit only that file, by name, when the user asks; it may also hold rows from others |
+
+**Suspected, not verified:** the nearby-places timeouts (item 8) followed deploys, so a cold start is possible. Nobody has measured it.
+
+**Needs the user's yes:** any use of the food delivery server, any deploy or ship, and making any repository public.
+
+**Uncommitted here:** only this file is from this session. The other uncommitted files in the main checkout belong to other work.

@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -202,6 +203,107 @@ class Push(unittest.TestCase):
                 record = national_services.push(folder)
         popen.assert_not_called()
         self.assertEqual((record['sent_bytes'], record['removed_unlisted']), (0, 0))
+
+    def push_over(self, replies):
+        """Push the two files to a server whose checks answer with these replies in turn; return what happened, in order."""
+        events, answers = [], iter(replies)
+
+        def run(target, script, operation, stage, **kwargs):
+            events.append((stage, script))
+            return next(answers) if stage in ('verify', 'verify_sent') else str(1 << 40) if stage == 'space' else ''
+        with tempfile.TemporaryDirectory() as folder:
+            sources = {}
+            for vm in self.SHIPMENT['files']:
+                sources[vm] = str(Path(folder)/Path(vm).name)
+                Path(sources[vm]).write_text('x')
+            (Path(folder)/'shipment.json').write_text(json.dumps(dict(self.SHIPMENT, sources=sources)))
+            process = mock.MagicMock()
+            process.__enter__.return_value.wait.return_value = 0
+            with mock.patch('remote.load_target', return_value={}), mock.patch('remote.run', side_effect=run), \
+                    mock.patch('remote.ssh_argv', return_value=['ssh']), mock.patch.object(national_services.tarfile, 'open'), \
+                    mock.patch('subprocess.Popen', side_effect=lambda *a, **k: events.append(('tar', '')) or process), \
+                    mock.patch.object(national_services, 'send', side_effect=lambda t, path, data: events.append((path, data.decode()))):
+                try:
+                    national_services.push(folder)
+                except national_services.Refused:
+                    events.append(('refused', ''))
+        return events
+
+    def test_only_what_was_sent_is_verified_again_and_the_list_is_written_last(self):
+        # The running release service refuses its graph from the moment a pinned file is replaced until it is restarted, so
+        # hashing the other 5 GB once more would only make that longer.
+        a, b = self.SHIPMENT['files']
+        events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: OK\n'])
+        names = [name for name, _ in events]
+        again = dict(events)['verify_sent']
+        self.assertIn(a, again)
+        self.assertNotIn(b, again)
+        self.assertLess(names.index('tar'), names.index('verify_sent'))
+        self.assertEqual(names[-1], national_services.MANIFEST)
+        self.assertEqual(events[-1][1], national_services.manifest_text(self.SHIPMENT))
+
+    def test_a_list_on_the_server_means_that_its_files_were_verified(self):
+        # A deploy sends nothing when the list is the wanted one, so a push that fails must not leave it there.
+        a, b = self.SHIPMENT['files']
+        for said in (f'{a}: FAILED\n', ''):  # a check that could not run says nothing
+            events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', said])
+            self.assertEqual(events[-1][0], 'refused')
+            self.assertNotIn(national_services.MANIFEST, [name for name, _ in events])
+
+    def test_a_rollback_brings_back_the_serving_file_of_the_earlier_image(self):
+        # A release image accepts only the serving file it was built with: the earlier one with the newer file, or the
+        # reverse, does not start, and directions stay away.
+        def text(sha, build='g'):
+            return json.dumps(dict(routing=dict(serving_file='runtime/valhalla-serving.json', serving_sha256=sha, build_sha256=build), other='kept'))
+        old, new = (hashlib.sha256(name).hexdigest() for name in (b'old', b'new'))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'runtime').mkdir()
+            serving, config = root/'runtime/valhalla-serving.json', root/'config.json'
+            with mock.patch.multiple(national_services, ROOT=root, CONFIG=config), \
+                    mock.patch.object(national_services, 'prepare') as prepare:
+                def start():
+                    prepare.reset_mock()
+                    serving.write_text('new')
+                    config.write_text(text(new))
+                start()
+                national_services.restore_serving(text(new))  # the same file: nothing to do
+                prepare.assert_not_called()
+                for wanted in (text(old), text(old, 'another graph')):  # no kept copy; a copy, but for another graph
+                    with self.assertRaises(national_services.Refused):
+                        national_services.restore_serving(wanted)
+                    self.assertEqual((serving.read_text(), json.loads(config.read_text())), ('new', json.loads(text(new))))
+                    prepare.assert_not_called()
+                    national_services.valhalla_serving.kept(old, serving).write_text('old')
+                national_services.restore_serving(text(old))
+                self.assertEqual((serving.read_text(), json.loads(config.read_text())), ('old', json.loads(text(old))))
+                self.assertEqual(national_services.valhalla_serving.kept(new, serving).read_text(), 'new')
+                prepare.assert_called_once()
+                start()
+                national_services.valhalla_serving.kept(old, serving).write_text('damaged')
+                with self.assertRaises(national_services.Refused):
+                    national_services.restore_serving(text(old))
+
+    def test_the_check_of_what_was_sent_runs_for_real(self):
+        a, b = self.SHIPMENT['files']
+        script = dict(self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: OK\n']))['verify_sent']
+        with tempfile.TemporaryDirectory() as folder:
+            good = Path(folder)/'good'
+            good.write_text('x')
+            script = script.replace(a, str(good))
+            for sha, said in ((hashlib.sha256(b'x').hexdigest(), f'{good}: OK\n'), ('0'*64, f'{good}: FAILED\n')):
+                done = subprocess.run(['bash', '-s'], input='set -euo pipefail\n' + script.replace('a'*64, sha), capture_output=True, text=True)
+                self.assertEqual((done.returncode, done.stdout), (0, said))
+
+    def test_a_deploy_pushes_only_when_the_servers_list_differs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'shipment.json').write_text(json.dumps(self.SHIPMENT))
+            wanted = national_services.manifest_text(self.SHIPMENT)
+            for listed, pushed in ((wanted, False), ('', True), (wanted.replace('a'*64, 'c'*64), True)):
+                with mock.patch('remote.run', return_value=listed), \
+                        mock.patch.object(national_services, 'push', return_value=dict(sent_bytes=9)) as push:
+                    national_services.deliver({}, folder)
+                self.assertIs(push.called, pushed)
 
 
 class ReleaseConfig(unittest.TestCase):

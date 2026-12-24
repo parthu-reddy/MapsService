@@ -111,6 +111,7 @@
     "valhalla": {
       "dockerfile": "deploy/Dockerfile.valhalla",
       "context": ".",
+      "inputs": ["deploy/valhalla/**"],
       "platforms": ["linux/arm64", "linux/amd64"],
       "runners": {"linux/arm64": "ubuntu-24.04-arm", "linux/amd64": "ubuntu-24.04"},
       "push_minutes": 20,

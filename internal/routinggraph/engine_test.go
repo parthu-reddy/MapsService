@@ -39,3 +39,10 @@ func TestPoolsReachTheEngineWithTheirOwnTransportAndRefuseRedirects(t *testing.T
 		_ = got.Body.Close()
 	}
 }
+
+// What Valhalla answers when its own request timeout fires (prime_server 0.12.0 RESPONSE_504), byte for byte.
+func TestAnEngineTimeoutIsReportedAsAnUnavailableEngine(t *testing.T) {
+	if err := engineFailure(http.StatusGatewayTimeout, []byte("The server didn't respond in time")); err != ErrUnavailable {
+		t.Fatalf("an engine timeout became %v", err)
+	}
+}

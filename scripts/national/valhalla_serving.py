@@ -23,6 +23,9 @@ SERVING = ROOT/'.tools/national/india-routing/runtime/valhalla-serving.json'
 # hold four caches. Measured on the Oracle VM (execution/maps-priority/routing-speed): ~100 ms per short route with the
 # build recipe's 64 MiB cache, ~23 ms with 1 GiB. Must equal internal/countryrouting ServingCacheBytes.
 SERVING_CACHE_BYTES = 1 << 28
+# Bounds the engine's record of answered requests, which it otherwise never frees
+# (execution/maps-priority/p14-t007-oracle/VALHALLA-MEMORY.md). Must equal internal/countryrouting ServingTimeoutSeconds.
+SERVING_TIMEOUT_SECONDS = 60
 LABEL_FIELDS = ('max_reserved_labels_count_astar', 'max_reserved_labels_count_bidir_astar',
                 'max_reserved_labels_count_dijkstras', 'max_reserved_labels_count_bidir_dijkstras')
 
@@ -38,10 +41,11 @@ def derive(native):
         status = serving['service_limits']['status']
         thor = serving['thor']
         mjolnir = serving['mjolnir']
+        service = serving['httpd']['service']
     except (KeyError, TypeError):
-        raise ServingError('build recipe lacks service_limits.status, thor or mjolnir') from None
+        raise ServingError('build recipe lacks service_limits.status, thor, mjolnir or httpd.service') from None
     if status.get('allow_verbose') is not False or thor.get('clear_reserved_memory') is not False \
-            or mjolnir.get('global_synchronized_cache') is not False:
+            or mjolnir.get('global_synchronized_cache') is not False or service.get('timeout_seconds') != -1:
         raise ServingError('build recipe already carries a serving override')
     if any(type(thor.get(field)) not in (int, float) for field in LABEL_FIELDS) \
             or type(mjolnir.get('max_cache_size')) not in (int, float):
@@ -51,6 +55,7 @@ def derive(native):
     for field in LABEL_FIELDS:
         thor[field] = 100000
     mjolnir['max_cache_size'] = SERVING_CACHE_BYTES
+    service['timeout_seconds'] = SERVING_TIMEOUT_SECONDS
     return serving
 
 
@@ -58,10 +63,21 @@ def render(serving):
     return json.dumps(serving, indent=2) + '\n'
 
 
+def kept(sha, out=SERVING):
+    """Where an earlier serving file stays: the release image built with it accepts no other (a rollback needs it)."""
+    return out.with_name(f'{out.stem}.{sha[:16]}.json')
+
+
+def keep(out=SERVING):
+    if out.exists():
+        kept(hashlib.sha256(out.read_bytes()).hexdigest(), out).write_bytes(out.read_bytes())
+
+
 def write(graph=GRAPH, out=SERVING):
     raw = render(derive(json.loads((graph/'valhalla.json').read_text())))
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists() or out.read_text() != raw:
+        keep(out)
         out.write_text(raw)
     return hashlib.sha256(raw.encode()).hexdigest()
 

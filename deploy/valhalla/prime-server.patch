@@ -1,0 +1,44 @@
+diff --git a/src/prime_server.cpp b/src/prime_server.cpp
+index 0bbd90b..772904c 100644
+--- a/src/prime_server.cpp
++++ b/src/prime_server.cpp
+@@ -245,9 +245,12 @@ void server_t<request_container_t, request_info_t>::handle_timeouts() {
+   // kill timed out requests
+   auto drop_dead = static_cast<int64_t>(difftime(time(nullptr), 0) + .5) - request_timeout;
+   while (drop_dead > 0 && request_history.size() && request_history.front().time_stamp < drop_dead) {
+-    interrupt.send(static_cast<void*>(&request_history.front()),
+-                   sizeof(typename decltype(requests)::key_type), ZMQ_DONTWAIT);
+-    dequeue(request_history.front(), request_container_t::timeout(request_history.front()));
++    // Maps: an answered request is only forgotten; interrupting it would make every worker remember it
++    if (requests.count(static_cast<typename decltype(requests)::key_type>(request_history.front()))) {
++      interrupt.send(static_cast<void*>(&request_history.front()),
++                     sizeof(typename decltype(requests)::key_type), ZMQ_DONTWAIT);
++      dequeue(request_history.front(), request_container_t::timeout(request_history.front()));
++    }
+     request_history.pop_front();
+   }
+ 
+@@ -381,14 +384,20 @@ bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t
+     logging::ERROR("Server failed to dequeue request");
+   else if (log)
+     info.log(response.size());
++  // Maps: an answered request leaves the session's list (as in 0.14.1), which then holds only requests in progress
++  auto session = sessions.find(request->second);
++  if (session != sessions.end())
++    session->second.enqueued.remove(request->first);
+   // cleanup and if its not keep alive close the session
+   // if sending the identity frame fails, we cannot send the disconnect message or it will hang the
+   // entire socket
+-  if (!info.keep_alive() && client.send(request->second, ZMQ_DONTWAIT | ZMQ_SNDMORE) &&
++  if (!info.keep_alive() && session != sessions.end() &&
++      client.send(request->second, ZMQ_DONTWAIT | ZMQ_SNDMORE) &&
+       client.send(static_cast<const void*>(""), 0, ZMQ_DONTWAIT)) {
+-    auto session = sessions.find(request->second);
+-    for (auto id_time_stamp : session->second.enqueued)
++    for (auto id_time_stamp : session->second.enqueued) {
+       interrupt.send(static_cast<void*>(&id_time_stamp), sizeof(id_time_stamp), ZMQ_DONTWAIT);
++      requests.erase(id_time_stamp);
++    }
+     sessions.erase(session);
+   }
+   requests.erase(request);

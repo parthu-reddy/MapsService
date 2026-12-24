@@ -3,9 +3,29 @@
 # --sync-references points every runtime reference at that pin. Until 11 December 2026 the upstream image was mirrored
 # unchanged; supply-chain-scan run 48808301185 then found high advisories fixed in Ubuntu 24.04's updates (glibc
 # 2.39-0ubuntu8.13 for CVE-2026-136270, dbus 1.14.10-4ubuntu4.2 for CVE-2026-143951), so those updates are applied here
-# as for the search image. Valhalla itself stays upstream's build. The base is upstream 3.9.3's multi-platform index,
+# as for the search image. Valhalla itself stays upstream's build; only its HTTP library is rebuilt (below). The base is upstream 3.9.3's multi-platform index,
 # whose linux/arm64 member (sha256:d9b50084...) is the engine identity routinggraph.EngineImage records
 # (checked with docker buildx imagetools inspect on 12 December 2026; amd64 member sha256:09474155...).
+# The HTTP library, prime_server 0.12.0, keeps two records for every answered request and never frees them, and closing a
+# busy connection then costs hundreds of megabytes (execution/maps-priority/p14-t007-oracle/VALHALLA-MEMORY.md).
+# deploy/valhalla/prime-server.patch frees both when the request is answered or the request timeout has passed. It changes
+# no header, so the upstream Valhalla binaries keep working with it. Commit fea0909d is the 0.12.0 tag upstream 3.9.3
+# builds; its own tests must pass. Drop this stage once Valhalla ships prime_server 0.14.1 or later AND that version no
+# longer interrupts answered requests when they time out (0.14.1 still does).
+FROM ghcr.io/valhalla/valhalla:3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d AS prime_server
+ADD --keep-git-dir=false https://github.com/kevinkreiser/prime_server.git#fea0909dd07548a611ea20b81f4b42b091f6c0d2 /src
+COPY deploy/valhalla/prime-server.patch /prime-server.patch
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get -y --no-install-recommends install cmake g++ libcurl4-openssl-dev libczmq-dev libzmq3-dev make patch pkgconf; \
+    cd /src; \
+    patch -p1 --fuzz=0 < /prime-server.patch; \
+    cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_WERROR=OFF; \
+    cmake --build build -j"$(nproc)"; \
+    ctest --test-dir build --output-on-failure --timeout 300; \
+    install -m 0644 build/libprime_server.so.0.12.0 /libprime_server.so.0.12.0
+
 FROM ghcr.io/valhalla/valhalla:3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d
 RUN set -eu; \
     export DEBIAN_FRONTEND=noninteractive; \
@@ -13,3 +33,5 @@ RUN set -eu; \
     apt-get -y --no-install-recommends upgrade; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
+COPY --from=prime_server /libprime_server.so.0.12.0 /usr/local/lib/libprime_server.so.0.12.0
+RUN set -eu; test -z "$(ldd "$(command -v valhalla_service)" | grep 'not found')"; ldconfig

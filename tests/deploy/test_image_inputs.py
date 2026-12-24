@@ -72,6 +72,7 @@ def project():
         'proxy/go.mod': 'module mapsservice.local/proxy\n\ngo 1.27.5\n', 'proxy/go.sum': 'b v1 h1:y=\n',
         'proxy/admission/admission.go': 'package admission\n', 'proxy/cmd/caddy/main.go': 'package main\n',
         'deploy/postgis/initdb-postgis.sh': 'echo init\n', 'deploy/postgis/update-postgis.sh': 'echo update\n',
+        'deploy/valhalla/prime-server.patch': 'a patch\n',
     })
     for name, entry in config['images'].items():
         for command in entry.get('go', {}).get('commands', []):
@@ -144,7 +145,8 @@ class Changes(Fixture):
         cases = {
             'proxy/go.mod': {'caddy'}, 'proxy/go.sum': {'caddy'}, 'proxy/admission/admission.go': {'caddy'},
             'proxy/cmd/caddy/main.go': {'caddy'}, 'deploy/postgis/initdb-postgis.sh': {'postgis'},
-            'deploy/postgis/update-postgis.sh': {'postgis'}, 'internal/shared/shared.go': GO_IMAGES,
+            'deploy/postgis/update-postgis.sh': {'postgis'}, 'deploy/valhalla/prime-server.patch': {'valhalla'},
+            'internal/shared/shared.go': GO_IMAGES,
         }
         for name, entry in json.loads(self.repo.read(image_inputs.CONFIG))['images'].items():
             if 'dockerfile' in entry:
