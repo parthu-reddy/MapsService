@@ -25,7 +25,8 @@ CHECKS = {'P05-T004': (('original P05-T011', 'original P05-T004'), ONE), 'P05-T0
           'P08-T032': (('original P08-T032',), ONE), 'P08-T033': (('original P08-T033',), ONE),
           'P06-T013': (FILTERS+OVERLAY, FIVE), 'P06-T027': (OVERLAY, FIVE), 'P06-T028': (OVERLAY, FIVE), 'P06-T029': (OVERLAY, FIVE),
           'P11-T007': (('original P11-T007',), FIVE), 'P12-T002': (('original P12-T002',), FIVE),
-          'P12-T003': (('original P12-T003',), FIVE), 'P12-T004': (('original P12-T004',), FIVE), 'P12-T029': (JOURNEYS, FIVE)}
+          'P12-T003': (('original P12-T003',), FIVE), 'P12-T004': (('original P12-T004',), FIVE), 'P12-T029': (JOURNEYS, FIVE), 'XC-T022': (('original XC-T022',), ONE),
+          'P06-T018': (FILTERS, FIVE)}
 
 
 def sha(path):
@@ -41,18 +42,20 @@ def tests(suite):
 
 
 def passes():
-    """(title prefix, browser) -> newest passing report folder. A test counts only from a run that passed as a whole, on its one attempt."""
+    """(title prefix, browser) -> the newest report folder, when that newest attempt passed. A pass counts only from a run that
+    passed as a whole, on its one attempt; a later failure of the same test in the same browser takes an earlier pass away."""
     found, prefixes = {}, {title for titles, _ in CHECKS.values() for title in titles}
     for folder in sorted(path for path in SESSIONS.iterdir() if path.name >= SINCE and (path/'report.json').is_file() and (path/'playwright.json').is_file()):
         report = json.loads((folder/'report.json').read_text())
-        if report['status'] != 'passed' or report['errors']:
-            continue
+        clean = report['status'] == 'passed' and not report['errors']
         for suite in json.loads((folder/'playwright.json').read_text()).get('suites', []):
             for title, test in tests(suite):
-                if test['status'] == 'expected' and [result['status'] for result in test['results']] == ['passed']:
-                    for prefix in prefixes:
-                        if title.startswith(prefix):
-                            found[prefix, test['projectName']] = folder
+                results = [result['status'] for result in test['results']]
+                for prefix in (prefix for prefix in prefixes if title.startswith(prefix)):
+                    if clean and test['status'] == 'expected' and results == ['passed']:
+                        found[prefix, test['projectName']] = folder
+                    elif any(result not in ('passed', 'skipped') for result in results):
+                        found.pop((prefix, test['projectName']), None)
     return found
 
 

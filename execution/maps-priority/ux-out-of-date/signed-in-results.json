@@ -180,7 +180,7 @@
       "report": "evidence/integration/java-identity/browser/20261224T000759.989917Z/report.json",
       "report_sha256": "e5f2732d5c0a6065c34fe73b1a338437a0b9f9326e95135e45d73f28b059fcb3",
       "inputs": 196,
-      "started_at_utc": null
+      "started_at_utc": "20261224T000759.989917Z"
      }
     ],
     "firefox-desktop": [
@@ -188,7 +188,7 @@
       "report": "evidence/integration/java-identity/browser/20261224T000905.788165Z/report.json",
       "report_sha256": "6fbb9c52cc10e50d7d5a39757fb57428a30f9563393db5f48e0cad6d57ac763f",
       "inputs": 196,
-      "started_at_utc": null
+      "started_at_utc": "20261224T000905.788165Z"
      }
     ],
     "webkit-desktop": [
@@ -196,7 +196,7 @@
       "report": "evidence/integration/java-identity/browser/20261224T001020.357993Z/report.json",
       "report_sha256": "e66ba6da418ed1c79b2d70302d098c30e598325ec7f0695a8c3ab3aa0b2391fd",
       "inputs": 196,
-      "started_at_utc": null
+      "started_at_utc": "20261224T001020.357993Z"
      }
     ],
     "chromium-android-emulated": [
@@ -204,7 +204,7 @@
       "report": "evidence/integration/java-identity/browser/20261224T001120.909464Z/report.json",
       "report_sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43",
       "inputs": 196,
-      "started_at_utc": null
+      "started_at_utc": "20261224T001120.909464Z"
      }
     ],
     "webkit-ios-emulated": [
@@ -212,7 +212,7 @@
       "report": "evidence/integration/java-identity/browser/20261224T001228.711873Z/report.json",
       "report_sha256": "124375e384a0ba9a976552474e711dd7238d0e9d0ef372b452f22fc54eb7134f",
       "inputs": 196,
-      "started_at_utc": null
+      "started_at_utc": "20261224T001228.711873Z"
      }
     ]
    },
@@ -686,7 +686,7 @@
    "inputs_changed_since": []
   },
   "P12-T002": {
-   "status": "passed",
+   "status": "left",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -695,14 +695,6 @@
     "webkit-ios-emulated"
    ],
    "evidence": {
-    "chromium-desktop": [
-     {
-      "report": "evidence/integration/java-identity/browser/20261223T225138.009127Z/report.json",
-      "report_sha256": "3add3306d7a1abf10742a006f94b9e1cf3a4506a969127d0ca791f8007d1a1d5",
-      "inputs": 196,
-      "started_at_utc": "20261223T225138.009127Z"
-     }
-    ],
     "firefox-desktop": [
      {
       "report": "evidence/integration/java-identity/browser/20261223T232642.227802Z/report.json",
@@ -745,13 +737,12 @@
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
    "inputs_changed_since": [
-    ".tools/local-identity/private/java-adapter.json",
-    ".tools/local-identity/private/routing-config.json",
     "tests/e2e/maps-live/fixtures.ts",
-    "tests/e2e/maps-live/lifecycle.spec.ts",
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
-    "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
+   ],
+   "not_passed": [
+    "original P12-T002 in chromium-desktop"
    ]
   },
   "P12-T003": {
@@ -935,10 +926,10 @@
       "started_at_utc": "20261223T230715.363863Z"
      },
      {
-      "report": "evidence/integration/java-identity/browser/20261223T225138.009127Z/report.json",
-      "report_sha256": "3add3306d7a1abf10742a006f94b9e1cf3a4506a969127d0ca791f8007d1a1d5",
+      "report": "evidence/integration/java-identity/browser/20261224T021802.206104Z/report.json",
+      "report_sha256": "b4b7b108f5ef0a929e60e003afdfbfa771a9c61a18e0cd23e3c0abec6d29f605",
       "inputs": 196,
-      "started_at_utc": "20261223T225138.009127Z"
+      "started_at_utc": "20261224T021802.206104Z"
      },
      {
       "report": "evidence/integration/java-identity/browser/20261223T230948.575709Z/report.json",
@@ -1151,10 +1142,40 @@
       "started_at_utc": "20261224T001859.599913Z"
      },
      {
+      "report": "evidence/integration/java-identity/browser/20261224T021844.890122Z/report.json",
+      "report_sha256": "6aabdba13e1091590b6fe51a15cd1949468c402001ae798d1d648f8651880b7c",
+      "inputs": 196,
+      "started_at_utc": "20261224T021844.890122Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T002048.884235Z/report.json",
       "report_sha256": "5df900fa33dd3f03e8c6c460cbab86ee21d1e40b85c5fba8843cd427c43b1278",
       "inputs": 196,
       "started_at_utc": "20261224T002048.884235Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021955.586494Z/report.json",
+      "report_sha256": "f09435db1947e59f67c843a1f0e385c974e8e02a55a2a9aa31bfaa63a3d7cc13",
+      "inputs": 196,
+      "started_at_utc": "20261224T021955.586494Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022008.787595Z/report.json",
+      "report_sha256": "b13edfcad5e5c1c1c67ab471416e77b84f73e07f0fc6b7215f4e588c9538966f",
+      "inputs": 196,
+      "started_at_utc": "20261224T022008.787595Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022016.412708Z/report.json",
+      "report_sha256": "69398fddc76416c7ea93cb2c7d21b9002edd5f94ce60efadf7cece2531634e80",
+      "inputs": 196,
+      "started_at_utc": "20261224T022016.412708Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022048.063977Z/report.json",
+      "report_sha256": "130e42ff39c908450f54df99426008ecac8b6b57f2b028ac25b1cc392bb3d974",
+      "inputs": 196,
+      "started_at_utc": "20261224T022048.063977Z"
      }
     ],
     "webkit-ios-emulated": [
@@ -1189,10 +1210,34 @@
       "started_at_utc": "20261224T021621.044700Z"
      },
      {
+      "report": "evidence/integration/java-identity/browser/20261224T022237.731452Z/report.json",
+      "report_sha256": "fd18ab754787c8458b1cfcf3d746f58bdcd410eebec948c8ebe7db85761f86c9",
+      "inputs": 196,
+      "started_at_utc": "20261224T022237.731452Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T021120.236008Z/report.json",
       "report_sha256": "8d966b7db62c0463c35110f26b7c2bb84bb85f0bd71b11818b6381077f33cb05",
       "inputs": 196,
       "started_at_utc": "20261224T021120.236008Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022356.534364Z/report.json",
+      "report_sha256": "05e76f88ffe1f503404a6c5b1818f4236ea69486a606376c8ad174806060f5c8",
+      "inputs": 196,
+      "started_at_utc": "20261224T022356.534364Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022411.450453Z/report.json",
+      "report_sha256": "da7c5d53e17599264f5af8fe8bce287e11aba4e2f3376c98f43c93f528e5496a",
+      "inputs": 196,
+      "started_at_utc": "20261224T022411.450453Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T022420.169557Z/report.json",
+      "report_sha256": "dc000321a0c415bfd7b39301d2b52e44a9d4966abc02f2a56f3be7f818af7eeb",
+      "inputs": 196,
+      "started_at_utc": "20261224T022420.169557Z"
      }
     ]
    },
@@ -1215,19 +1260,10 @@
     "tests/e2e/maps-live/workflows.spec.ts"
    ],
    "not_passed": [
-    "real Java sign-in saves and reloads in chromium-desktop",
-    "real Java sign-in saves and reloads in chromium-android-emulated",
-    "real Java sign-in saves and reloads in webkit-ios-emulated",
+    "original P12-T002 in chromium-desktop",
     "real native directions save exact in chromium-android-emulated",
     "real native directions save exact in webkit-ios-emulated",
-    "original P07-T034 in chromium-android-emulated",
-    "original P07-T034 in webkit-ios-emulated",
-    "original P15-T004 browser refuses in chromium-android-emulated",
-    "original P15-T004 browser refuses in webkit-ios-emulated",
-    "real sign-in and sign-out hold in chromium-android-emulated",
-    "real sign-in and sign-out hold in webkit-ios-emulated",
     "original P15-T016 in firefox-desktop",
-    "original P15-T016 in chromium-android-emulated",
     "original P15-T016 in webkit-ios-emulated"
    ]
   },
@@ -1423,20 +1459,11 @@
    ]
   },
   "XC-T022": {
-   "status": "passed",
+   "status": "left",
    "browsers": [
     "chromium-desktop"
    ],
-   "evidence": {
-    "chromium-desktop": [
-     {
-      "report": "evidence/integration/java-identity/browser/20261224T001338.145432Z/report.json",
-      "report_sha256": "2c7c055ee926dee307e03b5edafff5bc37095108060e0cb34aad01068528eabf",
-      "inputs": 196,
-      "started_at_utc": null
-     }
-    ]
-   },
+   "evidence": {},
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original XC-T022'",
    "first_failure": {
     "browser": "chromium-desktop",
@@ -1445,14 +1472,15 @@
     "run": "failed"
    },
    "notes": "With the fetch canary: review_stack.py canary. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "inputs_changed_since": [
-    "tests/e2e/maps-live/workflows.spec.ts"
+   "inputs_changed_since": [],
+   "not_passed": [
+    "original XC-T022 in chromium-desktop"
    ]
   }
  },
  "counts": {
-  "passed": 20,
-  "left": 6,
+  "passed": 18,
+  "left": 8,
   "blocked": 4,
   "failed": 2
  }
