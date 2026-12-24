@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P11-T010",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state) in 5 browsers.",
+  "command": [
+    "python3 scripts/searchui/probe.py"
+  ],
+  "started_at_utc": "2026-12-24T00:00:32.131000+00:00",
+  "finished_at_utc": "2026-12-24T00:08:43.223512+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "0a5f536f5eee63a0928dfbbc6bc09f80bddc1b83d3ec752ddec7e32ea65f36f3",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "87c779f58695f422426e5d4e25e49280010e809bc14dc86a07d568bdac0fb17f",
+    "tests/e2e/search/search.spec.ts": "c3fc1a5943dfd40bb45a89bb06e3b0b97fc4f3fc65afcd6ae44c4576ad436024"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T010/rebuilt-page/browser-steps.json",
+      "sha256": "6598e99a52f259d060cbffd4e6705989d44d4b84f933875b136261b2725f47bf"
+    },
+    {
+      "path": "evidence/P11/P11-T010/rebuilt-page/runs/search-20261223T235958.863352Z.json",
+      "sha256": "58a00b4b3662513a53cba181b2808f28207a985cd2522347022e5566370cbd9f"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

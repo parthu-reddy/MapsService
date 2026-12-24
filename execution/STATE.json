@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T00:07:09.582876+00:00",
+  "updated_at_utc": "2026-12-24T00:10:10.459727+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -43419,10 +43419,16 @@
       "run_id": "20261027T125155.052531Z"
     },
     "P11-T026": {
-      "status": "out_of_date",
-      "scope": "Five supported profile public manual-discovery fallback procedure",
-      "evidence_path": "evidence/P11/scenarios/P11-T026/manifest.json",
-      "run_id": "20261027T125326.045346Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T026/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (each location failure) in 5 browsers.",
+      "run_id": "20261223T235958.863352Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Five supported profile public manual-discovery fallback procedure",
+        "evidence_path": "evidence/P11/scenarios/P11-T026/manifest.json",
+        "run_id": "20261027T125326.045346Z"
+      }
     },
     "P06-T032": {
       "status": "passed",
@@ -44085,16 +44091,28 @@
       "run_id": "20261101T062328.772647Z"
     },
     "XC-T015": {
-      "status": "out_of_date",
-      "scope": "Complete original declared local procedure: Native geocoder/country versus product-footprint disagreement, actual full-geometry post-filter and rendered endpoint selection; source/confidence/missing fields explicit. No admitted actual India or multilingual corpus claim. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
-      "evidence_path": "evidence/P15/scenarios/XC-T015/manifest.json",
-      "run_id": "20261101T062328.772647Z"
+      "status": "passed",
+      "evidence_path": "evidence/XC/XC-T015/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (country membership) in 5 browsers.",
+      "run_id": "20261223T235958.863352Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original declared local procedure: Native geocoder/country versus product-footprint disagreement, actual full-geometry post-filter and rendered endpoint selection; source/confidence/missing fields explicit. No admitted actual India or multilingual corpus claim. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
+        "evidence_path": "evidence/P15/scenarios/XC-T015/manifest.json",
+        "run_id": "20261101T062328.772647Z"
+      }
     },
     "P11-T010": {
-      "status": "out_of_date",
-      "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
-      "evidence_path": "evidence/P11/scenarios/P11-T010/manifest.json",
-      "run_id": "20261101T073038.306428Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T010/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state) in 5 browsers.",
+      "run_id": "20261223T235958.863352Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
+        "evidence_path": "evidence/P11/scenarios/P11-T010/manifest.json",
+        "run_id": "20261101T073038.306428Z"
+      }
     },
     "P15-T006": {
       "status": "out_of_date",
@@ -44211,10 +44229,16 @@
       "run_id": "20261102T130429.659603Z"
     },
     "P11-T001": {
-      "status": "out_of_date",
-      "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
-      "evidence_path": "evidence/P11/scenarios/P11-T001/manifest.json",
-      "run_id": "20261102T144042.512580Z"
+      "status": "passed",
+      "evidence_path": "evidence/P11/P11-T001/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state, country membership, PIN and coordinate) in 5 browsers.",
+      "run_id": "20261223T235958.863352Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
+        "evidence_path": "evidence/P11/scenarios/P11-T001/manifest.json",
+        "run_id": "20261102T144042.512580Z"
+      }
     },
     "P11-T004": {
       "status": "out_of_date",
