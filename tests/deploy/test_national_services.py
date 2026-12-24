@@ -203,6 +203,61 @@ class Push(unittest.TestCase):
         popen.assert_not_called()
         self.assertEqual((record['sent_bytes'], record['removed_unlisted']), (0, 0))
 
+    def push_over(self, replies):
+        """Push the two files to a server whose checks answer with these replies in turn; return what happened, in order."""
+        events, answers = [], iter(replies)
+
+        def run(target, script, operation, stage, **kwargs):
+            events.append((stage, script))
+            return next(answers) if stage in ('verify', 'verify_sent') else str(1 << 40) if stage == 'space' else ''
+        with tempfile.TemporaryDirectory() as folder:
+            sources = {}
+            for vm in self.SHIPMENT['files']:
+                sources[vm] = str(Path(folder)/Path(vm).name)
+                Path(sources[vm]).write_text('x')
+            (Path(folder)/'shipment.json').write_text(json.dumps(dict(self.SHIPMENT, sources=sources)))
+            process = mock.MagicMock()
+            process.__enter__.return_value.wait.return_value = 0
+            with mock.patch('remote.load_target', return_value={}), mock.patch('remote.run', side_effect=run), \
+                    mock.patch('remote.ssh_argv', return_value=['ssh']), mock.patch.object(national_services.tarfile, 'open'), \
+                    mock.patch('subprocess.Popen', side_effect=lambda *a, **k: events.append(('tar', '')) or process), \
+                    mock.patch.object(national_services, 'send', side_effect=lambda t, path, data: events.append((path, data.decode()))):
+                try:
+                    national_services.push(folder)
+                except national_services.Refused:
+                    events.append(('refused', ''))
+        return events
+
+    def test_only_what_was_sent_is_verified_again_and_the_list_is_written_last(self):
+        # The running release service refuses its graph from the moment a pinned file is replaced until it is restarted, so
+        # hashing the other 5 GB once more would only make that longer.
+        a, b = self.SHIPMENT['files']
+        events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', ''])
+        names = [name for name, _ in events]
+        again = dict(events)['verify_sent']
+        self.assertIn(a, again)
+        self.assertNotIn(b, again)
+        self.assertLess(names.index('tar'), names.index('verify_sent'))
+        self.assertEqual(names[-1], national_services.MANIFEST)
+        self.assertEqual(events[-1][1], national_services.manifest_text(self.SHIPMENT))
+
+    def test_a_list_on_the_server_means_that_its_files_were_verified(self):
+        # A deploy sends nothing when the list is the wanted one, so a push that fails must not leave it there.
+        a, b = self.SHIPMENT['files']
+        events = self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: FAILED\n'])
+        self.assertEqual(events[-1][0], 'refused')
+        self.assertNotIn(national_services.MANIFEST, [name for name, _ in events])
+
+    def test_a_deploy_pushes_only_when_the_servers_list_differs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'shipment.json').write_text(json.dumps(self.SHIPMENT))
+            wanted = national_services.manifest_text(self.SHIPMENT)
+            for listed, pushed in ((wanted, False), ('', True), (wanted.replace('a'*64, 'c'*64), True)):
+                with mock.patch('remote.run', return_value=listed), \
+                        mock.patch.object(national_services, 'push', return_value=dict(sent_bytes=9)) as push:
+                    national_services.deliver({}, folder)
+                self.assertIs(push.called, pushed)
+
 
 class ReleaseConfig(unittest.TestCase):
     def test_production_configuration_names_only_shipped_files(self):

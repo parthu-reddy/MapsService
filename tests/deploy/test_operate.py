@@ -253,6 +253,7 @@ class Order(unittest.TestCase):
                 mock.patch.object(stack, 'secrets_vault', record('vault')), \
                 mock.patch.object(stack, 'secrets_certificates', record('certificates')), \
                 mock.patch.object(stack, 'ca_key_search', searched), \
+                mock.patch.object(stack, 'deliver_national', record('national')), \
                 mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
                 mock.patch.object(stack, 'image_checks', return_value=pinned or {}), \
                 mock.patch.object(stack, 'status_checks', return_value=healthy or {}), \
@@ -276,6 +277,8 @@ class Order(unittest.TestCase):
         self.assertLess(calls.index('certificates'), calls.index('search'))
         self.assertLess(calls.index('pull'), calls.index('up'))
         self.assertLess(calls.index('searched'), calls.index('up'))
+        # The release service refuses its graph while a pinned file is newer than itself: nothing may come between the two.
+        self.assertEqual(calls.index('national') + 1, calls.index('up'))
 
     def test_up_is_skipped_only_when_inputs_migrations_images_and_health_are_current(self):
         current = dict.fromkeys(('inputs:edge', 'migrations_applied'), True)
@@ -363,6 +366,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
             stack_.enter_context(mock.patch.object(stack, 'remote_compose', return_value=''))
             stack_.enter_context(mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES))
             stack_.enter_context(mock.patch.object(stack, 'configure', return_value={'paths_changed': 0}))
+            stack_.enter_context(mock.patch.object(stack, 'deliver_national'))
             stack_.enter_context(mock.patch.multiple(stack, secrets_vault=mock.DEFAULT, secrets_certificates=mock.DEFAULT,
                                                      ca_key_search=mock.Mock(return_value=1)))
             stack_.enter_context(mock.patch.object(stack, 'running_images', return_value={}))
@@ -557,7 +561,7 @@ class DeployLog(unittest.TestCase):
 class DeployTimings(unittest.TestCase):
     """The deploy receipt says where the time went: exclusive parts, so their sum never exceeds the whole."""
     SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets_vault=7, secrets_certificates=17, pull=11,
-                   ca_key_search_wait=5, up=13, images=19, utc=23, backups=29, search_loaded=43, public_checks=31, map_checks=37,
+                   ca_key_search_wait=5, national_files=3, up=13, images=19, utc=23, backups=29, search_loaded=43, public_checks=31, map_checks=37,
                    identity_checks=41)
     LOADED = ({'search_loaded': True}, {'search_files': 'finished'})
 
@@ -606,7 +610,7 @@ class DeployTimings(unittest.TestCase):
         fakes = dict(require_basemap_fits=takes(2), remote_compose=compose, map_data=takes(1, dict(release='r', snapshot_sha256='s')),
                      build_web=takes(70, True), managed=takes(1, {}), remote_listing=takes(1, {}), place=takes(2, 0),
                      differences=takes(0, ['x']), Timings=Watched, area_coverage=takes(0, dict(release_id='r', source_kind='admitted')),
-                     running_images=takes(0, {}), services=takes(0, {}),
+                     deliver_national=takes(3), running_images=takes(0, {}), services=takes(0, {}),
                      image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), mount_checks=takes(0, ({}, {})),
                      rollout_state=takes(0, ({'inputs:edge': False}, {})),
                      up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
@@ -649,7 +653,7 @@ class DeployTimings(unittest.TestCase):
         self.assertEqual(record['failed_stage'], 'up')
         self.assertEqual(list(record['stage_ms']),
                          ['gates', 'inventory', 'configure', 'web_build', 'secrets_vault', 'secrets_certificates', 'pull',
-                          'ca_key_search_wait', 'up'])
+                          'ca_key_search_wait', 'national_files', 'up'])
         self.assertEqual((record['stage_ms']['web_build'], record['stage_ms']['up']), (70000, 22500))
         self.assertEqual((record['beside_ms'], record['secrets_passes']), (dict(ca_key_search=16000), 1))
         self.assertEqual(sum(record['stage_ms'].values()), record['elapsed_ms'])

@@ -749,6 +749,15 @@ def tools_image():
     return pins.reference('tools', found['tools'])
 
 
+def deliver_national(target):
+    """Changed routing, postal or type-ahead files reach the VM here and not earlier: from the moment a pinned file is replaced,
+    the running release service refuses its graph until `up` restarts it. A new one refuses to start without them."""
+    try:
+        return national_services.deliver(target)
+    except national_services.Refused as refusal:
+        raise CheckFailed(f'national_files: {refusal}') from None
+
+
 def up(config, target, images):
     """Start the pinned images. It makes no secrets pass: the caller has just made one (run_deploy, the `up` action)."""
     try:
@@ -1433,6 +1442,8 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
             stages['pull'] = 'done' if pulled else 'reused'
         with timings.part('ca_key_search_wait'):
             ca_key_copies = search.result()  # a refusal stops the deploy before anything decides on `up`
+    with timings.part('national_files'):
+        deliver_national(target)
     with timings.part('up'):
         pinned = image_checks(running_images(target), images)
         healthy = status_checks(services(target))
