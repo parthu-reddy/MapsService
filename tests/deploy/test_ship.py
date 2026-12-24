@@ -509,13 +509,23 @@ class EnsureFoundation(unittest.TestCase):
             self.ensure([], SHA, 'a' * 40)
         self.assertEqual(caught.exception.kind, 'foundation_missing')
 
+    # The one exception, by the user's decision of 25 December 2026 (docs/development/INPUT-DECISIONS.md): one short check a day.
+    SCHEDULED = {'certificate-alert.yml': ['schedule:', "- cron: '17 3 * * *'", 'workflow_dispatch:']}
+
     def test_no_workflow_starts_by_itself(self):
+        found = set()
         for path in sorted((Path(__file__).resolve().parents[2]/'.github/workflows').glob('*.yml')):
             triggers = [line for line in path.read_text().split('\njobs:')[0].splitlines() if not line.lstrip().startswith('#')]
             block = '\n'.join(triggers).split('\non:', 1)[1]
-            self.assertEqual([x.strip() for x in block.splitlines() if x.strip() and not x.startswith(('permissions', 'concurrency', 'env'))][:1], ['workflow_dispatch:'], path.name)
-            for automatic in ('push', 'pull_request', 'schedule', 'workflow_run'):
+            lines = [x.strip() for x in block.splitlines() if x.strip()]
+            allowed = self.SCHEDULED.get(path.name, ['workflow_dispatch:'])
+            self.assertEqual(lines[:len(allowed)], allowed, path.name)
+            if path.name in self.SCHEDULED:
+                found.add(path.name)
+                self.assertTrue(lines[len(allowed)].startswith('permissions'), f'{path.name} has another trigger')
+            for automatic in {'push', 'pull_request', 'schedule', 'workflow_run'} - {'schedule' if path.name in self.SCHEDULED else ''}:
                 self.assertNotIn(automatic, block, f'{path.name} would start on {automatic}')
+        self.assertEqual(found, set(self.SCHEDULED))
 
 
 class PinsOfTheCommit(unittest.TestCase):
