@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "P15-T019",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery  # 20261224T025821.776606Z, selection {\"automatic_retries\": 0, \"base\": \"/\", \"browser_executions\": 1, \"native\": \"one whole release context plus actual tile/search/directions projection and all-service admission revocation\", \"ordinary_race\": [\"releasepool\", \"releasegraph\"], \"projects\": [\"chromium-desktop\"], \"startup\": true}"
+  ],
+  "started_at_utc": "2026-12-24T03:00:45.691000+00:00",
+  "finished_at_utc": "2026-12-24T03:01:26.718792+00:00",
+  "inputs_sha256": {
+    "evidence/P15/P15-T019/rebuilt-page/inputs/476b57305ca9-workspace-live.spec.ts.snapshot": "476b57305ca997319ebc662fc93c2a31f0e14ed8a66d822cbff1b05d08307064"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T019/rebuilt-page/browser-steps.json",
+      "sha256": "20abb5e56a2cee6a28e761baba8142b9138e2175b3d84fa6dd7381ac2cec6935"
+    },
+    {
+      "path": "evidence/P15/P15-T019/rebuilt-page/runs/composition-20261224T025821.776606Z-report.json",
+      "sha256": "c144ff5f421fee6474b127e1221debf5342c1e4754b133c15229430c5a147021"
+    },
+    {
+      "path": "evidence/P15/P15-T019/rebuilt-page/runs/composition-20261224T025821.776606Z-playwright.json",
+      "sha256": "9042693e912e925bb7bb34cf9275df876b604819b0230c095cb0fd740e6555dd"
+    },
+    {
+      "path": "evidence/P15/P15-T019/rebuilt-page/runs/composition-20261224T025821.776606Z-native-composition.stdout",
+      "sha256": "980385ffc3996d100c2fb2ed2a6b1fc5bd63f553dc955ecb07ed40fdfca22d9c"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/useCamera.ts, search/SearchLevel.tsx, search/text-search.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P05-T029"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261224T024422.130226Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "p05-authorization.spec.ts",
+      "file": "p05-authorization.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "original P05 shared actors",
+          "file": "p05-authorization.spec.ts",
+          "line": 508,
+          "column": 6,
+          "specs": [
+            {
+              "title": "original P05-T029 and P08-T036 session expiry clears private UI and keeps the draft only for its editor",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 660000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 508,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 328880,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T02:44:24.338Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "line": 508,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "p05-t029-p08-t036-observations",
+                          "contentType": "application/json",
+                          "body": "ewogICJmaXh0dXJlIjogewogICAgImNvbXBvc2l0aW9uIjogImphdmFfZ29fcmV2aWV3IiwKICAgICJhY3RvcnMiOiBbCiAgICAgICJhbm9ueW1vdXMiLAogICAgICAidmlld2VyIiwKICAgICAgImVkaXRvci1hIiwKICAgICAgImVkaXRvci1iIiwKICAgICAgInB1Ymxpc2hlciIsCiAgICAgICJyZXZva2VkIiwKICAgICAgIm1hY2hpbmUiCiAgICBdLAogICAgInN1YmplY3RzX2Rpc3RpbmN0IjogNSwKICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICJhX3ByaXZhdGUiOiAiZWRhZDJkNDAtNWFkMS04YTFjLWFlNGUtMjYxYzQxZTk2YTNiIiwKICAgICAgImdyYW50ZWQiOiAiNzc3N2M5NmItMjkzNS04OGEyLTg2Y2YtYjAyNDdlODU3OTRiIiwKICAgICAgImdyYW50ZWRfdG8iOiBbCiAgICAgICAgInZpZXdlciIsCiAgICAgICAgInJldm9rZWQiCiAgICAgIF0sCiAgICAgICJwdWJsaWMiOiAib3duZWQgc3ludGhldGljIHB1YmxpYyBzbmFwc2hvdCBhbmQgUElOIDEyMzQ1NiIKICAgIH0sCiAgICAicmVhZF9tYXRyaXgiOiB7CiAgICAgICJlZGl0b3ItYSI6IHsKICAgICAgICAiYV9wcml2YXRlIjogMjAwLAogICAgICAgICJncmFudGVkIjogMjAwCiAgICAgIH0sCiAgICAgICJlZGl0b3ItYiI6IHsKICAgICAgICAiYV9wcml2YXRlIjogNDA0LAogICAgICAgICJncmFudGVkIjogNDA0CiAgICAgIH0sCiAgICAgICJ2aWV3ZXIiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAicHVibGlzaGVyIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDQsCiAgICAgICAgImdyYW50ZWQiOiA0MDQKICAgICAgfSwKICAgICAgInJldm9rZWQiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAiYW5vbnltb3VzIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDEsCiAgICAgICAgImdyYW50ZWQiOiA0MDEKICAgICAgfQogICAgfSwKICAgICJyZXZva2VkX3Nlc3Npb25fcmVwbGF5IjogNDAxLAogICAgInB1Ymxpc2hlciI6IHsKICAgICAgIm90cF9vbmx5IjogNDA0LAogICAgICAib3RwX2FuZF9wYXNzd29yZCI6IDIwMCwKICAgICAgInB1YmxpY2F0aW9uIjogInB1Ymxpc2hlZCIsCiAgICAgICJyZXF1ZXN0X2lkcyI6IFsKICAgICAgICAiYTUwN2YyNDdlODFmMjgxNGUxZTAzMjJmNWM3YzM4OGEiLAogICAgICAgICI2NzI0NDQ3N2NjN2ZjYjA0NmRiYmJhNDRjMWQ0ZTcyMCIKICAgICAgXQogICAgfSwKICAgICJtYWNoaW5lIjogewogICAgICAic2NvcGUiOiAiam9iczpleGVjdXRlIiwKICAgICAgImV4ZWN1dGVkIjogMjAwLAogICAgICAicmVxdWVzdF9pZCI6ICI5NmMxNGIwZmUxM2NlYTM1YjE1MDQ5OTdmOGYyYjQ2YiIsCiAgICAgICJyZXN1bHRfdmlzaWJsZV90b19pbml0aWF0b3IiOiAyMDAsCiAgICAgICJleHBlY3RlZF9kb2N1bWVudCI6IHRydWUsCiAgICAgICJtaXhlZF9jcmVkZW50aWFscyI6IDQwMCwKICAgICAgIndyb25nX2NyZWRlbnRpYWwiOiA0MDEsCiAgICAgICJwZXJzb25fcmVhZCI6IDQwMCwKICAgICAgInBlcnNvbl9yZWFkX2NvZGUiOiAiTUlYRURfQ1JFREVOVElBTF9SRUZVU0VEIiwKICAgICAgImdyYW50X3Jldm9rZWQiOiA0MDQsCiAgICAgICJqYXZhX3Nlc3Npb25fcmV2b2tlZCI6IDQwNCwKICAgICAgImRlbmllZF9yZXN1bHRzIjogMCwKICAgICAgInN1Y2Nlc3NmdWxfY29tcGxldGlvbl9hdWRpdHMiOiAxCiAgICB9CiAgfSwKICAiaWRsZV9ib3VuZF9tcyI6IDMwMDAwMCwKICAiY2xpZW50X2JvdW5kX21zIjogODAwMCwKICAiZWRpdG9yX2RfaGFzaCI6ICJhMTI5MjY2NGE2MTQiLAogICJ0aW1lbGluZSI6IHsKICAgICJkcmFmdHNfcmVhZHkiOiAxNDg5MywKICAgICJleHBpcmVkIjogMzExNjMyLAogICAgInByaXZhdGVfdWlfY2xlYXJlZCI6IDMxMTkxOSwKICAgICJyZWF1dGhfc2FtZV9lZGl0b3IiOiAzMTYzMjIsCiAgICAiZHJhZnRfcmVzdW1lZCI6IDMyMTU0MSwKICAgICJyZWF1dGhfb3RoZXJfYWNjb3VudCI6IDMyNDkwMQogIH0sCiAgImNsZWFyZWRfbXNfYWZ0ZXJfZXhwaXJ5IjogMjY1LAogICJwcml2YXRlX3VpIjogewogICAgImxheWVyX2NsZWFyZWQiOiB0cnVlLAogICAgInNlYXJjaF9jbGVhcmVkIjogdHJ1ZSwKICAgICJwaXhlbHMiOiAwLAogICAgImV4cGxhbmF0aW9uIjogdHJ1ZQogIH0sCiAgImV4cGlyZWRfc2F2ZSI6IHsKICAgICJjcmVhdGVkIjogMCwKICAgICJzYXZlX2NvbnRyb2xzIjogMCwKICAgICJzdHVkaW8iOiAiY2xvc2VkIiwKICAgICJhcGlfc3RhdHVzIjogNDAxCiAgfSwKICAic3RvcmFnZSI6IHsKICAgICJYIjogewogICAgICAidXJsX2hhc19kcmFmdCI6IGZhbHNlLAogICAgICAibG9jYWxfa2V5cyI6IFtdLAogICAgICAic2Vzc2lvbl9rZXlzIjogWwogICAgICAgICJtYXBzLnB1YmxpYy12aWV3LnYxOi8iCiAgICAgIF0sCiAgICAgICJpZGIiOiBbXSwKICAgICAgImNhY2hlcyI6IFtdCiAgICB9LAogICAgIlkiOiB7CiAgICAgICJ1cmxfaGFzX2RyYWZ0IjogZmFsc2UsCiAgICAgICJsb2NhbF9rZXlzIjogW10sCiAgICAgICJzZXNzaW9uX2tleXMiOiBbCiAgICAgICAgIm1hcHMucHVibGljLXZpZXcudjE6LyIKICAgICAgXSwKICAgICAgImlkYiI6IFtdLAogICAgICAiY2FjaGVzIjogW10KICAgIH0KICB9LAogICJjYW5hcnlfcmVxdWVzdHMiOiBbCiAgICB7CiAgICAgICJjdHgiOiAiWCIsCiAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICJwYXRoIjogIi9hcGkvdjEvYXJlYS1lZGl0b3IvaW1wb3J0IiwKICAgICAgImF0IjogOTE5NgogICAgfSwKICAgIHsKICAgICAgImN0eCI6ICJZIiwKICAgICAgIm1ldGhvZCI6ICJQT1NUIiwKICAgICAgInBhdGgiOiAiL2FwaS92MS9hcmVhLWVkaXRvci9pbXBvcnQiLAogICAgICAiYXQiOiAxNDc3OQogICAgfSwKICAgIHsKICAgICAgImN0eCI6ICJYIiwKICAgICAgIm1ldGhvZCI6ICJQT1NUIiwKICAgICAgInBhdGgiOiAiL2FwaS92MS9hcmVhcyIsCiAgICAgICJhdCI6IDMyMTM4NwogICAgfQogIF0sCiAgInNhbWVfZWRpdG9yIjogewogICAgInJlc3VtZWRfYXJlYV9oYXNoIjogIjM2NjExZjNiN2I3NiIsCiAgICAib3duZXJfbWF0Y2hlcyI6IHRydWUsCiAgICAibmFtZV9tYXRjaGVzIjogdHJ1ZQogIH0sCiAgIm90aGVyX2FjY291bnQiOiB7CiAgICAiZGlzY2FyZGVkIjogdHJ1ZSwKICAgICJiX293bmVkX2RlbHRhIjogMAogIH0KfQ=="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-31b8f5f494318277b017",
+              "file": "p05-authorization.spec.ts",
+              "line": 2025,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T02:44:23.817Z",
+    "duration": 339453.836,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

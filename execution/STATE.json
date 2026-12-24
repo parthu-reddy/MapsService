@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-24T02:23:00.568164+00:00",
+  "updated_at_utc": "2026-12-24T03:08:01.486083+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -44163,16 +44163,28 @@
       "run_id": "20261030T040914.109098Z"
     },
     "P15-T018": {
-      "status": "out_of_date",
-      "scope": "Complete declared local dependency-outage procedure through the actual compiled host and rendered Chromium workspace: routing native pool stopped, native search process terminated, then both unavailable, with actual failed listener/process observations and fresh real restart/probes. Typed503distinguished from no-route/no-match, exact tile/postal bytes and visible road/PINcontrols preserved; valid route HTTP fails during graph outage and rendered native directions succeed while search is stopped. All3recoveries and exact two-case browser inventory pass. No rated/deployed/source/Java/whole-unit/production admission.",
-      "evidence_path": "evidence/P15/scenarios/P15-T018/manifest.json",
-      "run_id": "20261030T040914.109098Z"
+      "status": "passed",
+      "evidence_path": "evidence/P15/P15-T018/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T025821.776606Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete declared local dependency-outage procedure through the actual compiled host and rendered Chromium workspace: routing native pool stopped, native search process terminated, then both unavailable, with actual failed listener/process observations and fresh real restart/probes. Typed503distinguished from no-route/no-match, exact tile/postal bytes and visible road/PINcontrols preserved; valid route HTTP fails during graph outage and rendered native directions succeed while search is stopped. All3recoveries and exact two-case browser inventory pass. No rated/deployed/source/Java/whole-unit/production admission.",
+        "evidence_path": "evidence/P15/scenarios/P15-T018/manifest.json",
+        "run_id": "20261030T040914.109098Z"
+      }
     },
     "P15-T019": {
-      "status": "out_of_date",
-      "scope": "Complete declared local archive-object corruption and rollback procedure: separate current/prior physical PMTiles roots, actual current byte corruption, compiled startup refusal with unchanged publication, rehearsed compatible registry/config rollback to prior while corrupt bytes persist, native graph/tiles/search/postal and rendered directions recover. All55actual acknowledged area/metadata/grant/history/user-table hashes remain unchanged; no user snapshot restore or down migration. Tiny synthetic sets and trusted native principals, no external object-store/deployed/Java/source/production admission.",
-      "evidence_path": "evidence/P15/scenarios/P15-T019/manifest.json",
-      "run_id": "20261030T040914.109098Z"
+      "status": "passed",
+      "evidence_path": "evidence/P15/P15-T019/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T025821.776606Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete declared local archive-object corruption and rollback procedure: separate current/prior physical PMTiles roots, actual current byte corruption, compiled startup refusal with unchanged publication, rehearsed compatible registry/config rollback to prior while corrupt bytes persist, native graph/tiles/search/postal and rendered directions recover. All55actual acknowledged area/metadata/grant/history/user-table hashes remain unchanged; no user snapshot restore or down migration. Tiny synthetic sets and trusted native principals, no external object-store/deployed/Java/source/production admission.",
+        "evidence_path": "evidence/P15/scenarios/P15-T019/manifest.json",
+        "run_id": "20261030T040914.109098Z"
+      }
     },
     "XC-T009": {
       "status": "passed",
@@ -44609,10 +44621,16 @@
       "run_id": "20261115T032221.674564Z"
     },
     "XC-T022": {
-      "status": "out_of_date",
-      "scope": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
-      "evidence_path": "evidence/P15/scenarios/XC-T022/manifest.json",
-      "run_id": "20261115T145413.123974Z"
+      "status": "passed",
+      "evidence_path": "evidence/XC/XC-T022/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original XC-T022\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T023246.744732Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
+        "evidence_path": "evidence/P15/scenarios/XC-T022/manifest.json",
+        "run_id": "20261115T145413.123974Z"
+      }
     },
     "P10-T025": {
       "status": "passed",
@@ -44817,39 +44835,39 @@
       }
     },
     "P05-T024": {
-      "status": "out_of_date",
-      "evidence_path": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
-      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "run_id": "20261117T133034.447049Z",
+      "status": "passed",
+      "evidence_path": "evidence/P05/P05-T024/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P05-T024\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T025302.022655Z",
       "previous_state": {
-        "status": "passed",
-        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "evidence_path": "evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json",
-        "run_id": "20261117T085629.610452Z"
+        "status": "out_of_date",
+        "evidence_path": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "run_id": "20261117T133034.447049Z"
       }
     },
     "P05-T029": {
-      "status": "out_of_date",
-      "evidence_path": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
-      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "run_id": "20261117T133034.447049Z",
+      "status": "passed",
+      "evidence_path": "evidence/P05/P05-T029/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T024422.130226Z",
       "previous_state": {
-        "status": "passed",
-        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "evidence_path": "evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json",
-        "run_id": "20261117T085629.610452Z"
+        "status": "out_of_date",
+        "evidence_path": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "run_id": "20261117T133034.447049Z"
       }
     },
     "P08-T036": {
-      "status": "out_of_date",
-      "evidence_path": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
-      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "run_id": "20261117T133034.447049Z",
+      "status": "passed",
+      "evidence_path": "evidence/P08/P08-T036/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T024422.130226Z",
       "previous_state": {
-        "status": "passed",
-        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "evidence_path": "evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json",
-        "run_id": "20261117T085629.610452Z"
+        "status": "out_of_date",
+        "evidence_path": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "run_id": "20261117T133034.447049Z"
       }
     },
     "P08-T026": {
@@ -44865,27 +44883,27 @@
       }
     },
     "P08-T032": {
-      "status": "out_of_date",
-      "evidence_path": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
-      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "run_id": "20261117T133034.447049Z",
+      "status": "passed",
+      "evidence_path": "evidence/P08/P08-T032/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P08-T032\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T025302.022655Z",
       "previous_state": {
-        "status": "passed",
-        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "evidence_path": "evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json",
-        "run_id": "20261117T085629.610452Z"
+        "status": "out_of_date",
+        "evidence_path": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "run_id": "20261117T133034.447049Z"
       }
     },
     "P08-T033": {
-      "status": "out_of_date",
-      "evidence_path": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
-      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "run_id": "20261117T133034.447049Z",
+      "status": "passed",
+      "evidence_path": "evidence/P08/P08-T033/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P08-T033\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T025302.022655Z",
       "previous_state": {
-        "status": "passed",
-        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "evidence_path": "evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json",
-        "run_id": "20261117T085629.610452Z"
+        "status": "out_of_date",
+        "evidence_path": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "run_id": "20261117T133034.447049Z"
       }
     },
     "P05-T030": {
@@ -45287,6 +45305,13 @@
       "evidence_path": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
       "scope": "Original procedure on the rebuilt page: \"original P11-T007\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
       "run_id": "20261224T021120.236008Z",
+      "previous_state": {}
+    },
+    "P12-T002": {
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T002/rebuilt-page/manifest.json",
+      "scope": "Original procedure on the rebuilt page: \"original P12-T002\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+      "run_id": "20261224T021621.044700Z",
       "previous_state": {}
     }
   },

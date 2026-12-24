@@ -37,6 +37,19 @@ class RecordSignedIn(unittest.TestCase):
         self.assertTrue(self.judge(run('1'), attached='report')[0])
         self.assertEqual(self.judge(run('1', names=['report']), attached='report')[0], [])
 
+    def test_a_half_made_change_is_rebuilt_only_when_its_hash_proves_it(self):
+        old, new = ['a\n', 'b\n', 'c\n', 'd\n'], ['A\n', 'b\n', 'C\n', 'd\n']
+        self.assertEqual(record.between(old, new, record.hashlib.sha256(b'A\nb\nc\nd\n').hexdigest()), b'A\nb\nc\nd\n')
+        self.assertIsNone(record.between(old, new, record.hashlib.sha256(b'other').hexdigest()))
+
+    def test_a_native_step_needs_its_line_in_the_log(self):
+        with tempfile.TemporaryDirectory() as folder:
+            row = {**run('1'), 'run': Path(folder)}
+            judge = lambda: record.judge(self.needs, ('webkit',), [row], native='rolled back')[0]
+            self.assertTrue(judge())
+            (Path(folder)/'native-composition.stdout').write_text('rolled back')
+            self.assertEqual(judge(), [])
+
     def test_a_second_try_is_not_a_pass(self):
         test = {'projectName': 'webkit', 'results': [{'status': 'failed', 'errors': [{'message': 'first'}]}, {'status': 'passed'}]}
         self.assertEqual([r[2] for r in record.results({'specs': [{'title': 'original A', 'tests': [test]}]})], ['failed'])

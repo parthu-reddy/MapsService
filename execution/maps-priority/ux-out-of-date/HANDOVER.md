@@ -1,9 +1,9 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 24 December 2026, 07:53 IST. The counts live in
+State on 24 December 2026, 08:39 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**476 of 507 passed, 31 open** (407 passed when the night began). Nothing of this is pushed or shipped.
+**485 of 507 passed, 22 open** (407 passed when the night began). Nothing of this is pushed or shipped.
 
 ## How to carry on
 
@@ -17,8 +17,7 @@ State on 24 December 2026, 07:53 IST. The counts live in
    `git add -f` the new `rebuilt-page` folders and commit named files.
 5. Record runs of the signed-in branch: `python3 execution/maps-priority/ux-out-of-date/record_signed_in.py --from
    ../signed-in-checks-e662c9 [--only ID ...] [--write]`. It reads each run's own report, not that branch's results file, and
-   refuses a check whose newest result failed, even if an earlier run passed. It does not cover P12-T025, P14-T014, P14-T016,
-   P15-T006, P15-T018 or P15-T019 yet. Compare the test's changes with the original procedure before `--write`.
+   refuses a check whose newest result failed, even if an earlier run passed. Compare the test's changes with the original procedure before `--write`.
 6. A runner that exits 1 with only `unrelated resources missing` is fine: other sessions' containers changed.
    `inputs changed during run` is not, and the tool refuses it.
 
@@ -50,20 +49,18 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
 
 ## Open: other branches
 
-- **`claude/signed-in-checks-e662c9`**, reviewed at `e82599110` against the reports and the original procedures.
-  - Recorded (19): P05-T004, P06-T013, P06-T018, P06-T020, P06-T026 to P06-T030, P10-T025, P11-T007, P11-T011, P11-T025, P12-T003,
-    P12-T004, P13-T013, P13-T015, XC-T001, XC-T014. The root-address half of P13-T013 and XC-T014 was rerun there
-    (`20261224T020039.502156Z`, 10 of 10).
-  - **Refused although reported passed:** XC-T022 passed once (`20261224T001338`), then failed four times, first 44 seconds later on
-    the same inputs (one cache hit expected, two counted). P12-T002 passed in Chromium (`20261223T225138`), but its newest
-    Chromium run failed (`20261224T000343`); the other four browsers hold. Each needs a clean Chromium run whose result is the newest:
-    `maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep "original XC-T022"`, then
-    the same with `original P12-T002`. Find out why XC-T022 varies; do not repeat it until it passes.
-  - Left: P05-T024, P05-T029, P08-T032, P08-T033, P08-T036, P12-T029. Failed there: P15-T018, P15-T019.
-  - Waiting for fresh suite reports: P12-T025, P14-T014, P14-T016, P15-T006.
-  - Limits of every receipt: that branch's page lacks this branch's later changes in `camera.ts`, `useCamera.ts`, `postal.ts` and
-    `Shell.tsx`; some service images are stand-ins; the data is synthetic.
-- **`claude/recovery-drills-466f27`** (now `5929d7058`; the points below were read at `71abefc50`), report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`.
+- **`claude/signed-in-checks-e662c9`**, reviewed at `63268d921` against the reports and the original procedures. It reports 28; 27 are recorded.
+  - New (9): P05-T024, P05-T029, P08-T032, P08-T033, P08-T036, P12-T002, P15-T018, P15-T019, XC-T022.
+  - XC-T022: its count read the last 25 log lines and so an earlier run's request. It now counts from its own request and passed twice in a
+    row. One of its earlier failures (private area card absent) has no known cause.
+  - P12-T002: the failures were elevation that switched itself off after a failed tile. The newest run passes in all five browsers.
+  - P15-T018 and P15-T019 ran with that branch's page fixes. The archive rollback is read from the native log, which is in the receipt.
+  - **Refused: P12-T029.** Its twelve journeys pass in five browsers, but the original also ran the workflow and compatibility suites in five
+    browsers. Compatibility passes here (`20261224T011946.547918Z`, 16 tests each). The workflow suite never ran on the rebuilt page.
+  - Blocked: P12-T025, P14-T014, P14-T016, P15-T006. See "Shortest path" below.
+  - Limits of every receipt: that branch's page lacks this branch's later changes in `camera.ts`, `useCamera.ts` and `Shell.tsx` (the runs
+    before `2afd51139` also `postal.ts`); some service images are stand-ins; the data is synthetic.
+- **`claude/recovery-drills-466f27`** (now `8b655eaff`; the points below were read at `71abefc50`), report `execution/maps-priority/p15-recovery-oracle/overnight-20261224.md`.
   - Its fix is real and reviewed: a restored database no longer signs people back in. 38 tests rerun here pass.
   - XC-T020 is **not** passed although the report says so: the original also asks for an administrator's approval when the
     security history is lost, and that is not built (decision R4). P15-T031 waits for the same.
@@ -73,27 +70,86 @@ python3 scripts/e2e/staging.py --grep "one source object" --project chromium-des
   12:27 IST on 24 December, collection until about 12:50, steps in `execution/maps-priority/p14-t007-oracle/COLLECT.md`. **No ship,
   restart or load there before then.** P14-T004 fails: 206 of 500 requests a second with the processors full.
 
-## Merge list (nothing is merged)
+## The PIN fix of the signed-in branch breaks two tests here (`2afd51139`)
 
-All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Compared with `git merge-tree` at the heads
-above. Proposed order, one at a time:
+`postal.ts` is byte for byte this branch's, so it needs no rerun. `text-search.ts` is new: when search refuses or fails for six digits, the page
+asks the postal service. Read in the code, and run with the tests' own answers under Node; no browser was used.
+
+| Test on this branch | After the merge |
+|---|---|
+| `search/search.spec.ts` "PIN and coordinate" | **Fails.** For 999999 search answers "unknown". The page asks again, this fixture has no postal service, and the page says PIN codes are not working |
+| `compatibility/client.spec.ts` "dropped and stalled requests" | **Fails.** It drops a PIN search and expects an error; the page now finds the PIN |
+| `postalexplorer/explorer.spec.ts` "malformed unknown", `maps-live/lifecycle.spec.ts` | Same words, one more request |
+
+Do this when merging:
+
+1. In `text-search.ts` do not ask again when search answered that the PIN is unknown (`COPY.postal.unknown`). Add that case to
+   `tests/map/search-level.test.mjs`. The first and third rows then behave as before.
+2. In "dropped and stalled requests" search for a word instead of a PIN.
+3. Rerun, five browsers each (`archive` is the option in `run_suites.sh`):
+
+```bash
+python3 scripts/searchui/probe.py --grep "PIN and coordinate"
+```
+```bash
+python3 scripts/implementation/probe_metadata_browser.py --compatibility --grep "dropped and stalled" $archive
+```
+
+The first covers P11-T001, P11-T013, P11-T019, P11-T020 and P11-T021. The second belongs to P12-T029. Without step 1 also rerun
+`python3 scripts/postalexplorer/probe.py --base / --grep "malformed unknown"` (P07-T004, P07-T029). Of the 28 signed-in checks, only the lifecycle
+journey of P12-T029 searches a PIN that search refuses, and P15-T018 and P15-T019 already ran with the change: none needs a rerun for it.
+
+## Shortest path for P12-T029, P12-T025, P14-T014, P14-T016 and P15-T006
+
+The claim "blocked until the branches are together" is half right. No suite below needs a file of the signed-in branch, so they could run here
+today. But the reviewers compare every input with today's files, and that branch changes the page, so reports made before the merge go stale.
+**Also wrong in it: the workflow tests are not repaired here either.** `workflows/flows.spec.ts` and `browser-profile.spec.ts` use the old search
+label, which the page no longer has, and look for saved routes under Directions; they are on the Account level now.
+
+1. Merge this branch and the signed-in branch, with the PIN steps above.
+2. Repair the three files in `tests/e2e/workflows/`. The helpers in `maps-live/fixtures.ts` show the new controls.
+3. Correct the reviewers in `scripts/testing/` (table below), each with a unit test.
+4. Run the suites. `probe` is `python3 scripts/implementation/probe_metadata_browser.py`:
+
+| Check | Runs |
+|---|---|
+| P12-T029 | `probe --workflows` and `probe --compatibility`, five browsers |
+| P14-T014 | `probe --workflows --project chromium-desktop --grep "cold warm viewports"` at `/` and `/maps-service/`; `scripts/mapassets/probe.py` |
+| P12-T025 | `probe --compatibility --grep "high DPR"` in Chromium desktop, Android and iOS only: the reviewer wants exactly three |
+| P14-T016 | `probe --workflows --project chromium-desktop` at both addresses: once with "long session" and "private saved path", once with "repeated saved route"; a report of the ordinary build's files |
+| P15-T006 | `scripts/searchui/probe.py` as in the old receipt, `scripts/arearevisions/probe.py`, `scripts/implementation/probe_ingestion.py`, `probe --grep "arbitrary metadata round trips"`; a new list of security surfaces |
+
+5. One full `python3 scripts/dev/ci.py` last, on the final files. All four reviewers' checks share it. Then run the three reviewers.
+
+| Reviewer | Out of date |
+|---|---|
+| All three | Want 14 CI commands; there are 20 (`len(STAGES)` in `ci.py`) |
+| `review_browser_failover.py` | Demands failover, bridge and area-identity reports. Only P15-T014 and XC-T017 use the first two, and both already passed. Make them optional: that also removes the two fixed counts of 55 tables (the 36 migrations create 90) |
+| `review_cache_session.py` | Reads `gpu_process_rss_bytes`; the test now writes `gpu_process_footprint_bytes` and judges growth over all readings. Refuses any saved-route read and any import request; the page now rechecks a loaded route at each session poll, which the tests allow. `--cache` serves only P14-T003, already passed: make it optional. No tool writes `--default-build` |
+| `review_search_and_compression.py` | Reads the Go tests from `9.stdout`; that stage is now number 7. 12 of the 24 files in its security list have changed, so the eight surfaces need a new review by hand. The cache, outbox and identity reports are optional already, so P15-T006 does not need them |
+
+Read from the code only; none of these suites or reviewers was run for this.
+
+## Merge list (nothing is merged; it needs the user's yes)
+
+All four branches start at `f549916ce`, seven commits ahead of `main` (`d6a79968d`). Compared with `git merge-tree` at `63268d921`, `8b655eaff`
+and `f01fa595c`. All are fully committed. Proposed order, one at a time:
 
 1. **This branch**: page fixes, shared browser helpers and the ledger the others build on.
-2. **Signed-in**: merges cleanly. It has uncommitted work in `tests/map/postal.test.mjs` (also changed here) and
-   `tests/e2e/releasepool/workspace-live.spec.ts` (expects this branch's wording); look again once committed.
-3. **Recovery**: the only text conflict, in `docs/development/COMMON-PITFALLS.md`. CP-150 and CP-151 are used twice: keep this
-   branch's, and renumber recovery's to CP-157 ("One drill's containers make another drill fail") and CP-158 ("New entries make a
-   lost history look complete"), with every reference to them in its files.
-4. **Soak**, last and after collection, because its controller runs from that worktree. Edits the pitfalls file, adds no new number.
+2. **Signed-in**: one conflict, `docs/development/COMMON-PITFALLS.md`; keep both sides. `postal.ts` and its test are the same on both.
+   It merges the page without a text conflict, but needs the PIN steps above.
+3. **Recovery**: the same file conflicts; keep both sides. Its entries are already renumbered to CP-157 and CP-158.
+4. **Soak**, last and after collection, because its controller runs from that worktree. No conflict.
 
-| Changed by more than one | By |
-|---|---|
-| `docs/development/COMMON-PITFALLS.md` | this branch, recovery, soak |
-| `docs/deployment/OracleStagingDeployment/DEPLOY_LOG.md`, `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` | this branch and uncommitted edits in the main checkout: keep both |
+No pitfall number is used twice now: CP-150 to CP-156 here, CP-157 and CP-158 recovery, CP-160 signed-in.
+Main checkout: `docs/deployment/OracleStagingDeployment/DEPLOY_LOG.md` and `docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md` have
+uncommitted edits there and changes here. Keep both.
 
-Files that differ but work together, so rerun after merging: signed-in's `scripts/releasepool/browser.py` with this branch's
-`registry.py`; signed-in's `maps-live` and `releasepool` tests with this branch's `tests/e2e/shell.ts`, `playwright.config.ts`
-and the four page files.
+Rerun after merging, besides the PIN tests: signed-in's `scripts/releasepool/browser.py` with this branch's `registry.py`, and its `maps-live` and
+`releasepool` tests with this branch's `tests/e2e/shell.ts`, `playwright.config.ts` and page files. The main journeys once are enough.
+
+The unit test "browser projects do not drift" **passes here** (47 of 47 in its file): `9d70187c3` fixed it. It fails only on branches without that
+commit, so merging this branch repairs them.
 
 ## Handovers of the other sessions (asked for at 06:52)
 

@@ -10,6 +10,7 @@ The raw reports are copied, never moved. Without --write only the verdicts print
 """
 import argparse
 import base64
+import difflib
 import hashlib
 import json
 import re
@@ -25,6 +26,7 @@ from rerun import FIVE, LEDGER, ONE, ROOT, STATE, dump, sha  # noqa: E402
 SINCE = '20261223T220000'  # the first run on the rebuilt page
 KINDS = {'session': 'evidence/integration/java-identity/browser', 'pool': 'evidence/P13/pool-browser', 'composition': 'evidence/P13/release-composition-runs'}
 OVERLAY, FILTERS = ('session', 'original P06-T027'), ('session', 'original P06-T018')
+OUTAGE = tuple(('composition', t) for t in ('live MVT search and native directions', 'actual graph and search stops'))
 SKEW, POOL = ('composition', 'search release skew'), tuple(('pool', t, base) for base in ('/', '/maps-service/') for t in ('retains old map', 'expiry offers'))
 JOURNEYS = tuple(('session', t) for t in ('original P12-T003', 'original P12-T004', 'original P06-T018', 'original P06-T027', 'original P12-T002',
     'real Java sign-in saves and reloads', 'real native directions save exact', 'original P11-T007', 'original P07-T034',
@@ -45,10 +47,14 @@ CHECKS = {
     'P11-T007': own('P11-T007', browsers=FIVE), 'P12-T002': own('P12-T002', browsers=FIVE), 'P12-T003': own('P12-T003', browsers=FIVE),
     'P12-T004': own('P12-T004', browsers=FIVE), 'P06-T026': own('P12-T004', browsers=FIVE), 'P12-T029': (JOURNEYS, FIVE),
     'P06-T030': ((('pool', 'expired workspace', '/'),), FIVE), 'P13-T013': (POOL, FIVE), 'XC-T014': (POOL, FIVE),
-    'P11-T025': ((SKEW,), ONE), 'P13-T015': ((SKEW,), ONE),
+    'P11-T025': ((SKEW,), ONE), 'P13-T015': ((SKEW,), ONE), 'P15-T018': (OUTAGE, ONE), 'P15-T019': (OUTAGE, ONE),
 }
 # Steps that only run when switched on: the run must hold the report they attach.
 ATTACHED = {'P06-T020': 'p06-t020-filter-cache-report'}
+# Steps that ran in the native half of the composition run: its log must say so, and joins the receipt.
+NATIVE = {'P15-T018': 'PASS: TestNativeReleaseComposition', 'P15-T019': 'actual current archive corruption refused, separate prior native set restored with unchanged acknowledged user tables/grants'}
+# The original procedure needs more than the runs read here.
+PARTLY = {'P12-T029': 'the twelve journeys only: the original also ran the workflow and compatibility suites in five browsers, and the workflow suite has not passed on the rebuilt page'}
 # Half of the procedure is proven by a check that already passed on the rebuilt page here: its receipt becomes part of this one.
 REUSED = {'P06-T026': 'P06-T019'}
 SECRET = re.compile(r'eyJ[\w-]{10,}\.|PRIVATE KEY|"(?:password|otp|csrf_token|access_token|refresh_token)"\s*:\s*"[^"]', re.I)
@@ -90,7 +96,12 @@ def history(source):
     return sorted(found, key=lambda r: r['run'].name)
 
 
-def judge(needs, browsers, runs, attached=None):
+def log(run):
+    path = run['run']/'native-composition.stdout'
+    return path.read_text() if path.is_file() else ''
+
+
+def judge(needs, browsers, runs, attached=None, native=None):
     """(missing, chosen {(test, browser): run}, earlier failures) for one check."""
     missing, chosen, earlier = [], {}, []
     for need in needs:
@@ -107,7 +118,7 @@ def judge(needs, browsers, runs, attached=None):
                         failed = {'run': run['run'].name, 'browser': b, 'test': t, 'error': error}
                         earlier.append(failed)
                         newest = None
-                    elif run['whole'] and (not attached or attached in names):
+                    elif run['whole'] and (not attached or attached in names) and (not native or native in log(run)):
                         newest, failed = run, None
             if newest:
                 chosen[need, browser] = newest
@@ -123,6 +134,20 @@ def readable(path):
     return text + ''.join(base64.b64decode(b).decode('utf-8', 'replace') for b in bodies)
 
 
+def between(old, new, digest):
+    """The bytes a run read while a change was only partly made: the old text with some of the new hunks, proven by its hash."""
+    hunks = [h for h in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes() if h[0] != 'equal']
+    for chosen in range(1 << len(hunks) if len(hunks) <= 12 else 0):
+        text, at = [], 0
+        for i, (_, a, b, c, d) in enumerate(hunks):
+            text += old[at:a] + (new[c:d] if chosen >> i & 1 else old[a:b])
+            at = b
+        data = ''.join(text + old[at:]).encode()
+        if hashlib.sha256(data).hexdigest() == digest:
+            return data
+    return None
+
+
 def as_run(source, name, digest):
     """The bytes of an input as the run read them, from the worktree or its history."""
     if (source/name).is_file() and sha(source/name) == digest:
@@ -130,6 +155,12 @@ def as_run(source, name, digest):
     for commit in subprocess.check_output(['git', 'log', '--format=%H', '-30', '--', name], cwd=source, text=True).split():
         data = subprocess.run(['git', 'show', f'{commit}:{name}'], cwd=source, capture_output=True).stdout
         if hashlib.sha256(data).hexdigest() == digest:
+            return data
+    commits = subprocess.check_output(['git', 'log', '--format=%H', '-30', '--', name], cwd=source, text=True).split()
+    texts = [subprocess.check_output(['git', 'show', f'{commit}:{name}'], cwd=source, text=True).splitlines(True) for commit in commits]
+    for new, old in zip(texts, texts[1:]):
+        data = between(old, new, digest)
+        if data:
             return data
     raise SystemExit(f'the bytes of {name} that the run read are gone')
 
@@ -141,7 +172,7 @@ def receipt(check, needs, browsers, chosen, earlier, source, previous, commit, r
             continue
         seen.append(run['run'])
         report, raw = json.loads((run['run']/'report.json').read_text()), json.loads((run['run']/'playwright.json').read_text())
-        for name in ('report.json', 'playwright.json'):
+        for name in ('report.json', 'playwright.json', *(['native-composition.stdout'] if check in NATIVE else [])):
             if SECRET.search(readable(run['run']/name)):
                 raise SystemExit(f"{check}: {run['run'].name}/{name} holds something secret; nothing is copied")
             copy = f"{folder}/runs/{run['kind']}-{run['run'].name}-{name}"
@@ -156,7 +187,7 @@ def receipt(check, needs, browsers, chosen, earlier, source, previous, commit, r
                 (ROOT/snapshot).write_bytes(as_run(source, name, digest))
                 inputs[snapshot] = digest
         changed[run['run'].name] = sorted(n for n, digest in report['inputs_sha256'].items() if not (ROOT/n).is_file() or sha(ROOT/n) != digest)
-        runner = {'session': 'scripts/e2e/maps_session.py --live-stack', 'pool': 'scripts/releasepool/browser.py', 'composition': 'scripts/releasecomposition/probe.py --workspace --search-skew'}[run['kind']]
+        runner = {'session': 'scripts/e2e/maps_session.py --live-stack', 'pool': 'scripts/releasepool/browser.py', 'composition': 'scripts/releasecomposition/probe.py ' + ('--startup --outages --object-rollback --search-recovery' if (report.get('selection') or {}).get('startup') else '--workspace --search-skew')}[run['kind']]
         commands.append(f"python3 {runner}  # {run['run'].name}, selection {json.dumps(report.get('selection'), sort_keys=True)}")
         start = datetime.fromisoformat(raw['stats']['startTime'].replace('Z', '+00:00'))
         spans.append((start, start + timedelta(milliseconds=raw['stats']['duration'])))
@@ -198,7 +229,9 @@ def main():
         row, (needs, browsers) = rows[check], CHECKS[check]
         if row['status'] != 'out_of_date':
             continue
-        missing, chosen, earlier = judge(needs, browsers, runs, ATTACHED.get(check))
+        missing, chosen, earlier = judge(needs, browsers, runs, ATTACHED.get(check), NATIVE.get(check))
+        if check in PARTLY:
+            missing.append(PARTLY[check])
         other = rows.get(REUSED.get(check))
         if other and not (other['status'] == 'passed' and '/rebuilt-page/' in (other['verified_receipt'] or '')):
             missing.append(f"{REUSED[check]} has not passed on the rebuilt page")
