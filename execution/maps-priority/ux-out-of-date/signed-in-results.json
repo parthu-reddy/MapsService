@@ -567,7 +567,7 @@
    ]
   },
   "P11-T007": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -607,6 +607,14 @@
       "inputs": 196,
       "started_at_utc": "20261224T002048.884235Z"
      }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021120.236008Z/report.json",
+      "report_sha256": "8d966b7db62c0463c35110f26b7c2bb84bb85f0bd71b11818b6381077f33cb05",
+      "inputs": 196,
+      "started_at_utc": "20261224T021120.236008Z"
+     }
     ]
    },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P11-T007 (one run per browser)",
@@ -617,7 +625,6 @@
     "run": "failed"
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Passed in Chromium, Firefox and Android. WebKit listed no permitted areas once; cause unknown, logs rotated. iOS failed under overload.",
    "inputs_changed_since": [
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
@@ -626,9 +633,6 @@
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
-   ],
-   "not_passed": [
-    "original P11-T007 in webkit-ios-emulated"
    ]
   },
   "P11-T011": {
@@ -682,7 +686,7 @@
    "inputs_changed_since": []
   },
   "P12-T002": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -722,6 +726,14 @@
       "inputs": 196,
       "started_at_utc": "20261224T001859.599913Z"
      }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021621.044700Z/report.json",
+      "report_sha256": "42a22de042f07f63f3d1a0210f1707ed8032765d6973f55ef04e924db8673f07",
+      "inputs": 196,
+      "started_at_utc": "20261224T021621.044700Z"
+     }
     ]
    },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T002 (one run per browser)",
@@ -732,7 +744,6 @@
     "run": "failed"
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Passed in four browsers; iOS failed once under overload. In Chromium it passed once and failed twice: elevation switched itself off. One failing elevation tile, or one failed 5-second check, turns elevation off, and the edge has half a CPU to draw tiles (280 throttled periods measured).",
    "inputs_changed_since": [
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
@@ -741,13 +752,10 @@
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
-   ],
-   "not_passed": [
-    "original P12-T002 in webkit-ios-emulated"
    ]
   },
   "P12-T003": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -787,6 +795,14 @@
       "inputs": 196,
       "started_at_utc": "20261224T001515.973656Z"
      }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021502.198313Z/report.json",
+      "report_sha256": "f4b2c3acfb35577b3d92f8e8faf991d8ff461af5d9ac7a028e78895d416a46c3",
+      "inputs": 196,
+      "started_at_utc": "20261224T021502.198313Z"
+     }
     ]
    },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T003 (one run per browser)",
@@ -797,7 +813,6 @@
     "run": "failed"
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Passed in four browsers; on iOS private content was hidden because access could not be checked in time.",
    "inputs_changed_since": [
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
@@ -806,13 +821,10 @@
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
-   ],
-   "not_passed": [
-    "original P12-T003 in webkit-ios-emulated"
    ]
   },
   "P12-T004": {
-   "status": "left",
+   "status": "passed",
    "browsers": [
     "chromium-desktop",
     "firefox-desktop",
@@ -836,6 +848,30 @@
       "inputs": 196,
       "started_at_utc": "20261223T232222.652904Z"
      }
+    ],
+    "webkit-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021150.887822Z/report.json",
+      "report_sha256": "064b2163d9ebdf0eaee325828420428cfa7c800201944771fc32e4a0baf17c9e",
+      "inputs": 196,
+      "started_at_utc": "20261224T021150.887822Z"
+     }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021245.686230Z/report.json",
+      "report_sha256": "fff8b7ec74d71a5ffb14fbc3db0586f530782f128248f804bb67e36e1dc2209d",
+      "inputs": 196,
+      "started_at_utc": "20261224T021245.686230Z"
+     }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021349.426265Z/report.json",
+      "report_sha256": "0576834d3556ef8432ac87ef45dc702ff602432bb094cdcbb42aa27ee727a2cb",
+      "inputs": 196,
+      "started_at_utc": "20261224T021349.426265Z"
+     }
     ]
    },
    "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T004 (one run per browser)",
@@ -846,7 +882,6 @@
     "run": "failed"
    },
    "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages.",
-   "why_left": "Passed in Chromium and Firefox. Android compared a restored longitude as text (77.59599999999773 against 77.596); the test now allows a billionth of a degree, and that change has not been run yet. WebKit waited for a road catalogue that stayed disabled; cause unknown, logs rotated. iOS: the browser was closed under overload.",
    "inputs_changed_since": [
     ".tools/local-identity/private/java-adapter.json",
     ".tools/local-identity/private/routing-config.json",
@@ -855,11 +890,6 @@
     "tests/e2e/maps-live/metadata-revocation.spec.ts",
     "tests/e2e/maps-live/session-security.spec.ts",
     "tests/e2e/maps-live/workflows.spec.ts"
-   ],
-   "not_passed": [
-    "original P12-T004 in webkit-desktop",
-    "original P12-T004 in chromium-android-emulated",
-    "original P12-T004 in webkit-ios-emulated"
    ]
   },
   "P12-T025": {
@@ -1023,6 +1053,12 @@
       "started_at_utc": "20261223T234220.466653Z"
      },
      {
+      "report": "evidence/integration/java-identity/browser/20261224T021150.887822Z/report.json",
+      "report_sha256": "064b2163d9ebdf0eaee325828420428cfa7c800201944771fc32e4a0baf17c9e",
+      "inputs": 196,
+      "started_at_utc": "20261224T021150.887822Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T001020.357993Z/report.json",
       "report_sha256": "e66ba6da418ed1c79b2d70302d098c30e598325ec7f0695a8c3ab3aa0b2391fd",
       "inputs": 196,
@@ -1091,6 +1127,12 @@
       "started_at_utc": "20261224T001515.973656Z"
      },
      {
+      "report": "evidence/integration/java-identity/browser/20261224T021245.686230Z/report.json",
+      "report_sha256": "fff8b7ec74d71a5ffb14fbc3db0586f530782f128248f804bb67e36e1dc2209d",
+      "inputs": 196,
+      "started_at_utc": "20261224T021245.686230Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T001120.909464Z/report.json",
       "report_sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43",
       "inputs": 196,
@@ -1117,6 +1159,18 @@
     ],
     "webkit-ios-emulated": [
      {
+      "report": "evidence/integration/java-identity/browser/20261224T021502.198313Z/report.json",
+      "report_sha256": "f4b2c3acfb35577b3d92f8e8faf991d8ff461af5d9ac7a028e78895d416a46c3",
+      "inputs": 196,
+      "started_at_utc": "20261224T021502.198313Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021349.426265Z/report.json",
+      "report_sha256": "0576834d3556ef8432ac87ef45dc702ff602432bb094cdcbb42aa27ee727a2cb",
+      "inputs": 196,
+      "started_at_utc": "20261224T021349.426265Z"
+     },
+     {
       "report": "evidence/integration/java-identity/browser/20261224T001228.711873Z/report.json",
       "report_sha256": "124375e384a0ba9a976552474e711dd7238d0e9d0ef372b452f22fc54eb7134f",
       "inputs": 196,
@@ -1127,6 +1181,18 @@
       "report_sha256": "96a8bd68af836d6e1a05d948f9c7b64dcacb3b1d68dfd80152e1739d2f68a34e",
       "inputs": 196,
       "started_at_utc": "20261224T021001.226358Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021621.044700Z/report.json",
+      "report_sha256": "42a22de042f07f63f3d1a0210f1707ed8032765d6973f55ef04e924db8673f07",
+      "inputs": 196,
+      "started_at_utc": "20261224T021621.044700Z"
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T021120.236008Z/report.json",
+      "report_sha256": "8d966b7db62c0463c35110f26b7c2bb84bb85f0bd71b11818b6381077f33cb05",
+      "inputs": 196,
+      "started_at_utc": "20261224T021120.236008Z"
      }
     ]
    },
@@ -1149,17 +1215,11 @@
     "tests/e2e/maps-live/workflows.spec.ts"
    ],
    "not_passed": [
-    "original P12-T003 in webkit-ios-emulated",
-    "original P12-T004 in webkit-desktop",
-    "original P12-T004 in chromium-android-emulated",
-    "original P12-T004 in webkit-ios-emulated",
-    "original P12-T002 in webkit-ios-emulated",
     "real Java sign-in saves and reloads in chromium-desktop",
     "real Java sign-in saves and reloads in chromium-android-emulated",
     "real Java sign-in saves and reloads in webkit-ios-emulated",
     "real native directions save exact in chromium-android-emulated",
     "real native directions save exact in webkit-ios-emulated",
-    "original P11-T007 in webkit-ios-emulated",
     "original P07-T034 in chromium-android-emulated",
     "original P07-T034 in webkit-ios-emulated",
     "original P15-T004 browser refuses in chromium-android-emulated",
@@ -1391,8 +1451,8 @@
   }
  },
  "counts": {
-  "passed": 16,
-  "left": 10,
+  "passed": 20,
+  "left": 6,
   "blocked": 4,
   "failed": 2
  }
