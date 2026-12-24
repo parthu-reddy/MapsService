@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "XC-T020",
+  "status": "passed",
+  "scope": "Restore of an earlier backup, on an isolated two-edge stack with real sign-in, after an acknowledged revoke and two withdrawals: with the journal gone, and with only the hourly backup after everything was removed, all 14 protected paths stayed closed; the whole journal reopened them with the lost changes applied, and otherwise only the administrator's signed list did. Owner, editor, revoked-person and saved-road-note journeys followed, and loss and recovery time were inside the adopted limits.",
+  "command": [
+    "make controls-test",
+    "python3 scripts/recovery/isolated_drill.py fence",
+    "python3 scripts/recovery/isolated_drill.py rebuild"
+  ],
+  "started_at_utc": "2026-12-24T04:24:27.094934+00:00",
+  "finished_at_utc": "2026-12-24T05:03:10.544958+00:00",
+  "inputs_sha256": {
+    "evidence/P15/scenarios/XC-T020/inputs/2c4018b6f84a-recovery.go.snapshot": "2c4018b6f84a4b83f137ca44952e0535153b756f213f95e7a94df9220b241e71",
+    "evidence/P15/scenarios/XC-T020/inputs/39a34fd69f09-journal.go.snapshot": "39a34fd69f09de6cfff3982ac9e31d911c8cd9fb0bc83031671402a011bf00d5",
+    "evidence/P15/scenarios/XC-T020/inputs/cee043b7588f-register.go.snapshot": "cee043b7588f5a818333377672181cb30a0f613601f3d86664e67546917b41c1",
+    "evidence/P15/scenarios/XC-T020/inputs/0a2c7c7696e2-reapprove.go.snapshot": "0a2c7c7696e2159325f38a5556f83f5b029cafb755d46583cad4856654425257",
+    "evidence/P15/scenarios/XC-T020/inputs/076dd86503dc-reconcile.go.snapshot": "076dd86503dc22643c1dbf0125f889b2bd3884d72aac6352b4a7b35da6c189ec",
+    "evidence/P15/scenarios/XC-T020/inputs/406337c82a45-controls_integration_test.go.snapshot": "406337c82a452c4d4e82a111aefe2df094cd391926639d3c95150947ccd73546",
+    "evidence/P15/scenarios/XC-T020/inputs/2ca969af36b5-staging_restore.py.snapshot": "2ca969af36b573661e90c86d3f993bdff8af5921d082378afa7b54fbbbaf0ca7",
+    "evidence/P15/scenarios/XC-T020/inputs/2cef2f713f47-reapprove.py.snapshot": "2cef2f713f474c04d3e2d5d5df44a35bd0d0a22251d94286ffa6356031674053",
+    "evidence/P15/scenarios/XC-T020/inputs/8b67e7b854ae-isolated_drill.py.snapshot": "8b67e7b854aec9bb50f63ff25b938e678d394618c56333f9855d91608baaf673",
+    "evidence/P15/scenarios/XC-T020/inputs/d27e7a85450f-operate.py.snapshot": "d27e7a85450f96401a9ba3b6855dbfaaf0e6ef611dc2cc5a6a174a9e43a190de"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T020/runs/controls-runs-20261224T042427.088199Z-report.json",
+      "sha256": "026ed1193856107e117ae716374c7411a5070071bf2bf1760e37c06bf669cecc"
+    },
+    {
+      "path": "evidence/P15/scenarios/XC-T020/runs/controls-runs-20261224T042427.088199Z-native.stdout",
+      "sha256": "5f3e5fd59427f323c6a9fb01bab08072122d141a674c6e29dd83d467f246ad51"
+    },
+    {
+      "path": "evidence/P15/scenarios/XC-T020/runs/controls-runs-20261224T045043.369935Z-report.json",
+      "sha256": "16c7244f094472719692a018e99210b6e4976e12ad64a4d6a7dcc0bc4b13d1e6"
+    },
+    {
+      "path": "evidence/P15/scenarios/XC-T020/runs/controls-runs-20261224T045043.369935Z-native.stdout",
+      "sha256": "5ffdd917fa73b83ba60ee33a3b11578aa30664f81f973b013e0e0c339c606852"
+    },
+    {
+      "path": "evidence/P15/scenarios/XC-T020/runs/isolated-recovery-20261224T045330Z-fence-receipt.json",
+      "sha256": "887165764928da5a3bc0ddad454cf79d5f63b6e1a90df34b2030093358dfc8ee"
+    },
+    {
+      "path": "evidence/P15/scenarios/XC-T020/runs/isolated-recovery-20261224T050026Z-rebuild-receipt.json",
+      "sha256": "0b055c5c7864e51be3739ec997b5132142e185b083997780090c55ab3f709007"
+    }
+  ],
+  "limitations": [
+    "It holds for the code of f54dff82f on claude/recovery-drills-466f27, which is not merged into this branch.",
+    "Synthetic records on one Mac, not the live server. The gateway, proxy and sign-in cache images are earlier published ones, as the receipts say.",
+    "The drills ran on the working tree just before the commit. The database run hashes exactly the committed Go code; the drills do not hash the edge program they ran.",
+    "The restore procedure starts the edge fenced, as the guide says. A copy of the journal off the database host stays an obligation of P15-T031."
+  ]
+}

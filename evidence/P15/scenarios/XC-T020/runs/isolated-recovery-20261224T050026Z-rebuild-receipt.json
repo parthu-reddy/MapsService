@@ -1,0 +1,198 @@
+{
+ "answers": {
+  "leaver_area": 200,
+  "owner_area": 200,
+  "owner_draft": 200,
+  "owner_export": 200,
+  "owner_history": 200,
+  "owner_road_notes": 200,
+  "owner_search": 200,
+  "owner_section": 200,
+  "public_area_note": 404,
+  "route_road_notes": 200,
+  "viewer_area": 404,
+  "viewer_export": 404,
+  "viewer_job": 404,
+  "viewer_search": 200
+ },
+ "backup_alone": {
+  "cause": "journal_coverage",
+  "fenced_for_s": 16.2,
+  "protected_paths": 14,
+  "refusals": 24
+ },
+ "copies": {
+  "database_tls.tar": "71d5e695b80a6808b9251b44f4f0a8bc815767783344b06719df41283684f1af",
+  "edge_secrets.tar": "4935f0c65298614bbfe18fd94d01fefdd577f949381bbce81462378e67b9d9f3",
+  "gateway_secrets.tar": "d5ee9cbb2dd370ca141fb1bb99c194e60698e7b412e9eb5ff321e669e43dbe50",
+  "hourly-volume.tar": "c4145bced4ce07786808f3d46e27a47d42976edcd6563dce102b210f90f3198f",
+  "identity.dump": "95cae3222640badf0500e38db46a74feacb3d749ce0ebd7ff7d0ddc5d71c7d04",
+  "identity_secrets.tar": "f9d0c2e88dc0fed0cee954487c67a0ab73cac59928c4d68eb7cf62ab393d390e",
+  "journal-20261224T045529Z.tar": "caac7573b0794011c763cb5f87f1fc419fb80cb510d5b347dcde07153160aab4",
+  "journal-20261224T050029Z.tar": "3e16eb1ca70727474f793cc464591547ba2c1ad6066776c4a4a7032a8a17de66",
+  "maps-20200101T000001Z.dump": "060c98705bdd3df143b41733eb8ef4671cfa730fac43ec62765c9a189cdf8dc6",
+  "maps-20261224T045529Z.dump": "140b7d17c4b6e1b15983a539222748c64c1e76dfcd1cfe0306e709fce75f2246",
+  "maps-20261224T050017Z.dump": "a4759cfc7c88798afbeff1ef4ce33e8d7368b3329425a76d10bc6f67f561ca5b",
+  "maps-20261224T050029Z.dump": "cbbe493099db71b4590171e9d544d87fdce4a98898bdd1a9a4a75116fe6e3fd0",
+  "martin_secrets.tar": "0343573eefcf0cd18d1671e761d34d656df415eebc60f8a4a04cc64f1aceefed",
+  "proxy_data.tar": "7c018d9fac266707298a739b99ee4415198aad8713bb7d7fdc2d403b85f543b1",
+  "publisher_keys.tar": "f16ce49225f31e8e07397fe4ffef453901f9390ad28767b67db3071eb9614af6",
+  "roles.sql": "c578ada62c74308d0adf0b8ceb869a8503355aa9172773aff2f7817406e166a7",
+  "routing.tar": "c214dc3c6f6580f4fc63ee5f7f1563faee7a8a76480f7c31a6cc94c8c6e113ca",
+  "runtime.tar": "d5ec855d2c0ebde62049c2a2d13e745942b78025cb684e0325de39530ff286da"
+ },
+ "data_loss_window_s": 5.8,
+ "drill": "rebuild",
+ "elapsed_s": 164.1,
+ "images": {
+  "caddy": {
+   "current": false,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/caddy@sha256:d1c29a55606db84c129ead308e66cc56b28a7d76f0a541e569cbd360ebd9fb09",
+   "pin_commit": "8a80d00bf127707487818d166d78165349ca788a",
+   "source": "MapsService@42eae8e9169d29508e143e3e77c75caf7fe12551 deploy/Dockerfile.proxy"
+  },
+  "gateway": {
+   "base": {
+    "current": false,
+    "image": "hyd.ocir.io/axboggo7hxqm/maps/gateway@sha256:9352a20287d3a768f2bd26319181c6968e4d3039d4d7425aba76542407f12481",
+    "pin_commit": "8a80d00bf127707487818d166d78165349ca788a",
+    "source": "ApiGateway@b769c66f33370fb6a8e2a6d479b59d099ff4277d"
+   },
+   "classes_commit": "bae227aa4382230b38132a6a096c9fddd40f7354",
+   "current": false,
+   "image": "maps-review-recovery-gateway:current"
+  },
+  "martin": {
+   "current": true,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/martin@sha256:209f3e0e78368a84cd40f0abc8f9f1e802baad29715d059184849628241764d5",
+   "pin_commit": "working tree",
+   "source": "ghcr.io/maplibre/martin:2.0.0@sha256:9659eacbf8b5f5c0dcba6f011dd79d05d3e0cb6d32134202f43af5d8cb25b86d"
+  },
+  "postgis": {
+   "current": true,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/postgis@sha256:15565eedd4d2f3db9bbb8db90edf453341a346f4d9561b84f5ec326bbeb9599d",
+   "pin_commit": "working tree",
+   "source": "MapsService@cc3bb479e905132f9f60c2f30f0941935357968a deploy/Dockerfile.postgis"
+  },
+  "redis": {
+   "current": false,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/redis@sha256:d2a6cb1083b26a955126e77c68aaadf1d876ce53f3340a9f983fd3c8f6b811e9",
+   "pin_commit": "8a80d00bf127707487818d166d78165349ca788a",
+   "source": "MapsService@42eae8e9169d29508e143e3e77c75caf7fe12551 deploy/Dockerfile.identity-cache"
+  },
+  "valhalla": {
+   "current": true,
+   "image": "hyd.ocir.io/axboggo7hxqm/maps/valhalla@sha256:5e600c1a9253d169579a20f2f95847e6de07178d67376771fcef39799e22c5f6",
+   "pin_commit": "working tree",
+   "source": "MapsService@cc3bb479e905132f9f60c2f30f0941935357968a deploy/Dockerfile.valhalla"
+  }
+ },
+ "isolated": true,
+ "java": {
+  "ApiGateway": "bae227aa4382230b38132a6a096c9fddd40f7354",
+  "Deployment": "ec80be215bb7000ea5b281927bf2119f31d7d511",
+  "IdentityService": "7451e9037d612997f3a27318ef5034b368200fe6",
+  "description": "The Java commits this deploy builds (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). ApiGateway is bae227aa on codex/maps-production-integration (PR #14, merged 23 December 2026): ec651aaa plus admitting Overture place ids in the release set's place lookup. ec651aaa is on codex/maps-production-integration (PR #13, merged 23 December 2026): b769c66f plus closing the two release-discovery names MapsService no longer serves, and admitting type-ahead on the release set, saved places as private owner-only routes, and the map fonts of seven more Indian scripts. b769c66f is PR #12 (merged 19 December 2026): 19f5a391 plus a 2 s backend address cache with round-robin (drill 20261219T073906Z: 6cbe61cf alone left the added edge replica unused, Docker's 600 s DNS answer stayed cached) and a 30 s maximum life for a pooled upstream connection, so a replica added by scaling out is reached (P14-T020 drill 20261219T053751Z: the added edge replica completed 0 requests in 150 s). 19f5a391 is PR #11 (open for Java review, 18 December 2026): 4ba6a12 plus LIFO leasing, a 5 s idle limit and a 2 s eviction pass on the Maps upstream pool, so the pool shrinks after overload instead of keeping every connection busy (P14-T006 run 20261218T010130Z kept 333 gateway connections against 45 at baseline). 4ba6a12 is PR #10 (merged 15 December 2026): 9efd9aee plus sizing the Maps upstream pool at 512 connections per backend host after the pool of 64 failed the rated tile load with PoolAcquireTimeoutException, and a comment correction. 9efd9aee is PR #9 (merged 12 December 2026): main 9de88ef9 plus applying Ubuntu's security updates in the runtime image, which clears CVE-2026-136270 (glibc) and CVE-2026-119586 (libsqlite3-0) that supply-chain-scan run 48808301185 reported on maps/gateway. main 9de88ef9 is PR #8 (merged 6 December 2026): c36a4cae (Spring Boot 4.2.0 / Spring Cloud 2026.0.0) plus admitting every glyph range by shape. IdentityService is main 7451e903 (PR #5, fast-forward merged 6 December 2026): fc58d52b (Boot 4 plus the wagon transport pin) plus the fix that stops the Maps filter interrupting its async worker mid-answer. Deployment is main ec80be21, whose api-gateway.yml uses Gateway 5's spring.cloud.gateway.server.webflux.* keys that ApiGateway's tests read. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit."
+ },
+ "journal": {
+  "name": "journal-20261224T050029Z.tar",
+  "sha256": "3e16eb1ca70727474f793cc464591547ba2c1ad6066776c4a4a7032a8a17de66",
+  "whole": "no"
+ },
+ "lost_security_updates": {
+  "revoke": {
+   "epoch": 4,
+   "event_id": "bfe49a76-7a7b-450d-a30b-b4678128349c"
+  },
+  "withdraw_area_note": {
+   "epoch": 3,
+   "event_id": "43b6145d-b7ab-47fd-9644-ccc5b9e46361"
+  },
+  "withdraw_road_note": {
+   "epoch": 3,
+   "event_id": "413504ea-bb6c-4099-8130-fe85a79f3597"
+  }
+ },
+ "maps_commit": "b67e320229684a0e8e6018c4ab63a10a1446a718",
+ "missing_identity": {
+  "code": "AUTHORITY_UNAVAILABLE",
+  "next_action": "restore the IdentityService database and its signing key, then start it",
+  "sign_in": 503
+ },
+ "missing_key": {
+  "blocked": true,
+  "cause": "invalid_recovery_configuration",
+  "next_action": "put the security journal key back from the operator secret store; without it use the administrator's signed approval (scripts/recovery/reapprove.py)"
+ },
+ "missing_or_damaged_copy": {
+  "maps-20200101T000000Z.dump": [
+   "missing_backup"
+  ],
+  "maps-20200101T000001Z.dump": [
+   "checksum"
+  ],
+  "next_action": "take the newest earlier backup whose checksum verifies"
+ },
+ "objectives": {
+  "rpo_s": 3900,
+  "rto_s": 14400
+ },
+ "passed": true,
+ "reapproval": {
+  "answers": {
+   "leaver_area": 200,
+   "owner_area": 200,
+   "owner_draft": 200,
+   "owner_export": 200,
+   "owner_history": 200,
+   "owner_road_notes": 200,
+   "owner_search": 200,
+   "owner_section": 200,
+   "public_area_note": 404,
+   "route_road_notes": 200,
+   "viewer_area": 404,
+   "viewer_export": 404,
+   "viewer_job": 404,
+   "viewer_search": 200
+  },
+  "approval_sha256": "4d655fe3decdcfd13835e17c540d7aef04f16faab0d1047791e464e26d2c835f",
+  "closed": 3,
+  "elapsed_s": 30.8,
+  "incomplete_list": "refused: approval_incomplete",
+  "kept": 6,
+  "listed": {
+   "accounts": 11,
+   "items": 9
+  },
+  "opened": {
+   "every_scope_s": 3.06,
+   "first_scope_s": 2.97,
+   "scopes_opened": 8
+  },
+  "restart_without_approval": {
+   "every_scope_s": 0.69,
+   "first_scope_s": 0.54,
+   "scopes_opened": 8
+  }
+ },
+ "rto_s": 150.4,
+ "run": "20261224T050026Z",
+ "sign_ins_tried_again": [],
+ "stages_s": {
+  "databases": 33.5,
+  "everything_lost": 14.0,
+  "fenced_with_the_backup": 117.9,
+  "missing_identity_refused": 79.6,
+  "missing_key_refused": 66.2,
+  "protected_scopes_open": 148.7,
+  "settings_keys_and_map_data": 17.6,
+  "useful_recovery": 150.4
+ },
+ "synthetic_records": true,
+ "tools": {
+  "scripts/recovery/isolated_drill.py": "8b67e7b854aec9bb50f63ff25b938e678d394618c56333f9855d91608baaf673",
+  "scripts/recovery/reapprove.py": "2cef2f713f474c04d3e2d5d5df44a35bd0d0a22251d94286ffa6356031674053",
+  "scripts/recovery/staging_restore.py": "2ca969af36b573661e90c86d3f993bdff8af5921d082378afa7b54fbbbaf0ca7"
+ },
+ "waited_for_limits_s": 0
+}

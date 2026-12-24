@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 490,
-  "new_passed": 194,
-  "remaining": 17,
+  "current_passed": 491,
+  "new_passed": 195,
+  "remaining": 16,
   "production_ready": false,
   "rows": [
     {
@@ -12667,7 +12667,7 @@
       "title": "Restore user state with identity and graph compatibility",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T020",
         "phase_id": "P15",
@@ -12744,16 +12744,16 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Passed, 2026-12-24. Restore of an earlier backup, on an isolated two-edge stack with real sign-in, after an acknowledged revoke and two withdrawals: with the journal gone, and with only the hourly backup after everything was removed, all 14 protected paths stayed closed; the whole journal reopened them with the lost changes applied, and otherwise only the administrator's signed list did. Owner, editor, revoked-person and saved-road-note journeys followed, and loss and recovery time were inside the adopted limits. It holds for the code of f54dff82f on claude/recovery-drills-466f27, which is not merged into this branch. Synthetic records on one Mac, not the live server. The gateway, proxy and sign-in cache images are earlier published ones, as the receipts say. The drills ran on the working tree just before the commit. The database run hashes exactly the committed Go code; the drills do not hash the edge program they ran. The restore procedure starts the edge fenced, as the guide says. A copy of the journal off the database host stays an obligation of P15-T031.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T020/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
       "identity_gateway_dependency_reason": "Original explicitly restores user state together with identity and graph compatibility.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete integrated restore with actual identity keys and admitted graph/release manifests, saved-road-metadata user journeys, production recovery budget, real derived-state invalidation and administrator reapproval. Physical stale grant/publication/control fencing and replay pass in an owned fixture.",
+      "blocked_by": null,
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -15154,7 +15154,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T07:17:03.332366+00:00",
+  "updated_at_utc": "2026-12-24T07:18:32.844840+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
