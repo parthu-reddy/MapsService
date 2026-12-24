@@ -33,7 +33,8 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
   Nothing but a run on the live server needs it; the drill uses a throwaway key.
 - **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge it needs is live.
 - R2, R3 and R10 for P15-T011. R5 is no longer asked for: see DECISIONS.
-- The origin-certificate swap (R9). The retention policy (P15-T008) is adopted in full; its check waits for the next ship. The expiry alert (R8) is decided and starts with the next ship.
+- The origin-certificate swap (R9). The retention policy (P15-T008) is adopted in full; its 14-day job shipped with
+  `220030833` and its check on the server is tracked in [the out-of-date checks](../ux-out-of-date/HANDOVER.md). The expiry alert (R8) is decided and shipped with it.
 - **Control withdrawal in P15-T031** is out of scope by the user's decision of 25 December 2026, as the product serves no such feature.
 
 ## Before the live run
@@ -42,7 +43,7 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
   Backups from before it can only be reopened with an approval.
 - `python3 scripts/recovery/live_check.py` reads, and changes nothing: the edge's mode, restarts and log, whether every journal file agrees with
   the register, and `ready_for_recovery_run`. That is yes when neither permission ledger's newest change is older than the register; an empty
-  ledger is fine. On the edge of 24 December, 16:32 UTC, every check passed and the answer was yes.
+  ledger is fine. On the edge of `220030833`, read on 24 December, 20:21 UTC, every check passed and the answer was yes.
 
 ## Limits to know
 
