@@ -318,9 +318,39 @@ func workspaceAPI(w http.ResponseWriter, r *http.Request, service, name string) 
 		return
 	}
 	if row, ok := replay.Responses[key]; ok {
+		if key == "/api/v1/routes/capabilities" {
+			row.Body = capabilitiesOfRecordedRoutes(row.Body)
+		}
 		w.WriteHeader(row.Status)
 		_, _ = w.Write(row.Body)
 		return
 	}
 	http.NotFound(w, r)
+}
+
+// The page refuses a route from another graph, coverage or profile gate than the capabilities it read. The two recordings
+// are renewed separately, so the capabilities take those three identities from the routes that are really served.
+func capabilitiesOfRecordedRoutes(capabilities json.RawMessage) json.RawMessage {
+	var rows []struct {
+		Body struct {
+			Coverage string `json:"coverage_snapshot"`
+			Gate     string `json:"profile_gate"`
+			Routes   []struct {
+				Graph string `json:"graph_release"`
+			}
+		}
+	}
+	raw, _ := os.ReadFile(os.Getenv("MAPS_POOL_DIRECTIONS"))
+	var out map[string]any
+	if json.Unmarshal(raw, &rows) != nil || json.Unmarshal(capabilities, &out) != nil {
+		return nil
+	}
+	for _, row := range rows {
+		if len(row.Body.Routes) > 0 {
+			out["graph_release"], out["coverage_snapshot"], out["profile_gate"] = row.Body.Routes[0].Graph, row.Body.Coverage, row.Body.Gate
+			body, _ := json.Marshal(out)
+			return body
+		}
+	}
+	return nil
 }
