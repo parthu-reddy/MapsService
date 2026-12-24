@@ -1,0 +1,1107 @@
+{
+ "branch": "claude/signed-in-checks-e662c9",
+ "rule": "Only a pass of the original procedure in its original browsers counts. Every report lists each input file and its SHA-256.",
+ "checks": {
+  "P05-T004": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {},
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
+   "not_passed": [
+    "P05-T004 in chromium-desktop"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234130.636801Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P05-T024": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {},
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
+   "not_passed": [
+    "P05-T024 in chromium-desktop"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234130.636801Z/report.json",
+    "test": "skipped",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P05-T029": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {},
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
+   "not_passed": [
+    "P05-T029 in chromium-desktop"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234130.636801Z/report.json",
+    "test": "skipped",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P06-T013": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000759.989917Z/report.json",
+      "report_sha256": "e5f2732d5c0a6065c34fe73b1a338437a0b9f9326e95135e45d73f28b059fcb3",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230715.363863Z/report.json",
+      "report_sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000905.788165Z/report.json",
+      "report_sha256": "6fbb9c52cc10e50d7d5a39757fb57428a30f9563393db5f48e0cad6d57ac763f",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232534.015754Z/report.json",
+      "report_sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001020.357993Z/report.json",
+      "report_sha256": "e66ba6da418ed1c79b2d70302d098c30e598325ec7f0695a8c3ab3aa0b2391fd",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001120.909464Z/report.json",
+      "report_sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001228.711873Z/report.json",
+      "report_sha256": "124375e384a0ba9a976552474e711dd7238d0e9d0ef372b452f22fc54eb7134f",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P06-T018 --journey P06-T027 (one run per browser)",
+   "not_passed": [
+    "original P06-T027 in chromium-android-emulated",
+    "original P06-T027 in webkit-desktop",
+    "original P06-T027 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T223551.815209Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P06-T018": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000759.989917Z/report.json",
+      "report_sha256": "e5f2732d5c0a6065c34fe73b1a338437a0b9f9326e95135e45d73f28b059fcb3",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000905.788165Z/report.json",
+      "report_sha256": "6fbb9c52cc10e50d7d5a39757fb57428a30f9563393db5f48e0cad6d57ac763f",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001020.357993Z/report.json",
+      "report_sha256": "e66ba6da418ed1c79b2d70302d098c30e598325ec7f0695a8c3ab3aa0b2391fd",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001120.909464Z/report.json",
+      "report_sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001228.711873Z/report.json",
+      "report_sha256": "124375e384a0ba9a976552474e711dd7238d0e9d0ef372b452f22fc54eb7134f",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P06-T018 (one run per browser)",
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T223551.815209Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P06-T020": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "command": "MAPS_REVIEW_FILTER_IDENTITY=1 python3 scripts/e2e/review_stack.py run --profile <each of five> --journey P06-T018",
+   "notes": "Filter identity and cache checks included; 1 of 1 in each of the five browsers.",
+   "evidence": [
+    {
+     "report": "evidence/P12/review-stack/20261224T000757.967569Z-journeys/summary.json",
+     "report_sha256": "67e3ef55e45c24e1de8611430b628161da0f15cbd5b2214e1aa9bf766387340d",
+     "inputs": 0,
+     "started_at_utc": null
+    }
+   ]
+  },
+  "P06-T027": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230715.363863Z/report.json",
+      "report_sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232534.015754Z/report.json",
+      "report_sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P06-T027 (one run per browser)",
+   "not_passed": [
+    "original P06-T027 in chromium-android-emulated",
+    "original P06-T027 in webkit-desktop",
+    "original P06-T027 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T223619.489102Z/report.json",
+    "test": "passed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P06-T028": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230715.363863Z/report.json",
+      "report_sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232534.015754Z/report.json",
+      "report_sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P06-T027 (one run per browser)",
+   "not_passed": [
+    "original P06-T027 in chromium-android-emulated",
+    "original P06-T027 in webkit-desktop",
+    "original P06-T027 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T223619.489102Z/report.json",
+    "test": "passed",
+    "run": "failed"
+   },
+   "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P06-T029": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230715.363863Z/report.json",
+      "report_sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232534.015754Z/report.json",
+      "report_sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P06-T027 (one run per browser)",
+   "not_passed": [
+    "original P06-T027 in chromium-android-emulated",
+    "original P06-T027 in webkit-desktop",
+    "original P06-T027 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T223619.489102Z/report.json",
+    "test": "passed",
+    "run": "failed"
+   },
+   "notes": "The one journey covers P06-T027, P06-T028 and P06-T029. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P06-T030": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "command": "python3 scripts/releasepool/browser.py --workspace --grep \"expired workspace\"",
+   "notes": "5 of 5.",
+   "evidence": [
+    {
+     "report": "evidence/P13/pool-browser/20261223T235857.360732Z/report.json",
+     "report_sha256": "173aab137f10b347cb6afc597da167961f0c5e92f3f82684cb62f53563472c1e",
+     "inputs": 673,
+     "started_at_utc": "2026-12-23T23:58:57.363922+00:00"
+    }
+   ]
+  },
+  "P08-T032": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {},
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
+   "not_passed": [
+    "P08-T032 in chromium-desktop"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234130.636801Z/report.json",
+    "test": "skipped",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P08-T033": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {},
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
+   "not_passed": [
+    "P08-T033 in chromium-desktop"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234130.636801Z/report.json",
+    "test": "skipped",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P08-T036": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {},
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original (P05-T0(04|24|29)|P08-T0(32|33|36)|P05-T029)'",
+   "not_passed": [
+    "P08-T036 in chromium-desktop"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234130.636801Z/report.json",
+    "test": "skipped",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P10-T025": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001400.863795Z/report.json",
+      "report_sha256": "3292eb24785fbcfeaac29f8e8cc5f0684f2fed24b854b9082a59e60767370f43",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original P10-T025'",
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T230343.307482Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "With an owned publisher: review_stack.py publisher. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P11-T007": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T231012.768790Z/report.json",
+      "report_sha256": "2881c57e6b694418ab2a5c4dd36fed3a1423575f6d96001e53c203fa63135f66",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T233047.952459Z/report.json",
+      "report_sha256": "805ddcc0aa98d114f3b5524cfaf85672d7f876df7925308edbd5e5dcc8b3cb27",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P11-T007 (one run per browser)",
+   "not_passed": [
+    "original P11-T007 in chromium-android-emulated",
+    "original P11-T007 in webkit-desktop",
+    "original P11-T007 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "webkit-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T235038.405783Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P11-T011": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230251.033590Z/report.json",
+      "report_sha256": "678691de27318f336a463827c4fe6d1cce1db3b344c670c1b05f320ff82285e5",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original XC-T001|original P11-T011'",
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T224845.514723Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P11-T025": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "command": "python3 scripts/releasecomposition/probe.py --workspace --search-skew --reuse-skew-inputs evidence/P13/release-composition-runs/20261223T225748.202130Z/report.json --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
+   "notes": "The original Martin image is not on this Mac, so the current pinned one stands in (--stand-in); the graph comes from a sealed directions run. The original --reuse-skew-inputs report no longer exists; the indexes were built tonight by 20261223T225748.202130Z. First failures kept: 20261223T225748.202130Z, 20261223T231444.803715Z, 20261223T233917.545488Z.",
+   "evidence": [
+    {
+     "report": "evidence/P13/release-composition-runs/20261224T000150.515650Z/report.json",
+     "report_sha256": "c03366e866e6984eca5fedf2f6d4508122a1379ba8a08ee5e5a66960ef1ec096",
+     "inputs": 727,
+     "started_at_utc": "2026-12-24T00:01:50.521948+00:00"
+    }
+   ]
+  },
+  "P12-T002": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T225138.009127Z/report.json",
+      "report_sha256": "3add3306d7a1abf10742a006f94b9e1cf3a4506a969127d0ca791f8007d1a1d5",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232642.227802Z/report.json",
+      "report_sha256": "6b8387bf0fbad161d344a799d32c6b585724256c21c4724b6454f88d67f47218",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T234701.557138Z/report.json",
+      "report_sha256": "3dd96b1783d201fe4a70e5816115c00d06a3b322484eee92480b57bb41cca631",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T002 (one run per browser)",
+   "not_passed": [
+    "original P12-T002 in chromium-android-emulated",
+    "original P12-T002 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T223747.181182Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P12-T003": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230415.041457Z/report.json",
+      "report_sha256": "4b9b12eacf96ecd9a71403299c12aab4561bd6ff515a80138252c3271f13d263",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232100.940869Z/report.json",
+      "report_sha256": "fe75c9ff9d507c872ef705ba8b301de89e84322650d8cf784fde5de982c9255c",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T234220.466653Z/report.json",
+      "report_sha256": "6e392c1f93ef87468bbf8b951b0556717e131662df1f57d9f0159ce048aec526",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001515.973656Z/report.json",
+      "report_sha256": "609b4d95e0c269ab26f854811e73ab4d4d0e10a8b0b177cfc763589a67d1031f",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T003 (one run per browser)",
+   "not_passed": [
+    "original P12-T003 in webkit-ios-emulated"
+   ],
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P12-T004": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230527.591338Z/report.json",
+      "report_sha256": "2539247860dab1d039822b2d57c89679802b7889c5689130dd726c264a64eeae",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232222.652904Z/report.json",
+      "report_sha256": "a6b657c704d34ab17898aa4e61668587b70f6b0b1acfd835a01007c3396b20b5",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey P12-T004 (one run per browser)",
+   "not_passed": [
+    "original P12-T004 in chromium-android-emulated",
+    "original P12-T004 in webkit-desktop",
+    "original P12-T004 in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "webkit-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234330.951851Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P12-T025": {
+   "status": "blocked",
+   "browsers": [],
+   "command": "python3 scripts/testing/review_browser_failover.py \u2026",
+   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: workflow, map assets, compatibility, area identity, failover and cache runs, and a full local CI report (evidence/P03/ci-runs, 14 commands). Run it after the parent session records its suites.",
+   "evidence": []
+  },
+  "P12-T029": {
+   "status": "left",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230415.041457Z/report.json",
+      "report_sha256": "4b9b12eacf96ecd9a71403299c12aab4561bd6ff515a80138252c3271f13d263",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230527.591338Z/report.json",
+      "report_sha256": "2539247860dab1d039822b2d57c89679802b7889c5689130dd726c264a64eeae",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000759.989917Z/report.json",
+      "report_sha256": "e5f2732d5c0a6065c34fe73b1a338437a0b9f9326e95135e45d73f28b059fcb3",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230715.363863Z/report.json",
+      "report_sha256": "a97bf2d1e4ec506d357bfeea3bfb9c4a39c3d0191260969fcf67f7b84a9a2dcd",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T225138.009127Z/report.json",
+      "report_sha256": "3add3306d7a1abf10742a006f94b9e1cf3a4506a969127d0ca791f8007d1a1d5",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230948.575709Z/report.json",
+      "report_sha256": "ae87f4cc8f9ecdb55c214eebac6ba10e25011db333bc439bf0dbf1db7f53b311",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T231012.768790Z/report.json",
+      "report_sha256": "2881c57e6b694418ab2a5c4dd36fed3a1423575f6d96001e53c203fa63135f66",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T231043.910242Z/report.json",
+      "report_sha256": "01b636f2fae461f42547158d7963abcb78a4d279eec74e4ecfde2e89771c9432",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T231105.221240Z/report.json",
+      "report_sha256": "42eced915c9f1cec9549f1e1e7cadf22c03bbe4f62b5563d292adcd79284aa37",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000531.122184Z/report.json",
+      "report_sha256": "3c5b15cc2d6750ca3c50ef1b58cb56c8476d0b7df04484e61c058d5894674798",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T231227.010529Z/report.json",
+      "report_sha256": "b382b83821bc09d29870edd122e8cea6d8aa9fb3c488622ee6fbdf99eef8a26e",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "firefox-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232100.940869Z/report.json",
+      "report_sha256": "fe75c9ff9d507c872ef705ba8b301de89e84322650d8cf784fde5de982c9255c",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232222.652904Z/report.json",
+      "report_sha256": "a6b657c704d34ab17898aa4e61668587b70f6b0b1acfd835a01007c3396b20b5",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T000905.788165Z/report.json",
+      "report_sha256": "6fbb9c52cc10e50d7d5a39757fb57428a30f9563393db5f48e0cad6d57ac763f",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232534.015754Z/report.json",
+      "report_sha256": "583d63996ced92aaad0c521affb274615959eefca7c2c91b8a7503056d38e6fe",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232642.227802Z/report.json",
+      "report_sha256": "6b8387bf0fbad161d344a799d32c6b585724256c21c4724b6454f88d67f47218",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T232841.791516Z/report.json",
+      "report_sha256": "b4b64f01cd3a49d11a6e01bdd351233a4a23b3dd8d7c5bfee8d77fd936d1e21d",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T233004.850465Z/report.json",
+      "report_sha256": "dedac18b728144bb8c2088c3090a8d00412cbbed33c0aced3918d0efcf456361",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T233047.952459Z/report.json",
+      "report_sha256": "805ddcc0aa98d114f3b5524cfaf85672d7f876df7925308edbd5e5dcc8b3cb27",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T233138.815061Z/report.json",
+      "report_sha256": "5d0efb1833154b2c3e9f5d1079cdffe813e9c50e90c112256a09cdf316a4be18",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T233219.430140Z/report.json",
+      "report_sha256": "ac784e3adee9e76a455209ad9c97582bc457eb7d49c0ad666411b18a997563c4",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T233251.061668Z/report.json",
+      "report_sha256": "b77b2ae3b19e114673d459f4357aeccee8c2dd42218b52c610cbc76782fe3a89",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T234220.466653Z/report.json",
+      "report_sha256": "6e392c1f93ef87468bbf8b951b0556717e131662df1f57d9f0159ce048aec526",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001020.357993Z/report.json",
+      "report_sha256": "e66ba6da418ed1c79b2d70302d098c30e598325ec7f0695a8c3ab3aa0b2391fd",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T234701.557138Z/report.json",
+      "report_sha256": "3dd96b1783d201fe4a70e5816115c00d06a3b322484eee92480b57bb41cca631",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T234857.702730Z/report.json",
+      "report_sha256": "7e9a367dcb8739af8a2f9a14ad980e5fff7c04f9f79e876ff151273eaf15f97c",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T235004.158628Z/report.json",
+      "report_sha256": "9fcc6ce7cde5463d82f5ac14c87cc8f70a6004062824c6be05de828feda740d0",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T235120.629550Z/report.json",
+      "report_sha256": "b435f08aa4da5081f04e064b86549f322e83ca89753d072cd27ce02c829443d7",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T235141.107676Z/report.json",
+      "report_sha256": "18345a4e0f6885818567d1df62ddd13f688e75f837e7e8cfb72eaa2d2d92e1a2",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T235155.538275Z/report.json",
+      "report_sha256": "4b8bd78d0a687223beb2f82acf42eb573e492c441d5d51d7352f3d164bfca753",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T235300.023194Z/report.json",
+      "report_sha256": "cff04a8f99b7efc4cb8ae946cbeef34bfb8cb8bd27be99137c195bd232a62a55",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "chromium-android-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001515.973656Z/report.json",
+      "report_sha256": "609b4d95e0c269ab26f854811e73ab4d4d0e10a8b0b177cfc763589a67d1031f",
+      "inputs": 196,
+      "started_at_utc": null
+     },
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001120.909464Z/report.json",
+      "report_sha256": "03229bee05ce473f7948998f41ff566616e7265ed1d97ece0ea87d5f6c076e43",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ],
+    "webkit-ios-emulated": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001228.711873Z/report.json",
+      "report_sha256": "124375e384a0ba9a976552474e711dd7238d0e9d0ef372b452f22fc54eb7134f",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/review_stack.py run --profile PROFILE --journey (every journey) (one run per browser)",
+   "not_passed": [
+    "original P06-T027 in chromium-android-emulated",
+    "original P06-T027 in webkit-desktop",
+    "original P06-T027 in webkit-ios-emulated",
+    "original P07-T034 in chromium-android-emulated",
+    "original P07-T034 in webkit-ios-emulated",
+    "original P11-T007 in chromium-android-emulated",
+    "original P11-T007 in webkit-desktop",
+    "original P11-T007 in webkit-ios-emulated",
+    "original P12-T002 in chromium-android-emulated",
+    "original P12-T002 in webkit-ios-emulated",
+    "original P12-T003 in webkit-ios-emulated",
+    "original P12-T004 in chromium-android-emulated",
+    "original P12-T004 in webkit-desktop",
+    "original P12-T004 in webkit-ios-emulated",
+    "original P15-T004 browser refuses in chromium-android-emulated",
+    "original P15-T004 browser refuses in webkit-ios-emulated",
+    "original P15-T016 in chromium-android-emulated",
+    "original P15-T016 in firefox-desktop",
+    "original P15-T016 in webkit-ios-emulated",
+    "real Java sign-in saves and reloads in chromium-android-emulated",
+    "real Java sign-in saves and reloads in chromium-desktop",
+    "real Java sign-in saves and reloads in webkit-ios-emulated",
+    "real native directions save exact in chromium-android-emulated",
+    "real native directions save exact in webkit-ios-emulated",
+    "real sign-in and sign-out hold in chromium-android-emulated",
+    "real sign-in and sign-out hold in webkit-ios-emulated"
+   ],
+   "first_failure": {
+    "browser": "webkit-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T234330.951851Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "All twelve review journeys. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "P13-T013": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "command": "python3 scripts/releasepool/browser.py ; python3 scripts/releasepool/browser.py --base /maps-service/",
+   "notes": "Root and /maps-service/, 10 of 10 each. First failures kept: 20261223T224228.017437Z, 20261223T224713.096143Z, 20261223T225252.046526Z, 20261223T231801.252880Z.",
+   "evidence": [
+    {
+     "report": "evidence/P13/pool-browser/20261223T230133.917096Z/report.json",
+     "report_sha256": "e1a227ca5d8a7bf1c24f60f5193c8a4dae7c8ef13f9b427210cef11497a152af",
+     "inputs": 673,
+     "started_at_utc": "2026-12-23T23:01:33.917626+00:00"
+    },
+    {
+     "report": "evidence/P13/pool-browser/20261224T000031.446574Z/report.json",
+     "report_sha256": "3a4d3866f027d334eb2efe5d399d718cd865abed1d2fd6f6dbe17fda74a659b9",
+     "inputs": 673,
+     "started_at_utc": "2026-12-24T00:00:31.447552+00:00"
+    }
+   ]
+  },
+  "P13-T015": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "command": "python3 scripts/releasecomposition/probe.py --workspace --search-skew --reuse-skew-inputs evidence/P13/release-composition-runs/20261223T225748.202130Z/report.json --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
+   "notes": "The original Martin image is not on this Mac, so the current pinned one stands in (--stand-in); the graph comes from a sealed directions run. The original --reuse-skew-inputs report no longer exists; the indexes were built tonight by 20261223T225748.202130Z. First failures kept: 20261223T225748.202130Z, 20261223T231444.803715Z, 20261223T233917.545488Z.",
+   "evidence": [
+    {
+     "report": "evidence/P13/release-composition-runs/20261224T000150.515650Z/report.json",
+     "report_sha256": "c03366e866e6984eca5fedf2f6d4508122a1379ba8a08ee5e5a66960ef1ec096",
+     "inputs": 727,
+     "started_at_utc": "2026-12-24T00:01:50.521948+00:00"
+    }
+   ]
+  },
+  "P14-T014": {
+   "status": "blocked",
+   "browsers": [],
+   "command": "python3 scripts/testing/review_browser_failover.py \u2026",
+   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: workflow, map assets, compatibility, area identity, failover and cache runs, and a full local CI report (evidence/P03/ci-runs, 14 commands). Run it after the parent session records its suites.",
+   "evidence": []
+  },
+  "P14-T016": {
+   "status": "blocked",
+   "browsers": [],
+   "command": "python3 scripts/testing/review_cache_session.py \u2026",
+   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: cache run, workflow runs (two browser and two selection), and a full local CI report.",
+   "evidence": []
+  },
+  "P15-T006": {
+   "status": "blocked",
+   "browsers": [],
+   "command": "python3 scripts/testing/review_search_and_compression.py \u2026",
+   "blocked": "A review of fresh reports, not a browser run. Needed on today's code and not present: search page, area revision (compression), cache, outbox contract and ingestion runs, a security-surface inventory, and a full local CI report.",
+   "evidence": []
+  },
+  "P15-T018": {
+   "status": "failed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "command": "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
+   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']",
+   "evidence": [
+    {
+     "report": "evidence/P13/release-composition-runs/20261223T235522.642649Z/report.json",
+     "report_sha256": "9875859bee1223ce51c838dbbd30b15f74c48b711308af875b1e34cbd3ade0b9",
+     "inputs": 679,
+     "started_at_utc": "2026-12-23T23:55:22.652063+00:00"
+    },
+    {
+     "report": "evidence/P13/release-composition-runs/20261224T000545.174568Z/report.json",
+     "report_sha256": "37bf6452946006abf14dd90021762e3c2040328c27316f9137f3c046303fb115",
+     "inputs": 679,
+     "started_at_utc": "2026-12-24T00:05:45.184388+00:00"
+    }
+   ]
+  },
+  "P15-T019": {
+   "status": "failed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "command": "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery --project chromium-desktop --directions-run 20261223T083635.005181Z --stand-in martin=<current pinned image>",
+   "blocked": "No complete run yet: 20261223T235522.642649Z ['ValueError: native workspace readiness deadline']; 20261224T000545.174568Z ['ValueError: native workspace exited before ready']",
+   "evidence": [
+    {
+     "report": "evidence/P13/release-composition-runs/20261223T235522.642649Z/report.json",
+     "report_sha256": "9875859bee1223ce51c838dbbd30b15f74c48b711308af875b1e34cbd3ade0b9",
+     "inputs": 679,
+     "started_at_utc": "2026-12-23T23:55:22.652063+00:00"
+    },
+    {
+     "report": "evidence/P13/release-composition-runs/20261224T000545.174568Z/report.json",
+     "report_sha256": "37bf6452946006abf14dd90021762e3c2040328c27316f9137f3c046303fb115",
+     "inputs": 679,
+     "started_at_utc": "2026-12-24T00:05:45.184388+00:00"
+    }
+   ]
+  },
+  "XC-T001": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261223T230251.033590Z/report.json",
+      "report_sha256": "678691de27318f336a463827c4fe6d1cce1db3b344c670c1b05f320ff82285e5",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original XC-T001|original P11-T011'",
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T224845.514723Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "Two gateways and two Maps edges: review_stack.py replicas. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  },
+  "XC-T014": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop",
+    "firefox-desktop",
+    "webkit-desktop",
+    "chromium-android-emulated",
+    "webkit-ios-emulated"
+   ],
+   "command": "python3 scripts/releasepool/browser.py ; python3 scripts/releasepool/browser.py --base /maps-service/",
+   "notes": "Root and /maps-service/, 10 of 10 each. First failures kept: 20261223T224228.017437Z, 20261223T224713.096143Z, 20261223T225252.046526Z, 20261223T231801.252880Z.",
+   "evidence": [
+    {
+     "report": "evidence/P13/pool-browser/20261223T230133.917096Z/report.json",
+     "report_sha256": "e1a227ca5d8a7bf1c24f60f5193c8a4dae7c8ef13f9b427210cef11497a152af",
+     "inputs": 673,
+     "started_at_utc": "2026-12-23T23:01:33.917626+00:00"
+    },
+    {
+     "report": "evidence/P13/pool-browser/20261224T000031.446574Z/report.json",
+     "report_sha256": "3a4d3866f027d334eb2efe5d399d718cd865abed1d2fd6f6dbe17fda74a659b9",
+     "inputs": 673,
+     "started_at_utc": "2026-12-24T00:00:31.447552+00:00"
+    }
+   ]
+  },
+  "XC-T022": {
+   "status": "passed",
+   "browsers": [
+    "chromium-desktop"
+   ],
+   "evidence": {
+    "chromium-desktop": [
+     {
+      "report": "evidence/integration/java-identity/browser/20261224T001338.145432Z/report.json",
+      "report_sha256": "2c7c055ee926dee307e03b5edafff5bc37095108060e0cb34aad01068528eabf",
+      "inputs": 196,
+      "started_at_utc": null
+     }
+    ]
+   },
+   "command": "MAPS_E2E_ANGLE=metal MAPS_LIVE_COMPOSE_PROJECT=maps-review-signedin python3 scripts/e2e/maps_session.py --live-stack --origin https://localhost:8447 --project chromium-desktop --grep 'original XC-T022'",
+   "first_failure": {
+    "browser": "chromium-desktop",
+    "report": "evidence/integration/java-identity/browser/20261223T225742.928884Z/report.json",
+    "test": "failed",
+    "run": "failed"
+   },
+   "notes": "With the fetch canary: review_stack.py canary. Three images of the review stack are stand-ins built from what is already on this Mac (gateway, Caddy front door, search), because pulls were not allowed: this proves the application's behaviour, not the published images' system packages."
+  }
+ }
+}

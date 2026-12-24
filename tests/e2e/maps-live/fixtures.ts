@@ -179,7 +179,7 @@ export async function openTool(page:Page,tool:'Areas'|'Road notes'|'Compare'|'An
  const button=page.getByRole('toolbar',{name:'Studio tools',exact:true}).getByRole('button',{name:tool,exact:true});
  await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
 }
-export async function openAreaStudio(page:Page){await openTool(page,'Areas');await page.getByRole('button',{name:'Open area studio',exact:true}).click();}
+export async function openAreaStudio(page:Page){await openTool(page,'Areas');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Close area studio',exact:true})).toBeVisible({timeout:15000});}
 export async function openRoadSelector(page:Page){await openTool(page,'Road notes');await page.getByRole('button',{name:'Open road selector',exact:true}).click();}
 /** Two stops on the synthetic roads. The route calculates itself once both are known. */
 export async function calculateRoute(page:Page){
