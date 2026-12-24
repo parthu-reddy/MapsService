@@ -10,6 +10,13 @@
         "sh",
         "/install-secrets.sh"
       ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
       "volumes": [
         "${MAPS_REPO_ROOT:?repository path required}/deploy/install-secrets.sh:/install-secrets.sh:ro",
         "${MAPS_RUNTIME_DIR:?runtime directory required}/private:/source:ro",

@@ -103,6 +103,14 @@ class Server(unittest.TestCase):
 
 
 class Schedule(unittest.TestCase):
+    def test_every_service_writes_a_log_the_job_can_limit(self):
+        """The server's Docker writes another kind of log by default, which the job refuses: one service without the setting
+        stops it for all. On 25 December 2026 that was secrets-init, seen on the server before the first ship of the job."""
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertEqual(set(services), stack.expected_services())
+        self.assertEqual({name: s.get('logging') for name, s in services.items()},
+                         dict.fromkeys(services, {'driver': 'json-file', 'options': {'max-size': '5m', 'max-file': '2'}}))
+
     def test_the_limit_is_the_adopted_one_and_reaches_the_server(self):
         self.assertEqual(CONFIG['service_log_days'], 14)
         files = stack.log_files(CONFIG)
