@@ -40,6 +40,9 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
 
 - Ship the edge first, and take T0 after that. The new edge begins the journal's register, and the journal covers changes from then on.
   Backups from before it can only be reopened with an approval.
+- `python3 scripts/recovery/live_check.py` reads, and changes nothing: the edge's mode, restarts and log, whether every journal file agrees with
+  the register, and `ready_for_recovery_run`. That is yes when neither permission ledger's newest change is older than the register; an empty
+  ledger is fine.
 
 ## Limits to know
 
