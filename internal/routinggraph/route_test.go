@@ -110,7 +110,12 @@ func TestRouteNativeFaultsPinningCancellationAndRecovery(t *testing.T) {
 	l, _ := p.Pin("")
 	for _, m := range []int32{0, 1, 2, 3, 4, 5, 7, 0} {
 		mode.Store(m)
-		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		// Only the stalled engine (5) is about time; a short limit elsewhere lets a busy machine turn an answer into an outage.
+		limit := 5 * time.Second
+		if m == 5 {
+			limit = 100 * time.Millisecond
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), limit)
 		v, e := l.RouteAuto(ctx, routePoints)
 		cancel()
 		if (e == nil) != (m == 0) {

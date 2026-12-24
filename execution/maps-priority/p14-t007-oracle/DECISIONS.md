@@ -287,3 +287,84 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     - either accept the co-located generator's rare late drops as a stated limitation of the procedure, or give the
       generator more CPU or a separate host (H28-GEN).
     - A new run of record needs both decided first.
+- **S23. The two points S22 left open, settled 24 December 2026, before any new run.** The user's instruction of 24 December
+  (relayed by the starting session) is to complete the procedures that were kept pending for their long run time. That is
+  the go-ahead for a new run of record. No original assertion, rate, duration or limit changes.
+  - **Generator CPU: 1 CPU a shard, was 0.3 (`SOAK_PLACEMENT`).** Read again from run 20261217T081025Z's retained rows and
+    per-second samples:
+    - All six late offers fell in four short episodes (254-313 ms late against the 250 ms limit). In each one the shard
+      had just spent its quota: 8-11 throttled periods in a second, 0.70-1.18 s of throttled thread time a second.
+    - The host had idle time in those same seconds (busy 0.86-0.91), and steal was 1-3 ticks. So the quota caused the
+      lateness, not a full host.
+    - A shard uses 0.13 core at the median and 0.32 at most, so the higher cap changes when it may run, not how much it
+      uses. P14-T017 runs with the same cap (`DRILL_PLACEMENT`).
+    - `max_lag_ms` stays 250 and a dropped offer still fails the run.
+  - **Database shmem is judged against the memory Postgres reserves (validation.md item 9).** Read live on 24 December:
+    `shared_buffers` 128 MB, `shared_memory_size` 150 MB, `dynamic_shared_memory_type` posix, 1.0 MiB used in `/dev/shm`.
+    - Postgres reserves the 150 MB once, at start, and cannot enlarge it. The first run's 47 to 107 MiB was that
+      reservation being touched for the first time.
+    - The series is bounded only while its maximum is at most 150 + 8 MiB and every sample of the run itself reports the
+      150 MiB reservation. Otherwise S11's rule judges it. No other series is exempt.
+    - The sampler now records `shared_memory_bytes`. Tests were seen failing first, and mutations
+      `reservation_cap_ignored` and `reservation_not_read_from_the_run` are killed.
+  - **The live release differs from the first run's** (proxy admission, one Valhalla replica, larger Martin and release
+    limits, the new search data). One bounded calibration on it comes first. The soak starts only if that calibration
+    passes every scaled gate.
+  - **Run of record:** the first `soak` stage started after the commit that holds this note, whatever its result (S3).
+- **S24. Calibration on the live release, run 20261223T223717Z (24 December 2026, 600 s bounded): every scaled gate holds.**
+  - 138,600 offers: all 2xx and correct, 0 dropped, 0 lost writes, cleanup left 0. All controller assertions held.
+  - The generator's worst event-loop delay was 28-39 ms a shard, against 290 ms in calibration 3 at 0.3 CPU. The shards
+    together used 0.34 core on average.
+  - Host busy 52% on average. Tiles p95 18 ms, short routes 203 ms, place search 178 ms: all inside their targets.
+  - The soak of record starts next, from the commit that holds this note.
+- **S25. The second run of record is 20261223T225301Z, started from commit b0ae51b2d (24 December 2026).**
+  - Load from 04:26:07 to 12:26:37 IST, then the read-back. `validation.md` SHA-256 starts 837f610b8261, as committed.
+  - Before the start: no other run or drill on the server, 19.9 GB memory and 37 GB disk free, every service healthy.
+  - At 120 s: 26,421 offers, 0 dropped, 0 failed, worst event-loop delay 32 ms.
+  - The stage has parent process 1, its own session and no terminal on the server, so it continues without the Mac. The
+    controller also runs on the Mac (log `evidence/P14/P14-T007/controller-logs/soak-20261224.log`) and collects by itself
+    if the Mac stays awake. Otherwise follow [COLLECT.md](COLLECT.md).
+  - The server's own package update runs at about 12:01 IST, inside the window. Docker's packages are held, so it should
+    not restart containers. If latency rises then, look there first.
+  - Watch: Valhalla's anonymous memory moved between 1,415 and 1,703 MiB in the calibration, against a 2,048 MiB limit.
+- **S26. The second run of record, 20261223T225301Z, passed all 15 gates (judged 24 December 2026, 13:08 IST).**
+  - Judged with `record.py 20261223T225301Z --check`: verdict `passed`, `failing_gates` empty. The ledger is not written yet; its
+    owner does that (HANDOVER.md). The output is kept in `evidence/P14/P14-T007/controller-logs/record-check-20261224.txt`.
+  - **Interruption, one, which the rules allow:** the Mac slept with its lid closed (11:03 to 11:37 IST) and then had a kernel panic at
+    about 11:40 (storage driver timeout), which ended the controller. The stage had ended on the server when the single `--resume` first
+    asked, at 12:35. Recorded as `ControllerStopped`. Six earlier polls failed to reach the server; the server's own samples have no
+    gap over 1.3 s (per second) or 60.2 s (per minute).
+
+  | Gate | Result |
+  |---|---|
+  | 1 workload and mix | Held |
+  | 2 full window covered | 6,342,600 offers, 25 actors, 24,553 fast and 479 slow samples, 0 sampler errors |
+  | 3 no dropped iterations | 0 unsent (6 in the first run) |
+  | 4 no incorrect 2xx | 0 |
+  | 5 no unexpected 4xx | 0 |
+  | 6 no 429 | 0 |
+  | 7 unanswered fraction | 0 for tiles and for dynamic requests |
+  | 8 latency, full window and every hour | Every exercised target met. p95/p99 ms: tiles 16/35, short routes 191/291 (target 300/800), place search 174/214, postal neighbours 29/48. Long routes and immutable tile hits were not measured |
+  | 9 no unexplained growth | 120 series, all bounded |
+  | 10 no recurring failure | None |
+  | 11 ACL probes | 2,877 of 2,877 refused as expected |
+  | 12 no acknowledged write lost | 19,242 read back, 0 lost, 0 uncertain (205 refused read-back attempts were retried) |
+  | 13 sessions | 39 sign-ins a shard, at most 5 an hour, 0 failed passes, largest gap 165.3 s |
+  | 14 cleanup and release unchanged | 19,242 rows deleted, 0 left in every class; same release and containers |
+  | 15 geography | 20 tile cities, 20 route cities, 14 search places, 23 postal circles |
+
+  - **Database shmem** peaked at 109 MiB, under the 158 MiB bound fixed in S23. Database growth was 2,554 bytes a write, against 5,120.
+  - **Watch: Valhalla's memory still rises slowly. The gate holds, but this is not proof that it levels off.** Hourly medians of
+    its anonymous memory: 1,685, 1,778, 1,784, 1,790, 1,796, 1,801, 1,807, 1,813 MiB; peak 1,858 of 2,048 MiB. From hour 2 to 8 it
+    grew 34 MiB, under the gate's 102 MiB tolerance, so only the projection half of the rule is exceeded. If the 5.8 MiB an hour
+    continued under this load, the median would reach the limit after about 40 more hours. The cause is not known, and eight hours
+    cannot show whether it stops.
+  - **Site after the run (13:08 IST, read-only):** `status` and `images` all ok; 36 `verify` checks ok; postal, routing and search available.
+    `sign_in_shape` was not run: it needs a phone number. `stack.py verify` itself cannot run in this worktree, because it
+    rebuilds `.tools/deploy/oracle-staging/public-maps`, which is a link here; it refused and changed nothing. Its own check functions were
+    run with a scratch runtime folder instead, so there is no verify receipt.
+  - **Scope:** the small-pilot mix (about 220 requests a second) for eight hours. It proves no capacity, longer horizon or P14-T004.
+- **S27. The recorder's input list named a test file that no longer exists (24 December 2026).** Commit `14b9190f1` split
+  `p14-load.test.mjs`; the recorder now names `p14-t007.test.mjs` and `p14-fixture.mjs`, and a unit test checks that every named input
+  exists. The first recording attempt stopped there after writing only the report, which was restored before the next attempt. The list
+  only fingerprints files: no gate, limit or row changed, and all 15 gates were derived again with the same result.

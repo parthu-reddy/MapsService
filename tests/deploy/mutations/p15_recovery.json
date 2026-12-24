@@ -107,7 +107,7 @@
   {
     "name": "edge_mode_unchecked",
     "file": "scripts/recovery/staging_restore.py",
-    "old": "values.get('edge_mode', '') == ('fenced' if mode == 'fenced' else '')",
+    "old": "values.get('edge_mode', '') == ('' if mode == 'normal' else 'fenced')",
     "new": "True",
     "command": [
       "python3",
@@ -210,10 +210,10 @@
     "expect": "test_each_defect_fails_its_own_gate"
   },
   {
-    "name": "sessions_judged_without_expiry",
+    "name": "sessions_judged_without_the_restore_check",
     "file": "execution/maps-priority/p15-recovery-oracle/record.py",
-    "old": "ok = not session['authenticated'] and reopened >= incident + policy['absolute_expiry_s']",
-    "new": "ok = not session['authenticated']",
+    "old": "restore['checks'].get('old_credentials_ended') is True and not session['authenticated']",
+    "new": "not session['authenticated']",
     "command": [
       "python3",
       "-m",
@@ -240,21 +240,6 @@
     "expect": "test_each_defect_fails_its_own_gate"
   },
   {
-    "name": "reapproval_claimed",
-    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
-    "old": "gates['variant_b_administrator_reapproval'] = gate(\n        'blocked'",
-    "new": "gates['variant_b_administrator_reapproval'] = gate(\n        'pass'",
-    "command": [
-      "python3",
-      "-m",
-      "unittest",
-      "tests.deploy.test_staging_restore",
-      "tests.deploy.test_p15_recovery_record",
-      "tests.deploy.test_edge_drill"
-    ],
-    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
-  },
-  {
     "name": "objectives_assumed",
     "file": "execution/maps-priority/p15-recovery-oracle/record.py",
     "old": "gates['rpo_rto'] = gate('blocked'",
@@ -267,7 +252,7 @@
       "tests.deploy.test_p15_recovery_record",
       "tests.deploy.test_edge_drill"
     ],
-    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+    "expect": "test_a_clean_run_is_blocked_only_by_unadopted_objectives"
   },
   {
     "name": "repeated_step_allowed",
@@ -407,8 +392,8 @@
   {
     "name": "journal_in_distroless_edge_image",
     "file": "scripts/recovery/staging_restore.py",
-    "old": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))",
-    "new": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))",
+    "old": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-aside-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))",
+    "new": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-aside-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))",
     "command": [
       "python3",
       "-m",
@@ -477,7 +462,7 @@
       "tests.deploy.test_p15_recovery_record",
       "tests.deploy.test_edge_drill"
     ],
-    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+    "expect": "test_a_clean_run_is_blocked_only_by_unadopted_objectives"
   },
   {
     "name": "failed_gate_reads_as_met",
@@ -493,5 +478,20 @@
       "tests.deploy.test_edge_drill"
     ],
     "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "old_sessions_kept",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "DELETE FROM platform.browser_identity_relays;\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_restored_sessions_and_worker_credentials_end_before_any_service_starts"
   }
 ]

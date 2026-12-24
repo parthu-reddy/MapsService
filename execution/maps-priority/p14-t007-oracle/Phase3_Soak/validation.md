@@ -53,6 +53,11 @@ Anything else is refused: a shorter run cannot be labelled an eight-hour soak.
      - the hour-8 median exceeds the hour-2 median by more than max(32 MiB, 5% of the container's limit);
      - the hour-8 median plus the Theil-Sen slope (per hour, over 10-minute medians from hour 2 onward), projected to
        168 h, exceeds 90% of the limit.
+     - **The database's shmem** (S23, fixed 24 Dec 2026 before the second run of record) is judged against the cap Postgres
+       enforces: it reserves its main shared memory once, at start, and cannot enlarge it. The series is bounded when its
+       maximum in the window is at most 150 MiB (`shared_memory_size`) + 8 MiB for dynamic segments, and every sample
+       reports `shared_memory_bytes` = 150 MiB. If either fails, the two conditions above judge it. No other series is
+       exempt.
    - **bounded** is growth when the second half's 95th percentile exceeds the first half's, or the hour-8 median exceeds
      the hour-2 median, by more than max(m, ⌈10% of the first half's 95th percentile⌉). Nearest-rank percentiles are used,
      so a one-sample spike is not growth. The minimum m per series:

@@ -2,7 +2,8 @@ import {test as base,expect,type Page,type Locator} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {mapPoint,projection} from '../areas/drawing';
-import {backButton,chooseStyle,freeCentre,openLevel,opener,sheet,title,type Level,contextLoss,rebuildMap} from '../shell';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
+import {backButton,chooseStyle,freeCentre,openLevel,openPIN,opener,searchField,searchFor,sheet,stopField,title,type Level,typeStop,contextLoss,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const paths=JSON.parse(await fs.readFile(new URL('../../fixtures/savedroutes/native-directions.json',import.meta.url),'utf8'));
 const recorded=paths.find((p:any)=>p.status===200&&p.request.profile==='car'&&p.request.locations.length===2);
@@ -21,14 +22,17 @@ async function activate(p:Page,target:Locator){await tabTo(p,target);await p.key
 async function type(p:Page,target:Locator,value:string){await tabTo(p,target);await p.keyboard.press('ControlOrMeta+A');await p.keyboard.insertText(value);}
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 const area={format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Keyboard area',attributes:{exact:'0.12345678901234567890',feedback:'text, not colour'},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}};
-/** A level, by pointer or by keyboard alone. Studio is opened from the home level, which Back leads to. */
-async function reach(p:Page,level:Exclude<Level,'home'>,keyboard:boolean){
+/** A level, by pointer or by keyboard alone. Studio is opened from the account level, and that from the home level, which Back leads to. */
+async function reach(p:Page,level:Exclude<Level,'home'|'pin-code'>,keyboard:boolean){
  if(!keyboard)return openLevel(p,level);
  if(level==='studio')while(await title(p).textContent()!=='Explore'){const before=await title(p).textContent();await activate(p,backButton(p));await expect(title(p)).not.toHaveText(before!);}
+ if(level==='studio'){await activate(p,opener(p,'account'));await expect(title(p)).toHaveText('Your account');}
  await activate(p,opener(p,level));
 }
 /** Every level a visitor can open from a control: the old page showed all of their panels at once. */
 const LEVELS=['home','results','directions','layers','pin-code','studio','account'] as const;
+/** The PIN level shows by a search for its code; the others by their own control. */
+const show=(p:Page,level:typeof LEVELS[number])=>level==='pin-code'?openPIN(p,'123456'):openLevel(p,level);
 /** A level's own content in the sheet. The map controls, the search pill and the sheet's header are on screen at every level,
  * so only what is found in here shows that the level itself was looked at. */
 const content=(p:Page,level:typeof LEVELS[number])=>sheet(p).locator(`[data-level="${level}"]`);
@@ -41,18 +45,20 @@ async function importArea(p:Page,keyboard=false){
 const directionsURL=/\/(api\/v1\/routes|graph)\/directions$/;
 const fulfillRecorded=(r:any)=>{const set=/\/sets\/([a-f0-9]{64})\//.exec(r.request().url());return r.fulfill({status:200,json:recorded.body,headers:set?{'X-Maps-Release':set[1],'X-Maps-Contract':'1'}:{}});};
 async function routeReplay(p:Page){await p.route(directionsURL,async r=>{expect(r.request().postDataJSON()).toEqual({...recorded.request,exclude_ferries:false});await fulfillRecorded(r);});}
-async function route(p:Page,keyboard=false){
- await reach(p,'directions',keyboard);await routeReplay(p);const act=async(name:string)=>keyboard?activate(p,button(p,name)):button(p,name).click();await act('Check routing availability');await expect(button(p,'Calculate directions')).toBeEnabled();
- for(const [i,loc] of recorded.request.locations.entries())for(const [key,label] of [['lon','longitude'],['lat','latitude']]){const field=p.getByLabel(`Stop ${i+1} ${label}`,{exact:true});if(keyboard)await type(p,field,String(loc[key]));else await field.fill(String(loc[key]));}
- await act('Calculate directions');await expect(p.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
+/** Directions calculate by themselves once every stop is set. */
+async function stops(p:Page,keyboard=false){
+ await reach(p,'directions',keyboard);await expect(p.getByRole('status',{name:LABEL.directionsStatus,exact:true})).toHaveText(LABEL.chooseAStartAnd);
+ for(const [i,{lon,lat}] of recorded.request.locations.entries()){if(keyboard){await type(p,stopField(p,i+1),`lonlat:${lon},${lat}`);await p.keyboard.press('Enter');}else await typeStop(p,i+1,lon,lat);}
 }
-async function areaPixels(p:Page){const png=PNG.sync.read(await p.locator('.area-map canvas').screenshot({animations:'disabled',scale:'css'}));let canonical=0,editor=0,dark=0;for(let i=0;i<png.data.length;i+=4){const [r,g,b]=png.data.subarray(i,i+3);if(Math.abs(r-26)<=2&&Math.abs(g-128)<=2&&Math.abs(b-121)<=2)canonical++;if(Math.abs(r-63)<=2&&Math.abs(g-151)<=2&&Math.abs(b-224)<=2)editor++;if(r<40&&g<60&&b<70)dark++;}return {canonical,editor,dark};}
+async function route(p:Page,keyboard=false){await routeReplay(p);await stops(p,keyboard);await expect(p.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');}
+/** `outline` is an area's own teal line, also where a saved copy is painted over the draft; no fixture feature has such a colour. */
+async function areaPixels(p:Page){const png=PNG.sync.read(await p.locator('.area-map canvas').screenshot({animations:'disabled',scale:'css'}));let canonical=0,editor=0,dark=0,outline=0;for(let i=0;i<png.data.length;i+=4){const [r,g,b]=png.data.subarray(i,i+3);if(Math.abs(r-26)<=2&&Math.abs(g-128)<=2&&Math.abs(b-121)<=2)canonical++;if(Math.abs(r-63)<=2&&Math.abs(g-151)<=2&&Math.abs(b-224)<=2)editor++;if(r<40&&g<60&&b<70)dark++;if(g-r>40&&b-r>30&&g<140)outline++;}return {canonical,editor,dark,outline};}
 
 test('keyboard public selection PIN route validation save export and deterministic modal focus',async({page})=>{
  await open(page);await activate(page,page.getByRole('link',{name:'Skip to map',exact:true}));await expect(page.getByRole('region',{name:'Public map',exact:true})).toBeFocused();await tabTo(page,page.getByLabel('Interactive public map',{exact:true}));const before=await page.getByLabel('Map view').textContent();await page.keyboard.press('ArrowRight');await expect(page.getByLabel('Map view')).not.toHaveText(before!);
  await activate(page,button(page,'In this view'));await activate(page,page.getByRole('list',{name:'Visible public features'}).getByRole('button').first());await expect(page.getByRole('status',{name:'Selection status'})).toContainText('Display attributes');
  const inspector=page.getByRole('region',{name:'Feature inspector'});await activate(page,inspector.locator('summary').filter({hasText:/^About this data$/}));await expect(inspector).toContainText(/(node|way|relation):\d+/);await expect(inspector.getByText('Details describe the selected display feature.')).toBeVisible();
- await reach(page,'results',true);await type(page,page.getByLabel('Place, address, PIN or coordinate',{exact:true}),'123456');await activate(page,button(page,'Search places'));await activate(page,button(page,'Explore PIN boundary'));await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');
+ await reach(page,'results',true);await type(page,searchField(page),'123456');await page.keyboard.press('Enter');await activate(page,button(page,'Show boundary'));await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');
  await route(page,true);const dialog=await importArea(page,true);await type(page,dialog.getByLabel('Area longitude',{exact:true}),'181');await activate(page,dialog.getByRole('button',{name:'Apply area coordinate',exact:true}));await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('refused');await type(page,dialog.getByLabel('Area longitude',{exact:true}),'77.6');await activate(page,dialog.getByRole('button',{name:'Apply area coordinate',exact:true}));await activate(page,dialog.getByRole('button',{name:'Save area',exact:true}));await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision');await activate(page,dialog.getByRole('button',{name:'Export canonical area',exact:true}));expect(JSON.parse(await dialog.getByLabel('Canonical export JSON',{exact:true}).inputValue())).toEqual(area);
  const download=page.waitForEvent('download');await activate(page,dialog.getByRole('button',{name:'Download area JSON',exact:true}));expect((await download).suggestedFilename()).toBe('area.json');await activate(page,dialog.getByRole('button',{name:'Close area studio',exact:true}));await expect(button(page,'Open area studio')).toBeFocused();
 });
@@ -106,23 +112,24 @@ for(const fault of ['stale','future','inaccurate','invalid'])test('location '+fa
 
 test('location clear fences a delayed fix and exposes uncertainty on an accepted one',async({page,context})=>{
  await context.grantPermissions(['geolocation']);await page.addInitScript(()=>{navigator.geolocation.getCurrentPosition=ok=>{(window as any).deliverFix=()=>ok({coords:{longitude:77.60123,latitude:12.97654,accuracy:25},timestamp:Date.now()-2000} as GeolocationPosition);};navigator.geolocation.watchPosition=()=>{throw Error('Continuous tracking must not start');};});
- await open(page);await openLevel(page,'home');await button(page,'Locate me').click();await button(page,'Clear location').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('cleared');await button(page,'Locate me').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.getByRole('status',{name:'Location status'})).toContainText('±25 m, 2 s old');await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await button(page,'Clear location').click();await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(button(page,'Share')).toBeDisabled();expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('77.60123');
+ await open(page);await openLevel(page,'home');await button(page,'Locate me').click();await button(page,'Clear location').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.cleared);await button(page,'Locate me').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.getByRole('status',{name:'Location status'})).toContainText('±25 m, 2 s old');await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await button(page,'Clear location').click();await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(button(page,'Share')).toBeDisabled();expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('77.60123');
 });
 
 test('permission revocation removes a location and rejects late callbacks',async({page})=>{
  // Permission platform fault; the application still receives the normal API events.
  await page.addInitScript(()=>{const permission=new EventTarget() as EventTarget&{state:string};permission.state='granted';navigator.permissions.query=async()=>permission as PermissionStatus;(window as any).revokeTestPermission=()=>{permission.state='denied';permission.dispatchEvent(new Event('change'));};navigator.geolocation.getCurrentPosition=ok=>{(window as any).deliverFix=()=>ok({coords:{longitude:77.60123,latitude:12.97654,accuracy:15},timestamp:Date.now()} as GeolocationPosition);};});
- await open(page);await button(page,'Locate me').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await page.evaluate(()=>(window as any).revokeTestPermission());await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('revoked');
+ await open(page);await button(page,'Locate me').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await page.evaluate(()=>(window as any).revokeTestPermission());await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.revoked);
 });
 
 test('real graphics context loss restore and repeated retry retain route results and area draft',async({page})=>{
- await open(page);await route(page);const summary=await page.getByLabel('Selected route summary',{exact:true}).textContent();await expect(status(page)).toHaveText('Streets map ready.');await page.unroute(directionsURL);let deliver!:()=>void,held=false;const barrier=new Promise<void>(r=>deliver=r);await page.route(directionsURL,async r=>{expect(r.request().postDataJSON()).toEqual({...recorded.request,exclude_ferries:false});held=true;await barrier;await fulfillRecorded(r);});await button(page,'Calculate directions').click();await expect.poll(()=>held).toBe(true);await contextLoss(page,'.map-canvas canvas');await expect(status(page)).toContainText('interrupted');deliver();await expect(page.getByLabel('Selected route summary',{exact:true})).toHaveText(summary!);await page.evaluate(()=>(window as any).restoreTestGraphics());await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});for(let i=0;i<2;i++){await rebuildMap(page);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.locator('.map-canvas canvas')).toHaveCount(1);await expect(page.locator('.maplibregl-ctrl-scale')).toHaveCount(1);await expect(page.getByLabel('Selected route summary',{exact:true})).toHaveText(summary!);}
- const dialog=await importArea(page);await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Save area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision 1');const saved=(await dialog.getByLabel('Saved area revision',{exact:true}).textContent())!;const draft=await dialog.getByLabel('Area draft',{exact:true}).textContent();await contextLoss(page,'.area-map canvas');await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('interrupted');await page.evaluate(()=>(window as any).restoreTestGraphics());await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('restored',{timeout:25000});await expect.poll(async()=>{const p=await areaPixels(page);return p.canonical+p.editor;},{timeout:15000}).toBeGreaterThan(20);await dialog.getByRole('button',{name:'Retry area map',exact:true}).click();await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});await expect(dialog.getByLabel('Area draft',{exact:true})).toHaveText(draft!);await expect(dialog.locator('canvas')).toHaveCount(1);await expect.poll(async()=>{const p=await areaPixels(page);return p.canonical+p.editor;},{timeout:15000}).toBeGreaterThan(20);await expect(dialog.getByLabel('Saved area revision',{exact:true})).toHaveText(saved);await dialog.getByRole('button',{name:'Load selected area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Loaded saved revision 1');expect(JSON.parse((await dialog.getByLabel('Area draft',{exact:true}).textContent())!).feature.geometry).toEqual(area.document.geometry);
+ // The route is still being calculated when the graphics go, and its answer arrives while they are gone.
+ await open(page);let deliver!:()=>void,held=false;const barrier=new Promise<void>(r=>deliver=r);await page.route(directionsURL,async r=>{expect(r.request().postDataJSON()).toEqual({...recorded.request,exclude_ferries:false});held=true;await barrier;await fulfillRecorded(r);});await stops(page);await expect.poll(()=>held).toBe(true);await contextLoss(page,'.map-canvas canvas');await expect(status(page)).toHaveText(COPY.map.lostGraphics);deliver();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');const summary=await page.getByLabel('Selected route summary',{exact:true}).textContent();await page.evaluate(()=>(window as any).restoreTestGraphics());await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});for(let i=0;i<2;i++){await rebuildMap(page);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.locator('.map-canvas canvas')).toHaveCount(1);await expect(page.locator('.maplibregl-ctrl-scale')).toHaveCount(1);await expect(page.getByLabel('Selected route summary',{exact:true})).toHaveText(summary!);}
+ const dialog=await importArea(page);await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Save area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision 1');const saved=(await dialog.getByLabel('Saved area revision',{exact:true}).textContent())!;const draft=await dialog.getByLabel('Area draft',{exact:true}).textContent();await contextLoss(page,'.area-map canvas');await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('interrupted');await page.evaluate(()=>(window as any).restoreTestGraphics());await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('restored',{timeout:25000});await expect.poll(async()=>{const p=await areaPixels(page);return p.outline;},{timeout:15000}).toBeGreaterThan(20);await dialog.getByRole('button',{name:'Retry area map',exact:true}).click();await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});await expect(dialog.getByLabel('Area draft',{exact:true})).toHaveText(draft!);await expect(dialog.locator('canvas')).toHaveCount(1);await expect.poll(async()=>{const p=await areaPixels(page);return p.outline;},{timeout:15000}).toBeGreaterThan(20);await expect(dialog.getByLabel('Saved area revision',{exact:true})).toHaveText(saved);await dialog.getByRole('button',{name:'Load selected area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Loaded saved revision 1');expect(JSON.parse((await dialog.getByLabel('Area draft',{exact:true}).textContent())!).feature.geometry).toEqual(area.document.geometry);
 });
 
 test('unsupported graphics leaves textual search import save and retry available',async({page})=>{
  await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind:any,...args:any[]){if((window as any).denyTestGPU!==false&&String(kind).includes('webgl'))return null;return (original as any).call(this,kind,...args);};});
- await page.goto(url);await expect(status(page)).toContainText('graphics are unavailable',{timeout:25000});await expect(button(page,'Retry map')).toBeEnabled();const dialog=await importArea(page);await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('draft');await dialog.getByRole('button',{name:'Save area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision');await page.evaluate(()=>(window as any).denyTestGPU=false);await dialog.getByRole('button',{name:'Retry area map',exact:true}).click();await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();await button(page,'Retry map').click();await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await openLevel(page,'results');await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Twin Stop');await button(page,'Search places').click();await button(page,'Select osm:node:9102').click();await expect(page.getByLabel('Selected search detail')).toContainText('9102');
+ await page.goto(url);await expect(status(page)).toHaveText(COPY.map.noGraphics,{timeout:25000});await expect(button(page,'Retry map')).toBeEnabled();const dialog=await importArea(page);await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('draft');await dialog.getByRole('button',{name:'Save area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision');await page.evaluate(()=>(window as any).denyTestGPU=false);await dialog.getByRole('button',{name:'Retry area map',exact:true}).click();await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();await button(page,'Retry map').click();await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await searchFor(page,'Twin Stop');await button(page,'Select osm:node:9102').click();await expect(page.getByLabel('Selected search detail')).toContainText('9102');
 });
 
 test('reduced motion forced colours and large layout retain labels focus and touch targets',async({page},info)=>{
@@ -136,31 +143,32 @@ test('reduced motion forced colours and large layout retain labels focus and tou
 const engineErrorText=/failed to fetch|load failed|networkerror|type ?error|aborted|signal/i;
 const searchURL=/\/(api\/v1|search)\/search\?/;
 const searchStatus=(p:Page)=>p.getByRole('status',{name:'Search status',exact:true});
-async function searchPIN(p:Page){await openLevel(p,'results');await p.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('123456');await button(p,'Search places').click();}
+const searchPIN=(p:Page)=>searchFor(p,'123456');
+// The page finds a PIN without search (text-search.ts), so only a word shows what a failed search says.
+const searchWord=(p:Page)=>searchFor(p,'Twin Stop');
 
 test('slow network keeps public search PIN directions and area journeys working',async({page,context},info)=>{
  test.setTimeout(180000);const delayed:string[]=[];
  await context.route('**/*',async r=>{delayed.push(r.request().url());await new Promise(done=>setTimeout(done,700));await r.fallback().catch(()=>{});});
  await page.goto(url);await expect(status(page)).toHaveText('Streets map ready.',{timeout:90000});
- await searchPIN(page);await button(page,'Explore PIN boundary').click();await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded',{timeout:20000});
+ await searchPIN(page);await button(page,'Show boundary').click();await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded',{timeout:20000});
  await route(page);const dialog=await importArea(page);await dialog.getByRole('button',{name:'Save area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision',{timeout:20000});
  expect(delayed.length).toBeGreaterThan(10);await fs.writeFile(info.outputPath('slow-network.json'),JSON.stringify({added_latency_ms:700,requests:delayed.length}));
 });
 
 test('dropped and stalled requests are reported in readable words and a retry recovers',async({page},info)=>{
  test.setTimeout(120000);await open(page);const shown:Record<string,string>={};
- await page.route(searchURL,r=>r.abort('internetdisconnected'),{times:1});await searchPIN(page);
+ await page.route(searchURL,r=>r.abort('internetdisconnected'),{times:1});await searchWord(page);
  await expect(searchStatus(page)).not.toHaveText('Searching…',{timeout:15000});shown.dropped_search=(await searchStatus(page).innerText()).trim();expect(shown.dropped_search).not.toMatch(engineErrorText);expect(shown.dropped_search).toMatch(/unavailable|try again|retry|timed out/i);
- await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
+ await searchWord(page);await expect(button(page,'Select osm:node:9102')).toBeVisible();
  let release!:()=>void;const stalled=new Promise<void>(done=>release=done);
- await page.route(searchURL,async r=>{await stalled;await r.abort().catch(()=>{});},{times:1});await searchPIN(page);
- await expect(searchStatus(page)).toHaveText('Search took too long. Try again.',{timeout:15000});release();await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
- await openLevel(page,'directions');await button(page,'Check routing availability').click();await expect(button(page,'Calculate directions')).toBeEnabled();
- for(const [i,loc] of recorded.request.locations.entries())for(const [key,label] of [['lon','longitude'],['lat','latitude']])await page.getByLabel(`Stop ${i+1} ${label}`,{exact:true}).fill(String(loc[key]));
+ await page.route(searchURL,async r=>{await stalled;await r.abort().catch(()=>{});},{times:1});await searchWord(page);
+ await expect(searchStatus(page)).toHaveText('Search took too long. Try again.',{timeout:15000});release();await searchWord(page);await expect(button(page,'Select osm:node:9102')).toBeVisible();
  const directions=page.getByRole('status',{name:'Directions status',exact:true});
- await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await button(page,'Calculate directions').click();
- await expect(directions).not.toHaveText('Calculating directions…',{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);
- await routeReplay(page);await button(page,'Calculate directions').click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
+ await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);
+ // The request starts a moment after the last stop is set; until then the level still asks for the stops.
+ await expect(directions).not.toHaveText(LABEL.chooseAStartAnd,{timeout:15000});await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);
+ await routeReplay(page);await button(page,LABEL.tryAgain).click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
  await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));
 });
 
@@ -193,12 +201,12 @@ test('controls, status regions and landmarks are named and announcements reuse t
  test.setTimeout(150000);await open(page);
  await expect(page.getByRole('main')).toHaveCount(1);await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
  // A level that is not shown has no accessible names, so each level's controls and regions are read while it is shown.
- let workspace=0;for(const level of LEVELS){await openLevel(page,level);workspace+=await everyControlIsNamed(page.locator('body'));
+ let workspace=0;for(const level of LEVELS){await show(page,level);workspace+=await everyControlIsNamed(page.locator('body'));
   expect(await everyControlIsNamed(content(page,level)),level+': controls in the level').toBeGreaterThan(0);
   for(const region of await page.locator('[role=status]:visible,[role=alert]:visible').all())await expect(region,await region.evaluate(e=>e.outerHTML.slice(0,160))).toHaveAccessibleName(/\S/);}
  expect(workspace).toBeGreaterThan(20);await openLevel(page,'results');
  // A screen reader announces changes inside a region that already exists; a region inserted with its text is often silent.
- const region=await searchStatus(page).elementHandle();await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
+ const region=await searchStatus(page).elementHandle();await searchPIN(page);await expect(button(page,'Show boundary')).toBeVisible();
  expect(await region!.evaluate(e=>e.isConnected&&e.textContent!.trim().length>0)).toBe(true);
  const dialog=await importArea(page);await expect(dialog).toHaveAccessibleName(/\S/);const studio=await everyControlIsNamed(dialog);expect(studio).toBeGreaterThan(8);
  await fs.writeFile(info.outputPath('named-controls.json'),JSON.stringify({workspace,studio}));
@@ -207,7 +215,7 @@ test('controls, status regions and landmarks are named and announcements reuse t
 test('text meets contrast minimums in both themes',async({page},info)=>{
  await open(page);const results:Record<string,unknown>={};
  for(const theme of ['Streets','Dark']){await chooseStyle(page,theme==='Dark'?'Dark':'Light');await expect(status(page)).toHaveText(theme+' map ready.',{timeout:25000});const r={measured:0,found:[] as {text:string;ratio:number;needed:number}[]};
-  for(const level of LEVELS){await openLevel(page,level);await page.mouse.move(0,0);const seen=await lowContrast(page.locator('body'));expect((await lowContrast(content(page,level))).measured,theme+' '+level+': text measured in the level').toBeGreaterThan(0);r.measured+=seen.measured;r.found.push(...seen.found);}
+  for(const level of LEVELS){await show(page,level);await page.mouse.move(0,0);const seen=await lowContrast(page.locator('body'));expect((await lowContrast(content(page,level))).measured,theme+' '+level+': text measured in the level').toBeGreaterThan(0);r.measured+=seen.measured;r.found.push(...seen.found);}
   results[theme]=r;expect(r.measured).toBeGreaterThan(20);expect.soft(r.found,theme).toEqual([]);}
  await fs.writeFile(info.outputPath('contrast.json'),JSON.stringify(results,null,2));
 });

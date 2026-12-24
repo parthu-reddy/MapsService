@@ -1,0 +1,46 @@
+=== RUN   TestNativeMutationControls
+=== RUN   TestNativeMutationControls/AtomicAuditOutboxAndRedaction
+=== RUN   TestNativeMutationControls/LostResponseRetryAndFingerprintConflict
+=== RUN   TestNativeMutationControls/ConcurrentDuplicateSerializesAndReauthorizes
+=== RUN   TestNativeMutationControls/RevokedReplayDeniesWithoutNewEffects
+=== RUN   TestNativeMutationControls/ReplayAuthorizationSerializesBothRevokeOrders
+    controls_integration_test.go:447: observed actual SQL lock waiters for revoke-before-replay denial and authorized-replay-before-revoke receipt; every later replay denied
+=== RUN   TestNativeMutationControls/RollbackIncludesReceiptAuditAndOutbox
+=== RUN   TestNativeMutationControls/SessionBoundCsrfAndHostileCorsHaveNoEffects
+=== RUN   TestNativeMutationControls/OversizeRejectedBeforeIdentityOrParser
+=== RUN   TestNativeMutationControls/OutboxBackoffDeadLetterAndMonotonicWatermark
+=== RUN   TestNativeMutationControls/AuditAndReceiptImmutabilityAndServiceIsolation
+=== RUN   TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens
+2026/12/24 09:55:23 WARN recovery_fence operation=recovery_fence stage=verify_current scope=areas run_id=2b6c3b5f5f4eccf35c5f2347fac0b9c6 elapsed_ms=16 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=120e5dc968b21585ff6e828cc0cecb5a elapsed_ms=3 error_kind=reconciliation_unavailable
+=== RUN   TestNativeMutationControls/ASignedApprovalStandsInForLostHistory
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=9c342a536b5cfada4ba681c31acdd1a9 elapsed_ms=0 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=1f0785de2de7f4430590179e1de1e687 elapsed_ms=7 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=cf91549a98113948a863f962bb32014d elapsed_ms=4 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=d4d06ab438a1c247f021ae4b7bdbd038 elapsed_ms=3 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=b160ce7cdfc355ee58f4b1d1dbe1e4ea elapsed_ms=2 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=074b976c17ee0c42c4d97863c685ea3d elapsed_ms=1 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=e778c68a28b47e9993b0ea2378e08a26 elapsed_ms=4 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=3f89b73ba7e530d49b02b315fad0fffc elapsed_ms=0 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=9c030aa2ba99c0e0bd14eb53c66c88cc elapsed_ms=1 error_kind=reconciliation_unavailable
+2026/12/24 09:55:24 WARN recovery_fence operation=recovery_fence stage=reapproval scope=areas run_id=4d578b832d458636c939587c4310c9cf elapsed_ms=2 error_kind=reconciliation_unavailable
+    controls_integration_test.go:1012: a backup's journal passes as whole <nil>
+    controls_integration_test.go:1012: a backup's journal passes as whole <nil>
+=== NAME  TestNativeMutationControls
+    controls_integration_test.go:1042: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark
+--- FAIL: TestNativeMutationControls (3.68s)
+    --- PASS: TestNativeMutationControls/AtomicAuditOutboxAndRedaction (0.04s)
+    --- PASS: TestNativeMutationControls/LostResponseRetryAndFingerprintConflict (0.06s)
+    --- PASS: TestNativeMutationControls/ConcurrentDuplicateSerializesAndReauthorizes (0.09s)
+    --- PASS: TestNativeMutationControls/RevokedReplayDeniesWithoutNewEffects (0.04s)
+    --- PASS: TestNativeMutationControls/ReplayAuthorizationSerializesBothRevokeOrders (0.07s)
+    --- PASS: TestNativeMutationControls/RollbackIncludesReceiptAuditAndOutbox (0.01s)
+    --- PASS: TestNativeMutationControls/SessionBoundCsrfAndHostileCorsHaveNoEffects (0.01s)
+    --- PASS: TestNativeMutationControls/OversizeRejectedBeforeIdentityOrParser (0.00s)
+    --- PASS: TestNativeMutationControls/OutboxBackoffDeadLetterAndMonotonicWatermark (0.08s)
+    --- PASS: TestNativeMutationControls/AuditAndReceiptImmutabilityAndServiceIsolation (0.05s)
+    --- PASS: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (1.30s)
+    --- FAIL: TestNativeMutationControls/ASignedApprovalStandsInForLostHistory (0.65s)
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	4.227s
+FAIL

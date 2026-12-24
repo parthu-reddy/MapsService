@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"sync"
 	"sync/atomic"
@@ -178,7 +179,11 @@ func (m *Manager) Warm(parent context.Context, hash string, backends map[string]
 		}
 		b.Components = refs
 		if err = b.Probe(ctx); err != nil {
-			return ErrUnavailable
+			// The caller learns which service refused, and whether time ran out, but not the backend's own text.
+			if ctx.Err() != nil {
+				return fmt.Errorf("%w: %s probe ran out of time", ErrUnavailable, service)
+			}
+			return fmt.Errorf("%w: %s probe refused", ErrUnavailable, service)
 		}
 		frozen[service] = b
 	}

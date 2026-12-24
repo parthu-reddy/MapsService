@@ -24,7 +24,7 @@ def main():
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
     inputs=[ROOT/'scripts/dev/owned_process.py',Path(__file__),ROOT/'scripts/mapassets/build.py',ROOT/'scripts/publicmaps/pack.py',*list((ROOT/'internal/mapassets').glob('*.go')),*list((ROOT/'cmd/maps-assets').glob('*.go')),*list((ROOT/'apps/web/src/map-assets').glob('*.ts')),*[p for p in (pkg/'assets-app').iterdir() if p.is_file()],*list((pkg/'assets').glob('*.ts')),pkg/'assets.config.ts',pkg/'assets-vite.config.ts',pkg/'serve-assets.mjs',pkg/'playwright.config.ts',pkg/'package-lock.json',ROOT/'apps/web/package-lock.json',ROOT/'pipelines/basemap/schema.v1.json',*list((ROOT/'experiments/P02/cartographic/fonts').glob('*'))]
     inputs += [ROOT/'scripts/dev/maplibre-assets.mjs',*[ROOT/'apps/web/node_modules/maplibre-gl/dist'/n for n in ['maplibre-gl.mjs','maplibre-gl-worker.mjs','maplibre-gl-shared.mjs']]]
-    inputs += [ROOT/'apps/web/vite.config.ts',ROOT/'apps/web/tsconfig.json',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'tests/e2e/mapexperience.config.ts',*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()],*list((ROOT/'tests/e2e/mapexperience').glob('*.ts')),*list((ROOT/'tests/map').glob('*.mjs')),ROOT/'tests/e2e/serve-directions.mjs']
+    inputs += [ROOT/'apps/web/vite.config.ts',ROOT/'apps/web/tsconfig.json',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'tests/e2e/mapexperience.config.ts',*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()],*list((ROOT/'tests/e2e/mapexperience').glob('*.ts')),*list((ROOT/'tests/map').glob('*.mjs')),ROOT/'tests/e2e/serve-directions.mjs',ROOT/'tests/e2e/release-fixture.mjs']
     if a.discovery_url:inputs += [ROOT/'tests/e2e/search.config.ts',*list((ROOT/'tests/e2e/search').glob('*.ts'))]
     if a.routing_url:inputs += [ROOT/'tests/e2e/directions.config.ts',*list((ROOT/'tests/e2e/directions').glob('*.ts'))]
     inputs += [ROOT/'go.mod',ROOT/'go.sum',ROOT/'cmd/maps-public/main.go',*list((ROOT/'internal/publicmaps').glob('*.go')),pkg/'package.json',ROOT/'apps/web/package.json']
@@ -85,6 +85,8 @@ def main():
         asset=start('assets',[runtime/'maps-assets'],dict(MAPS_ASSETS_CONFIG=str(runtime/'assets.json'),MAPS_LISTEN_ADDR=f'127.0.0.1:{ap}'));ready(f'http://127.0.0.1:{ap}/maps/assets/{assetrev}/release.json',asset)
         call('local-certificate',['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',runtime/'server.key','-out',runtime/'server.crt','-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,IP:127.0.0.1'])
         env['VITE_PUBLIC_MAP_RELEASE']=release
+        # Without a release the private route tools are tested: serve-directions.mjs answers the fixture session.
+        if not a.discovery_url:env['VITE_MAPS_AUTH_MODE']='oidc-fixture'
         edge=start('edge',[runtime/'maps-edge'],dict(MAPS_LISTEN_ADDR=f'127.0.0.1:{ep}'));ready(f'http://127.0.0.1:{ep}/healthz',edge)
         call('client-typecheck',['npm','--prefix',ROOT/'apps/web','run','typecheck'])
         call('client-build',['node',ROOT/'apps/web/node_modules/vite/bin/vite.js','build',ROOT/'apps/web','--config',ROOT/'apps/web/vite.config.ts','--outDir',runtime/'web'])
@@ -123,7 +125,7 @@ def main():
         if a.grep:argv+=['--grep',a.grep]
         _,code=call('browser',argv,timeout=1190,required=False);result=json.loads((run/'playwright.json').read_text());report['stats']=result['stats']
         if code or result['stats'].get('unexpected') or result['stats'].get('skipped'):raise ValueError('browser inventory failed')
-        if not a.grep and result['stats'].get('expected')!=(8 if a.discovery_url else 11)*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
+        if not a.grep and result['stats'].get('expected')!=(11 if a.discovery_url else 12)*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
         report['browser_revisions']=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text());report['cases_passed'].append('RenderedNativeDirectionsSelectionWaypointsCancellationAndRecovery')
         report.update(asset_revision=assetrev,tile_revision=revision,release_url=release,bundle_manifest_sha256=sha(bundle/'manifest.json'),bundle_files_sha256={str(p.relative_to(bundle)):sha(p) for p in bundle.rglob('*') if p.is_file()},build_sha256={str(p.relative_to(ROOT)):sha(p) for p in [runtime/'maps-assets',runtime/'maps-public',*[p for p in (runtime/'web').rglob('*') if p.is_file()]]})
         shutil.copytree(bundle,run/'bundle');shutil.copyfile(runtime/'server.crt',run/'fixture-certificate.crt')

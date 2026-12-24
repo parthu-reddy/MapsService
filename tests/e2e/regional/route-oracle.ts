@@ -5,7 +5,7 @@ import {expect,type Page} from '@playwright/test';
  */
 export async function bengaluruSummary(page:Page,audit:any[],settle:()=>Promise<void>){
  if(process.env.MAPS_COUNTRY_ROUTING!=='1'){await expect(page.getByLabel('Selected route summary')).toContainText('1.29 km');return;}
- await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Directions ready.');await settle();
+ await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Directions ready.');await settle();
  const row=audit.filter(r=>r.url.endsWith('/graph/directions')&&r.status===200).at(-1);expect(row).toBeDefined();const route=JSON.parse(row.body).routes[0];
  expect(route.graph_release).toBe('sha256:b6c7b69855d3c40aae1926734fc55bce30c1b3f5685909e3bb1482beeecfc653');
  let metres=0;

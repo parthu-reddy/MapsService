@@ -176,6 +176,8 @@
         "MAPS_SECURITY_JOURNAL_DIR": "/run/maps-journal",
         "MAPS_SECURITY_JOURNAL_KEY_FILE": "/run/maps/security-journal-key",
         "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}",
+        "MAPS_RECOVERY_APPROVER": "${MAPS_RECOVERY_APPROVER:-}",
+        "MAPS_RECOVERY_APPROVAL_FILE": "${MAPS_RECOVERY_APPROVAL_FILE:-}",
         "MAPS_RELEASE_STATUS_URL": "http://release:8794/status"
       },
       "depends_on": {
@@ -494,7 +496,7 @@
       "profiles": [
         "map-data"
       ],
-      "mem_limit": "2048m",
+      "mem_limit": "3072m",
       "cpus": 2,
       "deploy": {
         "replicas": 1
@@ -551,7 +553,7 @@
         "map-data"
       ],
       "user": "100:103",
-      "mem_limit": "3072m",
+      "mem_limit": "12800m",
       "cpus": 2,
       "shm_size": "256m",
       "networks": [

@@ -271,5 +271,31 @@
    "tests.performance.test_p14_t007_record"
   ],
   "expect": "test_refuses_a_soak_whose_stage_never_ran"
+ },
+ {
+  "name": "reservation_cap_ignored",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": " and max(values) <= DATABASE_SHARED_MEMORY + DATABASE_DYNAMIC_MAX",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record.EachGate.test_database_shared_memory_is_judged_against_the_cap_postgres_enforces"
+  ],
+  "expect": "test_database_shared_memory_is_judged_against_the_cap_postgres_enforces"
+ },
+ {
+  "name": "reservation_not_read_from_the_run",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "reserved == {DATABASE_SHARED_MEMORY} and",
+  "new": "'reserved' in s and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record.EachGate.test_database_shared_memory_is_judged_against_the_cap_postgres_enforces"
+  ],
+  "expect": "test_database_shared_memory_is_judged_against_the_cap_postgres_enforces"
  }
 ]

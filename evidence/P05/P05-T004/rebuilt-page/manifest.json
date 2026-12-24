@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "P05-T004",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"original P05-T011\"; \"original P05-T004\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T020638.170279Z, selection {\"grep\": \"original P05-T0(11|04) \", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-24T02:06:40.037000+00:00",
+  "finished_at_utc": "2026-12-24T02:06:59.630134+00:00",
+  "inputs_sha256": {
+    "evidence/P05/P05-T004/rebuilt-page/inputs/cc666675567d-p05-authorization.spec.ts.snapshot": "cc666675567d90016fd89370d282e45f90ba362f2ac315924d966743db12de8c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P05/P05-T004/rebuilt-page/browser-steps.json",
+      "sha256": "245514c5f36861b82f61ce52e04c2d89d3aa953f4be5f4a556705d075dfd9dbd"
+    },
+    {
+      "path": "evidence/P05/P05-T004/rebuilt-page/runs/session-20261224T020638.170279Z-report.json",
+      "sha256": "43e0dcb1a4992a817ab379115645d56449d2a4b02b7d125081830374568ed5fa"
+    },
+    {
+      "path": "evidence/P05/P05-T004/rebuilt-page/runs/session-20261224T020638.170279Z-playwright.json",
+      "sha256": "50a647cc87ddcbc324626d049d3836689a47acb8c045942f760574ce6f713bcd"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

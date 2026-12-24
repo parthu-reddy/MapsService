@@ -1,7 +1,7 @@
 import {setTimeout as delay} from 'node:timers/promises';
 import {randomUUID} from 'node:crypto';
 import {test,expect,type BrowserContext} from '@playwright/test';
-import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 test('original P11-T011 private search and detail reauthorize each native domain',async({page,context,browser},info)=>{
@@ -14,7 +14,7 @@ test('original P11-T011 private search and detail reauthorize each native domain
  const tabs:BrowserContext[]=[];
  const observations:Record<string,unknown>={};
  async function authenticate(index:number){
-  const ctx=await browser.newContext({ignoreHTTPSErrors:false});tabs.push(ctx);
+  const ctx=await browser.newContext({ignoreHTTPSErrors:loopbackReview});tabs.push(ctx);
   const number='9000'+String((Number(phone.slice(4))+index)%1000000).padStart(6,'0');
   const view=await session(ctx);
   const opts={headers:{Origin:origin,'X-CSRF-Token':view.csrf}};
@@ -40,7 +40,7 @@ test('original P11-T011 private search and detail reauthorize each native domain
   await provision(owner.subject,'editor');
   const viewer=await authenticate(1),editor=await authenticate(2),revoked=await authenticate(3);
   await provision(viewer.actor.subject,'viewer');await provision(editor.actor.subject,'editor');await provision(revoked.actor.subject,'viewer');
-  const anonymous=await browser.newContext({ignoreHTTPSErrors:false});tabs.push(anonymous);
+  const anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview});tabs.push(anonymous);
   const headers=()=>({Origin:origin,'X-CSRF-Token':owner.csrf,'Idempotency-Key':randomUUID()});
   const area=await context.request.post(origin+'/api/v1/areas',{headers:headers(),data:{
    name:name+' area',attributes:{canary:'only-the-area-private-field'},
@@ -48,24 +48,15 @@ test('original P11-T011 private search and detail reauthorize each native domain
   }});
   expect(area.status()).toBe(200);
   const areaId=(await area.json()).id;
-  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
-  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
-  for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
-   await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
-   await page.getByLabel('Stop '+index+' latitude',{exact:true}).fill('12.95');
-  }
-  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
-  await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
-  await page.getByLabel('New saved route name',{exact:true}).fill(name+' route');
-  await page.getByRole('button',{name:'Save selected route',exact:true}).click();
-  await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText(name+' route');
+  await calculateRoute(page);
+  await saveRoute(page,name+' route');
   const routeId=await page.getByLabel('Saved route reference',{exact:true}).inputValue();
   await page.getByLabel('Annotation fields (JSON)',{exact:true}).fill('{"note":"only-the-route-private-field"}');
   await page.getByRole('button',{name:'Add path annotation',exact:true}).click();
   await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText('revision 2');
 
   const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await openLevel(roads.page(),'studio');await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await openRoadSelector(roads.page());
   await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
   await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
   await roads.getByRole('button',{name:'Load road',exact:true}).click();

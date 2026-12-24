@@ -7,7 +7,6 @@ import json
 import os
 import secrets
 import subprocess
-import shutil
 import sys
 import argparse
 import time
@@ -143,9 +142,8 @@ def main():
         if any('--- PASS: TestNativeUpgrade/'+name+' (' not in output for name in expected):
             raise ValueError('Missing required release native inventory')
         report['integration_cases_passed']=expected
-        schema=runtime/'schema';schema.mkdir()
-        for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
-        call('schema-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+        # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+        schema=ROOT/'apps/web'
         call('schema',['node','scripts/graphupgrade/check-schema.mjs',str(run/'native/manifest.json'),str(schema/'package.json')])
         report['runtime_directory']=str(runtime.relative_to(ROOT))
         if args.native_graphs:

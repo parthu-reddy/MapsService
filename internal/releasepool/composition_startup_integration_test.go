@@ -36,7 +36,8 @@ func (p startupPrincipal) Authority() (string, string, bool, time.Time) {
 // durable synthetic release; the browser then uses the normal compiled process.
 func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m releases.Manifest, descriptors, payloads map[string][]byte) (http.Handler, func(bool)) {
 	t.Helper()
-	fixtureLifetime := 3 * time.Minute
+	// Bounds the fixture, not the product: on a busy machine the seven starts below took five times as long (30 s each).
+	fixtureLifetime := 12 * time.Minute
 	// The explicit public-load acceptance is a distinct bounded30minute case.
 	// Ordinary fixture and all product operation deadlines remain unchanged.
 	if os.Getenv("MAPS_BUILD_ISOLATION_RATED") == "owned-disposable" {

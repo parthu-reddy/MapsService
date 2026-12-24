@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState,type RefObject} from 'react';
 import type {Map as MapGL} from 'maplibre-gl';
-import {cameraIsPublic,coordinateMessage,keepClear as makeRoom,viewOf} from './camera';
+import {cameraIsPublic,coordinateMessage,keepClear as makeRoom,viewOf,type Given} from './camera';
 import type {Space} from '../shell/space';
 import {coordinate,viewLink,type Filters,type MapScope,type PublicSelection,type Theme,type View} from './model';
 import {rememberView} from './view-state';
@@ -48,7 +48,7 @@ export function useCamera({map,start,theme,filters,selection,scope,isCountry,sen
  function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p,...(isCountry?{zoom:Math.max(14,map.current.getZoom())}:{})});setCoordMessage(coordinateMessage(p[1]));}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
  /** Starts again at `next`, forgetting any private camera: the map is about to be built for another coverage. */
  function reset(next:View){viewRef.current=next;publicCamera.current=null;setPrivateFocus(false);setView(next);setCoords([String(next.lon),String(next.lat)]);}
- const roomy=useRef<MapGL|null>(null);
- const keepClear=useCallback((m:MapGL,space:Space)=>{makeRoom(m,space,roomy.current!==m);roomy.current=m;},[]);
+ const given=useRef<Given>(null);
+ const keepClear=useCallback((m:MapGL,space:Space)=>{given.current=makeRoom(m,space,given.current);},[]);
  return {view,viewRef,keepClear,setView,shiftView,share,setShare,createLink,privateFocus,beginPrivateFocus,returnToPublicView,coords,setCoords,coordMessage,goToCoordinate,reset};
 }

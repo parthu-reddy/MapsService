@@ -1,0 +1,606 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/release-workspace.config.ts",
+      "--grep",
+      "expired workspace"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/release-workspace.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 600000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 412,
+            "height": 839
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+          "screen": {
+            "width": 412,
+            "height": 915
+          },
+          "deviceScaleFactor": 2.625,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium",
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-android-emulated"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 664
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "screen": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-ios-emulated"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workspace.spec.ts",
+      "file": "workspace.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "expired workspace refuses old services until explicit reload recreates all state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12558,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:59:13.808Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "held-old-search",
+                      "contentType": "application/json",
+                      "body": "eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjUxNjIwL3YxL3NldHMvYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OS9zZWFyY2gvc2VhcmNoP3E9VHdpbitTdG9wJmxpbWl0PTEwJmxhbmc9ZW4iLCJzdGF0dXMiOjIwMCwic2hhMjU2IjoiZjkxOGU2ODY3Yjg4ODc2ODQxYzM4MTg0ZmQ3MTY1OGZlZDc4NTQ0M2Y2ZjNjNjBmZTRmNjA0NTQ2YjFlZjA1OCIsImJvZHkiOiJ7XG4gICAgICAgIFwicmFua2luZ19wb2xpY3lcIjogXCJlbmdsaXNoLXNvdXJjZS1vbmUtZWRpdC12MVwiLFxuICAgICAgICBcImludGVycHJldGF0aW9uXCI6IHtcbiAgICAgICAgICBcIm1ldGhvZFwiOiBcIm5hdGl2ZV9mb3J3YXJkX2NhbmRpZGF0ZXNcIixcbiAgICAgICAgICBcImNvbmZpZGVuY2VcIjogXCJ1bmFzc2Vzc2VkXCIsXG4gICAgICAgICAgXCJhZGRyZXNzX3ZlcmlmaWVkXCI6IGZhbHNlLFxuICAgICAgICAgIFwiYW1iaWd1aXR5XCI6IFwibm90X3Jlc29sdmVkXCIsXG4gICAgICAgICAgXCJjb3ZlcmFnZV9ydWxlXCI6IFwiZnVsbF9jYW5vbmljYWxfZ2VvbWV0cnlcIlxuICAgICAgICB9LFxuICAgICAgICBcInJlbGVhc2VcIjoge1xuICAgICAgICAgIFwicmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwiaW5kZXhfcmVsZWFzZVwiOiBcInNoYTI1Njo3ZGQ1NjRlOWFlMjdkZGZiMjA4OGFjOTJkMDVlOTZmNTlmYjZlNmNjZGNiNjQ0YzM0MzQ1NGY0NjhhNGYzMTgwXCIsXG4gICAgICAgICAgXCJzb3VyY2VfaWRcIjogXCJzeW50aGV0aWMtZGlzY292ZXJ5XCIsXG4gICAgICAgICAgXCJzb3VyY2Vfc2hhMjU2XCI6IFwiNzQ2OTczZWRkZDhlZjYyMjc4MzhjNDdiYzU0Y2E2MDQ2OGNmMDA1Mjc3NzNlZDVhZGM2ZjI3YzZiZjhkMWY1MVwiLFxuICAgICAgICAgIFwicHJlcGFyZWRfc2hhMjU2XCI6IFwiY2I0MGUwNmY1MmRlMTkyZmViODViMzc3YjRmMGIzZmE3YmZmZTM1NDYzYTliOGMyYTUyZDcxYzYwZTE5MmVjY1wiLFxuICAgICAgICAgIFwiY292ZXJhZ2VfcmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwic291cmNlX2VmZmVjdGl2ZV9hdFwiOiBudWxsLFxuICAgICAgICAgIFwicHJvZHVjdGlvbl9hZG1pdHRlZFwiOiBmYWxzZVxuICAgICAgICB9LFxuICAgICAgICBcImZlYXR1cmVzXCI6IFtcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMVwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMVwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNTk0LFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfSxcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMlwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMlwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNjAyLFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfVxuICAgICAgICBdLFxuICAgICAgICBcIm5leHRfY3Vyc29yXCI6IG51bGwsXG4gICAgICAgIFwiZXhoYXVzdGl2ZVwiOiBmYWxzZVxuICAgICAgfSJ9"
+                    },
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts/workspace-expired-workspac-95d1d--reload-recreates-all-state-chromium-desktop/attachments/workspace-network-8d0f9b89e5c127bcd5d527e7dddd6799ddca9398.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-920405843cef9fa85720",
+          "file": "workspace.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "expired workspace refuses old services until explicit reload recreates all state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19730,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:59:28.743Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "held-old-search",
+                      "contentType": "application/json",
+                      "body": "eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjUxNjIwL3YxL3NldHMvYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OS9zZWFyY2gvc2VhcmNoP3E9VHdpbitTdG9wJmxpbWl0PTEwJmxhbmc9ZW4iLCJzdGF0dXMiOjIwMCwic2hhMjU2IjoiZjkxOGU2ODY3Yjg4ODc2ODQxYzM4MTg0ZmQ3MTY1OGZlZDc4NTQ0M2Y2ZjNjNjBmZTRmNjA0NTQ2YjFlZjA1OCIsImJvZHkiOiJ7XG4gICAgICAgIFwicmFua2luZ19wb2xpY3lcIjogXCJlbmdsaXNoLXNvdXJjZS1vbmUtZWRpdC12MVwiLFxuICAgICAgICBcImludGVycHJldGF0aW9uXCI6IHtcbiAgICAgICAgICBcIm1ldGhvZFwiOiBcIm5hdGl2ZV9mb3J3YXJkX2NhbmRpZGF0ZXNcIixcbiAgICAgICAgICBcImNvbmZpZGVuY2VcIjogXCJ1bmFzc2Vzc2VkXCIsXG4gICAgICAgICAgXCJhZGRyZXNzX3ZlcmlmaWVkXCI6IGZhbHNlLFxuICAgICAgICAgIFwiYW1iaWd1aXR5XCI6IFwibm90X3Jlc29sdmVkXCIsXG4gICAgICAgICAgXCJjb3ZlcmFnZV9ydWxlXCI6IFwiZnVsbF9jYW5vbmljYWxfZ2VvbWV0cnlcIlxuICAgICAgICB9LFxuICAgICAgICBcInJlbGVhc2VcIjoge1xuICAgICAgICAgIFwicmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwiaW5kZXhfcmVsZWFzZVwiOiBcInNoYTI1Njo3ZGQ1NjRlOWFlMjdkZGZiMjA4OGFjOTJkMDVlOTZmNTlmYjZlNmNjZGNiNjQ0YzM0MzQ1NGY0NjhhNGYzMTgwXCIsXG4gICAgICAgICAgXCJzb3VyY2VfaWRcIjogXCJzeW50aGV0aWMtZGlzY292ZXJ5XCIsXG4gICAgICAgICAgXCJzb3VyY2Vfc2hhMjU2XCI6IFwiNzQ2OTczZWRkZDhlZjYyMjc4MzhjNDdiYzU0Y2E2MDQ2OGNmMDA1Mjc3NzNlZDVhZGM2ZjI3YzZiZjhkMWY1MVwiLFxuICAgICAgICAgIFwicHJlcGFyZWRfc2hhMjU2XCI6IFwiY2I0MGUwNmY1MmRlMTkyZmViODViMzc3YjRmMGIzZmE3YmZmZTM1NDYzYTliOGMyYTUyZDcxYzYwZTE5MmVjY1wiLFxuICAgICAgICAgIFwiY292ZXJhZ2VfcmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwic291cmNlX2VmZmVjdGl2ZV9hdFwiOiBudWxsLFxuICAgICAgICAgIFwicHJvZHVjdGlvbl9hZG1pdHRlZFwiOiBmYWxzZVxuICAgICAgICB9LFxuICAgICAgICBcImZlYXR1cmVzXCI6IFtcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMVwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMVwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNTk0LFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfSxcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMlwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMlwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNjAyLFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfVxuICAgICAgICBdLFxuICAgICAgICBcIm5leHRfY3Vyc29yXCI6IG51bGwsXG4gICAgICAgIFwiZXhoYXVzdGl2ZVwiOiBmYWxzZVxuICAgICAgfSJ9"
+                    },
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts/workspace-expired-workspac-95d1d--reload-recreates-all-state-firefox-desktop/attachments/workspace-network-61988abb9ce1de53514c4167997f9ba265847f5b.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-f201cb9b6d137b9bd4e9",
+          "file": "workspace.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "expired workspace refuses old services until explicit reload recreates all state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11871,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:59:51.857Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "held-old-search",
+                      "contentType": "application/json",
+                      "body": "eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjUxNjIwL3YxL3NldHMvYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OS9zZWFyY2gvc2VhcmNoP3E9VHdpbitTdG9wJmxpbWl0PTEwJmxhbmc9ZW4iLCJzdGF0dXMiOjIwMCwic2hhMjU2IjoiZjkxOGU2ODY3Yjg4ODc2ODQxYzM4MTg0ZmQ3MTY1OGZlZDc4NTQ0M2Y2ZjNjNjBmZTRmNjA0NTQ2YjFlZjA1OCIsImJvZHkiOiJ7XG4gICAgICAgIFwicmFua2luZ19wb2xpY3lcIjogXCJlbmdsaXNoLXNvdXJjZS1vbmUtZWRpdC12MVwiLFxuICAgICAgICBcImludGVycHJldGF0aW9uXCI6IHtcbiAgICAgICAgICBcIm1ldGhvZFwiOiBcIm5hdGl2ZV9mb3J3YXJkX2NhbmRpZGF0ZXNcIixcbiAgICAgICAgICBcImNvbmZpZGVuY2VcIjogXCJ1bmFzc2Vzc2VkXCIsXG4gICAgICAgICAgXCJhZGRyZXNzX3ZlcmlmaWVkXCI6IGZhbHNlLFxuICAgICAgICAgIFwiYW1iaWd1aXR5XCI6IFwibm90X3Jlc29sdmVkXCIsXG4gICAgICAgICAgXCJjb3ZlcmFnZV9ydWxlXCI6IFwiZnVsbF9jYW5vbmljYWxfZ2VvbWV0cnlcIlxuICAgICAgICB9LFxuICAgICAgICBcInJlbGVhc2VcIjoge1xuICAgICAgICAgIFwicmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwiaW5kZXhfcmVsZWFzZVwiOiBcInNoYTI1Njo3ZGQ1NjRlOWFlMjdkZGZiMjA4OGFjOTJkMDVlOTZmNTlmYjZlNmNjZGNiNjQ0YzM0MzQ1NGY0NjhhNGYzMTgwXCIsXG4gICAgICAgICAgXCJzb3VyY2VfaWRcIjogXCJzeW50aGV0aWMtZGlzY292ZXJ5XCIsXG4gICAgICAgICAgXCJzb3VyY2Vfc2hhMjU2XCI6IFwiNzQ2OTczZWRkZDhlZjYyMjc4MzhjNDdiYzU0Y2E2MDQ2OGNmMDA1Mjc3NzNlZDVhZGM2ZjI3YzZiZjhkMWY1MVwiLFxuICAgICAgICAgIFwicHJlcGFyZWRfc2hhMjU2XCI6IFwiY2I0MGUwNmY1MmRlMTkyZmViODViMzc3YjRmMGIzZmE3YmZmZTM1NDYzYTliOGMyYTUyZDcxYzYwZTE5MmVjY1wiLFxuICAgICAgICAgIFwiY292ZXJhZ2VfcmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwic291cmNlX2VmZmVjdGl2ZV9hdFwiOiBudWxsLFxuICAgICAgICAgIFwicHJvZHVjdGlvbl9hZG1pdHRlZFwiOiBmYWxzZVxuICAgICAgICB9LFxuICAgICAgICBcImZlYXR1cmVzXCI6IFtcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMVwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMVwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNTk0LFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfSxcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMlwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMlwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNjAyLFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfVxuICAgICAgICBdLFxuICAgICAgICBcIm5leHRfY3Vyc29yXCI6IG51bGwsXG4gICAgICAgIFwiZXhoYXVzdGl2ZVwiOiBmYWxzZVxuICAgICAgfSJ9"
+                    },
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts/workspace-expired-workspac-95d1d--reload-recreates-all-state-webkit-desktop/attachments/workspace-network-4a758a74c215b3f40dbe341139b871dba722929e.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-6d795934021be7431f7f",
+          "file": "workspace.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "expired workspace refuses old services until explicit reload recreates all state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9597,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:00:05.166Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "held-old-search",
+                      "contentType": "application/json",
+                      "body": "eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjUxNjIwL3YxL3NldHMvYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OS9zZWFyY2gvc2VhcmNoP3E9VHdpbitTdG9wJmxpbWl0PTEwJmxhbmc9ZW4iLCJzdGF0dXMiOjIwMCwic2hhMjU2IjoiZjkxOGU2ODY3Yjg4ODc2ODQxYzM4MTg0ZmQ3MTY1OGZlZDc4NTQ0M2Y2ZjNjNjBmZTRmNjA0NTQ2YjFlZjA1OCIsImJvZHkiOiJ7XG4gICAgICAgIFwicmFua2luZ19wb2xpY3lcIjogXCJlbmdsaXNoLXNvdXJjZS1vbmUtZWRpdC12MVwiLFxuICAgICAgICBcImludGVycHJldGF0aW9uXCI6IHtcbiAgICAgICAgICBcIm1ldGhvZFwiOiBcIm5hdGl2ZV9mb3J3YXJkX2NhbmRpZGF0ZXNcIixcbiAgICAgICAgICBcImNvbmZpZGVuY2VcIjogXCJ1bmFzc2Vzc2VkXCIsXG4gICAgICAgICAgXCJhZGRyZXNzX3ZlcmlmaWVkXCI6IGZhbHNlLFxuICAgICAgICAgIFwiYW1iaWd1aXR5XCI6IFwibm90X3Jlc29sdmVkXCIsXG4gICAgICAgICAgXCJjb3ZlcmFnZV9ydWxlXCI6IFwiZnVsbF9jYW5vbmljYWxfZ2VvbWV0cnlcIlxuICAgICAgICB9LFxuICAgICAgICBcInJlbGVhc2VcIjoge1xuICAgICAgICAgIFwicmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwiaW5kZXhfcmVsZWFzZVwiOiBcInNoYTI1Njo3ZGQ1NjRlOWFlMjdkZGZiMjA4OGFjOTJkMDVlOTZmNTlmYjZlNmNjZGNiNjQ0YzM0MzQ1NGY0NjhhNGYzMTgwXCIsXG4gICAgICAgICAgXCJzb3VyY2VfaWRcIjogXCJzeW50aGV0aWMtZGlzY292ZXJ5XCIsXG4gICAgICAgICAgXCJzb3VyY2Vfc2hhMjU2XCI6IFwiNzQ2OTczZWRkZDhlZjYyMjc4MzhjNDdiYzU0Y2E2MDQ2OGNmMDA1Mjc3NzNlZDVhZGM2ZjI3YzZiZjhkMWY1MVwiLFxuICAgICAgICAgIFwicHJlcGFyZWRfc2hhMjU2XCI6IFwiY2I0MGUwNmY1MmRlMTkyZmViODViMzc3YjRmMGIzZmE3YmZmZTM1NDYzYTliOGMyYTUyZDcxYzYwZTE5MmVjY1wiLFxuICAgICAgICAgIFwiY292ZXJhZ2VfcmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwic291cmNlX2VmZmVjdGl2ZV9hdFwiOiBudWxsLFxuICAgICAgICAgIFwicHJvZHVjdGlvbl9hZG1pdHRlZFwiOiBmYWxzZVxuICAgICAgICB9LFxuICAgICAgICBcImZlYXR1cmVzXCI6IFtcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMVwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMVwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNTk0LFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfSxcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMlwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMlwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNjAyLFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfVxuICAgICAgICBdLFxuICAgICAgICBcIm5leHRfY3Vyc29yXCI6IG51bGwsXG4gICAgICAgIFwiZXhoYXVzdGl2ZVwiOiBmYWxzZVxuICAgICAgfSJ9"
+                    },
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts/workspace-expired-workspac-95d1d--reload-recreates-all-state-chromium-android-emulated/attachments/workspace-network-b959a9f3a8c6ab534e3b9dfd9b99ba6e4f0888ee.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-06499a81506313b425f0",
+          "file": "workspace.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "expired workspace refuses old services until explicit reload recreates all state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12198,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T00:00:17.694Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "held-old-search",
+                      "contentType": "application/json",
+                      "body": "eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjUxNjIwL3YxL3NldHMvYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OS9zZWFyY2gvc2VhcmNoP3E9VHdpbitTdG9wJmxpbWl0PTEwJmxhbmc9ZW4iLCJzdGF0dXMiOjIwMCwic2hhMjU2IjoiZjkxOGU2ODY3Yjg4ODc2ODQxYzM4MTg0ZmQ3MTY1OGZlZDc4NTQ0M2Y2ZjNjNjBmZTRmNjA0NTQ2YjFlZjA1OCIsImJvZHkiOiJ7XG4gICAgICAgIFwicmFua2luZ19wb2xpY3lcIjogXCJlbmdsaXNoLXNvdXJjZS1vbmUtZWRpdC12MVwiLFxuICAgICAgICBcImludGVycHJldGF0aW9uXCI6IHtcbiAgICAgICAgICBcIm1ldGhvZFwiOiBcIm5hdGl2ZV9mb3J3YXJkX2NhbmRpZGF0ZXNcIixcbiAgICAgICAgICBcImNvbmZpZGVuY2VcIjogXCJ1bmFzc2Vzc2VkXCIsXG4gICAgICAgICAgXCJhZGRyZXNzX3ZlcmlmaWVkXCI6IGZhbHNlLFxuICAgICAgICAgIFwiYW1iaWd1aXR5XCI6IFwibm90X3Jlc29sdmVkXCIsXG4gICAgICAgICAgXCJjb3ZlcmFnZV9ydWxlXCI6IFwiZnVsbF9jYW5vbmljYWxfZ2VvbWV0cnlcIlxuICAgICAgICB9LFxuICAgICAgICBcInJlbGVhc2VcIjoge1xuICAgICAgICAgIFwicmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwiaW5kZXhfcmVsZWFzZVwiOiBcInNoYTI1Njo3ZGQ1NjRlOWFlMjdkZGZiMjA4OGFjOTJkMDVlOTZmNTlmYjZlNmNjZGNiNjQ0YzM0MzQ1NGY0NjhhNGYzMTgwXCIsXG4gICAgICAgICAgXCJzb3VyY2VfaWRcIjogXCJzeW50aGV0aWMtZGlzY292ZXJ5XCIsXG4gICAgICAgICAgXCJzb3VyY2Vfc2hhMjU2XCI6IFwiNzQ2OTczZWRkZDhlZjYyMjc4MzhjNDdiYzU0Y2E2MDQ2OGNmMDA1Mjc3NzNlZDVhZGM2ZjI3YzZiZjhkMWY1MVwiLFxuICAgICAgICAgIFwicHJlcGFyZWRfc2hhMjU2XCI6IFwiY2I0MGUwNmY1MmRlMTkyZmViODViMzc3YjRmMGIzZmE3YmZmZTM1NDYzYTliOGMyYTUyZDcxYzYwZTE5MmVjY1wiLFxuICAgICAgICAgIFwiY292ZXJhZ2VfcmVsZWFzZV9pZFwiOiBcIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMTEwMVwiLFxuICAgICAgICAgIFwic291cmNlX2VmZmVjdGl2ZV9hdFwiOiBudWxsLFxuICAgICAgICAgIFwicHJvZHVjdGlvbl9hZG1pdHRlZFwiOiBmYWxzZVxuICAgICAgICB9LFxuICAgICAgICBcImZlYXR1cmVzXCI6IFtcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMVwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMVwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNTk0LFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfSxcbiAgICAgICAgICB7XG4gICAgICAgICAgICBcImxhYmVsXCI6IHtcbiAgICAgICAgICAgICAgXCJ0ZXh0XCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICAgIFwibGFuZ3VhZ2VcIjogbnVsbCxcbiAgICAgICAgICAgICAgXCJiYXNpc1wiOiBcInNvdXJjZV9uYW1lXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImlkXCI6IFwib3NtOm5vZGU6OTEwMlwiLFxuICAgICAgICAgICAgXCJvc21fdHlwZVwiOiBcIm5vZGVcIixcbiAgICAgICAgICAgIFwib3NtX2lkXCI6IFwiOTEwMlwiLFxuICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCIsXG4gICAgICAgICAgICBcImNhdGVnb3J5XCI6IG51bGwsXG4gICAgICAgICAgICBcIm5hbWVzXCI6IHtcbiAgICAgICAgICAgICAgXCJuYW1lXCI6IFwiVHdpbiBTdG9wXCJcbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImFkZHJlc3NcIjoge30sXG4gICAgICAgICAgICBcImdlb21ldHJ5XCI6IHtcbiAgICAgICAgICAgICAgXCJ0eXBlXCI6IFwiUG9pbnRcIixcbiAgICAgICAgICAgICAgXCJjb29yZGluYXRlc1wiOiBbXG4gICAgICAgICAgICAgICAgNzcuNjAyLFxuICAgICAgICAgICAgICAgIDEyLjk3XG4gICAgICAgICAgICAgIF1cbiAgICAgICAgICAgIH0sXG4gICAgICAgICAgICBcImdlb21ldHJ5X3N0YXR1c1wiOiBcImF2YWlsYWJsZVwiLFxuICAgICAgICAgICAgXCJzdXBwb3J0ZWRfY292ZXJhZ2VcIjogdHJ1ZSxcbiAgICAgICAgICAgIFwiZGlzdGFuY2VfbVwiOiBudWxsXG4gICAgICAgICAgfVxuICAgICAgICBdLFxuICAgICAgICBcIm5leHRfY3Vyc29yXCI6IG51bGwsXG4gICAgICAgIFwiZXhoYXVzdGl2ZVwiOiBmYWxzZVxuICAgICAgfSJ9"
+                    },
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/P13/pool-browser/20261223T235857.360732Z/artifacts/workspace-expired-workspac-95d1d--reload-recreates-all-state-webkit-ios-emulated/attachments/workspace-network-a2bf62c1fa317e511479a20e6879badf5bfb8961.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-cd51f066a62f39765905",
+          "file": "workspace.spec.ts",
+          "line": 21,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T23:59:13.212Z",
+    "duration": 77410.5,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

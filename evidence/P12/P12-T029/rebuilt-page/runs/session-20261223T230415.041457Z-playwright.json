@@ -1,0 +1,253 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original\\ P12\\-T003\\ layer\\ state\\ and\\ public\\ filters\\ survive\\ complete\\ workflows\\ with\\ real\\ identities\\ and\\ edit\\ return$"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 420000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/signed-in-checks-e662c9/evidence/integration/java-identity/browser/20261223T230415.041457Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workflows.spec.ts",
+      "file": "workflows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "original P12-T003 layer state and public filters survive complete workflows with real identities and edit return",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 64322,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T23:04:19.615Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "workflow-filter-state-observations",
+                      "contentType": "application/json",
+                      "body": "eyJzY2VuYXJpbyI6IlAxMi1UMDAzIiwic3RhZ2UiOiJjb21wbGV0ZSIsInN0ZXBzIjpbeyJzdGFnZSI6InBpbm5lZF90aWxlIiwieHl6IjoiMTQvMTE3MjMvNzU5NiIsInBhdGgiOiIvcHVibGljL2MxOTRmNDgxZTdjYTFmYjRkNzFkYzVkZTdiZTlkYmVjNTYxNDI1ZjVjYmI2MDY0N2U1MWQyZjA1ZmJiODczMDcvdGlsZXMvMTQvMTE3MjMvNzU5Ni5tdnQiLCJzaGEyNTYiOiJlMjk4NDAzMDQ1MGYzNGExMDE5YjQyNjY4OTBiZGRjMTliZGU4ZjM0MGYxY2JlODliOWRmMTg4YzJkM2ZhZWNhIiwic3R5bGUiOnsicGF0aCI6Ii9hc3NldHMvOWNkZjg4YzYxNWMwNTUwZWRlNzZlM2ZmYTliMzJhZjE1M2E4MTYyYTVhNWM5ZjA3ZGZkOTcxMGE1Y2Q0NmNjOC9zdHlsZXMvc3RyZWV0cy5qc29uIiwic2hhMjU2IjoiN2I3YWNhMzBjNjgyODM0MTM4ZTdlMzllOTczNWVjMzg1N2M5OGQzMTNlODJkN2U3YWNlZTI5NmM3N2UwODkxNyJ9LCJleHBlY3RlZCI6eyJsYW5kIjpbIm9zbTp3YXk6MzAxIl0sIndhdGVyIjpbIm9zbTpyZWxhdGlvbjoxIl0sInJvYWRzIjpbIm9zbTp3YXk6MSIsIm9zbTp3YXk6MiIsIm9zbTp3YXk6OTAwNzE5OTI1NDc0MDk5MyJdLCJidWlsZGluZ3MiOlsib3NtOndheTo0MDEiXSwiYm91bmRhcmllcyI6WyJvc206d2F5OjUwMSJdLCJsYWJlbHMiOlsib3NtOm5vZGU6MSIsIm9zbTpub2RlOjMiLCJvc206bm9kZTo1Il0sInBvaXMiOlsib3NtOm5vZGU6MiIsIm9zbTp3YXk6NDAxIl19LCJvYnNlcnZlZCI6eyJib3VuZGFyaWVzIjpbIm9zbTp3YXk6NTAxIl0sImJ1aWxkaW5ncyI6WyJvc206d2F5OjQwMSJdLCJsYWJlbHMiOlsib3NtOm5vZGU6MSIsIm9zbTpub2RlOjMiLCJvc206bm9kZTo1Il0sImxhbmQiOlsib3NtOndheTozMDEiXSwicG9pcyI6WyJvc206bm9kZToyIiwib3NtOndheTo0MDEiXSwicm9hZHMiOlsib3NtOndheToxIiwib3NtOndheToyIiwib3NtOndheTo5MDA3MTk5MjU0NzQwOTkzIl0sIndhdGVyIjpbIm9zbTpyZWxhdGlvbjoxIl19fSx7InNlcXVlbmNlIjoic2VxdWVuY2VfMSIsIm9ic2VydmVkIjpbIm9zbTpub2RlOjEiLCJvc206bm9kZToyIiwib3NtOm5vZGU6MyIsIm9zbTpub2RlOjQiLCJvc206bm9kZTo1Iiwib3NtOnJlbGF0aW9uOjEiLCJvc206d2F5OjEiLCJvc206d2F5OjIiLCJvc206d2F5OjMwMSIsIm9zbTp3YXk6NDAxIiwib3NtOndheTo1MDEiLCJvc206d2F5OjkwMDcxOTkyNTQ3NDA5OTMiXSwicHJpdmF0ZSI6eyJvd25lciI6WyIxYTBiNmQ2Yy01Zjg2LTg1MWYtYmE5ZS1lNTE2MmRkYjM4NTEiXSwidW5ncmFudGVkIjpbXX19LHsic2VxdWVuY2UiOiJzZXF1ZW5jZV8yIiwib2JzZXJ2ZWQiOlsib3NtOm5vZGU6MSIsIm9zbTpub2RlOjIiLCJvc206bm9kZTozIiwib3NtOm5vZGU6NCIsIm9zbTpub2RlOjUiLCJvc206cmVsYXRpb246MSIsIm9zbTp3YXk6MSIsIm9zbTp3YXk6MiIsIm9zbTp3YXk6MzAxIiwib3NtOndheTo0MDEiLCJvc206d2F5OjUwMSIsIm9zbTp3YXk6OTAwNzE5OTI1NDc0MDk5MyJdLCJwcml2YXRlIjp7Im93bmVyIjpbIjFhMGI2ZDZjLTVmODYtODUxZi1iYTllLWU1MTYyZGRiMzg1MSJdLCJ1bmdyYW50ZWQiOltdfX0seyJzZWxlY3Rpb24iOiJwb2kiLCJmZWF0dXJlIjoib3NtOm5vZGU6MiIsInN0YXRlIjoib3NtOndheTo1MDEiLCJwcmltYXJ5X3Zpc2libGUiOmZhbHNlLCJleHBlY3RlZCI6WyJvc206bm9kZToxIiwib3NtOm5vZGU6MiIsIm9zbTpub2RlOjMiLCJvc206bm9kZTo0Iiwib3NtOm5vZGU6NSIsIm9zbTpyZWxhdGlvbjoxIiwib3NtOndheToyIiwib3NtOndheTozMDEiLCJvc206d2F5OjQwMSIsIm9zbTp3YXk6NTAxIiwib3NtOndheTo5MDA3MTk5MjU0NzQwOTkzIl0sInBvc3RfZWRpdF92aXNpYmxlIjpbIm9zbTpub2RlOjEiLCJvc206bm9kZToyIiwib3NtOm5vZGU6MyIsIm9zbTpub2RlOjQiLCJvc206bm9kZTo1Iiwib3NtOnJlbGF0aW9uOjEiLCJvc206d2F5OjIiLCJvc206d2F5OjMwMSIsIm9zbTp3YXk6NDAxIiwib3NtOndheTo1MDEiLCJvc206d2F5OjkwMDcxOTkyNTQ3NDA5OTMiXSwicHJpdmF0ZSI6eyJvd25lciI6WyIxYTBiNmQ2Yy01Zjg2LTg1MWYtYmE5ZS1lNTE2MmRkYjM4NTEiXSwidW5ncmFudGVkIjpbXX19LHsic2VsZWN0aW9uIjoicGluIiwiY29kZSI6IjEyMzQ1NiIsInN0YXRlIjoib3NtOndheTo1MDEiLCJyb2Fkc192aXNpYmxlIjpmYWxzZSwiZXhwZWN0ZWQiOlsib3NtOm5vZGU6MSIsIm9zbTpub2RlOjIiLCJvc206bm9kZTozIiwib3NtOm5vZGU6NCIsIm9zbTpub2RlOjUiLCJvc206cmVsYXRpb246MSIsIm9zbTp3YXk6MzAxIiwib3NtOndheTo0MDEiLCJvc206d2F5OjUwMSJdLCJwb3N0X2VkaXRfdmlzaWJsZSI6WyJvc206bm9kZToxIiwib3NtOm5vZGU6MiIsIm9zbTpub2RlOjMiLCJvc206bm9kZTo0Iiwib3NtOm5vZGU6NSIsIm9zbTpyZWxhdGlvbjoxIiwib3NtOndheTozMDEiLCJvc206d2F5OjQwMSIsIm9zbTp3YXk6NTAxIl0sInByaXZhdGUiOnsib3duZXIiOlsiMWEwYjZkNmMtNWY4Ni04NTFmLWJhOWUtZTUxNjJkZGIzODUxIl0sInVuZ3JhbnRlZCI6W119fSx7InN0YWdlIjoiaW5kZXBlbmRlbnRfY2xpZW50Iiwib3duZXIiOnsicHVibGljSURzIjp7InBvaXMiOlsib3NtOm5vZGU6MiIsIm9zbTpub2RlOjQiLCJvc206d2F5OjQwMSJdLCJsYWJlbHMiOlsib3NtOm5vZGU6MSIsIm9zbTpub2RlOjMiLCJvc206bm9kZTo1Il0sInJvYWRzIjpbIm9zbTp3YXk6MSIsIm9zbTp3YXk6MiIsIm9zbTp3YXk6OTAwNzE5OTI1NDc0MDk5MyJdLCJib3VuZGFyaWVzIjpbIm9zbTp3YXk6NTAxIl0sImJ1aWxkaW5ncyI6WyJvc206d2F5OjQwMSJdLCJ3YXRlciI6WyJvc206cmVsYXRpb246MSJdLCJsYW5kIjpbIm9zbTp3YXk6MzAxIl19LCJwcml2YXRlSURzIjpbIjFhMGI2ZDZjLTVmODYtODUxZi1iYTllLWU1MTYyZGRiMzg1MSJdfSwidW5ncmFudGVkIjp7InB1YmxpY0lEcyI6eyJwb2lzIjpbIm9zbTpub2RlOjIiLCJvc206bm9kZTo0Iiwib3NtOndheTo0MDEiXSwibGFiZWxzIjpbIm9zbTpub2RlOjEiLCJvc206bm9kZTozIiwib3NtOm5vZGU6NSJdLCJyb2FkcyI6WyJvc206d2F5OjEiLCJvc206d2F5OjIiLCJvc206d2F5OjkwMDcxOTkyNTQ3NDA5OTMiXSwiYm91bmRhcmllcyI6WyJvc206d2F5OjUwMSJdLCJidWlsZGluZ3MiOlsib3NtOndheTo0MDEiXSwid2F0ZXIiOlsib3NtOnJlbGF0aW9uOjEiXSwibGFuZCI6WyJvc206d2F5OjMwMSJdfSwicHJpdmF0ZUlEcyI6W119fV0sImZhaWx1cmVzIjpbXSwib3B0aW9uYWxSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26aa48cee8983222f549-c3646201fe5dc434b3bd",
+          "file": "workflows.spec.ts",
+          "line": 76,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T23:04:18.605Z",
+    "duration": 66884.00600000001,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

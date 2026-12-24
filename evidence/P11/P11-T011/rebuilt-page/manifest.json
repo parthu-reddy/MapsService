@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "P11-T011",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"original P11-T011\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261223T230251.033590Z, selection {\"grep\": \"original XC-T001|original P11-T011\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-23T23:02:53.692000+00:00",
+  "finished_at_utc": "2026-12-23T23:03:43.027281+00:00",
+  "inputs_sha256": {
+    "evidence/P11/P11-T011/rebuilt-page/inputs/ab6b1759ce83-private-search.spec.ts.snapshot": "ab6b1759ce8339d313144017b6268b8629751f3cf498290025801661d0ad1a33"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T011/rebuilt-page/browser-steps.json",
+      "sha256": "c884334a09ae23a2569b06663938092b73d7505ff68badd649e29c84b03e2c89"
+    },
+    {
+      "path": "evidence/P11/P11-T011/rebuilt-page/runs/session-20261223T230251.033590Z-report.json",
+      "sha256": "678691de27318f336a463827c4fe6d1cce1db3b344c670c1b05f320ff82285e5"
+    },
+    {
+      "path": "evidence/P11/P11-T011/rebuilt-page/runs/session-20261223T230251.033590Z-playwright.json",
+      "sha256": "9a043ff1c7183c1d3883e13d46acdb5ba1237d787b9fb8f321d54e0545929b38"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

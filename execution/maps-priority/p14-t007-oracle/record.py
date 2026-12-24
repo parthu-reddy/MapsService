@@ -25,6 +25,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -70,6 +71,10 @@ BUCKETS_MS = (5, 10, 25, 50, 75, 100, 120, 150, 200, 250, 300, 400, 500, 800, 10
 # ---- growth (S11)
 MIB = 1 << 20
 MEMORY_GROWTH_MIN, MEMORY_GROWTH_FRACTION, HORIZON_HOURS, LIMIT_FRACTION = 32 * MIB, 0.05, 168, 0.9
+# S23: Postgres reserves its main shared memory once, at start (shared_memory_size, 150 MB with shared_buffers = 128 MB), and
+# only touches more of it as its cache fills. Its shmem is bounded while it stays inside that reservation plus 8 MiB for
+# dynamic segments (1 MiB measured), if every sample of the run reports this same reservation; otherwise S11's rule judges it.
+DATABASE_SHARED_MEMORY, DATABASE_DYNAMIC_MAX = 150 * MIB, 8 * MIB
 BOUNDED_FRACTION = 0.10
 BOUNDED_MIN = dict(fds=16, threads=8, pids=8, established_in=16, established_out=16, time_wait=64, connections=4, idle_in_transaction=2,
                    outbox_pending=8, outbox_pending_after_failed_attempt=2, delivery_jobs_open=2, locks_waiting=4, wal_bytes=64 * MIB,
@@ -81,14 +86,14 @@ FAST_SAMPLE_GAP_MAX_S, SLOW_SAMPLE_GAP_MAX_S = 10, 180
 INPUTS = ['scripts/performance/p14_oracle.py', 'scripts/performance/oracle_load.py', 'scripts/performance/soak_sampler.py',
           'scripts/performance/mixed-public-load.mjs', 'scripts/performance/open-arrival.mjs', 'scripts/performance/web-validators.mjs',
           'scripts/performance/load_users.py', 'scripts/performance/load_users_vm.py', 'scripts/performance/p14_keeper.py',
-          'tests/performance/test_p14_oracle.py', 'tests/performance/test_p14_t007_oracle.py', 'tests/performance/p14-load.test.mjs',
+          'tests/performance/test_p14_oracle.py', 'tests/performance/test_p14_t007_oracle.py', 'tests/performance/p14-t007.test.mjs', 'tests/performance/p14-fixture.mjs',
           'tests/performance/test_p14_t007_record.py', 'tests/performance/mutations/p14_t007.json', 'tests/performance/mutations/p14_t007_record.json',
           str(PLAN/'record.py'), str(PLAN/'DECISIONS.md'), str(VALIDATION), BUDGETS_FILE, WORKLOAD_FILE, 'config/deploy/national-services.json',
           'config/deploy/national-search-corpus.json', 'deploy/compose.production.json'] + \
          [f'deploy/pins/{n}.env' for n in ('app', 'gateway', 'release', 'valhalla', 'caddy', 'postgis', 'martin', 'public', 'nominatim')]
 LIMITATIONS = [
     'Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix of 200 logical '
-    'tiles/s plus 20 dynamic operations/s from 25 logical actors for eight hours, in six 0.3-CPU generator shards on the stack '
+    'tiles/s plus 20 dynamic operations/s from 25 logical actors for eight hours, in six generator shards of at most one CPU each on the stack '
     'ingress network. The generator shares the VM with the stack it measures: no separate generator host exists (user, '
     '16 Dec 2026), and the Mac\'s link measured 4-27 Mbps (P14-T004 E15/E16). capacity_rated and production_ready stay false.',
     'No edge or cache is on this path: the origin answered every logical tile; immutable_tile_hit is not measured (D23, D24).',
@@ -345,6 +350,8 @@ def series(samples, window, spec):
         for service, c in line['containers'].items():
             for key in ('anon', 'shmem'):
                 put(f'memory:{service}:{key}', t, c.get(key), c.get('memory_max'))
+            if service == 'database' and f'memory:{service}:shmem' in out:
+                out[f'memory:{service}:shmem'].setdefault('reserved', []).append(db.get('shared_memory_bytes'))
             for key in ('fds', 'threads', 'pids', 'established_in', 'established_out', 'time_wait'):
                 put(f'bounded:{service}:{key}', t, c.get(key))
             put(f'restarts:{service}', t, c.get('restarts'))
@@ -397,8 +404,10 @@ def judge_growth(all_series, spec, acknowledged_writes):
             limit = s['limit']
             allowed = max(MEMORY_GROWTH_MIN, MEMORY_GROWTH_FRACTION * limit) if limit else MEMORY_GROWTH_MIN
             projected = m7 + max(0.0, slope) * (HORIZON_HOURS - BUCKETS)
-            grew = m7 - m1 > allowed and (limit is None or projected > LIMIT_FRACTION * limit)
-            row.update(limit=limit, slope_per_hour=slope, growth=m7 - m1, growth_allowed=allowed, projected_at_one_week=projected,
+            reserved = set(s.get('reserved') or [None])
+            inside_reservation = reserved == {DATABASE_SHARED_MEMORY} and max(values) <= DATABASE_SHARED_MEMORY + DATABASE_DYNAMIC_MAX
+            grew = m7 - m1 > allowed and (limit is None or projected > LIMIT_FRACTION * limit) and not inside_reservation
+            row.update(limit=limit, inside_reservation=inside_reservation, slope_per_hour=slope, growth=m7 - m1, growth_allowed=allowed, projected_at_one_week=projected,
                        verdict='growth' if grew else 'bounded')
         elif cls == 'bounded':
             # Counts may move by a fraction of their level; byte series sit on large baselines (the root filesystem, WAL
@@ -631,6 +640,18 @@ def summary_of(run, derived, gates):
                            for n, e in derived['endpoints'].items()})
 
 
+def unmarked(line):
+    """A checklist line without the verdict an earlier failed run of record added to its end."""
+    return re.sub(r' \*\*Failed on staging\*\* \([a-z0-9_, ]+\) — \[receipt\]\([^)]*\)\.$', '', line)
+
+
+def restated(line, status):
+    """The procedure's status line with its verdict replaced; only an unrun or a failed procedure may be recorded."""
+    out, n = re.subn(r'^\*\*Status:\*\* (planned / not run\.|failed on staging, run \w+ \(\[receipt\]\([^)]*\)\)\.)', lambda _: status, line)
+    assert n == 1, 'unexpected validation status'
+    return out
+
+
 def main(run, *flags):
     if flags not in ((), ('--check',), ('--check', '--scaled')):
         raise SystemExit('usage: record.py <run id> [--check [--scaled]]')
@@ -644,7 +665,10 @@ def main(run, *flags):
     passed_rows = sum(r['status'] == 'passed' for r in ledger['rows'])
     assert ledger['new_passed'] == passed_rows and ledger['current_passed'] == ledger['baseline_passed'] + passed_rows, 'ledger counts disagree'
     row = next(r for r in ledger['rows'] if r['scenario_id'] == SID)
-    assert row['status'] not in ('passed', 'failed_on_staging'), 'already recorded'
+    assert row['status'] != 'passed', 'already recorded'
+    # A second run of record (S23) follows a recorded failure, whose own folder and git history keep it whole.
+    earlier = load(EVIDENCE/'eight-hour-soak-report.json') if row['status'] == 'failed_on_staging' else None
+    assert not earlier or earlier['run_id'] != run, 'this run is already recorded'
     folder = RUNS/run
     report_path = EVIDENCE/'eight-hour-soak-report.json'
     dump(report_path, dict(
@@ -706,16 +730,16 @@ def main(run, *flags):
     body = checklist.read_text()
     assert body.count(old) == 1, 'checklist entry not found once'
     line = next(item for item in body.splitlines() if item.startswith(old))
+    plain = unmarked(line)
     mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
-    checklist.write_text(body.replace(line, line.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + str(manifest_path) + ').'))
+    checklist.write_text(body.replace(line, plain.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + str(manifest_path) + ').'))
     body = validation.read_text()
     head = '### ' + SID + ' '
     section = body[body.index(head):]
     status_line = next(item for item in section.splitlines() if item.startswith('**Status:**'))
-    assert status_line.startswith('**Status:** planned / not run.'), 'unexpected validation status'
     verdict = 'passed on staging' if passed else 'failed on staging'
-    validation.write_text(body[:body.index(head)] + section.replace(status_line, status_line.replace(
-        '**Status:** planned / not run.', f'**Status:** {verdict}, run {run} ([receipt](../../../{manifest_path})).', 1), 1))
+    validation.write_text(body[:body.index(head)] + section.replace(status_line, restated(
+        status_line, f'**Status:** {verdict}, run {run} ([receipt](../../../{manifest_path})).'), 1))
     print(json.dumps({'recorded': SID, 'verdict': summary['verdict'], 'failing_gates': failing, 'receipt': str(manifest_path),
                       'counts': {k: ledger[k] for k in ('current_passed', 'new_passed', 'remaining')}}))
 

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "XC-T022",
+  "status": "passed",
+  "scope": "Original procedure on the rebuilt page: \"original XC-T022\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261224T023246.744732Z, selection {\"grep\": \"original XC-T022\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-24T02:32:48.323000+00:00",
+  "finished_at_utc": "2026-12-24T02:32:59.755401+00:00",
+  "inputs_sha256": {
+    "evidence/XC/XC-T022/rebuilt-page/inputs/a429bc620fbe-hostile-content.spec.ts.snapshot": "a429bc620fbed3e817a787fe7308ba5e38d148f432007dc183b0bd35314bbcc1"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/XC/XC-T022/rebuilt-page/browser-steps.json",
+      "sha256": "860a1ac11fc095030605630274781c7f458f6d5c4d0b2e3f47839be2f0320ac5"
+    },
+    {
+      "path": "evidence/XC/XC-T022/rebuilt-page/runs/session-20261224T023246.744732Z-report.json",
+      "sha256": "c3dd473947cf85d5d3efcabeb6dc3e407761e1b5d51088ea235c584408da38a2"
+    },
+    {
+      "path": "evidence/XC/XC-T022/rebuilt-page/runs/session-20261224T023246.744732Z-playwright.json",
+      "sha256": "1d2cf22d32ee8485431eafb46bfd187c236e25993a0214459dbddc2e35565162"
+    }
+  ],
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

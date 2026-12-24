@@ -237,7 +237,7 @@ test('real sign-in and sign-out hold the same cookie, proof and cross-tab bounda
  if(!process.env.MAPS_LIVE_COMPOSE_PROJECT?.startsWith('maps-review-'))throw Error('Use a fresh owned review stack');
  test.setTimeout(120000);await fixtureOwner();
  const own='9000'+String((Number(phone.slice(4))+100+['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated'].indexOf(info.project.name))%1000000).padStart(6,'0');
- const endSession=origin+'/api/v1/maps-session/logout',ready=(tab:typeof page)=>expect(tab.getByRole('button',{name:/^Sign (in|out)$/}).first()).toBeVisible({timeout:25000});
+ const endSession=origin+'/api/v1/maps-session/logout',ready=async(tab:typeof page)=>{await openLevel(tab,'account');await expect(tab.getByRole('button',{name:/^Sign (in|out)$/}).first()).toBeVisible({timeout:25000});};
  // The map itself is not asserted: this journey also runs on a review stack without map data.
  await page.goto(origin+'/');await ready(page);await page.bringToFront();
  expect((await session(context)).authenticated).toBe(false);

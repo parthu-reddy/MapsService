@@ -220,7 +220,9 @@ def national_layers(theme):
 
 
 def synthetic_layers(theme):
-    """The nine plain layers of the synthetic fixture's styles; browser specs read its multi-script labels."""
+    """The nine plain layers of the synthetic fixture's styles; browser specs read its multi-script labels.
+
+    The place icon is drawn 24 px wide: at its full 28 px the library's icon hides the cafe, whose id the specs read."""
     dark=theme=='dark'
     bg,land,water,building,road,border,text,halo=('#14232e','#203b39','#184d68','#48586c','#edbe69','#a6b0c3','#f4f7fc','#14232e') if dark else ('#f5f2e9','#dbe8cc','#a8d5e8','#d4c7b7','#b16b29','#687688','#1d3446','#ffffff')
     def layer(id,kind,source,paint,**kw):return {'id':id,'type':kind,'source':'basemap','source-layer':source,'paint':paint,**kw}
@@ -232,7 +234,7 @@ def synthetic_layers(theme):
         layer('roads','line','roads',{'line-color':road,'line-width':['interpolate',['linear'],['zoom'],4,1,14,4,22,12]}),
         layer('road-labels','symbol','roads',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'symbol-placement':'line','text-field':['coalesce',['get','name:en'],['get','name'],'']}),
         layer('place-labels','symbol','labels',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},layout={**font,'text-anchor':'bottom','text-offset':[0,-2],'text-variable-anchor':['bottom','top','left','right'],'text-field':['format',['coalesce',['get','name'],''],{},['case',['has','name:hi'],['concat','\n',['get','name:hi']],''],{},['case',['has','name:kn'],['concat','\n',['get','name:kn']],''],{}]}),
-        layer('pois','symbol','pois',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'icon-image':'poi','text-field':['coalesce',['get','name'],'Unnamed POI'],'text-offset':[0,1.5],'text-anchor':'top','text-size':13})]
+        layer('pois','symbol','pois',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'icon-image':'poi','icon-size':24/28,'text-field':['coalesce',['get','name'],'Unnamed POI'],'text-offset':[0,1.5],'text-anchor':'top','text-size':13})]
 
 
 def build(out, source_sha256=None):

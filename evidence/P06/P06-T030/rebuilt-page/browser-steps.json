@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "id": "P06-T030",
+  "verdict": "passed",
+  "recorded_at_commit": "2299ec46b0d4eaf549095469583a306111623c06",
+  "passed_tests": [
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "chromium-desktop",
+      "run": "20261223T235857.360732Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "firefox-desktop",
+      "run": "20261223T235857.360732Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "webkit-desktop",
+      "run": "20261223T235857.360732Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "chromium-android-emulated",
+      "run": "20261223T235857.360732Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261223T235857.360732Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261223T224713.096143Z",
+      "browser": "chromium-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T230027.383976Z",
+      "browser": "chromium-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T233606.693985Z",
+      "browser": "chromium-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T233720.537963Z",
+      "browser": "chromium-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T233720.537963Z",
+      "browser": "firefox-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T233720.537963Z",
+      "browser": "webkit-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T233720.537963Z",
+      "browser": "chromium-android-emulated",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261223T233720.537963Z",
+      "browser": "webkit-ios-emulated",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261223T235857.360732Z": [
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/postal.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/shell/Shell.tsx",
+      "internal/areas/editor_native_integration_test.go",
+      "internal/releasepool/browser_fixture_test.go",
+      "internal/releasepool/pool.go",
+      "internal/releasepool/pool_test.go",
+      "internal/routinggraph/route_test.go",
+      "scripts/releasepool/browser.py",
+      "tests/e2e/playwright.config.ts",
+      "tests/e2e/releasepool/workspace-fixture.ts",
+      "tests/e2e/releasepool/workspace-live.spec.ts",
+      "tests/e2e/releasepool/workspace.spec.ts"
+    ]
+  },
+  "earlier_receipt": "evidence/P06/scenarios/P06-T030/manifest.json",
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

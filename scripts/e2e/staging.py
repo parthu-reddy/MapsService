@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browser journeys against the deployed staging site (tests/e2e/staging/, anonymous, pinned browsers).
 
-    python3 scripts/e2e/staging.py [--project chromium-desktop] [--origin https://maps.labouffe.in]
+    python3 scripts/e2e/staging.py [--project chromium-desktop] [--grep TITLE] [--origin https://maps.labouffe.in]
 
 The origin defaults to config/deploy/oracle-staging.json public_hostname. Each run keeps its inputs, the Playwright
 JSON/JUnit/HTML reports and failure traces, screenshots and video under evidence/deploy/oracle-staging/e2e/<run>/, and
@@ -23,7 +23,8 @@ PACKAGE = ROOT/'tests/e2e'
 CONFIG = PACKAGE/'staging.config.ts'
 STAGING = ROOT/'config/deploy/oracle-staging.json'
 RUNS = ROOT/'evidence/deploy/oracle-staging/e2e'
-PROJECTS = ('chromium-desktop', 'chromium-android-emulated')
+PROJECTS = ('chromium-desktop', 'chromium-android-emulated')  # after a deploy; the others when named
+ALL_PROJECTS = (*PROJECTS, 'firefox-desktop', 'webkit-desktop', 'webkit-ios-emulated')
 TIMEOUT_SECONDS = 660  # the config's 600 s global timeout plus start-up
 
 
@@ -46,11 +47,11 @@ def browser_package():
     return declared, json.loads((PACKAGE/'node_modules/playwright-core/browsers.json').read_text())
 
 
-def command(projects):
+def command(projects, grep=None):
     argv = ['node', str(PACKAGE/'node_modules/@playwright/test/cli.js'), 'test', '--config', str(CONFIG)]
     for project in projects:
         argv += ['--project', project]
-    return argv
+    return argv + (['--grep', grep] if grep else [])
 
 
 def outcome(report):
@@ -62,7 +63,8 @@ def outcome(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--project', action='append', choices=PROJECTS)
+    parser.add_argument('--project', action='append', choices=ALL_PROJECTS)
+    parser.add_argument('--grep', help='only the tests whose title matches')
     parser.add_argument('--origin', default='https://' + json.loads(STAGING.read_text())['public_hostname'])
     args = parser.parse_args(argv)
     if not re.fullmatch(r'https://[a-z0-9.-]+', args.origin):
@@ -73,7 +75,7 @@ def main(argv=None):
     version, revisions = browser_package()
     projects = args.project or list(PROJECTS)
     report = dict(run_id=run_id, origin=args.origin, projects=projects, inputs_sha256=inputs(), playwright=version,
-                  browser_revisions=revisions, command=command(projects), production_ready=False,
+                  browser_revisions=revisions, command=command(projects, args.grep), production_ready=False,
                   scope='Anonymous browser journeys on the deployed staging site. No account, physical device or capacity claim.')
     env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'), MAPS_E2E_RUN_DIR=str(run),
                MAPS_STAGING_ORIGIN=args.origin)

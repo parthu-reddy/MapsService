@@ -11,8 +11,11 @@ from pathlib import Path
 import time
 
 from audit_prerequisites import ObservedFiles
+from review_parts import full_ci, go_passes, passed_test, written
 
 ROOT = Path(__file__).resolve().parents[2]
+# Every list must cover these; it may name further surfaces.
+SURFACES = {'operator-acquired-objects', 'area-shapes-import-repair', 'metadata-literals-typed-urls', 'search-and-details', 'routing-and-analysis', 'immutable-map-assets', 'view-links-and-rendering', 'current-default-protected-routes'}
 
 
 def main():
@@ -119,11 +122,8 @@ def main():
         route = accepted[search['data']['routing_report']]
         assert len(route['data']['browser_reports']) == 2
         for child in route['data']['browser_reports']:
-            browser = accepted[child]
-            assert browser['data']['stats']['expected'] == 1
-            packets = list((ROOT / child).parent.rglob('same-name-browser.json'))
-            assert len(packets) == 1
-            assert len(json.loads(packets[0].read_text())) == 5
+            passed_test(ROOT / child, 'chromium-desktop', 'same-name state context and one-edit typo require explicit selection')
+            assert len(written(ROOT / child, 'chromium-desktop', 'same-name-browser.json')) == 5
         stage = 'compression_criteria'
         assert compression['data']['restart_recovery_passed']
         assert 'CompressedIngressAndDirectServiceBeforeIdentitySQL' in compression['data']['revision_cases_passed']
@@ -175,7 +175,7 @@ def main():
             stage = 'enabled_input_security_criteria'
             assert args.ingestion and args.metadata_browser and args.ci, 'missing_security_proofs'
             inventory = json.loads(files.path(args.security_inventory).read_text())
-            assert inventory['status'] == 'reviewed' and len(inventory['surfaces']) == 8
+            assert inventory['status'] == 'reviewed' and SURFACES <= {row['id'] for row in inventory['surfaces']}, 'missing_surface'
             for key, expected in inventory['inputs_sha256'].items():
                 assert files.sha(key) == expected, 'inventory_input_changed:' + key
             for row in inventory['surfaces']:
@@ -183,19 +183,12 @@ def main():
             ingestion = read(args.ingestion)
             assert {'P04T004DisabledArchivesAndNoRemoteFetch', 'P04T003CompressedAndAcquiredBoundaries', 'P04T002MalformedAndAtomicRollback'} <= set(ingestion['data']['cases_passed'])
             editor = read(args.metadata_browser)
-            child = accepted[editor['data']['browser_report']]
-            assert child['data']['stats']['expected'] == 1
-            browser_raw = json.loads((ROOT / editor['data']['browser_report']).with_name('playwright.json').read_text())
-            def browser_specs(suite):
-                return [*suite.get('specs', []), *[spec for nested in suite.get('suites', []) for spec in browser_specs(nested)]]
-            specs = browser_specs(browser_raw)
-            assert len(specs) == 1 and specs[0]['title'] == 'arbitrary metadata round trips exact values and remains inert across save reload and close', 'wrong_stored_content_journey'
-            assert specs[0]['ok'] and all(result['status'] == 'passed' for test in specs[0]['tests'] for result in test['results']), 'stored_content_journey_not_passed'
+            passed_test(ROOT / editor['data']['browser_report'], 'chromium-desktop', 'arbitrary metadata round trips exact values and remains inert across save reload and close')
             ci = read(args.ci)
-            assert len(ci['data']['commands']) == 14 and all(row['exit_code'] == 0 for row in ci['data']['commands'])
-            unit_log = (ROOT / ci['data'].get('original_ci', args.ci)).with_name('9.stdout')
-            passed = {row.get('Test') for line in unit_log.read_text().splitlines() if line.startswith('{') for row in [json.loads(line)] if row.get('Action') == 'pass'}
+            full_ci(ci['data'])
+            passed = go_passes(ROOT / args.ci, ci['data'])
             assert {'TestAreaAbuseBeforeNativeWorkOverHTTP', 'TestAssetHTTPConditionalCORSAndDeniedPaths', 'TestAssetManifestAndURLGuards', 'TestAnalysisStrictRequestsAndBudgetBeforeDependencyWork', 'TestResourcesRequireExplicitTrustedComposition', 'TestOptionalTypedTemplatesAndNoCoercion'} <= passed
+            assert {row['existing_test'] for row in inventory['surfaces'] if row['existing_test'].startswith('Test')} <= passed, 'surface_test_not_passed'
             inputs = dict(inventory['inputs_sha256'])
             inputs[args.security_inventory] = files.sha(args.security_inventory)
             artifacts = {args.security_inventory: files.sha(args.security_inventory)}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P08-T031",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the rebuilt page: publication tests (reviewed area publication) in 5 browsers.",
+  "command": [
+    "python3 scripts/arearevisions/probe.py --browser"
+  ],
+  "started_at_utc": "2026-12-24T01:33:17.069000+00:00",
+  "finished_at_utc": "2026-12-24T01:34:04.506781+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "0a5f536f5eee63a0928dfbbc6bc09f80bddc1b83d3ec752ddec7e32ea65f36f3",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "3bf1c6b7a2447b173781d8f89cc973a7d53790719e7626b82c5596a7a1a29997",
+    "tests/e2e/areapublication/publication.spec.ts": "744a235b1d38834355419577efbb5a49dbe4c2942c2f429ec7b8cc84d328246d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P08/P08-T031/rebuilt-page/browser-steps.json",
+      "sha256": "6566f49b76fb7ef29e710d5d9e729f3b6079c677d1767deb9949bd9b8d6e428e"
+    },
+    {
+      "path": "evidence/P08/P08-T031/rebuilt-page/runs/publication-20261224T013301.135131Z.json",
+      "sha256": "f0dddbfa98a1717cf0ef482a372333fadd6d0ef82a57d9366e9a2ce03a565a61"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

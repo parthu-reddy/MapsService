@@ -1,5 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
-import {openLevel} from '../shell';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
+import {openLevel,typeStop} from '../shell';
 import fs from 'node:fs/promises';
 import {observeResources,resourceCounts} from './resources';
 import {mapPoint,projection,dragAreaVertex} from './drawing';
@@ -84,16 +85,16 @@ test('unadmitted extension remains unavailable while core map and editor work',a
  expect(capsResponse.status()).toBe(200);
  expect(caps.features.routing.available).toBe(false);
  expect(caps.features.terrain.available).toBe(false);
- await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
- await expect(page.getByRole('status',{name:'Directions status'})).not.toContainText('Checking routing');
- const transit=page.getByRole('option',{name:'Transit · unavailable',exact:true});
- await expect(transit).toHaveAttribute('disabled','');
- expect(await transit.evaluate((option:HTMLOptionElement)=>option.disabled)).toBe(true);
- // The availability request itself is refused here, so the button stays usable for a retry; trying must not give a route.
- for(const [stop,lon,lat] of [[1,'77.60','12.97'],[2,'77.61','12.98']]){await page.getByLabel(`Stop ${stop} longitude`,{exact:true}).fill(String(lon));await page.getByLabel(`Stop ${stop} latitude`,{exact:true}).fill(String(lat));}
- await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
- await expect(page.getByRole('status',{name:'Directions status'})).toContainText(/unavailable/i);
- await expect(page.getByRole('radio',{name:/route/i})).toHaveCount(0);
+ await openLevel(page,'directions');
+ const directions=page.getByRole('status',{name:'Directions status'}),refusal=[COPY.route.unavailable,COPY.route.unavailableTry,COPY.route.notReady];
+ await expect.poll(()=>directions.textContent()).toMatch(new RegExp('^('+refusal.map(text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')$'));
+ // A way of travelling that no engine here offers is not shown as a choice at all.
+ await expect(page.getByRole('region',{name:'Directions',exact:true}).getByText(/transit|traffic now/i)).toHaveCount(0);
+ // The availability request itself is refused here; both stops and another try must not give a route.
+ await typeStop(page,1,'77.60','12.97');await typeStop(page,2,'77.61','12.98');
+ await page.getByRole('button',{name:LABEL.tryAgain,exact:true}).click();
+ await expect.poll(async()=>refusal.includes(await directions.textContent()??'')).toBe(true);
+ await expect(page.getByRole('radio',{name:/^Route \d/})).toHaveCount(0);
  const refused=[];
  for(const path of ['api/v1/routes/capabilities','api/v1/traffic','api/v1/transit','api/v1/satellite','unvalidated-feed.json']){
   const response=await context.request.get(new URL(path,url).href);

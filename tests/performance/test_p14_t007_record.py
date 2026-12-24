@@ -129,7 +129,7 @@ def slow():
                                  established_out=5, time_wait=3, restarts=0) for name in SERVICES}
         out.append(dict(t=START + s, errors=[], containers=containers,
                         host=dict(root_used=10_000 * MIB, results_bytes=0, swap_used=0, mem_available=8_000 * MIB),
-                        database=dict(db_bytes=500 * MIB + s * 1000, wal_bytes=64 * MIB, locks_waiting=0,
+                        database=dict(db_bytes=500 * MIB + s * 1000, wal_bytes=64 * MIB, locks_waiting=0, shared_memory_bytes=150 * MIB,
                                       connections_by_state=dict(active=3, idle=10), delivery_jobs=dict(complete=5),
                                       outbox=dict(pending=1, pending_after_failed_attempt=0, dead_lettered=0))))
     return out
@@ -256,6 +256,27 @@ class Recordable(Fixture):
         self.refused('one start instant')
 
 
+class Inputs(unittest.TestCase):
+    def test_every_named_input_is_in_the_repository(self):
+        """24 Dec 2026: a test file split a week earlier was still named here, so the recorder stopped half-way through writing a pass."""
+        self.assertEqual([p for p in record.INPUTS if not (ROOT/p).is_file()], [])
+
+
+class SecondRunOfRecord(unittest.TestCase):
+    def test_a_recorded_failure_is_replaced_and_a_pass_is_not(self):
+        folder = ROOT/'phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity'
+        failed = '- [ ] `P14-T007` — Soak; all variants. **Failed on staging** (no_429, full_window_covered) — [receipt](../a.json).'
+        self.assertEqual(record.unmarked(failed), '- [ ] `P14-T007` — Soak; all variants.')
+        self.assertEqual(record.unmarked('- [ ] `P14-T007` — Soak.'), '- [ ] `P14-T007` — Soak.')
+        line = next(x for x in (folder/'checklist.md').read_text().splitlines() if '`P14-T007`' in x)
+        self.assertNotIn('Failed on staging', record.unmarked(line), 'the real checklist line')
+        new = '**Status:** passed on staging, run R ([receipt](x)).'
+        for old in ('**Status:** planned / not run.', '**Status:** failed on staging, run 20261217T081025Z ([receipt](../m.json)).'):
+            self.assertEqual(record.restated(old + ' **Category:** performance.', new), new + ' **Category:** performance.')
+        with self.assertRaises(AssertionError):
+            record.restated('**Status:** passed on staging, run R ([receipt](x)). **Category:** performance.', new)
+
+
 class EachGate(Fixture):
     def test_workload_or_mix(self):
         self.assertEqual(self.failing(rep=dict(report(self.rows), workload_sha256='other')), ['workload_adopted_and_mix_is_small_pilot'])
@@ -362,6 +383,21 @@ class EachGate(Fixture):
         self.assertEqual(grow(lambda line, f: line['host'].update(mem_available=8_000 * MIB - int(f > .7) * 1024 * MIB)), ['floor:host:mem_available'])
         self.assertEqual(grow(lambda line, f: line['database'].update(db_bytes=500 * MIB + int(f * 1024 * MIB))), ['data:database:db_bytes'])
         self.assertEqual(grow(lambda line, f: line['host'].update(root_used=10_000 * MIB + int(f * 1536 * MIB))), ['bounded:host:scratch_bytes'])
+
+    def test_database_shared_memory_is_judged_against_the_cap_postgres_enforces(self):
+        def fill(top, service='database', cap=150):
+            self.slow = slow()
+            for line in self.slow:
+                f = (line['t'] - START) / (SECONDS + record.WARMUP_SECONDS)
+                line['containers'][service].update(shmem=int((30 + f * (top - 30)) * MIB))
+                line['database'].update(shared_memory_bytes=cap and cap * MIB)
+            derived, gates = self.run_it()
+            return derived['unbounded_series'], gates['no_unexplained_growth']
+        self.assertEqual(fill(150), ([], True), 'a buffer cache filling its fixed reservation (S22)')
+        self.assertEqual(fill(400), (['memory:database:shmem'], False), 'past the reservation it is judged as any memory')
+        self.assertEqual(fill(150, cap=None), (['memory:database:shmem'], False), 'a run that did not record the cap gets no exemption')
+        self.assertEqual(fill(150, cap=300), (['memory:database:shmem'], False), 'nor one whose cap is not the one fixed before the run')
+        self.assertEqual(fill(150, service='gateway'), (['memory:gateway:shmem'], False), 'no other service is exempt')
 
     def test_growth_within_bounds_and_a_missing_service(self):
         self.slow = slow()

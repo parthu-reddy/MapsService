@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "P15-T019",
+  "verdict": "passed",
+  "recorded_at_commit": "d06981ed268e43e0d8b0d1e943ecd7c882324eed",
+  "passed_tests": [
+    {
+      "test": "live MVT search and native directions",
+      "browser": "chromium-desktop",
+      "run": "20261224T025821.776606Z"
+    },
+    {
+      "test": "actual graph and search stops",
+      "browser": "chromium-desktop",
+      "run": "20261224T025821.776606Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261224T020157.858521Z",
+      "browser": "chromium-desktop",
+      "test": "live MVT search and native directions share the workspace pin through recreation and revocation",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261224T020157.858521Z",
+      "browser": "chromium-desktop",
+      "test": "actual graph and search stops preserve rendered map and PIN with probed recovery",
+      "error": "Error: expect(received).toContain(expected) // indexOf"
+    },
+    {
+      "run": "20261224T025400.551098Z",
+      "browser": "chromium-desktop",
+      "test": "actual graph and search stops preserve rendered map and PIN with probed recovery",
+      "error": "TimeoutError: locator.click: Timeout 6000ms exceeded."
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261224T025821.776606Z": [
+      "apps/web/src/map/camera.ts",
+      "apps/web/src/map/useCamera.ts",
+      "apps/web/src/search/SearchLevel.tsx",
+      "apps/web/src/search/text-search.ts",
+      "apps/web/src/shell/Shell.tsx",
+      "internal/areas/editor_native_integration_test.go",
+      "internal/releasepool/browser_fixture_test.go",
+      "internal/releasepool/composition_startup_integration_test.go",
+      "internal/releasepool/pool.go",
+      "internal/releasepool/pool_test.go",
+      "internal/routinggraph/route_test.go",
+      "scripts/releasecomposition/probe.py",
+      "tests/e2e/playwright.config.ts",
+      "tests/e2e/releasepool/workspace-fixture.ts",
+      "tests/e2e/releasepool/workspace-live.spec.ts",
+      "tests/e2e/releasepool/workspace.spec.ts"
+    ]
+  },
+  "earlier_receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+  "limitations": [
+    "The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/useCamera.ts, search/SearchLevel.tsx, search/text-search.ts, shell/Shell.tsx.",
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}

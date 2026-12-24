@@ -154,6 +154,14 @@ func runNativeEditor(t *testing.T, v *Validator) {
 			return
 		}
 		// Session checks carry the account cookie by design; an editor request never may.
+		// Studio opens for a signed-in account only, so the page is given a fixed one. This is not Java
+		// authentication, and no editor request carries it: the check below counts any that does.
+		if r.URL.Path == "/api/v1/auth/session" {
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": "owned-fixture", "csrf": strings.Repeat("a", 43), "expires_at": time.Now().Add(time.Hour).UTC().Format(time.RFC3339)})
+			return
+		}
 		if strings.HasPrefix(r.URL.Path, "/api/v1/area-editor/") && (r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "") {
 			credentialLeaks.Add(1)
 		}

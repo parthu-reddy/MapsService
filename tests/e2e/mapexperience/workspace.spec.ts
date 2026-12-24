@@ -1,5 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 import {chooseStyle,freeCentre,openLevel,zoomIn,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!,inspectorFixture=process.env.MAPS_INSPECTOR_FIXTURE==='owned-disposable';
 const test=base.extend<{audit:{requests:{url:string;status?:number}[];errors:string[]}}>({audit:[async({page,context,browser},use,info)=>{
@@ -33,7 +34,7 @@ test('inspector preserves type-qualified IDs, exact release and unknown fields; 
  await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();const inspector=page.getByRole('region',{name:'Feature inspector'});
  await expect(inspector.locator(':scope > h3')).toHaveText('Unknown name');await expect(inspector.locator('dd').filter({hasText:/^Unknown$/})).toHaveCount(1);
  await expect(inspector.locator('dd').filter({hasText:/^[a-f0-9]{64}$/})).toHaveCount(1);
- await point(page,'77.6','12.975');await expect(page.getByLabel('Feature inspector')).not.toContainText('osm:node:4');
+ await point(page,'77.6','12.975');await expect(inspector).toHaveCount(0);
  const at=await freeCentre(page);await page.mouse.click(at.x,at.y);
  await expect(inspector).toContainText('osm:way:1');
  await point(page,'77.588','12.976');await expect.poll(()=>ids(page)).toContain('osm:relation:1');await page.getByRole('button',{name:'Inspect osm:relation:1',exact:true}).click();await expect(inspector).toContainText('osm:relation:1');
@@ -44,19 +45,23 @@ test('coordinate precision, rejection, picking, z0 and z22 overzoom, scale and c
  for(const bad of ['NaN','181','Infinity']){await point(page,bad,'12');await expect(page.getByRole('status',{name:'Coordinate status'})).toContainText(/finite|from/);}
  await openLevel(page,'home');const at=await freeCentre(page);await page.mouse.click(at.x,at.y,{button:'right'});const card=page.getByRole('region',{name:'Coordinates'});await expect(card).toBeVisible();const [pickedLon,pickedLat]=(await card.locator('dd span').first().innerText()).split(',').map(Number);const pixelDegrees=360/(512*2**14);expect(Math.abs(pickedLon-77.596123456789)).toBeLessThan(pixelDegrees);expect(Math.abs(pickedLat-12.974987654321)).toBeLessThan(pixelDegrees);
  await page.getByRole('button',{name:'Reset north',exact:true}).click();await expect(page.getByLabel('Map view')).toContainText('bearing 0.0');
- await page.goto(url+'?z=22');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByLabel('Map view')).toContainText('z22.00');await expect(page.locator('.maplibregl-ctrl-scale')).toBeVisible();
+ await page.goto(url+'?z=22');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByLabel('Map view')).toContainText('z22.00');// A phone shows the scale only for a moment after a zoom (LiquidGlassMapsUX phase 4).
+ if(page.viewportSize()!.width<768){await expect(page.locator('.maplibregl-ctrl-scale')).toBeHidden();await page.locator('.map-canvas canvas').focus();await page.keyboard.press('-');}await expect(page.locator('.maplibregl-ctrl-scale')).toBeVisible();
  await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Native detail ends at z14',{exact:false})).toBeVisible();
  await page.goto(url+'?z=0');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const before=await page.getByLabel('Map view').innerText();expect(Number(before.match(/z([\d.]+)/)![1])).toBeLessThan(2);await zoomIn(page);await expect(page.getByLabel('Map view')).not.toHaveText(before);
  // Same zoom, known equatorial/60-degree centres: scale metres must shrink
  // with latitude. This oracle uses input geography, not application map state.
- const scaleMetres=async()=>{const label=(await page.locator('.maplibregl-ctrl-scale').innerText()).trim();expect(label).toMatch(/^[0-9.,]+\s*(m|km)$/);return Number(label.replace(/[^0-9.]/g,''))*(label.endsWith('km')?1000:1);};
+ const scaleMetres=async()=>{const label=(await page.locator('.maplibregl-ctrl-scale').textContent())!.trim();expect(label).toMatch(/^[0-9.,]+\s*(m|km)$/);return Number(label.replace(/[^0-9.]/g,''))*(label.endsWith('km')?1000:1);};
  await page.goto(url+'?lon=77.6&lat=0&z=14');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const equator=await scaleMetres();
  await page.goto(url+'?lon=77.6&lat=60&z=14');await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});const north=await scaleMetres();expect(north/equator).toBeGreaterThan(.2);expect(north/equator).toBeLessThan(.9);
- await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await scaleMetres()).toBe(north);await expect(page.getByLabel('Map view')).toContainText('60.000000');
+ // The style changes under the same camera. The centre is that of the free part of the map, which a phone's open sheet
+ // makes smaller, so it is read with the Layers sheet already open.
+ await expect(page.getByLabel('Map view')).toContainText('60.000000');await openLevel(page,'layers');const kept=await page.getByLabel('Map view').innerText();if(page.viewportSize()!.width>=768)expect(kept).toContain('60.000000');
+ await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await scaleMetres()).toBe(north);await expect(page.getByLabel('Map view')).toHaveText(kept);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('public view link restores allowed state and rejects forged role and private payload',async({page})=>{
- await open(page,'?role=admin&area=private');await expect(page.getByRole('alert')).toContainText('invalid');
+ await open(page,'?role=admin&area=private');await expect(page.getByRole('alert')).toHaveText(COPY.map.badLink);
  await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const publicLink=page.getByLabel('Public view link',{exact:true});const link=await publicLink.inputValue();expect(link).not.toMatch(/admin|area|private|token/);
  // Ordinary focus/scroll and a repeated creation retain the same view. This
  // catches a late identical-camera idle erasing the just-created link.
@@ -67,7 +72,7 @@ test('public view link restores allowed state and rejects forged role and privat
 // Distinct hostile-link contracts use isolated pages and the original per-case
 // deadline; the normal link journey keeps its complete original assertions.
 for(const [fault,query] of [['satellite','?style=satellite'],['hybrid','?style=hybrid'],['script','?style='+encodeURIComponent('<script>window.__viewLinkExecuted=1</script>')],['extreme','?z=99&lon=999&lat=-100'],['oversize','?lon='+'1'.repeat(2100)],['filter_sql','?highways='+encodeURIComponent("primary');DROP TABLE maps;--")],['filter_highway','?highways=unknown'],['filter_state','?state=unknown']])test('public view link rejects '+fault+' values with safe usable fallback',async({page,audit})=>{
- await open(page,query);await expect(page.getByRole('alert')).toContainText('invalid');await expect(page.getByLabel('Map view')).toContainText('z14.00');expect(await page.evaluate(()=>(window as any).__viewLinkExecuted)).toBeUndefined();
+ await open(page,query);await expect(page.getByRole('alert')).toHaveText(COPY.map.badLink);await expect(page.getByLabel('Map view')).toContainText('z14.00');expect(await page.evaluate(()=>(window as any).__viewLinkExecuted)).toBeUndefined();
  await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
  expect(audit.requests.every(r=>[new URL(url).origin,origin].includes(new URL(r.url).origin))).toBe(true);
 });
@@ -83,16 +88,16 @@ test('location has no request before action, shows fresh granted mock and preven
  await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toContainText('Location shown');expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(1);
  await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();expect(page.url()).not.toContain('77.60123');expect(audit.requests.every(r=>!r.url.includes('77.60123'))).toBe(true);
 });
-for(const fault of ['denied','timeout','unavailable','silent','unsupported','insecure'])test('location '+fault+' leaves ordinary browsing usable',async({page})=>{
+for(const [name,fault] of [['denied','denied'],['timeout','timedOut'],['unavailable','unavailable'],['silent','silent'],['unsupported','unsupported'],['insecure','insecure']] as const)test('location '+name+' leaves ordinary browsing usable',async({page})=>{
  // Explicit platform fault injection only; all interactions use rendered controls.
  await page.addInitScript(f=>{if(f==='insecure')Object.defineProperty(window,'isSecureContext',{value:false});else if(f==='unsupported')Object.defineProperty(navigator,'geolocation',{value:undefined});else if(f==='silent')navigator.geolocation.getCurrentPosition=()=>{};else navigator.geolocation.getCurrentPosition=(_ok,err)=>err?.({code:f==='denied'?1:f==='unavailable'?2:3,message:'Owned platform fixture',PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3});},fault);
- await open(page);await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toContainText(fault==='denied'?'denied':['timeout','silent'].includes(fault)?'timed out':fault==='unavailable'?'unavailable':fault==='unsupported'?'unsupported':'secure connection',{timeout:15000});await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await point(page,'77.6','12.975');await expect(page.getByLabel('Map view')).toContainText('77.600000');
+ await open(page);await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location[fault==='silent'?'timedOut':fault],{timeout:15000});await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await point(page,'77.6','12.975');await expect(page.getByLabel('Map view')).toContainText('77.600000');
 });
 test('superseded resource request cannot restore the old style; Retry recovers resource failure',async({page,context})=>{
  let held!:()=>void;const barrier=new Promise<void>(r=>held=r);let delay=true;
  await context.route('**/release.json',async route=>{if(delay){delay=false;await barrier;}await route.continue().catch(()=>{});});
- await page.goto(url);await expect(status(page)).toContainText('Checking');await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
- await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText('The map didn\'t load. Check your connection and try again.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await page.goto(url);await expect(status(page)).toHaveText(COPY.map.loading);await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
+ await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText(COPY.map.failed,{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
 });
 test('late tile response cannot restore old style filter or selection',async({page,context})=>{
  let release!:()=>void,entered!:()=>void,completed!:()=>void,first=true;
@@ -128,7 +133,7 @@ if(inspectorFixture){
    if(fault==='missing'){await route.fulfill({response,status:404,json:{error:{code:'FEATURE_NOT_FOUND',detail:'PRIVATE-INSPECTOR-CANARY'}}});return;}
    const body=await response.json();if(fault==='wrong-id'){body.features[0].id='osm:way:4';body.features[0].osm_type='way';}else body.features[0].name={secret:'PRIVATE-INSPECTOR-CANARY'};await route.fulfill({response,json:body});
   });
-  await load.click();await expect(detail.getByRole('status')).toContainText(fault==='missing'?'no longer available':fault==='wrong-id'?'does not match':'inconsistent');await expect(detail.locator('dl')).toHaveCount(0);await expect(page.locator('body')).not.toContainText('PRIVATE-INSPECTOR-CANARY');
+  await load.click();await expect(detail.getByRole('status')).toHaveText(fault==='missing'?COPY.search.gone:fault==='wrong-id'?LABEL.sourceDetailDoesNot:COPY.search.inconsistent);await expect(detail.locator('dl')).toHaveCount(0);await expect(page.locator('body')).not.toContainText('PRIVATE-INSPECTOR-CANARY');
   await expect.poll(()=>failures.length).toBe(1);const failure=failures[0];expect(Object.keys(failure).sort()).toEqual(['cause','elapsed_ms','operation','run_id','stage']);expect(failure.run_id).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);expect(failure.stage).toBe(fault==='missing'?'request':fault==='wrong-id'?'selection_validation':'source_validation');expect(failure.cause).toBe(fault==='missing'?'request_failed':fault==='wrong-id'?'feature_mismatch':'source_invalid');expect(Number(failure.elapsed_ms)).toBeGreaterThanOrEqual(0);expect(JSON.stringify(failures)).not.toMatch(/CANARY|osm:|coordinates|token|secret/);
   await context.unroute('**/search/features/osm:node:4?*');await load.click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail).toContainText('Unknown name');
  });
@@ -151,7 +156,7 @@ if(inspectorFixture){
   }
  });
  for(const fault of ['deleted','stale'])test('canonical inspector gives explicit '+fault+' tile-reference state',async({page,context},info)=>{
-  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByRole('status',{name:'Selection status'})).toContainText('unavailable in this view or release');await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
+  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByRole('status',{name:'Selection status'})).toHaveText(COPY.map.selectionGone);await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
   if(fault==='deleted'){
    const pin=await (await context.request.get(new URL(url).origin+'/inspector/v1/context')).json();const response=await context.request.get(new URL(url).origin+'/inspector/v1/sets/'+pin.release+'/search/features/osm:node:6?lang=en');expect(response.status()).toBe(404);expect((await response.json()).error.code).toBe('FEATURE_NOT_FOUND');await info.attach('deleted-source-refusal',{body:Buffer.from(JSON.stringify({release:pin.release,id:'osm:node:6',status:response.status(),headers:response.headers(),body:await response.json()})),contentType:'application/json'});
   }

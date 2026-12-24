@@ -3,7 +3,8 @@ import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {openLevel} from '../shell';
+import {LABEL} from '../../../apps/web/src/shell/copy';
+import {backButton,dropPinAt,openLevel,pixels,raise,rest,searchField,title,typeStop} from '../shell';
 const runFile=promisify(execFile);
 export const root=path.resolve(import.meta.dirname,'../../..');
 export const origin=process.env.MAPS_SESSION_ORIGIN!;
@@ -171,4 +172,57 @@ export async function wholePixelCentre(page:Page){
 }
 export async function tallerWindow(page:Page){
  const size=page.viewportSize()!;await resizeMap(page,{width:size.width,height:(Math.floor(size.height/10)+1)*10});
+}
+/** Studio shows one tool at a time, chosen on its rail. */
+export async function openTool(page:Page,tool:'Areas'|'Road notes'|'Compare'|'Analyses'){
+ await openLevel(page,'studio');
+ const button=page.getByRole('toolbar',{name:'Studio tools',exact:true}).getByRole('button',{name:tool,exact:true});
+ await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
+}
+export async function openAreaStudio(page:Page){await openTool(page,'Areas');await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(page.getByRole('button',{name:'Close area studio',exact:true})).toBeVisible({timeout:15000});}
+export async function openRoadSelector(page:Page){await openTool(page,'Road notes');await page.getByRole('button',{name:'Open road selector',exact:true}).click();}
+/** Two stops on the synthetic roads. The route calculates itself once both are known. */
+export async function calculateRoute(page:Page){
+ await openLevel(page,'directions');
+ await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText(LABEL.chooseAStartAnd,{timeout:15000});
+ for(const [stop,lon] of [[1,'77.65'],[2,'77.655']] as const)await typeStop(page,stop,lon,'12.95');
+ await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1',{timeout:15000});
+}
+/** Saves the calculated route and shows the account level, where the saved one is. */
+export async function saveRoute(page:Page,name:string){
+ await openLevel(page,'directions');
+ await page.getByLabel('New saved route name',{exact:true}).fill(name);
+ await page.getByRole('button',{name:'Save selected route',exact:true}).click();
+ await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText(name);
+ await openLevel(page,'account');
+}
+/** The PIN level without place search, which needs an attached release: a pin dropped inside the PIN's area offers it. */
+const INSIDE:Record<string,[string,string]>={'123456':['77.61','12.975'],'234567':['77.625','12.975']};
+export async function openPINFromMap(page:Page,code:string){
+ await dropPinAt(page,...INSIDE[code]);
+ await page.getByRole('button',{name:'Show boundary of PIN '+code,exact:true}).click();
+ await expect(title(page)).toHaveText('PIN codes');await rest(page);await raise(page);
+}
+/** The chosen PIN and its neighbour, kept by a level that may not be the one on screen, and still drawn on the map. */
+export async function keptPIN(page:Page,code:string,neighbour?:string){
+ await expect(page.getByRole('heading',{name:'PIN '+code,exact:true,includeHidden:true})).toHaveCount(1);
+ if(neighbour)await expect(page.getByRole('button',{name:'Select PIN '+neighbour,exact:true,includeHidden:true})).toHaveCount(1);
+ await expect.poll(async()=>{
+  const color=await page.evaluate(()=>{const c=document.createElement('canvas').getContext('2d')!;c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--color-info').trim();c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data];});
+  return pixels(page,color);
+ },{message:'PIN '+code+' must stay drawn on the map',timeout:15000}).toBeGreaterThan(20);
+}
+/** Finds one of the account's own areas in the search field and opens it. */
+export async function openOwnArea(page:Page,text:string,name:string){
+ await openLevel(page,'results');await searchField(page).fill(text);
+ const option=page.getByRole('option').filter({hasText:name});
+ await expect(option).toHaveCount(1,{timeout:15000});await option.click();
+ const card=page.getByRole('article',{name:LABEL.privateArea,exact:true});await expect(card).toContainText(name);return card;
+}
+/** Walks Back to a level that has no opener of its own, such as a place card. */
+export async function backTo(page:Page,name:string){
+ while(await title(page).textContent()!==name){
+  const before=await title(page).textContent();await backButton(page).click();await expect(title(page)).not.toHaveText(before!);
+ }
+ await rest(page);await raise(page);
 }

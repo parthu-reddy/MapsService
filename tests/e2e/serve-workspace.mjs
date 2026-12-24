@@ -8,6 +8,7 @@ import {existsSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import {resolve,sep,extname,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
+import {liveRelease} from './release-fixture.mjs';
 const [directory,configPath,readyFile,cert,key]=process.argv.slice(2);
 const config=JSON.parse(await readFile(configPath,'utf8')),root=resolve(directory);
 const replay=config.workflowReplay?JSON.parse(await readFile(config.workflowReplay,'utf8')).responses:null;
@@ -79,6 +80,7 @@ const handleClient=national=>async(req,res)=>{
       const handled=nationalRelease(pathname,u.searchParams,(status,body,headers)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store',...headers});res.end(JSON.stringify(body));return true;});
       if(handled)return;
     }
+    if(config.postal&&!replay&&await liveRelease({base:config.base,services:{postal:config.postal}},req,res))return;
     if(pathname.startsWith(config.base+'api/')){
       if(replay&&req.method==='GET'){
        const u=new URL(req.url,'https://fixture.invalid'),q=u.searchParams;let k='/'+pathname.slice(config.base.length);
