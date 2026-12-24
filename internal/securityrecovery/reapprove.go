@@ -22,6 +22,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/recoveryfence"
+	"mapsservice.local/maps/internal/securityjournal"
 )
 
 var (
@@ -66,10 +67,14 @@ type Item struct {
 	Decision    string   `json:"decision"`
 }
 
-// Ledger names the exact database state that was reviewed: its events so far.
-type Ledger struct {
-	Events int64  `json:"events"`
-	SHA256 string `json:"sha256"`
+// Ledger names the exact database state that was reviewed.
+type Ledger = securityjournal.Ledger
+
+// Journal names the security journal of the plan: its register, and the files
+// that were already missing.
+type Journal struct {
+	Register string   `json:"register"`
+	Missing  []string `json:"missing"`
 }
 
 // Approval is the administrator's decision when security history is lost. The
@@ -79,6 +84,7 @@ type Approval struct {
 	CreatedAt time.Time         `json:"created_at"`
 	ExpiresAt time.Time         `json:"expires_at"`
 	Scopes    []string          `json:"scopes"`
+	Journal   Journal           `json:"journal"`
 	Ledgers   map[string]Ledger `json:"ledgers"`
 	Accounts  []Account         `json:"accounts"`
 	Items     []Item            `json:"items"`
@@ -116,7 +122,7 @@ func LoadApproval(path, approver string) (*Approval, error) {
 		return nil, ErrApproval
 	}
 	a := &Approval{}
-	if strict([]byte(signed.Statement), a) != nil || a.Schema != 1 || len(a.Scopes) == 0 || !a.ExpiresAt.After(a.CreatedAt) || a.ExpiresAt.Sub(a.CreatedAt) > approvalLife {
+	if strict([]byte(signed.Statement), a) != nil || a.Schema != 1 || len(a.Scopes) == 0 || a.Journal.Register == "" || !a.ExpiresAt.After(a.CreatedAt) || a.ExpiresAt.Sub(a.CreatedAt) > approvalLife {
 		return nil, ErrApproval
 	}
 	for i, s := range a.Scopes {
@@ -214,8 +220,8 @@ func (i Item) same(o Item) bool {
 }
 
 // opened lists what other people can reach now in one ledger. newer says that a
-// grant or publish happened on that resource after the reviewed state: nobody can
-// make one before the first edge has reopened, so it is current work.
+// grant or publish happened on that resource after the reviewed state; descends
+// has shown that such work was done since the reopening.
 func (r *Reconciler) opened(ctx context.Context, d *Domain, reviewed Ledger, visit func(item Item, newer bool) error) error {
 	return r.query(ctx, d, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, strings.ReplaceAll(`WITH newer AS (
@@ -249,23 +255,47 @@ func (r *Reconciler) opened(ctx context.Context, d *Domain, reviewed Ledger, vis
 	})
 }
 
-// reviewed refuses an approval made for another database state, or one that does
-// not list every approved account.
-func (r *Reconciler) reviewed(ctx context.Context, d *Domain) (Ledger, error) {
-	want, ok := r.Approval.Ledgers[d.Schema]
-	if !ok {
-		return want, ErrLedger
-	}
-	return want, r.query(ctx, d, func(tx pgx.Tx) error {
+// descends refuses a database that is not the reviewed state plus work done since
+// the approval opened it. After the reviewed events only two things can follow:
+// closures, and changes made once the changed resource's own scope was open.
+// Anything else comes from another copy.
+func (r *Reconciler) descends(ctx context.Context, d *Domain, reviewed Ledger, opened func(scope string) time.Time) error {
+	return r.query(ctx, d, func(tx pgx.Tx) error {
 		var events int64
 		var digest string
 		if tx.QueryRow(ctx, `SELECT count(*),encode(sha256(convert_to(COALESCE(string_agg(id::text,',' ORDER BY recorded_at,id),''),'UTF8')),'hex')
-			FROM (SELECT id,recorded_at FROM `+d.Schema+`.permission_events ORDER BY recorded_at,id LIMIT $1) e`, want.Events).Scan(&events, &digest) != nil {
+			FROM (SELECT id,recorded_at FROM `+d.Schema+`.permission_events ORDER BY recorded_at,id LIMIT $1) e`, reviewed.Events).Scan(&events, &digest) != nil {
 			return access.ErrUnavailable
 		}
-		if events != want.Events || digest != want.SHA256 {
+		if events != reviewed.Events || digest != reviewed.SHA256 {
 			return ErrLedger
 		}
+		rows, err := tx.Query(ctx, `SELECT a.kind,min(e.recorded_at) FROM (SELECT resource_id,operation,recorded_at FROM `+d.Schema+`.permission_events ORDER BY recorded_at,id OFFSET $1) e
+			JOIN `+d.Schema+`.resource_authorities a ON a.id=e.resource_id WHERE e.operation NOT IN ('revoke','withdraw') GROUP BY a.kind`, reviewed.Events)
+		if err != nil {
+			return access.ErrUnavailable
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var kind string
+			var first time.Time
+			if rows.Scan(&kind, &first) != nil {
+				return access.ErrUnavailable
+			}
+			if since := opened(d.Scope(kind).String()); since.IsZero() || first.Before(since) {
+				return ErrLedger
+			}
+		}
+		if rows.Err() != nil {
+			return access.ErrUnavailable
+		}
+		return nil
+	})
+}
+
+// accounted refuses an approval that does not list every approved account.
+func (r *Reconciler) accounted(ctx context.Context, d *Domain) error {
+	return r.query(ctx, d, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `SELECT issuer,subject,role FROM `+d.Schema+`.actor_authorities WHERE approved AND active`)
 		if err != nil {
 			return access.ErrUnavailable
@@ -287,10 +317,12 @@ func (r *Reconciler) reviewed(ctx context.Context, d *Domain) (Ledger, error) {
 	})
 }
 
-// reapprove applies the approval to one scope. Before anything changes, every
-// open grant and publication of the scope must be on the signed list. Then each
-// one marked "close" is withdrawn or revoked through its owning domain. The keys
-// come from the approval, so a retry or another edge replays the same receipt.
+// reapprove applies the approval to one scope. Before anything changes, the
+// database must be the reviewed one and every open grant and publication of the
+// scope must be on the signed list. Then what the journal does hold is applied
+// again, as after any restore, and each item marked "close" is withdrawn or
+// revoked through its owning domain. The keys come from the approval, so a retry
+// or another edge replays the same receipt.
 func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) error {
 	if r.Journal == nil {
 		return ErrApproval
@@ -307,9 +339,24 @@ func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) e
 		}
 		listed[it.label()] = it
 	}
+	h, err := securityjournal.Load(r.Dir, r.Key)
+	if err != nil {
+		return err
+	}
+	// Every ledger is checked for every scope, so this edge must have exactly the
+	// ledgers that were reviewed.
+	if len(r.Domains) == 0 || len(r.Domains) != len(r.Approval.Ledgers) {
+		return ErrLedger
+	}
 	for _, d := range r.Domains {
-		ledger, err := r.reviewed(ctx, d)
-		if err != nil {
+		ledger, ok := r.Approval.Ledgers[d.Schema]
+		if !ok {
+			return ErrLedger
+		}
+		if err := r.descends(ctx, d, ledger, func(s string) time.Time { return h.Opened(r.Approval.digest, s) }); err != nil {
+			return err
+		}
+		if err := r.accounted(ctx, d); err != nil {
 			return err
 		}
 		if err := r.opened(ctx, d, ledger, func(open Item, newer bool) error {
@@ -322,14 +369,18 @@ func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) e
 			return err
 		}
 	}
-	if !r.marked {
-		if r.Journal.Gap(r.Approval.digest) != nil {
-			return access.ErrUnavailable
-		}
-		r.marked, r.closed = true, map[string]outcome{}
+	if err := r.Journal.Gap(securityjournal.Approved{SHA256: r.Approval.digest, Ledgers: r.Approval.Ledgers, Register: r.Approval.Journal.Register, Missing: r.Approval.Journal.Missing}); err != nil {
+		return err
+	}
+	outcomes, report, err := r.replay(ctx, scope, h)
+	if err != nil {
+		return err
+	}
+	if r.closed == nil {
+		r.closed = map[string]outcome{}
 	}
 	// Withdrawals first: a publisher may need the grant that a revoke removes.
-	outcomes, withdrawn := []outcome{}, map[string]bool{}
+	withdrawn := map[string]bool{}
 	for _, publications := range []bool{true, false} {
 		for _, it := range r.Approval.Items {
 			d := r.domain(it.Schema == "routing")
@@ -350,12 +401,7 @@ func (r *Reconciler) reapprove(ctx context.Context, scope recoveryfence.Scope) e
 			outcomes = append(outcomes, done)
 		}
 	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.outcomes == nil {
-		r.outcomes, r.reports = map[recoveryfence.Scope][]outcome{}, map[recoveryfence.Scope]Report{}
-	}
-	r.outcomes[scope] = outcomes
+	r.store(scope, outcomes, report)
 	return nil
 }
 
@@ -391,9 +437,17 @@ func (r *Reconciler) closeItem(ctx context.Context, d *Domain, it Item, withdraw
 	return outcome{d, c, receipt, it.Kind, true}, nil
 }
 
-// verifyReapproved reads the state again: only kept items and work done since the
-// first edge reopened may be open. Then the journal records the scope as proven.
+// verifyReapproved reads the state again: every closure holds, and only kept items
+// and work done since the first edge reopened may be open. Then the journal
+// records the scope as proven.
 func (r *Reconciler) verifyReapproved(ctx context.Context, scope recoveryfence.Scope) error {
+	var now time.Time
+	if err := r.query(ctx, r.Domains[0], func(tx pgx.Tx) error { return tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&now) }); err != nil {
+		return access.ErrUnavailable
+	}
+	if err := r.settled(ctx, scope); err != nil {
+		return err
+	}
 	kept := map[string]Item{}
 	for _, it := range r.Approval.Items {
 		if it.Decision == "keep" {
@@ -415,11 +469,11 @@ func (r *Reconciler) verifyReapproved(ctx context.Context, scope recoveryfence.S
 			return err
 		}
 	}
-	if r.Journal.Reapproved(r.Approval.digest, scope.String()) != nil {
-		return access.ErrUnavailable
+	if err := r.Journal.Reapproved(r.Approval.digest, scope.String(), now); err != nil {
+		return err
 	}
 	if r.Logger != nil {
-		r.Logger.Info("recovery_reapproved", "operation", "recovery_reconcile", "stage", "verified", "scope", scope.String(), "approval_sha256", r.Approval.digest, "kept", open, "closed", len(r.current(scope)), "error_kind", "none")
+		r.Logger.Info("recovery_reapproved", "operation", "recovery_reconcile", "stage", "verified", "scope", scope.String(), "approval_sha256", r.Approval.digest, "kept", open, "applied", len(r.current(scope)), "error_kind", "none")
 	}
 	return nil
 }

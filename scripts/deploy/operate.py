@@ -275,13 +275,20 @@ import sys
 source, copy = sys.argv[1:3]
 os.mkdir(copy)
 kept = 0
+
+def whole_lines(name):
+    with open(os.path.join(source, name), 'rb') as handle:
+        raw = handle.read()
+    return raw[:raw.rfind(b'\n') + 1]
+
+# The register names every edge's file. It is read before the files are listed, so it never names one this copy lacks.
+register = 'register.jsonl'
+named = whole_lines(register) if os.path.exists(os.path.join(source, register)) else b''
 for name in sorted(os.listdir(source)):
     path = os.path.join(source, name)
     if not name.endswith('.jsonl'):
         continue
-    with open(path, 'rb') as handle:
-        raw = handle.read()
-    raw = raw[:raw.rfind(b'\n') + 1]
+    raw = named if name == register else whole_lines(name)
     if not raw:
         continue
     target = os.path.join(copy, name)

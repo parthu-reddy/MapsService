@@ -110,14 +110,20 @@ receipt replays, and the entry is written then.
 - **Files.** Each instance appends to `<dir>/<instance>.jsonl`, defaulting to
   the container hostname. Every line is HMAC-SHA256 authenticated and chained,
   and every file starts with a genesis line.
+- **Register.** `<dir>/register.jsonl` is shared by all edges and written under a
+  file lock. It names every edge's file: at its start, and again before each
+  change is acknowledged if the name is not there. A named file that is missing
+  is lost history (`journal_coverage`). The register also holds the `gap` and
+  `reapproved` lines, so losses and approvals have one order across all edges.
+  Its first line is when the journal began, and identifies it.
 - **Mounts.** The key file is `MAPS_SECURITY_JOURNAL_KEY_FILE`, placed by
   `secrets-init`. The journal is the `security_journal` volume. Neither is on
   the database volume.
 - **Failing load.** Any foreign file, wrong key, reordering, removed genesis
   or torn tail fails the whole load. So does an empty directory, which is
   "no proof", not "nothing to replay".
-- **Truncation.** A cleanly truncated tail cannot be detected from the
-  file alone. Replicating the volume off the database host is a deployment
+- **Truncation.** A cleanly truncated tail, of an edge's file or of the
+  register, cannot be detected from the files alone. Replicating the volume off the database host is a deployment
   obligation (P15-T031). It is not proven here.
 
 **Reconciliation.** `internal/securityrecovery` supplies the fence's three
@@ -127,8 +133,9 @@ own, and an unknown path needs all four. Identity, release capability
 documents and terrain stay unfenced.
 
 1. **History** loads the journal and refuses with `journal_coverage` when
-   the earliest genesis is later than the restored database's newest
-   authority event. It then replays each entry through its owning domain with
+   a named file is missing, or the register began later than the restored
+   database's newest authority event. After an approved loss the second rule is
+   another one: see "When the security history is lost". It then replays each entry through its owning domain with
    the original key and actor. A surviving change replays its stored receipt,
    which must equal the journaled one. A lost change is applied again.
    - Revokes replay through the authority ledger, with a kind guard.
@@ -195,8 +202,8 @@ SSH key. The server holds only the public half.
 
 1. The user puts their public key in `config/operator/recovery-approver.pub`.
    It must be `ssh-ed25519`. No tool or agent makes or holds the private key.
-2. With the database restored and the edge stopped or fenced,
-   `python3 scripts/recovery/reapprove.py plan RUN` writes a private file under
+2. With the database restored and the edge fenced (its first start begins the new
+   journal), `python3 scripts/recovery/reapprove.py plan RUN` writes a private file under
    `.tools/recovery-approval/RUN/`. It lists every publication, every grant to
    another person and every approved account. Everything is set to `close`.
 3. The user changes `decision` to `keep` where they are sure, and checks the
@@ -208,21 +215,43 @@ SSH key. The server holds only the public half.
    --approval FILE` places the file and starts the edge with it.
 
 `internal/securityrecovery/reapprove.go` decides, not the tools. A bad signature
-stops the edge from starting. Otherwise a scope opens only when the list is at
-most a day old, was made for this exact ledger, and names every open item of the
-scope and every approved account. What is not kept is withdrawn or revoked by its
+stops the edge from starting. Otherwise a scope opens only when all of this holds:
+
+- **Age.** The list is at most a day old.
+- **Database.** It is the reviewed one: the same events in both ledgers. After
+  them only closures may follow, and changes made after the changed resource's
+  own scope had been reopened under this approval. Any other copy is refused,
+  an earlier or a later one, also after the approval has been used.
+- **List.** It names every open item of the scope and every approved account.
+- **Journal.** It is the one of the plan, and no file is missing that the plan
+  does not name. An approval is good until the next loss of history or the next
+  approval, whichever comes first. After that a new plan is needed.
+
+Then the journal is replayed as after any restore, so what was closed since the
+approval is closed in this copy too. A journal that cannot be read, or a change
+that cannot be applied again, keeps the scope closed. What is not kept is withdrawn or revoked by its
 own domain, under an account that may do that today. If nobody may, `sign`
 refuses to close it. The refusals are logged as `approval_expired`,
-`approval_other_database` and `approval_incomplete`.
+`approval_other_database`, `approval_incomplete` and `approval_spent`.
 
-The journal then holds a `gap` line, and a `reapproved` line for each scope that
-was verified. Without them, the first change after a loss would make the new
-journal look older than the newest event, and an automatic start would open
-scopes nobody had reviewed.
+The register then holds a `gap` line with the approval's checksum, the reviewed
+ledgers and the files that count from there, and a `reapproved` line for each
+scope that was verified, with the database's time. A start without the approval
+opens those scopes only, and applies the same database rule. A later approval
+stands in for everything before it, also for scopes an earlier one never opened.
+
+Limits:
+
+- If the whole journal is lost, the server cannot know what was closed under it.
+  The next journal has another identity, so earlier approvals do not fit it.
+- Work done in normal mode while a scope is still closed under an approval is not
+  covered by that approval. Reopen all scopes before a normal start.
+- The database and its journal must come from the same system. A backup's journal
+  from before the register existed needs an approval.
 
 State on 24 December 2026: the rules are covered by unit tests and by the database case
 `ASignedApprovalStandsInForLostHistory`. The isolated
-`fence` drill (20261224T030717Z) used all of it on two edges, with a throwaway
+`fence` drill (20261224T035042Z) used all of it on two edges, with a throwaway
 key. It has not run on the server.
 
 ## Drill commands

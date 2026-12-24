@@ -4,8 +4,8 @@
 // fence's three trusted review callbacks:
 //
 //   - ReconcileHistory loads and authenticates the whole journal, refuses one
-//     that does not reach back past the restored database's newest authority
-//     event, and replays every journaled revoke and withdrawal through its
+//     that lacks a file or does not reach back past the restored database's
+//     newest authority event, and replays every journaled revoke and withdrawal through its
 //     owning domain with the original internal idempotency key: an applied
 //     change replays its stored receipt; a lost one is applied again.
 //   - Invalidate drives the outbox until every reconciled resource's delivered
@@ -16,8 +16,9 @@
 //     event is recorded, and where it is still the resource's newest event the
 //     grant is absent or the resource is unpublished.
 //
-// Where history is lost, an administrator's signed approval can replace the first
-// step (reapprove.go). It is used only when the operator starts the edge with it.
+// Where history is lost, an administrator's signed approval can stand in for the
+// lost part (reapprove.go). It is used only when the operator starts the edge with
+// it; what the journal does hold is replayed all the same.
 //
 // A missing, unauthenticated or non-covering journal, an unknown resource kind
 // or a failed replay leaves the scope fenced. Nothing here infers safety from
@@ -90,7 +91,6 @@ type Reconciler struct {
 	Journal  *securityjournal.Writer
 
 	closing  sync.Mutex
-	marked   bool
 	closed   map[string]outcome
 	mu       sync.Mutex
 	outcomes map[recoveryfence.Scope][]outcome
@@ -156,7 +156,8 @@ func Kind(err error) string {
 	}{
 		{securityjournal.ErrIntegrity, "journal_integrity"}, {securityjournal.ErrUnavailable, "journal_unavailable"},
 		{securityjournal.ErrConfiguration, "journal_configuration"}, {ErrCoverage, "journal_coverage"},
-		{ErrApproval, "approval_invalid"}, {ErrExpired, "approval_expired"}, {ErrLedger, "approval_other_database"}, {ErrUnreviewed, "approval_incomplete"},
+		{securityjournal.ErrSpent, "approval_spent"}, {ErrApproval, "approval_invalid"}, {ErrExpired, "approval_expired"}, {ErrLedger, "approval_other_database"},
+		{ErrUnreviewed, "approval_incomplete"},
 		{ErrUnsupported, "replay_unsupported"}, {ErrReplay, "replay_failed"}, {ErrPending, "invalidation_pending"},
 		{ErrState, "state_contradiction"}, {context.DeadlineExceeded, "timeout"}, {context.Canceled, "cancelled"},
 		{access.ErrUnavailable, "database_unavailable"},
@@ -177,6 +178,16 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 		return ErrCoverage
 	}
 	for _, d := range r.Domains {
+		if h.Approval != "" {
+			// History before the last loss is not in the journal. The approval that
+			// stands in for it covers the database it was made for, and no other copy.
+			if err := r.descends(ctx, d, h.Ledgers[d.Schema], func(s string) time.Time { return h.Opened(h.Approval, s) }); errors.Is(err, ErrLedger) {
+				return ErrCoverage
+			} else if err != nil {
+				return err
+			}
+			continue
+		}
 		var newest *time.Time
 		if err := r.query(ctx, d, func(tx pgx.Tx) error {
 			return tx.QueryRow(ctx, `SELECT max(recorded_at) FROM `+d.Schema+`.permission_events`).Scan(&newest)
@@ -190,13 +201,34 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 			return ErrCoverage
 		}
 	}
+	outcomes, report, err := r.replay(ctx, scope, h)
+	if err != nil {
+		return err
+	}
+	r.store(scope, outcomes, report)
+	return nil
+}
+
+func (r *Reconciler) store(scope recoveryfence.Scope, outcomes []outcome, report Report) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.outcomes == nil {
+		r.outcomes, r.reports = map[recoveryfence.Scope][]outcome{}, map[recoveryfence.Scope]Report{}
+	}
+	r.outcomes[scope], r.reports[scope] = outcomes, report
+}
+
+// replay applies every journaled change of the scope through its owning domain,
+// with the original key and actor. One that the database still has answers with
+// its stored receipt; a lost one is applied again.
+func (r *Reconciler) replay(ctx context.Context, scope recoveryfence.Scope, h securityjournal.History) ([]outcome, Report, error) {
 	report := Report{Scope: scope.String(), JournalSince: h.Since, JournalFiles: h.Files}
 	outcomes := []outcome{}
 	for _, line := range h.Entries {
 		e := line.Entry
 		d := r.domain(e.Routing)
 		if d == nil {
-			return ErrUnsupported
+			return nil, report, ErrUnsupported
 		}
 		var kind string
 		err := r.query(ctx, d, func(tx pgx.Tx) error {
@@ -209,7 +241,7 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 			continue
 		}
 		if err != nil {
-			return access.ErrUnavailable
+			return nil, report, access.ErrUnavailable
 		}
 		if scope != recoveryfence.Jobs && d.Scope(kind) != scope {
 			continue
@@ -220,11 +252,11 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 		if err := r.query(ctx, d, func(tx pgx.Tx) error {
 			return tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM `+d.Schema+`.permission_events WHERE id=$1)`, e.Receipt.EventID).Scan(&original)
 		}); err != nil {
-			return access.ErrUnavailable
+			return nil, report, access.ErrUnavailable
 		}
 		applied, err := d.Authority.Applied(ctx, e.ActorIssuer, e.ActorSubject, e.Command.Key)
 		if err != nil {
-			return err
+			return nil, report, err
 		}
 		who := actor{e.ActorIssuer, e.ActorSubject}
 		c := e.Command
@@ -242,14 +274,14 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 		case "withdraw":
 			replay := d.Withdraw[kind]
 			if replay == nil {
-				return ErrUnsupported
+				return nil, report, ErrUnsupported
 			}
 			receipt, err = replay(replaying, who, c)
 		default:
-			return ErrUnsupported
+			return nil, report, ErrUnsupported
 		}
 		if err != nil || receipt.ResourceID != c.ID || receipt.EventID == "" || original && receipt != e.Receipt {
-			return fmt.Errorf("%w: %s", ErrReplay, c.Action)
+			return nil, report, fmt.Errorf("%w: %s", ErrReplay, c.Action)
 		}
 		if applied {
 			report.AlreadyApplied++
@@ -258,13 +290,7 @@ func (r *Reconciler) reconcile(ctx context.Context, scope recoveryfence.Scope) e
 		}
 		outcomes = append(outcomes, outcome{d, c, receipt, kind, !applied})
 	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.outcomes == nil {
-		r.outcomes, r.reports = map[recoveryfence.Scope][]outcome{}, map[recoveryfence.Scope]Report{}
-	}
-	r.outcomes[scope], r.reports[scope] = outcomes, report
-	return nil
+	return outcomes, report, nil
 }
 
 func (r *Reconciler) current(scope recoveryfence.Scope) []outcome {
@@ -311,7 +337,8 @@ func (r *Reconciler) invalidate(ctx context.Context, scope recoveryfence.Scope) 
 	}
 }
 
-func (r *Reconciler) verify(ctx context.Context, scope recoveryfence.Scope) error {
+// settled checks that every applied change still holds in the current state.
+func (r *Reconciler) settled(ctx context.Context, scope recoveryfence.Scope) error {
 	for _, o := range r.current(scope) {
 		err := r.query(ctx, o.domain, func(tx pgx.Tx) error {
 			var newest string
@@ -351,6 +378,13 @@ func (r *Reconciler) verify(ctx context.Context, scope recoveryfence.Scope) erro
 		if err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+func (r *Reconciler) verify(ctx context.Context, scope recoveryfence.Scope) error {
+	if err := r.settled(ctx, scope); err != nil {
+		return err
 	}
 	r.mu.Lock()
 	report := r.reports[scope]

@@ -780,6 +780,10 @@ func TestNativeMutationControls(t *testing.T) {
 			if e := admin.QueryRow(ctx, `SELECT count(*),encode(sha256(convert_to(string_agg(id::text,',' ORDER BY recorded_at,id),'UTF8')),'hex') FROM spatial.permission_events`).Scan(&events, &digest); e != nil {
 				t.Fatal(e)
 			}
+			h, e := securityjournal.Load(dir, journalKey)
+			if e != nil {
+				t.Fatal(e)
+			}
 			accounts := []object{}
 			rows, e := admin.Query(ctx, `SELECT issuer,subject,role FROM spatial.actor_authorities WHERE approved AND active`)
 			if e != nil {
@@ -797,7 +801,7 @@ func TestNativeMutationControls(t *testing.T) {
 				return object{"schema": "spatial", "id": id, "kind": "area", "revision": 1, "grantee": party(subject), "permissions": []string{"read"}, "by": party(ownerSubject), "decision": decision}
 			}
 			value := object{"schema_version": 1, "created_at": time.Now(), "expires_at": time.Now().Add(time.Hour), "scopes": []string{"areas"},
-				"ledgers": object{"spatial": object{"events": events, "sha256": digest}}, "accounts": accounts, "items": []object{item(other, "keep"), item(viewer, "close")}}
+				"journal": object{"register": h.Register, "missing": h.Missing}, "ledgers": object{"spatial": object{"events": events, "sha256": digest}}, "accounts": accounts, "items": []object{item(other, "keep"), item(viewer, "close")}}
 			change(value)
 			statement, _ := json.Marshal(value)
 			sum := sha512.Sum512(statement)
@@ -851,6 +855,7 @@ func TestNativeMutationControls(t *testing.T) {
 			"an approved account left out": {func(v object) { v["accounts"] = v["accounts"].([]object)[1:] }, securityrecovery.ErrUnreviewed},
 			"another role than now":        {func(v object) { v["accounts"].([]object)[0]["role"] = "viewer" }, securityrecovery.ErrUnreviewed},
 			"another database":             {func(v object) { v["ledgers"].(object)["spatial"].(object)["events"] = 1 }, securityrecovery.ErrLedger},
+			"another journal":              {func(v object) { v["journal"].(object)["register"] = "other" }, securityjournal.ErrSpent},
 			"no ledger":                    {func(v object) { v["ledgers"] = object{} }, securityrecovery.ErrLedger},
 			"expired": {func(v object) {
 				v["created_at"], v["expires_at"] = time.Now().Add(-2*time.Hour), time.Now().Add(-time.Hour)
@@ -884,6 +889,110 @@ func TestNativeMutationControls(t *testing.T) {
 		}
 		if open, cause := reapprove(approval); !open || granted(viewer) != 1 || count("permission_events", id) != before+2 {
 			t.Fatal("a second edge", open, cause)
+		}
+
+		// The same copy is restored once more. What was revoked since stays revoked.
+		mutations := 0
+		revoke := func(resource, subject string) {
+			t.Helper()
+			mutations++
+			if _, e := s.Mutate(ctx, owner, access.Mutation{Key: fmt.Sprintf("after-reapproval-%04d", mutations), Action: "revoke", ID: resource, Expected: 1, GranteeIssuer: c.Issuer, GranteeSubject: subject}, nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		journal := func(instance string) {
+			t.Helper()
+			w.Close()
+			dir = t.TempDir()
+			if w, e = securityjournal.Open(dir, instance, journalKey); e != nil {
+				t.Fatal(e)
+			}
+			access.UseSecurityJournal(w)
+		}
+		ledger := []string{"permission_events", "resource_grants", "resource_authorities", "mutation_outbox", "resource_invalidations", "mutation_receipts"}
+		keepAll := func(v object) { v["items"].([]object)[1]["decision"] = "keep" }
+		exec(t, `CREATE SCHEMA t0`)
+		defer exec(t, `DROP SCHEMA t0 CASCADE`)
+		restore := func() {
+			t.Helper()
+			sql := `BEGIN; SET LOCAL session_replication_role=replica;`
+			for _, n := range ledger {
+				sql += `DELETE FROM spatial.` + n + `; INSERT INTO spatial.` + n + ` SELECT * FROM t0.` + n + `;`
+			}
+			exec(t, sql+`COMMIT`)
+		}
+		journal("edge-fixture")
+		for _, n := range ledger {
+			exec(t, `CREATE TABLE t0.`+n+` AS SELECT * FROM spatial.`+n)
+		}
+		approval = plan(keepAll)
+		if open, cause := reapprove(approval); !open || granted(other) != 1 {
+			t.Fatal("an approval that keeps everything", open, cause)
+		}
+		revoke(id, other)
+		restore()
+		if granted(other) != 1 {
+			t.Fatal("the restored copy should not know the revoke")
+		}
+		if open, cause := reapprove(approval); !open || granted(other) != 0 || granted(viewer) != 1 {
+			t.Error("a revoke made after the approval was not applied again", open, cause, granted(other))
+		}
+		restore()
+		if e := automatic(recoveryfence.Areas); e != nil || granted(other) != 0 {
+			t.Error("the same copy, started without the approval", e, granted(other))
+		}
+
+		// An approval opens only the copy it was made for, not a later one.
+		restore()
+		journal("edge-fixture")
+		access.UseSecurityJournal(nil)
+		approval = plan(keepAll)
+		later := newID(51)
+		if e := s.Create(ctx, owner, later, "area", nil); e != nil {
+			t.Fatal(e)
+		}
+		if e := s.Grant(ctx, owner, later, 1, c.Issuer, viewer, []string{"read"}); e != nil {
+			t.Fatal(e)
+		}
+		if open, cause := reapprove(approval); open || !errors.Is(cause, securityrecovery.ErrLedger) {
+			t.Error("a later copy opened with an earlier approval", open, cause)
+		}
+		// Not even after the approval opened its own copy, with or without it.
+		exec(t, `CREATE TABLE t0.later AS SELECT * FROM spatial.permission_events WHERE resource_id='`+later+`'`)
+		restore()
+		if open, cause := reapprove(approval); !open {
+			t.Fatal("its own copy", cause)
+		}
+		exec(t, `BEGIN; SET LOCAL session_replication_role=replica; INSERT INTO spatial.resource_authorities SELECT (jsonb_populate_record(a,jsonb_build_object('id','`+later+`'))).* FROM spatial.resource_authorities a WHERE id='`+id+`'; INSERT INTO spatial.permission_events SELECT * FROM t0.later; COMMIT`)
+		if open, cause := reapprove(approval); open || !errors.Is(cause, securityrecovery.ErrLedger) {
+			t.Error("a later copy opened once the approval had been used", open, cause)
+		}
+		if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
+			t.Error("a later copy opened without an approval", e)
+		}
+
+		// Two edges share the journal. Without one of their files it proves nothing.
+		journal("edge-1")
+		first := w
+		defer first.Close()
+		second, e := securityjournal.Open(dir, "edge-2", journalKey)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer second.Close()
+		if e := s.Grant(ctx, owner, later, 1, c.Issuer, other, []string{"read"}); e != nil {
+			t.Fatal(e)
+		}
+		access.UseSecurityJournal(second)
+		revoke(later, viewer)
+		if e := automatic(recoveryfence.Areas); e != nil {
+			t.Fatal("a whole journal of two edges", e)
+		}
+		if e := os.Remove(dir + "/edge-2.jsonl"); e != nil {
+			t.Fatal(e)
+		}
+		if e := automatic(recoveryfence.Areas); !errors.Is(e, securityrecovery.ErrCoverage) {
+			t.Error("a journal without one edge's file passes as whole", e)
 		}
 	})
 	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark")

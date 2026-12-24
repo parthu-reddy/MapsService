@@ -453,7 +453,7 @@ def reapproval(world, paths, old, validators, t0_events):
     """P15-T031 step 5, on the fenced edges of Variant B: only the administrator's signed list opens anything."""
     began, key = time.time(), VAULT/'approver'
     subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'throwaway drill approver', '-f', str(key)], check=True, capture_output=True)
-    read = lambda: reapprove.read_plan(shell(reapprove.PLAN_SCRIPT, plan_sql=reapprove.PLAN_SQL))  # noqa: E731
+    read = lambda: reapprove.read_plan(shell(reapprove.PLAN_SCRIPT, volume=f'{PROJECT}_security_journal', plan_sql=reapprove.PLAN_SQL))  # noqa: E731
     plan = read()
     closing = decide(plan, world)
     listed = dict(items=len(plan['items']), accounts=len(plan['accounts']))

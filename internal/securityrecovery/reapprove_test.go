@@ -85,7 +85,7 @@ func TestApprovalIsBoundedAndComplete(t *testing.T) {
 	load := func(change func(map[string]any)) (*Approval, error) {
 		now := time.Now().UTC()
 		value := map[string]any{"schema_version": 1, "created_at": now, "expires_at": now.Add(time.Hour), "scopes": []string{"areas", "roads", "controls", "jobs"},
-			"ledgers": map[string]any{}, "accounts": []any{}, "items": []any{}}
+			"journal": map[string]any{"register": "mac", "missing": []string{}}, "ledgers": map[string]any{}, "accounts": []any{}, "items": []any{}}
 		change(value)
 		statement, _ := json.Marshal(value)
 		raw, _ := json.Marshal(map[string]string{"statement": string(statement), "signature": s.sign(string(statement))})
@@ -115,6 +115,7 @@ func TestApprovalIsBoundedAndComplete(t *testing.T) {
 			undecided["decision"] = ""
 			v["items"] = []any{undecided}
 		},
+		"no journal named":       func(v map[string]any) { v["journal"] = map[string]any{} },
 		"another schema version": func(v map[string]any) { v["schema_version"] = 2 },
 	} {
 		if _, err := load(change); !errors.Is(err, ErrApproval) {
@@ -139,6 +140,8 @@ type ledgerDB struct {
 	events   int64
 	digest   string
 	newest   time.Time
+	now      time.Time
+	since    map[string]time.Time // kinds changed after the reviewed events, and when first
 	accounts []Account
 	open     []Item
 	newer    map[string]bool
@@ -175,6 +178,8 @@ func (tx ledgerTx) QueryRow(_ context.Context, query string, _ ...any) pgx.Row {
 	row := []any{&tx.db.newest}
 	if strings.Contains(query, "string_agg") {
 		row = []any{tx.db.events, tx.db.digest}
+	} else if strings.Contains(query, "clock_timestamp") {
+		row = []any{tx.db.now}
 	}
 	return &ledgerRows{rows: [][]any{row}, at: 1}
 }
@@ -184,6 +189,12 @@ func (tx ledgerTx) Query(_ context.Context, query string, _ ...any) (pgx.Rows, e
 	if strings.Contains(query, "actor_authorities") {
 		for _, a := range tx.db.accounts {
 			out.rows = append(out.rows, []any{a.Issuer, a.Subject, a.Role})
+		}
+		return out, nil
+	}
+	if strings.Contains(query, "min(e.recorded_at)") {
+		for kind, at := range tx.db.since {
+			out.rows = append(out.rows, []any{kind, at})
 		}
 		return out, nil
 	}
@@ -206,6 +217,11 @@ func lostLedger(t *testing.T, db *ledgerDB, a *Approval) *Reconciler {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { w.Close() })
+	if h, err := securityjournal.Load(dir, key); err != nil {
+		t.Fatal(err)
+	} else if a != nil {
+		a.Journal.Register = h.Register
+	}
 	return &Reconciler{Dir: dir, Key: key, Journal: w, Approval: a, Domains: []*Domain{{Schema: "spatial", Authority: access.Store{DB: db},
 		Scope: func(string) recoveryfence.Scope { return recoveryfence.Areas }}}}
 }
@@ -219,7 +235,7 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 	approval := func() *Approval {
 		kept := grant
 		kept.Permissions, kept.Decision = []string{"export", "read"}, "keep"
-		return &Approval{ExpiresAt: time.Now().Add(time.Hour), Scopes: []string{"areas"}, Ledgers: map[string]Ledger{"spatial": {7, "reviewed"}},
+		return &Approval{ExpiresAt: time.Now().Add(time.Hour), Scopes: []string{"areas"}, Ledgers: map[string]Ledger{"spatial": {Events: 7, SHA256: "reviewed"}},
 			Accounts: []Account{{"spatial", owner, "publisher"}}, Items: []Item{kept}, digest: "approval"}
 	}
 	// Refused, and the journal records nothing: no gap is marked for a refusal.
@@ -230,6 +246,8 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 		"another history of the same length": {func(d *ledgerDB, _ *Approval) { d.digest = "other" }, ErrLedger},
 		"a shorter history":                  {func(d *ledgerDB, _ *Approval) { d.events = 6 }, ErrLedger},
 		"a ledger nobody reviewed":           {func(_ *ledgerDB, a *Approval) { a.Ledgers = nil }, ErrLedger},
+		"a ledger this edge does not have":   {func(_ *ledgerDB, a *Approval) { a.Ledgers["routing"] = Ledger{} }, ErrLedger},
+		"a change after the review":          {func(d *ledgerDB, _ *Approval) { d.since = map[string]time.Time{"area": time.Now()} }, ErrLedger},
 		"a grant that is not listed":         {func(_ *ledgerDB, a *Approval) { a.Items = nil }, ErrUnreviewed},
 		"a publication that is not listed": {func(d *ledgerDB, _ *Approval) {
 			d.open = append(d.open, Item{ID: "n", Kind: "metadata", Revision: 2})
@@ -252,8 +270,7 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 	}
 
 	db, a := state(), approval()
-	db.open = append(db.open, Item{ID: "since", Kind: "area", Revision: 1, Grantee: &viewer, Permissions: []string{"read"}})
-	db.newer["since"] = true // granted after the first edge reopened
+	db.now = time.Now()
 	r := lostLedger(t, db, a)
 	if err := r.reapprove(context.Background(), recoveryfence.Areas); err != nil {
 		t.Fatal("the matching approval", err)
@@ -266,22 +283,48 @@ func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
 	if err := r.verifyReapproved(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrState) {
 		t.Fatal("an open grant that is not kept", err)
 	}
-	db.open = db.open[:2]
+	db.open = db.open[:1]
 	if err := r.verifyReapproved(context.Background(), recoveryfence.Areas); err != nil {
 		t.Fatal(err)
 	}
 	if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || h.Unproven("areas") || !h.Unproven("roads") {
 		t.Fatal("only the verified scope is proven", err)
 	}
+	// Work done since that moment, on this edge or another, is not on the list.
+	db.open = append(db.open, Item{ID: "since", Kind: "area", Revision: 1, Grantee: &viewer, Permissions: []string{"read"}})
+	db.newer["since"], db.since = true, map[string]time.Time{"area": db.now.Add(time.Microsecond)}
+	for name, step := range map[string]func(context.Context, recoveryfence.Scope) error{"another edge": r.reapprove, "its check": r.verifyReapproved, "no approval": r.reconcile} {
+		if err := step(context.Background(), recoveryfence.Areas); err != nil {
+			t.Error(name, err)
+		}
+	}
+	// The same change from before it is another copy's, with or without the approval.
+	db.since["area"] = db.now.Add(-time.Microsecond)
+	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrLedger) {
+		t.Error("another copy, with the approval", err)
+	}
+	if err := r.reconcile(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrCoverage) {
+		t.Error("another copy, without the approval", err)
+	}
+	// An earlier copy does not have the reviewed events.
+	db.since, db.digest = nil, "earlier"
+	if err := r.reconcile(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrCoverage) {
+		t.Error("an earlier copy", err)
+	}
 }
 
 func TestChangesSinceALossDoNotProveTheLostHistory(t *testing.T) {
-	db := &ledgerDB{newest: time.Now().Add(time.Hour)} // the journal looks older than the newest change
+	db := &ledgerDB{newest: time.Now().Add(time.Hour), events: 7, digest: "reviewed"} // the journal looks older than the newest change
 	r := lostLedger(t, db, nil)
 	if err := r.reconcile(context.Background(), recoveryfence.Areas); err != nil {
 		t.Fatal("a whole journal", err)
 	}
-	if r.Journal.Gap("approval") != nil || r.Journal.Reapproved("approval", "areas") != nil {
+	h, err := securityjournal.Load(r.Dir, r.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gap := securityjournal.Approved{SHA256: "approval", Register: h.Register, Ledgers: map[string]Ledger{"spatial": {Events: 7, SHA256: "reviewed"}}}
+	if r.Journal.Gap(gap) != nil || r.Journal.Reapproved("approval", "areas", time.Now()) != nil {
 		t.Fatal("not recorded")
 	}
 	if err := r.reconcile(context.Background(), recoveryfence.Areas); err != nil {
@@ -289,6 +332,31 @@ func TestChangesSinceALossDoNotProveTheLostHistory(t *testing.T) {
 	}
 	if err := r.reconcile(context.Background(), recoveryfence.Roads); !errors.Is(err, ErrCoverage) {
 		t.Fatal("a scope nobody approved", err)
+	}
+}
+
+// What the journal holds is applied again under an approval too. A journal that
+// cannot be read, or whose change cannot be applied, opens nothing.
+func TestAnApprovalDoesNotReplaceTheJournalThatIsThere(t *testing.T) {
+	db := &ledgerDB{events: 7, digest: "reviewed"}
+	a := &Approval{ExpiresAt: time.Now().Add(time.Hour), Scopes: []string{"areas"}, Ledgers: map[string]Ledger{"spatial": {Events: 7, SHA256: "reviewed"}}, digest: "approval"}
+	r := lostLedger(t, db, a)
+	entry := access.Journaled{Routing: true, Command: access.Mutation{Action: "revoke"}} // no such ledger here
+	if err := r.Journal.Record(context.Background(), entry); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrUnsupported) {
+		t.Fatal("a journaled change was passed over", err)
+	}
+	a.Journal.Register = "another journal"
+	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, securityjournal.ErrSpent) || Kind(err) != "approval_spent" {
+		t.Fatal("an approval made for another journal", err)
+	}
+	if err := os.WriteFile(filepath.Join(r.Dir, "edge-2.jsonl"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, securityjournal.ErrIntegrity) {
+		t.Fatal("an unreadable journal was passed over", err)
 	}
 }
 
@@ -303,7 +371,7 @@ func TestTheOperatorCommandsFileLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(a.Scopes) != 4 || a.Ledgers["spatial"].Events != 7 || len(a.Accounts) != 2 || a.Accounts[0].Role != "publisher" || len(a.Items) != 2 {
+	if len(a.Scopes) != 4 || a.Ledgers["spatial"].Events != 7 || a.Journal.Register != "register-mac" || len(a.Journal.Missing) != 1 || len(a.Accounts) != 2 || a.Accounts[0].Role != "publisher" || len(a.Items) != 2 {
 		t.Fatalf("%+v", a)
 	}
 	grant, note := a.Items[0], a.Items[1]

@@ -9,8 +9,10 @@
 // HMAC-SHA256 authenticated with a key held outside the journal volume and
 // chained to the previous line, and every file begins with a genesis line, so
 // tampering, reordering, a foreign line, a missing file prefix or a wrong key
-// fails the whole load. A truncated tail is not detectable from the file
-// alone: the volume must be replicated off the database host.
+// fails the whole load. The shared <dir>/register.jsonl (register.go) names
+// every instance's file, so a missing file shows too. A truncated tail is not
+// detectable from the files alone: the volume must be replicated off the
+// database host.
 package securityjournal
 
 import (
@@ -29,6 +31,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"mapsservice.local/maps/internal/access"
@@ -38,6 +41,7 @@ var (
 	ErrConfiguration = errors.New("invalid security journal configuration")
 	ErrIntegrity     = errors.New("security journal integrity check failed")
 	ErrUnavailable   = errors.New("security journal unavailable")
+	ErrSpent         = errors.New("recovery approval is older than the last loss of history")
 )
 
 const (
@@ -48,11 +52,19 @@ const (
 
 var instancePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,62}$`)
 
-// Line is one authenticated journal record. Kind "genesis" opens a file and
-// carries no entry; kind "mutation" carries one acknowledged change. Kind "gap"
-// says that history before it is lost and an administrator's approval (its
-// SHA-256) stands in for it; kind "reapproved" says one scope was verified under
-// that approval.
+// Ledger names one exact state of a permission ledger: its events so far.
+type Ledger struct {
+	Events int64  `json:"events"`
+	SHA256 string `json:"sha256"`
+}
+
+// Line is one authenticated record. Kind "genesis" opens a file; an instance's
+// file then holds only "mutation" lines, one acknowledged change each. The other
+// kinds are the register's: "member" names an instance's file; "gap" says that
+// history before it is incomplete, that an administrator's approval (its
+// SHA-256) of these ledgers stands in for it, and which files count from there;
+// "reapproved" says one scope was verified under that approval, and when by the
+// database's clock.
 type Line struct {
 	Schema     int               `json:"schema_version"`
 	Instance   string            `json:"instance"`
@@ -61,8 +73,11 @@ type Line struct {
 	Kind       string            `json:"kind"`
 	RecordedAt time.Time         `json:"recorded_at"`
 	Entry      *access.Journaled `json:"entry,omitempty"`
+	Members    []string          `json:"members,omitempty"`
 	Approval   string            `json:"approval_sha256,omitempty"`
+	Ledgers    map[string]Ledger `json:"ledgers,omitempty"`
 	Scope      string            `json:"scope,omitempty"`
+	OpenedAt   *time.Time        `json:"opened_at,omitempty"`
 	MAC        string            `json:"mac"`
 }
 
@@ -96,6 +111,7 @@ func ReadKey(path string) ([]byte, error) {
 // Writer appends to one instance's file. It is safe for concurrent use.
 type Writer struct {
 	mu       sync.Mutex
+	dir      string
 	file     *os.File
 	key      []byte
 	instance string
@@ -105,26 +121,41 @@ type Writer struct {
 }
 
 // Open verifies the instance's existing file (if any) and continues its chain;
-// a new file is created with a durable genesis line.
+// a new file is created with a durable genesis line. The register names the file
+// before Open returns.
 func Open(dir, instance string, key []byte) (*Writer, error) {
-	if !instancePattern.MatchString(instance) || len(key) != keyBytes {
+	if !instancePattern.MatchString(instance) || instance == register || len(key) != keyBytes {
 		return nil, ErrConfiguration
 	}
 	info, err := os.Stat(dir)
 	if err != nil || !info.IsDir() {
 		return nil, ErrConfiguration
 	}
+	w, err := open(dir, instance, key)
+	if err != nil {
+		return nil, err
+	}
+	if err := w.enrol(); err != nil {
+		w.file.Close()
+		return nil, err
+	}
+	return w, nil
+}
+
+func open(dir, instance string, key []byte) (*Writer, error) {
 	path := filepath.Join(dir, instance+".jsonl")
-	w := &Writer{key: append([]byte(nil), key...), instance: instance, now: time.Now}
-	if raw, err := os.ReadFile(path); err == nil {
+	w := &Writer{dir: dir, key: append([]byte(nil), key...), instance: instance, now: time.Now}
+	raw, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, ErrUnavailable
+	}
+	if err == nil && (instance != register || len(raw) > 0) {
 		lines, err := verify(raw, key, instance)
 		if err != nil {
 			return nil, err
 		}
 		last := lines[len(lines)-1]
 		w.sequence, w.previous = last.Sequence, digest(last.body())
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return nil, ErrUnavailable
 	}
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600)
 	if err != nil {
@@ -185,25 +216,10 @@ func (w *Writer) Record(ctx context.Context, e access.Journaled) error {
 	if w.file == nil {
 		return ErrUnavailable
 	}
-	return w.append(Line{Kind: "mutation", Entry: &e})
-}
-
-// Gap durably records that history before this point is lost, before the first
-// change made under the named approval.
-func (w *Writer) Gap(approval string) error { return w.mark(Line{Kind: "gap", Approval: approval}) }
-
-// Reapproved durably records that one scope was verified under the approval.
-func (w *Writer) Reapproved(approval, scope string) error {
-	return w.mark(Line{Kind: "reapproved", Approval: approval, Scope: scope})
-}
-
-func (w *Writer) mark(line Line) error {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	if w.file == nil {
-		return ErrUnavailable
+	if err := w.enrol(); err != nil {
+		return err
 	}
-	return w.append(line)
+	return w.append(Line{Kind: "mutation", Entry: &e})
 }
 
 func (w *Writer) Close() error {
@@ -218,15 +234,23 @@ func (w *Writer) Close() error {
 }
 
 func (l Line) wellFormed() bool {
+	carries := func(entry, members, approval, ledgers, scope bool) bool {
+		return entry == (l.Entry != nil) && members == (len(l.Members) > 0) && approval == (l.Approval != "") &&
+			ledgers == (len(l.Ledgers) > 0) && scope == (l.Scope != "") && scope == (l.OpenedAt != nil)
+	}
+	if l.Kind == "genesis" {
+		return carries(false, false, false, false, false)
+	}
+	if l.Instance != register {
+		return l.Kind == "mutation" && carries(true, false, false, false, false)
+	}
 	switch l.Kind {
-	case "genesis":
-		return l.Entry == nil && l.Approval == "" && l.Scope == ""
-	case "mutation":
-		return l.Entry != nil && l.Approval == "" && l.Scope == ""
+	case "member":
+		return carries(false, true, false, false, false)
 	case "gap":
-		return l.Entry == nil && l.Approval != "" && l.Scope == ""
+		return carries(false, true, true, true, false)
 	case "reapproved":
-		return l.Entry == nil && l.Approval != "" && l.Scope != ""
+		return carries(false, false, true, false, true)
 	}
 	return false
 }
@@ -264,43 +288,45 @@ func verify(raw, key []byte, instance string) ([]Line, error) {
 	return lines, nil
 }
 
-// History is every instance's verified journal.
+// History is every instance's verified journal, read together with the register.
 type History struct {
-	// Since is the earliest genesis: the journal covers acknowledged changes
-	// from this instant on.
-	Since   time.Time
+	registered
 	Entries []Line
-	// gaps are the approvals that stand in for lost history; reapproved are the
-	// scopes verified under each.
-	gaps       map[string]bool
-	reapproved map[[2]string]bool
 	// Files maps each instance to the SHA-256 of its verified file.
 	Files map[string]string
+	// Missing are the files the register names and the directory does not have.
+	Missing []string
 }
 
-// Unproven reports whether history was lost and this scope has not been verified
-// under the approval that stands in for it. Changes made since the loss do not
-// prove the scope: they only make the journal look recent.
+// Unproven reports whether history is incomplete for this scope: a file is
+// missing, or a loss is on record and the scope has not been verified under the
+// approval that stands in for it.
 func (h History) Unproven(scope string) bool {
-	for approval := range h.gaps {
-		if !h.reapproved[[2]string{approval, scope}] {
-			return true
-		}
-	}
-	return false
+	return len(h.Missing) > 0 || h.Approval != "" && h.Opened(h.Approval, scope).IsZero()
 }
 
-// Load verifies every instance file under dir. Any unreadable, foreign or
-// unauthenticated file fails the whole load: a partial history is not proof.
+// Load verifies the register and every instance's file under dir. Any
+// unreadable, foreign or unauthenticated file fails the whole load: a partial
+// history is not proof.
 func Load(dir string, key []byte) (History, error) {
 	if len(key) != keyBytes {
 		return History{}, ErrConfiguration
 	}
+	held, err := lock(dir, os.O_RDONLY, syscall.LOCK_SH)
+	if err != nil {
+		return History{}, err
+	}
+	defer held.Close()
+	return load(dir, key)
+}
+
+// load is Load for a caller that holds the register's lock.
+func load(dir string, key []byte) (History, error) {
 	names, err := os.ReadDir(dir)
 	if err != nil {
 		return History{}, ErrUnavailable
 	}
-	h := History{Files: map[string]string{}, gaps: map[string]bool{}, reapproved: map[[2]string]bool{}}
+	h := History{Files: map[string]string{}}
 	for _, n := range names {
 		name := n.Name()
 		instance, ok := strings.CutSuffix(name, ".jsonl")
@@ -315,24 +341,21 @@ func Load(dir string, key []byte) (History, error) {
 		if err != nil {
 			return History{}, err
 		}
-		h.Files[instance] = digest(raw)
-		if h.Since.IsZero() || lines[0].RecordedAt.Before(h.Since) {
-			h.Since = lines[0].RecordedAt
-		}
-		for _, line := range lines[1:] {
-			switch line.Kind {
-			case "gap":
-				h.gaps[line.Approval] = true
-			case "reapproved":
-				h.reapproved[[2]string{line.Approval, line.Scope}] = true
-			default:
-				h.Entries = append(h.Entries, line)
+		if instance == register {
+			if h.registered, err = read(lines); err != nil {
+				return History{}, err
 			}
+			continue
+		}
+		h.Files[instance] = digest(raw)
+		h.Entries = append(h.Entries, lines[1:]...)
+	}
+	for instance := range h.members {
+		if h.Files[instance] == "" {
+			h.Missing = append(h.Missing, instance)
 		}
 	}
-	if len(h.Files) == 0 {
-		return History{}, ErrUnavailable
-	}
+	sort.Strings(h.Missing)
 	sort.SliceStable(h.Entries, func(i, j int) bool { return h.Entries[i].RecordedAt.Before(h.Entries[j].RecordedAt) })
 	return h, nil
 }
