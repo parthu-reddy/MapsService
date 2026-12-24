@@ -12,7 +12,7 @@ are not marked as passed and `CURRENT-LEDGER.json` is unchanged. Results of the 
 | Start with the approval | `scripts/recovery/staging_restore.py edge approved` | The real script against stand-ins for docker and Compose |
 | Drill, Variant B with the approval | `scripts/recovery/isolated_drill.py` (`reapproval`) | Only the choice of what to close is unit-tested. **Never run** |
 | Recorder gate | `record.py`, `variant_b_administrator_reapproval` | Unit tests with a failing case for each condition; four planted faults caught |
-| Guide, pitfall | `docs/development/RECOVERY-SECURITY-FENCE.md`, CP-151 | |
+| Guide, pitfall | `docs/development/RECOVERY-SECURITY-FENCE.md`, CP-158 | |
 
 The drill now does, in this order: restore T0; no journal, everything closed; a list with one account missing, still closed; the full
 list on both edges, which closes the viewer's grant and both notes and keeps the rest; a restart without the approval; T0 restored

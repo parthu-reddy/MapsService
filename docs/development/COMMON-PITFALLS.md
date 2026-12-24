@@ -6227,7 +6227,7 @@ Prevention rules:
 - Assert the reason of a refusal (`certificate has expired`, `unable to get local issuer`, `not valid for`), not only that one happened.
 - Run the good case through the same client first. If it is refused too, the refusals prove nothing.
 
-## CP-150: One drill's containers make another drill fail
+## CP-157: One drill's containers make another drill fail
 
 Observed 24 Dec 2026. `scripts/recovery/probe.py` failed twice with `preexisting_resource_changed` because a second drill replaced its own
 containers at the same time. A rebuild drill failed with `ROUTING_UNAVAILABLE` (`upstream_deadline`) while other sessions held the Mac at load 58.
@@ -6238,7 +6238,7 @@ Prevention rules:
 - Check `uptime` before a drill with product time limits. Record the load with a failure, and repeat the run when the Mac is calm.
 - Do not lengthen a product time limit to make a loaded Mac pass.
 
-## CP-151: New entries make a lost history look complete
+## CP-158: New entries make a lost history look complete
 
 Observed 24 Dec 2026 while building the approval for a lost security journal. A journal counts as covering a restored database when it began
 before the database's newest change. After a loss, a new journal starts empty; the first revoke made under an approval is then newer than
