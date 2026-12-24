@@ -6237,3 +6237,15 @@ Prevention rules:
 - Run recovery drills one at a time, and do not edit a drill's files while it runs (`input_drift`).
 - Check `uptime` before a drill with product time limits. Record the load with a failure, and repeat the run when the Mac is calm.
 - Do not lengthen a product time limit to make a loaded Mac pass.
+
+## CP-151: New entries make a lost history look complete
+
+Observed 24 Dec 2026 while building the approval for a lost security journal. A journal counts as covering a restored database when it began
+before the database's newest change. After a loss, a new journal starts empty; the first revoke made under an approval is then newer than
+the journal, so the next start would have opened every scope, including those nobody had reviewed.
+
+Prevention rules:
+
+- Write the loss itself into the new history (`gap` in `internal/securityjournal`) before the first change, and require a proof per scope after it.
+- Test a coverage rule with later, ordinary work added, not only with an empty history.
+- A list that stands in for lost history must name the exact state it was made for, and everything open in it. Refuse it whole when one item is missing.

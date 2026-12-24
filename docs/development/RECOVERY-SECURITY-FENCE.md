@@ -186,6 +186,44 @@ credential. The person's session in IdentityService is not ended by this: it
 stays in that service's list until it expires or is replaced. A restore made
 any other way must run the same step (`INVALIDATE_SQL`).
 
+## When the security history is lost
+
+Decided by the user on 24 December 2026: only the user may reopen private
+features when the journal is gone. Until then every protected scope stays
+closed (`journal_coverage`). The approval is a list signed with the user's own
+SSH key. The server holds only the public half.
+
+1. The user puts their public key in `config/operator/recovery-approver.pub`.
+   It must be `ssh-ed25519`. No tool or agent makes or holds the private key.
+2. With the database restored and the edge stopped or fenced,
+   `python3 scripts/recovery/reapprove.py plan RUN` writes a private file under
+   `.tools/recovery-approval/RUN/`. It lists every publication, every grant to
+   another person and every approved account. Everything is set to `close`.
+3. The user changes `decision` to `keep` where they are sure, and checks the
+   accounts and roles. An account with a wrong role is corrected by the operator
+   first; then the plan is made again.
+4. `python3 scripts/recovery/reapprove.py sign PLAN --key KEY` shows the
+   decisions and signs them. The approval is good for four hours.
+5. `python3 scripts/recovery/staging_restore.py edge approved variant-b RUN
+   --approval FILE` places the file and starts the edge with it.
+
+`internal/securityrecovery/reapprove.go` decides, not the tools. A bad signature
+stops the edge from starting. Otherwise a scope opens only when the list is at
+most a day old, was made for this exact ledger, and names every open item of the
+scope and every approved account. What is not kept is withdrawn or revoked by its
+own domain, under an account that may do that today. If nobody may, `sign`
+refuses to close it. The refusals are logged as `approval_expired`,
+`approval_other_database` and `approval_incomplete`.
+
+The journal then holds a `gap` line, and a `reapproved` line for each scope that
+was verified. Without them, the first change after a loss would make the new
+journal look older than the newest event, and an automatic start would open
+scopes nobody had reviewed.
+
+State on 24 December 2026: the rules are covered by unit tests and by the database case
+`ASignedApprovalStandsInForLostHistory`. The plan's SQL and the edge step have not
+yet run against a database or a container.
+
 ## Drill commands
 
 ```sh

@@ -1,6 +1,7 @@
 package securityrecovery
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/sha512"
 	"encoding/base64"
@@ -10,11 +11,15 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/recoveryfence"
+	"mapsservice.local/maps/internal/securityjournal"
 )
 
 func packed(parts ...[]byte) []byte {
@@ -124,5 +129,188 @@ func TestApprovalIsBoundedAndComplete(t *testing.T) {
 	}
 	if strings.Contains(ErrApproval.Error(), "ssh-ed25519") {
 		t.Fatal("key in error text")
+	}
+}
+
+// ledgerDB answers the reads of one restored ledger, so the rules about what an
+// approval must cover are tested without a database. The SQL itself is tested by
+// TestNativeMutationControls/ASignedApprovalStandsInForLostHistory.
+type ledgerDB struct {
+	events   int64
+	digest   string
+	newest   time.Time
+	accounts []Account
+	open     []Item
+	newer    map[string]bool
+}
+
+type ledgerTx struct {
+	pgx.Tx
+	db *ledgerDB
+}
+
+type ledgerRows struct {
+	pgx.Rows
+	rows [][]any
+	at   int
+}
+
+func (db *ledgerDB) Begin(context.Context) (pgx.Tx, error) { return ledgerTx{db: db}, nil }
+func (ledgerTx) Rollback(context.Context) error            { return nil }
+func (r *ledgerRows) Next() bool                           { r.at++; return r.at <= len(r.rows) }
+func (r *ledgerRows) Close()                               {}
+func (r *ledgerRows) Err() error                           { return nil }
+func (r *ledgerRows) Scan(into ...any) error {
+	row := r.rows[r.at-1]
+	if len(row) != len(into) {
+		return errors.New("column count")
+	}
+	for i := range into {
+		reflect.ValueOf(into[i]).Elem().Set(reflect.ValueOf(row[i]))
+	}
+	return nil
+}
+
+func (tx ledgerTx) QueryRow(_ context.Context, query string, _ ...any) pgx.Row {
+	row := []any{&tx.db.newest}
+	if strings.Contains(query, "string_agg") {
+		row = []any{tx.db.events, tx.db.digest}
+	}
+	return &ledgerRows{rows: [][]any{row}, at: 1}
+}
+
+func (tx ledgerTx) Query(_ context.Context, query string, _ ...any) (pgx.Rows, error) {
+	out := &ledgerRows{}
+	if strings.Contains(query, "actor_authorities") {
+		for _, a := range tx.db.accounts {
+			out.rows = append(out.rows, []any{a.Issuer, a.Subject, a.Role})
+		}
+		return out, nil
+	}
+	for _, i := range tx.db.open {
+		var issuer, subject *string
+		if i.Grantee != nil {
+			issuer, subject = &i.Grantee.Issuer, &i.Grantee.Subject
+		}
+		out.rows = append(out.rows, []any{i.ID, i.Kind, i.Revision, issuer, subject, i.Permissions, tx.db.newer[i.ID]})
+	}
+	return out, nil
+}
+
+func lostLedger(t *testing.T, db *ledgerDB, a *Approval) *Reconciler {
+	t.Helper()
+	dir := t.TempDir()
+	key := []byte("p15-t031-security-journal-key-32")
+	w, err := securityjournal.Open(dir, "edge-1", key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { w.Close() })
+	return &Reconciler{Dir: dir, Key: key, Journal: w, Approval: a, Domains: []*Domain{{Schema: "spatial", Authority: access.Store{DB: db},
+		Scope: func(string) recoveryfence.Scope { return recoveryfence.Areas }}}}
+}
+
+func TestAnApprovalMustMatchTheWholeRestoredLedger(t *testing.T) {
+	owner, viewer := Party{"i", "owner"}, Party{"i", "viewer"}
+	grant := Item{Schema: "spatial", ID: "a", Kind: "area", Revision: 1, Grantee: &viewer, Permissions: []string{"read", "export"}}
+	state := func() *ledgerDB {
+		return &ledgerDB{events: 7, digest: "reviewed", accounts: []Account{{"spatial", owner, "publisher"}}, open: []Item{grant}, newer: map[string]bool{}}
+	}
+	approval := func() *Approval {
+		kept := grant
+		kept.Permissions, kept.Decision = []string{"export", "read"}, "keep"
+		return &Approval{ExpiresAt: time.Now().Add(time.Hour), Scopes: []string{"areas"}, Ledgers: map[string]Ledger{"spatial": {7, "reviewed"}},
+			Accounts: []Account{{"spatial", owner, "publisher"}}, Items: []Item{kept}, digest: "approval"}
+	}
+	// Refused, and the journal records nothing: no gap is marked for a refusal.
+	for name, c := range map[string]struct {
+		change func(*ledgerDB, *Approval)
+		cause  error
+	}{
+		"another history of the same length": {func(d *ledgerDB, _ *Approval) { d.digest = "other" }, ErrLedger},
+		"a shorter history":                  {func(d *ledgerDB, _ *Approval) { d.events = 6 }, ErrLedger},
+		"a ledger nobody reviewed":           {func(_ *ledgerDB, a *Approval) { a.Ledgers = nil }, ErrLedger},
+		"a grant that is not listed":         {func(_ *ledgerDB, a *Approval) { a.Items = nil }, ErrUnreviewed},
+		"a publication that is not listed": {func(d *ledgerDB, _ *Approval) {
+			d.open = append(d.open, Item{ID: "n", Kind: "metadata", Revision: 2})
+		}, ErrUnreviewed},
+		"more permissions than listed":      {func(d *ledgerDB, _ *Approval) { d.open[0].Permissions = []string{"read", "export", "edit"} }, ErrUnreviewed},
+		"an approved account not listed":    {func(d *ledgerDB, _ *Approval) { d.accounts = append(d.accounts, Account{"spatial", viewer, "editor"}) }, ErrUnreviewed},
+		"an account listed with other role": {func(_ *ledgerDB, a *Approval) { a.Accounts[0].Role = "viewer" }, ErrUnreviewed},
+		"an item listed twice":              {func(_ *ledgerDB, a *Approval) { a.Items = append(a.Items, a.Items[0]) }, ErrApproval},
+		"expired":                           {func(_ *ledgerDB, a *Approval) { a.ExpiresAt = time.Now().Add(-time.Second) }, ErrExpired},
+	} {
+		db, a := state(), approval()
+		c.change(db, a)
+		r := lostLedger(t, db, a)
+		if err := r.reapprove(context.Background(), recoveryfence.Areas); !errors.Is(err, c.cause) {
+			t.Errorf("%s: %v", name, err)
+		}
+		if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || h.Unproven("areas") {
+			t.Errorf("%s: a refusal marked the journal: %v", name, err)
+		}
+	}
+
+	db, a := state(), approval()
+	db.open = append(db.open, Item{ID: "since", Kind: "area", Revision: 1, Grantee: &viewer, Permissions: []string{"read"}})
+	db.newer["since"] = true // granted after the first edge reopened
+	r := lostLedger(t, db, a)
+	if err := r.reapprove(context.Background(), recoveryfence.Areas); err != nil {
+		t.Fatal("the matching approval", err)
+	}
+	if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || !h.Unproven("areas") {
+		t.Fatal("the gap is not in the journal before the scope is verified", err)
+	}
+	// Something open that the approval does not keep: not verified, still unproven.
+	db.open = append(db.open, Item{ID: "x", Kind: "area", Revision: 1, Grantee: &viewer, Permissions: []string{"read"}})
+	if err := r.verifyReapproved(context.Background(), recoveryfence.Areas); !errors.Is(err, ErrState) {
+		t.Fatal("an open grant that is not kept", err)
+	}
+	db.open = db.open[:2]
+	if err := r.verifyReapproved(context.Background(), recoveryfence.Areas); err != nil {
+		t.Fatal(err)
+	}
+	if h, err := securityjournal.Load(r.Dir, r.Key); err != nil || h.Unproven("areas") || !h.Unproven("roads") {
+		t.Fatal("only the verified scope is proven", err)
+	}
+}
+
+func TestChangesSinceALossDoNotProveTheLostHistory(t *testing.T) {
+	db := &ledgerDB{newest: time.Now().Add(time.Hour)} // the journal looks older than the newest change
+	r := lostLedger(t, db, nil)
+	if err := r.reconcile(context.Background(), recoveryfence.Areas); err != nil {
+		t.Fatal("a whole journal", err)
+	}
+	if r.Journal.Gap("approval") != nil || r.Journal.Reapproved("approval", "areas") != nil {
+		t.Fatal("not recorded")
+	}
+	if err := r.reconcile(context.Background(), recoveryfence.Areas); err != nil {
+		t.Fatal("the reapproved scope", err)
+	}
+	if err := r.reconcile(context.Background(), recoveryfence.Roads); !errors.Is(err, ErrCoverage) {
+		t.Fatal("a scope nobody approved", err)
+	}
+}
+
+// The file scripts/recovery/reapprove.py writes; tests/deploy/test_reapprove.py
+// checks that it still writes these exact words.
+func TestTheOperatorCommandsFileLoads(t *testing.T) {
+	approver, err := os.ReadFile(filepath.Join("testdata", "approval-approver.pub"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := LoadApproval(filepath.Join("testdata", "approval.json"), string(approver))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(a.Scopes) != 4 || a.Ledgers["spatial"].Events != 7 || len(a.Accounts) != 2 || a.Accounts[0].Role != "publisher" || len(a.Items) != 2 {
+		t.Fatalf("%+v", a)
+	}
+	grant, note := a.Items[0], a.Items[1]
+	if grant.Grantee == nil || grant.Grantee.Subject != "viewer" || len(grant.Permissions) != 2 || grant.Decision != "close" || grant.By.Subject != "owner" {
+		t.Fatalf("%+v", grant)
+	}
+	if note.Schema != "routing" || note.Grantee != nil || note.Revision != 3 || note.Decision != "keep" {
+		t.Fatalf("%+v", note)
 	}
 }

@@ -11,7 +11,7 @@ are written out here. "Isolated" means an owned copy of the server stack on the 
 |---|---|---|
 | XC-T020 | **Every original step and assertion passed**, in the isolated recovery environment the procedure asks for | The ledger owner's review of the limits below |
 | P15-T011 | **Every step passed at fixture size**: useful service back 217 s after the declared loss (limit 14400 s) | The time to bring back the real map data, search and routing files. Fixtures cannot show it |
-| P15-T031 | Passed except step 5 | An administrator's approval when the security history is lost is not built. Who may approve is the user's decision (R4) |
+| P15-T031 | Passed except step 5 | The administrator's approval when the security history is lost is built and unit-tested, not yet drilled ([HANDOVER.md](HANDOVER.md)) |
 | P15-T008 | No private data in any log or metric, isolated or live | The user has not adopted a retention policy, which is the precondition |
 | P15-T020 | Redirects, ranges, cookies, proxy path, bad certificates and internal renewal passed | The expiry alert (R8), a bad origin certificate behind Cloudflare (R9), and the two live findings below |
 | P15-T030 | The restore with the newest edits passed as a rehearsal | It must run last, after the other core procedures close |
@@ -95,16 +95,16 @@ Everything in the XC-T020 table, and:
   instances and two routes show it withdrawn. Without history it stays closed. The product mounts no routing-control
   decisions yet, so this uses the domain code with fixed people, not sign-in.
 
-Missing: step 5, an administrator's approval of named resources when history is lost. `Fence.Reapprove` exists but nothing
-in the product calls it. Decide R4 (who may approve, and how it is proved), then it can be built and drilled here.
+Missing: the drill of step 5, an administrator's approval of named resources when history is lost ("Step 5" below).
 R5 (a publisher and a control on staging) blocks only a run on the live server.
 
 **The live run**, only on the user's yes. It replaces the staging database with a copy taken a minute earlier. Private
 features stop for about 8 minutes (rehearsal 2 took 10:23 to 10:31 UTC); the public map stays up; everybody signs in
 again. No load run may be active. The commands are in
-[Phase 3](Phase3_SecurityRestore/plan.md), without the former 15-minute wait. It would still end `blocked` until R4.
+[Phase 3](Phase3_SecurityRestore/plan.md), without the former 15-minute wait. Step 5 adds a second restore of the same copy and the
+time the user needs to decide, so private features stop for longer than those 8 minutes.
 
-### Step 5, continued on 24 December (unfinished)
+### Step 5, continued on 24 December (no Docker proof yet)
 
 The user decided R4: only the user may approve. Built: the edge accepts an approval file only when it is signed by the
 approver's SSH key, is at most a day old and lists every open grant, publication and approved account of this exact
@@ -115,15 +115,16 @@ probe expected 11 cases and there are now 12). The count is corrected. All 12 ca
 again in the next run, which failed with `unrelated resource disappeared` because another session's container stopped. A
 clean run of the probe is still to do.
 
-Left, in this order:
+Later on 24 December, without Docker:
 
-1. See the new tests fail with their rule removed (`History.Unproven`, the ledger digest, the unlisted-grant check) and add them to
-   a mutation specification.
-2. `scripts/recovery/reapprove.py`: `plan` (read the ledgers, everything defaults to close), `sign` (`ssh-keygen -Y sign -n
-   maps-recovery-approval`), and an `approved` mode of the edge step that places the file and sets `MAPS_RECOVERY_APPROVER`
-   and `MAPS_RECOVERY_APPROVAL_FILE`. The approver's public key goes in `config/operator/recovery-approver.pub`.
-3. The `fence` drill: Variant B continues with a signed approval on both edges, closing an area note and a road note.
-4. The recorder's `variant_b_administrator_reapproval` gate, the guide and a pitfall entry. The user makes the real key.
+- The new tests were seen to fail with their rule removed: 33 of 33 planted faults caught
+  (`mutate.py tests/deploy/mutations/p15_reapproval.json`), among them `History.Unproven`, the ledger digest and the unlisted grant.
+  These use a stand-in for the database, so they test the rules and not the SQL.
+- `scripts/recovery/reapprove.py` (`plan`, `sign`), `staging_restore.py edge approved` and `restore --again`, the drill's
+  Variant B with the approval, and the recorder's gate are written. A file signed by the Python command loads in the Go code.
+- The 33 faults of the older specification are still caught. One of the former 34 (`reapproval_claimed`) went away with the blocked gate it
+  tested; the new gate has four of its own.
+- **Not run:** the plan's SQL, the edge step on real containers, and the drill. [HANDOVER.md](HANDOVER.md) has the commands.
 
 ## P15-T008
 

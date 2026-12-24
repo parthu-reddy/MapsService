@@ -12,9 +12,9 @@ The original preconditions and how staging meets them:
 | Variant B: history unavailable | The journal volume is emptied, with its tar kept aside |
 | Pre-loss sessions, warm caches, queued jobs | The viewer's stored session (K1). Protected responses are `no-store` (SESSION-RECOVERY.md), so no private cache exists to warm. The outbox is checked by the reconciler's invalidation step |
 | Fence for protected serving, public immutable assets available | `MAPS_RECOVERY_MODE=fenced`, four scopes; the public paths are probed in every matrix |
-| Administrator reapproval defined | Not built (F4, R4): its gate stays blocked |
+| Administrator reapproval defined | The user's signed list (R4), `scripts/recovery/reapprove.py`. It needs their public key in `config/operator/recovery-approver.pub`, and an edge release that has it |
 
-R1 is adopted and R6 is built (24 Dec 2026). A pass needs R4 and R5 settled. Until then the run of record can only end `blocked` or `failed`. Running it
+R1 is adopted and R6 is built (24 Dec 2026). R4 is built but has not been run against a database copy yet. A pass needs that proof, the user's key and R5. Running it
 earlier still yields current evidence for every other gate. Whether to run before the decisions is the user's call: a
 second run of record after the decisions would need a new RUN and its own justification.
 
@@ -34,8 +34,14 @@ python3 $S journal aside $RUN                         # Variant B: note JTAR=jou
 B=$(date -u +%s); python3 $S edge fenced variant-b $RUN
 sleep 60; python3 $S probe matrix variant-b $RUN      # every protected probe 503 RECOVERY_SECURITY_FENCED, public 200
 python3 $S scopes $B variant-b $RUN                   # no scope opened; journal_coverage
-python3 $S edge stop variant-a $RUN
-python3 $S journal back JTAR $RUN
+python3 scripts/recovery/reapprove.py plan $RUN       # P15-T031 step 5: lists what is open, everything set to close
+#   the user edits the decisions in .tools/recovery-approval/$RUN/plan.json, then signs with their own key:
+python3 scripts/recovery/reapprove.py sign .tools/recovery-approval/$RUN/plan.json --key KEY
+P=$(date -u +%s); python3 $S edge approved variant-b $RUN --approval .tools/recovery-approval/$RUN/approval.json
+sleep 120; python3 $S scopes $P variant-b-approved $RUN   # all four scopes opened, mode reapproval
+python3 $S probe matrix variant-b-approved $RUN --fresh   # the viewer's grant was closed; the owner reads
+python3 $S restore NAME --confirm destroy-maps-data $RUN --again   # the approval changed the ledgers: T0 once more
+python3 $S journal back JTAR $RUN                     # the restore left the edge stopped
 A=$(date -u +%s); python3 $S edge fenced variant-a $RUN
 sleep 120; python3 $S scopes $A variant-a $RUN        # all four scopes opened
 python3 $S probe matrix variant-a-preloss $RUN        # every old session refused, nothing private (the restore ended them)
@@ -51,6 +57,9 @@ python3 scripts/performance/load_users.py cleanup     # removes the drill's area
 python3 execution/maps-priority/p15-recovery-oracle/record.py $RUN --check
 python3 execution/maps-priority/p15-recovery-oracle/record.py $RUN
 ```
+
+The drill's viewer grant must stay on `close`. The approval is good for 4 hours after signing. The time the user takes to
+decide counts in the measured recovery time of this run.
 
 If any step fails, stop and keep every receipt. Bring the stack back with `edge normal normal RUN` and `stack.py
 verify`. The run is recorded as it stands: a retry is a new RUN.

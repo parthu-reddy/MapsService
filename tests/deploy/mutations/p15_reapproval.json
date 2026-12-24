@@ -1,0 +1,514 @@
+[
+ {
+  "name": "lost_history_reads_as_whole",
+  "file": "internal/securityrecovery/reconcile.go",
+  "old": "\tif h.Unproven(scope.String()) {\n\t\treturn ErrCoverage\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestChangesSinceALossDoNotProveTheLostHistory"
+ },
+ {
+  "name": "one_reapproved_scope_proves_all",
+  "file": "internal/securityjournal/journal.go",
+  "old": "if !h.reapproved[[2]string{approval, scope}] {",
+  "new": "if len(h.reapproved) == 0 && !h.reapproved[[2]string{approval, scope}] {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
+ },
+ {
+  "name": "ledger_digest_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "events != want.Events || digest != want.SHA256",
+  "new": "events != want.Events",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "ledger_length_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "events != want.Events || digest != want.SHA256",
+  "new": "digest != want.SHA256",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "unlisted_grant_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "!newer && (!ok || !it.same(open))",
+  "new": "!newer && ok && !it.same(open)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "changed_permissions_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "!newer && (!ok || !it.same(open))",
+  "new": "!newer && (!ok || it.Kind != open.Kind)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "unlisted_account_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "\t\t\tif !slices.Contains(r.Approval.Accounts, account) {\n\t\t\t\treturn ErrUnreviewed\n\t\t\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "expired_approval_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if !time.Now().Before(r.Approval.ExpiresAt) {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "item_listed_twice_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if _, twice := listed[it.label()]; twice {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "gap_not_recorded",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if r.Journal.Gap(r.Approval.digest) != nil {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "open_but_not_kept_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if it, ok := kept[now.label()]; !ok || !it.same(now) {",
+  "new": "if it, ok := kept[now.label()]; ok && !it.same(now) {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "signature_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "return ed25519.Verify(ed25519.PublicKey(key[1]), signed, signature[1])",
+  "new": "return len(signed) > 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestSignatureMadeBySSHKeygen"
+ },
+ {
+  "name": "signing_key_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "!bytes.Equal(fields[0], want) || ",
+  "new": "len(want) == 0 || ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestSignatureMadeBySSHKeygen"
+ },
+ {
+  "name": "signature_purpose_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": " || string(fields[1]) != approvalNamespace",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestSignatureMadeBySSHKeygen"
+ },
+ {
+  "name": "approval_life_unbounded",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": " || a.ExpiresAt.Sub(a.CreatedAt) > approvalLife",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestApprovalIsBoundedAndComplete"
+ },
+ {
+  "name": "operator_file_unreadable",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "json:\"by\"",
+  "new": "json:\"closed_by\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestTheOperatorCommandsFileLoads"
+ },
+ {
+  "name": "jobs_open_alone",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if a.names(recoveryfence.Jobs) && len(a.Scopes) != 4 {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal"
+  ],
+  "expect": "TestApprovalIsBoundedAndComplete"
+ },
+ {
+  "name": "plan_keeps_by_default",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "dict(decision='close', name",
+  "new": "dict(decision='keep', name",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_everything_is_set_to_close_until_the_administrator_says_keep"
+ },
+ {
+  "name": "plan_beside_a_serving_edge",
+  "file": "scripts/recovery/reapprove.py",
+  "old": " || fail edge_not_fenced",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_the_plan_script_refuses_an_edge_that_serves_normally"
+ },
+ {
+  "name": "failed_read_is_a_plan",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if failed or not values.get('plan'):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_an_unread_ledger_is_not_an_empty_plan"
+ },
+ {
+  "name": "undecided_item_signed",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if item['decision'] not in ('keep', 'close'):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_a_decision_is_needed_for_every_item"
+ },
+ {
+  "name": "unclosable_item_signed",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if item['decision'] == 'close' and item['by'] is None:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_an_item_nobody_can_close_is_refused_before_signing"
+ },
+ {
+  "name": "any_key_signs",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if checked.returncode:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_only_the_approvers_key_signs"
+ },
+ {
+  "name": "names_are_signed",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "FIELDS = ('schema', ",
+  "new": "FIELDS = ('name', 'schema', ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_the_signed_text_is_what_the_edge_reads"
+ },
+ {
+  "name": "plan_readable_by_others",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "path.chmod(0o600)",
+  "new": "path.chmod(0o644)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_the_command_writes_a_private_file_and_prints_no_signature"
+ },
+ {
+  "name": "damaged_approval_placed",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "[ \"$placed\" = \"$sent\" ] || fail place\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_the_approval_reaches_the_edges_volume_before_the_start_that_names_it"
+ },
+ {
+  "name": "edge_without_the_setting_accepted",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "edge_has_approval=values.get('edge_approval') == APPROVAL_FILE",
+  "new": "edge_has_approval=True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_journal_edge_and_scope_checks"
+ },
+ {
+  "name": "approved_start_without_a_file",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "(args.mode == 'approved') != (args.approval is not None)",
+  "new": "False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_cli_refuses_without_the_confirmation_and_names"
+ },
+ {
+  "name": "reapproval_mode_unchecked",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and set(map(tuple, r_scopes['modes'].values())) == {('reapproval',)}",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "reapproval_closed_nothing",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and signed.get('closed', 0) >= 1",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "reapproval_answers_unchecked",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": "and not r_bad and",
+  "new": "and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "variant_a_from_another_copy",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and again.get('backup') == restore['backup']",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "drill_accepts_a_missing_item",
+  "file": "scripts/recovery/isolated_drill.py",
+  "old": "ended <= listed and (world.area, world.leaver.subject) in listed",
+  "new": "listed",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record"
+  ],
+  "expect": "test_the_drill_closes_exactly_what_was_lost_and_keeps_the_rest"
+ }
+]

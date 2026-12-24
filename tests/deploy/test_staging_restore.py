@@ -127,11 +127,16 @@ class RestoreScript(unittest.TestCase):
         self.assertFalse(sr.edge_checks('edge_mode=\nedge_started_at=1\n', 'fenced')['edge_mode'])
         self.assertTrue(sr.edge_checks('edge_mode=\nedge_started_at=1\n', 'normal')['edge_mode'])
         self.assertFalse(sr.edge_checks('edge_started_at=1\n', 'normal')['edge_mode'])
-        events = ''.join('event=' + json.dumps(dict(msg='recovery_scope_opened', scope=s, time='2026-12-17T17:00:0%dZ' % i)) + '\n'
+        approved = f'edge_mode=fenced\nedge_approval={sr.APPROVAL_FILE}\nedge_started_at=1\n'
+        self.assertEqual(set(sr.edge_checks(approved, 'approved').values()), {True})
+        self.assertFalse(sr.edge_checks(approved.replace(sr.APPROVAL_FILE, ''), 'approved')['edge_has_approval'])
+        self.assertFalse(sr.edge_checks(approved.replace('=fenced', '='), 'approved')['edge_mode'])
+        events = ''.join('event=' + json.dumps(dict(msg='recovery_scope_opened', scope=s, mode='reapproval', time='2026-12-17T17:00:0%dZ' % i)) + '\n'
                          for i, s in enumerate(('areas', 'jobs', 'roads', 'controls')))
         failed = 'event=' + json.dumps(dict(msg='recovery_reconcile_failed', scope='areas', error_kind='journal_coverage')) + '\n'
         summary = sr.scope_summary(failed + events + 'logs_read=yes\n')
         self.assertTrue(summary['all_opened'] and summary['logs_read'])
+        self.assertEqual(summary['modes'], {s: ['reapproval'] for s in ('areas', 'jobs', 'roads', 'controls')})
         self.assertEqual(summary['failure_kinds'], {'areas': ['journal_coverage']})
         self.assertTrue(sr.scope_summary(failed + 'logs_read=yes\n')['none_opened'])
         three = ''.join(events.splitlines(keepends=True)[:3])
@@ -140,7 +145,7 @@ class RestoreScript(unittest.TestCase):
 
     def test_the_scope_script_prints_only_fixed_fields(self):
         script = sr.render(sr.SCOPES_SCRIPT, compose='C', since=1)
-        self.assertIn('(stage|scope|attempt|elapsed_ms|error_kind)', script)
+        self.assertIn('(stage|mode|scope|attempt|elapsed_ms|error_kind)', script)
         self.assertNotIn('operation', script.split('fields = ')[1].split('\n')[0])
 
     def test_cli_refuses_without_the_confirmation_and_names(self):
@@ -148,6 +153,8 @@ class RestoreScript(unittest.TestCase):
                      ['restore', 'latest', '--confirm', sr.CONFIRM, '20261217T170000Z'],
                      ['journal', 'back', 'journal.tar', '20261217T170000Z'],
                      ['events', 'not-a-uuid', 'once', '20261217T170000Z'],
+                     ['edge', 'approved', 'variant-b', '20261217T170000Z'],
+                     ['edge', 'fenced', 'variant-b', '20261217T170000Z', '--approval', 'x'],
                      ['edge', 'fenced', 'variant-b', 'today']):
             with self.subTest(argv=argv), self.assertRaises(SystemExit):
                 sr.parse(argv)
@@ -155,8 +162,8 @@ class RestoreScript(unittest.TestCase):
                          'maps-20261217T170000Z.dump')
 
     def test_every_recorded_step_can_be_written_by_the_cli(self):
-        steps = {'incident', 'restore', 'journal-aside', 'journal-back'}
-        steps |= {f'edge-{m}-{l}' for m in ('stop', 'fenced', 'normal') for l in sr.SCOPE_LABELS + ('normal',)}
+        steps = {'incident', 'restore', 'restore-again', 'journal-aside', 'journal-back'}
+        steps |= {f'edge-{m}-{l}' for m in ('stop', 'fenced', 'approved', 'normal') for l in sr.SCOPE_LABELS + ('normal',)}
         steps |= {f'scopes-{l}' for l in sr.SCOPE_LABELS} | {'events-once', 'events-repeat'}
         steps |= {f'probe-{c}-{l}' for c in ('seed', 'revoke', 'matrix') for l in sr.PROBE_LABELS}
         self.assertEqual(set(record.REQUIRED) - steps, set())

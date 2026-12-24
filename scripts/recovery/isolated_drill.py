@@ -13,7 +13,8 @@ writes anything outside that project and .tools/recovery-drill.
 
 `fence`: T0 backup; then (T1, acknowledged) a grant is revoked, an area note and a road note are withdrawn, one person
 signs out and a worker credential is revoked; then the database is replaced with T0. Variant B hides the security journal:
-nothing protected may open. Variant A puts it back: scopes open only after the lost changes are applied again, on both
+nothing protected may open, until an approval signed by a throwaway administrator key says what to keep (P15-T031 step 5); an
+incomplete one opens nothing. The same T0 copy is restored once more. Variant A then puts the journal back: scopes open only after the lost changes are applied again, on both
 edges, and an old session, an old validator, an old export job or an old worker credential opens nothing.
 
 `rebuild`: all containers, volumes and settings of the project are removed after edits made since the last map
@@ -40,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'scripts/recovery'), str(ROOT/'scripts/deploy')]
 import isolated_stack  # noqa: E402
 import operate  # noqa: E402
+import reapprove  # noqa: E402
 import staging_restore as live  # noqa: E402
 
 stack, PROJECT = isolated_stack.stack, isolated_stack.PROJECT
@@ -412,6 +414,78 @@ def sign_in_again(world):
     world.leaver.sign_in()
 
 
+def restore_t0(world, dump, t0_events):
+    """The live restore step. Afterwards the database holds the stale grant and both notes, as if nothing had been withdrawn."""
+    text = shell(live.RESTORE_SCRIPT, name=dump, backups=VAULT, writers=' '.join(live.WRITERS), data_writers='spatial routing', version=operate.VERSION_SQL,
+                 invalidate=live.INVALIDATE_SQL, left=live.LEFT_SQL)
+    done = dict(dump=dump, sha256=(VAULT/(dump+'.sha256')).read_text()[:64], checks=summary(live.restore_checks(text, dump), 'restore '+','.join(live.lines(text)[1])), **live.restore_timing(text))
+    stale = sql(f"SELECT count(*) FROM spatial.resource_grants WHERE resource_id='{world.area}' AND subject='{world.viewer.subject}'")
+    notes = [sql(f"SELECT publication FROM {s}.resource_authorities WHERE id='{n['id']}'") for s, n in (('spatial', world.area_note), ('routing', world.road_note))]
+    need(stale == '1' and notes == ['published']*2 and events() == t0_events, 'the restored database should not know the lost changes', stale, notes)
+    return done
+
+
+def decide(plan, world):
+    """The administrator's decisions in this drill: end the viewer's access and both notes, keep the rest."""
+    need(plan['items'] and all(i['decision'] == 'close' for i in plan['items']), 'a new plan must close everything')
+    ended = {(world.area, world.viewer.subject), (world.area_note['id'], None), (world.road_note['id'], None)}
+    listed = {(i['id'], (i.get('grantee') or {}).get('subject')) for i in plan['items']}
+    need(ended <= listed and (world.area, world.leaver.subject) in listed, 'the plan does not list what is open', len(listed))
+    for item in plan['items']:
+        if (item['id'], (item.get('grantee') or {}).get('subject')) not in ended:
+            item['decision'] = 'keep'
+    return len(ended)
+
+
+def approved_edges(plan, key):
+    """Sign the plan and start both edges with it, as the live step does."""
+    from datetime import datetime, timezone
+    approver = reapprove.public_key(key.with_suffix('.pub'))
+    approval = reapprove.sign(reapprove.statement(plan, datetime.now(timezone.utc)), key, approver)
+    path = VAULT/'approval.json'
+    reapprove.private(path, approval)
+    text = shell(live.EDGE_APPROVED_SCRIPT, secrets=f'{PROJECT}_edge_secrets', approval=path, approver=approver, approval_file=live.APPROVAL_FILE)
+    summary(live.edge_checks(text, 'approved'), 'edge approved '+','.join(live.lines(text)[1]))
+    return live.instant(live.lines(text)[0], 'edge_start_requested_at'), reapprove.summary(approval)
+
+
+def reapproval(world, paths, old, validators, t0_events):
+    """P15-T031 step 5, on the fenced edges of Variant B: only the administrator's signed list opens anything."""
+    began, key = time.time(), VAULT/'approver'
+    subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'throwaway drill approver', '-f', str(key)], check=True, capture_output=True)
+    read = lambda: reapprove.read_plan(shell(reapprove.PLAN_SCRIPT, plan_sql=reapprove.PLAN_SQL))  # noqa: E731
+    plan = read()
+    closing = decide(plan, world)
+    listed = dict(items=len(plan['items']), accounts=len(plan['accounts']))
+    # One account left out: both edges refuse the whole list, in every scope.
+    started, _ = approved_edges(dict(plan, accounts=plan['accounts'][1:]), key)
+    time.sleep(12)
+    fenced_everywhere(world, paths, old, validators)
+    seen = scope_events(started)
+    need(seen and all(e['msg'] != 'recovery_scope_opened' for e in seen) and {e['error_kind'] for e in seen} == {'approval_incomplete'}, 'an incomplete approval', seen[:2])
+    need(read()['ledgers'] == plan['ledgers'], 'a refused approval changed a ledger')
+
+    started, signed = approved_edges(plan, key)
+    opened = reopened(started)
+    modes = {e.get('mode') for e in scope_events(started) if e['msg'] == 'recovery_scope_opened'}
+    need(modes == {'reapproval'} and signed['closed'] == closing, 'the scopes did not open by the approval', modes, signed)
+    old_sessions_dead(world, old)
+    sign_in_again(world)
+    answers = current_state(world)
+    public_ok(world, paths)
+    after = events()
+    need(sum(after.values()) == sum(t0_events.values())+closing, 'two edges closed something twice', t0_events, after)
+    replayed_once(world)
+
+    # Started again without the approval, the new journal is enough for the scopes that were reviewed.
+    shell(live.EDGE_SCRIPT, mode='stop')
+    again = edges_up('fenced')
+    restart = reopened(again)
+    need({e.get('mode') for e in scope_events(again) if e['msg'] == 'recovery_scope_opened'} == {'history'} and events() == after, 'a restart after the approval', events())
+    current_state(world)
+    return dict(signed, listed=listed, incomplete_list='refused: approval_incomplete', opened=opened, answers=answers, restart_without_approval=restart, elapsed_s=round(time.time()-began, 1))
+
+
 def fence(report):
     paths, world = public_paths(), World()
     public_ok(world, paths)
@@ -431,13 +505,8 @@ def fence(report):
     report['timeline'] = dict(restore_point=restore_point, incident=incident, data_loss_window_s=round(incident-restore_point, 1))
     report['lost_security_updates'] = acks
 
-    text = shell(live.RESTORE_SCRIPT, name=dump, backups=VAULT, writers=' '.join(live.WRITERS), data_writers='spatial routing', version=operate.VERSION_SQL,
-                 invalidate=live.INVALIDATE_SQL, left=live.LEFT_SQL)
-    report['restore'] = dict(dump=dump, sha256=(VAULT/(dump+'.sha256')).read_text()[:64], checks=summary(live.restore_checks(text, dump), 'restore '+','.join(live.lines(text)[1])), **live.restore_timing(text))
-    stale = sql(f"SELECT count(*) FROM spatial.resource_grants WHERE resource_id='{world.area}' AND subject='{world.viewer.subject}'")
-    notes = [sql(f"SELECT publication FROM {s}.resource_authorities WHERE id='{n['id']}'") for s, n in (('spatial', world.area_note), ('routing', world.road_note))]
-    need(stale == '1' and notes == ['published']*2 and events() == t0_events, 'the restored database should not know the lost changes', stale, notes)
-    report['restored_without_updates'] = dict(stale_grant=1, notes=notes, events=t0_events)
+    report['restore'] = restore_t0(world, dump, t0_events)
+    report['restored_without_updates'] = dict(stale_grant=1, notes=['published']*2, events=t0_events)
 
     text = shell(live.JOURNAL_ASIDE_SCRIPT, volume=f'{PROJECT}_security_journal', backups=VAULT)
     summary(live.journal_checks(text, 'aside'), 'journal aside')
@@ -447,9 +516,11 @@ def fence(report):
     fenced_everywhere(world, paths, old, validators)
     seen = scope_events(started)
     need(seen and all(e['msg'] != 'recovery_scope_opened' for e in seen) and {e['error_kind'] for e in seen} == {'journal_coverage'}, 'Variant B', seen[:2])
-    report['variant_b'] = dict(fenced_for_s=round(time.time()-started, 1), refusals=len(seen), cause='journal_coverage', protected_paths=len(world.protected()), reapproval='not built (DECISIONS R4)')
+    report['variant_b'] = dict(fenced_for_s=round(time.time()-started, 1), refusals=len(seen), cause='journal_coverage', protected_paths=len(world.protected()))
+    report['variant_b']['reapproval'] = reapproval(world, paths, old, validators, t0_events)
+    # The approval changed the ledgers, so Variant A starts from the same copy again.
+    report['restore_again'] = restore_t0(world, dump, t0_events)
 
-    shell(live.EDGE_SCRIPT, mode='stop')
     text = shell(live.JOURNAL_BACK_SCRIPT, volume=f'{PROJECT}_security_journal', backups=VAULT, name=journal)
     summary(live.journal_checks(text, 'back'), 'journal back')
     report['journal'] = dict(name=journal, sha256=live.lines(text)[0]['sha256'])
@@ -556,7 +627,7 @@ def rebuild(report):
     logs = ''.join(docker('logs', e, check=False)+subprocess.run(['docker', 'logs', e], capture_output=True, text=True).stderr for e in EDGES)
     running = [e for e in EDGES if docker('inspect', '--format', '{{.State.Running}}', e).strip() == 'true' and 'invalid_recovery_configuration' not in logs]
     need('invalid_recovery_configuration' in logs and not running, 'the edge started without the journal key', logs[-300:])
-    report['missing_key'] = dict(blocked=True, cause='invalid_recovery_configuration', next_action='put the security journal key back from the operator secret store; without it use administrator reapproval')
+    report['missing_key'] = dict(blocked=True, cause='invalid_recovery_configuration', next_action='put the security journal key back from the operator secret store; without it use the administrator\'s signed approval (scripts/recovery/reapprove.py)')
     helper('mv /v/kept-aside /v/security-journal-key')
     shell(live.EDGE_SCRIPT, mode='stop')
     stage('missing_key_refused')
@@ -756,7 +827,7 @@ def main():
     run, started = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()), time.time()
     receipt = json.loads((RUNTIME/'recovery-stack.json').read_text())
     report = dict(run=run, drill=args.drill, isolated=True, synthetic_records=True, maps_commit=receipt['maps_commit'], images=receipt['images'], java=receipt['java'],
-                  tools={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ('scripts/recovery/isolated_drill.py', 'scripts/recovery/staging_restore.py')})
+                  tools={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ('scripts/recovery/isolated_drill.py', 'scripts/recovery/staging_restore.py', 'scripts/recovery/reapprove.py')})
     try:
         {'fence': fence, 'rebuild': rebuild, 'logs': logs, 'certificates': certificates}[args.drill](report)
         report['passed'] = True
@@ -770,7 +841,7 @@ def main():
     (folder/'receipt.json').write_text(json.dumps(report, indent=1, sort_keys=True)+'\n')
     if report['passed']:
         shutil.rmtree(VAULT)  # copies of fixture data and throwaway keys
-    print(json.dumps({k: report.get(k) for k in ('drill', 'passed', 'failure', 'elapsed_s', 'timeline', 'variant_a', 'stages_s')}, indent=1))
+    print(json.dumps({k: report.get(k) for k in ('drill', 'passed', 'failure', 'elapsed_s', 'timeline', 'variant_b', 'variant_a', 'stages_s')}, indent=1))
     print(folder.relative_to(ROOT)/'receipt.json')
     return 0 if report['passed'] else 1
 

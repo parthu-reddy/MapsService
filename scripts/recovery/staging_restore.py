@@ -5,12 +5,13 @@ Each step is one bounded remote script that prints named lines (`key=value`, `fa
 reaches the receipt as a name instead of a bare `remote_failed`. The checks here are pure and unit-tested; nothing in
 this module contacts the VM until `main` runs.
 
-  python3 scripts/recovery/staging_restore.py restore NAME --confirm destroy-maps-data RUN
+  python3 scripts/recovery/staging_restore.py restore NAME --confirm destroy-maps-data RUN [--again]
   python3 scripts/recovery/staging_restore.py journal aside RUN
   python3 scripts/recovery/staging_restore.py journal back JOURNAL_TAR RUN
   python3 scripts/recovery/staging_restore.py journal retire RUN
   python3 scripts/recovery/staging_restore.py edge stop|fenced|normal LABEL RUN
-  python3 scripts/recovery/staging_restore.py scopes SINCE_EPOCH variant-b|variant-a|variant-a-repeat RUN
+  python3 scripts/recovery/staging_restore.py edge approved variant-b RUN --approval FILE
+  python3 scripts/recovery/staging_restore.py scopes SINCE_EPOCH variant-b|variant-b-approved|variant-a|variant-a-repeat RUN
   python3 scripts/recovery/staging_restore.py incident RUN
   python3 scripts/recovery/staging_restore.py probe seed|revoke|matrix LABEL RUN [--fresh]
   python3 scripts/recovery/staging_restore.py events AREA_ID once|repeat RUN
@@ -30,6 +31,8 @@ edge stopped, because it holds the journal file open.
 
 `edge stop|fenced|normal` stops or recreates only the edge with MAPS_RECOVERY_MODE set for that process. `stack.py up` cannot do it:
 its generation does not include the shell override, so it would report `reused` and leave the edge as it is.
+`edge approved` starts the edge fenced with the administrator's signed approval (scripts/recovery/reapprove.py), which stands
+in for a lost journal. It changes the ledgers, so the drill restores the same dump once more (`restore --again`) before Variant A.
 """
 import argparse
 import json
@@ -206,6 +209,26 @@ echo "edge_mode=$(docker inspect --format '{{range .Config.Env}}{{println .}}{{e
 echo "edge_started_at=$(date -u +%s.%N)"
 """
 
+# The approval goes to the volume the edge already reads its settings from, owned by the edge's user (deploy/install-secrets.sh).
+# Only this start names it: a later `fenced` or `normal` start ignores the file.
+APPROVAL_FILE = '/run/maps/recovery-approval.json'
+EDGE_APPROVED_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+fail() { echo "failed:$1"; exit 0; }
+image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
+sent=$(sha256sum < "__APPROVAL__" | cut -c1-64); [ -s "__APPROVAL__" ] || fail approval_missing
+placed=$(docker run --rm -i --network none --user 0:0 --entrypoint sh -v __SECRETS__:/e "$image" -c 'umask 077; f=/e/recovery-approval.json
+  cat > $f.tmp && chown 65532:65532 $f.tmp && chmod 0400 $f.tmp && mv -f $f.tmp $f && sha256sum < $f | cut -c1-64' < "__APPROVAL__" 2>/dev/null) || fail place
+[ "$placed" = "$sent" ] || fail place
+echo "edge_start_requested_at=$(date -u +%s.%N)"
+MAPS_RECOVERY_MODE=fenced MAPS_RECOVERY_APPROVER='__APPROVER__' MAPS_RECOVERY_APPROVAL_FILE=__APPROVAL_FILE__ \
+  $C up --detach --no-deps --force-recreate --wait --wait-timeout 300 edge >/dev/null 2>&1 || fail start
+settings=$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' $($C ps -q edge))
+echo "edge_mode=$(printf '%s\n' "$settings" | sed -n 's/^MAPS_RECOVERY_MODE=//p' | sort -u)"
+echo "edge_approval=$(printf '%s\n' "$settings" | sed -n 's/^MAPS_RECOVERY_APPROVAL_FILE=//p' | sort -u)"
+echo "edge_started_at=$(date -u +%s.%N)"
+"""
+
 # Only the fixed recovery event names and their fixed fields leave the VM: never a request line, identity or resource.
 # The edge logs with slog's default text format; --timestamps adds docker's RFC 3339 instant in front.
 SCOPES_SCRIPT = r"""set -uo pipefail
@@ -215,7 +238,7 @@ $C logs --no-color --no-log-prefix --timestamps --since __SINCE__ edge 2>/dev/nu
 import json, re, sys
 for line in sys.stdin:
     event = re.search(r" (recovery_[a-z_]+) ", line).group(1)
-    fields = dict(re.findall(r"\b(stage|scope|attempt|elapsed_ms|error_kind)=([A-Za-z0-9_.-]+)", line))
+    fields = dict(re.findall(r"\b(stage|mode|scope|attempt|elapsed_ms|error_kind)=([A-Za-z0-9_.-]+)", line))
     print("event=" + json.dumps(dict(fields, time=line.split(" ", 1)[0], msg=event), sort_keys=True))
 '
 echo "logs_read=yes"
@@ -231,8 +254,8 @@ echo "revoke_events=$n"
 """
 
 VM_FOLDER = '/opt/maps/p15-recovery'
-SCOPE_LABELS = ('variant-b', 'variant-a', 'variant-a-repeat')
-PROBE_LABELS = ('t0', 't1', 'variant-b', 'variant-a-early', 'variant-a-preloss', 'variant-a-fresh', 'variant-a-repeat', 'normal')
+SCOPE_LABELS = ('variant-b', 'variant-b-approved', 'variant-a', 'variant-a-repeat')
+PROBE_LABELS = ('t0', 't1', 'variant-b', 'variant-b-approved', 'variant-a-early', 'variant-a-preloss', 'variant-a-fresh', 'variant-a-repeat', 'normal')
 
 
 def drill_config(config, bounds, compose):
@@ -333,22 +356,25 @@ def edge_checks(text, mode):
     values, failed, _ = lines(text)
     if mode == 'stop':
         return {'no_failed_stage': not failed, 'edge_stopped': instant(values, 'edge_stopped_at') is not None}
-    return {'no_failed_stage': not failed, 'edge_mode': values.get('edge_mode', '') == ('fenced' if mode == 'fenced' else '')
-            and 'edge_mode' in values}
+    checks = {'no_failed_stage': not failed, 'edge_mode': values.get('edge_mode', '') == ('' if mode == 'normal' else 'fenced')
+              and 'edge_mode' in values}
+    # A server whose Compose file does not know the setting yet would start without the approval.
+    return dict(checks, edge_has_approval=values.get('edge_approval') == APPROVAL_FILE) if mode == 'approved' else checks
 
 
 def scope_summary(text):
-    """Per scope: when it opened (first event) and the failure kinds seen before; whether every scope opened."""
+    """Per scope: when it opened (first event), by history or reapproval, and the failure kinds seen before; whether every scope opened."""
     values, _, events = lines(text)
-    opened, failures = {}, {}
+    opened, modes, failures = {}, {}, {}
     for event in events:
         scope = event.get('scope') or 'none'
         if event.get('msg') == 'recovery_scope_opened':
             opened.setdefault(scope, event.get('time'))
+            modes.setdefault(scope, set()).add(event.get('mode'))
         else:
             failures.setdefault(scope, set()).add(event.get('error_kind') or 'unknown')
     return dict(logs_read=values.get('logs_read') == 'yes', opened=opened, all_opened=len(opened) == SCOPES,
-                none_opened=not opened, failure_kinds={k: sorted(v) for k, v in failures.items()})
+                none_opened=not opened, modes={k: sorted(map(str, v)) for k, v in modes.items()}, failure_kinds={k: sorted(v) for k, v in failures.items()})
 
 
 def receipt(run, step, payload):
@@ -366,13 +392,15 @@ def parse(argv):
     r.add_argument('name')
     r.add_argument('--confirm', required=True)
     r.add_argument('run')
+    r.add_argument('--again', action='store_true')
     j = sub.add_parser('journal')
     j.add_argument('mode', choices=('aside', 'back', 'retire'))
     j.add_argument('rest', nargs='+')
     e = sub.add_parser('edge')
-    e.add_argument('mode', choices=('stop', 'fenced', 'normal'))
+    e.add_argument('mode', choices=('stop', 'fenced', 'approved', 'normal'))
     e.add_argument('label', choices=SCOPE_LABELS + ('normal',))
     e.add_argument('run')
+    e.add_argument('--approval', type=Path)
     s = sub.add_parser('scopes')
     s.add_argument('since', type=int)
     s.add_argument('label', choices=SCOPE_LABELS)
@@ -394,6 +422,8 @@ def parse(argv):
             parser.error(f'restore replaces the live Maps database: pass --confirm {CONFIRM}')
         if not DUMP_NAME.match(args.name):
             parser.error('restore needs a backup name maps-<UTC>.dump kept on the VM')
+    if args.action == 'edge' and (args.mode == 'approved') != (args.approval is not None):
+        parser.error('edge approved needs --approval FILE, and no other mode takes one')
     if args.action == 'journal':
         want = 2 if args.mode == 'back' else 1
         if len(args.rest) != want or (args.mode == 'back' and not JOURNAL_NAME.match(args.rest[0])):
@@ -422,7 +452,7 @@ def main(argv=None):
         script = render(RESTORE_SCRIPT, name=args.name, writers=' '.join(WRITERS), data_writers=' '.join(w for w in WRITERS if w != 'edge'),
                         version=operate.VERSION_SQL, invalidate=INVALIDATE_SQL, left=LEFT_SQL, **common)
         text = remote.run(target, script, 'recovery_restore', 'in_place', root=True, timeout=3600, retain_stderr=False)
-        checks, run, step = restore_checks(text, args.name), args.run, 'restore'
+        checks, run, step = restore_checks(text, args.name), args.run, 'restore-again' if args.again else 'restore'
         payload = dict(checks=checks, backup=args.name, timing=restore_timing(text))
     elif args.action == 'journal' and args.mode == 'retire':
         script = render(JOURNAL_RETIRE_SCRIPT.replace('__RETIRE_PY__', RETIRE_PY), volume=volume, secrets=f'{stack.PROJECT}_edge_secrets', **common)
@@ -437,6 +467,17 @@ def main(argv=None):
         text = remote.run(target, script, 'recovery_journal', args.mode, root=True, timeout=600, retain_stderr=False)
         checks, run, step = journal_checks(text, args.mode), args.rest[-1], f'journal-{args.mode}'
         payload = dict(checks=checks, journal=lines(text)[0].get('journal'), sha256=lines(text)[0].get('sha256'))
+    elif args.action == 'edge' and args.mode == 'approved':
+        import reapprove
+        approver, approval = reapprove.public_key(reapprove.APPROVER), args.approval.read_bytes()
+        sent = f'{VM_FOLDER}/recovery-approval.json'
+        remote.send_bytes(target, sent, approval, mode='0600')
+        script = render(EDGE_APPROVED_SCRIPT, compose=stack.COMPOSE, secrets=f'{stack.PROJECT}_edge_secrets', approval=sent, approver=approver,
+                        approval_file=APPROVAL_FILE)
+        text = remote.run(target, script, 'recovery_edge', 'approved', root=True, timeout=600, retain_stderr=False)
+        checks, run, step = edge_checks(text, 'approved'), args.run, f'edge-approved-{args.label}'
+        payload = dict(checks=checks, at=lines(text)[0].get('edge_started_at'), requested_at=lines(text)[0].get('edge_start_requested_at'),
+                       **reapprove.summary(approval))
     elif args.action == 'edge':
         text = remote.run(target, render(EDGE_SCRIPT, mode=args.mode, compose=stack.COMPOSE), 'recovery_edge', args.mode, root=True,
                           timeout=600, retain_stderr=False)

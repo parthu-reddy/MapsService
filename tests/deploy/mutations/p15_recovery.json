@@ -107,7 +107,7 @@
   {
     "name": "edge_mode_unchecked",
     "file": "scripts/recovery/staging_restore.py",
-    "old": "values.get('edge_mode', '') == ('fenced' if mode == 'fenced' else '')",
+    "old": "values.get('edge_mode', '') == ('' if mode == 'normal' else 'fenced')",
     "new": "True",
     "command": [
       "python3",
@@ -240,21 +240,6 @@
     "expect": "test_each_defect_fails_its_own_gate"
   },
   {
-    "name": "reapproval_claimed",
-    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
-    "old": "gates['variant_b_administrator_reapproval'] = gate(\n        'blocked'",
-    "new": "gates['variant_b_administrator_reapproval'] = gate(\n        'pass'",
-    "command": [
-      "python3",
-      "-m",
-      "unittest",
-      "tests.deploy.test_staging_restore",
-      "tests.deploy.test_p15_recovery_record",
-      "tests.deploy.test_edge_drill"
-    ],
-    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
-  },
-  {
     "name": "objectives_assumed",
     "file": "execution/maps-priority/p15-recovery-oracle/record.py",
     "old": "gates['rpo_rto'] = gate('blocked'",
@@ -267,7 +252,7 @@
       "tests.deploy.test_p15_recovery_record",
       "tests.deploy.test_edge_drill"
     ],
-    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+    "expect": "test_a_clean_run_is_blocked_only_by_unadopted_objectives"
   },
   {
     "name": "repeated_step_allowed",
@@ -477,7 +462,7 @@
       "tests.deploy.test_p15_recovery_record",
       "tests.deploy.test_edge_drill"
     ],
-    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+    "expect": "test_a_clean_run_is_blocked_only_by_unadopted_objectives"
   },
   {
     "name": "failed_gate_reads_as_met",
