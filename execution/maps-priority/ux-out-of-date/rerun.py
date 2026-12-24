@@ -144,12 +144,20 @@ def retried(rows, retries):
     return replaced
 
 
+def unclean(run):
+    """Whether the runner reported that its hashed inputs changed under it, which proves nothing about either version."""
+    report = run/'report.json'
+    return report.is_file() and any('changed during' in e for e in json.loads(report.read_text()).get('errors', []))
+
+
 def named(pairs):
     found = {}
     for pair in pairs:
         suite, _, run = pair.partition('=')
         if suite not in SPECS or not (ROOT/run/'playwright.json').is_file():
             raise SystemExit(f'unknown suite or no playwright.json: {pair}')
+        if unclean(ROOT/run):
+            raise SystemExit(f'its inputs changed while it ran: {pair}')
         found.setdefault(suite, []).append(run)
     return found
 

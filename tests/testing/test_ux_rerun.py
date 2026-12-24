@@ -1,6 +1,8 @@
 """The rerun record counts a check only when every named test passed in every browser."""
 import importlib.util
+import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -38,6 +40,14 @@ class Rerun(unittest.TestCase):
         self.assertTrue(rerun.judge(self.needs, again))
         with self.assertRaises(SystemExit):
             rerun.retried(rows(), [('map', 'run-2', 'load', [self.full[0]])])
+
+    def test_a_run_whose_inputs_changed_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            run = Path(folder)
+            self.assertFalse(rerun.unclean(run))
+            for errors, refused in (([], False), (['unrelated resources missing'], False), (['inputs changed during run'], True), (['Inputs changed during execution; proof invalid'], True)):
+                (run/'report.json').write_text(json.dumps({'errors': errors}))
+                self.assertEqual(rerun.unclean(run), refused, errors)
 
     def test_a_suite_that_was_not_given_is_missing(self):
         self.assertEqual(len(rerun.judge(self.needs, {})), 4)
