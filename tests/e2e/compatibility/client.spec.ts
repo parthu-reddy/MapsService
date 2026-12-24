@@ -144,6 +144,8 @@ const engineErrorText=/failed to fetch|load failed|networkerror|type ?error|abor
 const searchURL=/\/(api\/v1|search)\/search\?/;
 const searchStatus=(p:Page)=>p.getByRole('status',{name:'Search status',exact:true});
 const searchPIN=(p:Page)=>searchFor(p,'123456');
+// The page finds a PIN without search (text-search.ts), so only a word shows what a failed search says.
+const searchWord=(p:Page)=>searchFor(p,'Twin Stop');
 
 test('slow network keeps public search PIN directions and area journeys working',async({page,context},info)=>{
  test.setTimeout(180000);const delayed:string[]=[];
@@ -156,12 +158,12 @@ test('slow network keeps public search PIN directions and area journeys working'
 
 test('dropped and stalled requests are reported in readable words and a retry recovers',async({page},info)=>{
  test.setTimeout(120000);await open(page);const shown:Record<string,string>={};
- await page.route(searchURL,r=>r.abort('internetdisconnected'),{times:1});await searchPIN(page);
+ await page.route(searchURL,r=>r.abort('internetdisconnected'),{times:1});await searchWord(page);
  await expect(searchStatus(page)).not.toHaveText('Searching…',{timeout:15000});shown.dropped_search=(await searchStatus(page).innerText()).trim();expect(shown.dropped_search).not.toMatch(engineErrorText);expect(shown.dropped_search).toMatch(/unavailable|try again|retry|timed out/i);
- await searchPIN(page);await expect(button(page,'Show boundary')).toBeVisible();
+ await searchWord(page);await expect(button(page,'Select osm:node:9102')).toBeVisible();
  let release!:()=>void;const stalled=new Promise<void>(done=>release=done);
- await page.route(searchURL,async r=>{await stalled;await r.abort().catch(()=>{});},{times:1});await searchPIN(page);
- await expect(searchStatus(page)).toHaveText('Search took too long. Try again.',{timeout:15000});release();await searchPIN(page);await expect(button(page,'Show boundary')).toBeVisible();
+ await page.route(searchURL,async r=>{await stalled;await r.abort().catch(()=>{});},{times:1});await searchWord(page);
+ await expect(searchStatus(page)).toHaveText('Search took too long. Try again.',{timeout:15000});release();await searchWord(page);await expect(button(page,'Select osm:node:9102')).toBeVisible();
  const directions=page.getByRole('status',{name:'Directions status',exact:true});
  await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);
  await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);

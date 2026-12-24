@@ -95,6 +95,9 @@ test('a PIN is still found while search is down, words are not, and the postal s
  await assert.rejects(run('560001',release(down,never),false));
  // The postal service's own answer is told, not that search is down.
  await assert.rejects(run('560001',release(down,()=>json(404,{error:{code:'UNKNOWN_POSTAL_CODE'}}))),{message:COPY.postal.unknown});
+ // Search has answered that there is no such PIN: nothing is left to ask.
+ await assert.rejects(run('999999',release(()=>json(404,{error:{code:'UNKNOWN_POSTAL_CODE'}}),never)),{message:COPY.postal.unknown});
+ assert.deepEqual(asked,[['search','search']]);
  // A search the visitor gave up asks nothing more.
  const stopped=new AbortController();stopped.abort();
  await assert.rejects(textSearch('560001',new URLSearchParams({q:'560001'}),stopped.signal,release(down,never),true),{name:'AbortError'});

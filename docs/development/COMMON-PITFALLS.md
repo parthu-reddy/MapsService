@@ -6281,3 +6281,12 @@ Prevention rules:
 - Run a repaired live check twice in a row before calling it fixed.
 - A result script lets a later failure take an earlier pass away (`execution/maps-priority/ux-out-of-date/signed_in_results.py`).
 - When an entry point moves, ask which services it now needs. A feature that must survive an outage keeps its own way to its service.
+
+## CP-161: Events wired in a React effect keep every value of the render that wired them
+
+Observed 24 Dec 2026. The map's events call functions of the render that built it. On Retry that render still held the old map in state, whose
+events held the render before it, and so on: one whole map stayed in memory for each rebuild. Clearing the state when the effect
+is cleaned up is too late, because the new effect already belongs to the render that saw the old value.
+
+- When what a long-lived object is built from changes, clear the old one from state while rendering, before the effect runs.
+- `tests/map/map-rebuild.test.mjs` fails without that. The browser proof is the "long session" workflow test; a heap snapshot names the holder.

@@ -1,0 +1,184 @@
+{
+ "status": "reviewed",
+ "reviewed_at": "2026-12-24",
+ "scope": "The inputs the current Go services and page accept, read by hand after 12 of the 24 files of the November list had changed. Not a penetration test and not a review of the food delivery services.",
+ "surfaces": [
+  {
+   "id": "operator-acquired-objects",
+   "paths": [
+    "cmd/maps-ingest/main.go",
+    "internal/ingestion/validate.go",
+    "internal/ingestion/native_integration_test.go"
+   ],
+   "enabled_policy": "Operator command only: hash-checked GeoJSON or gzip below one local folder. ZIP, TAR, outside references and fetching from an address are refused.",
+   "existing_test": "P04T004DisabledArchivesAndNoRemoteFetch"
+  },
+  {
+   "id": "area-shapes-import-repair",
+   "paths": [
+    "internal/areas/editor.go",
+    "internal/platform/httpapi/controls.go",
+    "internal/platform/httpapi/read_bounded_test.go",
+    "internal/areas/abuse_test.go",
+    "internal/areas/compressed_native_integration_test.go"
+   ],
+   "enabled_policy": "Versioned JSON in EPSG:4326 only. Sent and decompressed bytes are each limited before parsing; other encodings answer 415. No attachment, archive or shape address.",
+   "existing_test": "TestReadBoundedLimitsWireAndDecompressedBytes"
+  },
+  {
+   "id": "metadata-literals-typed-urls",
+   "paths": [
+    "internal/metadata/document.go",
+    "internal/metadata/document_test.go",
+    "internal/metadata/lifecycle_native_integration_test.go",
+    "tests/e2e/metadata/metadata.spec.ts"
+   ],
+   "enabled_policy": "Any value stays JSON or plain text within byte, depth and type limits. Typed address fields allow named schemes only, and the server never fetches one.",
+   "existing_test": "TestOptionalTypedTemplatesAndNoCoercion"
+  },
+  {
+   "id": "search-and-details",
+   "paths": [
+    "internal/discovery/handler.go",
+    "internal/discovery/store.go",
+    "internal/discovery/policy_native_integration_test.go",
+    "tests/e2e/search/search.spec.ts"
+   ],
+   "enabled_policy": "Fixed query words and bounded text. Values reach SQL as parameters; the joined SQL pieces are constants. Text that looks like SQL or script stays data.",
+   "existing_test": "HTTPSControlsPrivacyAndUnavailableStates"
+  },
+  {
+   "id": "routing-and-analysis",
+   "paths": [
+    "internal/routing/analysis_request.go",
+    "internal/routing/analysis_test.go",
+    "internal/routing/directions_test.go",
+    "internal/edge/heavy.go",
+    "internal/identity/edge_heavy_test.go"
+   ],
+   "enabled_policy": "Strict finite JSON with limits on points, stops, work and answers, and fixed profiles and options. No address from a caller becomes an engine address.",
+   "existing_test": "TestAnalysisStrictRequestsAndBudgetBeforeDependencyWork"
+  },
+  {
+   "id": "immutable-map-assets",
+   "paths": [
+    "internal/mapassets/assets.go",
+    "internal/mapassets/assets_test.go",
+    "internal/releasepool/http.go"
+   ],
+   "enabled_policy": "Only names of the verified bundle, under its own revision; at most three retained bundles. Queries, encoded or parent paths, unknown glyphs, addresses with credentials and symlinks are refused. Compressed copies are made at load, not from a request.",
+   "existing_test": "TestAssetHTTPConditionalCORSAndDeniedPaths"
+  },
+  {
+   "id": "view-links-and-rendering",
+   "paths": [
+    "apps/web/src/map/model.ts",
+    "apps/web/src/map/map-release.ts",
+    "apps/web/src/search/results.ts",
+    "apps/web/src/search/FoundPlaceCard.tsx",
+    "apps/web/src/search/SearchLevel.tsx",
+    "apps/web/src/search/text-search.ts",
+    "tests/map/workflows.test.mjs",
+    "tests/map/discovery.test.mjs",
+    "tests/map/search-level.test.mjs",
+    "tests/e2e/metadata/metadata.spec.ts"
+   ],
+   "enabled_policy": "React text only; the page sets no HTML from data. View links carry approved state. Map resources must start with the release's own addresses. A place's website is a link only for https without credentials and opens without an opener; any other scheme stays text.",
+   "existing_test": "arbitrary metadata round trips exact values and remains inert across save reload and close"
+  },
+  {
+   "id": "current-default-protected-routes",
+   "paths": [
+    "internal/edge/handler.go",
+    "internal/edge/resources_test.go",
+    "internal/edge/areas.go",
+    "internal/edge/routing.go",
+    "internal/edge/terrain.go",
+    "internal/identity/java_relay.go",
+    "internal/identity/edge_composition_test.go"
+   ],
+   "enabled_policy": "Without an identity adapter the private routes do not exist. With one, every mounted route is in a tested table: the body limit is checked from the headers before identity, a foreign origin or unverified peer is refused, and refusals are not cached. No upload or remote-fetch route exists.",
+   "existing_test": "TestEdgeRouteTablesCoverEveryMountedRoute"
+  },
+  {
+   "id": "saved-places-and-routes",
+   "paths": [
+    "internal/savedplaces/http.go",
+    "internal/savedplaces/store.go",
+    "internal/savedplaces/http_test.go",
+    "internal/savedroutes/http.go",
+    "internal/savedroutes/write_http.go",
+    "internal/savedroutes/path_test.go"
+   ],
+   "enabled_policy": "Strict bounded JSON for names, notes and paths, refused before the store is reached. SQL uses parameters. Errors carry no private value.",
+   "existing_test": "TestMalformedRequestsNeverReachTheRepository"
+  },
+  {
+   "id": "release-and-catalogue-commands",
+   "paths": [
+    "internal/edge/releases.go",
+    "internal/releases/manifest_test.go",
+    "internal/catalogue/bundle_test.go"
+   ],
+   "enabled_policy": "Signed-in administration only, with a body limit for each command and strict manifests. A manifest names data by hash and safe name; it cannot name a file path or an address to fetch.",
+   "existing_test": "TestBundleStrictSafeDescriptor"
+  }
+ ],
+ "optional_features": {
+  "attachments": "absent: no upload route",
+  "archive_extraction": "absent from requests and refused in ingestion",
+  "remote_url_import": "absent: references refused, plain address values stay text"
+ },
+ "inputs_sha256": {
+  "apps/web/src/map/map-release.ts": "b9695003e6696d0c3b1375fc3179e92c983cf3a9641cad4eb7bfdad4e553676d",
+  "apps/web/src/map/model.ts": "cb7fb0f93462d4758b9900d7e3b57e576a9d7f1e1ccceb3f13442c2b09d90a70",
+  "apps/web/src/search/FoundPlaceCard.tsx": "91bb26653eed7f6a34bff482366702a17a21de69a1bb710677357ab5555f0f3b",
+  "apps/web/src/search/SearchLevel.tsx": "e160726510df7d78caaec2410d28871c51041f123833dff63f1ddc17eb2458ec",
+  "apps/web/src/search/results.ts": "004f324363f8f5e8b4574cdf70ebe3f0abdd89f99d3dc274ab3466292c52215b",
+  "apps/web/src/search/text-search.ts": "ffe98268b4b7f761c8ccace4c74de98d2f5fd2b6de1bb18d91f63cc10049fe40",
+  "cmd/maps-ingest/main.go": "328022cf94f39999a920b3f7bd34907438dd0651d60e28eaf0a3e35eb1d0362d",
+  "internal/areas/abuse_test.go": "ef8e1649498e2baae325546e71a6a70c37131bc6eef597222e5d545134441f6c",
+  "internal/areas/compressed_native_integration_test.go": "e8ab13af4d19dbf90ed6f5f6d2a6bc85e55c76cfd4f786e5481bfdce5220ecc2",
+  "internal/areas/editor.go": "d677733533ca188974b1d31f2642e16e6c13c27dbec6acbaa36e83affcac29fa",
+  "internal/catalogue/bundle_test.go": "581bbf6471dde77fba11387e8610d348265898764c2c5d8c374afdd61fd100d9",
+  "internal/discovery/handler.go": "7804f8f70892f1ab2b2cec4ebefa4275d422a001fcb6d9e0596253bfaca94530",
+  "internal/discovery/policy_native_integration_test.go": "7e1848982c609e4f975d5350e8dfda66981e29983eb897d58605b40767f54ef3",
+  "internal/discovery/store.go": "b83cd2a8b884286a1aae6325b091caa2ee8c4dfa42f7f2b34d7b762f6a8d8d7d",
+  "internal/edge/areas.go": "0060ed3a9f91a083b83c54902f43dc7ae83a94e0c4bbeb4981537a39d298a8f6",
+  "internal/edge/handler.go": "2c5746a3de24ec695a3709ef17e5174a8ce655569937472e93197be1709ba969",
+  "internal/edge/heavy.go": "d6d20660c31e51147a16e35f4f80165abdf0fa84edf6cd52b21937753e0ec828",
+  "internal/edge/releases.go": "59847f5b6b2335889a35189210e28f1f8b8045411f5908f1cc6cb21c27504a6e",
+  "internal/edge/resources_test.go": "19c67491e095fd9ab91ba3c9e8c0ad70eb115d4e68b5ef215fed7e26037c030b",
+  "internal/edge/routing.go": "d4a288bc16c5b5e1ea5918c2b839f335ba6bf942e392665a3fb8eea8433f317b",
+  "internal/edge/terrain.go": "9b105200bdc2528b6338045ca76b857ef00ef70fe55f0c7a5f2e7e27bf426798",
+  "internal/identity/edge_composition_test.go": "0162bbdb6da1e5bd47344093176565118b025bac1674a6eaed2d44732f49b876",
+  "internal/identity/edge_heavy_test.go": "0d0663adc114cda6becd4b599171fa75099512d0b920de5c8dcaee42a00277b2",
+  "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
+  "internal/ingestion/native_integration_test.go": "e63241abae8aeb0f35b899f30fd86b94f7d86f8115bd520cbefbd859c82c1140",
+  "internal/ingestion/validate.go": "7b85ba4c6bc2ded89de4d972245bb8a498acf3600b636121edfc714e282c6de2",
+  "internal/mapassets/assets.go": "dc446aeb3345ee1e71d8fd5282a453a895def7c3a97d59a945f75956e75bd9aa",
+  "internal/mapassets/assets_test.go": "96db7ea83d8d78056fcf0b4c8522b4e0b7c8f8d226c4e3ed68083439802699e1",
+  "internal/metadata/document.go": "1d6a1e4bccc2f6d5eda3bd6ff98c7813cdefb6b131064f7aba447f4b2b684bae",
+  "internal/metadata/document_test.go": "8e669d6cf1e85e9695d6d1a68e62bdf33556e6d3787f7fb2bd26ed32cb75d5a0",
+  "internal/metadata/lifecycle_native_integration_test.go": "6d6f19d1556f5dde2ad71976c137418b2955a6f33851fff66784e15c8afd7c92",
+  "internal/platform/httpapi/controls.go": "7051a4f6cd2d757ec52325b85fe470a33d94ee91b4ce99b48484600d5619b090",
+  "internal/platform/httpapi/read_bounded_test.go": "a9b77739993192711d933f3ea9f0e6fcc703377b1b7dc83bf8f2894fa6c90c1e",
+  "internal/releasepool/http.go": "2b25c171a85db92b98c20fc843464074dac568fffe67a0c3db57c9fa5e86040c",
+  "internal/releases/manifest_test.go": "fc3d5ab39128241d3fa433c5ae34897c25eb6ebcfd150c2089f3ebd448c8bb37",
+  "internal/routing/analysis_request.go": "c6db2bb4e44bdc331f398e49a15acaaf2555df54a6299eeba12b3f96f8b4ec5e",
+  "internal/routing/analysis_test.go": "87f4a2921fbb4e30a56eafda3e60bed8cc8c7042af2c95d0dc717f442fc7ba92",
+  "internal/routing/directions_test.go": "efd2ab65479a0abe7140f9d579f25fe5e2c3e770a5a4525f2d3ceb0911081a53",
+  "internal/savedplaces/http.go": "b85fa52f96778a7385c85c2e332e475944f502bf12dd43ee485a521904dc3996",
+  "internal/savedplaces/http_test.go": "a40f50a4d0dfde9729f854a63dc77f79547c4e957cc5291112188382e9035597",
+  "internal/savedplaces/store.go": "3ff93533788dd9501beae12d98666495d067433c6afe6bd69f59bb3cff5854e2",
+  "internal/savedroutes/http.go": "af886e7a54c77639727957d296c2e4cf9d1ba8d140a4bd90a73d8c728b264fbb",
+  "internal/savedroutes/path_test.go": "d1a71481664b24b2144ff1c40cbbf92b0d200fa6618ab6cb111d20fd7d3ba86f",
+  "internal/savedroutes/write_http.go": "06d5747256194ae27ec4b897b58e266b95ba1e1e74b778df5df2f8efd483b2e5",
+  "tests/e2e/metadata/metadata.spec.ts": "1f900d8478edc035d13610f7962b0dafa8598576432ae252246f4ee206f07f9a",
+  "tests/e2e/search/search.spec.ts": "c3fc1a5943dfd40bb45a89bb06e3b0b97fc4f3fc65afcd6ae44c4576ad436024",
+  "tests/map/discovery.test.mjs": "b8d6b65372c65243b886886d2ccc791a8d27804915f1fbc3e0b4407884f9103b",
+  "tests/map/search-level.test.mjs": "24340ce9dde620073df15d02a2bf8b2a9b986d0e84de96b84360c294999dcff7",
+  "tests/map/workflows.test.mjs": "b057b64561297ab9c350ab0532fca85e2f218bacfe25a597b8d9bbcd7b815221"
+ },
+ "production_ready": false
+}
