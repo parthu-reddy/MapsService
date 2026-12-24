@@ -6235,3 +6235,31 @@ Chromium drawing in software slowed the browser suites the same way.
 
 - Give a short limit only to the case that measures one. Set `MAPS_E2E_ANGLE=metal` on a Mac.
 - Before raising a limit, read each case: here the stalled engine did need its short one.
+
+## CP-154: Parallel suites can run the Mac out of memory, and then every result is noise
+
+Seen 24 December 2026, 05:52 to after 06:20 IST. Two browser suites here, a 19-container signed-in stack and a release
+suite in another session took swap from 5 to more than 10 GB. macOS then ended and restarted its own services in a loop:
+the load average passed 600, unit tests timed out and starting a program failed with `Operation not permitted`.
+The load stayed high for many minutes after our runs had stopped, because Docker's virtual machine kept its 8 GB.
+
+- Before a heavy run read `sysctl kern.memorystatus_vm_pressure_level` (1 is normal, 4 is critical) and `vm.swapusage`.
+  At 2 or more start nothing.
+- Count other sessions' stacks. With a full review stack up, run one browser suite at a time.
+- Rerun what failed in such a window and keep the first failure. Do not raise a limit because of it.
+
+## CP-155: A test edited beside a recorded run makes that run worthless
+
+A queued edit to two test files landed while another suite that hashes them was running. All its tests passed and its
+report said `inputs changed during run`. The record tool counted it.
+
+- Let a queued edit take every lane's lock, so that it lands when no suite is running.
+- `execution/maps-priority/ux-out-of-date/rerun.py` now refuses such a run (`tests/testing/test_ux_rerun.py`).
+
+## CP-156: A copied lock file cannot install a package that is a folder beside it
+
+Seven probes copied `apps/web/package.json` and its lock file elsewhere and ran `npm ci` there for the schema check. Since
+`@labouffe/ui` is `file:.labouffe-ui`, that install fails, so the schema check after it never ran. The browser part before
+it passed, which hid the failure.
+
+- Use the packages installed for the page build. Read a runner's own exit and errors, not only the test counts.
