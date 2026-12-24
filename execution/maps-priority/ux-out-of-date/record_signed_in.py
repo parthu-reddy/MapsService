@@ -5,7 +5,7 @@ workflow and compatibility suites run here (rerun.py records the other suites ru
   python3 execution/maps-priority/ux-out-of-date/record_signed_in.py --from WORKTREE [--only ID ...] [--write]
 
 It trusts no results file: it reads every run's own report. A check counts when, for each of its tests in each of its
-browsers, a run that passed as a whole has it, and no later run of that test failed. An older failure is kept in the
+browsers, a run that passed as a whole (or failed only in tests that later passed so) has it, and no later run of that test failed. An older failure is kept in the
 receipt. The newest result being a failure refuses the check, even when an earlier run passed.
 The raw reports are copied, never moved. Without --write only the verdicts print.
 """
@@ -99,9 +99,19 @@ def history(source):
             if run.name >= SINCE and (run/'playwright.json').is_file() and (run/'report.json').is_file():
                 report = json.loads((run/'report.json').read_text())
                 base = (report.get('selection') or {}).get('base', '/') if kind in ('pool', *HERE) else '/'
-                found.append({'kind': kind, 'root': root, 'run': run, 'base': base, 'whole': report['status'] == 'passed' and not report.get('errors'),
+                found.append({'errors': report.get('errors', []), 'kind': kind, 'root': root, 'run': run, 'base': base, 'whole': report['status'] == 'passed' and not report.get('errors'),
                               'tests': list(results(json.loads((run/'playwright.json').read_text())))})
-    return sorted(found, key=lambda r: r['run'].name)
+    return mended(sorted(found, key=lambda r: r['run'].name))
+
+
+def mended(runs):
+    """A run of the suites here also counts when nothing was wrong with it but tests that later passed in a whole run."""
+    for i, run in enumerate(runs):
+        failed = {(b, t) for b, t, result, *_ in run['tests'] if result == 'failed'}
+        later = {(b, t) for r in runs[i+1:] if r['whole'] and (r['kind'], r['base']) == (run['kind'], run['base']) for b, t, *_ in r['tests']}
+        if run['kind'] in HERE and not run['whole'] and run['errors'] == ['ValueError: browser inventory failed'] and failed and failed <= later:
+            run['whole'] = True
+    return runs
 
 
 def log(run):

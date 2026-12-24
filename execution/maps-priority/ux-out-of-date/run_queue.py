@@ -29,6 +29,7 @@ RUNS = {
     '3a': [*FLOWS, 'firefox-desktop', *ARCHIVE], '3b': [*FLOWS, 'webkit-desktop', *ARCHIVE],
     '3c': [*FLOWS, 'chromium-android-emulated', *ARCHIVE], '3d': [*FLOWS, 'webkit-ios-emulated', *ARCHIVE],
     '4': [*PROBE, '--compatibility', *ARCHIVE],
+    '4b': [*PROBE, '--compatibility', '--grep', 'high DPR viewport|dropped and stalled', *ARCHIVE],
     '5': ['python3', 'scripts/searchui/probe.py', '--grep', 'same-name state|PIN and coordinate|reverse and category'],
     '6': ['python3', 'scripts/mapassets/probe.py', *ARCHIVE],
     '7': [*PROBE, '--project', 'chromium-desktop', '--grep', 'arbitrary metadata round trips', *ARCHIVE],

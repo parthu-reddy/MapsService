@@ -166,7 +166,8 @@ test('dropped and stalled requests are reported in readable words and a retry re
  await expect(searchStatus(page)).toHaveText('Search took too long. Try again.',{timeout:15000});release();await searchWord(page);await expect(button(page,'Select osm:node:9102')).toBeVisible();
  const directions=page.getByRole('status',{name:'Directions status',exact:true});
  await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await stops(page);
- await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);
+ // The request starts a moment after the last stop is set; until then the level still asks for the stops.
+ await expect(directions).not.toHaveText(LABEL.chooseAStartAnd,{timeout:15000});await expect(directions).not.toHaveText(LABEL.findingYourRoute,{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);
  await routeReplay(page);await button(page,LABEL.tryAgain).click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
  await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));
 });

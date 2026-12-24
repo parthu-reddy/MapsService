@@ -37,6 +37,17 @@ class RecordSignedIn(unittest.TestCase):
         self.assertTrue(self.judge(run('1'), attached='report')[0])
         self.assertEqual(self.judge(run('1', names=['report']), attached='report')[0], [])
 
+    def test_a_run_counts_when_its_only_failures_passed_later(self):
+        def runs(later='passed', whole=True, errors=('ValueError: browser inventory failed',), kind='workflow'):
+            first = {**run('1', whole=False, kind=kind), 'errors': list(errors)}
+            first['tests'] = [*first['tests'], ('webkit', 'original B', 'failed', set(), 'why')]
+            second = {**run('2', whole=whole, kind=kind), 'errors': [], 'tests': [('webkit', 'original B', later, set(), '')]}
+            return record.mended([first, second])[0]['whole']
+        self.assertTrue(runs())
+        self.assertFalse(runs(later='failed', whole=False))
+        self.assertFalse(runs(errors=['inputs changed during run']))
+        self.assertFalse(runs(kind='session'))
+
     def test_a_half_made_change_is_rebuilt_only_when_its_hash_proves_it(self):
         old, new = ['a\n', 'b\n', 'c\n', 'd\n'], ['A\n', 'b\n', 'C\n', 'd\n']
         self.assertEqual(record.between(old, new, record.hashlib.sha256(b'A\nb\nc\nd\n').hexdigest()), b'A\nb\nc\nd\n')
