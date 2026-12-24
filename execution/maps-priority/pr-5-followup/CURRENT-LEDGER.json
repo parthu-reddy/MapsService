@@ -9882,7 +9882,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "A yes to the next ship: the policy is adopted in full (docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md) and the 14-day job is built, but not on the server yet. Then an agent checks retention and access there. No private data was found in any log or metric.",
+      "next_action": "One thing is missing: a yes to run scripts/deploy/host_setup.py once, which turns the server's own crash reporter off. The adopted policy keeps no diagnostic captures, but the server holds one crash report of a test script and would keep any new one for about 8 days. Then look once more and record. Everything else was met on 25 December (execution/maps-priority/p15-recovery-oracle/P15-T008.md).",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -10783,7 +10783,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
       "blocked_by": "waiting for the user",
-      "next_action": "The expiry alert starts with the next ship; then its drill: a run that must fail and whose email must arrive. A yes to the five-minute swap of the origin certificate with the site down. The Cloudflare dashboard: renewal of the public certificate, which ends on 6 January 2027, and the analytics script.",
+      "next_action": "The daily expiry alert is on main since the ship of 25 December; its first run is at 03:17 UTC and should fail until the certificates are renewed. Then: did that email arrive. A yes to the five-minute swap of the origin certificate with the site down. The Cloudflare dashboard: renewal of the public certificate, which ends on 6 January 2027, and the analytics script.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -11039,7 +11039,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The policy is adopted in full (docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md). Its five parts are to be built, which waits for a yes to start. Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it. Publishing is closed in code until then.",
+      "next_action": "The policy is adopted in full (docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md). Its five parts are to be built, which waits for a yes to start. Then an agent runs publish, correct, report, withdraw, retention, deletion and dispute under it. Until then publishing is closed in code: since the ship of 25 December the live address answers 404.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11797,7 +11797,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "The user's public approval key and a yes for the live run, which replaces the staging database twice and signs everybody out. It covers grants; lost withdrawals of notes are shown by the isolated drill, because publishing is closed on the server. Then the review of the whole row.",
+      "next_action": "The user's public approval key and a yes for the live run, which replaces the staging database twice and signs everybody out. It covers grants; lost withdrawals of notes are shown by the isolated drill, because the live server no longer serves the publishing address. Then the review of the whole row.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -15181,7 +15181,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T19:29:08.018961+00:00",
+  "updated_at_utc": "2026-12-24T20:34:35.382249+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

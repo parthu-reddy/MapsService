@@ -1,7 +1,8 @@
 # Telemetry retention and access policy: adopted
 
 Status: **adopted by the user on 25 December 2026** ([INPUT-DECISIONS.md](INPUT-DECISIONS.md)): first the 14 days for service logs, then the four parts in §6.
-P15-T008 stays open until the 14-day job is on the server and §5 has been run there.
+The 14-day job is on the server since the ship of 25 December. P15-T008 stays open until the server's crash reporter is off
+([result](../../execution/maps-priority/p15-recovery-oracle/P15-T008.md)).
 
 The "current behaviour" column is read from source and configuration on `main` `6f69fbf59`.
 
@@ -24,7 +25,7 @@ The "current behaviour" column is read from source and configuration on `main` `
 | Ordinary application and access logs | **14 days, on the server only (adopted)** | `scripts/deploy/log_age.py`, daily and at every deploy: removes older lines from every container of the stack. Up to 15 days between two runs. Docker's limit of 10 MB a container also stays |
 | Security/audit events (sign-in, refusal classes, publication, grant and release changes) | Those in the database and the security journal: no limit for now. Those in a service log: 14 days, like the log | The journal entries of records get their 2 years with the deletion jobs of the [publication policy](PUBLICATION-MODERATION-POLICY-DRAFT.md); the limit for the rest is settled then |
 | Metrics | Not kept: live counters only, no store | They start again with each restart |
-| Diagnostic captures | Not kept: none are made | — |
+| Diagnostic captures, crash reports included | Not kept | No service makes any. The operating system's crash reporter is turned off by `scripts/deploy/host_setup.py`; **not yet run on the server** |
 | Backups of telemetry | None. Telemetry is not backed up | — |
 
 ## 3. Never retained in any output
