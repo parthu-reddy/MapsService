@@ -26,6 +26,8 @@ type Repository struct {
 	requireReadableMutation bool
 	Authority               access.Store
 	Validator               *Validator
+	// RecordPublication opens the route that publishes a note to everybody. Closed unless the operator sets it.
+	RecordPublication bool
 }
 
 type RevisionInfo struct {

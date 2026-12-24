@@ -1,7 +1,7 @@
-# Telemetry retention and access policy — DRAFT, not adopted
+# Telemetry retention and access policy: 14 days adopted, the rest still a draft
 
-Status: **draft for the user's review (27 November 2026).** Nothing here is adopted. P15-T008 needs the adopted
-policy as its precondition; until the user adopts this text (or an edited version), P15-T008 stays open.
+Status: **the user adopted on 25 December 2026 that service logs are kept for 14 days on the server** ([INPUT-DECISIONS.md](INPUT-DECISIONS.md)).
+The parts listed under "Not yet accepted" are still proposals, and P15-T008 stays open until they are settled.
 
 The "current behaviour" column is read from source and configuration on `main` `6f69fbf59`. The draft rules are
 proposals. A row marked **gap** needs implementation after adoption, before P15-T008 can pass.
@@ -22,7 +22,7 @@ proposals. A row marked **gap** needs implementation after adoption, before P15-
 
 | Class | Retention | Deletion |
 |---|---|---|
-| Ordinary application and access logs | 14 days | Automatic expiry in the log store (**gap**: no production log store is configured) |
+| Ordinary application and access logs | **14 days, on the server only (adopted)** | `scripts/deploy/log_age.py`, daily and at every deploy: removes older lines from every container of the stack. Up to 15 days between two runs. Docker's limit of 10 MB a container also stays |
 | Security/audit events (sign-in, refusal classes, publication, grant and release changes) | 90 days | Automatic expiry. The in-database audit journals follow the record's own retention ([publication draft](PUBLICATION-MODERATION-POLICY-DRAFT.md)) |
 | Metrics | 30 days at full resolution, then deleted (no downsampled copy kept) | Automatic (**gap**: no metrics store is configured) |
 | Time-boxed diagnostic captures | 72 hours at most, then deleted, with a deletion record | Manual approval and an automatic deletion job (**gap**) |
@@ -53,21 +53,14 @@ finite sets. Show that the configured retention and access controls match §2 an
 That last part needs the production log and metrics store, which does not exist yet. The user should decide whether
 P15-T008 is judged on a deployed store or on the owned stack's configuration.
 
-## Decisions the user needs to make
+## Not yet accepted
 
-1. Adopt the retention periods in §2, or give others.
-2. Adopt the access roles in §4.
-3. Name the log/metrics store, or decide that P15-T008 is judged on the owned stack's configuration only.
+The user was told only "keeps them for 14 days on the server". These parts of the draft say more, and wait for an answer:
 
-## Recommended answer (25 December 2026)
+1. **Security events for 90 days (§2),** then deleted. Longer than the 14 days they were told. Today nothing is deleted from the database or the security journal.
+   Recommended: keep these without a limit for now, and settle it together with the audit entries of the publication policy.
+2. **Who may read the logs (§4),** and that every reading is itself logged. Recommended: only the operator of the server; reading is not logged without a log store.
+3. **No store for metrics and no diagnostic captures (§2).** Nothing collects them today. Recommended: say "not kept".
+4. **Where P15-T008 is judged (§5).** Recommended: on the server, with its own logs as the only store.
 
-**Adopt §2 to §4, and run without a log or metrics store for now.** The server's own container logs are then the only store. That needs these
-two changes to the text, and leaves one thing to build:
-
-- §2, ordinary logs: "on the server only, at most 10 MB a container and at most 14 days". The size limit exists; the age limit does not (**to build**: a
-  daily job that removes older log lines, and a check of it at each deploy).
-- §2, metrics and diagnostic captures: "not kept". Nothing collects them today, so nothing has to be built.
-- §2, security events: 90 days for what the database and the security journal hold; an event that is only in the ordinary logs follows their 14 days.
-  Which events those are must be read from the code before building.
-
-A log store later (search over old logs, alerts) needs an amendment with its own access rules.
+Not covered by the 14 days: the operating system's own journal on the server (sign-ins to the machine, Docker's messages; at most 500 MB, no age limit).

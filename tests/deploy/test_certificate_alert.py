@@ -41,6 +41,12 @@ class Alert(unittest.TestCase):
             raise ssl.SSLCertVerificationError('expired')
         self.assertEqual(self.run_at(EXPIRY - 100 * DAY, refuse)[0], 1)
 
+    def test_it_runs_every_day_and_its_failure_is_not_hidden(self):
+        text = (ROOT/'.github/workflows/certificate-alert.yml').read_text()
+        self.assertRegex(text, r"\non:\n  schedule:\n    - cron: '\d+ \d+ \* \* \*'\n")
+        self.assertIn('- run: python3 scripts/deploy/certificate_alert.py\n', text)
+        self.assertNotIn('continue-on-error', text)
+
 
 if __name__ == '__main__':
     unittest.main()

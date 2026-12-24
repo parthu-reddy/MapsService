@@ -62,4 +62,5 @@ General CSRF/CORS/rate/body controls, alternate representations, jobs/machine
 clients, session-revocation races, recovery fencing and client clearing remain
 with W03–W05/P13. Restored deployments must keep protected serving closed until
 the architecture's recovery reconciliation gate; this library does not open it.
-Real publication still requires G-PUBLICATION-RETENTION and owning source gates.
+Real publication still requires G-PUBLICATION-RETENTION and owning source gates; until then the edge does not serve
+the publishing route (`record_publication`, `internal/privateareas/config.go`).

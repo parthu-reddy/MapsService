@@ -102,7 +102,7 @@ def utc_checks(text):
 
 
 # ---------------------------------------------------------------- deploy stages
-STAGES = ('pins', 'gates', 'configure', 'pull', 'up', 'images', 'utc', 'backups', 'verify')
+STAGES = ('pins', 'gates', 'configure', 'pull', 'up', 'images', 'utc', 'backups', 'logs', 'verify')
 MUTATING = ('configure', 'pull', 'up')
 
 
@@ -383,6 +383,52 @@ def backup_checks(text, enabled, max_age):
     age = values.get('age', '')
     return {'backup_timer': values.get('timer') == 'active' and values.get('enabled') == 'enabled',
             'backup_recent': age.isdigit() and int(age) <= max_age}
+
+
+LOGS_NAME = 'maps-log-age'
+LOGS_UNIT = """[Unit]
+Description=Maps service logs: remove lines older than __DAYS__ days
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 __LOGS__/log_age.py __PROJECT__ __DAYS__
+TimeoutStartSec=300
+"""
+LOGS_TIMER = """[Unit]
+Description=Maps service log age schedule
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+# Runs once at every deploy as well, so a broken job fails the deploy and not only a timer nobody reads.
+LOGS_SCRIPT = r"""set -euo pipefail
+install -d -m 0700 __LOGS__
+put() { echo "$2" | base64 -d > "$1.tmp"; chmod 0644 "$1.tmp"; mv "$1.tmp" "$1"; }
+put __LOGS__/log_age.py __RUN__
+put /etc/systemd/system/__NAME__.service __UNIT__
+put /etc/systemd/system/__NAME__.timer __TIMER__
+systemctl daemon-reload
+systemctl enable --quiet __NAME__.timer
+systemctl restart __NAME__.timer
+systemctl start __NAME__.service
+"""
+LOGS_CHECK_SCRIPT = r"""timer=$(systemctl is-active __NAME__.timer || true); enabled=$(systemctl is-enabled __NAME__.timer 2>/dev/null || true)
+echo "timer=$timer"
+echo "enabled=${enabled:-absent}"
+python3 __LOGS__/log_age.py __PROJECT__ __DAYS__ --check || true
+"""
+
+
+def log_checks(text):
+    """The daily job is on, and no service log holds a line more than a day over the limit."""
+    values = dict(part.split('=', 1) for part in text.split() if '=' in part)
+    return {'log_timer': values.get('timer') == 'active' and values.get('enabled') == 'enabled',
+            'log_age': values.get('late') == '0' and values.get('containers', '0') != '0'}
 
 
 # Brings one backup back to the VM for staging_restore.py, which replaces the live data only on the user's yes.

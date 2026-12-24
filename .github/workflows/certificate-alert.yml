@@ -1,9 +1,11 @@
 # The expiry alert of the public certificates (P15-T020, scripts/deploy/certificate_alert.py). A failed run is the alert:
-# GitHub writes to the person who last changed the schedule. It reads one public address and holds no secret.
+# GitHub emails the account that last changed the schedule below, if that account's Actions notifications are on.
+# It reads one public address and holds no secret. Switched on by the user on 25 December 2026 (R8).
+# GitHub runs a schedule only from the default branch, and pauses it after 60 days without a commit in a public repository.
 name: certificate-alert
-# Manual only: the daily run waits for the user's decision (R8, execution/maps-priority/p15-recovery-oracle/DECISIONS.md).
-# To switch it on add, above workflow_dispatch:   schedule: [{cron: '17 3 * * *'}]
 on:
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 permissions:
   contents: read

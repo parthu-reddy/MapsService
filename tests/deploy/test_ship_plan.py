@@ -137,7 +137,9 @@ class Scratch:
             maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')))
         for name, text in (('stack_secrets.secrets_check', 'secrets_ok\n'), ('stack_secrets.certificates', 'secrets_ok\n'),
                            ('ship_plan.boot_unit', 'enabled\nactive\nretired-unit-absent\n'),
-                           ('stack_backup.check', 'timer=inactive\nenabled=not-found\n')):
+                           ('stack_backup.check', 'timer=inactive\nenabled=not-found\n'),
+                           ('stack_logs.check', 'timer=active\nenabled=enabled\noldest_days=2 late=0 containers=13\n'),
+                           ('ship_plan.log_files', ''.join(f'{stack.sha256_text(text)}  {path}\n' for path, text in stack.log_files(config).items()))):
             (self.server/name).write_text(text)
         (folder/'driver.py').write_text(DRIVER)
 
@@ -420,6 +422,8 @@ class Pending(unittest.TestCase):
             ('stack_secrets', 'secrets_check'): None,  # the sent script is run
             ('stack_secrets', 'certificates'): 'secrets_ok\n',
             ('stack_backup', 'check'): 'timer=inactive\nenabled=not-found\n',
+            ('stack_logs', 'check'): 'timer=active\nenabled=enabled\noldest_days=2 late=0 containers=13\n',
+            ('ship_plan', 'log_files'): ''.join(f'{stack.sha256_text(text)}  {path}\n' for path, text in stack.log_files(self.config).items()),
         }
 
     def ask(self, answers, password=None, settings=None):
@@ -466,7 +470,9 @@ class Pending(unittest.TestCase):
             ('inputs', edit(('stack_deploy', 'service_inputs'), stack.tools_image(), 'none'), ['migrations_applied']),
             ('mounts', edit(('stack_deploy', 'mounted_files'), '"proxy": []', '"proxy": ["/opt/maps/x"]'), ['mounts:proxy']),
             ('boot', edit(('ship_plan', 'boot_unit'), 'active', 'failed'), ['boot_unit']),
-            ('backups', edit(('stack_backup', 'check'), 'timer=inactive', 'timer=active'), ['backup_schedule_off']))
+            ('backups', edit(('stack_backup', 'check'), 'timer=inactive', 'timer=active'), ['backup_schedule_off']),
+            ('logs', edit(('stack_logs', 'check'), 'late=0', 'late=1'), ['log_age']),
+            ('logs', edit(('ship_plan', 'log_files'), 'log_age.py', 'log_age.old'), ['/opt/maps/logs/log_age.py']))
         for reason, answers, names in cases:
             with self.subTest(reason=reason):
                 self.assertEqual(self.ask(answers), {reason: names})

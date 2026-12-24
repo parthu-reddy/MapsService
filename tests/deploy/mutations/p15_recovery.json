@@ -347,7 +347,7 @@
   {
     "name": "renewal_window_ignored",
     "file": "scripts/deploy/edge_drill.py",
-    "old": "elif not_after - now <= RENEWAL_WINDOW_DAYS * 86400:",
+    "old": "elif not_after - now <= window_days * 86400:",
     "new": "elif False:",
     "command": [
       "python3",

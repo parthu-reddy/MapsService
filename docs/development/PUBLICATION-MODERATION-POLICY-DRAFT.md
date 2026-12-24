@@ -1,8 +1,12 @@
-# Publication, moderation, correction and retention policy — DRAFT, not adopted
+# Publication, moderation, correction and retention policy: adopted, not built; publishing is closed
 
-Status: **draft for the user's review (27 November 2026).** Nothing here is adopted. P15-T023 needs an
-operator-adopted policy (gate `G-PUBLICATION-RETENTION`). Until the user adopts this text or an edited version,
-P15-T023 stays open and publication remains gated.
+Status: **adopted by the user on 25 December 2026, with publishing kept closed until the missing parts are built**
+([INPUT-DECISIONS.md](INPUT-DECISIONS.md)). The parts under "Not yet accepted" were not told to the user and are still proposals. The gate
+`G-PUBLICATION-RETENTION` and P15-T023 stay open until everything is built and checked.
+
+**How it is closed:** the edge serves the route that publishes a note only when the areas configuration sets `record_publication`
+(`internal/edge/areas.go`). The server's configuration never sets it, and every deploy compares that file with its exact expected text. Withdrawing
+stays open. The route for road notes has the same switch (`reviewed_road_publication`), and the server has no such configuration. Only local test stacks set them.
 
 The "current behaviour" notes come from source on `main` `6f69fbf59` (`internal/metadata/lifecycle.go`,
 `docs/development/PERMISSIONS.md`). A row marked **gap** needs implementation after adoption, before P15-T023 can
@@ -67,18 +71,26 @@ each projection (public read, enrichment, export, history, audit) and a restored
 Confirm that an editor-entered record is never labelled official or verified, and that publication stays refused
 while any adopted rule is unimplemented.
 
-## Decisions the user needs to make
+## Not yet accepted
 
-1. Adopt the author-cannot-self-publish rule in §1.
-2. Adopt the provenance label in §2.
-3. Adopt the report, triage and dispute flow in §4, including the 7-day triage target.
-4. Adopt the retention periods in §6.
+The user was told "adopt the drafted policy, and keep publishing closed until its missing parts are built", not these consequences:
 
-## Recommended answer (25 December 2026)
+1. **Deletion of data (§6):** a withdrawn record and its history after 1 year; a private draft and its history within 30 days of the owner's request;
+   reports after 1 year; audit entries after 2 years. Backups follow. Recommended: accept, as nothing is deleted before publishing opens.
+2. **A second publisher (§1):** the author may not publish their own record, so the user needs another person with that role. Without one, the
+   rule becomes "the author may publish, and the record says that nobody else reviewed it".
+3. **A duty to answer reports within 7 days (§4),** and another publisher again for a dispute.
+4. **A public form through which anybody can report a record (§4).**
 
-**Adopt all four as written, and keep publishing closed until the parts marked gap are built.** The live site's permission
-records were empty on 24 December, so waiting costs nobody anything. Order of building: the second-person rule, the "editor-entered, unverified" label, reports and disputes, then the
-deletion jobs. The first two alone would allow a small trial with people you know; the check P15-T023 needs all of them.
+## What has to be built
 
-If a second publisher is not available, the second-person rule cannot work: then say so, and the rule becomes "the author may publish, and the
-record says that nobody else reviewed it".
+| Part | Size | Contents |
+|---|---|---|
+| Second person | Small | One rule in the publish step for areas and roads, its refusal, tests |
+| "Editor-entered, unverified" | Small | A label on the public answers and in the page, with the source when a publisher gives one |
+| Reports and disputes | Large | New tables, the public form with a rate limit, a list for publishers, outcomes with reasons, the 7-day mark, the page for it |
+| Deletion | Large | Daily jobs for withdrawn records, requested drafts, reports and audit entries; the owner's request itself |
+| Backups | Medium | Applying recorded deletions again after a restore, before private features open |
+
+The first two can go together. The check P15-T023 needs all five, then one run on the owned stack. Opening means setting `record_publication` in the
+server's configuration and in `private_features_check.py`, in a commit of its own.

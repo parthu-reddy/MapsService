@@ -192,7 +192,7 @@ func concrete(pattern string) (method, path string) {
 // on runtime configuration so the whole route set is exercised.
 func compositions(t *testing.T, fx identity.EdgeFixture) []http.Handler {
 	t.Helper()
-	repo := &areas.Repository{Authority: access.Store{DB: &pgxpool.Pool{}}}
+	repo := &areas.Repository{Authority: access.Store{DB: &pgxpool.Pool{}}, RecordPublication: true}
 	routing := &privaterouting.Runtime{Roads: &roads.Store{}, RoadInspection: &roads.Store{}, ReviewedRoadPublication: true}
 	return []http.Handler{
 		edge.HandlerWithAreasAndRoutingSearch(fx.Adapter, repo, "https://maps.test", nil),
@@ -390,5 +390,26 @@ func TestEdgeRouteTablesCoverEveryMountedRoute(t *testing.T) {
 	sort.Strings(stale)
 	if len(missing) != 0 || len(stale) != 0 {
 		t.Fatalf("unclassified mounted routes: %q; classified but not mounted: %q", missing, stale)
+	}
+}
+
+// Publishing notes stays closed until the adopted policy is built (G-PUBLICATION-RETENTION): without the operator's
+// explicit setting the route does not exist, whatever role the caller holds. Withdrawing is never closed.
+func TestPublishingRecordsIsClosedUnlessConfigured(t *testing.T) {
+	fx := identity.NewEdgeFixture(t)
+	for _, open := range []bool{false, true} {
+		repo := &areas.Repository{Authority: access.Store{DB: &pgxpool.Pool{}}, RecordPublication: open}
+		h := edge.HandlerWithAreasAndRoutingSearch(fx.Adapter, repo, "https://maps.test", nil)
+		status := func(action string) int {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, fx.Request(http.MethodPost, "/api/v1/metadata/records/"+anID+"/"+action, ""))
+			return w.Code
+		}
+		if got := status("publish"); (got == http.StatusNotFound) == open {
+			t.Errorf("publish with record_publication=%t answered %d", open, got)
+		}
+		if got := status("withdraw"); got == http.StatusNotFound {
+			t.Errorf("withdraw is closed with record_publication=%t", open)
+		}
 	}
 }

@@ -463,3 +463,16 @@ Historical claims that P09-T030 still needs certified current road law or intern
 engine-stage queue measurements are superseded: those are not the original
 procedure requirements. Actual dated-source legality/path checks and declared
 application admission/resource measurements are retained without broader claims.
+
+## Four answers for the open checks — 25 December 2026
+
+About 00:45 IST the user answered "Accept all four" to these sentences, which another session put to them and passed on in these words:
+
+1. "Certificate alert: turn on a daily check that emails you, in the next ship." (P15-T020, R8.) This replaces, for this one alert, the
+   deferral of 3 December (item 4 of "Staging load path…" above).
+2. "Logs: adopt the drafted policy, which keeps them for 14 days on the server." (P15-T008.)
+3. "Public publishing: adopt the drafted policy, and keep publishing closed until its missing parts are built." (P15-T023.)
+4. "Withdrawing a routing control: leave it out for now, because the product has no such feature." (P15-T031.)
+
+They were also told that accepting does not start a ship. Parts of the two drafts that these sentences do not mention are **not** recorded as accepted;
+each draft lists them at its end.

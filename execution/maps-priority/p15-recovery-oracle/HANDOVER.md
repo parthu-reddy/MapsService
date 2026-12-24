@@ -32,9 +32,9 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
 - **Their public key** in `config/operator/recovery-approver.pub`: one `ssh-ed25519` line. Only the user makes and holds the private key.
   Nothing but a run on the live server needs it; the drill uses a throwaway key.
 - **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge it needs is live.
-- R5 (a publisher and a routing-control account on staging) for the full original scope on the server; R2, R3 and R10 for P15-T011.
-- The origin-certificate swap (R9), the expiry alert (R8) and the retention policy (P15-T008).
-- **Control withdrawal in P15-T031:** a product route for it, or a decision that it is out of scope.
+- R2, R3 and R10 for P15-T011. R5 is no longer asked for: see DECISIONS.
+- The origin-certificate swap (R9) and the rest of the retention policy (P15-T008). The expiry alert (R8) is decided and starts with the next ship.
+- **Control withdrawal in P15-T031** is out of scope by the user's decision of 25 December 2026, as the product serves no such feature.
 
 ## Before the live run
 
