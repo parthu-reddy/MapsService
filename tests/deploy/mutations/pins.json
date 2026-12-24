@@ -132,8 +132,8 @@
   {
     "name": "rollback_unchecked",
     "file": "scripts/deploy/stack.py",
-    "old": "                pins.parse(rollback, earlier)\n",
-    "new": "                pass\n",
+    "old": "                pin = pins.parse(rollback, earlier)\n",
+    "new": "                pin = {}\n",
     "command": [
       "python3",
       "-m",
