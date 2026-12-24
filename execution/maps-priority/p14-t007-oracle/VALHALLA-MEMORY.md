@@ -110,14 +110,31 @@ Raw output: `steady-20261224.txt`, machine log `steady-20261224-machine.txt`.
 - **Machine:** on power throughout, never stopped by a limit. Load was under 10 at the start and passed 24 later; the rate fell to about 469 a second in minutes 20 to 25.
   All four cases shared that, and the unfixed case matched the expected 80 bytes.
 
-**Best explanation, not proven: something is kept for every connection closed.** In minutes 25 to 37 the two cases without recycling match the source:
+**First explanation, now ruled out by the test below: something is kept for every connection closed.** In minutes 25 to 37 the two cases without recycling match the source:
 80 bytes as deployed (expected 80) and 36 with the timeout only (expected 32). The two cases with recycling are above it: 98 (expected 48) and 33
 (expected 0). So the extra comes with recycling. `prime_server` 0.12.0's own lists show no record that outlives both parts. At 1,000 requests a connection,
 33 bytes a request is about 33 KB a closed connection, which would fit the socket library's buffers for one connection (not checked in its source).
 Fragmentation from the interrupts is the other candidate. The level stretch before minute 21 would be freed gaps being refilled; also not checked.
 
-**A short test separates the two:** one container, 10,000 connections of one request each. If each closed connection keeps 33 KB, memory rises by about 330 MiB; if
-not, by about 7 MiB (the interrupts). Not run.
+### The closed-connection test: not the connections
+
+24 December 2026, 20:07 to 20:11 IST, `valhalla_request_history.py --connections` as committed at `20c0f46aa`, criteria set beforehand. One container
+with the timeout, 100 connections a second, one request each. Raw output: `connections-20261224.txt`.
+
+| 10,000 connections closed by | Bytes kept a connection | Verdict (20,000 or more: yes; 3,000 or less: no) |
+|---|---|---|
+| The engine, as the fix does | 665 | no |
+| The client | 618 | no |
+
+About 700 bytes was expected from the interrupts alone, which the workers drop after 600 s. Who closes the connection makes no real difference.
+
+**What is left, not proven:** fragmentation from the bursts of 1,000 interrupts that each recycled connection sends to six workers. The timeout sends as many
+interrupts, but one at a time, and that case showed little extra growth (36 bytes against an expected 32, minutes 25 to 37, a window chosen afterwards).
+
+**Remedy to try next (not built or tested):** remove an answered request from the connection's list inside `prime_server`, as 0.14.1 does, and keep the
+timeout. Connections then need no recycling and closing one sends almost nothing. Two ways: rebuild Valhalla with 0.14.1, or patch only our copy of
+0.12.0 in `deploy/Dockerfile.valhalla`. The patch can leave the list's type unchanged; 0.14.1 changes it, so Valhalla must be rebuilt with it.
+Either needs downloads and a new image, then the same 40-minute check.
 
 ## Shipping it (only once the check passes)
 
