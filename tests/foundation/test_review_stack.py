@@ -155,6 +155,25 @@ class OwnedOnly(unittest.TestCase):
         self.assertEqual([name for name, service in value['services'].items() if 'publisher_factor' in json.dumps(service)], ['identity'])
         self.assertIn('IDENTITY_MAPS_CREDENTIALLIFETIME', identity['environment'])
 
+    def test_the_hole_and_island_coverage_is_loaded_from_the_fixture_the_checks_measure_against(self):
+        raw = (ROOT/'tests/fixtures/areas/geometry.json').read_bytes()
+        text = review.hole_coverage_sql(raw)
+        regions = json.loads(raw)['coverage']
+        self.assertEqual(text.count('INSERT INTO spatial.postal_coverage'), len(regions))
+        for region in regions:
+            self.assertIn(f"'{region['id']}','{region['purpose']}'", text)
+            self.assertIn(json.dumps(region['geometry']), text)
+        self.assertIn(review.hashlib.sha256(raw).hexdigest(), text)
+        # The checks name the release they expect, so the two must stay the same one.
+        spec = (ROOT/'tests/e2e/maps-live/p05-authorization.spec.ts').read_text()
+        self.assertIn(f"const P08_COVERAGE='{review.HOLE_COVERAGE}';", spec)
+        with self.assertRaises(ValueError):
+            review.hole_coverage_sql(raw.replace(b'"product_supported"', b'"anything"'))
+
+    def test_the_plain_coverage_is_the_one_the_routing_fixture_loads(self):
+        fixture = (ROOT/'scripts/dev/local_routing_fixture.py').read_text()
+        self.assertIn(f"COVERAGE='{review.PLAIN_COVERAGE}'", fixture)
+
     def test_an_unverified_identity_jar_is_refused(self):
         jar = self.root/'identity.jar'
         jar.write_bytes(b'not the verified build')

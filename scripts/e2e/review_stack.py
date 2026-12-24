@@ -9,6 +9,8 @@ release address (scripts/e2e/review_release.py) and the independent map client.
   up      prepare the whole stack (Docker running, the pinned images pullable or present)
   replicas  add a second gateway and Maps edge to a stack that is up (revocation.spec.ts, XC-T001)
   publisher  add an owned publisher to a stack that is up (p05-authorization.spec.ts)
+  area-coverage  select the hole and island coverage on a stack that is up (P08 checks in p05-authorization.spec.ts);
+            --plain selects the routing coverage every other journey uses again
   canary    log fetches by hostile content on a stack that is up (hostile-content.spec.ts, XC-T022)
   run     run the journeys, one browser suite at a time, through scripts/e2e/maps_session.py --live-stack
   down    remove this project's containers, volumes, networks, images and files, and prove none remain
@@ -385,6 +387,43 @@ def publisher(args):
     compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', '--force-recreate', 'identity', *edges, timeout=240)
 
 
+HOLE_COVERAGE = '91000000-0000-4000-8000-000000000108'
+PLAIN_COVERAGE = '91000000-0000-4000-8000-000000000030'
+
+
+def hole_coverage_sql(raw):
+    """The self-authored coverage of tests/fixtures/areas/geometry.json (its bytes in `raw`), with its hole and its island."""
+    regions, one = json.loads(raw)['coverage'], HOLE_COVERAGE
+    rows = [f"INSERT INTO spatial.postal_releases VALUES('{one}','IN','synthetic','{one}','{one}','{one}',false,false) ON CONFLICT DO NOTHING;",
+            f"INSERT INTO spatial.postal_sources(release_id,role,source_id,source_sha256) VALUES('{one}','coverage',"
+            f"'owned-area-geometry-fixture','{hashlib.sha256(raw).hexdigest()}') ON CONFLICT DO NOTHING;"]
+    for region in regions:
+        if not re.fullmatch('[a-z]+', region['id']) or region['purpose'] not in ('product_supported', 'political_display'):
+            raise ValueError('unexpected coverage region')
+        rows.append(f"INSERT INTO spatial.postal_coverage VALUES('{one}','{region['id']}','{region['purpose']}',public.ST_Multi("
+                    f"public.ST_SetSRID(public.ST_GeomFromGeoJSON('{json.dumps(region['geometry'])}'),4326))) ON CONFLICT DO NOTHING;")
+    return 'BEGIN;\n'+'\n'.join(rows)+'\nCOMMIT;\n'
+
+
+def area_coverage(args):
+    """Selects which coverage the areas of a stack that is up are cut by. The hole and island one is loaded when first selected."""
+    release = PLAIN_COVERAGE if args.plain else HOLE_COVERAGE
+    psql = (*stack.compose_command(), 'exec', '--no-TTY', 'database', 'psql', '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'maps_bootstrap', '-d', 'maps')
+    if not args.plain:
+        stack.run(*psql, input=hole_coverage_sql((ROOT/'tests/fixtures/areas/geometry.json').read_bytes()))
+        loaded = stack.run(*psql, input=("SELECT string_agg(region_id||':'||public.ST_NumGeometries(canonical)||':'||public.ST_NumInteriorRings("
+                                         "public.ST_GeometryN(canonical,1)),',' ORDER BY region_id) FROM spatial.postal_coverage "
+                                         f"WHERE release_id='{HOLE_COVERAGE}';")).strip()
+        if loaded != 'east:1:0,island:1:0,north:1:0,political:1:0,west:1:1':
+            raise SystemExit(f'the hole and island coverage is not what the fixture says: {loaded}')
+    path = stack.PRIVATE/'areas-config.json'
+    path.write_text(json.dumps(json.loads(path.read_text()) | {'coverage_release': release}))
+    stack.step(f'selecting area coverage {release}')
+    compose('run', '--rm', '--no-deps', 'secrets-init')
+    edges = [name for name in ('edge', 'edge-b') if name in json.loads(compose('config', '--format', 'json'))['services']]
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', '--force-recreate', *edges, timeout=240)
+
+
 def with_canary(caddyfile, recipe):
     """The front door also answers, and alone logs, the address hostile content would fetch if it ever ran."""
     start = '{$MAPS_PUBLIC_HOST} {\n'
@@ -686,7 +725,7 @@ def down(_):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['up', 'replicas', 'publisher', 'canary', 'run', 'down', 'all'])
+    parser.add_argument('action', choices=['up', 'replicas', 'publisher', 'area-coverage', 'canary', 'run', 'down', 'all'])
     parser.add_argument('--port', type=int, default=8444)
     parser.add_argument('--profile', action='append', choices=PROFILES)
     choice = parser.add_mutually_exclusive_group()
@@ -700,6 +739,7 @@ def main():
     parser.add_argument('--registry-config', type=Path, default=ROOT/'.tools/ocir-docker', help='docker config folder holding the pull-only registry login')
     parser.add_argument('--stand-in', action='append', metavar='NAME=IMAGE', help='use this image, already here, for a pinned one that may not be pulled; the receipt names it (scripts/e2e/review_local_images.py)')
     parser.add_argument('--java-home', type=Path, default=Path('/opt/homebrew/opt/openjdk@21'))
+    parser.add_argument('--plain', action='store_true', help='with area-coverage: select the routing coverage again')
     parser.add_argument('--keep', action='store_true', help='leave a failed setup in place for diagnosis')
     args = parser.parse_args()
     if args.action == 'all':
@@ -708,7 +748,7 @@ def main():
             return 0 if run(args) else 1
         finally:
             down(args)
-    return 1 if {'up': up, 'replicas': replicas, 'publisher': publisher, 'canary': canary, 'run': run, 'down': down}[args.action](args) is False else 0
+    return 1 if {'up': up, 'replicas': replicas, 'publisher': publisher, 'area-coverage': area_coverage, 'canary': canary, 'run': run, 'down': down}[args.action](args) is False else 0
 
 
 if __name__ == '__main__':
