@@ -3,8 +3,8 @@
 **Cause: Valhalla's HTTP library keeps two small records for every request it has answered.** One is freed only when the connection
 closes, the other never. Closing a connection that has carried many requests also causes a burst of work and memory.
 The leak is proven from source, matches the soak and is reproduced on this Mac. A two-part fix is made on this branch, not shipped.
-**Fixed in a patched image, which passed the 40-minute check on this Mac.** The image is not published, pinned or shipped. An earlier fix (recycling
-our connections) failed the same check and is removed.
+**Fixed in a patched image, which passed the 40-minute check on this Mac, and live since 24 December 2026, 22:02 IST** (`eb2bf02a8`). Slow growth has not
+been measured on the server. An earlier fix (recycling our connections) failed the same check and is removed.
 
 The server was only read. The check ran on this Mac.
 
@@ -51,7 +51,7 @@ The server was only read. The check ran on this Mac.
   release service, is the risky moment: memory jumps and directions wait. The soak's burst lasted about 10 s.
 - On staging's normal light traffic, connections close often, so the first record stays small. The second is about 1 MiB a day from health checks.
 
-## The fix (made, not shipped)
+## The fix (live)
 
 1. **`httpd.service.timeout_seconds` is 60** in the serving configuration (`scripts/national/valhalla_serving.py` and `DeriveServing`, with both
    constants, the shared fixture and the pinned hash). This trims `request_history`.
@@ -152,6 +152,21 @@ About 700 bytes was expected from the interrupts alone, which the workers drop a
 interrupts, but one at a time, and that case showed little extra growth (36 bytes against an expected 32, minutes 25 to 37, a window chosen afterwards).
 
 The library patch above removes these interrupts instead.
+
+## Live, 24 December 2026
+
+Deploy receipt `20261224T163344Z-deploy.json`: passed, 147 s. Two samples about 6 s apart failed, one on the page and one on the API; every other sample
+in the 3 minutes answered. Valhalla was replaced at 16:32:24Z and started at 16:32:34Z; the release service that directions need started at 16:32:41Z.
+
+- The running engine has `timeout_seconds` 60 and a different `libprime_server.so.0.12.0` from the one before. No limit hit, no restart.
+- Directions: 2.9 km, 143 km and 569 km answered in 0.7 to 2.1 s. Bengaluru to Delhi is refused (`ROUTE_ACCESS_REJECTED`) after 12 s, as it was on
+  13 December (P13-T011 DECISIONS). Not caused by this change.
+- Watched for ten minutes (11 readings): 12 services up, none unhealthy, no restart, no limit hit, over 20 GiB available.
+- Valhalla held 101 MiB after the start and 530 after the first requests, about what the engine before held (533). In the minute of the long routes above, the
+  refused 2,000 km one among them, it rose to 1,617 MiB (peak 1,747 of 3,072 with file cache) and then stayed flat for six minutes. The Delhi to Bengaluru route
+  raised it the same way on 13 December (P13-T011 DECISIONS): route working memory that is kept for reuse, not the leak.
+- The four images from before are still on the server, so a rollback does not depend on the registry, where they are deleted. Not rehearsed.
+- Journeys: all 23 checks on Chromium passed. Safari and Firefox were not run (not installed on the Mac).
 
 ## Shipping it
 
