@@ -6385,4 +6385,5 @@ done early it breaks the running map, forgotten it stops the new release service
 - A deploy sends the files itself, directly before it restarts services, when the server's verified list is not the shipment's
   (`deliver_national` in `scripts/deploy/stack.py`). It verifies again only what it sent, and writes the list last.
 - After a change of `config/deploy/national-services.json`, run `python3 scripts/deploy/national_services.py prepare` in the shipping checkout first.
-- An image rollback does not bring the earlier files back; that takes the earlier configuration, a new `prepare` and a deploy.
+- A release image accepts only the serving file it was built with. `deploy --rollback release` therefore brings that file back too, from the copy
+  `valhalla_serving.py write` keeps beside it, and refuses before it changes the server when it cannot.

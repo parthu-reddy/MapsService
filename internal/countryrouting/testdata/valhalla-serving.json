@@ -219,7 +219,7 @@
       "interrupt": "ipc:///tmp/interrupt",
       "drain_seconds": 28,
       "shutdown_seconds": 1,
-      "timeout_seconds": -1
+      "timeout_seconds": 60
     }
   },
   "service_limits": {

@@ -250,6 +250,40 @@ class Push(unittest.TestCase):
             self.assertEqual(events[-1][0], 'refused')
             self.assertNotIn(national_services.MANIFEST, [name for name, _ in events])
 
+    def test_a_rollback_brings_back_the_serving_file_of_the_earlier_image(self):
+        # A release image accepts only the serving file it was built with: the earlier one with the newer file, or the
+        # reverse, does not start, and directions stay away.
+        def text(sha, build='g'):
+            return json.dumps(dict(routing=dict(serving_file='runtime/valhalla-serving.json', serving_sha256=sha, build_sha256=build), other='kept'))
+        old, new = (hashlib.sha256(name).hexdigest() for name in (b'old', b'new'))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'runtime').mkdir()
+            serving, config = root/'runtime/valhalla-serving.json', root/'config.json'
+            with mock.patch.multiple(national_services, ROOT=root, CONFIG=config), \
+                    mock.patch.object(national_services, 'prepare') as prepare:
+                def start():
+                    prepare.reset_mock()
+                    serving.write_text('new')
+                    config.write_text(text(new))
+                start()
+                national_services.restore_serving(text(new))  # the same file: nothing to do
+                prepare.assert_not_called()
+                for wanted in (text(old), text(old, 'another graph')):  # no kept copy; a copy, but for another graph
+                    with self.assertRaises(national_services.Refused):
+                        national_services.restore_serving(wanted)
+                    self.assertEqual((serving.read_text(), json.loads(config.read_text())), ('new', json.loads(text(new))))
+                    prepare.assert_not_called()
+                    national_services.valhalla_serving.kept(old, serving).write_text('old')
+                national_services.restore_serving(text(old))
+                self.assertEqual((serving.read_text(), json.loads(config.read_text())), ('old', json.loads(text(old))))
+                self.assertEqual(national_services.valhalla_serving.kept(new, serving).read_text(), 'new')
+                prepare.assert_called_once()
+                start()
+                national_services.valhalla_serving.kept(old, serving).write_text('damaged')
+                with self.assertRaises(national_services.Refused):
+                    national_services.restore_serving(text(old))
+
     def test_the_check_of_what_was_sent_runs_for_real(self):
         a, b = self.SHIPMENT['files']
         script = dict(self.push_over([f'{a}: FAILED\n--extra--\n{a}\n{b}\n', f'{a}: OK\n']))['verify_sent']

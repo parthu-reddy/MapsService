@@ -8,6 +8,10 @@ import (
 
 const CountryRouteVertexLimit = 32000
 
+// CountryBudget is the longest any request to a country engine may take: a long route. The engine's own request timeout
+// (countryrouting.ServingTimeoutSeconds) must stay above it.
+const CountryBudget = 18 * time.Second
+
 func (l Lease) vertexLimit() int {
 	if l.pool != nil && l.pool.countryBudget {
 		return CountryRouteVertexLimit
@@ -16,7 +20,7 @@ func (l Lease) vertexLimit() int {
 }
 func (l Lease) operationTimeout(normal time.Duration) time.Duration {
 	if l.pool != nil && l.pool.countryBudget {
-		return 18 * time.Second
+		return CountryBudget
 	}
 	return normal
 }
@@ -51,7 +55,7 @@ func segmentMetres(a, b [2]float64) float64 {
 // Native trace limits are independent of route length. Check continuous chunks
 // then merge boundary fragments before any whole-leg source-access decisions.
 func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt ProfileOptions, check bool) ([]ProfileEdge, error) {
-	ctx, cancel := context.WithTimeout(parent, 18*time.Second)
+	ctx, cancel := context.WithTimeout(parent, CountryBudget)
 	defer cancel()
 	if check {
 		if _, e := l.Check(ctx); e != nil {

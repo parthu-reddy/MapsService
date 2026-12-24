@@ -1401,10 +1401,19 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
         if rollback:
             earlier = operate.previous_pin(rollback)
             try:
-                pins.parse(rollback, earlier)
+                pin = pins.parse(rollback, earlier)
             except pins.PinError as failure:
                 reason = str(failure).removeprefix(f'{rollback}: ')
                 raise CheckFailed(f'rollback_unavailable:{rollback}: the earlier pin is refused, {reason}') from None
+            if rollback == 'release':
+                shown = subprocess.run(['git', 'show', f"{pin['commit']}:config/deploy/national-services.json"], cwd=ROOT,
+                                       capture_output=True, text=True)
+                try:
+                    if shown.returncode:
+                        raise national_services.Refused('its commit is not in this checkout')
+                    national_services.restore_serving(shown.stdout)
+                except national_services.Refused as refusal:
+                    raise CheckFailed(f'rollback_unavailable:release: {refusal}') from None
             (pins.PINS/f'{rollback}.env').write_text(earlier)
             images = pins.compose_images()
         _, failures = pins.load()

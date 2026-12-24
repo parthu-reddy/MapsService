@@ -1,49 +1,130 @@
 # Valhalla's memory after the eight-hour soak (24 December 2026)
 
-Read-only investigation: saved samples of both soaks, and the live container at 13:25 IST. No load, restart or setting changed.
+**Cause: Valhalla's HTTP library keeps two small records for every request it has answered.** One is freed only when the connection
+closes, the other never. Closing a connection that has carried many requests also causes a burst of work and memory.
+The leak is proven from source, matches the soak and is reproduced on this Mac. A two-part fix is made on this branch, not shipped.
+**The fix removes the burst. That it also stops the slow growth is likely, not yet confirmed: the check's preset verdict was "does not hold".**
 
-**Valhalla has reached its 2,048 MiB limit on staging and now idles about 21 MiB below it.** It has not been killed or restarted.
-The soak's pass stands: all of this but the slow growth happened after the measured window.
+The server was only read. The check ran on this Mac.
 
-## Verified
+## Proven
 
-- **Live state, 13:25 IST:** 2,027 MiB in use of 2,048, of which 1,997 MiB is the process's own memory. Peak use equals the limit. The
-  kernel counted 214 limit hits, 0 kills, 0 restarts; 8 MiB is swapped out. The container started on 23 December at 23:00 IST.
-- **Slow growth, only under load.** From hour 2 the level rose 5.4 to 6.0 MiB in every hour. While idle from 12:32 to 13:25 IST it
-  grew 52 KB. At 5 routes a second that is about 340 bytes a route.
-- **The first soak had it too.** Its usual upper level was flat at 1,236 MiB for three hours, then rose about 3 MiB an hour to 1,254. Swings of
-  over 100 MiB hid it. Both soaks had the same allocator settings and route inputs.
-- **One jump of 141 MiB after the load.** Between 12:28:00 and 12:29:00 IST it went from 1,856 to 1,997 MiB and stayed. The file cache
-  fell from 111 to 18 MiB in the same minute, which fits the limit being reached then. Valhalla logged only health checks in that minute;
-  its last soak route was at 12:26.
-- **Where it is:** about 30 allocator regions of 64 MiB, nearly all resident; the main heap is 98 MiB.
-- **Not the cause:** large pages (`AnonHugePages` is 0), restarts, or growth while idle.
+- **The live engine runs `prime_server` 0.12.0** (`libprime_server.so.0.12.0` is mapped in the process). Valhalla 3.9.3 builds that version
+  (`scripts/install-linux-deps.sh`).
+- **Record 1, per connection.** `src/prime_server.cpp` adds each request id to the connection's `enqueued` list and never removes it when the
+  request is answered. On close it sends every id to all workers as an interrupt.
+- **Record 2, for the whole server.** Each request is also added to `request_history`. Only `handle_timeouts` removes entries, and only when
+  `timeout_seconds` is finite. Ours is `-1` (`internal/countryrouting/testdata/valhalla-serving.json`), so nothing is ever removed.
+- **Upstream confirms the first.** [valhalla#6616](https://github.com/valhalla/valhalla/issues/6616), closed 17 December 2026: after 600,000
+  `/status` requests on two connections, closing them took memory from 0.3 to 2.4 GB and stalled the engine for 8 s. The fix, `prime_server`
+  0.14.1, is on Valhalla's master and not in 3.9.3.
+- **Upgrading alone is not enough.** 0.14.1 still never trims `request_history` when the timeout is infinite.
+- **We keep connections open under load.** The routing pool holds two (`CountryEngineSlots`), closed after 90 s idle (Go's default transport).
+- **The jump, second by second.** It ran from 12:28:02 to 12:28:12 IST, 85 s after the load window ended, with Valhalla using its full two CPUs.
+  Usage reached the 2,048 MiB limit at 12:28:11. The first soak did the same 72 s after its load, for about 3 s.
+  No other saved run with samples to compare shows such a burst; none of them records 90 s after its load.
+- **After the ship, 14:17 IST:** the limit is 3,221,225,472 bytes, 543 MiB is in use, with no limit hits and no restarts.
 
-## Correction to S26
+## Matches the measurements, not proven directly
 
-S26 gives a peak of 1,858 MiB and about 40 more hours to the limit. Both cover the measured window only. The next samples, which S26 did
-not look at, already showed 1,997 MiB, and the limit has been reached.
+- **Slow growth.** With glibc's block sizes the records take 32 and 48 bytes: 80 a request. At about 20 engine requests a second that is
+  5.5 MiB an hour; the soak measured 5.4 to 6.0. One user route makes about four engine requests, hence about 340 bytes a route.
+- **The jump.** The engine had answered about 620,000 requests since it started, most of them in the soak. Six workers each store the ids they are sent. This explains the timing and the CPU use. The exact 141 MiB was not derived.
+- **Why it stayed high.** The workers do drop old ids, but our allocator settings (P13-T011 D8) keep freed memory for reuse.
 
-## Not known
+## Not explained
 
-- **What the slow growth is.** A steady amount kept per request fits a small leak in the engine or allocator fragmentation. The data cannot
-  tell them apart. A short web search found no matching upstream report.
-- **What caused the jump.** No request explains it.
-- **Whether the next long route would be killed.** P13-T011 D8 saw long national routes take the engine to 1.58 GiB on a fresh start. Freed memory
-  may be reused, so this is a risk, not a prediction. A kill would restart Valhalla and interrupt routing.
+- The first soak stayed flat for three hours before growing about 3 MiB an hour. Filling already-freed gaps would explain it; not checked.
+- The short 40 MiB rises that go away again, every 5 to 6 minutes in the second soak. They do not accumulate.
 
-## Shipped on 24 December 2026 (`b18a57f7f`)
+## Corrections
 
-**Valhalla's limit goes from 2,048 to 3,072 MiB** (`deploy/compose.production.json`).
+- S26 says the peak was 1,858 MiB with about 40 hours to the limit. That covers the measured window only; the limit was reached 95 s after it.
+- The first version of this file said no request explains the jump and that no upstream report exists. A connection closing explains it, and
+  #6616 is the report. It also suggested testing `glibc.malloc.arena_max`; that would not stop either record, so it is withdrawn.
 
-- `test_engine_threads_cpus_and_memory_match_the_release_service` now asks for 2 GiB beside the tile caches instead of 1 GiB. It failed
-  with the old limit and passes with the new one. The other suites that read the compose file pass too.
-- It gives room and does not stop the growth. Shipping it recreates the container, which clears the memory for a while.
-- All service limits together become 24,864 MiB, about 24.3 GiB, on a 24 GB server (23,840 MiB before). Limits are ceilings, not
-  reservations: at least 18.3 GiB stayed available through the soak. Only several services at their ceilings at once would exhaust the server.
-- **After the ship:** `python3 scripts/deploy/stack.py status`, then read the container's `memory.max`: it must be 3,221,225,472.
+## What it means
 
-## Proposed, not done (needs the user's yes)
+- The 3,072 MiB limit (shipped on 24 December 2026, `b18a57f7f`) gives room; it does not stop the growth.
+- The burst grows with the requests a connection has carried. Long steady traffic followed by a quiet 90 s, or a restart of the
+  release service, is the risky moment: memory jumps and directions wait. The soak's burst lasted about 10 s.
+- On staging's normal light traffic, connections close often, so the first record stays small. The second is about 1 MiB a day from health checks.
 
-**Find the cause with a bounded routing-only run** on staging, comparing the current settings with fewer allocator regions
-(`glibc.malloc.arena_max`). Check route latency too: P13-T011 D8 chose the present allocator settings to fix slow routes.
+## The fix (made, not shipped)
+
+1. **`httpd.service.timeout_seconds` is 60** in the serving configuration. This bounds `request_history`. It is set in
+   `scripts/national/valhalla_serving.py` and `DeriveServing`, with both constants, the shared fixture and the pinned hash.
+2. **Each engine connection is replaced after 1,000 requests** (`internal/routinggraph/engine.go`). This bounds the per-connection list.
+
+Step 2 can go once we run a Valhalla release with `prime_server` 0.14.1. Step 1 must stay.
+
+**The timeout cannot cut off a valid route.** The longest engine budget is 18 s (`CountryBudget`), enforced by the pool's own client, so the
+caller has gone 42 s before the engine gives up. A test keeps the timeout at three budgets or more. No product code calls the matrix
+endpoint. When the timeout fires the engine answers 504, which callers see as `ErrUnavailable`, like any engine outage. Seen on the real engine
+with a 0 s timeout: 17 answers of 504, and the next request on that slot was served each time.
+
+**Closing a connection loses nothing.** The engine answers the last request in full before closing. With the real engine and both slots busy,
+6,000 answers of 426 KB all arrived unchanged. Times were no worse: p50 21 ms and p99 86 ms, against 25 and 101 ms with connections kept open.
+
+**Each unit test was seen to fail** with its part of the fix removed, in Go and in Python.
+
+## Local check (24 December 2026)
+
+`valhalla_request_history.py` sends only `/status` to the pinned engine on a tiny graph. It is a leak check, not a performance measurement.
+Raw output: `evidence/P14/P14-T007/valhalla-memory/` (Git-ignored).
+
+Paced run: 500 requests a second for 17 minutes, about 505,000 requests a case, all four cases side by side.
+
+| Case | End of load, MiB | After closing, MiB | First answer after closing | Bytes a request, minute 11 on | Minute 13 on |
+|---|---|---|---|---|---|
+| As deployed | 91 | 499 | 3.4 s | 53 | 73 |
+| Timeout only | 206 | 577 | 3.2 s | 104 | 95 |
+| Recycling only | 208 | 208 | 0.02 s | 54 | 49 |
+| Both | 244 | 244 | 0.04 s | 57 | 8 |
+
+- **The burst is reproduced and fixed.** It cost 409 MiB and 3.4 s as deployed, and nothing with recycling. The timeout alone does not help it.
+- **Slow growth: the preset verdict failed.** It judged from minute 11 and wanted at most a tenth of the unfixed growth; it measured 57 bytes
+  against 53. The curve explains why: with both parts memory was still settling, then stayed between 240 and 251 MiB from minute 13. The last column
+  shows that, but its start was chosen after seeing the data, so it is not a pass.
+- **Both parts look necessary.** Each alone kept growing after minute 13.
+- **The fix holds more memory at first.** Both parts send interrupts, and every worker remembers each one for 600 s. That is a level, not a
+  leak: about 190 MiB at 500 requests a second, so about 8 MiB at the soak's 20 (scaled, not measured).
+- **An earlier burst run misled.** It sent 200,000 requests in under two minutes, inside those 600 s, and showed the fix growing at 720 bytes a request.
+
+**Still to do before calling the growth fixed:** the check now runs 40 minutes and judges from minute 15. That version has not been run; the
+battery was at 26%. It needs power, Docker and up to 4 GiB:
+
+    python3 execution/maps-priority/p14-t007-oracle/valhalla_request_history.py \
+      --graph /Users/parthureddy/Documents/MapsService.nosync/.tools/P01/20261019T090525.437721Z --image <pinned Valhalla image>
+
+## Shipping it
+
+In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare`. Never `push`
+by hand: the deploy sends the file right before it restarts the services (COMMON-PITFALLS CP-164).
+Until `write` is run, `prepare` refuses the old file, because its hash no longer matches the pin.
+
+**It restarts** Valhalla, release, edge, spatial, routing, gateway and proxy: the serving file restarts the first two and what follows them
+(`tests/deploy/test_service_inputs.py`), and the changed Go package is in the application image too. Directions stop while Valhalla starts.
+The database, map tiles and search engine are not restarted. Read from code; `ship.py --plan` reads only `origin/main`.
+
+## Server test: planned, not run, needs the user's yes
+
+Not needed to find the cause. Use it once, after the fix ships, to show memory stays level. No script exists for it yet.
+
+- **What:** 100,000 small `/locate` requests straight to Valhalla from inside the server, over two connections, at 50 a second: 34 minutes.
+  First 5 minutes of the same requests to fill the caches, then 2 minutes idle at the end. About 41 minutes in all.
+- **Effect on users:** directions share Valhalla's two threads, so they may be slower for those 41 minutes. If the fix does not work, expect a
+  stall of a few seconds at the end. Search and map tiles do not use Valhalla.
+- **Stop at once if:** Valhalla passes 2,304 MiB, any limit hit or restart, any failed request, a directions probe fails or takes over 3 s, or
+  the server has under 4 GiB available.
+- **What it decides:** whether closing still causes a burst. It is too short to judge slow growth: the fix's own 10-minute level (about 20 MiB at this
+  rate) is larger than the 7.6 MiB an unfixed engine would keep. Slow growth needs the local check, then the next long run.
+
+## Until it is shipped
+
+- **No alert exists.** Maps runs no Prometheus or Alertmanager; the user deferred alerts on 3 December 2026 (Phase 11, H11b).
+- **The deploy check does not warn.** `national_services_check.py` passes memory whenever the peak is at or under the limit, so it also passes at
+  the limit. It runs only when someone runs it.
+- **What does exist:** Docker restarts Valhalla if it is killed (`unless-stopped`). That interrupts directions.
+- **No planned restart is needed at present traffic.** Read the memory after any long load run. If it is above 2,304 MiB (75% of the limit),
+  restart Valhalla alone at a quiet time; that needs the user's yes.

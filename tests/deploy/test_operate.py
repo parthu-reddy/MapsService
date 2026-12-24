@@ -429,6 +429,26 @@ class Rollback(unittest.TestCase):
         return (f'APP_TAG=t\nAPP_DIGEST=sha256:{digest*64}\nAPP_SOURCE=MapsService@{"c"*40}\nAPP_COMMIT={"c"*40}\n'
                 f'APP_INPUTS={"d"*64}\nAPP_BUILT={built}\n')
 
+    def test_a_release_rollback_restores_its_serving_file_before_anything_else(self):
+        for name, restored in (('release', True), ('app', False)):
+            calls = []
+            with mock.patch.object(operate, 'previous_pin', return_value='pin'), \
+                    mock.patch.object(stack.pins, 'parse', return_value=dict(commit='c'*40)), \
+                    mock.patch.object(stack.subprocess, 'run', return_value=mock.Mock(returncode=0, stdout='{}')) as shown, \
+                    mock.patch.object(stack.national_services, 'restore_serving', side_effect=lambda text: calls.append(text)), \
+                    mock.patch.object(stack.pins, 'PINS', mock.MagicMock()) as written, \
+                    mock.patch.object(stack.pins, 'compose_images', side_effect=InterruptedError):
+                with self.assertRaises(InterruptedError):
+                    stack.run_deploy({}, {}, {}, name, {}, 'now')
+                self.assertEqual(calls, ['{}'] if restored else [])
+                if restored:
+                    self.assertIn(f"{'c'*40}:config/deploy/national-services.json", shown.call_args.args[0])
+                    written.reset_mock()
+                    with mock.patch.object(stack.national_services, 'restore_serving', side_effect=stack.national_services.Refused('no copy')), \
+                            self.assertRaisesRegex(stack.CheckFailed, 'rollback_unavailable:release: no copy'):
+                        stack.run_deploy({}, {}, {}, name, {}, 'now')
+                    written.__truediv__.assert_not_called()
+
     def test_previous_pin_comes_from_git_history(self):
         with tempfile.TemporaryDirectory() as repo:
             self.repo(repo, self.old('1'), self.old('2'))

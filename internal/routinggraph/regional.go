@@ -62,7 +62,7 @@ func newSourceDevelopment(ctx context.Context, engine, graph string, smoke Profi
 	if policy != nil {
 		p.countryBudget = true
 		transport.ResponseHeaderTimeout = 12 * time.Second
-		p.client.Timeout = 18 * time.Second
+		p.client.Timeout = CountryBudget
 	}
 	l, _ := p.Pin("")
 	if _, e = l.Check(ctx); e != nil {

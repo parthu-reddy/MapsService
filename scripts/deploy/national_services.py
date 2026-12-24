@@ -33,7 +33,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+sys.path.insert(0, str(ROOT/'scripts/national'))
 import stack_build  # noqa: E402
+import valhalla_serving  # noqa: E402
 
 CONFIG = ROOT/'config/deploy/national-services.json'
 OUT = ROOT/'.tools/deploy/oracle-staging/national-services'
@@ -274,6 +276,25 @@ def push(out=OUT):
     send(target, MANIFEST, manifest_text(shipment).encode())
     return dict(operation='national_services_push', files=len(shipment['files']), sent_bytes=sent, removed_unlisted=len(extra),
                 elapsed_seconds=round(time.monotonic()-started, 1))
+
+
+def restore_serving(earlier):
+    """For a rollback of the release image: make the serving file that its configuration (this text) pinned the current one again,
+    here and in the shipment. The image accepts only the file it was built with. Refuses before it changes anything."""
+    then, config = json.loads(earlier)['routing'], load_config(CONFIG)
+    now = config['routing']
+    if then['serving_sha256'] == now['serving_sha256']:
+        return
+    if then['build_sha256'] != now['build_sha256']:
+        raise Refused('the earlier release image was built for another routing graph')
+    serving = ROOT/now['serving_file']
+    copy = valhalla_serving.kept(then['serving_sha256'], serving)
+    if not copy.is_file() or sha256_file(copy) != then['serving_sha256']:
+        raise Refused(f'the serving file of the earlier release image is not at {copy}')
+    valhalla_serving.keep(serving)
+    serving.write_bytes(copy.read_bytes())
+    CONFIG.write_text(CONFIG.read_text().replace(now['serving_sha256'], then['serving_sha256']))
+    prepare()
 
 
 def deliver(target, out=OUT):
