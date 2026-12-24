@@ -124,7 +124,7 @@ def main():
             if sha(graph_dir/name)!=digest:raise ValueError('retained_control_graph_drift')
         call('build-control-bridge',['env','GOOS=linux','GOARCH=arm64','CGO_ENABLED=0',go,'build','-trimpath','-buildvcs=false','-o',runtime/'policy-probe','./cmd/policy-probe'],cwd=bridge_module)
         engine=project+'-control-engine';containers.append(engine)
-        call('start-control-engine',['docker','run','--detach','--name',engine,'--label',label+'='+run.name,'--pull','never','--network',network,'--platform','linux/arm64','--memory','512m','--cpus','1','--pids-limit','128','--read-only','--cap-drop','ALL','--tmpfs','/tmp:rw,size=16777216','--mount','type=bind,src='+str(graph_dir)+',dst=/data,readonly',graph['image'],'valhalla_service','/data/valhalla.json','1'])
+        call('start-control-engine',['docker','run','--detach','--name',engine,'--label',label+'='+run.name,'--pull','never','--network',network,'--platform','linux/arm64','--memory','512m','--cpus','1','--pids-limit','128','--read-only','--cap-drop','ALL','--tmpfs','/tmp:rw,size=16777216','--mount','type=bind,src='+str(graph_dir)+',dst=/data,readonly',client_image,'valhalla_service','/data/valhalla.json','1'])
         wait="import urllib.request,time;\nfor i in range(40):\n try:urllib.request.urlopen('http://"+engine+":8002/status',timeout=1).close();break\n except OSError:time.sleep(.2)\nelse:raise RuntimeError('Engine not ready')"
         client=['docker','run','--rm','--label',label+'='+run.name,'--pull','never','--network',network,'--platform','linux/arm64','--memory','128m','--cpus','1','--read-only','--cap-drop','ALL']
         def job(stage,args):
@@ -135,7 +135,7 @@ def main():
             return job(stage,['--env','MAPS_PROBE_OUTPUT=/proof','--env','MAPS_ENGINE_URL=http://'+engine+':8002','--env','MAPS_GRAPH_RELEASE='+graph['graph_release'],'--mount','type=bind,src='+str(runtime/'policy-probe')+',dst=/policy-probe,readonly','--mount','type=bind,src='+str(proof)+',dst=/proof',client_image,'/policy-probe',*args])
         out=bridge('inspect-control-graph','inspect')
         if json.loads(out).get('passed') is not True:raise ValueError('native_control_inspection_failed')
-        report['control_engine_inputs']={'graph_release':graph['graph_release'],'engine_image':graph['image'],'client_image':client_image,'bridge_sha256':sha(runtime/'policy-probe')}
+        report['control_engine_inputs']={'graph_release':graph['graph_release'],'engine_image':client_image,'graph_built_with':graph['image'],'client_image':client_image,'bridge_sha256':sha(runtime/'policy-probe')}
         return bridge
     try:
         if shutil.disk_usage(ROOT).free<4<<30:raise ValueError('insufficient_fixture_space')

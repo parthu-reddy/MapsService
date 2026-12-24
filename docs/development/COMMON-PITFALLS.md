@@ -6209,6 +6209,29 @@ Prevention rules:
 - `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
 
+## CP-148: A restored database signs people back in
+
+Observed 24 Dec 2026 in the isolated restore drill. The database dump holds the sealed browser sessions and worker credentials of its
+moment. After a restore, sessions from before the loss worked again although every lost grant change had been applied again. The
+earlier drills accepted this because they only checked what those sessions could read.
+
+Prevention rules:
+
+- A restore ends every session and worker credential the copy holds before any service starts (`INVALIDATE_SQL` in
+  `scripts/recovery/staging_restore.py`), and its check requires that none is left.
+- When a new table holds a sign-in, key or token, decide what a restored copy of it may still do, and add it to that step.
+- In a drill, ask old sessions whether they are still signed in, not only whether they can read a revoked record.
+
+## CP-149: A refusal test can pass for the wrong reason
+
+Observed 24 Dec 2026. The first proxy certificate drill reported that an expired certificate was refused. The client had refused it because
+the throwaway certificate lacked a key identifier, and it refused the good certificate for the same reason.
+
+Prevention rules:
+
+- Assert the reason of a refusal (`certificate has expired`, `unable to get local issuer`, `not valid for`), not only that one happened.
+- Run the good case through the same client first. If it is refused too, the refusals prove nothing.
+
 ## CP-150: A resized map container answers with its old size until the map is told
 
 Observed 24 Dec 2026. After the window was narrowed, the page asked the map which point lay under the free part of the screen while the map
@@ -6268,6 +6291,37 @@ Seven probes copied `apps/web/package.json` and its lock file elsewhere and ran 
 it passed, which hid the failure.
 
 - Use the packages installed for the page build. Read a runner's own exit and errors, not only the test counts.
+
+## CP-157: One drill's containers make another drill fail
+
+Observed 24 Dec 2026. `scripts/recovery/probe.py` failed twice with `preexisting_resource_changed` because a second drill replaced its own
+containers at the same time. A rebuild drill failed with `ROUTING_UNAVAILABLE` (`upstream_deadline`) while other sessions held the Mac at load 58.
+
+Prevention rules:
+
+- Run recovery drills one at a time, and do not edit a drill's files while it runs (`input_drift`).
+- Check `uptime` before a drill with product time limits. Record the load with a failure, and repeat the run when the Mac is calm.
+- Do not lengthen a product time limit to make a loaded Mac pass.
+
+## CP-158: New entries make a lost history look complete
+
+Observed 24 Dec 2026 while building the approval for a lost security journal. A journal counts as covering a restored database when it began
+before the database's newest change. After a loss, a new journal starts empty, and the first revoke made under an approval is newer than
+it. Age alone therefore says nothing after a loss.
+
+Prevention rules:
+
+- Write the loss itself into the new history (`gap` in `internal/securityjournal`) before the first change, and require a proof per scope after it.
+- Test a coverage rule with later, ordinary work added, not only with an empty history.
+- A list that stands in for lost history must name the exact state it was made for, and everything open in it. Refuse it whole when one item is missing.
+- Give a one-time decision an end. It names the journal it was made for, and the next loss or the next decision ends it.
+- Test it a second time: the same copy again, an earlier and a later copy, one scope open and the others not, and a second edge.
+- Use what history there is, also when a decision stands in for the rest.
+- A set of files needs a list of its members and how far each goes, kept in one place all writers lock. A missing or older member is then visible.
+- A start must not create or reopen what a check looks for. Give each start its own file, and record a loss before going on.
+- A backup of two stores at one moment agrees with itself, also when both are old. Mark a copy that may lack later work, so that it cannot pass as whole, and let only a copy that provably ends the history go without the mark.
+- A record that every change rewrites or rereads must not grow with the changes. Measure one change after 100,000 others.
+- Write every state against every kind of start as one table test, the healthy ones too, before fixing the case that was found.
 
 ## CP-160: A live check that leaves something behind fails a later one
 

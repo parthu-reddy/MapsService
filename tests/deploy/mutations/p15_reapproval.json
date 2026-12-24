@@ -1,0 +1,1437 @@
+[
+ {
+  "name": "lost_history_reads_as_whole",
+  "file": "internal/securityrecovery/reconcile.go",
+  "old": "\tif h.Unproven(scope.String()) {\n\t\treturn ErrCoverage\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestChangesSinceALossDoNotProveTheLostHistory"
+ },
+ {
+  "name": "one_reapproved_scope_proves_all",
+  "file": "internal/securityjournal/journal.go",
+  "old": "h.Opened(h.Approval, scope).IsZero()",
+  "new": "(len(h.OpenedAt) == 0 || scope == \"\")",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
+ },
+ {
+  "name": "recorded_loss_reads_as_whole",
+  "file": "internal/securityjournal/journal.go",
+  "old": "return len(h.Lost) > 0 || ",
+  "new": "return ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "lost_file_not_looked_for",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\t\tif _, there := found[name]; !there {\n\t\t\tfound[name] = nil\n\t\t}\n",
+  "new": "\t\t_ = name\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "short_file_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "n >= at.Sequence && n <= at.Sequence+1 && lines[at.Sequence-1].MAC == at.MAC",
+  "new": "n <= at.Sequence+1 && (n < at.Sequence || lines[at.Sequence-1].MAC == at.MAC)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "other_file_of_that_name_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": " && lines[at.Sequence-1].MAC == at.MAC",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAFileIsTheOneTheRegisterFollows"
+ },
+ {
+  "name": "register_behind_its_files_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "n >= at.Sequence && n <= at.Sequence+1 && ",
+  "new": "n >= at.Sequence && ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "crash_before_the_position_is_a_loss",
+  "file": "internal/securityjournal/journal.go",
+  "old": "n <= at.Sequence+1",
+  "new": "n <= at.Sequence",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestACrashBetweenAChangeAndItsPositionIsNoLoss"
+ },
+ {
+  "name": "unnamed_file_with_changes_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "lines[0].Register == b.Register && n <= 2",
+  "new": "lines[0].Register == b.Register",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "new_file_of_a_crashed_edge_is_a_loss",
+  "file": "internal/securityjournal/journal.go",
+  "old": "lines[0].Register == b.Register && n <= 2",
+  "new": "lines[0].Register == b.Register && n <= 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestACrashBetweenAChangeAndItsPositionIsNoLoss"
+ },
+ {
+  "name": "copy_without_its_register_accepted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "lines[0].Register == b.Register && n <= 2",
+  "new": "n >= 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "loss_not_recorded",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\t\tif err := b.save(); err != nil {\n\t\t\treturn History{}, err\n\t\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "position_not_recorded",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\tb.Changes++\n\treturn b.save()",
+  "new": "\tb.Changes++\n\treturn nil",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "changes_not_counted",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\tb.Changes++\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestTheRegisterSaysWhetherAnythingWasRecorded"
+ },
+ {
+  "name": "writer_goes_on_in_a_lost_file",
+  "file": "internal/securityjournal/journal.go",
+  "old": "if w.own == nil || b.Positions[w.own.name] != w.own.at {",
+  "new": "if w.own == nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestARunningEdgeGoesOnInAFileTheRegisterFollows"
+ },
+ {
+  "name": "starts_share_a_file",
+  "file": "internal/securityjournal/journal.go",
+  "old": "name := w.instance + \"-\" + part[:16]",
+  "new": "name := w.instance + \"-\" + part[:0]",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestRoundTripAcrossInstancesAndReopen"
+ },
+ {
+  "name": "unfinished_line_stops_the_load",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\traw = raw[:bytes.LastIndexByte(raw, '\\n')+1]\n\tscanner",
+  "new": "\tscanner",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "second_beginning_in_a_file",
+  "file": "internal/securityjournal/journal.go",
+  "old": "first != (line.Kind == \"genesis\")",
+  "new": "(first && line.Kind != \"genesis\")",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAFileIsTheOneTheRegisterFollows"
+ },
+ {
+  "name": "line_code_unchecked",
+  "file": "internal/securityjournal/journal.go",
+  "old": "!hmac.Equal(raw[code:end], []byte(mac(key, body))) || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryAlterationFailsTheWholeLoad"
+ },
+ {
+  "name": "changes_have_an_end",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\t\tlines = append(lines, line)\n",
+  "new": "\t\tif lines = append(lines, line); len(lines) > 100000 {\n\t\t\treturn nil, ErrIntegrity\n\t\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAChangeCostsTheSameAfterManyChanges"
+ },
+ {
+  "name": "register_grows_with_changes",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\tb.Positions[w.own.name] = w.own.at\n",
+  "new": "\tb.Positions[w.own.name] = w.own.at\n\tb.Positions[w.own.name+w.own.at.MAC] = w.own.at\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAChangeCostsTheSameAfterManyChanges"
+ },
+ {
+  "name": "left_over_register_stops_the_load",
+  "file": "internal/securityjournal/journal.go",
+  "old": "[]string{registerFile, registerNew, asideFile}",
+  "new": "[]string{registerFile, asideFile}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "marker_of_the_copy_stops_the_load",
+  "file": "internal/securityjournal/journal.go",
+  "old": "[]string{registerFile, registerNew, asideFile}",
+  "new": "[]string{registerFile, registerNew}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryStateOfTheJournalForEveryStart"
+ },
+ {
+  "name": "register_code_unchecked",
+  "file": "internal/securityjournal/register.go",
+  "old": "!hmac.Equal([]byte(b.MAC), []byte(mac(b.key, b.body())))",
+  "new": "b.MAC == \"\" && !hmac.Equal([]byte(b.MAC), []byte(mac(b.key, b.body())))",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEveryAlterationFailsTheWholeLoad"
+ },
+ {
+  "name": "unreadable_register_begun_again",
+  "file": "internal/securityjournal/register.go",
+  "old": "\t\treturn ErrIntegrity\n\t}\n\treturn nil\n}\n\nfunc (b *book) start",
+  "new": "\t\treturn b.start()\n\t}\n\treturn nil\n}\n\nfunc (b *book) start",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnEdgeThatCannotReadItsJournalStartsClosed"
+ },
+ {
+  "name": "register_written_without_its_lock",
+  "file": "internal/securityjournal/register.go",
+  "old": "syscall.LOCK_EX|syscall.LOCK_NB",
+  "new": "syscall.LOCK_SH|syscall.LOCK_NB",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestEdgesThatStartTogetherAreAllCovered"
+ },
+ {
+  "name": "lock_waited_for_without_end",
+  "file": "internal/securityjournal/register.go",
+  "old": "syscall.LOCK_EX|syscall.LOCK_NB",
+  "new": "syscall.LOCK_EX",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAChangeGivesUpOnTheLockAtItsDeadline"
+ },
+ {
+  "name": "approval_fits_every_state",
+  "file": "internal/securityjournal/register.go",
+  "old": " || a.Journal != b.State {",
+  "new": " {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "gap_without_an_approval",
+  "file": "internal/securityjournal/register.go",
+  "old": "a.SHA256 == \"\" || len(a.Ledgers) == 0 || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
+ },
+ {
+  "name": "approval_goes_on_after_a_loss",
+  "file": "internal/securityjournal/register.go",
+  "old": "if a.SHA256 == b.Approval && len(b.Lost) == 0 {",
+  "new": "if a.SHA256 == b.Approval {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "loss_does_not_change_the_state",
+  "file": "internal/securityjournal/journal.go",
+  "old": "\t\tif b.State, err = identity(); err != nil {\n\t\t\treturn History{}, err\n\t\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "gap_does_not_change_the_state",
+  "file": "internal/securityjournal/register.go",
+  "old": "\t\tif b.State, err = identity(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tb.Lost",
+  "new": "\t\t_ = err\n\t\tb.Lost",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
+ },
+ {
+  "name": "approval_does_not_look_for_losses",
+  "file": "internal/securityjournal/register.go",
+  "old": "\t\tif _, err := b.survey(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif a.SHA256",
+  "new": "\t\tif a.SHA256",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "scope_opened_over_a_loss",
+  "file": "internal/securityjournal/register.go",
+  "old": "approval != b.Approval || len(b.Lost) > 0 {",
+  "new": "approval != b.Approval {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalEndsWithTheNextLoss"
+ },
+ {
+  "name": "scope_opened_under_an_earlier_approval",
+  "file": "internal/securityjournal/register.go",
+  "old": "approval != b.Approval || len(b.Lost) > 0 {",
+  "new": "len(b.Lost) > 0 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
+ },
+ {
+  "name": "earlier_approval_still_vouches",
+  "file": "internal/securityjournal/register.go",
+  "old": "\tif approval != r.Approval {\n\t\treturn time.Time{}\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestLostHistoryStaysUnprovenUntilEachScopeIsReapproved"
+ },
+ {
+  "name": "unreadable_journal_serves_normally",
+  "file": "cmd/maps-edge/recovery.go",
+  "old": "\t\t\tif mode == \"\" {\n\t\t\t\tmode = \"fenced\"\n\t\t\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnEdgeThatCannotReadItsJournalStartsClosed"
+ },
+ {
+  "name": "unreadable_journal_stops_the_start",
+  "file": "cmd/maps-edge/recovery.go",
+  "old": "if out.writer == nil {",
+  "new": "if err != nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnEdgeThatCannotReadItsJournalStartsClosed"
+ },
+ {
+  "name": "change_before_the_reopening_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "since.IsZero() || first.Before(since)",
+  "new": "since.IsZero()",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "change_before_any_reopening_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "since.IsZero() || first.Before(since)",
+  "new": "first.Before(since)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "other_ledgers_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": " || len(r.Domains) != len(r.Approval.Ledgers)",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "any_copy_is_whole_after_an_approval",
+  "file": "internal/securityrecovery/reconcile.go",
+  "old": "if h.Approval != \"\" {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "approval_passes_over_the_journal",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "r.replay(ctx, scope, h)",
+  "new": "r.replay(ctx, scope, securityjournal.History{Files: h.Files})",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalDoesNotReplaceTheJournalThatIsThere"
+ },
+ {
+  "name": "approval_without_a_journal",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": " || a.Journal == \"\"",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestApprovalIsBoundedAndComplete"
+ },
+ {
+  "name": "ledger_digest_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "events != reviewed.Events || digest != reviewed.SHA256",
+  "new": "events != reviewed.Events",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "ledger_length_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "events != reviewed.Events || digest != reviewed.SHA256",
+  "new": "digest != reviewed.SHA256",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "unlisted_grant_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "!newer && (!ok || !it.same(open))",
+  "new": "!newer && ok && !it.same(open)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "changed_permissions_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "!newer && (!ok || !it.same(open))",
+  "new": "!newer && (!ok || it.Kind != open.Kind)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "unlisted_account_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "\t\t\tif !slices.Contains(r.Approval.Accounts, account) {\n\t\t\t\treturn ErrUnreviewed\n\t\t\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "expired_approval_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if !time.Now().Before(r.Approval.ExpiresAt) {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "item_listed_twice_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if _, twice := listed[it.label()]; twice {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "spent_approval_goes_on",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "Journal: r.Approval.Journal}); err != nil {",
+  "new": "Journal: r.Approval.Journal}); err != nil && r.Journal == nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalDoesNotReplaceTheJournalThatIsThere"
+ },
+ {
+  "name": "open_but_not_kept_accepted",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if it, ok := kept[now.label()]; !ok || !it.same(now) {",
+  "new": "if it, ok := kept[now.label()]; ok && !it.same(now) {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAnApprovalMustMatchTheWholeRestoredLedger"
+ },
+ {
+  "name": "signature_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "return ed25519.Verify(ed25519.PublicKey(key[1]), signed, signature[1])",
+  "new": "return len(signed) > 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestSignatureMadeBySSHKeygen"
+ },
+ {
+  "name": "signing_key_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "!bytes.Equal(fields[0], want) || ",
+  "new": "len(want) == 0 || ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestSignatureMadeBySSHKeygen"
+ },
+ {
+  "name": "signature_purpose_unchecked",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": " || string(fields[1]) != approvalNamespace",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestSignatureMadeBySSHKeygen"
+ },
+ {
+  "name": "approval_life_unbounded",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": " || a.ExpiresAt.Sub(a.CreatedAt) > approvalLife",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestApprovalIsBoundedAndComplete"
+ },
+ {
+  "name": "operator_file_unreadable",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "json:\"by\"",
+  "new": "json:\"closed_by\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestTheOperatorCommandsFileLoads"
+ },
+ {
+  "name": "jobs_open_alone",
+  "file": "internal/securityrecovery/reapprove.go",
+  "old": "if a.names(recoveryfence.Jobs) && len(a.Scopes) != 4 {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestApprovalIsBoundedAndComplete"
+ },
+ {
+  "name": "plan_keeps_by_default",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "dict(decision='close', name",
+  "new": "dict(decision='keep', name",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_everything_is_set_to_close_until_the_administrator_says_keep"
+ },
+ {
+  "name": "plan_beside_a_serving_edge",
+  "file": "scripts/recovery/reapprove.py",
+  "old": " || fail edge_not_fenced",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_plan_script_refuses_an_edge_that_serves_normally"
+ },
+ {
+  "name": "failed_read_is_a_plan",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if failed or not all(values.get(k) for k in ('plan', 'register')):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_an_unread_ledger_is_not_an_empty_plan"
+ },
+ {
+  "name": "plan_names_another_journal",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "return held['state'], ",
+  "new": "return held['register'], ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_plan_names_the_state_of_its_journal"
+ },
+ {
+  "name": "plan_without_a_journal",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "-c 'cat /j/register.json' 2>/dev/null | base64 | tr -d '\\n') || fail journal_missing",
+  "new": "-c 'cat /j/register.json' 2>/dev/null | base64 | tr -d '\\n')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_plan_script_refuses_an_edge_that_serves_normally"
+ },
+ {
+  "name": "undecided_item_signed",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if item['decision'] not in ('keep', 'close'):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_a_decision_is_needed_for_every_item"
+ },
+ {
+  "name": "unclosable_item_signed",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if item['decision'] == 'close' and item['by'] is None:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_an_item_nobody_can_close_is_refused_before_signing"
+ },
+ {
+  "name": "any_key_signs",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "if checked.returncode:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_only_the_approvers_key_signs"
+ },
+ {
+  "name": "names_are_signed",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "FIELDS = ('schema', ",
+  "new": "FIELDS = ('name', 'schema', ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_signed_text_is_what_the_edge_reads"
+ },
+ {
+  "name": "plan_readable_by_others",
+  "file": "scripts/recovery/reapprove.py",
+  "old": "path.chmod(0o600)",
+  "new": "path.chmod(0o644)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_command_writes_a_private_file_and_prints_no_signature"
+ },
+ {
+  "name": "damaged_approval_placed",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "[ \"$placed\" = \"$sent\" ] || fail place\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_approval_reaches_the_edges_volume_before_the_start_that_names_it"
+ },
+ {
+  "name": "edge_without_the_setting_accepted",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "edge_has_approval=values.get('edge_approval') == APPROVAL_FILE",
+  "new": "edge_has_approval=True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_journal_edge_and_scope_checks"
+ },
+ {
+  "name": "approved_start_without_a_file",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "(args.mode == 'approved') != (args.approval is not None)",
+  "new": "False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_cli_refuses_without_the_confirmation_and_names"
+ },
+ {
+  "name": "reapproval_mode_unchecked",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and set(map(tuple, r_scopes['modes'].values())) == {('reapproval',)}",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "reapproval_closed_nothing",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and signed.get('closed', 0) >= 1",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "reapproval_answers_unchecked",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": "and not r_bad and",
+  "new": "and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "variant_a_from_another_copy",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and again.get('backup') == restore['backup']",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "drill_accepts_a_missing_item",
+  "file": "scripts/recovery/isolated_drill.py",
+  "old": "ended <= listed and (world.area, world.leaver.subject) in listed",
+  "new": "listed",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_the_drill_closes_exactly_what_was_lost_and_keeps_the_rest"
+ },
+ {
+  "name": "hourly_copy_carries_the_register",
+  "file": "scripts/deploy/operate.py",
+  "old": "    if not name.endswith('.jsonl'):",
+  "new": "    if not name.endswith(('.jsonl', 'register.json')):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_backup_uploads_dump_last_trims_torn_line_and_prunes_by_hourly_and_daily"
+ },
+ {
+  "name": "hourly_copy_without_the_lock",
+  "file": "scripts/deploy/operate.py",
+  "old": "fcntl.flock(held, fcntl.LOCK_SH)\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_backup_uploads_dump_last_trims_torn_line_and_prunes_by_hourly_and_daily"
+ },
+ {
+  "name": "any_copy_is_whole",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "[ \"$(cat /j/aside 2>/dev/null)\" = \"$1\" ] && ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_only_the_last_copy_taken_aside_comes_back_as_the_whole_history"
+ },
+ {
+  "name": "copy_whole_beside_newer_changes",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "[ -z \"$(find /j -name \"*.jsonl\")\" ] && ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_only_the_last_copy_taken_aside_comes_back_as_the_whole_history"
+ },
+ {
+  "name": "copy_whole_after_a_lost_change",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "&& { [ ! -e /j/register.json ] || grep -q \"\\\"changes\\\":0,\" /j/register.json; }",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_only_the_last_copy_taken_aside_comes_back_as_the_whole_history"
+ },
+ {
+  "name": "older_copy_keeps_its_register",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "else without=\"--exclude ./register.json\"; fi",
+  "new": "else without=; fi",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_only_the_last_copy_taken_aside_comes_back_as_the_whole_history"
+ },
+ {
+  "name": "retire_judges_the_register",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "files = lambda: sorted(n for n in os.listdir(journal) if n.endswith('.jsonl'))",
+  "new": "files = lambda: sorted(os.listdir(journal))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_retire_moves_only_unverifiable_genesis_files_and_keeps_them"
+ },
+ {
+  "name": "variant_a_without_the_whole_journal",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and steps['journal-back'].get('whole') == 'yes'",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "approval_before_variant_a",
+  "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+  "old": " and float(signed['requested_at']) > float(steps['edge-fenced-variant-a-repeat']['at'])",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_reapprove",
+   "tests.deploy.test_staging_restore",
+   "tests.deploy.test_p15_recovery_record",
+   "tests.deploy.test_operate.BackupSchedule"
+  ],
+  "expect": "test_each_defect_fails_its_own_gate"
+ }
+]

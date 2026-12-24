@@ -1,5 +1,6 @@
 """P15-T020's judges (scripts/deploy/edge_drill.py): each finding is raised by its own defect and not by a correct answer."""
 import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -78,6 +79,14 @@ class Judges(unittest.TestCase):
         self.assertEqual(d.immutable_asset(docs, HOST), '/assets/' + 'a' * 64 + '/styles/streets.json')
         docs['bootstrap'] = (meta(404), docs['bootstrap'][1])
         self.assertIsNone(d.immutable_asset(docs, HOST))
+
+    def test_the_asset_address_and_file_list_name_one_asset(self):
+        # The live bootstrap's shape since the all-India release: an address without a file, and the files beside it.
+        def docs(address):
+            body = json.dumps({'assets': {'asset_url': address, 'files': {'styles/x.json': {}, 'ATTRIBUTION.txt': {}}}}).encode()
+            return {'bootstrap': (meta(200), body), 'capabilities': (meta(200), b'{}'), 'index': (meta(200), b'')}
+        self.assertEqual(d.immutable_asset(docs(f'https://{HOST}/assets/' + 'b' * 64), HOST), '/assets/' + 'b' * 64 + '/ATTRIBUTION.txt')
+        self.assertIsNone(d.immutable_asset(docs('https://cdn.example/assets/' + 'b' * 64), HOST))
 
 
 if __name__ == '__main__':

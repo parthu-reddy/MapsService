@@ -25,7 +25,7 @@ def main():
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),MAPS_IDENTITY_FIXTURE=str(runtime/'fixture.json'))
     names={k:'maps-controls-'+k+'-'+secrets.token_hex(5) for k in ['provider','database']};started=[]
     files=[Path(__file__),ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'scripts/implementation/identity_fixture.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/identity/toolchain.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/contracts/permissions.v1.json',ROOT/'config/contracts/controls.v1.json',ROOT/'docs/development/MUTATION-CONTROLS.md']
-    for folder in ['internal/access','internal/identity','internal/delivery','internal/platform/httpapi','internal/platform/server','internal/edge','internal/platform/database']:
+    for folder in ['internal/access','internal/identity','internal/delivery','internal/platform/httpapi','internal/platform/server','internal/edge','internal/platform/database','internal/securityjournal','internal/securityrecovery']:
         files += [p for p in (ROOT/folder).rglob('*') if p.suffix in ['.go','.sql']]
     originals={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in files},scope='W04 actual Keycloak/HTTPS BFF sessions and least-privilege PostGIS mutation transactions: lost response, concurrent retries, current-grant replay, atomic redacted audit/outbox, CSRF/CORS/body bounds and at-least-once local sink dispatch. Synthetic domain fixture, no rendered journey, real external delivery, source admission or active release.',production_ready=False)
@@ -65,7 +65,7 @@ def main():
         call('database-ready',['docker','exec',names['database'],'pg_isready','-U','maps_bootstrap','-d','maps'])
         call('native',[go,'test','-race','-tags','integration','-run','^TestNativeMutationControls$','-count=1','-v','./internal/identity','-timeout','165s'],timeout=180)
         report['cases_passed']=[line.split('TestNativeMutationControls/')[1].split(' (')[0] for line in (run/'native.stdout').read_text().splitlines() if line.startswith('    --- PASS: TestNativeMutationControls/')]
-        if len(report['cases_passed'])!=11:raise ValueError('incomplete case inventory')
+        if len(report['cases_passed'])!=12:raise ValueError('incomplete case inventory')
         for key in names:call(key+'-stats',['docker','stats','--no-stream','--format','{{json .}}',names[key]])
         after,_=call('resources-after',['docker','ps','--all','--quiet','--no-trunc'])
         if not set(before.splitlines())<=set(after.splitlines()):raise ValueError('unrelated resource disappeared')

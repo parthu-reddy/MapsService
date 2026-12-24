@@ -23,6 +23,8 @@ martin_restarts_before=0
 writers_stopped_at=101.0
 dropped_at=102.0
 restored_at=140.0
+sessions_left=0 worker_credentials_left=0
+invalidated_at=141.0
 schema_version=57
 edge_running=0
 martin_restarts_after=0
@@ -32,7 +34,8 @@ finished_at=150.0
 
 def rendered():
     return sr.render(sr.RESTORE_SCRIPT, compose='C', backups='/b', name='maps-20261217T170000Z.dump', writers='edge spatial routing',
-                     data_writers='spatial routing', version='SELECT 1')
+                     data_writers='spatial routing', version='SELECT 1',
+                     invalidate=sr.INVALIDATE_SQL, left=sr.LEFT_SQL)
 
 
 class RestoreScript(unittest.TestCase):
@@ -43,6 +46,15 @@ class RestoreScript(unittest.TestCase):
                                            'DROP DATABASE IF EXISTS maps WITH (FORCE)', 'pg_restore', 'up --detach --no-deps --no-recreate')]
         self.assertEqual(order, sorted(order))
         self.assertIn('--create --exit-on-error', script)
+
+    def test_restored_sessions_and_worker_credentials_end_before_any_service_starts(self):
+        script = rendered()
+        order = [script.index(s) for s in ('pg_restore', 'DELETE FROM platform.browser_identity_relays', 'SET revoked=true',
+                                           'fail invalidate_credentials', 'up --detach --no-deps --no-recreate')]
+        self.assertEqual(order, sorted(order))
+        name = 'maps-20261217T170000Z.dump'
+        for left in ('sessions_left=1 worker_credentials_left=0', 'sessions_left=0 worker_credentials_left=1', ''):
+            self.assertFalse(sr.restore_checks(GOOD.replace('sessions_left=0 worker_credentials_left=0', left), name)['old_credentials_ended'])
 
     def test_the_edge_is_never_started_by_the_restore(self):
         script = rendered()
@@ -59,6 +71,34 @@ class RestoreScript(unittest.TestCase):
             self.assertIn('$($C ps -q database)', script)
             self.assertNotIn('ps -aq edge)', script)
 
+    def test_only_the_last_copy_taken_aside_comes_back_as_the_whole_history(self):
+        import os, subprocess, tempfile
+        def case(marker='journal-aside-2.tar', name='journal-aside-2.tar', since={}):
+            with tempfile.TemporaryDirectory() as tmp:
+                j, b, copy = Path(tmp, 'j'), Path(tmp, 'b'), Path(tmp, 'copy')
+                for d in (j, b, copy):
+                    d.mkdir()
+                (copy/'register.json').write_text('{"changes":3,"lost":[]}'); (copy/'edge-1.jsonl').write_text('changes')
+                subprocess.run(['tar', '-C', str(copy), '-cf', str(b/name), '.'], check=True)
+                for n, text in {**({'aside': marker+'\n'} if marker else {}), **since}.items():
+                    (j/n).write_text(text)
+                script = sr.JOURNAL_BACK_SH.replace('/j', str(j)).replace('/b/', f'{b}/')
+                out = subprocess.run(['sh', '-c', script, 'sh', name], capture_output=True, text=True, check=True).stdout
+                return out.strip(), sorted(os.listdir(j))
+        whole, not_whole = ('whole=yes', ['edge-1.jsonl', 'register.json']), ('whole=no', ['edge-1.jsonl'])
+        fresh = {'register.json': '{"schema_version":1,"changes":0,"lost":[]}'}
+        self.assertEqual(case(), whole)
+        self.assertEqual(case(since=fresh), whole)  # the edge started fenced meanwhile and recorded nothing
+        self.assertEqual(case(marker=None), not_whole)  # a new host, or a copy put back before
+        self.assertEqual(case(marker='journal-aside-3.tar'), not_whole)  # taken aside again since
+        self.assertEqual(case(name='journal-2.tar'), not_whole)  # an hourly copy
+        self.assertEqual(case(since={**fresh, 'edge-4.jsonl': 'newer'}), not_whole)
+        self.assertEqual(case(since={'register.json': '{"schema_version":1,"changes":1,"lost":["edge-4"]}'}), not_whole)
+        # A copy that does not unpack fails the step and leaves no register.
+        self.assertIn("-c '" + sr.JOURNAL_BACK_SH, sr.JOURNAL_BACK_SCRIPT)
+        self.assertNotIn("'", sr.JOURNAL_BACK_SH)
+        self.assertLess(sr.JOURNAL_ASIDE_SCRIPT.index('find /j -mindepth 1 -delete'), sr.JOURNAL_ASIDE_SCRIPT.index('echo $name > /j/aside'))
+
     def test_retire_moves_only_unverifiable_genesis_files_and_keeps_them(self):
         import hashlib, hmac, subprocess, tempfile
         def line(key, instance, n, kind, entry=None):
@@ -74,12 +114,13 @@ class RestoreScript(unittest.TestCase):
             j, dest = Path(tmp, 'j'), Path(tmp, 'b', 'journal-retired-20261218T110000Z')
             j.mkdir(); dest.parent.mkdir(); Path(tmp, 'key').write_bytes(new)
             (j/'aaaa.jsonl').write_bytes(line(old, 'aaaa', 1, 'genesis'))
+            (j/'register.json').write_text('{}')  # not a file of changes: never moved
             (j/'bbbb.jsonl').write_bytes(line(new, 'bbbb', 1, 'genesis') + line(new, 'bbbb', 2, 'mutation', {'k': 1}))
             run = lambda: subprocess.run([sys.executable, '-c', sr.RETIRE_PY, str(j), str(Path(tmp, 'key')), str(dest)],
                                          capture_output=True, text=True, check=True).stdout
             out = run()
             self.assertEqual(sr.retire_checks(out), {'no_failed_stage': True, 'retired_kept': True, 'remaining_verify': True})
-            self.assertEqual(sorted(p.name for p in j.iterdir()), ['bbbb.jsonl'])
+            self.assertEqual(sorted(p.name for p in j.iterdir()), ['bbbb.jsonl', 'register.json'])
             self.assertEqual((dest/'aaaa.jsonl').read_bytes(), line(old, 'aaaa', 1, 'genesis'))
             self.assertIn('aaaa.jsonl', (dest/'SHA256SUMS').read_text())
             # An unverifiable file that holds a mutation is never moved, and nothing else moves with it.
@@ -88,7 +129,7 @@ class RestoreScript(unittest.TestCase):
             out = run()
             self.assertIn('failed:mutation_unverified', out)
             self.assertFalse(sr.retire_checks(out)['no_failed_stage'])
-            self.assertEqual(sorted(p.name for p in j.iterdir()), ['bbbb.jsonl', 'cccc.jsonl', 'dddd.jsonl'])
+            self.assertEqual(sorted(p.name for p in j.iterdir()), ['bbbb.jsonl', 'cccc.jsonl', 'dddd.jsonl', 'register.json'])
 
     def test_unrendered_placeholders_are_refused(self):
         with self.assertRaisesRegex(ValueError, '__NAME__'):
@@ -108,18 +149,25 @@ class RestoreScript(unittest.TestCase):
 
     def test_journal_edge_and_scope_checks(self):
         sha = 'b' * 64
-        self.assertEqual(set(sr.journal_checks(f'journal=journal-20261217T170000Z.tar sha256={sha}\njournal_files_left=0\n', 'aside').values()), {True})
+        self.assertEqual(set(sr.journal_checks(f'journal=journal-aside-20261217T170000Z.tar sha256={sha}\njournal_files_left=0\n', 'aside').values()), {True})
         self.assertFalse(sr.journal_checks(f'journal=journal-20261217T170000Z.tar sha256={sha}\njournal_files_left=2\n', 'aside')['volume_emptied'])
-        self.assertFalse(sr.journal_checks(f'journal=journal-20261217T170000Z.tar sha256={sha}\njournal_files=0\n', 'back')['journal_restored'])
+        for whole, files, ok in (('yes', 2, True), ('yes', 0, False), ('no', 1, True), ('no', 0, True), ('', 2, False)):
+            text = f'journal=journal-20261217T170000Z.tar sha256={sha}\nwhole={whole}\njournal_files={files}\n'
+            self.assertIs(sr.journal_checks(text, 'back')['journal_restored'], ok, text)
         self.assertTrue(sr.edge_checks('edge_mode=fenced\nedge_started_at=1\n', 'fenced')['edge_mode'])
         self.assertFalse(sr.edge_checks('edge_mode=\nedge_started_at=1\n', 'fenced')['edge_mode'])
         self.assertTrue(sr.edge_checks('edge_mode=\nedge_started_at=1\n', 'normal')['edge_mode'])
         self.assertFalse(sr.edge_checks('edge_started_at=1\n', 'normal')['edge_mode'])
-        events = ''.join('event=' + json.dumps(dict(msg='recovery_scope_opened', scope=s, time='2026-12-17T17:00:0%dZ' % i)) + '\n'
+        approved = f'edge_mode=fenced\nedge_approval={sr.APPROVAL_FILE}\nedge_started_at=1\n'
+        self.assertEqual(set(sr.edge_checks(approved, 'approved').values()), {True})
+        self.assertFalse(sr.edge_checks(approved.replace(sr.APPROVAL_FILE, ''), 'approved')['edge_has_approval'])
+        self.assertFalse(sr.edge_checks(approved.replace('=fenced', '='), 'approved')['edge_mode'])
+        events = ''.join('event=' + json.dumps(dict(msg='recovery_scope_opened', scope=s, mode='reapproval', time='2026-12-17T17:00:0%dZ' % i)) + '\n'
                          for i, s in enumerate(('areas', 'jobs', 'roads', 'controls')))
         failed = 'event=' + json.dumps(dict(msg='recovery_reconcile_failed', scope='areas', error_kind='journal_coverage')) + '\n'
         summary = sr.scope_summary(failed + events + 'logs_read=yes\n')
         self.assertTrue(summary['all_opened'] and summary['logs_read'])
+        self.assertEqual(summary['modes'], {s: ['reapproval'] for s in ('areas', 'jobs', 'roads', 'controls')})
         self.assertEqual(summary['failure_kinds'], {'areas': ['journal_coverage']})
         self.assertTrue(sr.scope_summary(failed + 'logs_read=yes\n')['none_opened'])
         three = ''.join(events.splitlines(keepends=True)[:3])
@@ -128,7 +176,7 @@ class RestoreScript(unittest.TestCase):
 
     def test_the_scope_script_prints_only_fixed_fields(self):
         script = sr.render(sr.SCOPES_SCRIPT, compose='C', since=1)
-        self.assertIn('(stage|scope|attempt|elapsed_ms|error_kind)', script)
+        self.assertIn('(stage|mode|scope|attempt|elapsed_ms|error_kind)', script)
         self.assertNotIn('operation', script.split('fields = ')[1].split('\n')[0])
 
     def test_cli_refuses_without_the_confirmation_and_names(self):
@@ -136,6 +184,8 @@ class RestoreScript(unittest.TestCase):
                      ['restore', 'latest', '--confirm', sr.CONFIRM, '20261217T170000Z'],
                      ['journal', 'back', 'journal.tar', '20261217T170000Z'],
                      ['events', 'not-a-uuid', 'once', '20261217T170000Z'],
+                     ['edge', 'approved', 'variant-b', '20261217T170000Z'],
+                     ['edge', 'fenced', 'variant-b', '20261217T170000Z', '--approval', 'x'],
                      ['edge', 'fenced', 'variant-b', 'today']):
             with self.subTest(argv=argv), self.assertRaises(SystemExit):
                 sr.parse(argv)
@@ -143,8 +193,8 @@ class RestoreScript(unittest.TestCase):
                          'maps-20261217T170000Z.dump')
 
     def test_every_recorded_step_can_be_written_by_the_cli(self):
-        steps = {'incident', 'restore', 'journal-aside', 'journal-back'}
-        steps |= {f'edge-{m}-{l}' for m in ('stop', 'fenced', 'normal') for l in sr.SCOPE_LABELS + ('normal',)}
+        steps = {'incident', 'restore', 'restore-again', 'journal-aside', 'journal-aside-again', 'journal-back'}
+        steps |= {f'edge-{m}-{l}' for m in ('stop', 'fenced', 'approved', 'normal') for l in sr.SCOPE_LABELS + ('normal',)}
         steps |= {f'scopes-{l}' for l in sr.SCOPE_LABELS} | {'events-once', 'events-repeat'}
         steps |= {f'probe-{c}-{l}' for c in ('seed', 'revoke', 'matrix') for l in sr.PROBE_LABELS}
         self.assertEqual(set(record.REQUIRED) - steps, set())

@@ -191,7 +191,16 @@ def drill(client, host):
 
 
 def immutable_asset(docs, host):
-    """The first content-addressed /assets/<64 hex>/ path the bootstrap or capabilities document names."""
+    """A content-addressed /assets/<64 hex>/ file the bootstrap names: its asset address and one file of its list, or a
+    full path in any document."""
+    meta, body = docs['bootstrap']
+    try:
+        assets = json.loads(body)['assets'] if meta['status'] == 200 else {}
+        parsed = urllib.parse.urlsplit(assets['asset_url'])
+        if parsed.hostname == host and re.fullmatch(r'/assets/[0-9a-f]{64}', parsed.path) and assets['files']:
+            return f"{parsed.path}/{urllib.parse.quote(sorted(assets['files'])[0])}"
+    except (ValueError, KeyError, TypeError):
+        pass
     for name in ('bootstrap', 'capabilities', 'index'):
         meta, body = docs[name]
         match = re.search(r'(?:https://' + re.escape(host) + r')?(/assets/[0-9a-f]{64}/[A-Za-z0-9_./-]+)', body.decode('utf-8', 'replace'))

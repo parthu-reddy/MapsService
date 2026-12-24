@@ -1,0 +1,53 @@
+# Handover: approval when the security history is lost (P15-T031 step 5)
+
+24 December 2026, branch `claude/recovery-drills-466f27`, not pushed. **The step passed its isolated drill on two edges**, last with the rules
+of 24 December, 10:35 IST. The ledger (`CURRENT-LEDGER.json`) is unchanged: its owner has not accepted P15-T031 and XC-T020 and reviews them again. Results of the other procedures: [overnight-20261224.md](overnight-20261224.md).
+
+## State
+
+| Part | Where | Checked how |
+|---|---|---|
+| Edge: signature, exact ledger, complete list, closing; the journal's register, its gaps and the end of an approval | `internal/securityrecovery/reapprove.go`, `internal/securityjournal` | Unit tests, each rule's test seen failing without it. Database case in a clean run, 12 of 12; drill |
+| Plan and sign | `scripts/recovery/reapprove.py` | Unit tests with throwaway keys; its SQL in the drill |
+| Start with the approval | `scripts/recovery/staging_restore.py edge approved` | Stand-ins for docker and Compose; two real edges in the drill. Never on the server |
+| Drill, Variant B with the approval | `scripts/recovery/isolated_drill.py` (`reapproval`) | Passed, run 20261224T045330Z |
+| Recorder gate | `record.py`, `variant_b_administrator_reapproval` | Unit tests with a failing case for each condition; four planted faults caught |
+| Guide, pitfall | `docs/development/RECOVERY-SECURITY-FENCE.md`, CP-158 | |
+
+`fence` does, in this order: restore T0; no journal, everything closed; Variant A with the journal put back; T0 restored again, the file with
+the changes removed and the same containers restarted, closed; a list with one account missing, still closed; the full list on both edges;
+a restart without the approval; normal mode. The approval comes after Variant A because its closures are newer than the copy that
+`journal back` returns. The live order in [Phase 3](Phase3_SecurityRestore/plan.md) and `record.py` follow this.
+
+`rebuild` loses everything, with an hourly backup from before three acknowledged changes: closed, then opened by the approval.
+
+## Docker work: done
+
+24 December, one at a time, nothing pulled: `make controls-test` (20261224T045043Z), `fence` (20261224T045330Z) and `rebuild` (20261224T050026Z). `rebuild` needed two fixes
+to the drill itself. The stack, its volumes and networks are removed. Results by original assertion are in
+[overnight-20261224.md](overnight-20261224.md).
+
+## What needs the user
+
+- **Their public key** in `config/operator/recovery-approver.pub`: one `ssh-ed25519` line. Only the user makes and holds the private key.
+  Nothing but a run on the live server needs it; the drill uses a throwaway key.
+- **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge with this code must be shipped first.
+- R5 (a publisher and a routing-control account on staging) for the full original scope on the server; R2, R3 and R10 for P15-T011.
+- The origin-certificate swap (R9), the expiry alert (R8) and the retention policy (P15-T008).
+- **Control withdrawal in P15-T031:** a product route for it, or a decision that it is out of scope.
+
+## Before the live run
+
+- Ship the edge first, and take T0 after that. The new edge begins the journal's register, and the journal covers changes from then on.
+  Backups from before it can only be reopened with an approval.
+
+## Limits to know
+
+- An approval ends with the next loss of history or the next approval. Then plan and sign again. The plan needs one fenced start first.
+- Reopen all four scopes before a normal start. Work done in a scope that is still closed is not covered by the approval.
+- Files and register rolled back together by something other than these tools cannot be seen from the files. Only a copy off the host shows it.
+- A loss stays on record until an approval, or until the last copy taken aside is put back with nothing recorded since (`whole=yes`).
+- After the loss of the host the approval is always needed: the backup cannot hold what was acknowledged after it.
+- An open item that no current account may close (its owner lost the role, or it is not a note) cannot be closed by the edge.
+  `sign` refuses it. Correct the account, or keep the item.
+- The signed file stays in the edge's settings volume after use. Only a start with `edge approved` reads it, and it expires after four hours.

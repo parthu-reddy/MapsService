@@ -255,27 +255,19 @@ ls -1t "$dir"/maps-*.dump | tail -n +2 | while read -r old; do rm -f "$old" "$ol
 echo "backup=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
 """
 
-# One backup: the database dump and, taken after it, the security journal, so the journal always covers every revocation
-# the dump is missing. Run by hand (`stack.py backup`) and hourly by BACKUP_TIMER; both run these exact bytes.
-BACKUP_SCRIPT = r"""set -euo pipefail
-umask 077
-C="__COMPOSE__"
-dir=__BACKUPS__; install -d -m 0700 "$dir"
-# staging_restore.py holds this lock while it replaces the database: a half-restored database is never backed up.
-exec 9>"$dir/.backup.lock"; flock -w 600 9 || { echo backup_lock_timeout >&2; exit 3; }
-work=$(mktemp -d "$dir/.upload.XXXXXX"); trap 'rm -rf "$work"' EXIT
-stamp=$(date -u +%Y%m%dT%H%M%SZ); dump=maps-$stamp.dump; journal=journal-$stamp.tar
-$C exec -T database pg_dump -U maps_bootstrap -d maps -Fc </dev/null > "$work/$dump"
-# The edge may be appending. Its loader refuses the whole history over one line without a newline, and a line is only
-# acknowledged once it is complete on disk, so an unfinished last line is left out.
-python3 - "$(docker volume inspect --format '{{.Mountpoint}}' __VOLUME__)" "$work/journal" <<'PY'
+# The hourly copy of the security journal: every file of recorded changes, at one moment, with whole lines only. Changes
+# acknowledged after that moment are not in it, so it leaves the register out: put back, it reads as history with a loss
+# (docs/development/RECOVERY-SECURITY-FENCE.md) until an administrator approves. Every change holds the folder's lock.
+JOURNAL_COPY_PY = r"""import fcntl
 import os
 import sys
 
 source, copy = sys.argv[1:3]
 os.mkdir(copy)
-kept = 0
-for name in sorted(os.listdir(source)):
+held = os.open(source, os.O_RDONLY)
+fcntl.flock(held, fcntl.LOCK_SH)
+names = sorted(os.listdir(source))
+for name in names:
     path = os.path.join(source, name)
     if not name.endswith('.jsonl'):
         continue
@@ -290,13 +282,27 @@ for name in sorted(os.listdir(source)):
     found = os.stat(path)
     os.chown(target, found.st_uid, found.st_gid)
     os.chmod(target, found.st_mode & 0o7777)
-    kept += 1
 found = os.stat(source)
 os.chown(copy, found.st_uid, found.st_gid)
 os.chmod(copy, found.st_mode & 0o7777)
-if not kept:
+if 'register.json' not in names and not os.listdir(copy):
     sys.exit('security_journal_empty')
-PY
+"""
+
+# One backup: the database dump and, taken after it, the security journal. The journal covers the revocations the dump is
+# missing up to its own copy, and none after that. Run by hand (`stack.py backup`) and hourly by BACKUP_TIMER; both run these exact bytes.
+BACKUP_SCRIPT = r"""set -euo pipefail
+umask 077
+C="__COMPOSE__"
+dir=__BACKUPS__; install -d -m 0700 "$dir"
+# staging_restore.py holds this lock while it replaces the database: a half-restored database is never backed up.
+exec 9>"$dir/.backup.lock"; flock -w 600 9 || { echo backup_lock_timeout >&2; exit 3; }
+work=$(mktemp -d "$dir/.upload.XXXXXX"); trap 'rm -rf "$work"' EXIT
+stamp=$(date -u +%Y%m%dT%H%M%SZ); dump=maps-$stamp.dump; journal=journal-$stamp.tar
+$C exec -T database pg_dump -U maps_bootstrap -d maps -Fc </dev/null > "$work/$dump"
+# A crash can leave an unfinished last line. A change is only acknowledged once its line is complete on disk, so that is left out.
+python3 - "$(docker volume inspect --format '{{.Mountpoint}}' __VOLUME__)" "$work/journal" <<'PY'
+""" + JOURNAL_COPY_PY + r"""PY
 tar -C "$work/journal" --numeric-owner -cpf "$work/$journal" .
 for f in "$dump" "$journal"; do (cd "$work" && sha256sum "$f" > "$f.sha256"); done
 bucket="--auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__"
