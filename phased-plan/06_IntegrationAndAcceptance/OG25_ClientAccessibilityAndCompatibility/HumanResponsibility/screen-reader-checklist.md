@@ -26,8 +26,8 @@ For each step mark pass, or write down exactly what was read.
 ## Automated VoiceOver journeys
 
 Steps 1, 4, 5, 6, 7 and 8 (without the control-by-control walk) are also written as four journeys for the real Safari and
-Chrome: `tests/e2e/voiceover`, run by `scripts/compatibility/voiceover.py`. **They have not been run yet, and they look for the old page's
-search field name, so correct them before a run.** They save what
+Chrome: `tests/e2e/voiceover`, run by `scripts/compatibility/voiceover.py`. **They have not been run yet.** On
+25 December 2026 their steps were rewritten for the present page, and the silent check passed in Chromium and WebKit. They save what
 VoiceOver said; a person still decides once whether that wording makes sense. They replace neither a mark in the table below
 nor row C: NVDA is not tested.
 

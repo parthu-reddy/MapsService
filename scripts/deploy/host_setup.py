@@ -31,6 +31,9 @@ CONTAINERD_CONFIG = '/etc/containerd/config.toml'
 DATA_UNITS = '/etc/systemd/system/{}.service.d/90-maps-data.conf'
 SWAP_SYSCTL = '/etc/sysctl.d/90-maps-swap.conf'
 JOURNALD = '/etc/systemd/journald.conf.d/90-maps.conf'
+# No crash report or memory image is kept: it can hold private data (docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md, section 2).
+# Stopping Ubuntu's reporter (apport) alone would leave the pattern `core`, and a crash would then write a file where the program runs.
+CRASH_SYSCTL, CRASH_PATTERN, APPORT = '/etc/sysctl.d/99-maps-no-crash-dumps.conf', '|/bin/false', '/etc/default/apport'
 # Oracle's image rules (kept byte-for-byte except the trailing FORWARD REJECT, which breaks Docker after a reload).
 ORACLE_COMMENT = ('See the Oracle-Provided Images section in the Oracle Cloud Infrastructure documentation for security '
                   'impact of modifying or removing this rule')
@@ -220,7 +223,11 @@ grep -qE '^{SWAPFILE}\\s' /etc/fstab || {{ echo '{SWAPFILE} none swap sw 0 0' >>
 if put {SWAP_SYSCTL} 0644 {b64(swap_sysctl(config))}; then sysctl -q -p {SWAP_SYSCTL}; echo changed=swappiness; fi
 # 7. journald
 if put {JOURNALD} 0644 {b64(journald_conf(config))}; then systemctl restart systemd-journald; echo changed=journald; fi
-# 8. layout: compose reads ${{MAPS_RUNTIME_DIR}}/private and ${{MAPS_REPO_ROOT}}/deploy (deploy/compose.production.json)
+# 8. no crash reports
+if put {APPORT} 0644 {b64('enabled=0' + chr(10))}; then systemctl disable --now apport >/dev/null 2>&1 || true; echo changed=apport_off; fi
+put {CRASH_SYSCTL} 0644 {b64('kernel.core_pattern=' + CRASH_PATTERN + chr(10))} || true
+[ "$(cat /proc/sys/kernel/core_pattern)" = '{CRASH_PATTERN}' ] || {{ sysctl -q -p {CRASH_SYSCTL}; echo changed=core_pattern; }}
+# 9. layout: compose reads ${{MAPS_RUNTIME_DIR}}/private and ${{MAPS_REPO_ROOT}}/deploy (deploy/compose.production.json)
 for d in runtime repo backups; do [ -d {root}/$d ] || {{ install -d -o root -g root -m 0755 {root}/$d; echo changed=layout_$d; }}; done
 [ -d {root}/runtime/private ] || {{ install -d -o root -g root -m 0700 {root}/runtime/private; echo changed=layout_private; }}
 [ "$(stat -c %a:%U:%G {root}/runtime/private)" = 700:root:root ] || {{ chown root:root {root}/runtime/private; chmod 0700 {root}/runtime/private; echo changed=private_mode; }}
@@ -255,6 +262,8 @@ kv ipv6_global "$(ip -6 -o addr show scope global | wc -l)"
 kv private_mode "$(stat -c %a:%U:%G /opt/maps/runtime/private 2>/dev/null || echo none)"
 kv layout_dirs "$(for d in runtime repo backups; do [ -d /opt/maps/$d ] && printf '%s,' $d; done; [ -e /opt/maps/private ] && printf stray-private,)"
 kv journald_max "$(systemd-analyze cat-config systemd/journald.conf 2>/dev/null | awk -F= '/^SystemMaxUse=/{v=$2} END{print v}')"
+kv core_pattern "$(cat /proc/sys/kernel/core_pattern)"
+kv apport "$(grep -E '^ *enabled *=' /etc/default/apport 2>/dev/null | tail -1 | tr -d ' ')"
 kv boot_id "$(cat /proc/sys/kernel/random/boot_id)"
 '''
 
@@ -324,6 +333,7 @@ def checks(config, allowed_cidrs, facts, network):
         'no_global_ipv6': facts.get('ipv6_global') == '0',
         'layout': facts.get('private_mode') == '700:root:root' and facts.get('layout_dirs') == 'runtime,repo,backups,',
         'journald': facts.get('journald_max') == config['journald_system_max_use'],
+        'no_crash_reports': facts.get('core_pattern') == CRASH_PATTERN and facts.get('apport') == 'enabled=0',
         'container_network': network.get('inter_container') == 'ok' and network.get('egress') == 'ok',
     }
 

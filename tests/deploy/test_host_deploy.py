@@ -38,7 +38,7 @@ def healthy_facts(config=CONFIG, cidrs=CIDRS):
         'input': b('-P INPUT ACCEPT\n' + '\n'.join(host_setup.INPUT_RULES)), 'rules_v4': b(host_setup.rules_v4(config, list(cidrs))),
         'default_interface': config['external_interface'], 'ipv6_global': '0', 'private_mode': '700:root:root',
         'layout_dirs': 'runtime,repo,backups,',
-        'journald_max': config['journald_system_max_use'],
+        'journald_max': config['journald_system_max_use'], 'core_pattern': '|/bin/false', 'apport': 'enabled=0',
     }
 
 
@@ -49,7 +49,7 @@ class HostChecks(unittest.TestCase):
     def test_converged_host_passes_every_check(self):
         results = host_setup.checks(CONFIG, CIDRS, healthy_facts(), NETWORK_OK)
         self.assertEqual([name for name, ok in results.items() if not ok], [])
-        self.assertEqual(len(results), 18)  # keytool left with the stand-in identity's trust store (Phase 10)
+        self.assertEqual(len(results), 19)  # keytool left with the stand-in identity's trust store (Phase 10)
 
     def test_each_defect_fails_its_named_check(self):
         oracle_forward = b('-P FORWARD ACCEPT\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j REJECT --reject-with icmp-host-prohibited\n')
@@ -70,6 +70,10 @@ class HostChecks(unittest.TestCase):
             'layout': {'private_mode': '755:root:root'},
             'layout ': {'layout_dirs': 'runtime,repo,backups,stray-private,'},
             'journald': {'journald_max': ''},
+            'no_crash_reports': {'core_pattern': '|/usr/share/apport/apport -p%p'},
+            'no_crash_reports ': {'core_pattern': 'core'},
+            'no_crash_reports  ': {'apport': 'enabled=1'},
+            'no_crash_reports   ': {'apport': ''},
         }
         for name, change in defects.items():
             with self.subTest(name):
