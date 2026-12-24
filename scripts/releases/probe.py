@@ -150,9 +150,8 @@ def main():
             call('collector-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',collector])
             if '--- PASS: TestNativePhysicalCollection (' not in (run/'native-physical-collector.stdout').read_text():raise ValueError('physical collector procedure inventory missing')
             report['native_collector_passed']=True
-        schema=runtime/'schema';schema.mkdir()
-        for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
-        call('schema-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+        # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+        schema=ROOT/'apps/web'
         call('schema',['node','scripts/releases/check-schema.mjs',str(run/'native/manifest.json'),str(schema/'package.json')])
         report['runtime_directory']=str(runtime.relative_to(ROOT))
         call('database-stop',base+['stop','database'])

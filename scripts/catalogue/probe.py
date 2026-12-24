@@ -7,7 +7,6 @@ import json
 import os
 import secrets
 import subprocess
-import shutil
 import sys
 import argparse
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts/dev'))
@@ -147,9 +146,8 @@ def main():
             if '--- PASS: TestNativeCatalogue/ActualNativeEngineDispatchAndCompletedRetry (' not in output:
                 raise ValueError('Missing actual native catalogue engine inventory')
             report['integration_cases_passed'].append('ActualNativeEngineDispatchAndCompletedRetry')
-        schema=runtime/'schema';schema.mkdir()
-        for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
-        call('schema-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+        # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+        schema=ROOT/'apps/web'
         call('schema',['node','scripts/catalogue/check-schema.mjs',str(run/'native/http.jsonl'),str(schema/'package.json')])
         report['tls_observations']=len((run/'native/http.jsonl').read_text().splitlines())
         report['runtime_directory']=str(runtime.relative_to(ROOT))

@@ -183,9 +183,8 @@ def main():
    if profile.get('status')!='passed' or profile.get('errors'):raise ValueError('metadata profile incomplete')
    report['metadata_profile']=profile;report['cases_passed']=['NativeRepeatedRouteDenseMetadataProfile'];report['scope']='Complete original local native repeated-route dense-metadata diagnostic only; exact Valhalla graph, PostGIS, SQL counts, incremental timing and signed HTTP pagination. No rated load, source admission, Java, deployed capacity or whole-unit acceptance.'
   report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',*(runtime/'coverage').rglob('*')] if p.is_file()}
-  schema=runtime/'schema';schema.mkdir()
-  for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
-  call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
+  # The packages installed from the lock file for the page build; a copy of the lock alone cannot resolve the shared UI package.
+  schema=ROOT/'apps/web'
   call('schema',['node','scripts/directions/check-schema.mjs',str(results/'directions.json'),str(schema/'package.json')]+(['--metadata-profile'] if a.metadata_profile else []))
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
