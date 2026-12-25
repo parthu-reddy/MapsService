@@ -12,7 +12,7 @@ Evidence, report hashes, commands and browsers per check: [signed-in-results.jso
 ## State after the ship of 25 December, 12:49 IST (`bc33b143a`)
 
 The search wait and the boot order (`e042849de`) are live; the shipping session read the new unit file on the server. Nothing of these checks waits for a ship.
-Two things have not been seen on the server: the search wait during a real search restart, and the new order at a real reboot, which needs the user's yes.
+The new order was seen at the approved reboot of 25 December, 13:31 IST (CP-163). The search wait during a real search restart has not been seen on the server yet.
 Where the sections below say "local only", "needs the user's yes" to push or ship, or "blocked", they describe 24 December.
 
 ### Why the map took 10 to 39 s in the journeys after that ship
@@ -48,7 +48,7 @@ Deploy `20261224T200833Z` (01:38 IST), code `220030833`, pins `9f42b7ce0`.
 - **Bengaluru to New Delhi:** still refused, after 6 searches in 6.1 s (12 before). Delhi to Bengaluru: 200 in 3.2 s, 2,172,322 m.
 - **Away:** API, directions and search for about 30 s, sampled every 2 s, and one more failed sample 6 s later, page included.
 - **Still untested on the server:** the wait for search (search was not restarted) and the new boot order (page and sign-in before search, CP-163).
-  The next deploy that restarts search tests the first; only a reboot tests the second.
+  The next deploy that restarts search tests the first; the reboot of 25 December, 13:31 IST, showed the second.
 
 ## The combined ship of 24 December, checked on 25 December
 

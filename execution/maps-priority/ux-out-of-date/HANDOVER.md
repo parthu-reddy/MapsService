@@ -52,9 +52,10 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
 **Live since 25 December, 12:49 IST (`bc33b143a`).** The new boot unit is installed (its content was read on the server) and hourly backups stay on. No service restarted, and 304 of 304 samples
-of the page and the API during the ship answered 200. Afterwards the main journeys (32 of 32) and `live_check.py` passed. An earlier ship of `693b47496` had changed nothing on the server (CP-165). No reboot has tried the new order yet.
+of the page and the API during the ship answered 200. Afterwards the main journeys (32 of 32) and `live_check.py` passed. An earlier ship of `693b47496` had changed nothing on the server (CP-165). One reboot, approved by the user, tried the new order at 13:31 IST:
+50 of 50 checks (`20261225T080743Z-reboot-check.json`), the page away 80 s, search, routing and postal 460 s. The next ship shortens the 460 s and makes the check ask for those three (CP-163).
 
-- After a reboot the page and sign-in start before search (`e042849de`, approved by the user for this ship). The new order shows only at a reboot.
+- After a reboot the page and sign-in start before search (`e042849de`, approved by the user for this ship). The reboot of 25 December showed it.
 - Recovery's `live_check.py` also reads the edge's plain log lines (`d8862d060`).
 - `host_setup.py` turns the server's crash reporter off. It ran on the server on 25 December, 02:29 IST; P15-T008 passed after it.
 - The VoiceOver journeys follow the present page. Their silent check passed; they have never been run with VoiceOver, which needs the user at the Mac.
