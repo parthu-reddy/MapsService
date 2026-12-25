@@ -55,11 +55,13 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 search. 108 of 108 deploy checks. Only search, release, edge, gateway and proxy were replaced. Directions, PIN codes and search were away about 97 s; the page never failed in 173 samples, the API failed twice.
 Checked at 18:23 to 18:33 IST: 15 services, backup timer and recent backup, `live_check.py`, and 182 of 182 samples in ten minutes. Main journeys: 31 of 32. The iPhone visit failed `no-page-errors` on a session
 request; one of two repeats failed there too, on two font files. The visit reloads the page before the route, which cut the session request in each of three traced runs, and WebKit sometimes reports a cut request as a
-page error. That is the probable cause; no traced run failed. No reboot has tried the new order of reading yet.
+page error. That is the probable cause; no traced run failed.
+A second reboot, approved by the user, tried the new order of reading at 18:39 IST: 53 of 53 checks (`20261225T131753Z-reboot-check.json`), the page and the API away 72 s, search, routing and postal 214 s
+(460 s before). The coordinating session ran it and sampled the times from outside every 2 s.
 
 **Live before that, from 25 December, 12:49 IST (`bc33b143a`).** The new boot unit is installed (its content was read on the server) and hourly backups stay on. No service restarted, and 304 of 304 samples
 of the page and the API during the ship answered 200. Afterwards the main journeys (32 of 32) and `live_check.py` passed. An earlier ship of `693b47496` had changed nothing on the server (CP-165). One reboot, approved by the user, tried the new order at 13:31 IST:
-50 of 50 checks (`20261225T080743Z-reboot-check.json`), the page away 80 s, search, routing and postal 460 s. `ff92233a5` is meant to shorten the 460 s, and the check now asks for those three (CP-163).
+50 of 50 checks (`20261225T080743Z-reboot-check.json`), the page away 80 s, search, routing and postal 460 s. `ff92233a5` shortened that to 214 s, and the check now asks for those three (CP-163).
 
 - After a reboot the page and sign-in start before search (`e042849de`, approved by the user for this ship). The reboot of 25 December showed it.
 - Recovery's `live_check.py` also reads the edge's plain log lines (`d8862d060`).
