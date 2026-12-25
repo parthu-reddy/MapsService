@@ -269,7 +269,7 @@ if docker ps -q --filter label=com.docker.compose.service=nominatim | grep -q .;
 docker rm -f {PROBE} >/dev/null 2>&1 || true
 docker run -d --name {PROBE} --label {PROBE_LABEL}=1 --user 100:103 --read-only --cap-drop ALL --security-opt no-new-privileges:true \
   --memory 3g --cpus 2 --shm-size 256m --tmpfs /tmp:rw,nosuid,size=64m,uid=100,gid=103,mode=0700 -p 127.0.0.1:18080:8080 \
-  -e NOMINATIM_DATABASE_DSN='pgsql:host=/tmp;dbname=nominatim;user=www-data' -v {BUILD}/db:/data/db \
+  -e NOMINATIM_DATABASE_DSN='pgsql:host=/tmp;dbname=nominatim;user=www-data' -e MAPS_SEARCH_RELEASE_WAIT=0 -v {BUILD}/db:/data/db \
   -v {MANIFEST_VM}:/search/manifest.json:ro -v {SERVE_VM}:/serve/nominatim-serve.sh:ro --entrypoint bash \
   {config['engine_image']} /serve/nominatim-serve.sh >/dev/null
 trap 'docker stop -t 60 {PROBE} >/dev/null 2>&1; docker rm {PROBE} >/dev/null 2>&1' EXIT

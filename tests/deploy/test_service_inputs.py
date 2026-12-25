@@ -179,6 +179,16 @@ class Rollout(Rolled):
                 self.assertEqual(box.events[waited[-1] + 1], ('up', names[after]))
                 self.assertIn('release', names[after])
 
+    def test_a_search_that_waits_for_the_release_service_does_not_hold_up_the_start(self):
+        # Search loads its files after the release service serves. With no release service running, the start must go on to it:
+        # each would wait for the other. Nothing of the map serves then, so there is nothing to keep serving.
+        box = self.box()
+        box.search = ['loading', 'waiting']
+        self.run_box(box, set())
+        last = max(i for i, event in enumerate(box.events) if event[0] == 'search')
+        self.assertEqual([event[1] for event in box.events if event[0] == 'search'], ['loading', 'waiting'])
+        self.assertIn('release', [name for what, names in box.events[last:] if what == 'up' for name in names])
+
     def test_a_wait_for_search_that_runs_out_does_not_stop_the_start(self):
         for state in ('loading', 'absent'):  # it reads too long, or it died and stays away
             with self.subTest(state), mock.patch.object(sandboxes.stack, 'SEARCH_WAIT', 1):

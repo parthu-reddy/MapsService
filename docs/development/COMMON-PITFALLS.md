@@ -6375,7 +6375,7 @@ had finished reading. Processes waited for the disk 13% of those five minutes. T
 - The rollout restarts search first and waits for its load before it restarts what follows it (release, edge, gateway, proxy). The old ones
   serve until then (`search_load` in `scripts/deploy/stack.py`). Not yet seen on the server.
 
-- Search writes its state to `/tmp/search-files`. A deploy and a reboot check wait for `finished` before the public checks, 300 s at most, and
+- Search writes its state to `/tmp/search-files`. A deploy and a reboot check wait for `finished` before the public checks, 600 s at most, and
   fail as `search_loaded` when the load fails or does not end. They do not try the public checks again.
 - The health check stays as it is: the release service waits for a healthy search, so waiting there would keep the whole map away meanwhile.
 - After an ordered reboot no old service serves meanwhile. The boot unit therefore starts the page and sign-in first (`BOOT_FIRST` in
@@ -6383,6 +6383,13 @@ had finished reading. Processes waited for the disk 13% of those five minutes. T
   real Compose 5.8.1 with placeholder containers on 25 December 2026, not yet on the server (CP-165).
 - Not solved: searches can be slower while the files load. After a crash or a power cut there was no ordered stop, so Docker starts every
   container at once, before the unit runs.
+- **The reboot of 25 December 2026** showed the order at work: the page was away 80 s. Directions, PIN codes and searches were away 460 s. The
+  release service reads 6.7 GB (it hashes the whole routing graph) before it opens its port, and search read its 11.8 GB at the same time. The
+  disk gave both together 49 MB/s, so that start took 328 s against 24 s in the deploy before, with the files still in memory. Search now lets a
+  release service that is not serving finish first, 300 s at most (`release_serves` in `deploy/nominatim-serve.sh`). A rollout does not wait for a
+  search that waits for the release service. Tested with stand-ins, not yet seen on the server.
+- The same reboot check passed 85 s before those three were back: all containers ran, and it never asked the site. `deploy` and `verify` had the
+  same gap. All three now wait for `/api/v1/capabilities` to name them available, 600 s at most, and fail as `feature:<name>` (`features_live`).
 
 ## CP-164: A file that a running service has pinned must change together with that service
 
