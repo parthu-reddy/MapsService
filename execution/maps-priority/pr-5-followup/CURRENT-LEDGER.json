@@ -10094,7 +10094,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "waiting for the user",
-      "next_action": "A bucket for backups off the server; the exact steps are in Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md, H11a. Then the clean environment (R3) and a timed restore with the real map, search and routing files; fixtures passed in 217 s.",
+      "next_action": "The backup location is settled: hourly backups go to a bucket off the server since 25 December 2026. Still needed from the user: a clean server (R3), a decision on sign-in data (R10), the origin certificate and DNS, and the approval key. If R3 is the present server, a teardown step has to be written first. Then a timed restore with the real map, search and routing files and the public and editor journeys; fixtures passed in 217 s. The restore check of the first backup is not that proof: it restored the database on the same server, untimed.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
