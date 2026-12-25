@@ -51,9 +51,15 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**Live since 25 December, 12:49 IST (`bc33b143a`).** The new boot unit is installed (its content was read on the server) and hourly backups stay on. No service restarted, and 304 of 304 samples
+**Live since 25 December, 14:45 IST (`ff92233a5`), approved by the user.** After a reboot search lets the release service read first; deploy, verify and reboot-check wait for directions, PIN codes and
+search. 108 of 108 deploy checks. Only search, release, edge, gateway and proxy were replaced. Directions, PIN codes and search were away about 97 s; the page never failed in 173 samples, the API failed twice.
+Checked at 18:23 to 18:33 IST: 15 services, backup timer and recent backup, `live_check.py`, and 182 of 182 samples in ten minutes. Main journeys: 31 of 32. The iPhone visit failed `no-page-errors` on a session
+request; one of two repeats failed there too, on two font files. The visit reloads the page before the route, which cut the session request in each of three traced runs, and WebKit sometimes reports a cut request as a
+page error. That is the probable cause; no traced run failed. No reboot has tried the new order of reading yet.
+
+**Live before that, from 25 December, 12:49 IST (`bc33b143a`).** The new boot unit is installed (its content was read on the server) and hourly backups stay on. No service restarted, and 304 of 304 samples
 of the page and the API during the ship answered 200. Afterwards the main journeys (32 of 32) and `live_check.py` passed. An earlier ship of `693b47496` had changed nothing on the server (CP-165). One reboot, approved by the user, tried the new order at 13:31 IST:
-50 of 50 checks (`20261225T080743Z-reboot-check.json`), the page away 80 s, search, routing and postal 460 s. The next ship shortens the 460 s and makes the check ask for those three (CP-163).
+50 of 50 checks (`20261225T080743Z-reboot-check.json`), the page away 80 s, search, routing and postal 460 s. `ff92233a5` is meant to shorten the 460 s, and the check now asks for those three (CP-163).
 
 - After a reboot the page and sign-in start before search (`e042849de`, approved by the user for this ship). The reboot of 25 December showed it.
 - Recovery's `live_check.py` also reads the edge's plain log lines (`d8862d060`).

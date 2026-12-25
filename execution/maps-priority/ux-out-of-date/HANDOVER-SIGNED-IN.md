@@ -12,7 +12,7 @@ Evidence, report hashes, commands and browsers per check: [signed-in-results.jso
 ## State after the ship of 25 December, 12:49 IST (`bc33b143a`)
 
 The search wait and the boot order (`e042849de`) are live; the shipping session read the new unit file on the server. Nothing of these checks waits for a ship.
-The new order was seen at the approved reboot of 25 December, 13:31 IST (CP-163). The search wait during a real search restart has not been seen on the server yet.
+The new order was seen at the approved reboot of 25 December, 13:31 IST (CP-163). The search wait was seen in the deploy of 25 December, 14:43 IST, but only for the 6 s that search needed with its files in memory.
 Where the sections below say "local only", "needs the user's yes" to push or ship, or "blocked", they describe 24 December.
 
 ### Why the map took 10 to 39 s in the journeys after that ship

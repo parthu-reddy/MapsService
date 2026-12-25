@@ -6378,7 +6378,8 @@ The next deploy that day showed more: the old gateway was gone at 09:21:20Z, and
 had finished reading. Processes waited for the disk 13% of those five minutes. The disk has no scheduler, so a low I/O priority would do nothing.
 
 - The rollout restarts search first and waits for its load before it restarts what follows it (release, edge, gateway, proxy). The old ones
-  serve until then (`search_load` in `scripts/deploy/stack.py`). Not yet seen on the server.
+  serve until then (`search_load` in `scripts/deploy/stack.py`). Seen on the server on 25 December 2026, 14:43 IST: search
+  read its files in 6 s, as they were still in memory, and only then the others were replaced. The wait during a long read has not been seen there.
 
 - Search writes its state to `/tmp/search-files`. A deploy and a reboot check wait for `finished` before the public checks, 600 s at most, and
   fail as `search_loaded` when the load fails or does not end. They do not try the public checks again.
@@ -6393,7 +6394,9 @@ had finished reading. Processes waited for the disk 13% of those five minutes. T
   release service reads 6.7 GB (it hashes the whole routing graph) before it opens its port, and search read its 11.8 GB at the same time. The
   disk gave both together 49 MB/s, so that start took 328 s against 24 s in the deploy before, with the files still in memory. Search now lets a
   release service that is not serving finish first, 300 s at most (`release_serves` in `deploy/nominatim-serve.sh`). A rollout does not wait for a
-  search that waits for the release service. Tested with stand-ins, not yet seen on the server.
+  search that waits for the release service. Live since 25 December 2026, 14:45 IST; no reboot has tried it yet.
+- In that deploy directions, PIN codes and searches were away about 97 s. The release service may use 2 GB, so of its 6.7 GB only 2.1 GB had stayed in
+  memory since the reboot; it read the rest in 95 s before it opened its port. Every deploy that replaces it costs about that, unless its files are in memory.
 - The same reboot check passed 85 s before those three were back: all containers ran, and it never asked the site. `deploy` and `verify` had the
   same gap. All three now wait for `/api/v1/capabilities` to name them available, 600 s at most, and fail as `feature:<name>` (`features_live`).
 
