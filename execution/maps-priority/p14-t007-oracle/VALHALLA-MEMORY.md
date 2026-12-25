@@ -170,17 +170,18 @@ in the 3 minutes answered. Valhalla was replaced at 16:32:24Z and started at 16:
 - Journeys: all 23 checks on Chromium passed. The full set of 32, with Firefox and the iPhone view in WebKit, passed on 25 December
   (`staging_main_checks.mjs` with `PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers`).
 
-### Four hours later: no growth seen, at light traffic
+### Fifteen hours later: flat, at light traffic
 
-One read-only reading, 25 December 2026, 01:59 IST. The next ship (`9f42b7ce0`, about 01:40 IST) did not replace Valhalla, so it is the same process.
+Two read-only readings on 25 December 2026. Neither ship since (`9f42b7ce0`, about 01:40 IST; `bc33b143a`, live 12:49 IST) replaced or restarted Valhalla, so
+it is the same process on the same patched image, with the 3,072 MiB limit.
 
-| MiB | 24 December, 22:14 IST | 25 December, 01:59 IST |
-|---|---|---|
-| Held by the engine (anon) | 1,617 | 1,598 |
-| Peak, with file cache | 1,747 | 1,762 |
-| In use, with file cache | not read | 1,644 of 3,072 |
+| MiB | 24 December, 22:14 IST | 25 December, 01:59 IST | 25 December, 13:02 IST |
+|---|---|---|---|
+| Held by the engine (anon) | 1,617 | 1,598 | 1,598 |
+| Peak, with file cache | 1,747 | 1,762 | 1,762 |
+| In use, with file cache | not read | 1,644 of 3,072 | 1,644 of 3,072 |
 
-No limit hit, no kill, no restart in 3 h 57 min. **This does not prove the fix on the server.** The unfixed engine keeps about 80 bytes a request, so at
+No limit hit, no kill, no restart in 15 h. **This does not prove the fix on the server.** The unfixed engine keeps about 80 bytes a request, so at
 light traffic it would also look flat, and freed memory kept for reuse can hide a slow rise. The requests in between were not counted.
 
 ## Server test: ready, not run, needs the user's yes
