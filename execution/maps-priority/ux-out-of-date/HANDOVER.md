@@ -1,6 +1,6 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 25 December 2026, 02:31 IST. The counts live in
+State on 25 December 2026, 07:50 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
 **494 of 507 passed, 13 open** (407 passed when the night of 23 December began). Everything of this branch up to `663713457` is live, see "Shipped" below.
@@ -51,8 +51,10 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**On this branch since, not on `main`; nothing in it changes the running services:**
+**Waiting for the next combined ship, on `claude/next-ship`:** one change for the live server, the boot order. No image changes.
 
+- After a reboot the page and sign-in start before search (`e042849de`, approved by the user for this ship). The new order shows only at a reboot.
+- Recovery's `live_check.py` also reads the edge's plain log lines (`d8862d060`).
 - `host_setup.py` turns the server's crash reporter off. It ran on the server on 25 December, 02:29 IST; P15-T008 passed after it.
 - The VoiceOver journeys follow the present page. Their silent check passed; they have never been run with VoiceOver, which needs the user at the Mac.
 - The isolated recovery stack starts again: since `90f1da74c` no recovery drill could.
