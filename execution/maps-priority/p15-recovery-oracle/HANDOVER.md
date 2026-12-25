@@ -33,7 +33,8 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
   Nothing but a run on the live server needs it; the drill uses a throwaway key.
 - **A yes for the live run.** It replaces the staging database twice and signs everybody out. The edge it needs is live.
 - R2, R3 and R10 for P15-T011. R5 is no longer asked for: see DECISIONS.
-- The origin-certificate swap (R9). P15-T008 passed ([result](P15-T008.md)). The expiry alert (R8) is live; its first run is on 25 December, 03:17 UTC.
+- The origin-certificate swap (R9). The retention policy is adopted in full, its 14-day log job shipped with `220030833`, and P15-T008 passed on 25 December
+  ([result](P15-T008.md)). The expiry alert (R8) shipped with it; its first run is on 25 December, 03:17 UTC.
 - **Control withdrawal in P15-T031** is out of scope by the user's decision of 25 December 2026, as the product serves no such feature.
 
 ## Before the live run
@@ -42,7 +43,15 @@ to the drill itself. The stack, its volumes and networks are removed. Results by
   Backups from before it can only be reopened with an approval.
 - `python3 scripts/recovery/live_check.py` reads, and changes nothing: the edge's mode, restarts and log, whether every journal file agrees with
   the register, and `ready_for_recovery_run`. That is yes when neither permission ledger's newest change is older than the register; an empty
-  ledger is fine. On the edge of 24 December, 16:32 UTC, every check passed and the answer was yes.
+  ledger is fine. On the edge of `220030833`, read on 25 December, 02:00 UTC, every check passed and the answer was yes.
+- Until 25 December the check read only the edge's JSON lines. Go's default logger writes the start, journal, readiness and breaker lines as plain
+  text, so `journal_usable` and `no_errors_logged` could not fail on them. It now reads both formats, and `every_line_known` fails on
+  a plain line it does not recognise, such as a crash. `tls_handshake_error` is a connection without a valid certificate that was refused.
+- `hop_breaker` means that calls to IdentityService or the routing service kept failing; the edge's log line names which. The edge tries again every
+  1 to 2 seconds and closes the breaker by itself. On 24 December it was IdentityService, from 20:26:58 to 20:27:26 UTC; the edge's log does not say why.
+- `capabilities_national_status_unavailable` is no fault of the edge. A request to `/api/v1/capabilities` got no valid answer from the release service
+  within 4 seconds, or its caller left. That one answer says routing, search and postal are unavailable. Nothing is kept, so the next request asks again
+  (`internal/edge/national_test.go`). The map page does not call this address: it starts from `/api/v1/release/bootstrap`. Our deploy checks do call it.
 
 ## Limits to know
 
