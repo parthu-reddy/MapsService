@@ -85,13 +85,17 @@ class Setup:
     def groups(self):
         return oci('iam', 'dynamic-group', 'list', '--all', *self.home)
 
+    def rule(self, group):
+        # Oracle's list leaves the rule empty; only reading the one group returns it.
+        return oci('iam', 'dynamic-group', 'get', '--dynamic-group-id', group['id'], *self.home)['matching-rule']
+
     def show_choices(self):
         print('Compartments (--compartment takes a name, a path or an OCID; "root" is the tenancy itself):')
         for path in sorted(self.path(identity) for identity in self.compartments):
             print('  ' + path)
         print('Dynamic groups (--dynamic-group):')
         for group in self.groups():
-            print('  {}   {}'.format(group['name'], group['matching-rule']))
+            print('  {}   {}'.format(group['name'], self.rule(group)))
 
     def compartment(self):
         wanted = self.options.compartment
@@ -113,8 +117,8 @@ class Setup:
             todo.append(('dynamic group {}: {}'.format(group, rule),
                          ['iam', 'dynamic-group', 'create', '--name', group, '--description', 'Server that writes backups to ' + bucket,
                           '--matching-rule', rule, *self.home]))
-        elif options.instance and options.instance not in found[0]['matching-rule']:
-            raise Refused('dynamic group {} exists but does not name that server: {}'.format(group, found[0]['matching-rule']))
+        elif options.instance and "'{}'".format(options.instance) not in self.rule(found[0]):
+            raise Refused('dynamic group {} exists but does not name that server: {}'.format(group, self.rule(found[0])))
 
         self.namespace = oci('os', 'ns', 'get', *self.region)
         self.bucket = oci('os', 'bucket', 'get', '--namespace', self.namespace, '--bucket-name', bucket,

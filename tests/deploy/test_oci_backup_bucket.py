@@ -33,7 +33,8 @@ if state.get('fail') and state['fail'][0] == list(verb): fail(*state['fail'][1:]
 if verb[0] in ('iam', 'limits') and option('--region') != 'home-1': fail(403, 'NotAllowed')
 if verb == ('iam', 'region-subscription', 'list'): answer([])
 if verb == ('iam', 'compartment', 'list'): answer(state['compartments'])
-if verb == ('iam', 'dynamic-group', 'list'): answer(state['groups'])
+if verb == ('iam', 'dynamic-group', 'list'): answer([dict(g, id=g['name'], **{'matching-rule': None}) for g in state['groups']])
+if verb == ('iam', 'dynamic-group', 'get'): answer([g for g in state['groups'] if g['name'] == option('--dynamic-group-id')][0])
 if verb == ('iam', 'policy', 'list'): answer([p for p in state['policies'] if p['at'] == option('--compartment-id')])
 if verb == ('os', 'ns', 'get'): answer('namespace1')
 if verb == ('os', 'bucket', 'get'):
@@ -164,6 +165,8 @@ class Bucket(unittest.TestCase):
 
     def test_a_group_without_that_server_is_refused(self):
         self.refused('does not name that server', '--instance', 'ocid1.instance.oc1.x.other')
+        code, text = self.tool('--instance', SERVER)
+        self.assertEqual(code, 0, text)
 
     def test_an_unknown_or_ambiguous_compartment_is_refused(self):
         self.refused('no compartment named', compartment='nope')
@@ -185,7 +188,7 @@ class Bucket(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(tool.main([]), 0)
         self.assertIn('maps:inner', out.getvalue())
-        self.assertIn('maps-vm', out.getvalue())
+        self.assertIn('maps-vm   ' + RULE, out.getvalue())
         self.assertEqual(self.writes(), [])
 
 
