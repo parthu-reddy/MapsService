@@ -607,13 +607,16 @@ WantedBy=multi-user.target
 # threads, so a second adds no capacity (tests/deploy/test_national_services.py, ValhallaEngine).
 RETIRED_UNIT = 'maps-autoscale.service'
 BOOT_CHECK = (f'systemctl is-enabled {BOOT_NAME}; systemctl is-active {BOOT_NAME}; '
-              f'[ -e /etc/systemd/system/{RETIRED_UNIT} ] && echo retired-unit-present || echo retired-unit-absent; true')
+              f'[ -e /etc/systemd/system/{RETIRED_UNIT} ] && echo retired-unit-present || echo retired-unit-absent; '
+              f'sha256sum /etc/systemd/system/{BOOT_NAME} | cut -d" " -f1; true')
 
 
 def boot_checks(text):
-    """The boot unit is enabled and active (active means its ordered stop runs at shutdown), and no replica policy unit is left."""
+    """The boot unit is enabled and active (active means its ordered stop runs at shutdown), its file is the one this checkout
+    writes, and no replica policy unit is left."""
     lines = text.split()
-    return {'boot_unit': lines[:2] == ['enabled', 'active'], 'no_replica_policy_unit': lines[2:3] == ['retired-unit-absent']}
+    return {'boot_unit': lines[:2] == ['enabled', 'active'], 'no_replica_policy_unit': lines[2:3] == ['retired-unit-absent'],
+            'boot_unit_current': lines[3:4] == [sha256_text(BOOT_UNIT)]}
 # Started, in order, before the waves; the waves start exactly the rest.
 STARTED_FIRST = ('database', 'secrets-init', 'martin')
 
@@ -1462,7 +1465,8 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
         pinned = image_checks(running_images(target), images)
         healthy = status_checks(services(target))
         current, inputs_before = rollout_state(target)
-        if all(current.values()) and all(pinned.values()) and all(healthy.values()):
+        booted = boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_pending', root=True))  # `up` writes the unit
+        if all(current.values()) and all(pinned.values()) and all(healthy.values()) and all(booted.values()):
             stages['up'] = 'reused'
         else:
             up(config, target, images)

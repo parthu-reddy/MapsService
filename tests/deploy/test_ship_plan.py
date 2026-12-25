@@ -136,7 +136,7 @@ class Scratch:
             schema_version=1, name='oracle-staging', host='plan-made-up.invalid', user='nobody', ssh_key_path=str(key),
             maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')))
         for name, text in (('stack_secrets.secrets_check', 'secrets_ok\n'), ('stack_secrets.certificates', 'secrets_ok\n'),
-                           ('ship_plan.boot_unit', 'enabled\nactive\nretired-unit-absent\n'),
+                           ('ship_plan.boot_unit', f'enabled\nactive\nretired-unit-absent\n{stack.sha256_text(stack.BOOT_UNIT)}\n'),
                            ('stack_backup.check', 'timer=inactive\nenabled=not-found\n'),
                            ('stack_logs.check', 'timer=active\nenabled=enabled\noldest_days=2 late=0 containers=13\n'),
                            ('ship_plan.log_files', ''.join(f'{stack.sha256_text(text)}  {path}\n' for path, text in stack.log_files(config).items()))):
@@ -418,7 +418,7 @@ class Pending(unittest.TestCase):
                 f'{n} exited none 0 0' if n == 'secrets-init' else f'{n} running healthy 0 0' for n in names),
             ('stack_deploy', 'service_inputs'): f'{self.state}\n{stack.tools_image()}',
             ('stack_deploy', 'mounted_files'): json.dumps({n: [] for n in names}),
-            ('ship_plan', 'boot_unit'): 'enabled\nactive\nretired-unit-absent\n',
+            ('ship_plan', 'boot_unit'): f'enabled\nactive\nretired-unit-absent\n{stack.sha256_text(stack.BOOT_UNIT)}\n',
             ('stack_secrets', 'secrets_check'): None,  # the sent script is run
             ('stack_secrets', 'certificates'): 'secrets_ok\n',
             ('stack_backup', 'check'): 'timer=inactive\nenabled=not-found\n',
@@ -470,6 +470,8 @@ class Pending(unittest.TestCase):
             ('inputs', edit(('stack_deploy', 'service_inputs'), stack.tools_image(), 'none'), ['migrations_applied']),
             ('mounts', edit(('stack_deploy', 'mounted_files'), '"proxy": []', '"proxy": ["/opt/maps/x"]'), ['mounts:proxy']),
             ('boot', edit(('ship_plan', 'boot_unit'), 'active', 'failed'), ['boot_unit']),
+            # 25 Dec 2026: a ship whose only change was this file said "nothing to ship" and left the old one in place.
+            ('boot', edit(('ship_plan', 'boot_unit'), stack.sha256_text(stack.BOOT_UNIT), '0'*64), ['boot_unit_current']),
             ('backups', edit(('stack_backup', 'check'), 'timer=inactive', 'timer=active'), ['backup_schedule_off']),
             ('logs', edit(('stack_logs', 'check'), 'late=0', 'late=1'), ['log_age']),
             ('logs', edit(('ship_plan', 'log_files'), 'log_age.py', 'log_age.old'), ['/opt/maps/logs/log_age.py']))

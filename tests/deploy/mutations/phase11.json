@@ -508,5 +508,35 @@
       "tests/deploy"
     ],
     "expect": "test_deploy_checks_the_unit"
+  },
+  {
+    "name": "boot_file_not_compared",
+    "file": "scripts/deploy/stack.py",
+    "old": "'boot_unit_current': lines[3:4] == [sha256_text(BOOT_UNIT)]",
+    "new": "'boot_unit_current': True",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_boot_checks"
+  },
+  {
+    "name": "deploy_leaves_an_old_boot_unit",
+    "file": "scripts/deploy/stack.py",
+    "old": " and all(healthy.values()) and all(booted.values()):",
+    "new": " and all(healthy.values()):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_up_is_skipped_only_when_inputs_migrations_images_health_and_boot_unit_are_current"
   }
 ]

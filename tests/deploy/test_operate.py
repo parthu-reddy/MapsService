@@ -217,7 +217,7 @@ class Reuse(unittest.TestCase):
 class Order(unittest.TestCase):
     """The deploy's one secrets pass: Vault and certificates before the pull, the CA key search beside it and done before
     anything decides on `up`."""
-    def deploy(self, search=None, pull=None, states=None, pinned=None, healthy=None):
+    def deploy(self, search=None, pull=None, states=None, pinned=None, healthy=None, booted=None):
         states = iter(states or [({'inputs:edge': False}, {}), ({}, {})])  # before `up` and after it
         calls, pulling, searching, up_called = [], threading.Event(), threading.Event(), threading.Event()
         record = lambda name, value=None: (lambda *a, **k: calls.append(name) or value)
@@ -255,6 +255,7 @@ class Order(unittest.TestCase):
                 mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
                 mock.patch.object(stack, 'image_checks', return_value=pinned or {}), \
                 mock.patch.object(stack, 'status_checks', return_value=healthy or {}), \
+                mock.patch.object(stack, 'boot_checks', return_value=booted or {}), \
                 mock.patch.object(stack, 'rollout_state', side_effect=lambda t: next(states)), mock.patch.object(stack, 'up', up), \
                 mock.patch.object(stack, 'managed', return_value={}), \
                 mock.patch.object(stack, 'mount_checks', return_value=({'mounts:edge': False}, {'edge': ['/opt/maps/x']})), \
@@ -278,11 +279,12 @@ class Order(unittest.TestCase):
         # The release service refuses its graph while a pinned file is newer than itself: nothing may come between the two.
         self.assertEqual(calls.index('national') + 1, calls.index('up'))
 
-    def test_up_is_skipped_only_when_inputs_migrations_images_and_health_are_current(self):
+    def test_up_is_skipped_only_when_inputs_migrations_images_health_and_boot_unit_are_current(self):
         current = dict.fromkeys(('inputs:edge', 'migrations_applied'), True)
         cases = {'all current': {}, 'a mounted file changed': dict(states={**current, 'inputs:edge': False}),
                  'a tools pin alone': dict(states={**current, 'migrations_applied': False}),
-                 'an old image': dict(pinned={'image:edge': False}), 'unhealthy': dict(healthy={'service:edge': False})}
+                 'an old image': dict(pinned={'image:edge': False}), 'unhealthy': dict(healthy={'service:edge': False}),
+                 'an old boot unit': dict(booted={'boot_unit_current': False})}
         for name, case in cases.items():
             with self.subTest(name):
                 states = [(case.pop('states', current), {}), (current, {})]

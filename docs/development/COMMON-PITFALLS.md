@@ -6380,7 +6380,7 @@ had finished reading. Processes waited for the disk 13% of those five minutes. T
 - The health check stays as it is: the release service waits for a healthy search, so waiting there would keep the whole map away meanwhile.
 - After an ordered reboot no old service serves meanwhile. The boot unit therefore starts the page and sign-in first (`BOOT_FIRST` in
   `scripts/deploy/stack.py`), and search with the rest once they are healthy; searches and directions come back later by that time. Seen on
-  real Compose 5.8.1 with placeholder containers on 25 December 2026, not yet on the server: the next deploy installs the new unit.
+  real Compose 5.8.1 with placeholder containers on 25 December 2026, not yet on the server (CP-165).
 - Not solved: searches can be slower while the files load. After a crash or a power cut there was no ordered stop, so Docker starts every
   container at once, before the unit runs.
 
@@ -6395,3 +6395,13 @@ done early it breaks the running map, forgotten it stops the new release service
 - After a change of `config/deploy/national-services.json`, run `python3 scripts/deploy/national_services.py prepare` in the shipping checkout first.
 - A release image accepts only the serving file it was built with. `deploy --rollback release` therefore brings that file back too, from the copy
   `valhalla_serving.py write` keeps beside it, and refuses before it changes the server when it cannot.
+
+## CP-165: Enabled and active does not say which file
+
+Observed 25 Dec 2026. The ship of `693b47496`, whose only change for the server was the boot unit, ended with "nothing to ship" and exit 0. The server
+kept the unit of 7 December. The plan, the deploy and the check after it asked only whether the unit was enabled and active, and a deploy writes
+the unit only in the step that it skips when no container differs. A direct deploy would have skipped it too, and passed.
+
+- `boot_unit_current` compares the hash of the installed file with the one this checkout writes. The plan names it, a difference makes the deploy
+  run its start step, and the check after the deploy fails when the file is still another one.
+- After a ship, look for the change itself on the server. Exit 0 says that the known questions were answered, not that they were enough.

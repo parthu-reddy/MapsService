@@ -314,11 +314,17 @@ class BootOrder(unittest.TestCase):
         self.assertFalse(stack.status_checks(stack.parse_services(gone))['engine_replicas'])
 
     def test_boot_checks(self):
-        self.assertEqual(stack.boot_checks('enabled\nactive\nretired-unit-absent\n'), {'boot_unit': True, 'no_replica_policy_unit': True})
-        self.assertEqual(stack.boot_checks('enabled\nactive\nretired-unit-present\n'), {'boot_unit': True, 'no_replica_policy_unit': False})
+        written = hashlib.sha256(stack.BOOT_UNIT.encode()).hexdigest()
+        good = {'boot_unit': True, 'no_replica_policy_unit': True, 'boot_unit_current': True}
+        self.assertEqual(stack.boot_checks(f'enabled\nactive\nretired-unit-absent\n{written}\n'), good)
+        self.assertEqual(stack.boot_checks(f'enabled\nactive\nretired-unit-present\n{written}\n'), {**good, 'no_replica_policy_unit': False})
+        for other in ('0'*64 + '\n', ''):  # the file of an earlier commit, and none
+            self.assertEqual(stack.boot_checks(f'enabled\nactive\nretired-unit-absent\n{other}'), {**good, 'boot_unit_current': False})
+        self.assertIn(f'sha256sum /etc/systemd/system/{stack.BOOT_NAME}', stack.BOOT_CHECK)
         for text in ('disabled\ninactive\n', 'enabled\ninactive\n', '', 'not-found\n'):
             self.assertFalse(stack.boot_checks(text)['boot_unit'], text)
             self.assertFalse(stack.boot_checks(text)['no_replica_policy_unit'], text)
+            self.assertFalse(stack.boot_checks(text)['boot_unit_current'], text)
 
     def test_up_removes_the_retired_replica_policy_unit_before_any_container_changes(self):
         script = stack.up_script('tools')
