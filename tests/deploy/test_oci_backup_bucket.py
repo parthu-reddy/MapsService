@@ -110,7 +110,7 @@ class Bucket(unittest.TestCase):
                                                              'storage-tier': 'Standard', 'versioning': 'Disabled', 'approximate-size': None}})
         self.assertEqual([(p['at'], p['statements']) for p in state['policies']], [
             (MAPS, [f"Allow dynamic-group maps-vm to manage objects in compartment id {MAPS} where target.bucket.name='maps-backups'"])])
-        self.assertEqual(state['quotas'][0]['statements'], ['set object-storage quota storage-bytes to 20000000000 in compartment maps'])
+        self.assertEqual(state['quotas'][0]['statements'], ['set object-storage quota storage-bytes to 10000000000 in compartment maps'])
         # What it prints is what the backup command accepts.
         printed = dict(line.strip().split('=', 1) for line in text.splitlines() if '=' in line and line.startswith('  maps_backup'))
         self.assertEqual(stack.backup_bucket(printed), ('maps-backups', 'namespace1'))

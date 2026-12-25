@@ -12,10 +12,10 @@ the server's region selected:
    Maps server's dynamic group from Phase 7 (H7a). For a server without one, add `--instance <server OCID>` to create it.
 4. The same command with `--apply` does it. Running it again is safe.
 
-**The cap** is 20 GB, Oracle's always-free allowance for the whole account. It is a ceiling, not a purchase: only stored data
+**The cap** is 10 GB, the Standard-tier storage that is free on a pay-as-you-go account (an account that is only Always Free has 20 GB). It is a ceiling, not a purchase: only stored data
 counts. Oracle caps a compartment, not a bucket, so it covers all Object Storage in that compartment and those below it, in each
 region. At the cap new backups fail and old ones stay. `--max-gb N` changes it; `--max-gb 0` sets none. Up to about 62 backups
-are kept, so 20 GB allows about 320 MB each. Measure the first one before turning on the schedule.
+are kept, so 10 GB allows about 160 MB each. Measure the first one before turning on the schedule.
 
 **Give the agent** the two lines it prints, `maps_backup_bucket` and `maps_backup_namespace`. They are identifiers, not secrets.
 The agent records them in the gitignored `.tools/deploy/oracle-staging/target.json`.

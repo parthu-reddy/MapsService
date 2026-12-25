@@ -11,7 +11,7 @@ It makes sure that these exist, and creates only what is missing:
   1. the dynamic group that names the server (created only when --instance gives the server's OCID)
   2. the bucket: private, Standard tier, no versioning, so that a deleted backup frees its space
   3. a policy that lets that group manage the objects of this one bucket
-  4. a quota of 20 GB, Oracle's always-free allowance. Oracle sets quotas per compartment, not per bucket: it caps ALL
+  4. a quota of 10 GB, the Standard-tier storage that is free on a pay-as-you-go account. Oracle sets quotas per compartment, not per bucket: it caps ALL
      Object Storage in the compartment and those below it, in each region. At the cap, uploads fail; nothing is deleted.
      --max-gb N sets another cap, now or later. --max-gb 0 leaves quotas alone.
 Running it again is safe. Something that exists with other settings is reported and never changed; only the cap
@@ -27,7 +27,7 @@ import sys
 import time
 
 NAME = re.compile(r'[A-Za-z0-9._-]{1,100}')  # names go into policy statements, so nothing that could end a quoted string
-DEFAULT_GB = 20
+DEFAULT_GB = 10  # what a pay-as-you-go account may keep in the Standard tier for free
 LIMIT = re.compile(r'set object-storage quota storage-bytes to (\d+) in (.+)')
 WANTED = {'public-access-type': 'NoPublicAccess', 'storage-tier': 'Standard', 'versioning': 'Disabled'}
 
@@ -210,7 +210,7 @@ def parse(arguments):
     parser.add_argument('--compartment', help='name, path (parent:child) or OCID; "root" for the tenancy itself')
     parser.add_argument('--dynamic-group', help='the dynamic group that contains the server')
     parser.add_argument('--instance', help='the server\'s OCID: creates the dynamic group when it does not exist')
-    parser.add_argument('--max-gb', type=int, help='cap on all Object Storage in the compartment, in GB (a new cap: 20; 0: no quota)')
+    parser.add_argument('--max-gb', type=int, help='cap on all Object Storage in the compartment, in GB (a new cap: 10; 0: no quota)')
     parser.add_argument('--region', help='region of the bucket (default: the region Cloud Shell was opened in)')
     parser.add_argument('--tenancy', help='only needed outside Cloud Shell')
     parser.add_argument('--apply', action='store_true', help='create what is missing; without it nothing is changed')
