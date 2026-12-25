@@ -51,8 +51,8 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**On `main` since 25 December, 08:05 IST (`693b47496`), but the server is unchanged:** the ship said "nothing to ship" and did not install the new boot order. The cause
-and the fix are CP-165; the fix is on `claude/next-ship`, not pushed. It changes only `scripts/deploy/stack.py`, no image.
+**Live since 25 December, 12:49 IST (`bc33b143a`).** The new boot unit is installed (its content was read on the server) and hourly backups stay on. No service restarted, and 304 of 304 samples
+of the page and the API during the ship answered 200. Afterwards the main journeys (32 of 32) and `live_check.py` passed. An earlier ship of `693b47496` had changed nothing on the server (CP-165). No reboot has tried the new order yet.
 
 - After a reboot the page and sign-in start before search (`e042849de`, approved by the user for this ship). The new order shows only at a reboot.
 - Recovery's `live_check.py` also reads the edge's plain log lines (`d8862d060`).

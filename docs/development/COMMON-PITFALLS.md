@@ -6380,7 +6380,7 @@ had finished reading. Processes waited for the disk 13% of those five minutes. T
 - The health check stays as it is: the release service waits for a healthy search, so waiting there would keep the whole map away meanwhile.
 - After an ordered reboot no old service serves meanwhile. The boot unit therefore starts the page and sign-in first (`BOOT_FIRST` in
   `scripts/deploy/stack.py`), and search with the rest once they are healthy; searches and directions come back later by that time. Seen on
-  real Compose 5.8.1 with placeholder containers on 25 December 2026, not yet on the server (CP-165).
+  real Compose 5.8.1 with placeholder containers on 25 December 2026, installed on the server that day, 12:49 IST (CP-165). No reboot has tried it there yet.
 - Not solved: searches can be slower while the files load. After a crash or a power cut there was no ordered stop, so Docker starts every
   container at once, before the unit runs.
 
