@@ -1,0 +1,30 @@
+suggest	name	top5	Prestige Shantiniketan	Prestige Shantiniketan | Prestige Shantiniketan | Prestige Shantiniketan
+suggest	locality	missing	Prestige Shantiniketan Whitefield	
+search	locality	top5	Prestige Shantiniketan Whitefield	Prestige Shantiniketan | Prestige Shantiniketan
+suggest	name	top5	Sobha City	Sobha City | Sobha City Indoor Swimming Pool | Bangalore - Sobha City
+suggest	locality	missing	Sobha City Thanisandra	
+search	locality	missing	Sobha City Thanisandra	Sobha Chrysanthemum Apartments
+suggest	name	top5	My Home Bhooja	My Home Bhooja | ICICI Bank Limited, Hyderabad My Home Bhooja | Apollo Pharmacy My Home Bhooja (Inside Community)
+suggest	locality	missing	My Home Bhooja Gachibowli	
+search	locality	missing	My Home Bhooja Gachibowli	
+suggest	name	top5	Jayabheri Orange County	Jayabheri Orange County | Club House Gym @Jayabheri Orange County
+suggest	locality	missing	Jayabheri Orange County Gachibowli	
+search	locality	missing	Jayabheri Orange County Gachibowli	
+suggest	name	top5	Casagrand Zenith	Casagrand Zenith
+suggest	locality	missing	Casagrand Zenith Medavakkam	
+search	locality	missing	Casagrand Zenith Medavakkam	
+suggest	name	top5	Hiranandani Estate	Hiranandani Estate | Hiranandani Estate | Hiranandani Estate Club House
+suggest	locality	top5	Hiranandani Estate Thane	Hiranandani Estate Thane | Giani Ice Cream Hiranandani Estate Thane | Enrich Salon Hiranandani Estate - Thane
+search	locality	top5	Hiranandani Estate Thane	Hiranandani Estate | Hiranandani Estate Thane | Giani Ice Cream Hiranandani Estate Thane
+suggest	name	top5	Nanded City	Nanded City | Nanded City | Nanded City
+suggest	locality	top5	Nanded City Sinhagad Road	Nanded City, Sinhagad Road, Pune, IN.
+search	locality	top5	Nanded City Sinhagad Road	Nanded City | Nanded City, Sinhagad Road, Pune, IN.
+suggest	name	top5	Nirvana Country	Nirvana Country | Nirvana Country Main Road | Nirvana Country Main Road
+suggest	locality	top5	Nirvana Country Sector 50	Agilus Diagnostics - Nirvana Country, Sector 50 Gurgaon
+search	locality	top5	Nirvana Country Sector 50	Nirvana Country | Nirvana Country | Nirvana Country
+suggest	name	top5	Amrapali Sapphire	Amrapali Sapphire | Amrapali Sapphire Shopping Arcade | Apollo Pharmacy Noida Sec 45 Amrapali Sapphire
+suggest	locality	missing	Amrapali Sapphire Sector 45	
+search	locality	missing	Amrapali Sapphire Sector 45	
+suggest	name	top5	Safal Parisar	Safal Parisar | Safal Parisar 2 | Heads Up For Tails Pet Store & Spa - Safal Parisar Road
+suggest	locality	missing	Safal Parisar South Bopal	
+search	locality	missing	Safal Parisar South Bopal	
