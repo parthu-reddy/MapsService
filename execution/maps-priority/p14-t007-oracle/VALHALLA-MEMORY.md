@@ -183,16 +183,13 @@ One read-only reading, 25 December 2026, 01:59 IST. The next ship (`9f42b7ce0`, 
 No limit hit, no kill, no restart in 3 h 57 min. **This does not prove the fix on the server.** The unfixed engine keeps about 80 bytes a request, so at
 light traffic it would also look flat, and freed memory kept for reuse can hide a slow rise. The requests in between were not counted.
 
-## Server test: planned, not run, needs the user's yes
+## Server test: ready, not run, needs the user's yes
 
-It would show that closing busy connections no longer causes the burst on the live server. No script exists for it yet.
+It would show whether closing busy connections still makes the live engine stall or jump. The script is `scripts/performance/valhalla_burst.py`; the
+command, its stop rules and what each result decides are in [HANDOVER.md](HANDOVER.md).
 
-- **What:** 100,000 small `/locate` requests straight to Valhalla from inside the server, over two connections, at 50 a second: 34 minutes.
-  First 5 minutes of the same requests to fill the caches, then 2 minutes idle at the end. About 41 minutes in all.
-- **Effect on visitors:** directions share Valhalla's two threads, so they may be slower for those 41 minutes. If the fix does not work, expect a
-  stall of a few seconds at the end. Search and map tiles do not use Valhalla.
-- **Stop at once if:** Valhalla passes 2,304 MiB, any limit hit or restart, any failed request, a directions probe fails or takes over 3 s, or
-  the server has under 4 GiB available. The sender must also end by itself on the server after 45 minutes, in case the Mac loses contact.
+- **What:** 115,000 small `/locate` requests straight to Valhalla from inside the server, over two connections, at 50 a second (about 38 minutes), then
+  the connections close and it watches for 2 minutes.
 - **What it cannot decide:** slow growth. Unfixed, 115,000 requests would keep only about 9 MiB, less than the 40 MiB rises that come and go by
   themselves. That needs the local check (passed) or a run of hours, like the eight-hour soak.
 
