@@ -10783,7 +10783,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "operator_final_or_security_inventory",
       "blocked_by": "waiting for the user",
-      "next_action": "The daily expiry alert is on main since the ship of 25 December; its first run is at 03:17 UTC and should fail until the certificates are renewed. Then: did that email arrive. A yes to the five-minute swap of the origin certificate with the site down. The Cloudflare dashboard: renewal of the public certificate, which ends on 6 January 2027, and the analytics script.",
+      "next_action": "Cloudflare has issued the new public certificate (Universal, active, and a backup, both to 5 February 2027; the user's screenshot, 25 December), but the site still served the one that ends on 6 January when read at 02:14 UTC that day. Look again on 30 December; if the old one is still served then, the user asks Cloudflare. The daily expiry alert is on main; its first run is on 25 December, 03:17 UTC, and it should fail until the new certificate is served: did that email arrive. A yes to the five-minute swap of the origin certificate with the site down. The analytics script setting in Cloudflare.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -15181,7 +15181,7 @@
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-24T21:00:52.321763+00:00",
+  "updated_at_utc": "2026-12-25T02:14:46.192187+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

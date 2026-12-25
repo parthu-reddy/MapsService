@@ -38,7 +38,7 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 | Check | What is missing | Who |
 |---|---|---|
 | P15-T011 | A bucket for backups off the server ([exact steps](../../../docs/deployment/OracleStagingDeployment/Phase11_OperateDeployAndRecover/HumanResponsibility/human-responsibility.md), H11a), the hourly backup on, the clean environment (R3); then a timed restore with the real data | User, then an agent |
-| P15-T020 | The daily alert is on `main`; did its email arrive; a yes to a five-minute certificate swap with the site down; two settings in Cloudflare | User, then an agent |
+| P15-T020 | The new public certificate (to 5 February 2027) is issued but not yet served; look on 30 December, the old one ends on 6 January. Did the daily alert's email arrive; a yes to a five-minute certificate swap with the site down; the analytics setting in Cloudflare | An agent looks; the rest is the user's |
 | P15-T031 | Public approval key and a yes for the live run. Control withdrawal is out of scope since 25 December | User, then an agent |
 | P15-T023 | The [policy](../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md) is adopted; five parts are to be built, after a yes to start. The live publishing address answers 404 | User, then an agent |
 | P15-T025 | The [screen-reader checklist](../../../phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md), now with the present button names | A person |

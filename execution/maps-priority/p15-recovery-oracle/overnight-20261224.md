@@ -181,6 +181,8 @@ Missing: adopt or edit [the draft policy](../../../docs/development/TELEMETRY-RE
   and the addresses in the page's settings gave no finding. Two others did:
   1. The public certificate for `labouffe.in` ends on **6 January 2027** and had not been renewed on 23 December. Cloudflare
      renews it. **Look at it in the Cloudflare dashboard** (SSL/TLS, Edge Certificates).
+     **25 December:** the dashboard shows a new certificate, active, and a backup, both to 5 February 2027. At 02:14 UTC the site still
+     served the old one on both host names, for ECDSA and RSA. Look again on 30 December.
   2. Cloudflare adds its own analytics script (`static.cloudflareinsights.com`) to the page for some visitors. It is not in
      our source. Turn off Web Analytics for the site in Cloudflare, or accept it.
 - Isolated proxy with the live proxy file (`local_tls_drill.py`): expired, foreign and wrong-name certificates are refused by
