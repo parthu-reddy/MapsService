@@ -270,7 +270,8 @@ class Order(unittest.TestCase):
                 mock.patch.object(stack, 'rollout_state', side_effect=lambda t: next(states)), mock.patch.object(stack, 'up', up), \
                 mock.patch.object(stack, 'managed', return_value={}), \
                 mock.patch.object(stack, 'mount_checks', return_value=({'mounts:edge': False}, {'edge': ['/opt/maps/x']})), \
-                mock.patch.object(stack, 'public_verify', return_value=({}, {})), mock.patch.object(stack, 'map_verify', return_value={}):
+                mock.patch.object(stack, 'public_verify', return_value=({}, {})), mock.patch.object(stack, 'map_verify', return_value={}), \
+                mock.patch.object(stack, 'features_live', return_value=({}, {})):
             try:
                 return calls, stack.deploy(CONFIG, {}, IMAGES)
             except Exception as failure:
@@ -365,6 +366,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
     def common(self):
         return [mock.patch.object(stack, 'identity_verify', return_value=self.FAILED),
                 mock.patch.object(stack, 'public_verify', return_value=({'tls_edge': True}, {'pending': ['sign_in_shape']})),
+                mock.patch.object(stack, 'features_live', return_value=({'feature:routing': False}, {'features_seconds': 600})),
                 mock.patch.object(stack, 'map_verify', return_value={'map:tile': True}),
                 mock.patch.object(stack, 'services', return_value={}),
                 mock.patch.object(private_features_check, 'run_checks', return_value=({'areas_config': True}, {}))]
@@ -390,6 +392,8 @@ class IdentityChecksEverywhere(unittest.TestCase):
             stack_.enter_context(mock.patch.object(stack, 'boot_checks', return_value={}))
             outcome = stack.deploy(CONFIG, {}, IMAGES)
         self.assertIs(outcome['checks']['identity_reachable'], False)
+        self.assertIs(outcome['checks']['feature:routing'], False)
+        self.assertEqual(outcome['features_seconds'], 600)
         self.assertFalse(outcome['passed'])
         self.assertEqual(outcome['pending'], ['sign_in_shape'])
 
@@ -399,7 +403,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
                 stack_.enter_context(patch)
             stack_.enter_context(mock.patch.object(stack, 'map_data'))
             results, detail = stack.verify(CONFIG, {}, None)
-        self.assertEqual(results, {'tls_edge': True, 'map:tile': True, 'private:areas_config': True, **self.FAILED[0]})
+        self.assertEqual(results, {'tls_edge': True, 'feature:routing': False, 'map:tile': True, 'private:areas_config': True, **self.FAILED[0]})
         self.assertEqual(detail['pending'], ['sign_in_shape'])
 
     def test_reboot_check(self):
@@ -413,6 +417,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
             stack_.enter_context(mock.patch.object(stack, 'status_checks', return_value={}))
             checks = stack.reboot_check({}, {})
         self.assertIs(checks['identity_reachable'], False)
+        self.assertIs(checks['feature:routing'], False)
 
 
 class Rollback(unittest.TestCase):
@@ -592,7 +597,7 @@ class DeployLog(unittest.TestCase):
 class DeployTimings(unittest.TestCase):
     """The deploy receipt says where the time went: exclusive parts, so their sum never exceeds the whole."""
     SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets_vault=7, secrets_certificates=17, pull=11,
-                   ca_key_search_wait=5, national_files=3, up=13, images=19, utc=23, backups=29, logs=47, search_loaded=43, public_checks=31, map_checks=37,
+                   ca_key_search_wait=5, national_files=3, up=13, images=19, utc=23, backups=29, logs=47, search_loaded=43, features=53, public_checks=31, map_checks=37,
                    identity_checks=41)
     LOADED = ({'search_loaded': True}, {'search_files': 'finished'})
 
@@ -645,7 +650,8 @@ class DeployTimings(unittest.TestCase):
                      image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), mount_checks=takes(0, ({}, {})),
                      rollout_state=takes(0, ({'inputs:edge': False}, {})),
                      up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
-                     schedule_backups=takes(29, {}), schedule_logs=takes(47, {}), search_loaded=takes(43, self.LOADED), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
+                     schedule_backups=takes(29, {}), schedule_logs=takes(47, {}), search_loaded=takes(43, self.LOADED), features_live=takes(53, ({}, {})),
+                     public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
                      identity_verify=takes(41, ({}, {})))
         with contextlib.ExitStack() as patches:
             patches.enter_context(mock.patch.multiple(stack, **fakes))
@@ -723,6 +729,15 @@ echo "$state"
     def test_it_waits_until_the_files_are_loaded(self):
         self.assertEqual(self.ask('absent', 'loading', 'loading', 'finished'), (True, 'finished', 4))
 
+    def test_a_search_that_waits_for_the_release_service_is_waited_for(self):
+        self.assertEqual(self.ask('loading', 'waiting', 'waiting', 'loading', 'finished'), (True, 'finished', 5))
+        self.assertEqual(self.ask('waiting', limit=1)[:2], (False, 'waiting'))
+
+    def test_the_wait_covers_the_release_wait_and_the_load(self):
+        # 11.8 GB at the 48.6 MB/s that the disk gave on 25 December 2026 are 243 s, after the release service at the latest.
+        script = (ROOT/'deploy/nominatim-serve.sh').read_text()
+        self.assertGreaterEqual(stack.SEARCH_WAIT, int(re.search(r'MAPS_SEARCH_RELEASE_WAIT:-(\d+)', script)[1]) + 243)
+
     def test_a_search_that_is_loaded_already_is_not_waited_for(self):
         self.assertEqual(self.ask('finished'), (True, 'finished', 1))
 
@@ -747,6 +762,62 @@ echo "$state"
         with mock.patch.object(DeployTimings, 'LOADED', ({'search_loaded': False}, {'search_files': 'loading'})):
             outcome = DeployTimings('deploy').deploy()
         self.assertEqual((outcome['checks']['search_loaded'], outcome['passed'], outcome['search_files']), (False, False, 'loading'))
+
+
+class FeaturesLive(unittest.TestCase):
+    """25 Dec 2026: a reboot check passed 85 s before directions, PIN codes and searches were back. It never asked for them."""
+    def ask(self, *answers, wait=30):
+        """features_live over a site that gives these answers in turn and then keeps the last; a clock that only sleep moves."""
+        now, left, asked = [0.0], list(answers), []
+
+        def urlopen(request, timeout):
+            asked.append(request)
+            answer = left.pop(0) if len(left) > 1 else left[0]
+            if isinstance(answer, Exception):
+                raise answer
+            return io.BytesIO(answer if isinstance(answer, bytes) else json.dumps({'features': answer}).encode())
+
+        def sleep(seconds):
+            now[0] += seconds
+        with mock.patch.object(stack.urllib.request, 'urlopen', side_effect=urlopen), mock.patch.object(stack, 'FEATURE_WAIT', wait), \
+                mock.patch.object(stack.time, 'sleep', side_effect=sleep), mock.patch.object(stack.time, 'monotonic', lambda: now[0]), \
+                contextlib.redirect_stderr(io.StringIO()):
+            checks, detail = stack.features_live(CONFIG)
+        self.assertEqual({r.full_url for r in asked}, {f"https://{CONFIG['public_hostname']}/api/v1/capabilities"})
+        self.assertFalse(any('urllib' in r.get_header('User-agent').lower() for r in asked), 'Cloudflare refuses the default agent')
+        return checks, detail['features_seconds'], len(asked)
+    LIVE = {name: {'available': True, 'reason': 'RELEASE_ACTIVE'} for name in ('postal', 'routing', 'search')}
+    AWAY = {name: {'available': False, 'reason': 'DATA_RELEASE_UNAVAILABLE'} for name in LIVE}
+
+    def checks(self, **answers):
+        return {f'feature:{name}': answers.get(name, True) for name in self.LIVE}
+
+    def test_live_features_are_not_waited_for(self):
+        self.assertEqual(self.ask(self.LIVE), (self.checks(), 0, 1))
+
+    def test_it_waits_until_every_feature_is_back(self):
+        checks, seconds, asked = self.ask(self.AWAY, {**self.LIVE, 'search': self.AWAY['search']}, self.LIVE)
+        self.assertEqual((checks, asked), (self.checks(), 3))
+        self.assertGreater(seconds, 0)
+
+    def test_a_feature_that_stays_away_fails_by_name_when_the_time_is_up(self):
+        checks, seconds, _ = self.ask({**self.LIVE, 'routing': self.AWAY['routing']})
+        self.assertEqual(checks, self.checks(routing=False))
+        self.assertLessEqual(seconds, 45)
+
+    def test_an_answer_that_cannot_be_read_is_asked_again_and_never_passes(self):
+        broken = (OSError('refused'), TimeoutError(), b'<html>', b'[]', b'{"features": []}', b'{"features": {"postal": true}}')
+        self.assertEqual(self.ask(*broken, self.LIVE)[0], self.checks())
+        for answer in broken:
+            self.assertEqual(self.ask(answer)[0], self.checks(postal=False, routing=False, search=False), answer)
+
+    def test_the_last_answer_counts_not_an_earlier_one(self):
+        self.assertEqual(self.ask({**self.LIVE, 'routing': self.AWAY['routing']}, OSError('refused'))[0],
+                         self.checks(postal=False, routing=False, search=False))
+
+    def test_a_ship_asks_for_the_same_features(self):
+        import ship
+        self.assertIs(ship.REQUIRED, stack.FEATURES)
 
 
 class BasemapFits(unittest.TestCase):

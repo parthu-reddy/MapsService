@@ -2,6 +2,8 @@
 and says how far that is, so that a deploy can wait for it."""
 import json
 import re
+import shutil
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -12,8 +14,9 @@ SCRIPT = (ROOT/'deploy/nominatim-serve.sh').read_text()
 
 
 class WarmSearchFiles(unittest.TestCase):
-    def warm(self, missing=None):
-        """Run the script's own warm function on files of known size; psql names the file after the relation."""
+    def warm(self, missing=None, refused=0, limit=300):
+        """Run the script's own warm function on files of known size; psql names the file after the relation. The release
+        service refuses the first `refused` connections; self.states is what a deploy could read at each of them."""
         function = re.search(r'^warm\(\) \{.*?^\}', SCRIPT, re.M | re.S).group(0)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -27,11 +30,15 @@ class WarmSearchFiles(unittest.TestCase):
             for name, size in (('placex.1', 100), ('placex.2', 1000), ('placex_fsm', 5)):
                 (root/'base'/name).write_bytes(b'x' * size)
             log = re.search(r'^log\(\).*$', SCRIPT, re.M).group(0)
-            done = subprocess.run(['bash', '-c', f'set -euo pipefail\npg={root}\n{log}\nsearch_files={root}/state\n{function}\nwarm'.replace('/data/db', str(root))],
+            release = f'release_serves() {{ cat {root}/state >> {root}/states; [ "$(wc -l < {root}/states)" -gt {refused} ]; }}\nsleep() {{ :; }}'
+            done = subprocess.run(['bash', '-c', f'set -euo pipefail\npg={root}\n{log}\nsearch_files={root}/state\nrelease_wait={limit}\n'
+                                   f'echo loading > {root}/state\n{release}\n{function}\nwarm'.replace('/data/db', str(root))],
                                   capture_output=True, text=True, timeout=20)
             self.state = (root/'state').read_text().strip()
+            self.states = (root/'states').read_text().split() if (root/'states').exists() else []
         self.assertEqual(done.returncode, 0, done.stderr)
-        return json.loads(done.stdout)
+        self.events = [json.loads(line) for line in done.stdout.splitlines()]
+        return self.events[-1]
 
     def test_every_file_of_every_relation_is_read(self):
         result = self.warm()
@@ -57,6 +64,38 @@ class WarmSearchFiles(unittest.TestCase):
         self.assertIn('\necho loading > "$search_files"\n', before)
         nominatim = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['nominatim']
         self.assertTrue(any(mount.startswith('/tmp:') for mount in nominatim['tmpfs']))
+
+    def test_the_release_service_reads_its_files_first(self):
+        # Reboot of 25 December 2026: both read from the disk at once, 49 MB/s together. The release service took 328 s instead of 24 s, and
+        # directions, PIN codes and searches were away for all of it.
+        self.warm(refused=3)
+        self.assertEqual(self.states, ['loading', 'waiting', 'waiting', 'waiting'])
+        self.assertEqual([(e['stage'], e['event']) for e in self.events], [('release', 'serving'), ('warm', 'finished')])
+        self.assertEqual(self.state, 'finished')
+
+    def test_a_release_service_that_serves_is_not_waited_for(self):
+        self.warm()  # a deploy that replaces search only: the old release service goes on
+        self.assertEqual(self.states, ['loading'])
+        self.assertEqual([e['stage'] for e in self.events], ['warm'])
+
+    def test_a_release_service_that_stays_away_does_not_keep_the_files_out(self):
+        self.warm(refused=10**6, limit=0)
+        self.assertEqual([(e['stage'], e['event'], e.get('error_kind')) for e in self.events],
+                         [('release', 'timeout', 'release_not_serving'), ('warm', 'finished', None)])
+        self.assertEqual(self.state, 'finished')
+
+    def test_it_asks_the_address_where_the_release_service_listens(self):
+        # The release service opens its port only when it has read all its files (nationalrelease.Start, cmd/maps-release).
+        function = re.search(r'^release_serves\(\).*$', SCRIPT, re.M).group(0)
+        host, port = re.search(r'/dev/tcp/([a-z]+)/([0-9]+)', function).groups()
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertEqual(services['edge']['environment']['MAPS_RELEASE_STATUS_URL'], f'http://{host}:{port}/status')
+        self.assertEqual(services[host]['networks'], services['nominatim']['networks'])
+        with socket.create_server(('127.0.0.1', 0)) as open_port:
+            for number, serves in ((open_port.getsockname()[1], True), (1, False)):
+                asked = function.replace(f'/dev/tcp/{host}/{port}', f'/dev/tcp/127.0.0.1/{number}')
+                timeout = '' if shutil.which('timeout') else 'timeout() { shift; "$@"; }\n'  # macOS has none
+                self.assertEqual(subprocess.run(['bash', '-c', f'{timeout}{asked}\nrelease_serves'], timeout=10).returncode == 0, serves)
 
     def test_it_runs_beside_the_service_and_its_end_does_not_end_the_service(self):
         after = SCRIPT.split('api_pid=$!')[1]

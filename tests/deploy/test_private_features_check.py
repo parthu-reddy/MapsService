@@ -131,6 +131,7 @@ class NeverPrinted(unittest.TestCase):
 class StackWiring(unittest.TestCase):
     def test_verify_carries_every_private_check(self):
         with mock.patch.object(stack, 'public_verify', return_value=({}, {})), mock.patch.object(stack, 'map_data'), \
+                mock.patch.object(stack, 'features_live', return_value=({}, {})), \
                 mock.patch.object(stack, 'map_verify', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
                 mock.patch.object(stack, 'identity_verify', return_value=({}, {})), \
                 mock.patch.object(stack, 'area_coverage', return_value=MANIFEST), \

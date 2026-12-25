@@ -59,7 +59,7 @@ BUDGET_NAMES = ('checks_seconds', 'dispatch_to_pins_seconds', 'app_only_deploy_s
 CAPABILITIES = 'https://maps.labouffe.in/api/v1/capabilities'
 # Live capabilities a healthy staging deploy reports today. map/editing/terrain stay false until release admin, private
 # areas/routing and terrain are composed on staging (see the Oracle staging README gap list).
-REQUIRED = ('postal', 'routing', 'search')
+REQUIRED = stack.FEATURES
 POLL = 10
 # foundation-checks alone (--skip-publish) took 6-8 min on 5 December 2026. publish-images runs the checks and the builds
 # side by side and is followed only up to its pins job: about 5 minutes, an estimate until measured. PUBLISH_DEADLINE

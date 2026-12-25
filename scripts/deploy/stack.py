@@ -23,6 +23,7 @@ import contextlib
 import datetime
 import hashlib
 import gzip
+import http.client
 import json
 import re
 import secrets
@@ -30,6 +31,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -420,14 +422,17 @@ SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 INPUTS_OVERRIDE = f'{SERVER_RUNTIME}/compose.inputs.json'
 
 
-SEARCH_FILES = '/tmp/search-files'  # deploy/nominatim-serve.sh writes it: loading, then finished or failed
-SEARCH_WAIT = 300  # seconds; 11.8 GB took 86 to 103 s on 24 December 2026
-# search_load waits until search has read its files into memory, SEARCH_WAIT at most, and says how that ended.
+SEARCH_FILES = '/tmp/search-files'  # deploy/nominatim-serve.sh writes it: waiting, loading, then finished or failed
+# Seconds. With a cold disk (25 December 2026) search first waits for the release service, 300 s at most, and then reads
+# 11.8 GB at 49 MB/s, 243 s. After a deploy part of it is still in memory: 86 to 103 s on 24 December.
+SEARCH_WAIT = 600
+# search_load [state] waits until search has read its files into memory, or is in `state`, SEARCH_WAIT at most, and says
+# how that ended.
 SEARCH_LOAD = r"""search_load() {
   local id from=$SECONDS state
   id=$(__COMPOSE__ ps -q nominatim)
   while state=$(docker exec "$id" cat __FILES__ 2>/dev/null) || state=absent
-    [ "$state" = loading ] || [ "$state" = absent ] && [ $((SECONDS - from)) -lt __WAIT__ ]; do sleep 2; done
+    [ "$state" != "${1:-}" ] && case "$state" in waiting|loading|absent) [ $((SECONDS - from)) -lt __WAIT__ ] ;; *) false ;; esac; do sleep 2; done
   echo "$state"
 }"""
 
@@ -558,10 +563,11 @@ start 240 martin
 waves=$(python3 __SERVICE_INPUTS__ waves '__STARTED__' $C)
 # What follows search (release, edge, gateway, proxy) waits until search has read its files: on 24 Dec 2026 that reading
 # kept the disk so busy that the new gateway stood still for 61 s with the old one already gone. The old ones serve until
-# then. However the load ends, the start goes on; the deploy's own check (search_loaded) judges it.
+# then. However the load ends, the start goes on; the deploy's own check (search_loaded) judges it. Search itself waits when no
+# release service serves (deploy/nominatim-serve.sh): then the start goes on at once, or each would wait for the other.
 while read -r wave; do
   start 300 $wave
-  case " $wave " in *' nominatim '*) echo "search_files=$(search_load </dev/null)" ;; esac
+  case " $wave " in *' nominatim '*) echo "search_files=$(search_load waiting </dev/null)" ;; esac
 done <<<"$waves"
 # Boot order (see BOOT_UNIT). Installed and activated while this run holds the lock, so the unit's own start finds the
 # lock taken and returns at once; it only marks the unit active so that shutdown runs its ordered stop.
@@ -582,7 +588,8 @@ BOOT_NAME = 'maps-stack.service'
 # still recover a crash at runtime. Wants (not Requires) docker: with live-restore, a daemon restart must not stop the
 # stack. The start takes the rollout lock without waiting (-E 0): a deploy holding it is already bringing the stack up.
 # It starts twice: first the page and sign-in (BOOT_FIRST, and through depends_on what they need), then the rest. Search reads
-# 11.8 GB as it starts, and a gateway that started beside that stood still for 61 s (24 Dec 2026, CP-163). The second start
+# 11.8 GB as it starts, and a gateway that started beside that stood still for 61 s (24 Dec 2026, CP-163). Search lets the release
+# service read its own files first, so directions and PIN codes do not wait for that (deploy/nominatim-serve.sh). The second start
 # follows also when the first fails, names no service, and decides how the unit ends.
 BOOT_FIRST = ('proxy', 'public', 'assets')
 BOOT_START = f'{COMPOSE} up --detach --no-recreate --pull never --wait --wait-timeout'
@@ -893,6 +900,34 @@ def search_loaded(target):
     state = remote.run(target, search_load() + '\nsearch_load', 'stack_search', 'files_loaded', timeout=SEARCH_WAIT + 60,
                        root=True).strip()
     return {'search_loaded': state == 'finished'}, {'search_files': state}
+
+
+FEATURES = ('postal', 'routing', 'search')  # what the live site offers beyond the map; a ship asks for the same (ship.py)
+FEATURE_WAIT = 600  # seconds; at the reboot of 25 December 2026 they were back 330 s after the last container started
+
+
+def features_live(config):
+    """Wait until the site itself says that every one of FEATURES is available; returns (checks, detail). The release
+    service has no health check and opens its port only when it has read its files, so a container that runs says nothing:
+    on 25 December 2026 reboot-check passed 85 s before directions, PIN codes and searches were back. The last answer counts."""
+    request = urllib.request.Request(f"https://{config['public_hostname']}/api/v1/capabilities",
+                                     headers={'User-Agent': 'maps-stack/1', 'Accept': 'application/json'})  # Cloudflare refuses urllib's own
+    started, run_id = time.monotonic(), secrets.token_hex(8)
+    while True:
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                said, kind = json.loads(response.read(1 << 20)), None
+        except (OSError, ValueError, http.client.HTTPException) as failure:
+            said, kind = None, type(failure).__name__
+        found = said.get('features') if isinstance(said, dict) else None
+        live = {name: isinstance(found, dict) and isinstance(found.get(name), dict) and found[name].get('available') is True
+                for name in FEATURES}
+        waited = time.monotonic() - started
+        if all(live.values()) or waited >= FEATURE_WAIT:
+            break
+        time.sleep(5)
+    remote.log('stack_verify', 'features_live', run_id, started, None if all(live.values()) else kind or 'feature_unavailable')
+    return {f'feature:{name}': ok for name, ok in live.items()}, {'features_seconds': round(waited)}
 
 
 def status_checks(found):
@@ -1215,6 +1250,9 @@ def identity_checks(probe_text, standin_text):
 def verify(config, target, phone=None):
     """`stack.py verify`: the public origin, the map data, the labouffe identity checks and the signed-in areas."""
     results, detail = public_verify(config, target, phone)
+    live, waited = features_live(config)
+    results.update(live)
+    detail.update(waited)
     map_data(config)
     results.update(map_verify(config, target, services(target)))
     identity_results, identity_detail = identity_verify(config, target)
@@ -1492,10 +1530,13 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('search_loaded'):
         results, loaded = search_loaded(target)
         checks.update(results)
+    with timings.part('features'):
+        results, waited = features_live(config)
+        checks.update(results)
     with timings.part('public_checks'):
         results, detail = public_verify(config, target)
         checks.update(results)
-        detail.update(loaded)
+        detail.update(loaded, **waited)
     with timings.part('map_checks'):
         checks.update(map_verify(config, target, services(target)))
     with timings.part('identity_checks'):
@@ -1659,7 +1700,7 @@ def restore_check(target, name, local=False):
 
 
 def reboot_check(config, target):
-    """Reboot, wait for SSH, then host_setup --check, status and verify must pass."""
+    """Reboot, wait for SSH, then host_setup --check, status and verify must pass, and every feature must be back."""
     # Without the boot unit the daemon restarts containers unordered (20261203T050311Z); refuse before rebooting.
     if not boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True))['boot_unit']:
         raise CheckFailed('boot_unit_inactive: run stack.py up (it installs and activates the unit) before reboot-check')
@@ -1685,8 +1726,9 @@ def reboot_check(config, target):
         if all(status.values()) or time.monotonic() > deadline:
             break
         time.sleep(15)
+    live, _ = features_live(config)  # before the wait for search: its log line says how long the features were away
     loaded, _ = search_loaded(target)
-    results = {**loaded, **public_verify(config, target)[0]}
+    results = {**live, **loaded, **public_verify(config, target)[0]}
     results.update(map_verify(config, target, services(target)))
     results.update(identity_verify(config, target)[0])
     results.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True)))

@@ -538,5 +538,158 @@
       "tests/deploy"
     ],
     "expect": "test_up_is_skipped_only_when_inputs_migrations_images_health_and_boot_unit_are_current"
+  },
+  {
+    "name": "search_reads_beside_the_release_service",
+    "file": "deploy/nominatim-serve.sh",
+    "old": "  if ! release_serves; then\n",
+    "new": "  if false; then\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_nominatim_serve.py"
+    ],
+    "expect": "test_the_release_service_reads_its_files_first"
+  },
+  {
+    "name": "search_waits_for_the_release_service_for_ever",
+    "file": "deploy/nominatim-serve.sh",
+    "old": "        break\n",
+    "new": "        :\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_nominatim_serve.py"
+    ],
+    "expect": "test_a_release_service_that_stays_away_does_not_keep_the_files_out"
+  },
+  {
+    "name": "search_asks_another_port",
+    "file": "deploy/nominatim-serve.sh",
+    "old": "/dev/tcp/release/8794",
+    "new": "/dev/tcp/release/8793",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_nominatim_serve.py"
+    ],
+    "expect": "test_it_asks_the_address_where_the_release_service_listens"
+  },
+  {
+    "name": "rollout_waits_for_a_search_that_waits_for_it",
+    "file": "scripts/deploy/stack.py",
+    "old": "$(search_load waiting </dev/null)",
+    "new": "$(search_load </dev/null)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_service_inputs.py"
+    ],
+    "expect": "test_a_search_that_waits_for_the_release_service_does_not_hold_up_the_start"
+  },
+  {
+    "name": "a_waiting_search_counts_as_done",
+    "file": "scripts/deploy/stack.py",
+    "old": "in waiting|loading|absent)",
+    "new": "in loading|absent)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_operate.py"
+    ],
+    "expect": "test_a_search_that_waits_for_the_release_service_is_waited_for"
+  },
+  {
+    "name": "features_never_waited_for",
+    "file": "scripts/deploy/stack.py",
+    "old": "if all(live.values()) or waited >= FEATURE_WAIT:",
+    "new": "if True:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_operate.py"
+    ],
+    "expect": "test_it_waits_until_every_feature_is_back"
+  },
+  {
+    "name": "reboot_check_ignores_the_features",
+    "file": "scripts/deploy/stack.py",
+    "old": "results = {**live, **loaded, ",
+    "new": "results = {**loaded, ",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_operate.py"
+    ],
+    "expect": "test_reboot_check"
+  },
+  {
+    "name": "deploy_ignores_the_features",
+    "file": "scripts/deploy/stack.py",
+    "old": "        results, waited = features_live(config)\n        checks.update(results)\n",
+    "new": "        results, waited = features_live(config)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_operate.py"
+    ],
+    "expect": "test_deploy"
+  },
+  {
+    "name": "verify_ignores_the_features",
+    "file": "scripts/deploy/stack.py",
+    "old": "    results.update(live)\n    detail.update(waited)\n",
+    "new": "    detail.update(waited)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy",
+      "-p",
+      "test_operate.py"
+    ],
+    "expect": "test_verify"
   }
 ]

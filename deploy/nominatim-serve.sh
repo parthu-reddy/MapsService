@@ -36,7 +36,7 @@ if [ "$expected" != "$actual" ]; then
 fi
 log identity verified
 
-# How far `warm` below is: loading, finished or failed. /tmp is empty at every container start. A deploy waits for it
+# How far `warm` below is: waiting, loading, finished or failed. /tmp is empty at every container start. A deploy waits for it
 # (stack.py search_loaded). The health check does not: the release service waits for a healthy search, so the whole map
 # would stay away while the files load, about 100 s, and searches do work meanwhile, only slower.
 search_files=/tmp/search-files
@@ -48,11 +48,30 @@ gunicorn --bind 0.0.0.0:8080 --workers "${MAPS_SEARCH_WORKERS:-2}" --worker-clas
 api_pid=$!
 log api started
 
+# The release service reads 6.7 GB before it opens its port, and until then directions, PIN codes and searches are all away.
+# The disk gives 49 MB/s to all its readers together: at the reboot of 25 December 2026 both read at once, and it took
+# 328 s. So `warm` lets it finish first. A release service that serves already (a deploy that replaces search) is not
+# waited for; one that stays away keeps the files out for `release_wait` seconds at most.
+release_wait=${MAPS_SEARCH_RELEASE_WAIT:-300}
+release_serves() { timeout 3 bash -c 'exec 3<>/dev/tcp/release/8794' 2>/dev/null; }
+
 # Read the files that a search needs into memory now. On the server's network disk each block read alone takes 0.4 ms, so
 # the first search for a name of common words needed up to 3 s, the gateway's limit; from memory it takes 0.1 s. This runs
 # beside the service, smallest gain last: the word lists and indexes, then the search rows, then the places themselves.
 warm() {
   local started=$SECONDS relation path bytes=0 size
+  if ! release_serves; then
+    echo waiting > "$search_files"
+    until release_serves && log release serving ",\"seconds\":$((SECONDS - started))"; do
+      if [ $((SECONDS - started)) -ge "$release_wait" ]; then
+        log release timeout ",\"error_kind\":\"release_not_serving\",\"seconds\":$((SECONDS - started))"
+        break
+      fi
+      sleep 2
+    done
+    echo loading > "$search_files"
+    started=$SECONDS
+  fi
   for relation in word idx_word_word_token idx_word_full_word idx_search_name_name_vector idx_search_name_nameaddress_vector \
     idx_search_name_place_id idx_place_id idx_place_addressline_place_id idx_placex_geometry search_name placex; do
     path=$("$pg/psql" -h /tmp -d nominatim -At -c "SELECT pg_relation_filepath('$relation')" 2>/dev/null) || path=''
