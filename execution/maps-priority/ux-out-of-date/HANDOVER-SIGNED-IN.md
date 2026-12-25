@@ -9,6 +9,37 @@ Evidence, report hashes, commands and browsers per check: [signed-in-results.jso
 **Update, 25 December 2026:** the four blocked checks (P12-T025, P14-T014, P14-T016, P15-T006) are recorded from the merged page, see
 [HANDOVER.md](HANDOVER.md). Nothing here is left to run. The sections below are kept as written on 24 December.
 
+## State after the ship of 25 December, 12:49 IST (`bc33b143a`)
+
+The search wait and the boot order (`e042849de`) are live; the shipping session read the new unit file on the server. Nothing of these checks waits for a ship.
+Two things have not been seen on the server: the search wait during a real search restart, and the new order at a real reboot, which needs the user's yes.
+Where the sections below say "local only", "needs the user's yes" to push or ship, or "blocked", they describe 24 December.
+
+### Why the map took 10 to 39 s in the journeys after that ship
+
+**Not measured again: the Mac's load average was 93 to 108.** From the records:
+
+| "Ready" in `staging_main_checks.mjs` | Five Chromium visits | iPhone profile | Firefox |
+|---|---|---|---|
+| 24 December, 08:33 UTC | 11.2 to 12.4 s | 5.1 s | 7.4 s |
+| 24 December, 19:03 UTC | 13.4 to 18.4 s | 6.4 s | 6.4 s |
+| 24 December, 20:10 UTC | 11.8 to 13.8 s | 6.2 s | 6.0 s |
+| 25 December, 07:20 UTC, Mac overloaded | 15.6 to 39.0 s | 9.8 s, again 8.7 s | 12.9 s |
+
+- These are not a visitor's times. The script makes Chromium draw on the processor (SwiftShader), and each figure holds a fixed two-second pause.
+- `ux_baseline.mjs` measures the visitor's wait. On 23 December, 14:13 UTC, with the graphics chip, three visits each: desktop first visit 4.1 to 7.2 s,
+  repeat 1.3 to 1.6 s; iPhone profile first visit 4.3 to 6.5 s, repeat 1.1 to 1.3 s (`evidence/ux-speed-20261223/loads.json`, main checkout).
+- `apps/web/src` has not changed since 24 December, 10:20 IST, so this ship brought no change to the page's code. The rise today fits the overloaded Mac. That is likely,
+  not proved: the load of the earlier runs was not written down, and no quiet run of `bc33b143a` exists.
+
+To settle it, with the load average under 10 and nothing else running (one browser at a time, no sign-in, at most ten minutes):
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers node scripts/testing/ux_baseline.mjs --origin https://maps.labouffe.in --out evidence/ux-speed-20261225 --samples 3 --loads-only --max-seconds 600
+```
+
+Compare `map_ready_ms` in `loads.json` with the figures of 23 December. Differences up to 25% are noise. Its dry run passed; the run itself has not been done.
+
 ## The combined ship of 25 December
 
 Deploy `20261224T200833Z` (01:38 IST), code `220030833`, pins `9f42b7ce0`.
