@@ -3,8 +3,10 @@ No host or Docker daemon is contacted."""
 import contextlib
 import hashlib
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -249,6 +251,46 @@ class BootOrder(unittest.TestCase):
         self.assertNotIn('Requires', unit)  # live-restore: a daemon restart must not stop the stack
         self.assertEqual(unit['WantedBy'], 'multi-user.target')
         self.assertNotIn('%', stack.BOOT_UNIT)  # systemd specifiers
+
+    def start(self, *codes):
+        """What the unit's start asks of docker, over a docker that ends its calls with these codes: ([arguments], exit code)."""
+        import shlex
+        command = shlex.split(self.unit()['ExecStart'])
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder)
+            (fake/'docker').write_text('#!/bin/bash\necho "$*" >> "$FAKE/calls"\n'
+                                       'exit "$(sed -n "$(wc -l < "$FAKE/calls" | tr -d " ")p" "$FAKE/codes")"\n')
+            (fake/'docker').chmod(0o755)
+            (fake/'codes').write_text(''.join(f'{code}\n' for code in codes))
+            done = subprocess.run(['sh', '-c', command[-1]], env=dict(os.environ, FAKE=folder, PATH=f'{folder}:/usr/bin:/bin'),
+                                  capture_output=True, text=True, timeout=30)
+            return [shlex.split('docker ' + line) for line in (fake/'calls').read_text().splitlines()], done.returncode
+
+    def test_the_page_and_sign_in_start_before_search_reads_its_files(self):
+        """CP-163: search reads 11.8 GB as it starts. At boot no old gateway serves meanwhile, so the new one must not wait for the disk."""
+        import shlex
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        calls, code = self.start(0, 0)
+        self.assertEqual((len(calls), code), (2, 0))
+        prefix = shlex.split(f'{stack.COMPOSE} up --detach --no-recreate --pull never --wait --wait-timeout')
+        for call in calls:
+            self.assertEqual(call[:len(prefix)], prefix)
+        first, rest = (call[len(prefix):] for call in calls)
+        started, todo = set(), first[1:]
+        while todo:
+            name = todo.pop()
+            started.add(name)
+            todo += [other for other in services[name].get('depends_on', {}) if other not in started]
+        self.assertLessEqual({'proxy', 'gateway', 'edge', 'public', 'assets', 'database'}, started)
+        self.assertNotIn('nominatim', started)
+        self.assertEqual(len(rest), 1, 'the second start names no service: it starts all the others')
+        limit = int(self.unit()['TimeoutStartSec'])
+        self.assertLess(int(first[0]) + int(rest[0]), limit, 'systemd would stop the start before compose gives up')
+
+    def test_search_starts_even_when_the_first_part_fails_and_the_last_start_decides(self):
+        for codes in ((1, 0), (0, 1), (1, 1)):
+            calls, code = self.start(*codes)
+            self.assertEqual((len(calls), code), (2, codes[1]), codes)
 
     def test_up_installs_enables_and_activates_the_unit_after_the_rollout(self):
         import base64

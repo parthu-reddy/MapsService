@@ -716,6 +716,11 @@ echo "$state"
     def test_a_failed_load_fails_at_once(self):
         self.assertEqual(self.ask('loading', 'failed'), (False, 'failed', 2))
 
+    def test_a_search_that_dies_while_loading_is_waited_for_until_it_is_back_or_the_time_is_up(self):
+        # Docker restarts it, and it reads its files again from the start. Its state is gone meanwhile (/tmp is empty).
+        self.assertEqual(self.ask('loading', 'absent', 'absent', 'loading', 'finished'), (True, 'finished', 5))
+        self.assertEqual(self.ask('loading', 'absent', limit=1)[:2], (False, 'absent'))
+
     def test_a_search_that_never_loads_fails_when_the_time_is_up(self):
         for state in ('loading', 'absent'):
             passed, said, _ = self.ask(state, limit=1)

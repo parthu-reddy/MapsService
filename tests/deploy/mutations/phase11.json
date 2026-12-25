@@ -422,8 +422,8 @@
   {
     "name": "boot_recreates",
     "file": "scripts/deploy/stack.py",
-    "old": "up --detach --no-recreate --pull never --wait --wait-timeout 600'",
-    "new": "up --detach --pull never'",
+    "old": "BOOT_START = f'{COMPOSE} up --detach --no-recreate --pull never --wait --wait-timeout'",
+    "new": "BOOT_START = f'{COMPOSE} up --detach --pull never --wait --wait-timeout'",
     "command": [
       "python3",
       "-m",
@@ -433,6 +433,21 @@
       "tests/deploy"
     ],
     "expect": "test_the_unit_stops_with_compose_and_starts_in_dependency_order"
+  },
+  {
+    "name": "boot_search_beside_the_gateway",
+    "file": "scripts/deploy/stack.py",
+    "old": "{BOOT_START} 240 {\" \".join(BOOT_FIRST)}; {BOOT_START} 600",
+    "new": "{BOOT_START} 600",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_page_and_sign_in_start_before_search_reads_its_files"
   },
   {
     "name": "boot_not_enabled",

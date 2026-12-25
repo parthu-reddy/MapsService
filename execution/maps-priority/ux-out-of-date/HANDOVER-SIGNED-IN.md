@@ -9,6 +9,16 @@ Evidence, report hashes, commands and browsers per check: [signed-in-results.jso
 **Update, 25 December 2026:** the four blocked checks (P12-T025, P14-T014, P14-T016, P15-T006) are recorded from the merged page, see
 [HANDOVER.md](HANDOVER.md). Nothing here is left to run. The sections below are kept as written on 24 December.
 
+## The combined ship of 25 December
+
+Deploy `20261224T200833Z` (01:38 IST), code `220030833`, pins `9f42b7ce0`.
+
+- **Passed:** 103 deploy checks, 32 of 32 live checks, and ten minutes with no restart, unhealthy service or out-of-memory kill.
+- **Bengaluru to New Delhi:** still refused, after 6 searches in 6.1 s (12 before). Delhi to Bengaluru: 200 in 3.2 s, 2,172,322 m.
+- **Away:** API, directions and search for about 30 s, sampled every 2 s, and one more failed sample 6 s later, page included.
+- **Still untested on the server:** the wait for search (search was not restarted) and the new boot order (page and sign-in before search, CP-163).
+  The next deploy that restarts search tests the first; only a reboot tests the second.
+
 ## The combined ship of 24 December, checked on 25 December
 
 Deploy `20261224T163344Z`, images `eb2bf02a8`.
@@ -22,7 +32,7 @@ Deploy `20261224T163344Z`, images `eb2bf02a8`.
   The one changed file was sent, verified and followed by the restart 12 s later.
 - **The wait for search was not tested.** Search was not restarted (running since 24 December, 14:50 IST), so the wait found it finished at once.
   The comparison with the two minutes of the ship before is therefore not like for like: that one restarted search. The next ship that restarts it is the real test.
-- **Bengaluru to New Delhi, refused after 12 s:** a slowdown from `b8540cc9f`, halved here, not shipped (CP-146).
+- **Bengaluru to New Delhi, refused after 12 s:** a slowdown from `b8540cc9f`, halved in `da756f585`, live since the ship of 25 December (CP-146).
   The refusal itself remains: that point lies among closed roads, and the second "New Delhi" that search offers is the same point.
 
 ## State
