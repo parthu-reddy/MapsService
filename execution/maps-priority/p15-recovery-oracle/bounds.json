@@ -8,7 +8,7 @@
  "public_paths": {
   "tilejson": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/basemap.json",
   "tile": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11723/7596.mvt",
-  "style": "/assets/540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42/styles/streets.json"
+  "style": "/assets/588470f23a341218ce8e8c65528f7c0f7222b77f452a54fe53a823a2e23fd9c5/styles/streets.json"
  },
  "variant_b_hold_s": 60,
  "reconcile_deadline_s": 120,
@@ -18,5 +18,6 @@
  },
  "restore_timeout_s": 3600,
  "objectives_file": "config/operator/recovery-objectives.v1.json",
- "public_paths_fixed": "18 Dec 2026 10:10 UTC from the live web bundle release.json, its street style and that style's TileJSON; z14 tile over Bengaluru (77.6, 12.98). Each answered 200 through Cloudflare."
+ "public_paths_fixed": "18 Dec 2026 10:10 UTC from the live web bundle release.json, its street style and that style's TileJSON; z14 tile over Bengaluru (77.6, 12.98). Each answered 200 through Cloudflare.",
+ "public_paths_changed": "25 Dec 2026, before any run of record: the style of 18 Dec answered 404 after later ships, so it is now the one that /api/v1/release/bootstrap names (assets.asset_url). All three answered 200. A ship that changes the map style changes this address: check it again before the run."
 }

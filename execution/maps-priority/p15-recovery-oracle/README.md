@@ -7,7 +7,7 @@ The shared trackers (`CURRENT-LEDGER.json`, `execution/STATE.json`, `PROGRESS.md
 |---|---|---|---|
 | P15-T031 | PITR lost security updates keep protected serving fenced | [Phase3](Phase3_SecurityRestore/plan.md) | No: needs R1, R4, R5, R6, R11 |
 | XC-T020 | Restore user state with identity and graph compatibility | [Phase3](Phase3_SecurityRestore/plan.md) | No: needs R1, R4, R6 (and R5 for publication/control) |
-| P15-T011 | Full environment restore measures RTO | [Phase4](Phase4_EnvironmentRestore/plan.md) | No: needs R1, R2, R3; identity backup part blocked (R10) |
+| P15-T011 | Full environment restore measures RTO | [Phase4](Phase4_EnvironmentRestore/plan.md) | No: needs R3 and a timed run; R1 and R2 are settled; identity backup part blocked (R10) |
 | P15-T030 | Final recovery repeats critical journeys with current user edits | [Phase4](Phase4_EnvironmentRestore/plan.md) | No: runs last, after every other core row (its own precondition) |
 | P15-T020 | DNS, TLS, proxy base path and certificate renewal | [Phase5](Phase5_EdgeTLS/plan.md) | Probes and renewal: yes. Alert: no (R8). Invalid TLS: needs R9 |
 

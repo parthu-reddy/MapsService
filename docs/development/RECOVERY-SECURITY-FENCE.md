@@ -162,8 +162,9 @@ checks every pair twice, and the start with an approval for every row.
 | Register and all files gone | A new journal. Closed for any database older than it |
 | Files and register rolled back together by something other than these tools, such as a volume snapshot | Cannot be seen here. Only a copy off the database host shows it |
 
-The copy off the host is a deployment obligation (P15-T031). It is not proven
-here.
+The copy off the host is a deployment obligation (P15-T031). Since 25 December
+2026 the staging server sends one to its backup bucket every hour. Putting that
+copy back on a server has not been tried.
 
 **Which copies are the whole history.** A backup's database and journal are of the
 same moment. What was acknowledged after it is in neither, so nothing in them can

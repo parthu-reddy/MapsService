@@ -89,14 +89,15 @@ probed on the VM.
   restore` deletes every browser session and revokes every worker credential the dump brought back, before any service
   starts. The recorder requires that proof and a dead pre-loss viewer session. The 900 s wait is gone.
 - **R-B5. `public_paths` is the one open value.** Phase 2 fills it once, from the live bootstrap, before the run of
-  record. The recorder refuses while it is null.
+  record. The recorder refuses while it is null. Changed 25 Dec 2026, before any run of record: the style of 18 Dec
+  answered 404 after later ships, so its address is the current one.
 
 ## Decisions needed from the user or operator
 
 | # | Decision | Evidence | Blocks |
 |---|---|---|---|
-| R1 | **Adopted 20 Dec 2026: loss at most 3900 s, recovery at most 14400 s** (`config/operator/recovery-objectives.v1.json`; not met on staging while the hourly backup is off). Was: adopt an RPO and RTO (or keep declining). Draft: [RECOVERY-OBJECTIVES-DRAFT.md](../../../docs/development/RECOVERY-OBJECTIVES-DRAFT.md). | User declined on 26 Nov 2026 (`INPUT-DECISIONS.md`); F2 limits the achievable RPO to the dump interval | P15-T031, XC-T020, P15-T011, P15-T030 pass |
-| R2 | **Where off-VM backups live.** Either create H11a's bucket, or approve the Mac as the interim off-VM copy. | F1; H11a missing since 3 Dec | P15-T011 |
+| R1 | **Adopted 20 Dec 2026: loss at most 3900 s, recovery at most 14400 s** (`config/operator/recovery-objectives.v1.json`; hourly backups are on since 25 Dec 2026, but recovery of a lost server has not been timed). Was: adopt an RPO and RTO (or keep declining). Draft: [RECOVERY-OBJECTIVES-DRAFT.md](../../../docs/development/RECOVERY-OBJECTIVES-DRAFT.md). | User declined on 26 Nov 2026 (`INPUT-DECISIONS.md`); F2 limits the achievable RPO to the dump interval | P15-T031, XC-T020, P15-T011, P15-T030 pass |
+| R2 | **Settled 25 Dec 2026: a private Object Storage bucket**, hourly, 48 hourly and 14 daily kept (`config/deploy/backup.json`). The first backup restored from it with equal row counts in 92 tables. Was: **where off-VM backups live.** Either create H11a's bucket, or approve the Mac as the interim off-VM copy. | F1; H11a missing since 3 Dec | P15-T011 |
 | R3 | **What counts as the "clean isolated environment".** No second VM exists. Options: (a) tear the Maps stack down on staging and rebuild it from images, Vault and backups, with hours of downtime; (b) a new OCI VM. | H7 allows destructive drills on Maps-owned data while staging (`INPUT-DECISIONS.md`, 3 Dec) | P15-T011 |
 | R4 | **Decided by the user, 24 Dec 2026: only the user may reopen private features when the security history is lost.** The approval is a list signed with the user's own SSH key; the server holds only the public half (`internal/securityrecovery/reapprove.go`). The edge part, the plan and sign command (`scripts/recovery/reapprove.py`), the edge step and the recorder's gate are built, and the isolated drill passed with a throwaway key (24 Dec, `fence` 20261224T045330Z). The user has not provided the approver key. Was: who the recovery administrator is, and whether to build the reapproval path. Needs an edge operation that calls `Reapprove` under a named authority, for example a labouffe admin role or the release-admin config. | F4 | P15-T031 step 5, XC-T020 unknown-history branch |
 | R5 | **Narrowed 25 Dec 2026:** the user left control withdrawal out, and publishing is closed on the server, so a run there covers grants only. Lost withdrawals of notes are shown by the isolated drill. Was: **A staging publisher and routing-control authority.** Needed to seed the lost publication withdrawal and routing-control withdrawal. Without one, the drill covers grant revocation only. | F8 | P15-T031 steps 1 and 4 in full |

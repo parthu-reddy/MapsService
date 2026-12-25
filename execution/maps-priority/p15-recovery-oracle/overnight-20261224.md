@@ -80,7 +80,7 @@ These include three deliberate failures, each of which stopped the recovery by n
 | Sign-in service | Sign-in answered 503 `AUTHORITY_UNAVAILABLE` | Restore its database and signing key, then start it |
 
 Not shown: DNS, a new server, and the transfer of the national data. For the original scope on a real server the
-decisions R2 (where backups live) and R3 (which clean environment) and R10 (sign-in data) are still needed; the steps are
+decisions R3 (which clean environment) and R10 (sign-in data) are still needed (R2, where backups live, was settled on 25 December); the steps are
 in [Phase 4](Phase4_EnvironmentRestore/plan.md). No command is ready for it: the teardown step is not written, and it
 must not be before R3 is decided.
 

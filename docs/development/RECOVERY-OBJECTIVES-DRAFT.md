@@ -1,4 +1,7 @@
-# Recovery objectives — DRAFT for the user to adopt (not adopted)
+# Recovery objectives — the draft the user decided on
+
+**Adopted by the user on 20 December 2026:** loss of at most 3900 s and recovery within 14400 s (`config/operator/recovery-objectives.v1.json`), with hourly backups to a bucket outside
+the server since 25 December. Recovery of a lost server has not been timed. The text below is the draft of before that decision.
 
 The user declined to adopt an RPO/RTO on 26 November 2026 (`INPUT-DECISIONS.md`). P15-T031, XC-T020, P15-T011 and
 P15-T030 cannot pass without one. Their recorder reports the RPO/RTO gate as **blocked** until

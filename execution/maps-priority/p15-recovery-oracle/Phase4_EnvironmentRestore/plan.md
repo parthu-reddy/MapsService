@@ -16,27 +16,27 @@ What each input is on staging (read in source; DECISIONS F1-F6):
 | Secrets | OCI Vault in the Maps tenancy (`vault_secrets.sh`) | available off the VM |
 | Internal CA | reissued by `internal_ca.sh` on `up` | regenerated; old leaves are not restored |
 | Origin certificate and key | only on the VM (F6) | **lost with the VM**: the user reissues it in Cloudflare (Phase 8 step) |
-| Maps database | `stack.py backup` dump | on the VM only until R2 |
-| Security journal | volume on the VM | on the VM only; whole-VM loss turns Variant A into Variant B |
+| Maps database | hourly backup in the bucket; `stack.py backup-fetch` brings it to a server | available off the VM since 25 Dec 2026; restored into a scratch database on the same server, not on a new one |
+| Security journal | volume on the VM; its hourly copy is in the bucket beside the database | available off the VM since 25 Dec 2026. The copy cannot show what was acknowledged after it, so whole-VM loss is still Variant B: the user's approval opens the private features |
 | National data (basemap, routing, postal, search builds) | `.tools/national` on the Mac (memory: deploy source) and the Phase 12 transfer tools | available off the VM; transfer time to be measured |
 | DNS | Cloudflare A record to the VM's public IP | unchanged on in-place rebuild; a new VM needs a user DNS change (no Cloudflare change by agents) |
 | Identity state | IdentityService on the Food Delivery VM | not restored (R10); the live service is the current authority |
 
-Steps once R1, R2 and R3 are decided (R3 option (a), in place, shown):
+Steps once R3 is decided (R1 and R2 are settled) (R3 option (a), in place, shown):
 
-1. Take a fresh `stack.py backup --local` and copy it off the VM (R2), with SHA-256 checked.
+1. Take a fresh `stack.py backup`; it goes to the bucket. Check it with `stack.py restore-check latest`. A new VM must first be let into the bucket (`oci_backup_bucket.py --instance`).
 2. Declare the incident (`staging_restore.py incident RUN`). Tear the Maps compose project down, removing its volumes
    (database, journal, proxy data), the runtime directory and the national data directories. This needs a
    `stack.py teardown`-style step that does not exist yet; it will be written and tested before the run, under Phase 1's
    rules. Bounded to the Maps project label; never a global prune.
 3. Restore in dependency order with the existing tools: `host_setup.py --check`, the national data transfer,
-   `stack.py deploy`, then the database dump with `staging_restore.py restore`. The edge then starts fenced; with no
-   journal this is Variant B.
+   `stack.py deploy`, then `stack.py backup-fetch` and `staging_restore.py restore`. The edge then starts fenced. The
+   journal's hourly copy may lack changes, so this is Variant B.
 4. Reopen: under R4/R6 (administrator reapproval, or the session window plus journal), then `stack.py verify`, the
    `check-staging` skill's public checks and the Phase 3 probe matrix for current ACL state.
 5. RTO = the moment every critical journey passes − the incident. Each stage is timed from its receipts.
 
-Blocked parts stay named: origin certificate reissue (a user step), identity state (R10), off-VM journal.
+Blocked parts stay named: origin certificate reissue (a user step), identity state (R10).
 
 ## P15-T030
 
