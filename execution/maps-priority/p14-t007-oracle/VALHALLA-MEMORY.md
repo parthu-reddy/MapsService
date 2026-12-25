@@ -2,11 +2,11 @@
 
 **Cause: Valhalla's HTTP library keeps two small records for every request it has answered.** One is freed only when the connection
 closes, the other never. Closing a connection that has carried many requests also causes a burst of work and memory.
-The leak is proven from source, matches the soak and is reproduced on this Mac. A two-part fix is made on this branch, not shipped.
+The leak is proven from source, matches the soak and is reproduced on this Mac.
 **Fixed in a patched image, which passed the 40-minute check on this Mac, and live since 24 December 2026, 22:02 IST** (`eb2bf02a8`). Slow growth has not
 been measured on the server. An earlier fix (recycling our connections) failed the same check and is removed.
 
-The server was only read. The check ran on this Mac.
+No load was sent to the server. The checks ran on this Mac.
 
 ## Proven
 
@@ -24,7 +24,7 @@ The server was only read. The check ran on this Mac.
 - **The jump, second by second.** It ran from 12:28:02 to 12:28:12 IST, 85 s after the load window ended, with Valhalla using its full two CPUs.
   Usage reached the 2,048 MiB limit at 12:28:11. The first soak did the same 72 s after its load, for about 3 s.
   No other saved run with samples to compare shows such a burst; none of them records 90 s after its load.
-- **After the ship, 14:17 IST:** the limit is 3,221,225,472 bytes, 543 MiB is in use, with no limit hits and no restarts.
+- **After the first ship of 24 December, 14:17 IST** (limit only, no fix yet)**:** the limit is 3,221,225,472 bytes, 543 MiB is in use, with no limit hits and no restarts.
 
 ## Matches the measurements, not proven directly
 
@@ -44,7 +44,7 @@ The server was only read. The check ran on this Mac.
 - The first version of this file said no request explains the jump and that no upstream report exists. A connection closing explains it, and
   #6616 is the report. It also suggested testing `glibc.malloc.arena_max`; that would not stop either record, so it is withdrawn.
 
-## What it means
+## What it meant before the fix
 
 - The 3,072 MiB limit (shipped on 24 December 2026, `b18a57f7f`) gives room; it does not stop the growth.
 - The burst grows with the requests a connection has carried. Long steady traffic followed by a quiet 90 s, or a restart of the
@@ -83,8 +83,8 @@ open, about 1,201,000 requests each. Raw output: `patched-steady-20261224.txt`.
 | Memory at the start and end of load, MiB | 51 and 150 | 51 and 61 | none set |
 
 The patched engine read 57 to 60 MiB in minutes 5 to 15, 53 to 55 in minutes 20 to 35, and 61 at the end. Other programs on the Mac pushed load to 77 for a time;
-free memory never fell below 33%. The image tested is the pinned image plus the library, linux/arm64. The published one will be built from upstream's
-base, for both platforms.
+free memory never fell below 33%. The image tested was the then pinned image plus the library, linux/arm64. The published one is built from upstream's
+base, for both platforms; it has not had this check.
 
 ## Earlier local checks: the fix by recycling, replaced (24 December 2026)
 
@@ -170,35 +170,32 @@ in the 3 minutes answered. Valhalla was replaced at 16:32:24Z and started at 16:
 - Journeys: all 23 checks on Chromium passed. The full set of 32, with Firefox and the iPhone view in WebKit, passed on 25 December
   (`staging_main_checks.mjs` with `PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers`).
 
-## Shipping it
+### Four hours later: no growth seen, at light traffic
 
-**First publish the image:** the `valhalla` image must be built by `publish-images.yml` and its new digest pinned with every reference that follows it
-(`pins.py --sync-references`). Until then the pin still names the unpatched image.
+One read-only reading, 25 December 2026, 01:59 IST. The next ship (`9f42b7ce0`, about 01:40 IST) did not replace Valhalla, so it is the same process.
 
-In the checkout that ships, before the ship: `python3 scripts/national/valhalla_serving.py write`, then `national_services.py prepare`. Never `push`
-by hand: the deploy sends the file right before it restarts the services (COMMON-PITFALLS CP-164).
-Until `write` is run, `prepare` refuses the old file, because its hash no longer matches the pin.
+| MiB | 24 December, 22:14 IST | 25 December, 01:59 IST |
+|---|---|---|
+| Held by the engine (anon) | 1,617 | 1,598 |
+| Peak, with file cache | 1,747 | 1,762 |
+| In use, with file cache | not read | 1,644 of 3,072 |
 
-**It restarts** Valhalla, release, edge, spatial, routing, gateway and proxy: the serving file restarts the first two and what follows them
-(`tests/deploy/test_service_inputs.py`), and the changed Go package is in the application image too. Directions stop while Valhalla starts.
-The database, map tiles and search engine are not restarted. Read from code; `ship.py --plan` reads only `origin/main`.
+No limit hit, no kill, no restart in 3 h 57 min. **This does not prove the fix on the server.** The unfixed engine keeps about 80 bytes a request, so at
+light traffic it would also look flat, and freed memory kept for reuse can hide a slow rise. The requests in between were not counted.
 
-## Server test: planned, not run, needs the user's yes
+## Server test: ready, not run, needs the user's yes
 
-Not needed to find the cause. Use it once, after the fix ships, to show memory stays level. No script exists for it yet.
+It would show whether closing busy connections still makes the live engine stall or jump. The script is `scripts/performance/valhalla_burst.py`; the
+command, its stop rules and what each result decides are in [HANDOVER.md](HANDOVER.md).
 
-- **What:** 100,000 small `/locate` requests straight to Valhalla from inside the server, over two connections, at 50 a second: 34 minutes.
-  First 5 minutes of the same requests to fill the caches, then 2 minutes idle at the end. About 41 minutes in all.
-- **Effect on users:** directions share Valhalla's two threads, so they may be slower for those 41 minutes. If the fix does not work, expect a
-  stall of a few seconds at the end. Search and map tiles do not use Valhalla.
-- **Stop at once if:** Valhalla passes 2,304 MiB, any limit hit or restart, any failed request, a directions probe fails or takes over 3 s, or
-  the server has under 4 GiB available.
-- **What it decides:** whether closing still causes a burst. It is too short to judge slow growth: the fix's own 10-minute level (about 20 MiB at this
-  rate) is larger than the 7.6 MiB an unfixed engine would keep. Slow growth needs the local check, then the next long run.
+- **What:** 115,000 small `/locate` requests straight to Valhalla from inside the server, over two connections, at 50 a second (about 38 minutes), then
+  the connections close and it watches for 2 minutes.
+- **What it cannot decide:** slow growth. Unfixed, 115,000 requests would keep only about 9 MiB, less than the 40 MiB rises that come and go by
+  themselves. That needs the local check (passed) or a run of hours, like the eight-hour soak.
 
-## Until it is shipped
+## Watching it
 
-- **No alert exists.** Maps runs no Prometheus or Alertmanager; the user deferred alerts on 3 December 2026 (Phase 11, H11b).
+- **No memory alert exists.** Maps runs no Prometheus or Alertmanager; the user deferred alerts on 3 December 2026 (Phase 11, H11b).
 - **The deploy check does not warn.** `national_services_check.py` passes memory whenever the peak is at or under the limit, so it also passes at
   the limit. It runs only when someone runs it.
 - **What does exist:** Docker restarts Valhalla if it is killed (`unless-stopped`). That interrupts directions.

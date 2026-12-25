@@ -1,0 +1,379 @@
+[
+ {
+  "name": "memory_limit_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "if now['memory'] > MEMORY_LIMIT:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_memory_above_the_limit_stops_it"
+ },
+ {
+  "name": "limit_hits_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "if now['limit_hits'] > first['limit_hits'] or ",
+  "new": "if ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_limit_hit_stops_it"
+ },
+ {
+  "name": "kills_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": " or now['kills'] > first['kills']:",
+  "new": ":",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_limit_hit_stops_it"
+ },
+ {
+  "name": "old_hits_counted",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "now['limit_hits'] > first['limit_hits']",
+  "new": "now['limit_hits'] > 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_hits_from_before_the_run_do_not_count"
+ },
+ {
+  "name": "restarts_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "now['disk'], now['serving'], first",
+  "new": "now['disk'], None, first",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_restart_or_a_stopped_service_stops_it"
+ },
+ {
+  "name": "server_memory_floor_lowered",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "AVAILABLE_FLOOR, DISK_FLOOR = 2304*MIB, 4096*MIB",
+  "new": "AVAILABLE_FLOOR, DISK_FLOOR = 2304*MIB, 1024*MIB",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_little_memory_left_on_the_server_stops_it"
+ },
+ {
+  "name": "failed_request_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "                self.sent[slot] = n\n        except Exception:\n            self.stop('request_failed')",
+  "new": "                self.sent[slot] = n\n        except Exception:\n            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_one_failed_request_stops_it"
+ },
+ {
+  "name": "failed_directions_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "            self.stop('directions_failed')",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_failed_or_slow_directions_stop_it"
+ },
+ {
+  "name": "slow_directions_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "if self.world.directions() > DIRECTIONS_SECONDS:",
+  "new": "if self.world.directions() > 30:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_failed_or_slow_directions_stop_it"
+ },
+ {
+  "name": "directions_timeout_misnamed",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "        except TimeoutError:\n            self.stop('directions_slow')\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_failed_or_slow_directions_stop_it"
+ },
+ {
+  "name": "lost_controller_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "if now['heartbeat_age'] > CONTACT_SECONDS:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_lost_controller_stops_it"
+ },
+ {
+  "name": "missing_heartbeat_is_fresh",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "return float('inf')",
+  "new": "return 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_missing_heartbeat_file_counts_as_lost"
+ },
+ {
+  "name": "missing_reading_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "            self.stop('reading_failed')",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_missing_reading_stops_it"
+ },
+ {
+  "name": "time_limit_ignored",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "            if time.monotonic() - self.started > self.spec['hard_seconds']:",
+  "new": "            if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_the_time_limit_stops_it"
+ },
+ {
+  "name": "load_before_the_first_check",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "        self.look(0)\n        if not self.halt.is_set():\n            self.probe()\n        if not self.halt.is_set():",
+  "new": "        self.look(0)\n        self.probe()\n        if True:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_server_already_past_a_limit_gets_no_request"
+ },
+ {
+  "name": "stop_does_not_halt",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "        self.halt.set()",
+  "new": "        pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_stop_order_ends_it"
+ },
+ {
+  "name": "connections_left_open",
+  "file": "scripts/performance/valhalla_burst_vm.py",
+  "old": "            for connection in connections:\n                self.world.close(connection)",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_quiet_run_sends_everything_and_stops_for_nothing"
+ },
+ {
+  "name": "starts_without_approval",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "if not args.collect and not args.user_approved.strip():",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_no_approval_means_the_server_is_never_contacted"
+ },
+ {
+  "name": "blank_approval_accepted",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "not args.user_approved.strip():",
+  "new": "not args.user_approved:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_no_approval_means_the_server_is_never_contacted"
+ },
+ {
+  "name": "folder_not_removed",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "            run.remove()\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_an_ended_run_is_collected_then_removed"
+ },
+ {
+  "name": "removal_not_checked",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "            run.sh(verify(run.dir), 'verify_removed', timeout=60)\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_removal_that_failed_is_said"
+ },
+ {
+  "name": "unfetched_results_deleted",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "    else:\n        try:\n            run.remove()",
+  "new": "    if True:\n        try:\n            run.remove()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_results_that_could_not_be_fetched_are_not_deleted"
+ },
+ {
+  "name": "interrupt_does_not_stop",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "            run.sh(f'touch {run.dir}/stop', 'stop', timeout=30)\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_an_interrupt_stops_collects_and_removes"
+ },
+ {
+  "name": "waits_forever",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "while clock() - began < SPEC['hard_seconds'] + 300:",
+  "new": "while clock() - began < 1e6:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_sender_that_never_ends_is_not_waited_for_forever"
+ },
+ {
+  "name": "dead_sender_unnoticed",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "            if not status['alive']:\n                return 'sender_died'\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_sender_that_died_is_reported_and_removed"
+ },
+ {
+  "name": "error_text_shown",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "or type(error).__name__",
+  "new": "or str(error)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_no_error_shows_the_server_address"
+ },
+ {
+  "name": "early_stop_passes",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "result.get('sent') != SPEC['requests']",
+  "new": "False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_too_few_requests_never_pass"
+ },
+ {
+  "name": "closing_stall_not_the_burst",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "BURST_STOPS = {'directions_slow', ",
+  "new": "BURST_STOPS = {",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_a_stop_while_closing_is_the_burst_and_an_earlier_one_answers_nothing"
+ },
+ {
+  "name": "folder_never_expires",
+  "file": "scripts/performance/valhalla_burst.py",
+  "old": "[ \"$(date +%s)\" -lt \"$end\" ]; do",
+  "new": "true; do",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_valhalla_burst"
+  ],
+  "expect": "test_the_shell_it_sends_parses_and_the_folder_removes_itself"
+ }
+]
