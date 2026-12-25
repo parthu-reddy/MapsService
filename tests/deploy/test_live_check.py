@@ -108,6 +108,31 @@ class Log(unittest.TestCase):
         self.assertEqual((found['lines'], [(r['msg'], r['lines'], r['first'], r['last']) for r in found['notable']]),
                          (5, [('other', 1, None, None), ('status_unavailable', 2, '2026-12-24T16:32:46', '2026-12-24T16:40:00'), ('-', 1, None, None)]))
 
+    def read(self, *lines):
+        text = subprocess.run([sys.executable, '-c', live_check.LOG_PY], input='\n'.join(lines)+'\n', capture_output=True, text=True, check=True).stdout
+        return live_check.read(text)['log']['notable'], text
+
+    def test_go_default_log_lines_count_like_the_structured_ones(self):
+        # The edge's own start, journal, readiness and breaker lines come from Go's default logger, as plain text.
+        found, _ = self.read('2026/12/24 20:09:11 INFO service starting service=edge address=0.0.0.0:8780',
+                             '2026/12/24 20:11:13 INFO outbox_delivered operation=outbox_dispatch stage=delivered delivered=1',
+                             '2026/12/24 20:26:58 WARN dependency readiness check failed operation=dependency_readiness stage=identity error_kind=dependency_unavailable',
+                             '2026/12/24 20:27:02 ERROR security_journal_unusable operation=edge_startup stage=security_journal error_kind=journal_integrity')
+        self.assertEqual([tuple(r[k] for k in ('level', 'msg', 'error_kind', 'lines', 'first')) for r in found],
+                         [('ERROR', 'security_journal_unusable', 'journal_integrity', 1, '2026-12-24T20:27:02'), ('WARN', 'dependency_readiness', 'dependency_unavailable', 1, '2026-12-24T20:26:58')])
+        checks = live_check.judge(dict(failed=[], log=dict(notable=found)))['checks']
+        self.assertEqual([checks[k] for k in ('journal_usable', 'no_errors_logged', 'every_line_known')], [False, False, True])
+
+    def test_a_refused_handshake_is_known_and_a_crash_is_not(self):
+        found, text = self.read('2026/12/24 20:24:23 http: TLS handshake error from 10.9.8.7:4321: EOF')
+        self.assertEqual([(r['level'], r['msg'], r['first']) for r in found], [('PLAIN', 'tls_handshake_error', '2026-12-24T20:24:23')])
+        self.assertTrue(live_check.judge(dict(failed=[], log=dict(notable=found)))['checks']['every_line_known'])
+        self.assertNotIn('10.9', text)
+        for line in ('2026/12/24 20:24:23 http: panic serving 10.9.8.7:4321: someone', 'panic: someone', 'goroutine 1 [running]:'):
+            found, text = self.read(line)
+            self.assertFalse(live_check.judge(dict(failed=[], log=dict(notable=found)))['checks']['every_line_known'], line)
+            self.assertNotRegex(text, '10.9|someone')
+
 
 class Script(unittest.TestCase):
     def test_the_programs_and_the_query_survive_the_shell(self):

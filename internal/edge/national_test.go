@@ -59,6 +59,14 @@ func TestNationalCapabilitiesFollowReleaseStatus(t *testing.T) {
 			}
 		}
 	}
+	// Nothing of a failure is kept: the next request asks again.
+	status, body = 200, `{"release":"`+strings.Repeat("a", 64)+`","services":{"graph":true,"search":true,"postal":true}}`
+	got, _ = features()
+	for _, k := range []string{"routing", "search", "postal"} {
+		if got[k] != (Feature{true, ReasonActive}) {
+			t.Fatal("not recovered", k, got[k])
+		}
+	}
 	release.Close()
 	got, _ = features()
 	if got["routing"].Available {

@@ -78,17 +78,38 @@ print('journal=' + json.dumps(out))
 """
 
 LOG_PY = r"""import collections, json, re, sys
+# The edge writes two formats: JSON from its own loggers, and Go's plain default lines for its start, journal, readiness and breakers.
+PLAIN = re.compile(r'(\d{4})/(\d\d)/(\d\d) (\d\d:\d\d:\d\d) (.*)')
 rows, times, lines = collections.Counter(), {}, 0
 name = lambda v: v if isinstance(v, str) and re.fullmatch(r'[A-Za-z_]{1,60}', v) else '-' if v in (None, '') else 'other'
-for line in sys.stdin:
-    lines += 1
+
+def parse(line):
     try:
         row = json.loads(line)
+        if isinstance(row, dict):
+            return row
     except ValueError:
-        rows[('unstructured', '-', '-')] += 1
-        continue
-    if row.get('level') in ('WARN', 'ERROR') or name(row.get('msg')).startswith(('recovery_', 'security_journal')):
-        kind = (name(row.get('level')), name(row.get('msg')), name(row.get('error_kind')))
+        pass
+    found = PLAIN.match(line)
+    if not found:
+        return dict(level='unstructured')
+    at, text = '-'.join(found.group(1, 2, 3))+'T'+found.group(4), found.group(5)
+    level = re.match(r'(DEBUG|INFO|WARN|ERROR) (.*)', text)
+    if level:
+        fields = dict(re.findall(r' (operation|error_kind)=(\w+)', text))
+        return dict(fields, time=at, level=level.group(1), msg=re.split(r' \w+=', level.group(2))[0])
+    if text.startswith('http: TLS handshake error from '):  # somebody connected without a valid certificate and was refused
+        return dict(time=at, level='PLAIN', msg='tls_handshake_error')
+    return dict(time=at, level='unstructured')
+
+for line in sys.stdin:
+    lines += 1
+    row = parse(line)
+    msg = name(row.get('msg'))
+    if msg == 'other':  # a sentence is never printed: its operation says which one it was
+        msg = name(row.get('operation')) if row.get('operation') else msg
+    if row.get('level') not in ('DEBUG', 'INFO') or msg.startswith(('recovery_', 'security_journal')):
+        kind = (name(row.get('level')), msg, name(row.get('error_kind')))
         rows[kind] += 1
         at = str(row.get('time'))[:19]
         if re.fullmatch(r'[0-9T:-]{19}', at):  # a warning at the start of the services means less than one now
@@ -148,6 +169,7 @@ def judge(out):
         normal_mode=out.get('recovery_mode') == '' and out.get('approval_file') == '',
         journal_usable=notable is not None and not any(row['msg'].startswith('security_journal') for row in notable),
         no_errors_logged=notable is not None and not any(row['level'] == 'ERROR' for row in notable),
+        every_line_known=notable is not None and not any(row['level'] in ('unstructured', '-', 'other') for row in notable),  # a crash writes plain text
         register_valid=journal.get('register') == 'valid',
         register_agrees=journal.get('register') == 'valid' and not any(journal[k] for k in ('losses', 'unverified', 'disagree', 'foreign_files')),
         folder_private=out.get('folder') == '65532:65532 700')
