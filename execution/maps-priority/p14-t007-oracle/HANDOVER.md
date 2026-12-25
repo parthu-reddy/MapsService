@@ -1,6 +1,6 @@
 # Handover: eight-hour soak (P14-T007) and 500 requests/s smoke (P14-T004)
 
-Updated 25 December 2026, 07:50 IST.
+Updated 25 December 2026, 13:05 IST. `bc33b143a` is live since 12:49 IST; that ship restarted no service.
 
 **The soak passed.** Run `20261223T225301Z` holds all 15 gates. It is collected, cleaned up and judged; S26 in
 [DECISIONS.md](DECISIONS.md) has every gate's result. **The server is free for other sessions.** Nothing of this run is left on it.
@@ -16,13 +16,14 @@ The raw rows are Git-ignored. Copies are in `evidence/P14/P14-T007/generator-run
 ## Valhalla's memory: fixed and live
 
 After the soak's load ended, Valhalla reached its 2,048 MiB limit. The cause is found, and the 3,072 MiB limit (`b18a57f7f`) and the fix (`eb2bf02a8`) are
-both live. The fix passed its 40-minute check on the Mac. On the server, four hours of light traffic show no growth, which does not prove it there.
+both live. The fix passed its 40-minute check on the Mac. On the server, memory is flat after 15 hours of light traffic (1,598 MiB held, limit 3,072), which
+does not prove it there.
 Everything is in [VALHALLA-MEMORY.md](VALHALLA-MEMORY.md), with the one open item: an optional 41-minute server test that needs the user's yes.
 
 ## The 41-minute Valhalla test: ready, not run
 
 It puts load on the live site, so **it needs the user's own yes for that run**. Nobody else should be testing on or shipping to the server meanwhile. From
-the main checkout once this branch is merged, or with `MAPS_DEPLOY_TARGET` naming its target file, on a charging Mac with the lid open:
+the main checkout, on a charging Mac with the lid open:
 
     caffeinate -i python3 scripts/performance/valhalla_burst.py --user-approved "<the user's words, date>"
 
@@ -66,8 +67,8 @@ never spoken to a real Valhalla or the server, so a mistake in the request itsel
 
 ## Git state
 
-- Worktree `.claude/worktrees/load-and-soak-07436b`, branch `claude/load-and-soak-07436b`, contains `main` as of `0dc787f9d`. Its own commits since
-  then (these notes and the Valhalla test) are not pushed.
+- Worktree `.claude/worktrees/load-and-soak-07436b`, branch `claude/load-and-soak-07436b`, contains `main` as of `bc33b143a`, which
+  includes the Valhalla test. Only the notes of 25 December, 13:05 IST are on top of it, not pushed.
 - The worktree also has Git-ignored links to pinned tools and data in the main checkout.
 
 ## Needs the user's yes
