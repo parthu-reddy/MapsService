@@ -1,14 +1,24 @@
 # Phase 11 — human responsibility
 
-## H11a — Backup bucket (Maps account, console)
+## H11a — Backup bucket (Maps account, Cloud Shell)
 
-Create an Object Storage bucket in the Maps tenancy (private, standard tier; the free allowance covers small dumps), and
-extend the Phase 7 policy so the VM's dynamic group can use it:
-`Allow dynamic-group <name> to manage objects in compartment <c> where target.bucket.name='<bucket>'`.
+`scripts/deploy/oci_backup_bucket.py` creates the private bucket, the policy that lets the server use only that bucket, and a
+storage cap. It works for any deployment: every name is an option. In the Oracle console, signed in to the Maps account with
+the server's region selected:
 
-**Give the agent:** the bucket name and its namespace (the Maps namespace is `axboggo7hxqm` unless you use another).
-The agent records them as `maps_backup_bucket` and `maps_backup_namespace` in the gitignored
-`.tools/deploy/oracle-staging/target.json`, then runs `stack.py backup` and `restore-check latest`.
+1. Open Cloud Shell and upload `scripts/deploy/oci_backup_bucket.py` with its menu.
+2. `python3 oci_backup_bucket.py` lists the compartments and dynamic groups. If it reports `no tenancy`, add `--tenancy <tenancy OCID>`.
+3. `python3 oci_backup_bucket.py --compartment <c> --dynamic-group <name>` shows what it would set up and changes nothing. Use the
+   Maps server's dynamic group from Phase 7 (H7a). For a server without one, add `--instance <server OCID>` to create it.
+4. The same command with `--apply` does it. Running it again is safe.
+
+**The cap** is 20 GB, Oracle's always-free allowance for the whole account. It is a ceiling, not a purchase: only stored data
+counts. Oracle caps a compartment, not a bucket, so it covers all Object Storage in that compartment and those below it, in each
+region. At the cap new backups fail and old ones stay. `--max-gb N` changes it; `--max-gb 0` sets none. Up to about 62 backups
+are kept, so 20 GB allows about 320 MB each. Measure the first one before turning on the schedule.
+
+**Give the agent** the two lines it prints, `maps_backup_bucket` and `maps_backup_namespace`. They are identifiers, not secrets.
+The agent records them in the gitignored `.tools/deploy/oracle-staging/target.json`.
 
 **Then the agent, in the main checkout, each step only if the one before passed.** Not run yet: no bucket exists.
 
