@@ -20,7 +20,7 @@ are kept, so 10 GB allows about 160 MB each. Measure the first one before turnin
 **Give the agent** the two lines it prints, `maps_backup_bucket` and `maps_backup_namespace`. They are identifiers, not secrets.
 The agent records them in the gitignored `.tools/deploy/oracle-staging/target.json`.
 
-**Then the agent, in the main checkout, each step only if the one before passed.** Not run yet: no bucket exists.
+**Then the agent, in the main checkout, each step only if the one before passed.** Done for the Maps server on 25 December 2026: one backup is about 5 MB, and it restored with every table's row count equal.
 
 1. Record the two values in `target.json`. In `config/deploy/backup.json` set `enabled` to `true` and correct its description. Commit it.
 2. `python3 scripts/deploy/stack.py backup`: one backup of the database and the security journal, with checksums, goes to the bucket.
@@ -31,7 +31,7 @@ The agent records them in the gitignored `.tools/deploy/oracle-staging/target.js
 
 To switch it off: `enabled` back to `false`, then `backup-schedule`, which removes the timer. The backups in the bucket stay.
 
-**Blocks:** off-VM backups and the restore drill from Object Storage. `stack.py backup` refuses by name until then.
+**Blocks:** nothing now. For a new server, `stack.py backup` refuses by name until its bucket is recorded.
 
 ## H11b — Alert delivery (withdrawn 3 December 2026)
 

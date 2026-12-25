@@ -25,8 +25,11 @@
 - [x] Deploy-time gates: published ports (Food Delivery loopback rule), memory limit per service, TZ per service, plus
       a remote UTC check per running container and the host. Unit tests in `tests/deploy/test_operate.py`. The first gate
       run found `secrets-init` without a memory limit (now `32m`).
-- [ ] `backup` / `restore-check` to Object Storage — implemented; the upload is blocked on H11a (bucket, namespace,
-      policy). The local drill passed: `backup --local` (`maps-20261203T044249Z.dump`, sha256 `d646a878…`, kept on the
+- [x] `backup` / `restore-check` to Object Storage — 25 December 2026: `maps-20261225T031436Z.dump` (5.1 MB, sha256 `6832bdeb…`)
+      and its journal uploaded in 9 s; `restore-check latest` from the bucket passed (checksum verified, restored, schema version
+      and row counts of 92 tables equal, scratch removed): `evidence/deploy/oracle-staging/backup/20261225T031504Z-restore-check.json`.
+      `backup-schedule` then installed the hourly timer: `backup_timer` and `backup_recent` pass.
+      Before the bucket existed (3 December): the local drill passed: `backup --local` (`maps-20261203T044249Z.dump`, sha256 `d646a878…`, kept on the
       VM, not uploaded), then `restore-check latest --local` `evidence/deploy/oracle-staging/backup/20261203T045046Z-restore-check.json`
       (checksum verified, restored, schema version and row counts of 127 tables equal, scratch removed).
       The first drill showed only `remote_failed`. The script exited 1, which dropped its `failed:scratch_database`
