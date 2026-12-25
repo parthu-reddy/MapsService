@@ -38,6 +38,8 @@ test('a search tells where the map is to one decimal only, or nothing',()=>{
 test('a category is said in words',()=>{
  assert.equal(categoryWords('overture:ice_cream'),'ice cream');
  assert.equal(categoryWords('amenity:cafe'),'Café');assert.equal(categoryWords('amenity:fast_food'),'fast food');assert.equal(categoryWords(null),'');
+ // Overture files many housing societies as this; the card says nothing rather than a wrong word.
+ assert.equal(categoryWords('overture:historic_site'),'');
  assert.equal(CATEGORIES.length,8);assert.equal(new Set(CATEGORIES.map(c=>c.value)).size,8);
 });
 test('details are rows of text, with a link only for a dialled number and a plain https address',()=>{

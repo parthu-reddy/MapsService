@@ -520,6 +520,61 @@ func TestDuplicatesCollapse(t *testing.T) {
 	}
 }
 
+func TestLocalityAfterTheName(t *testing.T) {
+	home := func(id int64, name string, lon, lat float64, context ...string) Row {
+		return Row{ID: fmt.Sprint("osm:way:", id), Category: "landuse:residential", Importance: .01, Lon: lon, Lat: lat, Names: map[string]string{"name": name}, Context: context}
+	}
+	rows := []Row{
+		home(1, "Dream Acres", 77.70, 12.93, "Panathur", "Bengaluru"),
+		home(2, "Dream Acres", 77.50, 13.05, "Yelahanka", "Bengaluru"),
+		home(3, "Palm Meadows", 77.751, 12.961, "Ramagondanahalli", "Bengaluru"),
+		place(4, "Whitefield", .16, 77.75, 12.97),
+	}
+	for name, o := range map[string]Options{"scanned": {}, "tables": {ScanLimit: 1}} {
+		x := open(t, o, rows...)
+		for _, c := range []struct {
+			q        string
+			expected []string
+		}{
+			{"dream acres panathur", []string{"osm:way:1"}},
+			{"dream acres pana", []string{"osm:way:1"}},               // still typing
+			{"dream acres panathur bengaluru", []string{"osm:way:1"}}, // every further word
+			{"palm meadows whitefield", []string{"osm:way:3"}},        // near a place of that name
+			{"dream acres whitefield", nil},                           // neither says so
+			{"dream acres panathur hubli", nil},
+		} {
+			want(t, name+": "+c.q, ids(t, x, Query{Text: c.q}), c.expected...)
+		}
+	}
+	dir := buildBoth(t, Options{}, overtureRows()...)
+	x, e := Open(ctx, pinned(t, dir))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer x.Close()
+	found, e := x.Places(ctx, Query{Text: "truffles 5th block", Limit: 5})
+	if e != nil || len(found) != 1 || found[0].ID != truffles2 {
+		t.Errorf("a search with the locality: %v %+v", e, found)
+	}
+}
+
+func TestOneHomeOnce(t *testing.T) {
+	at := func(id int64, category string, lon float64) Row {
+		r := place(id, "Green Park", .1-float64(id)/1000, lon, 13)
+		r.Category, r.Context = category, []string{fmt.Sprint("context ", id)}
+		return r
+	}
+	x := open(t, Options{},
+		at(1, "landuse:residential", 77.6),
+		at(2, "building:apartments", 77.601),          // the same society again, 100 m away
+		at(3, "overture:real_estate_service", 77.604), // and 400 m away
+		at(4, "railway:station", 77.6),                // another thing with the name
+		at(5, "shop:supermarket", 77.6),
+		at(6, "landuse:residential", 77.65)) // another society of the name, 5 km off
+	want(t, "one row for the society", ids(t, x, Query{Text: "green park"}), "osm:node:1", "osm:node:4", "osm:node:5", "osm:node:6")
+	want(t, "a repeat takes no place in a short list", ids(t, x, Query{Text: "green park", Limit: 2}), "osm:node:1", "osm:node:4")
+}
+
 func TestOneObjectIsOneItem(t *testing.T) {
 	hotel, sight := place(1, "Palace Hotel", .1, 77.6, 13), place(1, "Palace Museum", .2, 77.6, 13)
 	hotel.Category, sight.Category = "tourism:hotel", "historic:palace"
