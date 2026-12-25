@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -36,6 +37,8 @@ class Refused(Exception):
 
 
 def oci(*arguments, missing_ok=False):
+    if not shutil.which('oci'):
+        raise Refused('the oci command is not installed here; use Oracle Cloud Shell, or install and sign in to it first')
     done = subprocess.run(['oci', *arguments, '--output', 'json'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, universal_newlines=True)
     if done.returncode:

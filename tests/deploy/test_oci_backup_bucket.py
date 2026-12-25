@@ -174,6 +174,12 @@ class Bucket(unittest.TestCase):
         self.refused('--bucket may only have', '--bucket', "x' or target.bucket.name!='")
         self.refused('--dynamic-group may only have', group='a to manage all-resources in tenancy')
 
+    def test_without_the_oracle_command_it_says_so(self):
+        with mock.patch.dict(os.environ, {'PATH': '/nonexistent'}):
+            code, text = self.tool()
+        self.assertEqual(code, 1)
+        self.assertIn('the oci command is not installed here', text)
+
     def test_without_names_it_lists_the_choices(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
