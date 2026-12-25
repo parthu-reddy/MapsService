@@ -6198,7 +6198,7 @@ Prevention rules:
 - Count what a refusal costs, not only a success. On 24 December 2026 Bengaluru to one point in New Delhi (28.614, 77.209, among the closed
   roads of Raisina Hill) was refused after 12 searches and 11 to 12 s on the live site; before this change such a refusal took 3 searches and
   2.9 s. The road classes named the same roads again and each was searched anew. The same roads are now searched once
-  (`TestTheSameOpenRoadsAreSearchedOnce`): 6 searches on the pinned India graph.
+  (`TestTheSameOpenRoadsAreSearchedOnce`): 6 searches on the pinned India graph, and 6 searches in 6.1 s on the live site since 25 December 2026.
 
 ## CP-147: The first search for a name can wait for the disk although every repeat is fast
 
@@ -6378,7 +6378,11 @@ had finished reading. Processes waited for the disk 13% of those five minutes. T
 - Search writes its state to `/tmp/search-files`. A deploy and a reboot check wait for `finished` before the public checks, 300 s at most, and
   fail as `search_loaded` when the load fails or does not end. They do not try the public checks again.
 - The health check stays as it is: the release service waits for a healthy search, so waiting there would keep the whole map away meanwhile.
-- Not solved: searches can be slower while the files load. After a reboot everything starts at once, so the wait does not help there.
+- After an ordered reboot no old service serves meanwhile. The boot unit therefore starts the page and sign-in first (`BOOT_FIRST` in
+  `scripts/deploy/stack.py`), and search with the rest once they are healthy; searches and directions come back later by that time. Seen on
+  real Compose 5.8.1 with placeholder containers on 25 December 2026, not yet on the server: the next deploy installs the new unit.
+- Not solved: searches can be slower while the files load. After a crash or a power cut there was no ordered stop, so Docker starts every
+  container at once, before the unit runs.
 
 ## CP-164: A file that a running service has pinned must change together with that service
 

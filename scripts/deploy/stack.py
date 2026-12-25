@@ -581,6 +581,11 @@ BOOT_NAME = 'maps-stack.service'
 # leaves it down at boot, and then starts it with compose, which waits for every depends_on condition. Restart policies
 # still recover a crash at runtime. Wants (not Requires) docker: with live-restore, a daemon restart must not stop the
 # stack. The start takes the rollout lock without waiting (-E 0): a deploy holding it is already bringing the stack up.
+# It starts twice: first the page and sign-in (BOOT_FIRST, and through depends_on what they need), then the rest. Search reads
+# 11.8 GB as it starts, and a gateway that started beside that stood still for 61 s (24 Dec 2026, CP-163). The second start
+# follows also when the first fails, names no service, and decides how the unit ends.
+BOOT_FIRST = ('proxy', 'public', 'assets')
+BOOT_START = f'{COMPOSE} up --detach --no-recreate --pull never --wait --wait-timeout'
 BOOT_UNIT = f"""[Unit]
 Description=Maps stack (compose project {PROJECT}) in dependency order
 Wants=docker.service network-online.target
@@ -589,7 +594,7 @@ After=docker.service network-online.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/flock -n -E 0 {SERVER_RUNTIME}/.up.lock /usr/bin/sh -c '{COMPOSE} up --detach --no-recreate --pull never --wait --wait-timeout 600'
+ExecStart=/usr/bin/flock -n -E 0 {SERVER_RUNTIME}/.up.lock /usr/bin/sh -c '{BOOT_START} 240 {" ".join(BOOT_FIRST)}; {BOOT_START} 600'
 ExecStop=/usr/bin/sh -c '{COMPOSE} stop --timeout 30'
 TimeoutStartSec=900
 TimeoutStopSec=600

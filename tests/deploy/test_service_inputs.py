@@ -165,7 +165,7 @@ class Rollout(Rolled):
     def test_what_follows_search_restarts_only_when_its_files_are_loaded(self):
         # 24 Dec 2026: the new gateway stood still for 61 s, until search had read its 11.8 GB, and the map was away meanwhile.
         # The old release service, edge, gateway and proxy now go on serving until the load is over.
-        for states in (['loading', 'loading', 'finished'], ['loading', 'failed']):
+        for states in (['loading', 'loading', 'finished'], ['loading', 'failed'], ['loading', 'absent', 'loading', 'finished']):
             with self.subTest(states):
                 box = self.box()
                 box.search = list(states)
@@ -178,6 +178,15 @@ class Rollout(Rolled):
                 self.assertIn('nominatim', box.events[waited[0] - 1][1])
                 self.assertEqual(box.events[waited[-1] + 1], ('up', names[after]))
                 self.assertIn('release', names[after])
+
+    def test_a_wait_for_search_that_runs_out_does_not_stop_the_start(self):
+        for state in ('loading', 'absent'):  # it reads too long, or it died and stays away
+            with self.subTest(state), mock.patch.object(sandboxes.stack, 'SEARCH_WAIT', 1):
+                box = self.box()
+                box.search = [state]
+                self.run_box(box, set())
+                last = max(i for i, event in enumerate(box.events) if event[0] == 'search')
+                self.assertIn('proxy', [name for what, names in box.events[last:] if what == 'up' for name in names])
 
     def test_each_mounted_source_restarts_exactly_its_readers_and_their_followers(self):
         box = self.box(rolled=False)
