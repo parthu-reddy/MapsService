@@ -1,4 +1,4 @@
 {"schema_version": 1, "status": "adopted", "adopted_by": "user", "adopted_on": "2026-12-20", "rpo_s": 3900, "rto_s": 14400,
  "basis": "The user accepted hourly backups (at most about an hour of loss) and recovery within 4 hours of losing the whole server. 3900 s is one hour plus five minutes for a dump to finish uploading.",
  "met_today": false,
- "why_not_met": "Scheduled backups are off (config/deploy/backup.json) until the user provides a backup location."}
+ "why_not_met": "Hourly backups are on since 25 December 2026 (config/deploy/backup.json). Recovery of a lost server from the bucket has not been timed."}

@@ -26,6 +26,17 @@ IMAGES = {variable: f'ref-{variable.lower()}' for variable in stack.pins.IMAGES.
 ENV = dict(line.split('=', 1) for line in stack.environment(None, CONFIG, IMAGES).splitlines())
 
 
+def setUpModule():
+    """These tests are not about the backup switch: it is off for all of them, whatever the committed file says."""
+    folder = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(folder.cleanup)
+    path = Path(folder.name)/'backup.json'
+    path.write_text(json.dumps(dict(stack.backup_settings(ROOT/'config/deploy/backup.json'), enabled=False)))
+    switch = mock.patch.object(stack, 'BACKUP_CONFIG', path)
+    switch.start()
+    unittest.addModuleCleanup(switch.stop)
+
+
 def scratch_compose(edit):
     folder = Path(tempfile.mkdtemp())
     for name in operate.COMPOSE_FILES:
@@ -856,7 +867,7 @@ class Restore(unittest.TestCase):
                 operate.render(script, compose='c')
 
     def test_backup_needs_the_h11a_bucket(self):
-        # Default config/deploy/backup.json is off: backup refuses before contacting the VM.
+        # Switched off (setUpModule): backup refuses before contacting the VM.
         with mock.patch.object(stack.remote, 'run') as run:
             with self.assertRaisesRegex(stack.CheckFailed, 'backups_off'):
                 stack.backup({})
@@ -893,9 +904,9 @@ class Restore(unittest.TestCase):
 
 
 class BackupSchedule(unittest.TestCase):
-    def test_committed_defaults_match_adopted_off_by_default_plan(self):
-        settings = stack.backup_settings()
-        self.assertIs(settings['enabled'], False)
+    def test_committed_settings_match_the_adopted_plan(self):
+        settings = stack.backup_settings(ROOT/'config/deploy/backup.json')
+        self.assertEqual((settings['enabled'], settings['keep_hourly'], settings['keep_daily']), (True, 48, 14))
         objectives = json.loads(stack.OBJECTIVES.read_text())
         self.assertEqual((objectives['status'], objectives['rpo_s'], objectives['rto_s'], objectives['met_today']),
                          ('adopted', 3900, 14400, False))

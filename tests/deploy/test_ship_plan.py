@@ -121,6 +121,9 @@ class Scratch:
         config['map_data'] = dict(fixtures=str(fixtures), snapshot_manifest_sha256=self.digest(fixtures/stack_build.SNAPSHOT),
                                   bundle_manifest_sha256=self.digest(fixtures/stack_build.BUNDLE))
         (self.repo/'config/deploy/oracle-staging.json').write_text(json.dumps(config))
+        # The backup switch is off here, whatever the committed file says: the made-up server has no schedule.
+        backup = json.loads((self.repo/'config/deploy/backup.json').read_text())
+        (self.repo/'config/deploy/backup.json').write_text(json.dumps(dict(backup, enabled=False)))
         self.git('init', '--quiet')
         first = self.commit('code')
         built = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -447,7 +450,7 @@ class Pending(unittest.TestCase):
         with mock.patch.object(remote, 'run', run), \
                 mock.patch.object(remote, 'shared_connection', lambda target: contextlib.nullcontext()), \
                 mock.patch.object(stack, 'managed', return_value=self.files), \
-                mock.patch.object(stack, 'backup_settings', return_value=settings or stack.backup_settings()), \
+                mock.patch.object(stack, 'backup_settings', return_value=settings or dict(stack.backup_settings(), enabled=False)), \
                 contextlib.redirect_stderr(io.StringIO()):
             return ship_plan.pending(self.config, target, self.images)
 
