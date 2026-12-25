@@ -6039,6 +6039,11 @@ Prevention rules:
 - Take the tool's own exit status, never a pipeline's.
 - Record a second run and state the difference. Two runs seven minutes apart differed by up to 25% with nothing changed.
 
+**Seen again, 25 December 2026.** After a ship, `staging_main_checks.mjs` reported "ready in" 16 to 39 s for the desktop map, which looked like a slow site.
+That script makes Chromium draw with SwiftShader and adds a fixed two seconds to every figure. Its three runs of the day before gave 12 to 18 s in Chromium
+and 5 to 7 s in the iPhone profile and Firefox. It shows that the map comes up, not how long a visitor waits. For the wait use
+`scripts/testing/ux_baseline.mjs --loads-only` on a quiet Mac, and write the load average next to the result.
+
 ## CP-131: A press that passes in jsdom can do nothing in WebKit
 
 **LiquidGlassMapsUX Phase 2, 22 December 2026**
