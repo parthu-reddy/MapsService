@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState,type RefObject} from 'react';
 import {Marker,type GeoJSONSource,type Map as MapGL} from 'maplibre-gl';
 import {prefersReducedMotion} from '@labouffe/ui';
 import {boundsOf} from '../map/uncover';
@@ -6,8 +6,16 @@ import {pointAt,type Track} from './progress';
 import type {Trip} from './trip';
 
 const TILT=50,GLIDE_MS=900;
-/** The room that the banner and the bottom bar take, and the car in the lower third of what is left. */
-export const drivingSpace=(height:number)=>({top:Math.round(height*.45),bottom:Math.min(120,Math.round(height*.2)),left:0,right:0});
+/** The padding that puts the car in the lower part of the map, clear of the banner above it and the bar below, wherever a larger text puts them. */
+export function drivingSpace(height:number,above:number,below:number){
+ const room=Math.min(40,(below-above)/2),car=Math.max(above+room,Math.min(height*.63,below-room)),low=Math.max(0,Math.round(height-2*car));
+ return {top:Math.max(0,Math.round(2*car-height)),bottom:low,left:0,right:0};
+}
+/** Where the banner ends and the bar begins, in the map. Beside the map, as on a wide screen, they cover nothing. */
+function covered(view:HTMLElement|null,map:MapGL){
+ const whole=map.getContainer().getBoundingClientRect(),box=(name:string)=>view?.querySelector(name)?.getBoundingClientRect(),banner=box('.drive-banner'),bar=box('.drive-bar');
+ return !banner||!bar||banner.width<whole.width/2?[0,whole.height] as const:[banner.bottom-whole.top,bar.top-whole.top] as const;
+}
 /** Nearer on small roads and wider on fast ones, in m/s. */
 export const drivingZoom=(speed:number|null)=>(speed??0)>22?15:(speed??0)>13?16:17;
 /** The part of the route already driven, as a line. */
@@ -55,7 +63,7 @@ export function useTripLines(map:MapGL|null,trip:Trip){
 const CAR='<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="19"/><path d="M0-12 10 11 0 5-10 11z"/></svg>',OWN={driving:true};
 /** The camera of a trip: it follows the car until the visitor moves the map, and again after Recentre. With reduced motion the map stays
  * flat, north is up and it jumps. When the trip is over the map is flat, with north up, and has the room back that it had. */
-export function useTripCamera(map:MapGL|null,trip:Trip){
+export function useTripCamera(map:MapGL|null,trip:Trip,view:RefObject<HTMLElement|null>){
  const [free,setFree]=useState(false),car=useRef<Marker|null>(null),turned=useRef(0),loose=useRef(free);loose.current=free;
  const {place,speed,track}=trip,shown=useRef(place);shown.current=place;
  if(place?.bearing!=null)turned.current=place.bearing;
@@ -63,7 +71,7 @@ export function useTripCamera(map:MapGL|null,trip:Trip){
  function follow(current:MapGL,quick=false){
   const at=shown.current;if(!at)return;
   const still=prefersReducedMotion();
-  current.easeTo({center:at.point,zoom:drivingZoom(speed),bearing:still?0:turned.current,pitch:still?0:TILT,padding:drivingSpace(height()),duration:quick?400:GLIDE_MS,easing:t=>t},OWN);
+  current.easeTo({center:at.point,zoom:drivingZoom(speed),bearing:still?0:turned.current,pitch:still?0:TILT,padding:drivingSpace(height(),...covered(view.current,current)),duration:quick?400:GLIDE_MS,easing:t=>t},OWN);
  }
  useEffect(()=>{
   if(!map)return;
@@ -96,6 +104,8 @@ export function useTripCamera(map:MapGL|null,trip:Trip){
    if(!map)return;
    setFree(true);
    const left=[...(place?[place.point]:[]),...track.points.filter((_,i)=>track.at[i]>=(place?.along??0))],box=boundsOf([left]),h=height();
-   if(box)map.fitBounds(box,{padding:{top:Math.round(h*.25),bottom:Math.round(h*.18),left:40,right:80},pitch:0,bearing:0,maxZoom:16,duration:700},OWN);
+   // The map adds this to the padding it has, which is the one for driving.
+   const has=map.getPadding();
+   if(box)map.fitBounds(box,{padding:{top:Math.round(h*.25)-(has.top??0),bottom:Math.round(h*.3)-(has.bottom??0),left:40,right:40},pitch:0,bearing:0,maxZoom:16,duration:700},OWN);
   }};
 }

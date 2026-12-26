@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the live navigation journeys: the product's page from its sources, made-up positions, no Docker and no build.
+"""Run the live navigation journeys: a build of the product's page, made-up positions, no Docker.
 
     python3 scripts/e2e/navigate.py [--project NAME ...] [--grep TEXT] [--spec NAME]
 

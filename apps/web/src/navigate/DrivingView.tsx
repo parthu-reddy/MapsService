@@ -25,14 +25,16 @@ function Question({text,onStay,onEnd}:{text:string;onStay:()=>void;onEnd:()=>voi
  const id=useId(),stay=useRef<HTMLDivElement>(null);
  useEffect(()=>stay.current?.querySelector('button')?.focus(),[]);
  return <div className="drive-question" role="alertdialog" aria-modal="true" aria-labelledby={id} ref={stay} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onStay();}}}><p id={id}>{text}</p>
-  <Button size="lg" onClick={onStay}>{LABEL.goOn}</Button><Button size="lg" variant="secondary" onClick={onEnd}>{LABEL.endTrip}</Button></div>;
+  <Button size="lg" style={BIG} onClick={onStay}>{LABEL.goOn}</Button><Button size="lg" style={BIG} variant="secondary" onClick={onEnd}>{LABEL.endTrip}</Button></div>;
 }
 
+/** The shared button sets its own size, for a phone held still. In a car it is larger, and its text grows with the reader's. */
+const BIG={minHeight:52,fontSize:'1.0625rem'};
 /** The whole page while a trip runs: the next turn above, the map, and what is left below. Nothing here needs typing. */
 export function DrivingView({map,running}:{map:MapGL|null;running:Running}){
  const {trip,renewal}=running,{track,place,phase}=trip,view=useRef<HTMLElement>(null),said=useRef<Said>(null);
  const [list,setList]=useState(false),[aloud,setAloud]=useState('');
- useTripLines(map,trip);const {free,recentre,overview}=useTripCamera(map,trip);
+ useTripLines(map,trip);const {free,recentre,overview}=useTripCamera(map,trip,view);
  useEffect(()=>view.current?.focus({preventScroll:true}),[]);
  const next=Math.min(place?.turn??1,track.turns.length-1),turn=track.turns[next],after=track.turns[next+1];
  const far=Math.max(0,turn.at-(place?.along??0)),left=remaining(track,place?.along??0),guiding=phase==='following';
@@ -48,18 +50,18 @@ export function DrivingView({map,running}:{map:MapGL|null;running:Running}){
  else banner=<div><div role="status"><strong className="drive-state">{phase==='off_route'?trip.joined?COPY.trip.offRoute:COPY.trip.toRoute:COPY.trip.waiting}</strong>
    {phase==='paused'&&<span>{COPY.trip.paused}</span>}{phase==='off_route'&&!trip.joined&&place&&<span>{routeDistance(place.away)}</span>}
    {phase!=='off_route'&&place&&<span className="drive-last">Next: {words(turn)}</span>}{renewal&&<span>{renewal.message}</span>}</div>
-   {phase==='off_route'&&<Button size="lg" variant="secondary" disabled={renewal?.asked} onClick={running.renew}>{LABEL.newRouteFromHere}</Button>}</div>;
+   {phase==='off_route'&&<Button size="lg" style={BIG} variant="secondary" disabled={renewal?.asked} onClick={running.renew}>{LABEL.newRouteFromHere}</Button>}</div>;
  return <section className="driving" ref={view} tabIndex={-1} aria-label={LABEL.drivingView} data-phase={phase}>
   <div className="drive-banner" inert={question}>{banner}</div>
   {list&&guiding&&<ol className="drive-list" aria-label={LABEL.turnsAhead} tabIndex={0} inert={question}>{track.turns.slice(next).map((t,i)=>{const Mark=TURN_ICONS[t.type];return <li key={next+i}><Mark size={24} aria-hidden="true"/><span>{goal(t)?LABEL.yourDestination:t.instruction}<small>{turnDistance(t.at-(place?.along??0))||LABEL.now}</small></span></li>;})}</ol>}
   <p className="visually-hidden" aria-live="polite" aria-atomic="true">{guiding?aloud:''}</p>
   {!over&&!(list&&guiding)&&<div className="drive-side" inert={question}>
-   {free&&<Button variant="secondary" icon={<LocateFixed size={22} aria-hidden="true"/>} onClick={recentre}>{LABEL.recentre}</Button>}
+   {free&&<Button style={BIG} variant="secondary" icon={<LocateFixed size={22} aria-hidden="true"/>} onClick={recentre}>{LABEL.recentre}</Button>}
    <IconButton label={LABEL.wholeRoute} onClick={overview}><Whole size={24}/></IconButton></div>}
   <div className="drive-bar" inert={question}>
    {over?<div/>:<div><strong><small>{LABEL.about}</small> {clock(left.seconds)}</strong><span>{routeTime(left.seconds)} · {turnDistance(left.metres)||'0 m'}</span><span className="drive-note">{COPY.trip.estimate}</span>{!running.awake&&<span className="drive-note">{COPY.trip.asleep}</span>}</div>}
-   {over?<Button size="lg" onClick={running.close}>{LABEL.done}</Button>:<Button size="lg" variant="danger" onClick={running.end}>{LABEL.endTrip}</Button>}
+   {over?<Button size="lg" style={BIG} onClick={running.close}>{LABEL.done}</Button>:<Button size="lg" style={BIG} variant="danger" onClick={running.end}>{LABEL.endTrip}</Button>}
   </div>
-  {question&&<Question text={running.leaving?COPY.trip.leave:COPY.trip.still} onStay={()=>{running.stay();view.current?.focus({preventScroll:true});}} onEnd={running.end}/>}
+  {question&&<Question text={running.leaving?LABEL.leaveTrip:LABEL.stillThere} onStay={()=>{running.stay();view.current?.focus({preventScroll:true});}} onEnd={running.end}/>}
  </section>;
 }

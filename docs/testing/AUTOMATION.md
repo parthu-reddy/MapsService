@@ -256,7 +256,7 @@ beside it (CP-113). Generator tests under `tests/performance` and entries marked
 
 `node scripts/navigate/replay.mjs` drives 200 made-up trips for each case through the page's own trip code in about a second, and exits 1 when a promise in
 `docs/implementation-plan/LiveNavigation/Phase1_StartAndFollow/validation.md` is broken. Run it after every change of `LIMITS` in `apps/web/src/navigate/progress.ts`.
-`python3 scripts/e2e/navigate.py` runs the rendered trip on an emulated iPhone from the page's sources: no Docker, no build. Pictures stay in its run folder.
+`python3 scripts/e2e/navigate.py` runs the rendered trip on an emulated iPhone, on its own build of the page: no Docker. Pictures stay in its run folder.
 No real person's positions belong in either; `tests/map/drive.mjs` makes them.
 
 ## Before a ship — 23 December 2026

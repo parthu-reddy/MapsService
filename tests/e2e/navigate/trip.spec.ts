@@ -5,8 +5,11 @@ import {device,directions,give,held,ROUTE,serve} from './fixture';
 
 // One trip on the recorded route through central Bengaluru, with the positions of a made-up drive. No real person's trip.
 const steps=drive(ROUTE as never),at=(metres:number)=>steps.find(s=>s.along>=metres)!.reading;
+/** Along the road, no more than 100 m at a time: a car does not jump, and the page does not believe one that does. */
+const go=async(p:Page,from:number,to:number)=>{for(let metres=from;metres<to;metres+=100)await give(p,at(metres));await give(p,at(to));};
 const view=(p:Page)=>p.getByRole('region',{name:LABEL.drivingView}),button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 const picture=async(p:Page,path:string)=>{await p.waitForTimeout(1300);await p.screenshot({path});};
+const smallest=async(p:Page,name:string)=>{const box=(await button(p,name).boundingBox())!;return Math.min(box.width,box.height);};
 /** Text on its own ground: 7 to 1 or better for what is read while driving. */
 const contrast=(p:Page,selector:string)=>p.locator(selector).first().evaluate(element=>{
  const canvas=document.createElement('canvas').getContext('2d',{willReadFrequently:true})!,rgb=(colour:string)=>{canvas.clearRect(0,0,1,1);canvas.fillStyle=colour;canvas.fillRect(0,0,1,1);return [...canvas.getImageData(0,0,1,1).data];};
@@ -22,7 +25,7 @@ for(const theme of ['light','dark'] as const)test('a trip from Start to arrival,
  if(theme==='dark'){await button(page,'Layers').click();await page.getByRole('radio',{name:'Dark',exact:true}).click();await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Dark map ready.',{timeout:25000});await button(page,'Back').click();}
  // Nothing of the driving view and nothing of the device before Start.
  expect(loaded.filter(path=>/DrivingView|driving\.css/.test(path))).toEqual([]);expect(await held(page)).toEqual({watches:0,locks:0});
- const start=page.getByRole('button',{name:/^Start/});await start.scrollIntoViewIfNeeded();expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(48);await shot('1-start');
+ const start=page.getByRole('button',{name:/^Start/});await start.scrollIntoViewIfNeeded();expect(await contrast(page,'.route-start small')).toBeGreaterThanOrEqual(4.5);expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(48);await shot('1-start');
  await start.click();const words=page.getByRole('dialog',{name:LABEL.beforeYouStart});await expect(words).toContainText(COPY.trip.safety);await shot('2-first-words');expect(await held(page)).toEqual({watches:0,locks:0});
  await words.getByRole('button',{name:LABEL.startTrip,exact:true}).click();await expect.poll(async()=>(await held(page)).watches).toBe(1);
  await give(page,steps[0].reading);await expect(view(page)).toBeVisible();await expect.poll(()=>held(page)).toEqual({watches:1,locks:1});
@@ -31,20 +34,20 @@ for(const theme of ['light','dark'] as const)test('a trip from Start to arrival,
  for(const metres of [20,40,60])await give(page,at(metres));await expect(view(page)).toContainText('Kasturba Road');
  for(const metres of [320,340,600,900,1000])await give(page,at(metres));await expect(view(page)).toContainText('Rajaram Mohan Roy Road');await expect(view(page)).toContainText(COPY.trip.estimate);await expect(view(page)).toContainText('About');await shot('3-following');
  for(const selector of ['.drive-far','.drive-street','.drive-bar strong'])expect(await contrast(page,selector),selector).toBeGreaterThanOrEqual(7);
- for(const name of [LABEL.endTrip,LABEL.wholeRoute])expect(Math.min(...Object.values(await button(page,name).boundingBox().then(b=>({w:b!.width,h:b!.height}))))).toBeGreaterThanOrEqual(52);
+ for(const name of [LABEL.endTrip,LABEL.wholeRoute])expect(await smallest(page,name),name).toBeGreaterThanOrEqual(52);
  // The list of turns, the whole route, and back to the car.
  await view(page).getByRole('button',{name:/Show all turns/}).click();await expect(page.getByRole('list',{name:LABEL.turnsAhead}).getByRole('listitem')).not.toHaveCount(0);await shot('4-turns');await view(page).getByRole('button',{name:/Show all turns/}).click();
- await button(page,LABEL.wholeRoute).click();await expect(button(page,LABEL.recentre)).toBeVisible();await shot('5-whole-route');await button(page,LABEL.recentre).click();await expect(button(page,LABEL.recentre)).toHaveCount(0);
+ await button(page,LABEL.wholeRoute).click();await expect(button(page,LABEL.recentre)).toBeVisible();expect(await smallest(page,LABEL.recentre)).toBeGreaterThanOrEqual(52);await shot('5-whole-route');{const [banner,side,car]=await Promise.all(['.drive-banner','.drive-side','.trip-car'].map(async part=>(await page.locator(part).boundingBox())!));expect(car.y).toBeGreaterThan(banner.y+banner.height);expect(car.y+car.height,'the car is above the buttons and the scale').toBeLessThanOrEqual(side.y);}await button(page,LABEL.recentre).click();await expect(button(page,LABEL.recentre)).toHaveCount(0);
  // Back only asks.
- await page.goBack();const question=page.getByRole('alertdialog',{name:COPY.trip.leave});await expect(question).toBeVisible();await expect(question.getByRole('button',{name:LABEL.goOn})).toBeFocused();await shot('6-back');await question.getByRole('button',{name:LABEL.goOn}).click();await expect(question).toHaveCount(0);await expect(view(page)).toBeVisible();
+ await page.goBack();const question=page.getByRole('alertdialog',{name:LABEL.leaveTrip});await expect(question).toBeVisible();await expect(question.getByRole('button',{name:LABEL.goOn})).toBeFocused();await shot('6-back');await question.getByRole('button',{name:LABEL.goOn}).click();await expect(question).toHaveCount(0);await expect(view(page)).toBeVisible();
  // Off the route, and the new route takes the place of the old one only when it is here.
  const point=at(1000).point as [number,number],aside=offset(point,150,150) as [number,number];
  for(let i=0;i<4;i++){await give(page,{point:aside});if(i<3)await page.waitForTimeout(1900);}
- await expect(view(page)).toContainText(COPY.trip.offRoute);await shot('7-off-route');expect(asked).toHaveLength(1);
+ await expect(view(page)).toContainText(COPY.trip.offRoute);expect(await smallest(page,LABEL.newRouteFromHere)).toBeGreaterThanOrEqual(52);await shot('7-off-route');expect(asked).toHaveLength(1);
  await button(page,LABEL.newRouteFromHere).click();await expect.poll(()=>asked.length).toBe(2);expect(asked[1].locations[0]).toEqual({lon:aside[0],lat:aside[1]});expect(asked[1].locations[1]).toEqual(asked[0].locations[1]);
  await expect(view(page)).toHaveAttribute('data-phase','waiting');await give(page,{point:aside});await expect(view(page)).toHaveAttribute('data-phase','following');
- for(const metres of [1300,1700,2200,2600]){await give(page,at(metres));await give(page,at(metres+20));}await shot('8-new-route');
- for(const metres of [2700,2800,2860,2890])await give(page,at(metres));await expect(view(page)).toContainText(COPY.trip.arrived);await expect.poll(()=>held(page)).toEqual({watches:0,locks:0});await shot('9-arrived');
+ await go(page,1400,2600);await shot('8-new-route');
+ await go(page,2700,2890);for(const {reading} of steps.slice(-6))await give(page,reading);await expect(view(page)).toContainText(COPY.trip.arrived);await expect.poll(()=>held(page)).toEqual({watches:0,locks:0});await shot('9-arrived');
  await button(page,LABEL.done).click();await expect(view(page)).toHaveCount(0);await expect(page.getByRole('region',{name:'Map panel'})).toBeVisible();await expect(page.getByRole('button',{name:/^Start/})).toBeFocused();
  // Nothing of where the car was is in the address, the history or the storage.
  const kept=await page.evaluate(()=>location.href+JSON.stringify(history.state)+JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}));for(const value of [aside,point].flat())expect(kept).not.toContain(value.toFixed(4));
@@ -54,6 +57,8 @@ test('End stops the reading at once, a second trip needs no words, and with larg
  await page.emulateMedia({reducedMotion:'reduce'});await device(page);await serve(page);await page.addInitScript(()=>localStorage.setItem('maps.hints-seen.v1','["first-trip"]'));await directions(page);
  await page.addStyleTag({content:'html{font-size:200%}'});await page.getByRole('button',{name:/^Start/}).click();await expect.poll(async()=>(await held(page)).watches).toBe(1);await give(page,steps[0].reading);await give(page,at(100));
  await expect(view(page)).toBeVisible();await expect(page.getByLabel('Map view')).toContainText('bearing 0.0');await picture(page,info.outputPath('large-text.png'));
+ // The car stands between the banner and the bar, however high they are.
+ const [banner,bar,car]=await Promise.all(['.drive-banner','.drive-bar','.trip-car'].map(async part=>(await page.locator(part).boundingBox())!));expect(car.y).toBeGreaterThanOrEqual(banner.y+banner.height);expect(car.y+car.height).toBeLessThanOrEqual(bar.y);
  for(const part of [view(page).getByText('Kasturba Road').first(),button(page,LABEL.endTrip)])await expect(part).toBeInViewport({ratio:1});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await button(page,LABEL.endTrip).click();expect(await held(page)).toEqual({watches:0,locks:0});await expect(view(page)).toHaveCount(0);

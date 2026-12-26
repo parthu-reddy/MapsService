@@ -373,5 +373,35 @@
   "needs": [
    "apps/web/node_modules"
   ]
+ },
+ {
+  "name": "car-behind-the-bar",
+  "file": "apps/web/src/navigate/useTripCamera.ts",
+  "old": "Math.min(height*.63,below-room)",
+  "new": "height*.63",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-camera.test.mjs"
+  ],
+  "expect": "never behind the banner or the bar",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "car-behind-the-banner",
+  "file": "apps/web/src/navigate/useTripCamera.ts",
+  "old": "Math.max(above+room,",
+  "new": "Math.max(0,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-camera.test.mjs"
+  ],
+  "expect": "never behind the banner or the bar",
+  "needs": [
+   "apps/web/node_modules"
+  ]
  }
 ]

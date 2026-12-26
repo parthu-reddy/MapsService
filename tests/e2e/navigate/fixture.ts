@@ -21,13 +21,13 @@ function style(dark:boolean){
  return JSON.stringify({version:8,sources:{streets:{type:'geojson',data:{type:'FeatureCollection',features:grid}},roads:{type:'geojson',data:{type:'FeatureCollection',features:[line(points)]}}},
   layers:[{id:'ground',type:'background',paint:{'background-color':dark?'#1b212a':'#f3efe8'}},{id:'streets',type:'line',source:'streets',paint:{'line-color':dark?'#39424f':'#ffffff','line-width':7}},{id:'roads',type:'line',source:'roads',paint:{'line-color':dark?'#4a5565':'#ffffff','line-width':18}}]});
 }
-/** The route from a new first stop: straight to the next point of the old route ahead of it, and on from there. */
+/** The route from a new first stop: straight to the road a little ahead of it, and on along the recorded route. */
 function routeFrom(request:RouteRequest):Direction{
  const {lon,lat}=request.locations[0],recorded=ROUTE.requested_locations[0];
  if(lon===recorded.lon&&lat===recorded.lat)return ROUTE;
  const leg=ROUTE.legs[0],near=points.reduce((best,p,i)=>Math.hypot(p[0]-lon,p[1]-lat)<Math.hypot(points[best][0]-lon,points[best][1]-lat)?i:best,0);
- const next=leg.maneuvers.findIndex(m=>m.begin_shape_index>near+3),from=leg.maneuvers[next].begin_shape_index,rest=leg.maneuvers.slice(next).map(m=>({...m,begin_shape_index:m.begin_shape_index-from+1,end_shape_index:m.end_shape_index-from+1}));
- const first={...leg.maneuvers[0],type:'start',instruction:'Drive to the next street.',street_names:[],begin_shape_index:0,end_shape_index:1,distance_m:200,duration_s:25},maneuvers=[first,...rest];
+ const next=leg.maneuvers.findIndex(m=>m.begin_shape_index>near+3),from=near+3,rest=leg.maneuvers.slice(next).map(m=>({...m,begin_shape_index:m.begin_shape_index-from+1,end_shape_index:m.end_shape_index-from+1}));
+ const first={...leg.maneuvers[0],type:'start',instruction:'Drive to the next street.',street_names:[],begin_shape_index:0,end_shape_index:rest[0].begin_shape_index,distance_m:1200,duration_s:120},maneuvers=[first,...rest];
  const distance_m=maneuvers.reduce((n,m)=>n+m.distance_m,0),duration_s=maneuvers.reduce((n,m)=>n+m.duration_s,0),coordinates:[number,number][]=[[lon,lat],...points.slice(from)];
  return {...ROUTE,id:'sha256:'+sha(lon+','+lat),requested_locations:request.locations,distance_m,duration_s,summary:{via:[]},maneuver_modes:[maneuvers.map(()=>ROUTE.maneuver_modes[0][0])],
   edge_walks:[[{edge_id:'1',osm_way_id:'1',forward:true,begin_shape_index:0,end_shape_index:coordinates.length-1}]],legs:[{index:0,coordinates,maneuvers,distance_m,duration_s}]};
@@ -42,8 +42,9 @@ export async function serve(page:Page){
  const documents:Record<string,()=>unknown>={
   [BASE+'bootstrap']:()=>({version:1,base:BASE,context:{contract:1,release:RELEASE,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:{graph:SET+'graph/',tiles:SET+'tiles/',search:SET+'search/',postal:SET+'postal/'}},route_capabilities:caps,search_options:null,attribution:null,assets:release,
    features:{map:feature(true),postal:feature(false),routing:feature(true),editing:feature(false),search:feature(false),terrain:feature(false)},suggest:feature(false)}),
+  '/api/v1/maps-session/session':()=>({available:true,authenticated:false,mfa:false}),
   ['/assets/'+REVISION+'/release.json']:()=>release};
- await page.route(url=>/^\/(api|assets|public)\//.test(url.pathname),async route=>{
+ await page.route(url=>/^\/(api|public|assets\/a{64})\//.test(url.pathname),async route=>{
   const url=new URL(route.request().url()),name=url.pathname.replace('/assets/'+REVISION+'/',''),headers={'X-Maps-Release':RELEASE,'X-Maps-Contract':'1'};
   if(documents[url.pathname])return route.fulfill({json:documents[url.pathname]()});
   if(styles[name])return route.fulfill({body:styles[name],contentType:'application/json'});

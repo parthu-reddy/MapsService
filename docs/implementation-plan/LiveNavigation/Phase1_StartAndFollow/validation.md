@@ -45,7 +45,7 @@ whole route; the direction is ignored; the watch stays open after End; the scree
 ## V4. One browser journey
 
 `tests/e2e/navigate/trip.spec.ts`, tagged `routes` and `location`, on `webkit-ios-emulated`. It is not in `maps-live`, because a trip needs no account and no
-Docker: the page runs from its sources and `fixture.ts` answers with the recorded Bengaluru route. The street picture in it is made up. It does: get a route, press Start, feed positions, see the turn change, leave the route, press New route, arrive.
+Docker: the runner builds the page and `fixture.ts` answers with the recorded Bengaluru route. The street picture in it is made up. It does: get a route, press Start, feed positions, see the turn change, leave the route, press New route, arrive.
 Axe finds nothing serious in light and dark (`accessible.spec.ts`). The first page load asks for no file of the driving view.
 
 ## Not proved here
