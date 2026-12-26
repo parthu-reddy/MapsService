@@ -49,7 +49,11 @@ queued frames must not write to destroyed sources.
 Locate me and a directions stop ask for one fix, by a press. A device can give an
 old or rough position first, so the page listens with watchPosition for at most
 10 seconds, takes the first usable fix, and clears the watch on success, failure,
-cancel and unmount. Only a second press on Locate me follows the device.
+cancel and unmount. Only a second press on Locate me, or Start on a route, follows the device.
+A trip begun with Start has one high-accuracy watch and one screen lock. Both end with End, arrival,
+a refusal, a hidden page, a closed or left page, and 15 minutes without movement plus a minute without an
+answer; a page that is seen again asks for both again. A position older than 10 s moves nothing in a
+trip. Its positions stay in memory; a new route sends one as its first stop.
 A usable fix has finite WGS84 coordinates, a finite nonnegative uncertainty of
 at most 1000 m and a receipt age from -5 s to 30 s inclusive. A time further ahead
 than 5 s means that two clocks disagree; it is accepted only after three updates

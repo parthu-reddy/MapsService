@@ -104,6 +104,14 @@ body:has(.shell){overflow:hidden}
 .shell[data-unavailable] .map-toast>div:not(.visually-hidden){flex-direction:column}
 .shell[data-shape=card] .map-toast{top:calc(var(--edge) + var(--safe-top));left:calc(2*var(--edge) + var(--card-width));right:auto;max-width:min(460px,calc(100% - var(--card-width) - 4*var(--edge) - 48px))}
 
+/* During a trip only the map and the driving view are there, and the words about a map that failed. */
+.shell[data-driving] :is(.skip-links,.search-pill,.map-controls,.levels,.help-slot,.map-toast:not([data-failed])){display:none}
+.shell[data-driving] .map-toast{z-index:46;top:42dvh}
+.shell[data-driving] .maplibregl-ctrl-bottom-left,.shell[data-driving] .maplibregl-ctrl-bottom-right{bottom:calc(110px + var(--safe-bottom))}
+.shell[data-driving][data-shape=card] .maplibregl-ctrl-bottom-left{left:min(420px,45vw)}
+/* The dialog is outside the shell, on the body. */
+.trip-words{display:grid;gap:12px;padding:16px;font-family:var(--font-sans);font-size:1rem;line-height:1.5;color:var(--color-ink)}
+.trip-words p{margin:0}
 /* Holds the sheet, which places itself, or the message shown when its code did not arrive. */
 .shell .levels{position:fixed;z-index:30;top:calc(var(--below-pill) + var(--safe-top));left:var(--edge);width:min(var(--card-width),calc(100% - 2*var(--edge)))}
 .shell .levels>div:not([data-lb-ui]){padding:16px;border-radius:var(--radius-lg);background:var(--color-paper);box-shadow:var(--elevation-3)}

@@ -1,6 +1,6 @@
 # Live navigation after directions
 
-Written 26 December 2026. **A plan only: nothing here is built.** The user reviews it first. Pictures: [mockup.html](mockup.html) (open it in a browser).
+Written 26 December 2026. **Phase 1 is built and not shipped.** It has not been tried on a real phone or a real trip. Phases 2 to 4 are a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
 
 **Goal.** After getting directions, a clear **Start** button opens a driving view: the next turn in large type, the map turned the way you
 are going, the time left, spoken turns, and a new route when you leave the old one.
@@ -63,7 +63,7 @@ Today the page asks for a position only after a press, and follows the device on
 
 1. **Only a press on Start begins it.** Never a link, a reload, a saved route or a granted permission.
 2. **It ends** on End, on arrival, when the page closes or reloads, when location is turned off for the site, and after 15 minutes without movement
-   (the page asks first).
+   (the page asks first, and ends the trip a minute later without an answer).
 3. **Positions stay in the page's memory.** Only the latest few are kept. Never in the address, browser history, storage, logs, errors or a shared link.
    A reload therefore ends the trip.
 4. **Two things do reach the server, and the page says so before the first trip.**
@@ -85,15 +85,15 @@ the law, not the map. Set it up before you drive."* The driving view has few, la
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| D1 | May the page read your position continuously during a trip you started, under the rules above? | **Yes.** Navigation is impossible without it |
-| D2 | A web page that must stay open, or a native iPhone and Android app? | **The web page first.** It shows whether the guidance is good. Most of its logic could be used in a native app later |
-| D3 | Offer Start to every visitor while India routing is marked as development? | **Yes, labelled "Beta"**, with the safety words above |
+| D1 | May the page read your position continuously during a trip you started, under the rules above? | **Decided: yes, during a trip** (user, 26 December 2026) |
+| D2 | A web page that must stay open, or a native iPhone and Android app? | **Decided: the web page first** (user, 26 December 2026) |
+| D3 | Offer Start to every visitor while India routing is marked as development? | **Decided: every visitor, labelled "Beta"**, with the safety words above (user, 26 December 2026) |
 | D4 | Phase 2: ask for a new route by itself, or only after a press? | **By itself,** at most once in 15 seconds, and with a press after three failures |
 | D5 | Spoken language | **English first.** Of the Indian languages the engine has only Hindi; Telugu, Tamil and Kannada would need our own texts |
 | D6 | Motorcycle and scooter | **Not in this plan.** Until plan RS14 checks which roads they may use, do not offer the car route as a two-wheeler route |
 | D7 | Who drives the test trips, and on which phone? | **You, or someone you name, with a passenger holding the phone.** Two short trips for each phase |
 
-D1, D2 and D3 are needed before Phase 1. The others can wait for their phase.
+D1, D2 and D3 are decided. The others can wait for their phase.
 
 ## Not in this plan
 

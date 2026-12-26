@@ -19,6 +19,7 @@ import {useMapStyle} from '../map/useMapStyle';
 import {useSelection} from '../map/useSelection';
 import {useSession} from '../Session';
 import {useOnceNeeded} from '../lazy-panel';
+import {useTrip} from '../navigate/useTrip';
 import {ControlCluster} from './ControlCluster';
 import {KeyboardHelp} from './LazyKeyboardHelp';
 import type {Connection} from './Levels';
@@ -59,9 +60,11 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const selected=useSelection(start.selection,isCountry),{references}=selected;
  const style=useMapStyle({map,start:{choice:start.choice,filters:start.filters},onFilters:selected.filtersChanged}),{theme,filters}=style;
  const camera=useCamera({map,start:{...start.view,theme},theme,filters,selection:references,scope:countryURL?scope:undefined,isCountry,sensitiveLocation:place.sensitive,locating}),{view}=camera;
+ // Set while a trip runs: nothing else on the page then answers a press or a key.
+ const held=useRef<(()=>void)|null>(null);
  // The map keeps the first functions it is given, so what a tap opens is read through a ref.
  const tapped=useRef((_hit:boolean)=>{});
- const gestures=useMapGestures({wait:selected.notReady,select:(at,point)=>tapped.current(selected.press(at,point))});
+ const gestures=useMapGestures({wait:()=>{if(!held.current)selected.notReady();},select:(at,point)=>{if(!held.current)tapped.current(selected.press(at,point));}});
  const built=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
  const {instance,country,ready}=built;
  // Without a release the same toast carries the news and the way to ask again, in the middle of the empty map. It gives no
@@ -71,11 +74,12 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  useLayoutEffect(()=>paintPage(theme),[theme]);
  function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();setPin(null);fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
  function browseFeatures(){const current=map.current;if(current&&style.styled.current===current)selected.browse(current);}
- const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,stack,detent,open,back,setDetent}=navigation;
+ const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();},held),{level,stack,detent,open,back,setDetent}=navigation;
+ const trip=useTrip({place,load:()=>import('../navigate/DrivingView').then(m=>m.DrivingView)}),driving=!!trip.trip;held.current=driving?trip.askToLeave:null;
  // The dropped pin lives here and nowhere else: history holds only the level's name, and nothing of it is stored.
  const [pin,setPin]=useState<Pin|null>(null),pins=useRef(0),pinned=stack.includes('pin');
  // No pin where the studio draws on the map.
- const canDrop=()=>level!=='studio';
+ const canDrop=()=>level!=='studio'&&!driving;
  function dropPin(at:{wrap():{lng:number;lat:number}},saved=false){const {lng,lat}=at.wrap();navigator.vibrate?.(10);endHint();setPin(droppedPin(lng,lat,++pins.current,saved));open('pin');}
  const [hinting,setHinting]=useState(()=>hintWanted('press-hold'));
  function endHint(){if(!hinting)return;hintDone('press-hold');setHinting(false);}
@@ -101,12 +105,12 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const [searching,setSearching]=useState(0);
  useEffect(()=>{if(searching)document.querySelector<HTMLInputElement>('[data-search-field] input')?.focus();},[searching]);
  const search=()=>{open('results');setSearching(n=>n+1);};
- useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))void place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
+ useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))void place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single&&!driving);
  tapped.current=hit=>{if(hit){if(['home','results','place','pin','layers'].includes(level))open('place');}else if(level==='place')back();};
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
  const showMap=()=>{if(detent==='full')setDetent('half');};
  const wide=useMediaQuery(WIDE),[sheetHeight,setSheetHeight]=useState(0),{keepClear}=camera;
- useEffect(()=>{if(instance&&sheetHeight)keepClear(instance,freeSpace(wide,sheetHeight,window.innerHeight));},[instance,wide,sheetHeight,keepClear]);
+ useEffect(()=>{if(instance&&sheetHeight&&!driving)keepClear(instance,freeSpace(wide,sheetHeight,window.innerHeight));},[instance,wide,sheetHeight,keepClear,driving]);
  const {message:accountMessage,session,controller}=useSession(),hasPostal=!unavailable&&(!release||!!release.pin?.services.postal);
  // Said on the map only to a tab that was signed in: a visitor who never was has no private content to miss. An
  // unanswered check leaves that as it was.
@@ -114,7 +118,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const hidden=wasSignedIn.current&&/^Private content is hidden (because|while)/.test(accountMessage)?accountMessage:'',offline=!useOnline();
  // The hint waits for a map that is ready and for a toast with nothing else to say.
  const urgent=failed||!!place.problem||!!hidden||offline,hint=hinting&&ready&&level==='home'&&!urgent,toast=urgent||hint;
- return <main className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
+ return <main className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} data-driving={driving||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
   <nav className="skip-links" aria-label={LABEL.skipLinks}><a href="#map-viewport">{LABEL.skipToMap}</a><a href="#map-search">{LABEL.skipToSearch}</a><a href="#map-panel">{LABEL.skipToPanel}</a></nav>
   <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label={LABEL.publicMap}><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label={LABEL.mapView}>{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
   <Surface as="nav" variant="glass-float" radius="full" elevation={3} className="search-pill" data-covered={!wide&&detent==='full'||undefined} aria-label={LABEL.searchAndAccount}>
@@ -127,7 +131,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   <p id="map-keyboard-help" className="visually-hidden">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
   {/* One toast for the map, the location, hidden private content, the connection and the first hint: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
-  <div className={toast?'map-toast':'visually-hidden'} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
+  <div className={toast?'map-toast':'visually-hidden'} data-failed={failed||undefined} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
    <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.mapStatus}>{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>{LABEL.retryMap}</Button>}</div>
    <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.locationStatus}>{place.message}</span>{place.problem&&place.retryable&&<Button variant="secondary" onClick={()=>{void place.locate();mapStage.current?.focus();}}>{LABEL.tryAgain}</Button>}{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>{LABEL.dismiss}</Button>}</div>
    <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.privateContentStatus}>{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>{LABEL.checkAccess}</Button>}</div>
@@ -136,6 +140,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin:()=>setPin(null),
-   instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
+   instance,country,ready,place,selected,style,camera,showMap,trip,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
+  {trip.trip&&trip.View&&<trip.View map={instance} running={{...trip,trip:trip.trip}}/>}
  </main>;
 }

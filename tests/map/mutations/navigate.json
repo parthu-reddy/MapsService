@@ -1,0 +1,407 @@
+[
+ {
+  "name": "off-after-one-position",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "strays:3,straying:5000",
+  "new": "strays:1,straying:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "one bad position changes nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "off-without-five-seconds",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "straying:5000",
+  "new": "straying:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "one bad position changes nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "search-the-whole-route",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "last.along+Math.max(LIMITS.ahead,LIMITS.fastest*seconds)",
+  "new": "track.length",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "a long gap in the signal",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "jump-ahead-is-free",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "const JUMP=.05;",
+  "new": "const JUMP=0;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "a road back beside this one",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "direction-ignored",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "sure&&angleBetween",
+  "new": "false&&angleBetween",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "the road must point the way",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "rough-position-moves",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "if(reading.accuracy>LIMITS.roughest)return last;",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "hardly known moves nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "back-after-one-position",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "returns:2,",
+  "new": "returns:1,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "back on it after two positions",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "turn-gone-too-early",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "track.turns.length-1);\n}",
+  "new": "0);\n}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "arrival is near the end",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "time-of-the-whole-turn",
+  "file": "apps/web/src/navigate/progress.ts",
+  "old": "(turn.at>=along?1:(turn.end-along)/(turn.end-turn.at))",
+  "new": "1",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-progress.test.mjs"
+  ],
+  "expect": "the time left",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "watch-stays-after-the-end",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "function release(){silence();",
+  "new": "function release(){",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "no watch and no lock is left after",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "screen-held-after-the-end",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "function release(){silence();sleep();",
+  "new": "function release(){silence();",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "no watch and no lock is left after",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "screen-not-asked-again",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "listen();void wake();}",
+  "new": "listen();}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a hidden page reads nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "hidden-page-still-watches",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "{silence();tell({type:'hidden'});}",
+  "new": "{tell({type:'hidden'});}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a hidden page reads nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "old-position-accepted",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "if(fix.age<=OLDEST)",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "old, rough and unusable",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "late-answer-of-a-closed-watch",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "if(!live)return;\n   // A poor",
+  "new": "// A poor",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a hidden page reads nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "starts-far-away",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "away>TOO_FAR",
+  "new": "false",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "far from the route",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "refusal-ignored",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "if(live&&error.code===1)tell({type:'refused'});",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "no watch and no lock is left after: refused",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "lost-signal-ends-it",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "live&&error.code===1",
+  "new": "live",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "old, rough and unusable",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "page-close-keeps-it",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "window.addEventListener('pagehide',gone);",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "no watch and no lock is left after: page_closed",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "hidden-clock-runs",
+  "file": "apps/web/src/navigate/trip.ts",
+  "old": "if(trip.hidden)return trip;",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a hidden page reads nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "still-car-never-asked",
+  "file": "apps/web/src/navigate/trip.ts",
+  "old": "now-trip.still.since>=STILL_MS",
+  "new": "false",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip.test.mjs"
+  ],
+  "expect": "a car that does not move",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "no-answer-is-yes",
+  "file": "apps/web/src/navigate/trip.ts",
+  "old": "now-trip.asking>=ANSWER_MS",
+  "new": "false",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip.test.mjs"
+  ],
+  "expect": "a car that does not move",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "position-in-the-log",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "stage,run_id:",
+  "new": "stage,at:now.current?.place?.point,run_id:",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-privacy.test.mjs"
+  ],
+  "expect": "a whole trip leaves no digit",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "back-closes-the-trip",
+  "file": "apps/web/src/shell/useNavigation.ts",
+  "old": "if(!asked&&held.current){mirror();held.current();}\n   else ",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-back.test.mjs"
+  ],
+  "expect": "Back and Escape only ask",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "escape-closes-the-trip",
+  "file": "apps/web/src/shell/useNavigation.ts",
+  "old": "if(held.current){if(!event.repeat)held.current();return;}",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-back.test.mjs"
+  ],
+  "expect": "Back and Escape only ask",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "car-behind-the-bar",
+  "file": "apps/web/src/navigate/useTripCamera.ts",
+  "old": "Math.min(height*.63,below-room)",
+  "new": "height*.63",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-camera.test.mjs"
+  ],
+  "expect": "never behind the banner or the bar",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "car-behind-the-banner",
+  "file": "apps/web/src/navigate/useTripCamera.ts",
+  "old": "Math.max(above+room,",
+  "new": "Math.max(0,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-camera.test.mjs"
+  ],
+  "expect": "never behind the banner or the bar",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]

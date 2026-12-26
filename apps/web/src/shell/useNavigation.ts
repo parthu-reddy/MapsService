@@ -7,7 +7,9 @@ import {historyStep,HOME,levelOf,navigate,readEntry,type Level} from './navigati
  * goes to a level's heading when it opens and back to whatever opened it when it closes. */
 export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
  /** Escape on the first level, where there is nothing to close. */
- escapedHome:()=>void){
+ escapedHome:()=>void,
+ /** While this is set nothing closes a level: Back and Escape call it instead. A trip asks whether it is to end. */
+ held:RefObject<(()=>void)|null>){
  const atHome=useRef(escapedHome);atHome.current=escapedHome;
  // After a reload the browser is still at the entry this page wrote, with the ones before it, so its stack is taken up again.
  const [entry]=useState(()=>readEntry(history.state));
@@ -29,7 +31,9 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
    const entry=readEntry(event.state),asked=returning.current;returning.current=false;
    if(!entry)return;
    written.current=entry;
-   if(asked)mirror();else dispatch({type:'restored',stack:entry});
+   // The browser has gone back already, so the levels are written again above where it is.
+   if(!asked&&held.current){mirror();held.current();}
+   else if(asked)mirror();else dispatch({type:'restored',stack:entry});
   };
   window.addEventListener('popstate',arrived);return()=>window.removeEventListener('popstate',arrived);
  },[mirror,entry]);
@@ -40,6 +44,7 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
  useEffect(()=>{
   const pressed=(event:KeyboardEvent)=>{
    if(event.key!=='Escape'||event.defaultPrevented||document.querySelector(DIALOG))return;
+   if(held.current){if(!event.repeat)held.current();return;}
    if(latest.current.length===1&&!event.repeat&&!typing(event.target as HTMLElement|null))atHome.current();
    dispatch({type:'back'});
   };

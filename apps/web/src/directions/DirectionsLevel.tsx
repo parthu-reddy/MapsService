@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react';
 import {ArrowDown,ArrowUp,ArrowUpDown,GripVertical,Plus,X} from 'lucide-react';
-import {IconButton,SegmentedControl,Switch} from '@labouffe/ui';
+import {Button,IconButton,Modal,SegmentedControl,Switch} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {mapsIdentity} from '../auth-lifecycle';
 import {Inspector} from '../LazyInspector';
@@ -22,16 +22,18 @@ import {addStop,dragged,emptyStops,MAX_STOPS,moveStop,removeStop,setStop,swapSto
 import {useRouteMap,useStopPins,type Step,type StopPin} from './useRouteMap';
 import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
+import type {useTrip} from '../navigate/useTrip';
 
 type Props={map:MapGL|null;release?:ReleaseClient;routes?:RouteCapabilities;shown:boolean;suggest:boolean;endpointChoice?:EndpointChoice|null;
- locate:(signal:AbortSignal)=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
+ locate:(signal:AbortSignal)=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void;
+ navigation:ReturnType<typeof useTrip>};
 const WAITING:RouteState={phase:'waiting',message:LABEL.chooseAStartAnd,request:null,result:null,retryable:false};
 const DIMENSIONS=[LABEL.heightM,LABEL.widthM,LABEL.lengthM,LABEL.weightKg];
 // The sheet drags by a finger on its content; a finger on a drag handle is the handle's.
 const keepTouch=(event:Event)=>event.stopPropagation();
 
 /** Choose where from and where to, and the route appears by itself. */
-export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice,locate,onSaved,onSelection}:Props){
+export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice,locate,onSaved,onSelection,navigation}:Props){
  const [rows,setRows]=useState<readonly StopRow[]>(emptyStops),[cleared,setCleared]=useState(0),[profile,setProfile]=useState<Mode>('car'),[ferry,setFerry]=useState(false);
  const [vehicle,setVehicle]=useState(['','','','']),[draft,setDraft]=useState(vehicle),[over,setOver]=useState<number|null>(null),[note,setNote]=useState(''),[hinting,setHinting]=useState(()=>hintWanted('drag-stop'));
  const endHint=()=>{if(hinting){hintDone('drag-stop');setHinting(false);}};
@@ -67,8 +69,25 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  const at=(list:readonly StopRow[],key:number)=>list.findIndex(r=>r.key===key);
  const set=(key:number,endpoint:Endpoint)=>setRows(old=>setStop(old,at(old,key),endpoint));
  function choose(index:number){setSelected(index);setStep(null);}
- useRouteMap(map,result,selected,step,choose);
- const visible=shown||!!result;
+ // Live navigation: a car, between two stops. The trip keeps its own route, so this level can calculate a new one meanwhile.
+ const driving=!!navigation.trip,car=profile==='car'&&rows.length===2,[reading,setReading]=useState(false);
+ /** Calculates again with the first stop at this place. False where there is no destination to go to. */
+ function fromHere(point:[number,number]){
+  if(!caps||!rows.at(-1)!.endpoint)return false;
+  cancel();setRows(old=>setStop(old,0,{label:LABEL.yourLocation,id:'coordinate',point}));return true;
+ }
+ const again=useRef(fromHere);again.current=fromHere;
+ function go(){if(active)void navigation.start(active,from=>again.current(from));}
+ useEffect(()=>{
+  if(!driving||!navigation.renewal?.asked)return;
+  if(route.phase==='ready'&&route.result)navigation.renewed(route.result.routes[0]);else if(route.phase==='failed')navigation.notRenewed(route.message);
+ },[route]);
+ // What stopped a start was about the route that was shown then.
+ useEffect(()=>{navigation.cancel();navigation.forget();},[active]);
+ const drove=useRef(false);
+ useEffect(()=>{if(drove.current&&!driving)root.current?.querySelector<HTMLElement>('.route-start')?.focus();drove.current=driving;},[driving]);
+ useRouteMap(map,driving?null:result,selected,step,choose);
+ const visible=(shown||!!result)&&!driving;
  const pins=useMemo(()=>!visible?[]:rows.flatMap((row,i):StopPin[]=>row.endpoint?[{key:rowID(row),name:stopName(i,rows.length),point:row.endpoint.point,
   tone:i===0?'customer':'destination',text:i===0||i===rows.length-1?'':String(i+1)}]:[]),[rows,visible,cleared]);
  useStopPins(map,pins,(key,point)=>{
@@ -129,7 +148,11 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
    {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>{LABEL.tryAgain}</button>}
    {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>{LABEL.cancelDirections}</button></>}
    {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>{LABEL.tryAgain}</button>}
-   {active&&result&&<><RoadGaps route={active} names={rows.map((row,i)=>row.endpoint?.label.split(',')[0]??stopName(i,rows.length))}/>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
+   {active&&result&&<><RoadGaps route={active} names={rows.map((row,i)=>row.endpoint?.label.split(',')[0]??stopName(i,rows.length))}/>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)} starting={navigation.starting} onStart={car?()=>{if(hintWanted('first-trip'))setReading(true);else go();}:undefined}/>
+    {navigation.starting&&<button type="button" onClick={navigation.cancel}>{LABEL.cancel}</button>}
+    {navigation.problem&&<div className="trip-problem"><p role="alert">{navigation.problem.message}</p>{navigation.problem.retry&&<button type="button" onClick={go}>{LABEL.tryAgain}</button>}{navigation.problem.from&&<button type="button" onClick={()=>fromHere(navigation.problem!.from!)}>{LABEL.routeFromHere}</button>}</div>}
+    <Modal open={reading} onClose={()=>setReading(false)} title={LABEL.beforeYouStart} size="sm"><div className="trip-words"><p><strong>{COPY.trip.safety}</strong></p><p>{COPY.trip.screen}</p><p>{COPY.trip.privacy}</p><p>{COPY.trip.kept}</p>
+     <Button size="lg" fullWidth onClick={()=>{hintDone('first-trip');setReading(false);go();}}>{LABEL.startTrip}</Button><Button size="lg" fullWidth variant="secondary" onClick={()=>setReading(false)}>{LABEL.notNow}</Button></div></Modal><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
     {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
    {caps&&<details><summary>{LABEL.aboutTheseDirections}</summary>
     {rows.map((row,i)=>row.endpoint&&<p key={rowID(row)} aria-label={'Stop '+(i+1)+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>)}
@@ -139,7 +162,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
      <details><summary>{LABEL.routeDataAndIdentity}</summary><p>Selected route: <output aria-label={LABEL.selectedRouteIdentity}>{active.id}</output></p><p>Graph: {active.graph_release}<br/>Profile: {active.profile_release}<br/>Coverage: {result.coverage_snapshot}</p><p>Exact directed walk retained for the selected path. Saving preserves this calculation and its ordered stops.</p></details></>}
    </details>}
   </div>
-  {steps&&active&&<Steps route={active} step={step} onStep={showStep} onBack={()=>{setSteps(false);setStep(null);focus.current='.route-steps-open';}}>
+  {steps&&active&&<Steps later={!truck&&!car} route={active} step={step} onStep={showStep} onBack={()=>{setSteps(false);setStep(null);focus.current='.route-steps-open';}}>
    {result&&!release&&(!mapsIdentity||session?.authenticated&&result.road_inspection?.includes(selected))&&<Inspector label={LABEL.calculatedRouteRoadMetadata} key={'inspection:'+(result.save_selection??result.id)+':'+selected} target={result.save_selection?`routes/${result.save_selection}/${selected}`:null}/>}</Steps>}
  </section>;
 }

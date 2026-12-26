@@ -5,7 +5,8 @@ export class LocationProblem extends Error{
  readonly retry:boolean;
  constructor(message:string,retry=true){super(message);this.retry=retry;}
 }
-export type Fix={point:[number,number];accuracy:number;message:string};
+/** `age` is in ms, from when the device measured it to when the page got it. */
+export type Fix={point:[number,number];accuracy:number;age:number;message:string};
 const OLDEST=30000,EARLIEST=-5000,ROUGHEST=1000;
 
 /** Reads the updates of one watch. A fix is useful only with a known age and accuracy: anything else is a problem, never an
@@ -26,7 +27,7 @@ export function fixReader(){
   }
   if(age>OLDEST)throw new LocationProblem(COPY.location.old);
   if(accuracy>ROUGHEST)throw new LocationProblem(COPY.location.rough);
-  return {point:[longitude,latitude],accuracy,message:`Location shown in this tab: ±${Math.ceil(accuracy)} m, ${Math.max(0,Math.floor(age/1000))} s old at receipt. View sharing is paused to protect your location.`};
+  return {point:[longitude,latitude],accuracy,age:Math.max(0,age),message:`Location shown in this tab: ±${Math.ceil(accuracy)} m, ${Math.max(0,Math.floor(age/1000))} s old at receipt. View sharing is paused to protect your location.`};
  };
 }
 
