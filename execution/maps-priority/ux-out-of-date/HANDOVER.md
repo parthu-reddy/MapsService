@@ -55,7 +55,8 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 search. 108 of 108 deploy checks. Only search, release, edge, gateway and proxy were replaced. Directions, PIN codes and search were away about 97 s; the page never failed in 173 samples, the API failed twice.
 Checked at 18:23 to 18:33 IST: 15 services, backup timer and recent backup, `live_check.py`, and 182 of 182 samples in ten minutes. Main journeys: 31 of 32. The iPhone visit failed `no-page-errors` on a session
 request; one of two repeats failed there too, on two font files. The visit reloads the page before the route, which cut the session request in each of three traced runs, and WebKit sometimes reports a cut request as a
-page error. That is the probable cause; no traced run failed.
+page error. Proven on 26 December: 39 of 74 reloads of a small local page gave that error with nothing wrong in the page. The checks now set aside only that text, only while they load the page again
+(`scripts/testing/page_errors.mjs`); every other page error still fails them.
 A second reboot, approved by the user, tried the new order of reading at 18:39 IST: 53 of 53 checks (`20261225T131753Z-reboot-check.json`), the page and the API away 72 s, search, routing and postal 214 s
 (460 s before). The coordinating session ran it and sampled the times from outside every 2 s.
 

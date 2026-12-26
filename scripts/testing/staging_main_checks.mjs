@@ -20,6 +20,7 @@ import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {watchPageErrors} from './page_errors.mjs';
 const ORIGIN='https://maps.labouffe.in',API='/api/v1/';
 if(process.argv[2]==='--release'){
  const {assets}=await (await fetch(ORIGIN+API+'release/bootstrap')).json();
@@ -118,12 +119,13 @@ async function answers(context,state){
   return json(route,{event_id:uuid(900+now.revision),resource_id:now.id,revision:now.revision,epoch:1});
  });
 }
+const watches=new WeakMap();
 async function visit(name,type,options,start,checks){
  if(only&&only!==name)return;
  const browser=await type.launch(type===chromium?{args:['--use-gl=angle','--use-angle=swiftshader']}:{});
- const context=await browser.newContext({serviceWorkers:'block',...options}),state={suggest:true,signedIn:false,places:[],private:[],session:[],suggested:0,...start},errors=[];
+ const context=await browser.newContext({serviceWorkers:'block',...options}),state={suggest:true,signedIn:false,places:[],private:[],session:[],suggested:0,...start};
  if(preview)await answers(context,state);const page=await context.newPage();page.setDefaultTimeout(20000);
- page.on('pageerror',e=>errors.push(e.message));
+ const watch=watchPageErrors(page);watches.set(page,watch);
  if(process.env.VERBOSE)page.on('console',m=>console.log('  console',m.type(),m.text().slice(0,400)));
  let broken=false;
  const check=async(label,run)=>{
@@ -134,14 +136,14 @@ async function visit(name,type,options,start,checks){
   results.push({name,label,passed:!error,seconds:(Date.now()-at)/1000,note,error});
   console.log(`${error?'FAIL':'pass'} ${name} ${label} ${((Date.now()-at)/1000).toFixed(1)}s ${error??note}`);
  };
- try{await checks(page,check,state);broken=false;await check('no-page-errors',async()=>{if(errors.length)throw Error(errors.join(' | '));});}finally{await browser.close();}
+ try{await checks(page,check,state);broken=false;await check('no-page-errors',async()=>{if(watch.errors.length)throw Error(watch.errors.join(' | '));return watch.cut?`${watch.cut} requests cut by loading again`:'';});}finally{await browser.close();}
 }
 const button=(p,name)=>p.getByRole('button',{name,exact:true});
 const seen=(locator,ms)=>locator.first().waitFor({state:'visible',timeout:ms});
 const status=(p,name,text,ms=30000)=>p.getByRole('status',{name,exact:true}).filter({hasText:text}).waitFor({state:'attached',timeout:ms});
 const need=(ok,text)=>{if(!ok)throw Error(text);};
 const raise=async p=>{await p.waitForTimeout(700);const grip=button(p,'Expand panel');if(await grip.count()&&await grip.isVisible()){await grip.click();await p.waitForTimeout(700);}};
-const loads=async p=>{const at=Date.now();await p.goto(ORIGIN+'/');await status(p,'Map status','map ready',60000);await p.waitForTimeout(2000);return `ready in ${Date.now()-at} ms`;};
+const loads=async p=>{const at=Date.now();await watches.get(p).goto(ORIGIN+'/');await status(p,'Map status','map ready',60000);await p.waitForTimeout(2000);return `ready in ${Date.now()-at} ms`;};
 const field=(p,name)=>p.getByRole('combobox',{name,exact:true});
 const typed=preview?6000:2500;
 const pick=async(p,box,text,name=new RegExp(text,'i'))=>{await box.click();await box.pressSequentially(text,{delay:40});
