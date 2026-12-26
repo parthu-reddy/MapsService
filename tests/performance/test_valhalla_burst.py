@@ -35,8 +35,12 @@ class World:
     def __init__(self, bad=None, after=1, locate=None, directions=None):
         self.bad, self.after, self.locate_error, self.directions_error = bad, after, locate, directions
         self.sent, self.opened, self.closed, self.lock = 0, 0, 0, threading.Lock()
+        self.readings, self.read = 0, threading.Condition()
 
     def reading(self, serving=True):
+        with self.read:
+            self.readings += 1
+            self.read.notify_all()
         if self.bad is not None and self.sent >= self.after:
             if isinstance(self.bad, Exception):
                 raise self.bad
@@ -55,6 +59,10 @@ class World:
             self.sent += 1
         if self.locate_error and self.sent >= 5:
             raise self.locate_error
+        if n == 0:  # sent after closing: hold the answer until one reading since then is kept, however late the watcher is
+            with self.read:
+                begun = self.readings
+                self.read.wait_for(lambda: self.readings >= begun + 2, timeout=5)
         time.sleep(0.001)
 
     def directions(self):
