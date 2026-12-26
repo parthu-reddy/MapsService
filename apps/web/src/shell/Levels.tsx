@@ -44,6 +44,7 @@ import {WhatsHere} from './WhatsHere';
 import type {Level} from './navigation';
 import {BELOW_PILL} from './space';
 import type {useNavigation} from './useNavigation';
+import type {useTrip} from '../navigate/useTrip';
 import {COPY,LABEL} from './copy';
 
 /** What a deployment served by a pinned release says about its connection to it. */
@@ -55,14 +56,14 @@ type Props={releaseURL:string;release?:ReleaseClient;countryURL?:string;countryR
  instance:MapGL|null;country:CountryMap|null;ready:boolean;
  place:ReturnType<typeof useLocation>;selected:ReturnType<typeof useSelection>;style:ReturnType<typeof useMapStyle>;camera:ReturnType<typeof useCamera>;
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
- showMap:()=>void;routes?:RouteCapabilities;
+ showMap:()=>void;trip:ReturnType<typeof useTrip>;routes?:RouteCapabilities;
  heading:RefObject<HTMLHeadingElement|null>;navigation:ReturnType<typeof useNavigation>;wide:boolean;setSheetHeight:(height:number)=>void;hasPostal:boolean;openHelp:()=>void;search:()=>void;unavailable:boolean};
 
 /** The sheet and every level in it. Its own chunk, which arrives after the map has been asked for: the map must not wait
  * for the panels. Every panel stays mounted and only the current level is shown, so moving between levels loses no
  * half-finished search, route or edit. */
 export function Levels({releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin,
- instance,country,ready,place,selected,style,camera,showMap,routes,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
+ instance,country,ready,place,selected,style,camera,showMap,trip,routes,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
  const {session}=useSession();
  const {level,depth,detent,open,back,setDetent}=navigation;
  const national=!!release&&!!releaseURL,publicOnly=!!release&&!releaseURL,isCountry=scope==='india';
@@ -136,7 +137,7 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
    <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} save={save} pin={pin} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>showPlace({id,ref:{release,index}},'pointed')}
     onDirections={destination=>{setEndpointChoice({endpoint:{label:LABEL.droppedPin,id:'coordinate',point:pin.point,saved:pin.saved},destination,sequence:pin.sequence});open('directions');}}/>}</Panel>
    {hasPostal&&<Panel {...panel('pin-code')}><PinLevel quiet={level==='directions'} onSearch={search} release={release} restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={selected.setPin} map={instance}/></Panel>}
-   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/></Panel>
+   <Panel {...panel('directions')}><DirectionsLevel shown={level==='directions'} routes={routes} suggest={suggest} locate={place.once} navigation={trip} release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={instance} endpointChoice={endpointChoice}/></Panel>
    <Panel {...panel('layers')}><LayersSheet map={instance} yourPlaces={places.signedIn?places:undefined} {...{ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}}/></Panel>
    {!publicOnly&&<Panel {...panel('account')}><Account ask={signInAsked}/>{!session?.available&&<p>{session?'Sign-in is not available here. The map, search and directions work without an account.':LABEL.checkingYourAccount}</p>}<YourPlaces places={places} onSet={search} onOpen={openSaved} onDirections={directionsToPlace}/>{!release&&<SavedRoutes calculation={routeCalculation} map={instance} requested={savedSelection} onPrivateFocus={camera.beginPrivateFocus}/>}{session?.authenticated&&!unavailable&&<button onClick={()=>open('studio')}>{LABEL.openStudio}</button>}<Settings openStyle={()=>open('layers')}/></Panel>}
    {!publicOnly&&<Panel {...panel('studio')}><StudioLevel access={access} shown={inStudio} tools={tools} chosen={tool} kept={studioKept} onAccount={()=>open('account')} panels={{

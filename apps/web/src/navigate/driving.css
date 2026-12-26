@@ -1,0 +1,45 @@
+/* The driving view. It lies over the map, and only its own parts take a press. Sizes are in rem, so that a larger text makes them larger. */
+.shell .driving{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;gap:12px;padding:calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));pointer-events:none;color:var(--color-ink);outline:none}
+.shell .driving>*{pointer-events:auto}
+.shell .drive-banner,.shell .drive-bar,.shell .drive-list,.shell .drive-question{background:var(--color-paper);border-radius:var(--radius-lg);box-shadow:var(--elevation-3)}
+.shell .drive-banner{flex:0 1 auto;max-height:60dvh;overflow:auto}
+.shell .drive-banner>div{padding:14px 16px}
+.shell .drive-banner>div>button{margin-top:12px;width:100%}
+.shell .drive-turns{display:block;width:100%;padding:14px 16px;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.shell .drive-turns:focus-visible{outline-offset:-4px}
+.shell .drive-turn{display:flex;align-items:center;gap:14px}
+.shell .drive-turn svg{flex:none;color:var(--color-maps-accent-ink)}
+.shell .drive-turn>span,.shell .drive-turn>div{min-width:0}
+.shell .drive-far{display:block;font-size:2rem;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.shell .drive-street{display:block;font-size:1.375rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.shell .drive-then{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--color-paper-line);font-size:1.0625rem}
+.shell .drive-then svg{flex:none}
+.shell .drive-state{display:block;font-size:1.5rem;line-height:1.25}
+.shell .drive-banner [role=status]>span,.shell .drive-turn[role=status] span{display:block;margin-top:4px;font-size:1rem;line-height:1.4}
+.shell .driving .drive-last{color:var(--color-ink-2)}
+.shell .drive-list{flex:0 1 auto;min-height:0;margin:0;padding:6px 16px;overflow:auto;list-style:none}
+.shell .drive-list li{display:flex;gap:12px;padding:12px 0;font-size:1rem;line-height:1.35}
+.shell .drive-list li+li{border-top:1px solid var(--color-paper-line)}
+.shell .drive-list svg{flex:none}
+.shell .drive-list small{display:block;color:var(--color-ink-2);font-size:.875rem}
+.shell .drive-side{margin-top:auto;align-self:flex-end;display:flex;align-items:center;gap:10px}
+.shell .drive-side button{min-width:52px;min-height:52px}
+.shell .drive-bar{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.shell .drive-side~.drive-bar{margin-top:0}
+.shell .drive-bar{margin-top:auto}
+.shell .drive-bar>div{flex:1;min-width:0}
+.shell .drive-bar strong{display:block;font-size:1.5rem;line-height:1.2}
+.shell .drive-bar strong small{font-size:1rem;font-weight:500}
+.shell .drive-bar span{display:block;font-size:1rem;line-height:1.35}
+.shell .drive-bar .drive-note{color:var(--color-ink-2);font-size:.8125rem}
+.shell .drive-bar button{flex:none;min-width:84px;min-height:52px}
+.shell .drive-question{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));padding:18px 16px;display:grid;gap:10px;box-shadow:0 0 0 100vmax rgb(0 0 0/.45),var(--elevation-4)}
+.shell .drive-question p{margin:0;font-size:1.25rem;font-weight:700;line-height:1.3}
+.shell .drive-question button{min-height:52px}
+/* On a wide screen everything is one column beside the map. */
+.shell[data-shape=card] .driving{right:auto;width:min(420px,45vw)}
+.shell[data-shape=card] .drive-side{align-self:flex-start}
+.trip-car{pointer-events:none}
+.trip-car circle{fill:var(--color-white);filter:drop-shadow(0 2px 4px rgb(0 0 0/.4))}
+.trip-car path{fill:var(--color-maps-accent)}
+.trip-car.stale path{fill:var(--color-ink-3)}

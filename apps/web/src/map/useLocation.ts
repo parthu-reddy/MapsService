@@ -21,7 +21,7 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
  const [shown,setShown]=useState(false),[following,setFollowing]=useState(false),[problem,setProblem]=useState(false),[retryable,setRetryable]=useState(false);
  const asking=useRef<AbortController|null>(null),marker=useRef<ReturnType<typeof locationMarker>|null>(null),sensitive=useRef(false);
  // `fixed` is where the marker is: what following starts from.
- const used=useRef(false),watching=useRef<(()=>void)|null>(null),fixed=useRef<[number,number]|null>(null);
+ const revoked=useRef<(()=>void)|null>(null),used=useRef(false),watching=useRef<(()=>void)|null>(null),fixed=useRef<[number,number]|null>(null);
  function say(text:string,failed=false,retry=false){setMessage(text);setProblem(failed);setRetryable(retry);}
  function stopWatching(){watching.current?.();watching.current=null;setFollowing(false);}
  function removeMarker(){stopWatching();marker.current?.remove();marker.current=null;setShown(false);}
@@ -29,7 +29,7 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
  function clear(text=COPY.location.cleared,failed=false){detach();say(text,failed);}
  useEffect(()=>{
   let disposed=false,permission:PermissionStatus|undefined;
-  const changed=()=>{if(permission?.state==='denied')clear(REVOKED,used.current);};
+  const changed=()=>{if(permission?.state!=='denied')return;clear(REVOKED,used.current);revoked.current?.();};
   void navigator.permissions?.query({name:'geolocation'}).then(value=>{if(!disposed){permission=value;permission.addEventListener('change',changed);}}).catch(()=>{});
   return ()=>{disposed=true;permission?.removeEventListener('change',changed);asking.current?.abort();watching.current?.();};
  },[]);
@@ -94,7 +94,15 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
   try{const {point}=await ask(signal);say('Your location is a stop in this tab. '+HELD);return point;}
   catch(error){say(signal.aborted?LABEL.yourLocationIsUsed:(error as Error).message);throw error;}
  }
- return {message,locating,shown,following,problem,retryable,sensitive,marker,locate,once,clear,
+ /** The first fix of a trip, asked for by the press on Start. The trip then has the only watch and draws the car itself. */
+ async function forTrip(signal:AbortSignal):Promise<Fix>{
+  detach();
+  try{const fix=await ask(signal);say(COPY.location.trip+' '+HELD);return fix;}
+  catch(error){say(signal.aborted?LABEL.yourLocationIsUsed:(error as Error).message);throw error;}
+ }
+ return {message,locating,shown,following,problem,retryable,sensitive,marker,locate,once,forTrip,clear,
+  /** Called when the visitor turns location off for the site. A running trip sets it. */
+  revoked,
   dismiss(){setProblem(false);},
   /** The map is going away, and the marker with it. The message stays. */
   detach};

@@ -3,10 +3,12 @@
 The files named here are written in this phase. Unit tests are the main proof; one browser journey covers the screen.
 
 ```bash
-node --test --test-concurrency=1 tests/map/*.test.mjs
+node --test tests/map/*.test.mjs
 npm --prefix apps/web run build && npm --prefix tests/e2e run typecheck
 python3 scripts/dev/repository_guard.py
-node scripts/navigate/replay.mjs --phase 1
+node scripts/navigate/replay.mjs
+python3 scripts/testing/mutate.py tests/map/mutations/navigate.json --out DIR
+python3 scripts/e2e/navigate.py
 ```
 
 ## V1. Replayed drives
@@ -17,14 +19,17 @@ a second, on the recorded Bengaluru route and on synthetic shapes (a loop, a cro
 | Drive | Must hold |
 | --- | --- |
 | On the route, 10 m noise | "Left the route" is never said. The next turn is right in at least 99% of positions. Progress never goes back over 50 m |
-| On the route, 25 m noise | At most 1 drive in 200 says "left the route" wrongly |
+| On the route, 25 m noise | At most 1 drive in 200 says "left the route" wrongly. Judged on roads more than 100 m apart |
 | A wrong turn, 60 m or more away | Found within 10 s of being 60 m away, in every drive |
 | Driving the route backwards | Found within 10 s |
 | 60 s without a position, then 800 m further | `waiting` after 10 s; the right turn within 3 positions |
 | The end of the route | Arrival said once, never more than 80 m early |
 | Any drive | Time left never grows by more than 5 s while on the route and moving; one position costs under 2 ms (p95) on 32,000 points |
 
-Parallel roads are reported, not judged: the page cannot tell them apart.
+A turn within 30 m of the car counts as right on either side of it: the noise alone moves the car past it and back. Noise of 10 m means that about two thirds of the
+positions are nearer than that, and an error lasts some seconds.
+
+Reported, not judged: roads 15 m apart, and with 25 m noise roads 40 m apart (the hairpin). The page cannot tell them apart.
 
 ## V2. Privacy, as a test
 
@@ -39,8 +44,9 @@ whole route; the direction is ignored; the watch stays open after End; the scree
 
 ## V4. One browser journey
 
-`tests/e2e/maps-live/navigate.spec.ts`, tagged `directions`, on `webkit-ios-emulated`: get a route, press Start, feed positions, see the turn change, leave the route, press New route, arrive.
-Axe finds nothing serious in light and dark. The first page load asks for no file of the driving view.
+`tests/e2e/navigate/trip.spec.ts`, tagged `routes` and `location`, on `webkit-ios-emulated`. It is not in `maps-live`, because a trip needs no account and no
+Docker: the page runs from its sources and `fixture.ts` answers with the recorded Bengaluru route. The street picture in it is made up. It does: get a route, press Start, feed positions, see the turn change, leave the route, press New route, arrive.
+Axe finds nothing serious in light and dark (`accessible.spec.ts`). The first page load asks for no file of the driving view.
 
 ## Not proved here
 
