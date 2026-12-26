@@ -51,7 +51,13 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**Live since 26 December, 14:14 IST (`e8ae100de`, pins `77120bb0a`), approved by the user.** A name with its locality finds an apartment society (`place-search/README.md`). 108 of 108 deploy checks. Only release, edge, gateway
+**Live since 26 December, 17:16 IST (`db73cf775`, pins `8fa1c9ff9`), approved by the user.** The full search gives the homes it missed, a society before a place in it (`place-search/README.md`), and location waits up to 10 s for a usable
+position. 108 of 108 deploy checks. Only release, edge, gateway and proxy were replaced. Directions, PIN codes and search were away about 45 s; the page never failed in 142 samples, the API failed four times. Afterwards: main journeys 32 of 32,
+`live_check.py`, 15 services, 202 of 202 samples in ten minutes, and location on the live page in Chromium and emulated iPhone with positions given by the test: an old one and then a good one is shown, only old ones give the reason and Try again.
+Before it: 85 location cases of the search, compatibility and map suites in five browsers. Not run: `regional/location.spec.ts`, whose local map bundle is older than the page's format ("Invalid map asset release", also on 23 December).
+CI: `web-build` failed once with ENOTEMPTY while Vite emptied `apps/web/dist`, cause unknown, then passed five times in a row on the same commit.
+
+**Live before that, from 26 December, 14:14 IST (`e8ae100de`, pins `77120bb0a`), approved by the user.** A name with its locality finds an apartment society (`place-search/README.md`). 108 of 108 deploy checks. Only release, edge, gateway
 and proxy were replaced. Directions, PIN codes and search were away about 90 s; the page never failed in 161 samples, the API failed four times. Afterwards: main journeys 32 of 32, `live_check.py`, 15 services, backups, and 200 of 200
 samples in ten minutes. The first ship, of `08aeecf9b`, stopped in its preflight, before any deploy, on two tests that depended on the speed of the Mac; both are fixed. Low Power Mode makes the `performance` stage miss its 120 s: turn it off before a ship.
 

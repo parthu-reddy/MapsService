@@ -133,3 +133,14 @@ The same 30 requests to the site, before (`live-before.tsv`) and after (`live-af
 
 "Found" also counts something inside or named after the society. For "My Home Bhooja Gachibowli" a cafe, Roast, comes before the society, and the full search
 for "Jayabheri Orange County Gachibowli" gives only its club house gym. The section "Before" says four and five of ten; the kept file scores three and four.
+
+## Homes in the full search: live since 26 December 2026, 17:16 IST (`db73cf775`)
+
+The same 30 requests (`live-homes.tsv`) still find ten of ten in every row. What changed is the order, and that the society itself is there:
+
+- "My Home Bhooja Gachibowli": the society is first and the cafe second, in the type-ahead and in the full search.
+- "Jayabheri Orange County Gachibowli": the full search gives the society first, then the club house gym.
+- "Sobha City Thanisandra": the full search now gives Sobha City, but second. Another society, Sobha Chrysanthemum, is still first.
+
+Time of the full search from one Mac, 26 texts three times, one at a time: median 430 ms before and 425 ms after, 90th percentile 1,020 and 524 ms,
+slowest 2,072 and 947 ms. The extra lookup does not show. The slow tail before was probably the network or the caches: do not read it as a gain.
