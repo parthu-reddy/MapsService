@@ -415,33 +415,14 @@ func (v view) matches(ctx context.Context, prefix []byte, bias *[2]float64) ([]s
 }
 
 func (v view) search(ctx context.Context, prefix []byte, q Query, limit int) ([]Item, error) {
-	ranked, e := v.matches(ctx, prefix, q.Bias)
+	found, e := v.find(ctx, prefix, q, limit, false)
 	if e != nil {
 		return nil, e
 	}
-	slices.SortFunc(ranked, func(a, b scored) int { return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.row, b.row)) })
-	// Only rows that can still be shown need their record read for tie-breaking.
-	end := min(limit, len(ranked))
-	for end > 0 && end < len(ranked) && ranked[end].score == ranked[end-1].score {
-		end++
-	}
-	ranked = ranked[:end]
-	for i := range ranked {
-		if e := v.record(&ranked[i]); e != nil {
-			return nil, e
-		}
-	}
-	slices.SortFunc(ranked, func(a, b scored) int {
-		return cmp.Or(cmp.Compare(b.score, a.score), a.rank.compare(b.rank), cmp.Compare(a.row, b.row))
-	})
 	items := []Item{}
-	for _, s := range ranked[:min(limit, len(ranked))] {
-		text, e := s.label(q.Languages)
-		if e != nil {
-			return nil, e
-		}
-		items = append(items, Item{Kind: "place", ID: s.rank.id.String(), Label: text,
-			Secondary: string(s.secondary), Category: string(s.category), Point: [2]float64{s.lon, s.lat}})
+	for _, h := range found {
+		items = append(items, Item{Kind: "place", ID: h.rank.id.String(), Label: h.label,
+			Secondary: string(h.secondary), Category: string(h.category), Point: [2]float64{h.lon, h.lat}})
 	}
 	return items, ctx.Err()
 }
@@ -533,23 +514,13 @@ func (x *Index) Places(ctx context.Context, q Query) ([]Place, error) {
 	if e := x.files(); e != nil {
 		return nil, e
 	}
-	ranked, e := x.view.matches(ctx, []byte(text), q.Bias)
+	found, e := x.view.find(ctx, []byte(text), q, q.Limit, true)
 	if e != nil {
 		return nil, e
 	}
-	slices.SortFunc(ranked, func(a, b scored) int { return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.row, b.row)) })
 	out := []Place{}
-	for i := range ranked {
-		if len(out) == q.Limit {
-			break
-		}
-		if e := x.view.record(&ranked[i]); e != nil {
-			return nil, e
-		}
-		if ranked[i].rank.id.kind != overture {
-			continue
-		}
-		p, e := x.view.place(&ranked[i], q.Languages)
+	for _, h := range found {
+		p, e := x.view.place(&h.scored, q.Languages)
 		if e != nil {
 			return nil, e
 		}

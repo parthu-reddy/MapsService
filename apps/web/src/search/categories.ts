@@ -12,6 +12,7 @@ const known=(category:string|null)=>CATEGORIES.find(c=>c.value===category);
 export const categoryIcon=(category:string|null):LucideIcon=>known(category)?.icon??MapPin;
 /** A source category such as `amenity:fast_food`, in words; empty where the source has none. */
 export function categoryWords(category:string|null):string{
- if(!category)return '';
+ // Overture's `historic_site` holds monuments, but also many housing societies, so it is not said.
+ if(!category||category==='overture:historic_site')return '';
  return known(category)?.one??category.slice(category.indexOf(':')+1).replace(/_/g,' ');
 }
