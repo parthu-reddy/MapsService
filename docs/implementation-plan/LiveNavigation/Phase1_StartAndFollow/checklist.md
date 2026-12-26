@@ -1,6 +1,6 @@
 # Phase 1 checklist
 
-Needs decisions D1, D2 and D3. Read CP-012, CP-039 and CP-047 in `docs/development/COMMON-PITFALLS.md` first.
+D1 is decided (yes, during a trip; 26 December 2026). Still needs D2 and D3. Read CP-012, CP-039 and CP-047 in `docs/development/COMMON-PITFALLS.md` first.
 
 - [ ] **N1.1** `tests/map/drive.mjs`: a drive made from a route. Seeded noise, speed, gaps, wrong turns, stops at lights. No real person's trip.
 - [ ] **N1.2** `progress.ts`, tests first: snapping, windows, direction, next turn, time left, off the route, arrival.

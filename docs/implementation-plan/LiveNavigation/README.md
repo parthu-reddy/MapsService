@@ -85,7 +85,7 @@ the law, not the map. Set it up before you drive."* The driving view has few, la
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| D1 | May the page read your position continuously during a trip you started, under the rules above? | **Yes.** Navigation is impossible without it |
+| D1 | May the page read your position continuously during a trip you started, under the rules above? | **Decided: yes, during a trip** (user, 26 December 2026) |
 | D2 | A web page that must stay open, or a native iPhone and Android app? | **The web page first.** It shows whether the guidance is good. Most of its logic could be used in a native app later |
 | D3 | Offer Start to every visitor while India routing is marked as development? | **Yes, labelled "Beta"**, with the safety words above |
 | D4 | Phase 2: ask for a new route by itself, or only after a press? | **By itself,** at most once in 15 seconds, and with a press after three failures |
@@ -93,7 +93,7 @@ the law, not the map. Set it up before you drive."* The driving view has few, la
 | D6 | Motorcycle and scooter | **Not in this plan.** Until plan RS14 checks which roads they may use, do not offer the car route as a two-wheeler route |
 | D7 | Who drives the test trips, and on which phone? | **You, or someone you name, with a passenger holding the phone.** Two short trips for each phase |
 
-D1, D2 and D3 are needed before Phase 1. The others can wait for their phase.
+D1 is decided. D2 and D3 are still needed before Phase 1. The others can wait for their phase.
 
 ## Not in this plan
 
