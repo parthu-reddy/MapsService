@@ -1,6 +1,6 @@
 # Live navigation after directions
 
-Written 26 December 2026. **Phase 1 is built and not shipped.** It has not been tried on a real phone or a real trip. Phases 2 to 4 are a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
+Written 26 December 2026. **Phase 1 is live since 26 December 2026, 18:17 IST (`b98e890eb`), marked Beta.** It has not been tried on a real phone or a real trip. Phases 2 to 4 are a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
 
 **Goal.** After getting directions, a clear **Start** button opens a driving view: the next turn in large type, the map turned the way you
 are going, the time left, spoken turns, and a new route when you leave the old one.

@@ -51,7 +51,11 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**Live since 26 December, 17:16 IST (`db73cf775`, pins `8fa1c9ff9`), approved by the user.** The full search gives the homes it missed, a society before a place in it (`place-search/README.md`), and location waits up to 10 s for a usable
+**Live since 26 December, 18:17 IST (`b98e890eb`, no new image pins), approved by the user.** Live navigation phase 1: Start, marked Beta, on a car route between two stops (`docs/implementation-plan/LiveNavigation`). Only the web page
+changed: no image, no restart. 108 of 108 deploy checks; the page and the API never failed in 254 samples during the ship. CI 20 of 20. Afterwards: main journeys 32 of 32, `live_check.py`, 15 services, backups, 200 of 200 samples in ten
+minutes, and a made-up trip on the live page in emulated iPhone: Start, one turn, End; then no watch and no screen lock was held, and no position was in the address, storage, console or request addresses. Not tried on a real phone.
+
+**Live before that, from 26 December, 17:16 IST (`db73cf775`, pins `8fa1c9ff9`), approved by the user.** The full search gives the homes it missed, a society before a place in it (`place-search/README.md`), and location waits up to 10 s for a usable
 position. 108 of 108 deploy checks. Only release, edge, gateway and proxy were replaced. Directions, PIN codes and search were away about 45 s; the page never failed in 142 samples, the API failed four times. Afterwards: main journeys 32 of 32,
 `live_check.py`, 15 services, 202 of 202 samples in ten minutes, and location on the live page in Chromium and emulated iPhone with positions given by the test: an old one and then a good one is shown, only old ones give the reason and Try again.
 Before it: 85 location cases of the search, compatibility and map suites in five browsers. Not run: `regional/location.spec.ts`, whose local map bundle is older than the page's format ("Invalid map asset release", also on 23 December).
