@@ -183,6 +183,6 @@ func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return
 		}
-		reply(w, s.withOverture(r.Context(), page, p.Text, q.Get("lang"), bias, limit))
+		reply(w, s.withIndex(r.Context(), page, p.Text, q.Get("lang"), bias, limit))
 	}
 }

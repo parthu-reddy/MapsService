@@ -381,14 +381,22 @@ func TestOverturePlaces(t *testing.T) {
 		}
 	}
 	found, e := x.Places(ctx, Query{Text: "Truffles", Limit: 5, Bias: &[2]float64{77.61, 12.93}, Languages: []string{"en"}})
-	if e != nil || len(found) != 2 || found[0].ID != truffles2 || found[1].ID != truffles || found[1].Details != first.Details {
-		t.Errorf("a search gives Overture places only, nearest first: %v %+v", e, found)
+	if e != nil || len(found) != 3 || found[0].ID != "osm:node:1" || found[0].Label != "Truffles Lane" || found[0].Details != (Details{}) ||
+		found[1].ID != truffles2 || found[2].ID != truffles || found[2].Details != first.Details {
+		t.Errorf("a search gives the places of both sources, best first: %v %+v", e, found)
 	}
 	if found, e = x.Places(ctx, Query{Text: "truffles", Limit: 1}); e != nil || len(found) != 1 {
 		t.Error("limit", e, found)
 	}
 	if found, e = x.Places(ctx, Query{Text: strings.Repeat("long ", 20), Limit: 5}); e != nil || len(found) != 0 {
 		t.Error("a query longer than any key finds nothing", e, found)
+	}
+	x.Close()
+	street := place(2, "Truffles Road", .9, 77.6, 12.97)
+	street.Category = "highway:residential"
+	x = open(t, Options{}, street, place(3, "Truffles Park", .1, 77.6, 12.97))
+	if found, e = x.Places(ctx, Query{Text: "truffles", Limit: 5}); e != nil || len(found) != 1 || found[0].ID != "osm:node:3" {
+		t.Error("streets are left to the engine", e, found)
 	}
 	x.Close()
 	if _, _, e := x.Place(truffles, nil); !errors.Is(e, ErrUnavailable) {
@@ -525,7 +533,7 @@ func TestLocalityAfterTheName(t *testing.T) {
 		return Row{ID: fmt.Sprint("osm:way:", id), Category: "landuse:residential", Importance: .01, Lon: lon, Lat: lat, Names: map[string]string{"name": name}, Context: context}
 	}
 	rows := []Row{
-		home(1, "Dream Acres", 77.70, 12.93, "Panathur", "Bengaluru"),
+		home(1, "Dream Acres", 77.70, 12.93, "Panathur Rd", "Bengaluru"),
 		home(2, "Dream Acres", 77.50, 13.05, "Yelahanka", "Bengaluru"),
 		home(3, "Palm Meadows", 77.751, 12.961, "Ramagondanahalli", "Bengaluru"),
 		place(4, "Whitefield", .16, 77.75, 12.97),
@@ -537,10 +545,11 @@ func TestLocalityAfterTheName(t *testing.T) {
 			expected []string
 		}{
 			{"dream acres panathur", []string{"osm:way:1"}},
-			{"dream acres pana", []string{"osm:way:1"}},               // still typing
-			{"dream acres panathur bengaluru", []string{"osm:way:1"}}, // every further word
-			{"palm meadows whitefield", []string{"osm:way:3"}},        // near a place of that name
-			{"dream acres whitefield", nil},                           // neither says so
+			{"dream acres pana", []string{"osm:way:1"}},                    // still typing
+			{"dream acres panathur bengaluru", []string{"osm:way:1"}},      // every further word
+			{"palm meadows whitefield", []string{"osm:way:3"}},             // near a place of that name
+			{"dream acres panathur road bangalore", []string{"osm:way:1"}}, // Rd and Bengaluru in the address
+			{"dream acres whitefield", nil},                                // neither says so
 			{"dream acres panathur hubli", nil},
 		} {
 			want(t, name+": "+c.q, ids(t, x, Query{Text: c.q}), c.expected...)
@@ -555,6 +564,37 @@ func TestLocalityAfterTheName(t *testing.T) {
 	found, e := x.Places(ctx, Query{Text: "truffles 5th block", Limit: 5})
 	if e != nil || len(found) != 1 || found[0].ID != truffles2 {
 		t.Errorf("a search with the locality: %v %+v", e, found)
+	}
+}
+
+// A home comes before a place that is only named after it, unless the typed words ask for that place.
+func TestHomeBeforeAPlaceInsideIt(t *testing.T) {
+	row := func(id int64, name, category string, importance, lon float64, context ...string) Row {
+		return Row{ID: fmt.Sprint("osm:node:", id), Category: category, Importance: importance, Lon: lon, Lat: 13, Names: map[string]string{"name": name}, Context: context}
+	}
+	gachibowli := row(9, "Gachibowli", "place:suburb", .5, 77.6)
+	x := open(t, Options{},
+		row(1, "Roast | My Home Bhooja", "amenity:cafe", .9, 77.627, "My Home Bhooja"), // 2.9 km from the suburb's point
+		row(2, "My Home Bhooja", "landuse:residential", .01, 77.6295),                  // 3.2 km: beyond it
+		row(3, "My Home Bhooja", "landuse:residential", .01, 77.9),                     // another, far from the cafe
+		row(4, "Club Gym @Orange County", "overture:gym", .9, 77.7001),
+		row(5, "Orange County", "landuse:residential", .01, 77.7),
+		row(6, "Orange County Pharmacy", "amenity:pharmacy", .8, 77.75), // 5 km from that society
+		gachibowli)
+	want(t, "the society the cafe is in passes with it, and first", ids(t, x, Query{Text: "my home bhooja gachibowli"}), "osm:node:2", "osm:node:1")
+	want(t, "no room is taken from the answer", ids(t, x, Query{Text: "my home bhooja gachibowli", Limit: 1}), "osm:node:2")
+	want(t, "the name alone", ids(t, x, Query{Text: "orange county"}), "osm:node:6", "osm:node:5", "osm:node:4")
+
+	// The full search orders its merged answer by the same rule.
+	gym, society := Item{ID: "gym", Label: "Club Gym @Orange County", Category: "overture:gym", Point: [2]float64{77.7001, 13}},
+		Item{ID: "society", Label: "Orange County", Category: "landuse:residential", Point: [2]float64{77.7, 13}}
+	for typed, first := range map[string]string{"orange county": "society", "Orange County, Gachibowli": "society",
+		"orange county gym": "gym", "orange county cl": "gym", "club gym orange county": "gym", "orange": "gym"} {
+		list := []Item{gym, society}
+		HomesFirst(list, func(i Item) Item { return i }, typed)
+		if list[0].ID != first {
+			t.Errorf("%q: %v", typed, list)
+		}
 	}
 }
 

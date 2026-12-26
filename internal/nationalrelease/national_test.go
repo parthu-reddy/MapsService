@@ -648,6 +648,17 @@ var canaryRows = []suggest.Row{{ID: "osm:node:7", Category: "place:suburb", Impo
 
 const overtureID = "overture:0000049d-5431-44b2-8711-a2a83cd4d597"
 
+// searchGeocoder is a geocoder over an engine that gives these answers.
+func searchGeocoder(t *testing.T, answers map[string]string) *geocoder {
+	t.Helper()
+	_, root := postalFixture(t, nil)
+	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, answers), strings.Repeat("c", 64))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
 // suggestService is a search service over the three-PIN fixture and, when rows are given, a real index.
 func suggestService(t *testing.T, rows []suggest.Row) *searchService {
 	t.Helper()
@@ -727,6 +738,48 @@ func TestSuggestPlacesPinsAndCoordinates(t *testing.T) {
 	expect("/suggest?q=nothingmatches&limit=1", `[]`)
 }
 
+// A place of the index's OpenStreetMap rows that the engine's search missed is shown as the engine's own lookup gives
+// it, once, so that opening it finds the same card.
+func TestMissedOpenStreetMapPlacesInSearch(t *testing.T) {
+	row := func(id, name, category string, lon float64) suggest.Row {
+		return suggest.Row{ID: id, Category: category, Importance: .01, Lon: lon, Lat: 17.42, Names: map[string]string{"name": name}, Context: []string{"Gachibowli"}}
+	}
+	gym := "overture:aa00049d-5431-44b2-8711-a2a83cd4d597"
+	answers := readAnswers(t)
+	card := func(kind string, id int, name, category, value, lon string) string {
+		return fmt.Sprintf(`{"osm_type":%q,"osm_id":%d,"lat":"17.42","lon":%q,"category":%q,"type":%q,"name":%q,"display_name":%q,"address":{"suburb":"Gachibowli"}}`,
+			kind, id, lon, category, value, name, name+", Gachibowli, India")
+	}
+	// The engine finds the school, and nothing of the society. It does not hold way 6.
+	answers["/search?qq orange county"] = "[" + card("way", 8, "Qq Orange County School", "amenity", "school", "78.3403") + "]"
+	answers["/lookup?W5"] = "[" + card("way", 5, "Qq Orange County", "landuse", "residential", "78.3407") + "]"
+	answers["/lookup?W5,W6"] = answers["/lookup?W5"]
+	s := suggestService(t, []suggest.Row{canaryRows[1],
+		row(gym, "Gym @Qq Orange County", "overture:gym", 78.3408), row("osm:way:5", "Qq Orange County", "landuse:residential", 78.3407),
+		row("osm:way:6", "Qq Orange County Annexe", "landuse:residential", 78.36), row("osm:way:8", "Qq Orange County School", "amenity:school", 78.3403),
+		row("osm:way:9", "Qq Orange County Road", "highway:residential", 78.34)})
+	s.geocoder = searchGeocoder(t, answers)
+	_, v := get(t, s, "/search?q=qq%20orange%20county&limit=10&lon=78.34&lat=17.42")
+	got := []string{}
+	for _, f := range v["features"].([]any) {
+		got = append(got, f.(map[string]any)["id"].(string))
+	}
+	if !slices.Equal(got, []string{"osm:way:5", "osm:way:8", gym}) {
+		t.Fatal("the society first, the engine's school once, the gym", got)
+	}
+	_, opened := get(t, s, "/features/osm:way:5")
+	if !reflect.DeepEqual(opened["features"].([]any)[0], v["features"].([]any)[0]) {
+		t.Fatal("the card differs from the result", opened, v)
+	}
+	// An engine that cannot look places up still answers the search.
+	delete(answers, "/lookup?W5,W6")
+	s.geocoder = searchGeocoder(t, answers)
+	status, v := get(t, s, "/search?q=qq%20orange%20county&limit=10&lon=78.34&lat=17.42")
+	if status != 200 || len(v["features"].([]any)) != 2 {
+		t.Fatal("search without the lookup", status, v)
+	}
+}
+
 // A search answers from the engine first, then adds the Overture places of the index; each opens by its own id.
 func TestOverturePlacesInSearch(t *testing.T) {
 	near := func(id, name string, lat float64) suggest.Row {
@@ -774,7 +827,7 @@ func TestOverturePlacesInSearch(t *testing.T) {
 		for i := range limit {
 			full.Features = append(full.Features, discovery.Feature{ID: fmt.Sprintf("osm:node:%d", i+1)})
 		}
-		merged := s.withOverture(context.Background(), full, "mg road bengaluru shop", "en", nil, limit).Features
+		merged := s.withIndex(context.Background(), full, "mg road bengaluru shop", "en", nil, limit).Features
 		if len(merged) != limit || merged[kept-1].ID != fmt.Sprintf("osm:node:%d", kept) || kept < limit && !strings.HasPrefix(merged[kept].ID, "overture:") {
 			t.Fatal("share of a full page", limit, len(merged))
 		}
