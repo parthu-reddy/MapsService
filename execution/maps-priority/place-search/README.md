@@ -83,5 +83,15 @@ python3 scripts/national/suggest_quality.py score execution/maps-priority/place-
 
 `sample.ndjson` holds names and points from OpenStreetMap (ODbL, © OpenStreetMap contributors) and Overture Maps.
 
-The change is not live. It needs new service and web images in a ship; after it, run
-`suggest_quality.py live execution/maps-priority/place-search/sample.ndjson` and compare with `live-before.tsv`.
+## Live since 26 December 2026, 14:14 IST (`e8ae100de`)
+
+The same 30 requests to the site, before (`live-before.tsv`) and after (`live-after.tsv`). "Found" is within the first five:
+
+| What was asked | before | after |
+| --- | --- | --- |
+| Type-ahead, name | 10 of 10 | 10 of 10 |
+| Type-ahead, name and locality | 3 of 10 | 10 of 10 |
+| Full search, name and locality | 4 of 10 | 10 of 10 |
+
+"Found" also counts something inside or named after the society. For "My Home Bhooja Gachibowli" a cafe, Roast, comes before the society, and the full search
+for "Jayabheri Orange County Gachibowli" gives only its club house gym. The section "Before" says four and five of ten; the kept file scores three and four.

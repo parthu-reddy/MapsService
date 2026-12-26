@@ -51,7 +51,11 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**Live since 25 December, 14:45 IST (`ff92233a5`), approved by the user.** After a reboot search lets the release service read first; deploy, verify and reboot-check wait for directions, PIN codes and
+**Live since 26 December, 14:14 IST (`e8ae100de`, pins `77120bb0a`), approved by the user.** A name with its locality finds an apartment society (`place-search/README.md`). 108 of 108 deploy checks. Only release, edge, gateway
+and proxy were replaced. Directions, PIN codes and search were away about 90 s; the page never failed in 161 samples, the API failed four times. Afterwards: main journeys 32 of 32, `live_check.py`, 15 services, backups, and 200 of 200
+samples in ten minutes. The first ship, of `08aeecf9b`, stopped in its preflight, before any deploy, on two tests that depended on the speed of the Mac; both are fixed. Low Power Mode makes the `performance` stage miss its 120 s: turn it off before a ship.
+
+**Live before that, from 25 December, 14:45 IST (`ff92233a5`), approved by the user.** After a reboot search lets the release service read first; deploy, verify and reboot-check wait for directions, PIN codes and
 search. 108 of 108 deploy checks. Only search, release, edge, gateway and proxy were replaced. Directions, PIN codes and search were away about 97 s; the page never failed in 173 samples, the API failed twice.
 Checked at 18:23 to 18:33 IST: 15 services, backup timer and recent backup, `live_check.py`, and 182 of 182 samples in ten minutes. Main journeys: 31 of 32. The iPhone visit failed `no-page-errors` on a session
 request; one of two repeats failed there too, on two font files. The visit reloads the page before the route, which cut the session request in each of three traced runs, and WebKit sometimes reports a cut request as a
