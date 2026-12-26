@@ -51,7 +51,15 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 **Shipped 25 December, 01:38 IST** (code `220030833`, pins `9f42b7ce0`): the daily certificate alert, service logs for 14 days, the closed publishing address,
 6 searches instead of 12 for a refused long route, and recovery's live check. `a902e3a4e` gave `secrets-init` a log the job can limit.
 
-**Live since 26 December, 18:17 IST (`b98e890eb`, no new image pins), approved by the user.** Live navigation phase 1: Start, marked Beta, on a car route between two stops (`docs/implementation-plan/LiveNavigation`). Only the web page
+**Live since 26 December, 21:03 IST (`6f2e2de30`, pins `649b7dd4a`), approved by the user.** Live navigation phases 2 and 3 (a new route by itself, voice) and the
+gateway's budget for directions (ApiGateway `6b29d74b`, PR #15 open for Java review). Edge, gateway, proxy, release, routing and spatial restarted. Directions, PIN codes and search were away for
+at most 25 s, in two parts; the page answered throughout. A first try with `aac2bfded` stopped before the deploy: a test of the load tool allowed 50 ms for a reading, too little on the hosted
+runner. It now waits for the reading itself. CI 20 of 20. Afterwards: main journeys 32 of 32, `live_check.py`, 196 of 196 samples in ten minutes, 15 services, backups, directions 50 of 50 (medians 722
+and 665 ms; 806 before) with headings and spoken texts, a made-up trip with one new route by itself, and the budget: 37 quick requests admitted, then 429 with `Retry-After: 1`. One directions answer
+a minute after the restart stopped arriving for 20 s although the server had finished every one in under 0.2 s; it did not happen again and its place is not known. Not tried on a real phone.
+CI on the Mac needs just over 8 GB of free disk: `cmd/maps-postal-geometry` refuses less, and its test then fails.
+
+**Live before that, from 26 December, 18:17 IST (`b98e890eb`, no new image pins), approved by the user.** Live navigation phase 1: Start, marked Beta, on a car route between two stops (`docs/implementation-plan/LiveNavigation`). Only the web page
 changed: no image, no restart. 108 of 108 deploy checks; the page and the API never failed in 254 samples during the ship. CI 20 of 20. Afterwards: main journeys 32 of 32, `live_check.py`, 15 services, backups, 200 of 200 samples in ten
 minutes, and a made-up trip on the live page in emulated iPhone: Start, one turn, End; then no watch and no screen lock was held, and no position was in the address, storage, console or request addresses. Not tried on a real phone.
 
