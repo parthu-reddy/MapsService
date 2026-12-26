@@ -22,9 +22,9 @@ test('regional location is visible inside coverage and honestly unavailable outs
  await context.grantPermissions(['geolocation']);
  await context.setGeolocation({longitude:77.60123,latitude:12.97654,accuracy:25});
  await page.addInitScript(()=>{
-  const actual=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
-  navigator.geolocation.getCurrentPosition=(ok,error,options)=>actual(p=>ok({coords:p.coords,timestamp:Date.now()} as GeolocationPosition),error,options);
-  navigator.geolocation.watchPosition=()=>{throw Error('Continuous tracking must not start');};
+  const geo=navigator.geolocation,watch=geo.watchPosition.bind(geo),clear=geo.clearWatch.bind(geo),open=new Set<number>();
+  geo.watchPosition=(ok,error,options)=>{const id=watch(p=>ok({coords:p.coords,timestamp:Date.now()} as GeolocationPosition),error,options);open.add(id);return id;};
+  geo.clearWatch=id=>{open.delete(id);clear(id);};Object.assign(window,{openWatches:()=>open.size});
  });
  await page.goto(origin+'/');
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
@@ -36,6 +36,8 @@ test('regional location is visible inside coverage and honestly unavailable outs
  await expect(page.getByRole('region',{name:'Public map',exact:true})).toBeFocused();
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  await expect(marker).toHaveCount(1);await expect(marker).toBeInViewport();
+ // One answer ends the listening: nothing follows the device without a second press.
+ expect(await page.evaluate(()=>(window as unknown as {openWatches():number}).openWatches())).toBe(0);
  const box=(await marker.boundingBox())!,map=(await page.locator('.map-canvas').boundingBox())!;
  expect(box.x).toBeGreaterThanOrEqual(map.x);expect(box.y).toBeGreaterThanOrEqual(map.y);
  expect(box.x+box.width).toBeLessThanOrEqual(map.x+map.width);expect(box.y+box.height).toBeLessThanOrEqual(map.y+map.height);
@@ -58,8 +60,8 @@ test('regional location is visible inside coverage and honestly unavailable outs
  // native search/detail responses use the ordinary rendered product flow.
  for(const [code,message] of [[1,COPY.location.denied],[3,COPY.location.timedOut],[2,COPY.location.unavailable]] as const){
   await openLevel(page,'home');await page.getByRole('button',{name:'Clear location',exact:true}).press('Enter');await expect(status).toHaveText(COPY.location.cleared);
-  await page.evaluate(code=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(_ok:PositionCallback,fail?:PositionErrorCallback)=>fail?.({code,message:'owned sensor failure',PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3}),watchPosition:()=>{throw Error('Continuous tracking must not start');},clearWatch:()=>{}}});},code);
-  await expect(locate).toBeEnabled();await locate.press('Enter');await expect(status).toHaveText(message);await expect(marker).toHaveCount(0);
+  await page.evaluate(code=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:(_ok:PositionCallback,fail?:PositionErrorCallback)=>{fail?.({code,message:'owned sensor failure',PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3});return 1;},clearWatch:()=>{}}});},code);
+  await expect(locate).toBeEnabled();await locate.press('Enter');await expect(status).toHaveText(message,{timeout:15000});await expect(marker).toHaveCount(0);
   // The centre is typed by hand; the reverse lookup and the category look around it.
   await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.5857517');await page.getByLabel('Latitude',{exact:true}).fill('12.9235041');await page.getByRole('button',{name:'Show coordinate',exact:true}).press('Enter');await expect(page.getByLabel('Map view',{exact:true})).toContainText('77.585752');
   await openLevel(page,'results');await page.getByRole('button',{name:'Hospitals',exact:true}).press('Enter');await expect(page.getByLabel('Search results')).toContainText('Shanti Hospital');await expect(page.getByRole('button',{name:'Select osm:node:303924572',exact:true})).toBeVisible();

@@ -24,7 +24,7 @@ import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 type Props={map:MapGL|null;release?:ReleaseClient;routes?:RouteCapabilities;shown:boolean;suggest:boolean;endpointChoice?:EndpointChoice|null;
- locate:()=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
+ locate:(signal:AbortSignal)=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
 const WAITING:RouteState={phase:'waiting',message:LABEL.chooseAStartAnd,request:null,result:null,retryable:false};
 const DIMENSIONS=[LABEL.heightM,LABEL.widthM,LABEL.lengthM,LABEL.weightKg];
 // The sheet drags by a finger on its content; a finger on a drag handle is the handle's.

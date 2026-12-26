@@ -101,7 +101,10 @@ export const COPY={
   insecure:'Location needs a secure connection. You can still search and move the map.',
   unsupported:'This browser can\'t share your location. You can still search and move the map.',
   cleared:'Your location is gone from the map. Sharing links stays paused in this tab.',
-  waiting:'Waiting for you to allow location…',
+  waiting:'Finding your location. Allow it if your browser asks…',
+  old:'Your device only gave an old position. Try again, or search for where you are.',
+  rough:'Your device only knows roughly where you are. Turn on precise location for this browser, then try again.',
+  clock:'Your device\'s clock and its location don\'t agree. Check the time on your device, then try again.',
  },
  map:{
   loading:'Loading the map…',

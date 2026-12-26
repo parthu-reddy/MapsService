@@ -101,7 +101,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const [searching,setSearching]=useState(0);
  useEffect(()=>{if(searching)document.querySelector<HTMLInputElement>('[data-search-field] input')?.focus();},[searching]);
  const search=()=>{open('results');setSearching(n=>n+1);};
- useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
+ useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))void place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
  tapped.current=hit=>{if(hit){if(['home','results','place','pin','layers'].includes(level))open('place');}else if(level==='place')back();};
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
  const showMap=()=>{if(detent==='full')setDetent('half');};
@@ -129,7 +129,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
     visitor. A dialog over it is glass already, so it is then solid. */}
   <div className={toast?'map-toast':'visually-hidden'} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
    <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.mapStatus}>{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>{LABEL.retryMap}</Button>}</div>
-   <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.locationStatus}>{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>{LABEL.dismiss}</Button>}</div>
+   <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.locationStatus}>{place.message}</span>{place.problem&&place.retryable&&<Button variant="secondary" onClick={()=>{void place.locate();mapStage.current?.focus();}}>{LABEL.tryAgain}</Button>}{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>{LABEL.dismiss}</Button>}</div>
    <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.privateContentStatus}>{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>{LABEL.checkAccess}</Button>}</div>
    <div className={offline?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.connectionStatus}>{offline?COPY.map.offline:''}</span></div>
    {hint&&<div><span>{COPY.map.pressHold}</span><Button variant="secondary" onClick={()=>{endHint();mapStage.current?.focus();}}>{LABEL.gotIt}</Button></div>}

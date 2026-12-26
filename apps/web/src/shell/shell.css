@@ -97,6 +97,9 @@ body:has(.shell){overflow:hidden}
 .shell .map-toast{position:fixed;z-index:40;top:calc(var(--below-pill) + var(--safe-top));left:var(--edge);right:calc(var(--edge) + 60px);display:flex;flex-direction:column;gap:8px;padding:10px 14px;font-size:14px;line-height:1.45}
 .shell .map-toast>div:not(.visually-hidden){display:flex;align-items:center;gap:12px}
 .shell .map-toast span{flex:1;min-width:0;overflow-wrap:anywhere}
+/* Two buttons beside the words would leave them one narrow column on a phone. */
+.shell .map-toast>div:has(button~button){flex-wrap:wrap}
+.shell .map-toast>div:has(button~button)>span{flex-basis:100%}
 .shell[data-unavailable] .map-toast{top:30dvh;right:calc(2*var(--edge) + 48px);text-align:center}
 .shell[data-unavailable] .map-toast>div:not(.visually-hidden){flex-direction:column}
 .shell[data-shape=card] .map-toast{top:calc(var(--edge) + var(--safe-top));left:calc(2*var(--edge) + var(--card-width));right:auto;max-width:min(460px,calc(100% - var(--card-width) - 4*var(--edge) - 48px))}

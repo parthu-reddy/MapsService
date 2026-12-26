@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {SearchField} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {checkSearchPage,discoveryRequest,featureEndpoint,searchText,type Endpoint,type SearchPage,type SuggestPage} from '../map/discovery';
+import {LocationProblem} from '../map/location';
 import {coordinate,RequestEpoch} from '../map/model';
 import type {ReleaseClient} from '../map/release';
 import {OptionRow} from '../search/OptionRow';
@@ -15,18 +16,18 @@ import {COPY,LABEL} from '../shell/copy';
 import {onlineTimeout} from '../online';
 
 type Props={name:string;row:StopRow;map:MapGL|null;release?:ReleaseClient;suggest:boolean;
- locate?:()=>Promise<[number,number]>;onType:(text:string)=>void;onSet:(endpoint:Endpoint)=>void};
+ locate?:(signal:AbortSignal)=>Promise<[number,number]>;onType:(text:string)=>void;onSet:(endpoint:Endpoint)=>void};
 const coordinateStop=(reading:Reading):Endpoint=>{const [lon,lat]=reading.query.slice(7).split(',');return {label:reading.label,id:'coordinate',point:coordinate(lon,lat)};};
 
 /** The search field of one stop. What it offers and loads is its own, and ends with it. */
 export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Props){
- const [suggestions,setSuggestions]=useState<SuggestPage['suggestions']>([]),[found,setFound]=useState<Option[]>([]),[message,setMessage]=useState(''),[reopen,setReopen]=useState(0);
+ const [suggestions,setSuggestions]=useState<SuggestPage['suggestions']>([]),[found,setFound]=useState<Option[]>([]),[message,setMessage]=useState(''),[reopen,setReopen]=useState(0),[lost,setLost]=useState(false);
  const input=useRef<HTMLInputElement>(null),epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<(()=>void)|undefined>(undefined),ahead=useRef<ReturnType<typeof createTypeahead>|null>(null);
  useEffect(()=>{
   const box=createTypeahead({available:suggest,ask:(params,signal)=>discoveryRequest<SuggestPage>('suggest',params,signal,release),onChange:state=>setSuggestions(state.items)});
   ahead.current=box;return()=>{box.stop();setSuggestions([]);};
  },[suggest,release]);
- function clear(text=''){const token=epoch.current.next();abort.current?.abort();timer.current?.();ahead.current?.stop();setSuggestions([]);setFound([]);setMessage(text);return token;}
+ function clear(text=''){const token=epoch.current.next();abort.current?.abort();timer.current?.();ahead.current?.stop();setSuggestions([]);setFound([]);setMessage(text);setLost(false);return token;}
  useEffect(()=>()=>{epoch.current.next();abort.current?.abort();timer.current?.();},[]);
  // A stop set from anywhere, a pin drag or another level, ends what this field was still waiting for.
  useEffect(()=>{if(row.endpoint)clear();},[row.endpoint]);
@@ -50,9 +51,10 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
    setMessage('');onSet(endpoint);
   });
  }
- function here(){
-  const token=clear(COPY.location.waiting),current=()=>epoch.current.current(token);
-  locate!().then(point=>{if(current()){setMessage('');onSet({label:LABEL.yourLocation,id:'coordinate',point});}},(e:Error)=>{if(current())setMessage(e.message);});
+ /** Asked again, the button stays while it waits, so that focus does too. */
+ function here(again=false){
+  const token=clear(COPY.location.waiting),c=new AbortController(),current=()=>epoch.current.current(token);abort.current=c;setLost(again);
+  locate!(c.signal).then(point=>{if(current()){setMessage('');onSet({label:LABEL.yourLocation,id:'coordinate',point});}},(e:Error)=>{if(current()){setMessage(e.message);setLost(e instanceof LocationProblem&&e.retry);}});
  }
  function choose({choice,label}:StopOption){
   if(choice.type==='here')here();
@@ -81,5 +83,6 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
    onSelect={id=>{const option=options.find(o=>o.id===id);if(option)choose(option);}}
    options={options.map(o=>({id:o.id,group:o.group,content:<OptionRow option={o}/>}))}/>
   <p role="status" aria-label={name+' search'}>{message}</p>
+  {lost&&<button type="button" onClick={()=>here(true)}>{LABEL.tryAgain}</button>}
  </div>;
 }
