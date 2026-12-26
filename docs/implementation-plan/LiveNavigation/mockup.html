@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live navigation mockup</title>
+<style>
+:root{--paper:#fffcf8;--sunken:#f7f2ec;--ink:#12161c;--ink2:#5a6472;--line:#efe7dd;--accent:#245d50;--route:#245d50;--land:#ece6dc;--road:#fff;--done:#a9b0b8;--warn:#9e5b0b;--danger:#b51c38}
+.dark{--paper:#12161c;--sunken:#1b212a;--ink:#fff;--ink2:#a2aab5;--line:#2a313b;--accent:#2f7a69;--route:#7fcfba;--land:#1b212a;--road:#333c48;--done:#5a6472;--warn:#f7b659;--danger:#f47189}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#e4ddd2;color:#12161c;font:16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+h1{font-size:24px;margin:0 0 4px}body>p{max-width:70ch;margin:0 0 24px}.row{display:flex;flex-wrap:wrap;gap:28px}figure{margin:0}figcaption{max-width:320px;margin-top:10px;font-size:14px}
+.phone{position:relative;width:320px;height:640px;overflow:hidden;border-radius:36px;border:8px solid #12161c;background:var(--land);color:var(--ink)}.wide{width:640px;height:320px}
+.phone svg.map{position:absolute;inset:0;width:100%;height:100%}
+.banner{position:absolute;top:10px;left:10px;right:10px;padding:14px;border-radius:20px;background:#1c4a40;color:#fff}
+.turn{display:flex;gap:14px;align-items:center}.turn svg{flex:none;width:48px;height:48px}.far{font-size:30px;font-weight:700;line-height:1.1}.street{font-size:18px;font-weight:600}
+.then{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff40;font-size:14px}.then svg{width:20px;height:20px}
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--paper)}
+.bar>div{flex:1}.bar b{display:block;font-size:22px;line-height:1.2}.bar small{color:var(--ink2);font-size:13px}
+button{min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:24px;background:var(--sunken);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600}
+.go{border:0;background:var(--accent);color:#fff}.end{border:0;background:#b51c38;color:#fff}
+.side{position:absolute;right:10px;bottom:104px;display:grid;gap:10px}.side button{width:52px;height:52px;padding:0;background:var(--paper);display:grid;place-items:center}.side svg{width:24px;height:24px}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:18px 16px;border-radius:24px 24px 0 0;background:var(--paper)}.sheet h2{margin:0 0 10px;font-size:20px}
+.card{padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px}.card.on{border:2px solid var(--accent)}.card b{font-size:20px}.card small{display:block;color:var(--ink2)}.acts{display:flex;gap:10px;margin-top:10px}
+.beta{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid;border-radius:6px;font-size:12px}.grey{background:#4a535f}.state{background:var(--paper);color:var(--ink);border:2px solid var(--warn)}.state button{width:100%;margin-top:10px}
+.wide .banner{right:auto;width:215px;bottom:10px}.wide .bar{left:235px}.wide .side{bottom:96px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></g>
+<g id="left" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14-5-5 5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></g>
+<g id="flag" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4c4-3 8 3 16 0v11c-8 3-12-3-16 0"/></g>
+<g id="sound" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></g>
+<g id="all" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8a3.500 3.500 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h8"/><circle cx="18" cy="5" r="3"/></g>
+<g id="roads" stroke="var(--road)" fill="none"><path d="M-20 250 340 190M-20 420 340 380M60 0V640M265 0V640" stroke-width="12"/><path d="M160 640V330L300 306" stroke-width="26"/></g>
+<g id="car"><circle r="20" fill="#fff"/><path d="M0-12 10 11 0 5-10 11z" fill="#245d50"/></g></defs></svg>
+<h1>Live navigation: what it could look like</h1><p>A drawing, not the product. It goes with README.md in this folder. Streets, times and distances are examples.</p>
+<div class="row">
+<figure><div class="phone"><svg class="map" viewBox="0 0 320 640"><use href="#roads"/><path d="M160 300V120L265 95" stroke="var(--route)" stroke-width="8" fill="none"/></svg>
+<div class="sheet"><h2>Directions</h2><div class="card on"><b>6 min</b> · 2.9 km<small>via Residency Road · Typical time, no live traffic</small><div class="acts"><button class="go">Start <span class="beta">Beta</span></button><button>Steps</button></div></div><div class="card"><b>8 min</b> · 3.4 km<small>via Richmond Road · Typical time, no live traffic</small></div></div></div><figcaption><b>1. Start</b> on the chosen route, beside Steps.</figcaption></figure>
+<figure><div class="phone"><svg class="map" viewBox="0 0 320 640"><use href="#roads"/><path d="M160 640V470" stroke="var(--done)" stroke-width="13" fill="none"/><path d="M160 470V330L300 306" stroke="var(--route)" stroke-width="13" fill="none" stroke-linejoin="round"/><use href="#car" transform="translate(160 465)"/></svg>
+<div class="banner"><div class="turn"><svg viewBox="0 0 24 24"><use href="#right"/></svg><div><div class="far">250 m</div><div class="street">Brigade Road</div></div></div><div class="then">Then <svg viewBox="0 0 24 24"><use href="#left"/></svg> Markham Road</div></div>
+<div class="side"><button aria-label="Mute"><svg viewBox="0 0 24 24"><use href="#sound"/></svg></button><button aria-label="Overview"><svg viewBox="0 0 24 24"><use href="#all"/></svg></button></div><div class="bar"><div><b>14:52</b><small>4 min · 1.6 km · no live traffic</small></div><button class="end">End</button></div></div><figcaption><b>2. Driving.</b> The map turns with the car. The road behind is grey.</figcaption></figure>
+<figure><div class="phone dark"><svg class="map" viewBox="0 0 320 640"><use href="#roads"/><path d="M160 640V330L300 306" stroke="var(--done)" stroke-width="13" fill="none"/><use href="#car" transform="translate(90 412)"/></svg>
+<div class="banner state"><div class="street">You left the route</div>Phase 1 waits for this press. From Phase 2 the new route comes by itself.<button class="go">New route from here</button></div><div class="bar"><div><b>14:52</b><small>From the old route</small></div><button class="end">End</button></div></div><figcaption><b>3. Off the route,</b> here in the dark.</figcaption></figure>
+<figure><div class="phone"><svg class="map" viewBox="0 0 320 640"><use href="#roads"/><path d="M160 640V330L300 306" stroke="var(--route)" stroke-width="13" fill="none"/><circle cx="160" cy="465" r="17" fill="none" stroke="var(--ink2)" stroke-width="4" stroke-dasharray="6 5"/></svg>
+<div class="banner grey"><div class="street">Looking for your position</div>Guidance stops while this page is closed or the screen is locked. Next: right onto Brigade Road.</div><div class="bar"><div><b>About 14:52</b><small>Position estimated</small></div><button class="end">End</button></div></div><figcaption><b>4. Back from another app,</b> or in a tunnel.</figcaption></figure>
+<figure><div class="phone"><svg class="map" viewBox="0 0 320 640"><use href="#roads"/><use href="#car" transform="translate(160 330)"/></svg><div class="banner"><div class="turn"><svg viewBox="0 0 24 24"><use href="#flag"/></svg><div class="far">You have arrived</div></div></div><div class="bar"><div><b>1st Cross Road</b><small>Your location is no longer read</small></div><button class="go">Done</button></div></div><figcaption><b>5. Arrival</b> ends the trip and the reading of your position.</figcaption></figure>
+<figure><div class="phone wide dark"><svg class="map" viewBox="0 200 640 320" preserveAspectRatio="xMidYMid slice"><path d="M430 640V330L640 300M225 0V640M200 420 640 390" stroke="var(--road)" stroke-width="24" fill="none"/><path d="M430 640V330L640 300" stroke="var(--route)" stroke-width="13" fill="none"/><use href="#car" transform="translate(430 395)"/></svg>
+<div class="banner"><div class="turn"><svg viewBox="0 0 24 24"><use href="#right"/></svg><div class="far">250 m</div></div><div class="street">Brigade Road</div><div class="then">Then <svg viewBox="0 0 24 24"><use href="#left"/></svg> Markham Road</div></div><div class="bar"><div><b>14:52</b><small>4 min · 1.6 km · no live traffic</small></div><button aria-label="Mute">Mute</button><button class="end">End</button></div></div><figcaption><b>6. Landscape</b> (Phase 4).</figcaption></figure>
+</div></body></html>
