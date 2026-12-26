@@ -110,8 +110,10 @@ body:has(.shell){overflow:hidden}
 .shell[data-driving] .maplibregl-ctrl-bottom-left,.shell[data-driving] .maplibregl-ctrl-bottom-right{bottom:calc(110px + var(--safe-bottom))}
 .shell[data-driving][data-shape=card] .maplibregl-ctrl-bottom-left{left:min(420px,45vw)}
 /* The dialog is outside the shell, on the body. */
-.trip-words{display:grid;gap:12px;padding:16px;font-family:var(--font-sans);font-size:1rem;line-height:1.5;color:var(--color-ink)}
+.trip-words{display:grid;gap:10px;padding:14px 16px;font-family:var(--font-sans);font-size:1rem;line-height:1.4;color:var(--color-ink)}
+.trip-words:focus-visible{outline-offset:-4px}
 .trip-words p{margin:0}
+.trip-choice{display:flex;gap:10px}
 /* Holds the sheet, which places itself, or the message shown when its code did not arrive. */
 .shell .levels{position:fixed;z-index:30;top:calc(var(--below-pill) + var(--safe-top));left:var(--edge);width:min(var(--card-width),calc(100% - 2*var(--edge)))}
 .shell .levels>div:not([data-lb-ui]){padding:16px;border-radius:var(--radius-lg);background:var(--color-paper);box-shadow:var(--elevation-3)}

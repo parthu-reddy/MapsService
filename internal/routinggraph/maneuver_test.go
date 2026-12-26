@@ -299,3 +299,94 @@ func TestRoutingContractsDeclareManeuverDetails(t *testing.T) {
 		}
 	}
 }
+
+const spokenTexts = `"type":10,"verbal_transition_alert_instruction":"Turn right onto Owned Road.","verbal_pre_transition_instruction":"Turn right onto Owned Road. Then turn left.","verbal_post_transition_instruction":"Continue for 2 kilometers."`
+
+func TestTheTextsForSpeechArriveUnchanged(t *testing.T) {
+	v, e := parseRoute(context.Background(), engineAnswer(t, spokenTexts), routePoints)
+	if e != nil {
+		t.Fatal(e)
+	}
+	m := v.Legs[0].Maneuvers[0]
+	if m.SayAhead != "Turn right onto Owned Road." || m.SayNow != "Turn right onto Owned Road. Then turn left." || m.SayAfter != "Continue for 2 kilometers." || !v.DetailsValid() {
+		t.Fatalf("%+v", m)
+	}
+	raw, _ := json.Marshal(m)
+	for _, field := range []string{`"say_ahead":"Turn right onto Owned Road."`, `"say_now":"Turn right onto Owned Road. Then turn left."`, `"say_after":"Continue for 2 kilometers."`} {
+		if !bytes.Contains(raw, []byte(field)) {
+			t.Errorf("%s is not in %s", field, raw)
+		}
+	}
+}
+
+func TestAMissingOrEmptyTextForSpeechIsLeftOut(t *testing.T) {
+	for _, details := range []string{typeAndNames, typeAndNames + `,"verbal_transition_alert_instruction":"","verbal_pre_transition_instruction":"","verbal_post_transition_instruction":""`} {
+		v, e := parseRoute(context.Background(), engineAnswer(t, details), routePoints)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if raw, _ := json.Marshal(v); bytes.Contains(raw, []byte(`"say_`)) {
+			t.Fatalf("an empty text is in %s", raw)
+		}
+	}
+}
+
+func TestATextForSpeechIsBoundedNeverCut(t *testing.T) {
+	for _, name := range []string{"verbal_transition_alert_instruction", "verbal_pre_transition_instruction", "verbal_post_transition_instruction"} {
+		for size, want := range map[int]error{512: nil, 513: ErrResponse} {
+			if _, e := parseRoute(context.Background(), engineAnswer(t, typeAndNames+`,"`+name+`":"`+strings.Repeat("a", size)+`"`), routePoints); e != want {
+				t.Errorf("%s of %d bytes: %v", name, size, e)
+			}
+		}
+		if _, e := parseRoute(context.Background(), engineAnswer(t, typeAndNames+`,"`+name+`":7`), routePoints); e != ErrResponse {
+			t.Errorf("%s as a number: %v", name, e)
+		}
+	}
+	v, _ := parseRoute(context.Background(), engineAnswer(t, spokenTexts), routePoints)
+	for _, field := range []*string{&v.Legs[0].Maneuvers[0].SayAhead, &v.Legs[0].Maneuvers[0].SayNow, &v.Legs[0].Maneuvers[0].SayAfter} {
+		kept := *field
+		*field = strings.Repeat("a", 513)
+		if v.DetailsValid() {
+			t.Error("a text of 513 bytes is valid")
+		}
+		*field = kept
+	}
+}
+
+// Real answers of the pinned engine on the India graph, recorded on 26 December 2026.
+func TestRecordedEngineAnswersKeepTheirTextsForSpeech(t *testing.T) {
+	for profile, native := range map[string][2]string{"car": {"drive", "car"}, "bicycle": {"bicycle", "hybrid"}, "pedestrian": {"pedestrian", "foot"}} {
+		raw, e := os.ReadFile("testdata/engine-answer-" + profile + ".json")
+		if e != nil {
+			t.Fatal(e)
+		}
+		var answer struct {
+			Trip struct {
+				Locations []Point `json:"locations"`
+				Legs      []struct {
+					Maneuvers []struct {
+						Ahead string `json:"verbal_transition_alert_instruction"`
+						Now   string `json:"verbal_pre_transition_instruction"`
+						After string `json:"verbal_post_transition_instruction"`
+					} `json:"maneuvers"`
+				} `json:"legs"`
+			} `json:"trip"`
+		}
+		if e := json.Unmarshal(raw, &answer); e != nil {
+			t.Fatal(e)
+		}
+		route, _, _, e := parseProfileCandidate(context.Background(), raw, answer.Trip.Locations, native[0], native[1])
+		if e != nil {
+			t.Fatalf("%s: %v", profile, e)
+		}
+		if !route.DetailsValid() {
+			t.Errorf("%s: details are not valid", profile)
+		}
+		for i, want := range answer.Trip.Legs[0].Maneuvers {
+			got := route.Legs[0].Maneuvers[i]
+			if got.SayAhead != want.Ahead || got.SayNow != want.Now || got.SayAfter != want.After || got.SayNow == "" {
+				t.Errorf("%s, turn %d: %+v", profile, i, got)
+			}
+		}
+	}
+}

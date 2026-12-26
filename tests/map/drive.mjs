@@ -25,6 +25,34 @@ export function route(shape,turns=[],{speed=10,types=[]}={}){
  return {id:'made',profile:'car',distance_m:sum('distance_m'),duration_s:sum('duration_s'),requested_locations:[],summary:{via:[]},maneuver_modes:[maneuvers.map(()=>({travel_mode:'drive',travel_type:'car'}))],
   legs:[{index:0,coordinates,maneuvers,distance_m:sum('distance_m'),duration_s:sum('duration_s')}]};
 }
+/** A route that the pinned engine answered, with its own texts for speech: 8.9 km from Hosur Road, 13 turns, some of them close together. */
+export function spokenRoute(){
+ const [leg]=JSON.parse(readFileSync(file('../../internal/routinggraph/testdata/engine-answer-car.json'),'utf8')).trip.legs,coordinates=[],at=[0,0];
+ for(let i=0;i<leg.shape.length;){for(const n of [0,1]){let bits=0,sum=0,byte;do{byte=leg.shape.charCodeAt(i++)-63;sum|=(byte&31)<<bits;bits+=5;}while(byte>=32);at[n]+=sum&1?~(sum>>1):sum>>1;}coordinates.push([at[1]/1e6,at[0]/1e6]);}
+ const said=(key,text)=>text?{[key]:text}:{};
+ return {id:'spoken',profile:'car',legs:[{index:0,coordinates,distance_m:leg.summary.length*1000,duration_s:leg.summary.time,maneuvers:leg.maneuvers.map(m=>({type:m.type>=4&&m.type<=6?'destination':m.type<=3?'start':'right',street_names:m.street_names??[],instruction:m.instruction,
+  ...said('say_ahead',m.verbal_transition_alert_instruction),...said('say_now',m.verbal_pre_transition_instruction),...said('say_after',m.verbal_post_transition_instruction),begin_shape_index:m.begin_shape_index,end_shape_index:m.end_shape_index,distance_m:m.length*1000,duration_s:m.time}))}]};
+}
+/** The texts that the engine would give a made-up route: a turn at most 10 s before the next one is joined with it. */
+export function withTexts(made){
+ const {maneuvers}=made.legs[0],last=maneuvers.length-1;
+ maneuvers.forEach((m,i)=>{
+  if(i===last)Object.assign(m,{say_ahead:'You will arrive at your destination.',say_now:'You have arrived at your destination.'});
+  else{if(i)m.say_ahead=m.instruction;m.say_now=m.instruction+(i&&i+1<last&&m.duration_s<=10?' Then '+maneuvers[i+1].instruction:'');m.say_after='Continue for '+Math.round(m.distance_m/100)/10+' kilometers.';}
+ });
+ return made;
+}
+/** What a driver hears on a drive: the page's own rules, and a voice of `letters` a second. Each sentence says when it began and ended and whether another one cut it off. */
+export async function listen(trips,states,steps,{letters=14,muted=()=>false}={}){
+ const CUES='../../apps/web/src/navigate/cues.ts',{newCues,nextCue}=await import(CUES),heard=[];let cues=newCues(),talking=null;
+ trips.forEach((trip,i)=>{
+  const now=steps[i].reading.time;if(talking&&talking.end<=now)talking=null;
+  const next=nextCue(cues,trip,states[i],now,{speaking:!!talking,muted:muted(i)});cues=next.cues;
+  if(next.hush&&talking){talking.end=now;talking.cut=true;talking=null;}
+  if(next.say){if(talking)throw Error('two sentences at once');talking={...next.say,at:now,end:now+500+next.say.text.length/letters*1000,step:i,cut:false,track:trip.track};heard.push(talking);}
+ });
+ return heard;
+}
 /** The same numbers for the same seed (mulberry32). */
 export function random(seed){
  let a=seed>>>0;const next=()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
@@ -47,7 +75,7 @@ export function drive(route,{seed=1,noise=0,speeds=()=>10,stops=[],from=0,to=Inf
  }
 }
 /** Drives `steps` with the page's own trip and its rules for a new route, and a made-up service. `serve(request)` answers `{ms,route}` or
- * `{ms,code,after}`; `more(i)` gives a step's `{online,hidden,press}`. Gives every request with when it went out and what became of it, and the trip after each step. */
+ * `{ms,code,after}`; `more(i)` gives a step's `{online,hidden,press}`. A step that is `silent` has no position. Gives every request with when it went out and what became of it, and the trip after each step. */
 export async function driveWithRoutes(track,steps,serve=()=>({ms:800,code:'NO_ROUTE'}),more=()=>({})){
  const TRIP='../../apps/web/src/navigate/trip.ts',REROUTE='../../apps/web/src/navigate/reroute.ts';
  const [{newTrip,step},{answered,failed,newReroute,pressAgain,stillThere,watchTrip}]=await Promise.all([import(TRIP),import(REROUTE)]);
@@ -59,7 +87,7 @@ export async function driveWithRoutes(track,steps,serve=()=>({ms:800,code:'NO_RO
   const request={id:state.id,at:now,from:state.last,heading:state.heading};requests.push(request);
   const answer=serve(request,requests.length);coming={request,answer,due:now+answer.ms};
  };
- steps.forEach(({reading},i)=>{
+ steps.forEach(({reading,silent=false},i)=>{
   const now=reading.time,{online=true,hidden=false,press=false}=more(i);
   if(coming&&online&&now>=coming.due){
    const {request,answer}=coming,route=answer.route&&trackOf(answer.route);coming=null;
@@ -69,7 +97,7 @@ export async function driveWithRoutes(track,steps,serve=()=>({ms:800,code:'NO_RO
   }
   if(hidden!==trip.hidden)trip=step(trip,{type:hidden?'hidden':'shown',now});
   if(press)follow(pressAgain(state),now,online);
-  trip=step(trip,{type:'tick',now});if(!hidden)trip=step(trip,{type:'reading',reading,now});
+  trip=step(trip,{type:'tick',now});if(!hidden&&!silent)trip=step(trip,{type:'reading',reading,now});
   follow(state,now,online);trips.push(trip);states.push(state);
  });
  return {requests,trips,states,trip,state};

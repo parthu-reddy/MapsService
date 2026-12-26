@@ -182,8 +182,8 @@
  {
   "name": "hidden-page-still-watches",
   "file": "apps/web/src/navigate/useTrip.ts",
-  "old": "{silence();tell({type:'hidden'});}",
-  "new": "{tell({type:'hidden'});}",
+  "old": "{silence();tell({type:'hidden'});aloud.current!.stop();}",
+  "new": "{tell({type:'hidden'});aloud.current!.stop();}",
   "command": [
    "node",
    "--test",
@@ -871,5 +871,420 @@
   "needs": [
    "apps/web/node_modules"
   ]
+ },
+ {
+  "name": "turn-told-twice",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "{...c,ahead:true,now:true,joined}",
+  "new": "{...c,ahead:true,joined}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "each turn is told once ahead",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "announced-twice",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "urgent:false,...about},{...c,ahead:true})",
+  "new": "urgent:false,...about},c)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "each turn is told once ahead",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "joined-turn-told-again",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "joined:50,",
+  "new": "joined:0,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "each turn is told once ahead",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "sentence-that-does-not-fit",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "&&speed*(lasts(text)+SPEAK.spare)<=left",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "too near a turn",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "turn-that-may-be-made-is-announced",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "left>trip.accuracy*SPEAK.doubt&&",
+  "new": "left>-1e6&&",
+  "command": [
+   "node",
+   "scripts/navigate/replay.mjs",
+   "--part",
+   "voice"
+  ],
+  "expect": "voice: ",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "sentence-lives-after-its-turn",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "||current.turn!==null&&current.turn<c.turn)",
+  "new": ")",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "a sentence under way ends",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "sentence-of-the-old-route-goes-on",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "fresh&&current.turn!==null||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "a sentence under way ends",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "sentence-lives-after-its-phase",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "current.phase!==null&&current.phase!==phase||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "a sentence under way ends",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-trusts-at-once-after-a-gap",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "steadyAfterGap:8000",
+  "new": "steadyAfterGap:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "after a gap",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-trusts-a-poor-position",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "good:35,",
+  "new": "good:100,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "with positions that jump or are poor",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-trusts-a-jumping-position",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "||jumped)",
+  "new": ")",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "with positions that jump or are poor",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "never-says-why-it-is-quiet",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "now-c.unsure!>=SPEAK.lost&&",
+  "new": "false&&",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "with positions that jump or are poor",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "muted-still-speaks",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "=>muted?quiet(cues):talks",
+  "new": "=>talks",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "muted there is nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "muted-turns-count-as-told",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": " if(muted)return quiet();\n if(near",
+  "new": " if(near",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "muted there is nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-is-not-said",
+  "file": "apps/web/src/navigate/cues.ts",
+  "old": "?COPY.trip.newRoute:'',announce",
+  "new": "?'':'',announce",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/cues.test.mjs"
+  ],
+  "expect": "off the route the old sentences end",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-on-a-server",
+  "file": "apps/web/src/navigate/speaker.ts",
+  "old": "voice.localService&&",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/speaker.test.mjs"
+  ],
+  "expect": "only a voice on the phone",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "no-voice-but-words-anyway",
+  "file": "apps/web/src/navigate/speaker.ts",
+  "old": "new SpeechSynthesisUtterance(''))",
+  "new": "new SpeechSynthesisUtterance(text))",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/speaker.test.mjs"
+  ],
+  "expect": "without a voice on the phone",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "old-sentence-not-ended",
+  "file": "apps/web/src/navigate/speaker.ts",
+  "old": "function utter(text:string,by:SpeechSynthesisVoice|null){\n  stop();",
+  "new": "function utter(text:string,by:SpeechSynthesisVoice|null){",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/speaker.test.mjs"
+  ],
+  "expect": "a new sentence replaces",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-that-never-ends-blocks",
+  "file": "apps/web/src/navigate/speaker.ts",
+  "old": "&&Date.now()<present.until",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/speaker.test.mjs"
+  ],
+  "expect": "a voice that never ends",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "silent-browser-not-noticed",
+  "file": "apps/web/src/navigate/speaker.ts",
+  "old": "synth!.cancel();set('blocked');",
+  "new": "synth!.cancel();",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/speaker.test.mjs"
+  ],
+  "expect": "a browser that wants a press",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "mute-not-kept",
+  "file": "apps/web/src/navigate/speaker.ts",
+  "old": "localStorage.setItem(STORED,'off')",
+  "new": "void 0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/speaker.test.mjs"
+  ],
+  "expect": "mute ends the sentence",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "first-words-wait-for-the-position",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "(aloud.current??=speaker(setVoice)).begin();cues.current=newCues();",
+  "new": "aloud.current??=speaker(setVoice);cues.current=newCues();setTimeout(()=>aloud.current!.begin(),0);",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "the voice begins in the press",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-goes-on-after-end",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "end('end_pressed');aloud.current?.stop();",
+  "new": "end('end_pressed');",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "End, a hidden page and a closed one",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "voice-goes-on-while-hidden",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "tell({type:'hidden'});aloud.current!.stop();}",
+  "new": "tell({type:'hidden'});}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "End, a hidden page and a closed one",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "text-in-the-end-line",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "sentences:aloud.current!.count()}",
+  "new": "sentences:aloud.current!.count(),said:cues.current.told}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-privacy.test.mjs"
+  ],
+  "expect": "a whole trip leaves no digit",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "text-for-speech-lost",
+  "file": "internal/routinggraph/route.go",
+  "old": "SayNow: m.SayNow, ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routinggraph"
+  ],
+  "expect": "TestRecordedEngineAnswersKeepTheirTextsForSpeech"
+ },
+ {
+  "name": "long-text-for-speech",
+  "file": "internal/routinggraph/maneuver.go",
+  "old": "len(text) > 512",
+  "new": "len(text) > 5120",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routinggraph"
+  ],
+  "expect": "TestATextForSpeechIsBoundedNeverCut"
+ },
+ {
+  "name": "empty-text-for-speech-written",
+  "file": "internal/routinggraph/route.go",
+  "old": "json:\"say_after,omitempty\"",
+  "new": "json:\"say_after\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "TestSavedPathKeepsTheTextsForSpeechAndOpensWithoutThem"
  }
 ]

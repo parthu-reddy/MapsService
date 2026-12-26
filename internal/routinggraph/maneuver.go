@@ -86,6 +86,12 @@ func routeVia(legs []Leg) []string {
 	return append(make([]string, 0, viaLimit), names[:min(len(names), viaLimit)]...)
 }
 
+// sayable reports whether each text for speech is short enough to be spoken before
+// a turn. The engine leaves some out.
+func sayable(texts ...string) bool {
+	return !slices.ContainsFunc(texts, func(text string) bool { return len(text) > 512 })
+}
+
 // DetailsValid reports whether the maneuver details and summary are ones the
 // parser can produce.
 func (r Route) DetailsValid() bool {
@@ -95,7 +101,7 @@ func (r Route) DetailsValid() bool {
 	}
 	for _, leg := range r.Legs {
 		for _, m := range leg.Maneuvers {
-			if !known[m.Type] || m.StreetNames == nil || !slices.Equal(m.StreetNames, streetNames(m.StreetNames)) || m.RoundaboutExitCount != exitCount(m.RoundaboutExitCount) {
+			if !known[m.Type] || m.StreetNames == nil || !slices.Equal(m.StreetNames, streetNames(m.StreetNames)) || m.RoundaboutExitCount != exitCount(m.RoundaboutExitCount) || !sayable(m.SayAhead, m.SayNow, m.SayAfter) {
 				return false
 			}
 		}

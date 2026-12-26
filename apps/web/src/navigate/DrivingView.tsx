@@ -1,5 +1,5 @@
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {Flag,LocateFixed,Route as Whole} from 'lucide-react';
+import {Flag,LocateFixed,Route as Whole,Volume2,VolumeX} from 'lucide-react';
 import {Button,IconButton} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {routeDistance,routeTime} from '../map/directions';
@@ -61,11 +61,13 @@ export function DrivingView({map,running}:{map:MapGL|null;running:Running}){
   <div className="drive-banner" inert={question}>{banner}</div>
   {list&&guiding&&<ol className="drive-list" aria-label={LABEL.turnsAhead} tabIndex={0} inert={question}>{track.turns.slice(next).map((t,i)=>{const Mark=TURN_ICONS[t.type];return <li key={next+i}><Mark size={24} aria-hidden="true"/><span>{goal(t)?LABEL.yourDestination:t.instruction}<small>{turnDistance(t.at-(place?.along??0))||LABEL.now}</small></span></li>;})}</ol>}
   <p className="visually-hidden" aria-live="polite" aria-atomic="true">{guiding?aloud:''}</p>
-  {!over&&!(list&&guiding)&&<div className="drive-side" inert={question}>
-   {free&&<Button style={BIG} variant="secondary" icon={<LocateFixed size={22} aria-hidden="true"/>} onClick={recentre}>{LABEL.recentre}</Button>}
-   <IconButton label={LABEL.wholeRoute} onClick={overview}><Whole size={24}/></IconButton></div>}
+  {!over&&<div className="drive-side" inert={question}>
+   {!(list&&guiding)&&<>{free&&<Button style={BIG} variant="secondary" icon={<LocateFixed size={22} aria-hidden="true"/>} onClick={recentre}>{LABEL.recentre}</Button>}
+   <IconButton label={LABEL.wholeRoute} onClick={overview}><Whole size={24}/></IconButton></>}
+   {running.voice==='on'?<IconButton label={LABEL.mute} onClick={running.toggleVoice}><Volume2 size={24}/></IconButton>
+    :running.voice!=='none'&&<Button style={BIG} variant="secondary" icon={<VolumeX size={22} aria-hidden="true"/>} onClick={running.toggleVoice}>{LABEL.voiceOn}</Button>}</div>}
   <div className="drive-bar" inert={question}>
-   {over?<div/>:<div><strong><small>{LABEL.about}</small> {clock(left.seconds)}</strong><span>{routeTime(left.seconds)} · {turnDistance(left.metres)||'0 m'}</span><span className="drive-note">{COPY.trip.estimate}</span>{!running.awake&&<span className="drive-note">{COPY.trip.asleep}</span>}</div>}
+   {over?<div/>:<div><strong><small>{LABEL.about}</small> {clock(left.seconds)}</strong><span>{routeTime(left.seconds)} · {turnDistance(left.metres)||'0 m'}</span><span className="drive-note">{COPY.trip.estimate}</span>{!running.awake&&<span className="drive-note">{COPY.trip.asleep}</span>}{running.voice==='none'&&<span className="drive-note">{COPY.trip.noVoice}</span>}</div>}
    {over?<Button size="lg" style={BIG} onClick={running.close}>{LABEL.done}</Button>:<Button size="lg" style={BIG} variant="danger" onClick={running.end}>{LABEL.endTrip}</Button>}
   </div>
   {question&&<Question text={running.leaving?LABEL.leaveTrip:LABEL.stillThere} onStay={()=>{running.stay();view.current?.focus({preventScroll:true});}} onEnd={running.end}/>}

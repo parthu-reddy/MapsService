@@ -250,6 +250,35 @@ func TestSavedPathKeepsManeuverDetailsAndRefusesOnesWithoutThem(t *testing.T) {
 	}
 }
 
+func TestSavedPathKeepsTheTextsForSpeechAndOpensWithoutThem(t *testing.T) {
+	d, o, c := fixtureDirection(0, 2)
+	m := &d.Legs[0].Maneuvers[0]
+	m.SayAhead, m.SayNow, m.SayAfter = "Keep left.", "Keep left. Then turn right.", "Continue for 2 kilometers."
+	spoken, e := Select(signed(d), o, c)
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := restore(spoken.JSON())
+	if e != nil {
+		t.Fatal(e)
+	}
+	got, _ := q.Native()
+	if g := got.Legs[0].Maneuvers[0]; g.SayAhead != m.SayAhead || g.SayNow != m.SayNow || g.SayAfter != m.SayAfter {
+		t.Fatalf("%+v", g)
+	}
+	if _, e := restore([]byte(strings.Replace(string(spoken.JSON()), `"say_now":"Keep left. Then turn right.",`, "", 1))); e == nil {
+		t.Fatal("restored after a text was taken out")
+	}
+	// The engine may leave every text out. Such a path has no trace of them.
+	silent := fixturePath(t, 0, 2)
+	if bytes.Contains(silent.JSON(), []byte(`"say_`)) {
+		t.Fatal("an absent text is written")
+	}
+	if _, e := restore(silent.JSON()); e != nil {
+		t.Fatal(e)
+	}
+}
+
 func TestNativeSummaryRoundingPreservesOriginalValues(t *testing.T) {
 	for _, delta := range []float64{1, 4, 5, 6} {
 		d, o, c := fixtureDirection(0, 5)

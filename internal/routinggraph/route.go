@@ -56,6 +56,9 @@ type Maneuver struct {
 	StreetNames         []string `json:"street_names"`
 	RoundaboutExitCount int      `json:"roundabout_exit_count,omitempty"`
 	Instruction         string   `json:"instruction"`
+	SayAhead            string   `json:"say_ahead,omitempty"`
+	SayNow              string   `json:"say_now,omitempty"`
+	SayAfter            string   `json:"say_after,omitempty"`
 	Begin               int      `json:"begin_shape_index"`
 	End                 int      `json:"end_shape_index"`
 	Distance            float64  `json:"distance_m"`
@@ -182,6 +185,9 @@ func parseRouteLimit(ctx context.Context, raw []byte, requested []Point, vertexL
 					StreetNames []string `json:"street_names"`
 					ExitCount   int      `json:"roundabout_exit_count"`
 					Instruction string   `json:"instruction"`
+					SayAhead    string   `json:"verbal_transition_alert_instruction"`
+					SayNow      string   `json:"verbal_pre_transition_instruction"`
+					SayAfter    string   `json:"verbal_post_transition_instruction"`
 					Begin       *int     `json:"begin_shape_index"`
 					End         *int     `json:"end_shape_index"`
 					Length      *float64 `json:"length"`
@@ -222,7 +228,7 @@ func parseRouteLimit(ctx context.Context, raw []byte, requested []Point, vertexL
 		v := Leg{Index: i, Geometry: shape, Distance: *leg.Summary.Length * 1000, Duration: *leg.Summary.Time, Maneuvers: make([]Maneuver, 0, len(leg.Maneuvers))}
 		end, maneuverDistance, maneuverDuration := 0, 0.0, 0.0
 		for _, m := range leg.Maneuvers {
-			if m.Type == nil || m.Begin == nil || m.End == nil || *m.Begin != end || *m.End < *m.Begin || *m.End >= len(shape) || m.Instruction == "" || len(m.Instruction) > 1024 || !(nativeSummary{Length: m.Length, Time: m.Time}).valid() || m.Mode != "drive" || m.TravelType != "car" {
+			if m.Type == nil || m.Begin == nil || m.End == nil || *m.Begin != end || *m.End < *m.Begin || *m.End >= len(shape) || m.Instruction == "" || len(m.Instruction) > 1024 || !sayable(m.SayAhead, m.SayNow, m.SayAfter) || !(nativeSummary{Length: m.Length, Time: m.Time}).valid() || m.Mode != "drive" || m.TravelType != "car" {
 				return Route{}, ErrResponse
 			}
 			end = *m.End
@@ -236,7 +242,7 @@ func parseRouteLimit(ctx context.Context, raw []byte, requested []Point, vertexL
 				unknown++
 			}
 			v.Maneuvers = append(v.Maneuvers, Maneuver{Type: kind, StreetNames: streetNames(m.StreetNames), RoundaboutExitCount: exitCount(m.ExitCount),
-				Instruction: m.Instruction, Begin: *m.Begin, End: *m.End, Distance: *m.Length * 1000, Duration: *m.Time})
+				Instruction: m.Instruction, SayAhead: m.SayAhead, SayNow: m.SayNow, SayAfter: m.SayAfter, Begin: *m.Begin, End: *m.End, Distance: *m.Length * 1000, Duration: *m.Time})
 		}
 		if end != len(shape)-1 || math.Abs(maneuverDistance-v.Distance) > float64(len(v.Maneuvers)+1) || math.Abs(maneuverDuration-v.Duration) > 0.01*float64(len(v.Maneuvers)+1) {
 			return Route{}, ErrResponse

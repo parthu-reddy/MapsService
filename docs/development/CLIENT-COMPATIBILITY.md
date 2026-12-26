@@ -56,6 +56,9 @@ answer; a page that is seen again asks for both again. A position older than 10 
 trip. Its positions stay in memory. Off the route the page asks for a new
 one by itself: that sends one position, and the direction while driving, as the first stop (`navigate/reroute.ts`).
 A request under way ends with the trip, on a hidden page and without a connection.
+The voice (`navigate/speaker.ts`) uses `speechSynthesis` and only voices with `localService`. Its first sentence is spoken in the press on Start, because an iPhone allows
+speech only after one. Chrome on Android calls every voice local, so there it is no proof that the text stays on the phone. A browser that refuses or stays silent for 4 s
+gets the button Turn voice on. Mute is kept as `maps.trip-voice.v1`, and only as off.
 A usable fix has finite WGS84 coordinates, a finite nonnegative uncertainty of
 at most 1000 m and a receipt age from -5 s to 30 s inclusive. A time further ahead
 than 5 s means that two clocks disagree; it is accepted only after three updates

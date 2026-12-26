@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // Replays made-up drives through the page's own route progress and trip states, and exits 1 when a promise of the plan is broken.
-//   node scripts/navigate/replay.mjs [--drives 200] [--json FILE]
+//   node scripts/navigate/replay.mjs [--drives 200] [--json FILE] [--part route|reroute|voice]
 // The promises: docs/implementation-plan/LiveNavigation, Phase1_StartAndFollow/validation.md (V1) and Phase2_OffRouteAndNewRoute/validation.md
-// (V2, with a made-up service). Nothing here is a real person's trip.
+// (V2, with a made-up service) and Phase3_Voice/validation.md (V2, with a made-up voice of 14 letters a second). Nothing here is a real person's trip.
 import {writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
-import {bengaluru,drive,driveWithRoutes,offset,random,route} from '../../tests/map/drive.mjs';
+import {bengaluru,drive,driveWithRoutes,listen,offset,random,route,spokenRoute,withTexts} from '../../tests/map/drive.mjs';
 const {LIMITS,pointAt,remaining,trackOf}=await import('../../apps/web/src/navigate/progress.ts');
 const {newTrip,step}=await import('../../apps/web/src/navigate/trip.ts');
 const {REROUTE}=await import('../../apps/web/src/navigate/reroute.ts');
 
-const {values}=parseArgs({options:{drives:{type:'string',default:'200'},json:{type:'string'}}}),DRIVES=Number(values.drives);
+const {values}=parseArgs({options:{drives:{type:'string',default:'200'},json:{type:'string'},part:{type:'string'}}}),DRIVES=Number(values.drives),part=name=>!values.part||values.part===name;
 const straight=(east,to,every=200)=>Array.from({length:Math.floor(to/every)+1},(_,i)=>[east,i*every]);
 const ROUTES={
  bengaluru:bengaluru(),
@@ -35,6 +35,7 @@ const rightTurn=(track,trip,along)=>{const ahead=track.turns.findIndex((t,i)=>i>
 const results=[];
 const promise=(name,ok,seen)=>{results.push({name,ok,...seen});console.log((ok?'ok   ':'FAIL ')+name+'  '+JSON.stringify(seen));};
 
+if(part('route')){
 for(const [name,track] of Object.entries(TRACKS))for(const noise of [10,25]){
  let wrongly=0,positions=0,right=0,back=0,grew=0,arrivals=0,early=0;
  for(let seed=1;seed<=DRIVES;seed++){
@@ -100,6 +101,7 @@ function untilSaid(track,steps,lost){
  times.sort((a,b)=>a-b);const p95=times[949];
  promise('one position on 32,000 points costs under 2 ms (p95)',p95<2,{p95_ms:+p95.toFixed(2),most_ms:+times.at(-1).toFixed(2)});
 }
+}
 // New routes by themselves. "asked" are drives in which the page would ask without a reason; "said" are those with a false "off the route", which is
 // when it would have asked if it did not wait to be sure.
 const busy=()=>({ms:800,code:'ROUTING_BUSY'}),said=trips=>trips.some(t=>t.phase==='off_route'&&t.joined);
@@ -111,6 +113,7 @@ async function falsely(name,steps,ok){
  const seen={drives:DRIVES,said:off,asked,requests};
  if(ok===null)console.log('told no reason: '+name+'  '+JSON.stringify(seen));else promise('no reason: '+name,asked<=ok,seen);if(ok===null)results.push({name:'told no reason: '+name,ok:true,...seen});
 }
+if(part('reroute')){
 // At most one drive in 200 asks for nothing's sake where the position is good to 25 m.
 for(const [name,track] of Object.entries(TRACKS))for(const noise of [10,25,40,60])await falsely(name+', '+noise+' m noise',seed=>({track,drive:drive(ROUTES[name],{seed,noise,...town(track,seed)})}),noise<=25?DRIVES/200:null);
 const straightRoad=route([[0,0],[0,1500],[1500,1500]],[1]);
@@ -153,6 +156,63 @@ for(const noise of [25,40])await falsely('standing for 14 minutes, '+noise+' m n
  const counts=[];
  for(let seed=1;seed<=DRIVES;seed++){const before=drive(ROUTES.loop,{seed,noise:10,to:400}),after=drive(route([[0,400],[-9000,400]]),{seed,noise:10,start:before.at(-1).reading.time+1000}).slice(0,600);counts.push((await driveWithRoutes(TRACKS.loop,[...before,...after],busy)).requests.length);}
  promise('a service that is always busy is asked three times in ten minutes',counts.every(n=>n===3),{drives:DRIVES,most:Math.max(...counts),least:Math.min(...counts)});
+}
+}
+// The voice. The truth is known here, so a sentence is wrong when its turn is already behind the car, or when it tells a distance or a nearness that is far from true.
+/** Metres that a sentence tells: "In 300 metres", or a turn that is made now. */
+const told=text=>{const far=/(?:In|Continue for) ([\d.]+) (kilo)?metres/.exec(text);return far?Number(far[1])*(far[2]?1000:1):null;};
+/** How every sentence about a turn compares with the truth. Null is a sentence without a turn. `track` is the route driven. */
+function judge(sentence,steps){
+ const {turn,track,text,urgent,step,end,cut}=sentence;if(turn===null||/meters|^New route\.$/.test(text))return null;
+ const until=steps.findIndex(s=>s.reading.time>=end),left=track.turns[turn].at-steps[step].along,after=track.turns[turn].at-steps[until<0?steps.length-1:until].along,far=told(text),speed=steps[step].reading.speed??0;
+ return {left,behind:left<=0,late:urgent&&!cut&&after<-10,wrong:left<=0||(far===null?left>Math.max(150,speed*16):Math.abs(far-left)>Math.max(75,far*.25)),overrun:-after};
+}
+async function voice(name,make,{ok,letters}={}){
+ const seen={drives:DRIVES,sentences:0,wrong:0,wrong_drives:0,late:0,twice:0,cut:0,turns:0,told:0,most_overrun_m:0};
+ for(let seed=1;seed<=DRIVES;seed++){
+  const {track,drive}=make(seed),{trips,states}=await driveWithRoutes(track,drive,busy),heard=await listen(trips,states,drive,{letters}),before=new Set;let bad=false;
+  for(const sentence of heard){
+   seen.sentences++;if(sentence.cut)seen.cut++;const j=judge(sentence,drive);if(!j)continue;
+   const key=/^(New route\. )?Continue/.test(sentence.text)?'onward '+sentence.track.turns.length:sentence.turn+(sentence.urgent?' now':' ahead');if(before.has(key))seen.twice++;before.add(key);
+   if(j.wrong){seen.wrong++;bad=true;}if(j.late)seen.late++;if(sentence.urgent)seen.most_overrun_m=Math.max(seen.most_overrun_m,Math.round(j.overrun));
+  }
+  if(bad)seen.wrong_drives++;
+  // Turns in the first 100 m come before the page is sure where the car is. Any other turn is told in time by a sentence of its own near it, or by the one before it that joins both.
+  track.turns.slice(1,-1).forEach((turn,k)=>{const i=k+1;if(!drive.some(s=>s.along>turn.at)||turn.at<drive[0].along+100)return;seen.turns++;
+   if(heard.some(s=>s.turn===i&&!/^Continue/.test(s.text)||s.turn===i-1&&s.urgent&&/ Then/.test(s.text)))seen.told++;});
+ }
+ seen.told_share=+(seen.told/seen.turns).toFixed(4);
+ if(ok)promise('voice: '+name,ok(seen),seen);else{console.log('told voice: '+name+'  '+JSON.stringify(seen));results.push({name:'told voice: '+name,ok:true,...seen});}
+}
+const SPOKEN=spokenRoute(),SPOKEN_TRACK=trackOf(SPOKEN),KMH=[20,40,80];
+/** Turns 40 m, 150 m and 3 km apart. */
+const APART=withTexts(route([[0,0],[0,600],[40,600],[40,750],[190,750],[190,3750],[1200,3750]],[1,2,3,4,5])),APART_TRACK=trackOf(APART);
+const good=s=>s.wrong===0&&s.late===0&&s.twice===0;
+if(part('voice')){
+for(const kmh of KMH)for(const noise of [10,25])await voice(`turns 40 m, 150 m and 3 km apart, ${kmh} km/h, ${noise} m noise`,seed=>({track:APART_TRACK,drive:drive(APART,{seed,noise,speeds:()=>kmh/3.6})}),{ok:noise===10?s=>good(s)&&s.told_share>=.99:undefined});
+for(const noise of [10,25,40,60])await voice(`a real route of the engine in town, ${noise} m noise`,seed=>({track:SPOKEN_TRACK,drive:drive(SPOKEN,{seed,noise,...town(SPOKEN_TRACK,seed)})}),{ok:noise===10?s=>s.wrong<=DRIVES/200&&s.late===0&&s.twice===0&&s.told_share>=.99:undefined});
+await voice('the same with a slow voice, 10 letters a second',seed=>({track:SPOKEN_TRACK,drive:drive(SPOKEN,{seed,noise:10,...town(SPOKEN_TRACK,seed)})}),{letters:10});
+/** A tunnel whose end is 80 to 480 m before a turn, with `poor` seconds of positions behind it that are `wander` off and say `told`. */
+const LONG=withTexts(route([[0,0],[0,1500],[1500,1500],[1500,3000]],[1,2])),LONG_TRACK=trackOf(LONG);
+const spokenTunnel=(told,wander,poor=15)=>seed=>{
+ const {next}=random(seed),to=1500-80-next()*400,from=to-400-next()*500,steps=drive(LONG,{seed,noise:10,speeds:()=>14}),bad=drive(LONG,{seed:seed+7,noise:wander,speeds:()=>14}),out=steps.findIndex(s=>s.along>to);
+ return {track:LONG_TRACK,drive:steps.map((s,i)=>s.along>=from&&s.along<=to?{...s,silent:true}:i>=out&&i<out+poor?{...s,reading:{...bad[i].reading,accuracy:told}}:s)};
+};
+{
+ // Straight on at a turn, and a new route that goes the way of the car.
+ let astray=0,wrongly=0,once=0,order=0;const BENGALURU=withTexts(bengaluru()),track=trackOf(BENGALURU);
+ for(let seed=1;seed<=DRIVES;seed++){
+  const turn=track.turns[1+Math.floor(random(seed).next()*3)],at=flat(pointAt(track,turn.at).point),{bearing}=pointAt(track,Math.max(0,turn.at-1)),way=[Math.sin(bearing*Math.PI/180),Math.cos(bearing*Math.PI/180)],to=m=>[at[0]+way[0]*m,at[1]+way[1]*m];
+  const before=drive(BENGALURU,{seed,noise:10,from:Math.max(0,turn.at-300),to:turn.at}),steps=[...before,...drive(route([at,to(2500)]),{seed:seed+1,noise:10,start:before.at(-1).reading.time+1000})];
+  const {trips,states}=await driveWithRoutes(track,steps,({from})=>{const f=flat(from);return {ms:1500,route:withTexts(route([f,[f[0]+way[0]*4000,f[1]+way[1]*4000]]))};}),heard=await listen(trips,states,steps);
+  const off=heard.filter(s=>s.step>=before.length&&s.track===track&&s.turn!==null&&awayOf(track,steps[s.step].truth)>=40);astray+=off.length;if(off.length)wrongly++;
+  const kinds=heard.map(s=>s.text.startsWith('You left')?'left':s.text.startsWith('New route.')?'new':null).filter(Boolean).join();if(kinds==='left,new')once++;else order++;
+ }
+ promise('voice: off the route nothing is said about the old one, then "You left the route" and "New route" once each',astray===0&&once===DRIVES,{drives:DRIVES,astray,wrongly,once,other:order});
+}
+await voice('behind a tunnel, good positions',spokenTunnel(10,10),{ok:good});
+await voice('behind a tunnel, 60 m off and says so',spokenTunnel(60,60),{ok:good});
+await voice('behind a tunnel, 60 m off and says 15 m',spokenTunnel(15,60));
 }
 if(values.json)writeFileSync(values.json,JSON.stringify({limits:LIMITS,reroute:REROUTE,results},null,1)+'\n');
 process.exit(results.every(r=>r.ok)?0:1);

@@ -255,8 +255,9 @@ beside it (CP-113). Generator tests under `tests/performance` and entries marked
 ## Live navigation — 26 December 2026
 
 `node scripts/navigate/replay.mjs` drives 200 made-up trips for each case through the page's own trip code in about three seconds, and exits 1 when a promise in
-the `validation.md` of Phase 1 or 2 of `docs/implementation-plan/LiveNavigation` is broken. It also counts the requests for new routes, with a made-up service. Run it after
-every change of `LIMITS` in `apps/web/src/navigate/progress.ts` or `REROUTE` in `reroute.ts`.
+the `validation.md` of Phase 1, 2 or 3 of `docs/implementation-plan/LiveNavigation` is broken. It also counts the requests for new routes, with a made-up service. Run it after
+every change of `LIMITS` in `apps/web/src/navigate/progress.ts`, `REROUTE` in `reroute.ts`
+or `SPEAK` in `cues.ts`. One part alone: `--part route`, `reroute` or `voice`.
 `python3 scripts/e2e/navigate.py` runs the rendered trip on an emulated iPhone, on its own build of the page: no Docker. Pictures stay in its run folder.
 No real person's positions belong in either; `tests/map/drive.mjs` makes them.
 

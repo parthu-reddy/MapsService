@@ -5,8 +5,10 @@ import type {useLocation} from '../map/useLocation';
 import {COPY} from '../shell/copy';
 import {routeDistance,RouteError} from '../map/directions';
 import {offline} from '../online';
+import {newCues,nextCue} from './cues';
 import {awayFrom,trackOf,type Reading} from './progress';
 import {answered,failed,newReroute,pressAgain,REROUTE,stillThere,watchTrip} from './reroute';
+import {speaker,type Speaker,type VoiceState} from './speaker';
 import {newTrip,spentBy,step,type Cause,type Trip,type TripEvent} from './trip';
 
 /** From farther than this (m) from the route a trip does not start: the route must begin where the car is. */
@@ -27,6 +29,7 @@ export function useTrip<View>({place,load}:{place:Pick<ReturnType<typeof useLoca
  const [starting,setStarting]=useState(false),[problem,setProblem]=useState<StartProblem|null>(null);
  // Whether the screen stays on, whether Back asked for the end, and how far a new route is.
  const [awake,setAwake]=useState(true),[leaving,setLeaving]=useState(false),[reroute,setReroute]=useState(newReroute),renewing=useRef(reroute),request=useRef<AbortController|null>(null);
+ const [voice,setVoice]=useState<VoiceState>('on'),aloud=useRef<Speaker|null>(null),cues=useRef(newCues());
  const now=useRef<Trip|null>(null),asking=useRef<AbortController|null>(null),begun=useRef<{run:string;at:number;ask:AskRoute|null}>({run:'',at:0,ask:null});
  const watch=useRef<(()=>void)|null>(null),clock=useRef<ReturnType<typeof setInterval>|undefined>(undefined);
  const lock=useRef<WakeLockSentinel|null>(null),wanted=useRef(0);
@@ -46,7 +49,7 @@ export function useTrip<View>({place,load}:{place:Pick<ReturnType<typeof useLoca
  /** One line for a start that failed, a route that did not come, and the end. Never where the car is. */
  function log(stage:'start'|'new_route'|'end',cause:string,trip:Trip|null){
   const at=Date.now(),seconds=trip&&Object.fromEntries(Object.entries(spentBy(trip,at)).map(([phase,ms])=>[phase,Math.round(ms/1000)]));
-  console.info(JSON.stringify({operation:'navigation_trip',stage,run_id:begun.current.run,elapsed_ms:Math.max(0,at-begun.current.at),...(seconds?{cause,seconds,routes_asked:renewing.current.id}:{error_kind:cause})}));
+  console.info(JSON.stringify({operation:'navigation_trip',stage,run_id:begun.current.run,elapsed_ms:Math.max(0,at-begun.current.at),...(seconds?{cause,seconds,routes_asked:renewing.current.id,voice:aloud.current!.state(),sentences:aloud.current!.count()}:{error_kind:cause})}));
  }
  /** Keeps the new route in step with the trip: takes back a request that is no longer wanted, and sends the next one. */
  function follow(next=renewing.current){
@@ -73,11 +76,16 @@ export function useTrip<View>({place,load}:{place:Pick<ReturnType<typeof useLoca
    log('new_route',code.toLowerCase(),null);follow(failed(renewing.current,code,error instanceof RouteError?error.after:0));
   }finally{clearTimeout(limit);}
  }
+ /** Says what the trip has to say now. Nothing of it is kept or written down. */
+ function talk(){
+  const out=aloud.current!,next=nextCue(cues.current,now.current!,renewing.current,Date.now(),{speaking:out.speaking(),muted:out.state()!=='on'});
+  cues.current=next.cues;if(next.say)out.say(next.say.text);else if(next.hush)out.stop();
+ }
  function tell(event:Rest<TripEvent>){
   const before=now.current;if(!before||before.ended)return;
   const after=step(before,{...event,now:Date.now()} as TripEvent);
   if(after!==before){now.current=after;setTrip(after);}
-  follow();
+  follow();talk();
   if(after.ended){release();log('end',after.ended,after);}
  }
  /** Gives back everything the device lent. */
@@ -103,7 +111,9 @@ export function useTrip<View>({place,load}:{place:Pick<ReturnType<typeof useLoca
   if(now.current||asking.current)return;
   const mine=asking.current=new AbortController();begun.current={run:crypto.randomUUID(),at:Date.now(),ask};
   setProblem(null);setStarting(true);void wake();
-  const failed=(why:StartProblem,kind:string)=>{sleep();setProblem(why);log('start',kind,null);};
+  // The first words belong in the press itself: an iPhone speaks only after one.
+  (aloud.current??=speaker(setVoice)).begin();cues.current=newCues();
+  const failed=(why:StartProblem,kind:string)=>{sleep();aloud.current!.stop();setProblem(why);log('start',kind,null);};
   try{
    const [fix,found]=await Promise.all([place.forTrip(mine.signal),load().catch(()=>{throw new LocationProblem(COPY.trip.notLoaded);})]);
    if(mine.signal.aborted)return;
@@ -123,7 +133,7 @@ export function useTrip<View>({place,load}:{place:Pick<ReturnType<typeof useLoca
    mine.abort();if(asking.current===mine){asking.current=null;setStarting(false);}
   }
  }
- function cancel(){if(!asking.current)return;asking.current.abort();asking.current=null;sleep();setStarting(false);}
+ function cancel(){if(!asking.current)return;asking.current.abort();asking.current=null;sleep();aloud.current!.stop();setStarting(false);}
  const end=(cause:Exclude<Cause,null>)=>tell({type:'end',cause});
  function close(){now.current=null;setTrip(null);}
 
@@ -131,19 +141,21 @@ export function useTrip<View>({place,load}:{place:Pick<ReturnType<typeof useLoca
   const seen=()=>{
    if(!now.current||now.current.ended)return;
    // No browser gives a position to a hidden page, so the watch ends there and a fresh one begins on return.
-   if(document.visibilityState==='hidden'){silence();tell({type:'hidden'});}
+   if(document.visibilityState==='hidden'){silence();tell({type:'hidden'});aloud.current!.stop();}
    else{tell({type:'shown'});listen();void wake();}
   };
   // The page is closed, reloaded or left: also one that the browser keeps to bring back.
-  const gone=()=>{cancel();if(now.current&&!now.current.ended){end('page_closed');close();}};
+  const gone=()=>{cancel();if(now.current&&!now.current.ended){end('page_closed');aloud.current!.stop();close();}};
   document.addEventListener('visibilitychange',seen);window.addEventListener('pagehide',gone);
   return()=>{document.removeEventListener('visibilitychange',seen);window.removeEventListener('pagehide',gone);gone();};
  },[]);
 
- return {trip,View:view?.View??null,starting,problem,awake,leaving,reroute,start,cancel,
+ return {trip,View:view?.View??null,starting,problem,awake,leaving,reroute,voice,start,cancel,
+  /** Mutes the voice, or turns it on again. Only the voice: the banner and what a screen reader hears stay. */
+  toggleVoice(){aloud.current?.toggle();if(now.current&&!now.current.ended)talk();},
   forget(){setProblem(null);},
   /** The visitor's own end, from the button or from the question that Back asks. */
-  end(){end('end_pressed');close();},
+  end(){end('end_pressed');aloud.current?.stop();close();},
   /** Leaves the last words of a trip that has ended by itself. */
   close,
   /** Back or Escape: a running trip asks first, and the last words of one that is over just go. */

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {expect,type Page} from '@playwright/test';
 import {REQUIRED_ASSETS} from '../../../apps/web/src/map-assets/load';
 import {openLevel,typeStop} from '../shell';
-import {bengaluru} from '../../map/drive.mjs';
+import {bengaluru,withTexts} from '../../map/drive.mjs';
 
 // The product's own types come with code that needs Vite, so only what is used here is named.
 type Maneuver={type:string;street_names:string[];instruction:string;begin_shape_index:number;end_shape_index:number;distance_m:number;duration_s:number};
@@ -11,7 +11,7 @@ type Direction={id:string;graph_release:string;requested_locations:Stop[];summar
 type RouteRequest={locations:Stop[];alternatives:boolean};
 
 /** The answer of the live service for this route, recorded on 23 December 2026. */
-export const ROUTE=bengaluru() as unknown as Direction;
+export const ROUTE=withTexts(bengaluru()) as unknown as Direction;
 const RELEASE='b'.repeat(64),REVISION='a'.repeat(64),TILES='c'.repeat(64),BASE='/api/v1/release/',SET=BASE+'v1/sets/'+RELEASE+'/';
 const sha=(text:string)=>createHash('sha256').update(text).digest('hex'),points=ROUTE.legs[0].coordinates;
 /** A street map drawn from the route itself and a grid, in the plain colours of the two styles. No tile is asked for. */
@@ -76,3 +76,12 @@ export async function directions(page:Page){
  await openLevel(page,'directions');for(const [i,{lon,lat}] of ROUTE.requested_locations.entries())await typeStop(page,i+1,lon,lat);
  await expect(page.getByRole('radio',{name:/^Route 1/})).toBeChecked({timeout:20000});
 }
+
+/** A made-up voice of the browser, in place of its own: what it was given to say, and voices on the phone (`en-IN`) or only on a server. */
+export const mouth=(page:Page,onPhone=true)=>page.addInitScript(localService=>{
+ const said:string[]=[];let present:{onend?:()=>void}|null=null;
+ const synth={speaking:false,pending:false,getVoices:()=>[{lang:'en-IN',localService,default:true,name:'Made up'}],cancel(){present=null;synth.speaking=false;},
+  speak(u:{text:string;onstart?:()=>void;onend?:()=>void}){said.push(u.text);present=u;synth.speaking=true;setTimeout(()=>{if(present===u)u.onstart?.();},20);setTimeout(()=>{if(present===u){synth.cancel();u.onend?.();}},500+u.text.length*70);}};
+ Object.defineProperty(window,'speechSynthesis',{configurable:true,value:synth});Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(public text:string){}}});Object.assign(window,{said});
+},onPhone);
+export const said=(page:Page)=>page.evaluate(()=>(window as unknown as {said:string[]}).said);

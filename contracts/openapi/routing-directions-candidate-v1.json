@@ -537,6 +537,21 @@
             "minLength": 1,
             "maxLength": 1024
           },
+          "say_ahead": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "say_now": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "say_after": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
           "begin_shape_index": {
             "type": "integer",
             "minimum": 0

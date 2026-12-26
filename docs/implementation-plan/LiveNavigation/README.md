@@ -1,6 +1,6 @@
 # Live navigation after directions
 
-Written 26 December 2026. **Phase 1 is live since 26 December 2026, 18:17 IST (`b98e890eb`), marked Beta.** It has not been tried on a real phone or a real trip. **Phase 2 is built and not shipped.** Phases 3 and 4 are a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
+Written 26 December 2026. **Phase 1 is live since 26 December 2026, 18:17 IST (`b98e890eb`), marked Beta.** It has not been tried on a real phone or a real trip. **Phases 2 and 3 are built and not shipped.** Phase 4 is a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
 
 **Goal.** After getting directions, a clear **Start** button opens a driving view: the next turn in large type, the map turned the way you
 are going, the time left, spoken turns, and a new route when you leave the old one.
@@ -26,8 +26,8 @@ Phase 1 is useful alone and can ship alone. Phases 2 and 3 each need Phase 1 and
 | --- | --- |
 | Each turn has a type, up to 4 street names, a written instruction, its distance and time, and its first and last shape point. A roundabout has its exit number where the engine gives one. | `Maneuver` in `internal/routinggraph/route.go`; `apps/web/src/map/directions.ts` |
 | Each leg has every shape point, up to 32,000 for India. | `CountryRouteVertexLimit` |
-| **Spoken instructions are not in the answer.** The engine's message has them, and our Go code drops them. | `VerbalPreTransitionInstruction` and others in `internal/nativevalhalla/enginepb/directions.pb.go`; not in `Maneuver` |
-| **Lanes, signs, speed limits and turn angles are not in the answer.** | The same two files |
+| Each turn has up to three texts for speech, since Phase 3. The engine writes them. | `SayAhead`, `SayNow` and `SayAfter` in `internal/routinggraph/route.go` |
+| **Lanes, signs, speed limits and turn angles are not in the answer.** | `Maneuver` in `internal/routinggraph/route.go` |
 | The written text is English: every request asks for `en-US`. | `directions.go`, `route.go`, `profile_candidate.go` |
 | A stop was only longitude and latitude. Since Phase 2 the first stop may also have a heading. | `RouteStop` in `internal/routinggraph/heading.go` |
 | The route engine works on 2 requests at a time. A third waits 250 ms, then gets "busy". A route under 50 km may take 4 s. | `CountryEngineSlots`, `SlotWait`, `directionsTimeout` |
@@ -72,7 +72,8 @@ Today the page asks for a position only after a press, and follows the device on
    - *Map tiles* are loaded for where you are, so the tile requests show the area you drive through. This is already so when Locate me follows you.
 5. **The tab stays private afterwards,** as after Locate me: the view is neither remembered nor shared.
 6. **No trip record.** No history, no analytics, no "improve the map" upload.
-7. **Speech uses only voices that run on the phone** (`localService`). Some browsers offer voices that send the text away, and street names tell where you are.
+7. **Speech uses only voices that the browser calls local** (`localService`), because street names tell where you are. On iPhone these are the system's own voices. **On Android this
+   is no proof:** Chrome calls every voice local, and the phone's speech engine may use an online voice. The words before the trip say so. This page sends the texts nowhere itself.
 
 The Locate and Help texts that say location is used "only when you choose Locate me" change with Phase 1.
 
@@ -89,11 +90,11 @@ the law, not the map. Set it up before you drive."* The driving view has few, la
 | D2 | A web page that must stay open, or a native iPhone and Android app? | **Decided: the web page first** (user, 26 December 2026) |
 | D3 | Offer Start to every visitor while India routing is marked as development? | **Decided: every visitor, labelled "Beta"**, with the safety words above (user, 26 December 2026) |
 | D4 | Phase 2: ask for a new route by itself, or only after a press? | **Decided: by itself** (user, 26 December 2026: "start phase 2, automatic rerouting"). At most once in 15 seconds, and a press after three failures, are this plan's defaults, not the user's words |
-| D5 | Spoken language | **English first.** Of the Indian languages the engine has only Hindi; Telugu, Tamil and Kannada would need our own texts |
+| D5 | Spoken language | **English first: this plan's default.** The user asked for the voice (26 December 2026) and named no language. Of the Indian languages the engine has only Hindi; Telugu, Tamil and Kannada would need our own texts |
 | D6 | Motorcycle and scooter | **Not in this plan.** Until plan RS14 checks which roads they may use, do not offer the car route as a two-wheeler route |
 | D7 | Who drives the test trips, and on which phone? | **You, or someone you name, with a passenger holding the phone.** Two short trips for each phase |
 
-D1 to D4 are decided. The others can wait for their phase.
+D1 to D4 are decided, and D5 has its default. The others can wait for their phase.
 
 ## Not in this plan
 
