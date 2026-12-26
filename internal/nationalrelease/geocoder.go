@@ -355,6 +355,25 @@ func (g *geocoder) Lookup(ctx context.Context, id, lang string) (discovery.Page,
 	return p, e
 }
 
+// lookupAll is the engine's cards of these OpenStreetMap ids; an id it does not hold is not among them.
+func (g *geocoder) lookupAll(ctx context.Context, ids []string, lang string) ([]discovery.Feature, error) {
+	asked := []string{}
+	for _, id := range ids {
+		parts := strings.Split(id, ":")
+		if len(parts) != 3 || parts[0] != "osm" || osmType[parts[1]] == "" {
+			return nil, errEngine
+		}
+		asked = append(asked, osmType[parts[1]]+parts[2])
+	}
+	var rows []place
+	if e := g.get(ctx, "/lookup", url.Values{"osm_ids": {strings.Join(asked, ",")}, "format": {"jsonv2"}, "addressdetails": {"1"},
+		"accept-language": {language(lang)}}, &rows); e != nil || len(rows) > len(ids) {
+		return nil, errEngine
+	}
+	p, e := g.page(rows, nil, 0, len(ids))
+	return p.Features, e
+}
+
 func (g *geocoder) Reverse(ctx context.Context, lon, lat float64, lang string) (discovery.Page, error) {
 	var row place
 	if e := g.get(ctx, "/reverse", url.Values{"lat": {coord(lat)}, "lon": {coord(lon)}, "format": {"jsonv2"}, "addressdetails": {"1"},

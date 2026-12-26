@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"strings"
 
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/suggest"
@@ -54,29 +55,68 @@ func (s *searchService) overturePlace(w http.ResponseWriter, id, lang string) {
 	reply(w, page)
 }
 
-// withOverture adds the index's Overture places to the engine's answer. They fill what the engine left free, and at
-// least overtureShare places; the engine comes first, and a place it already gave is not repeated.
-func (s *searchService) withOverture(ctx context.Context, page discovery.Page, text, lang string, bias *[2]float64, limit int) discovery.Page {
+// withIndex adds to the engine's answer the places of the index that it lacks: Overture places, and OpenStreetMap
+// places its search missed. They fill what the engine left free, and at least overtureShare places; the engine comes
+// first, a place it already gave is not repeated, and a home comes before a place that is only named after it.
+func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text, lang string, bias *[2]float64, limit int) discovery.Page {
 	if s.suggest == nil {
 		return page
 	}
 	languages, _ := discovery.Languages(language(lang))
-	places, e := s.suggest.Places(ctx, suggest.Query{Text: text, Bias: bias, Limit: limit, Languages: languages})
+	// More are asked for than are shown: the engine already has many of the OpenStreetMap ones.
+	places, e := s.suggest.Places(ctx, suggest.Query{Text: text, Bias: bias, Limit: min(2*limit, discovery.PageLimit), Languages: languages})
 	if e != nil {
-		log.Warn("search_overture_unavailable", "operation", "search", "stage", "overture", "error_kind", "index_unavailable")
+		log.Warn("search_index_unavailable", "operation", "search", "stage", "index", "error_kind", "index_unavailable")
 		return page
 	}
-	places = slices.DeleteFunc(places, func(p suggest.Place) bool {
-		name := suggest.Normalize(p.Label)
-		return slices.ContainsFunc(page.Features, func(f discovery.Feature) bool {
-			var at struct{ Coordinates [2]float64 }
-			return f.Name != nil && suggest.Normalize(*f.Name) == name && json.Unmarshal(f.Geometry, &at) == nil &&
-				haversine(at.Coordinates[0], at.Coordinates[1], p.Point[0], p.Point[1]) <= samePlaceM
-		})
-	})
-	page.Features = page.Features[:min(len(page.Features), limit-min(len(places), overtureShare, limit/2))]
-	for _, p := range places[:min(len(places), limit-len(page.Features))] {
-		page.Features = append(page.Features, overtureFeature(p))
+	missed := []string{}
+	for _, p := range places {
+		if strings.HasPrefix(p.ID, "osm:") && !slices.ContainsFunc(page.Features, func(f discovery.Feature) bool { return f.ID == p.ID }) {
+			missed = append(missed, p.ID)
+		}
 	}
+	// An OpenStreetMap place is shown as the engine's lookup gives it, which is also what opening it asks for.
+	cards := map[string]discovery.Feature{}
+	if len(missed) > 0 {
+		found, e := s.geocoder.lookupAll(ctx, missed, lang)
+		if e != nil {
+			log.Warn("search_index_lookup_unavailable", "operation", "search", "stage", "lookup", "error_kind", "engine_unavailable")
+		}
+		for _, f := range found {
+			cards[f.ID] = f
+		}
+	}
+	added := []discovery.Feature{}
+	for _, p := range places {
+		f, held := cards[p.ID]
+		if strings.HasPrefix(p.ID, "overture:") {
+			f, held = overtureFeature(p), true
+		}
+		name := suggest.Normalize(p.Label)
+		if !held || slices.ContainsFunc(page.Features, func(have discovery.Feature) bool {
+			at := item(have)
+			return have.Name != nil && (suggest.SameHome(at, p.Item) || suggest.Normalize(at.Label) == name && haversine(at.Point[0], at.Point[1], p.Point[0], p.Point[1]) <= samePlaceM)
+		}) {
+			continue
+		}
+		added = append(added, f)
+	}
+	page.Features = page.Features[:min(len(page.Features), limit-min(len(added), overtureShare, limit/2))]
+	page.Features = append(page.Features, added[:min(len(added), limit-len(page.Features))]...)
+	suggest.HomesFirst(page.Features, item, text)
 	return page
+}
+
+// item is what the ordering rules of the index read of a result.
+func item(f discovery.Feature) suggest.Item {
+	var at struct{ Coordinates [2]float64 }
+	_ = json.Unmarshal(f.Geometry, &at)
+	out := suggest.Item{ID: f.ID, Point: at.Coordinates}
+	if f.Name != nil {
+		out.Label = *f.Name
+	}
+	if f.Category != nil {
+		out.Category = *f.Category
+	}
+	return out
 }

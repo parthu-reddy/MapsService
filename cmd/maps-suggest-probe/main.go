@@ -1,6 +1,7 @@
 // Command maps-suggest-probe asks a built type-ahead index many queries at once, for measuring what it finds
 // (scripts/national/suggest_quality.py). Each input line is {"id","q","lon","lat"}; each output line is the id and the
-// suggestions, as the page would be given them.
+// suggestions, as the page would be given them. With -search it gives instead what the full search takes from the
+// index, which it then merges with the engine's answer.
 package main
 
 import (
@@ -31,7 +32,7 @@ type answer struct {
 	Error string         `json:"error,omitempty"`
 }
 
-func run(directory string, in io.Reader, out io.Writer) error {
+func run(directory string, search bool, in io.Reader, out io.Writer) error {
 	raw, e := os.ReadFile(filepath.Join(directory, suggest.ManifestFile))
 	if e != nil {
 		return e
@@ -53,8 +54,17 @@ func run(directory string, in io.Reader, out io.Writer) error {
 		}
 		// The page asks for 8 and sends the map's centre rounded to one decimal.
 		a := answer{ID: q.ID}
-		items, e := index.Suggest(ctx, suggest.Query{Text: q.Q, Limit: 8, Bias: &[2]float64{q.Lon, q.Lat}, Languages: []string{"en"}}, nil)
-		if a.Items = items; e != nil {
+		query := suggest.Query{Text: q.Q, Limit: 8, Bias: &[2]float64{q.Lon, q.Lat}, Languages: []string{"en"}}
+		if search {
+			var places []suggest.Place
+			places, e = index.Places(ctx, query)
+			for _, p := range places {
+				a.Items = append(a.Items, p.Item)
+			}
+		} else {
+			a.Items, e = index.Suggest(ctx, query, nil)
+		}
+		if e != nil {
 			a.Error = e.Error()
 		}
 		if e := w.Encode(a); e != nil {
@@ -64,11 +74,13 @@ func run(directory string, in io.Reader, out io.Writer) error {
 }
 
 func main() {
-	if len(os.Args) != 2 || !filepath.IsAbs(os.Args[1]) {
-		fmt.Fprintln(os.Stderr, "usage: maps-suggest-probe INDEX_DIRECTORY < questions.ndjson > answers.ndjson")
+	search := len(os.Args) == 3 && os.Args[1] == "-search"
+	directory := os.Args[len(os.Args)-1]
+	if len(os.Args) != 2 && !search || !filepath.IsAbs(directory) {
+		fmt.Fprintln(os.Stderr, "usage: maps-suggest-probe [-search] INDEX_DIRECTORY < questions.ndjson > answers.ndjson")
 		os.Exit(2)
 	}
-	if e := run(filepath.Clean(os.Args[1]), os.Stdin, os.Stdout); e != nil {
+	if e := run(filepath.Clean(directory), search, os.Stdin, os.Stdout); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)
 	}

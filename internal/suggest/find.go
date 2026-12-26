@@ -1,6 +1,7 @@
 package suggest
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"slices"
@@ -25,18 +26,19 @@ type hit struct {
 
 // picked collects the hits of one answer, best first.
 type picked struct {
-	v       view
-	q       Query
-	limit   int
-	places  bool // Overture places only
-	hits    []hit
-	already map[uint32]bool
+	v         view
+	q         Query
+	limit     int
+	noStreets bool // a street is mapped in many pieces, which the search engine groups and the index does not
+	hits      []hit
+	already   map[uint32]bool
 }
 
 // find answers a typed text: first the rows whose name starts with it, then, where that leaves room, those whose
-// name is its first words and whose place its other words name ("dream acres panathur").
-func (v view) find(ctx context.Context, text []byte, q Query, limit int, places bool) ([]hit, error) {
-	p := &picked{v: v, q: q, limit: limit, places: places, already: map[uint32]bool{}}
+// name is its first words and whose place its other words name ("dream acres panathur"). A home comes before a place
+// that is only named after it.
+func (v view) find(ctx context.Context, text []byte, q Query, limit int, noStreets bool) ([]hit, error) {
+	p := &picked{v: v, q: q, limit: limit, noStreets: noStreets, already: map[uint32]bool{}}
 	ranked, e := v.matches(ctx, text, q.Bias)
 	if e != nil {
 		return nil, e
@@ -71,8 +73,83 @@ func (v view) find(ctx context.Context, text []byte, q Query, limit int, places 
 		}); e != nil {
 			return nil, e
 		}
+		if e := p.holders(ranked[:min(len(ranked), named)], name, p.hits[before:]); e != nil {
+			return nil, e
+		}
 	}
-	return p.hits, ctx.Err()
+	HomesFirst(p.hits, hit.item, string(text))
+	return p.hits[:min(len(p.hits), limit)], ctx.Err()
+}
+
+// holders adds the home of the typed name in which a found place lies, also where the home's own point is just too
+// far from the typed place. It may take one row more than asked for, which the caller cuts off after ordering.
+func (p *picked) holders(ranked []scored, name string, found []hit) error {
+	inside := []Item{}
+	for _, h := range found {
+		if h.name != name && strings.Contains(" "+h.name+" ", " "+name+" ") {
+			inside = append(inside, h.item())
+		}
+	}
+	if len(inside) == 0 {
+		return nil
+	}
+	limit, failed := p.limit, error(nil)
+	p.limit = max(p.limit, len(p.hits)+1)
+	e := p.take(ranked, func(s *scored) bool {
+		if !home(s.category) {
+			return false
+		}
+		label, e := s.label(p.q.Languages)
+		if e != nil {
+			failed = e
+			return false
+		}
+		candidate := Item{Label: label, Category: string(s.category), Point: [2]float64{s.lon, s.lat}}
+		return Normalize(label) == name && slices.ContainsFunc(inside, func(o Item) bool { return namedAfter(candidate, o, nil) })
+	})
+	p.limit = limit
+	return cmp.Or(e, failed)
+}
+
+func (h hit) item() Item {
+	return Item{Label: h.label, Category: string(h.category), Point: [2]float64{h.lon, h.lat}}
+}
+
+// HomesFirst moves a home whose whole name was typed, at the start, before the first place that is only named after it
+// ("Roast | My Home Bhooja" stands in "My Home Bhooja"), unless the further words ask for that place.
+func HomesFirst[T any](list []T, item func(T) Item, typed string) {
+	typed = Normalize(typed)
+	for i := 1; i < len(list); i++ {
+		h := item(list[i])
+		name := Normalize(h.Label)
+		if !home([]byte(h.Category)) || !strings.HasPrefix(typed+" ", name+" ") {
+			continue
+		}
+		further := strings.Fields(typed[min(len(name), len(typed)):])
+		if at := slices.IndexFunc(list[:i], func(o T) bool { return namedAfter(h, item(o), further) }); at >= 0 {
+			moved := list[i]
+			copy(list[at+1:i+1], list[at:i])
+			list[at] = moved
+		}
+	}
+}
+
+// namedAfter reports that other stands at the home and carries its name among more words, none of which was typed.
+func namedAfter(h, other Item, typed []string) bool {
+	name, longer := " "+Normalize(h.Label)+" ", " "+Normalize(other.Label)+" "
+	if name == longer || !strings.Contains(longer, name) || distanceKM(h.Point, other.Point) > sameHomeKM {
+		return false
+	}
+	more := strings.Fields(strings.Replace(longer, name, " ", 1))
+	return !slices.ContainsFunc(typed, func(w string) bool {
+		return slices.ContainsFunc(more, func(have string) bool { return strings.HasPrefix(have, w) })
+	})
+}
+
+// SameHome says that two results are one home mapped twice under one name.
+func SameHome(a, b Item) bool {
+	return Normalize(a.Label) == Normalize(b.Label) && home([]byte(a.Category)) && home([]byte(b.Category)) &&
+		distanceKM(a.Point, b.Point) <= sameHomeKM
 }
 
 // best sorts rows by score; the row number makes equal scores repeatable.
@@ -97,7 +174,7 @@ func (p *picked) take(ranked []scored, pass func(*scored) bool) error {
 		slices.SortFunc(tied, func(a, b scored) int { return cmp.Or(a.rank.compare(b.rank), cmp.Compare(a.row, b.row)) })
 		for i := range tied {
 			s := &tied[i]
-			if len(p.hits) == p.limit || p.already[s.row] || p.places && s.rank.id.kind != overture || pass != nil && !pass(s) {
+			if len(p.hits) >= p.limit || p.already[s.row] || p.noStreets && bytes.HasPrefix(s.category, []byte("highway:")) || pass != nil && !pass(s) {
 				continue
 			}
 			label, e := s.label(p.q.Languages)
@@ -133,11 +210,17 @@ func (h hit) repeats(other hit) bool {
 		distanceKM([2]float64{h.lon, h.lat}, [2]float64{other.lon, other.lat}) <= sameHomeKM
 }
 
+// spelled gives the one spelling of words that addresses and typing write in two ways.
+var spelled = map[string]string{"rd": "road", "bangalore": "bengaluru"}
+
 // said reports whether each typed word starts a word of the row's second line.
 func said(typed []string, secondary string) bool {
 	words := strings.Fields(Normalize(secondary))
 	return !slices.ContainsFunc(typed, func(w string) bool {
-		return !slices.ContainsFunc(words, func(have string) bool { return strings.HasPrefix(have, w) })
+		return !slices.ContainsFunc(words, func(have string) bool {
+			return strings.HasPrefix(have, w) || spelled[w] != "" && spelled[w] == cmp.Or(spelled[have], have) ||
+				spelled[have] != "" && spelled[have] == w
+		})
 	})
 }
 
