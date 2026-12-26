@@ -500,7 +500,8 @@ func (x *Index) Place(id string, languages []string) (Place, bool, error) {
 	return p, e == nil, e
 }
 
-// Places returns the Overture places a whole search finds, best first.
+// Places returns the places a whole search finds, best first: Overture places with all that is known about them, and
+// OpenStreetMap places, whose cards the search engine holds. Streets are left to the engine.
 func (x *Index) Places(ctx context.Context, q Query) ([]Place, error) {
 	text := Normalize(q.Text)
 	if text == "" || len(text) > MaxQueryBytes || q.Limit < 1 {
@@ -520,9 +521,11 @@ func (x *Index) Places(ctx context.Context, q Query) ([]Place, error) {
 	}
 	out := []Place{}
 	for _, h := range found {
-		p, e := x.view.place(&h.scored, q.Languages)
-		if e != nil {
-			return nil, e
+		p := Place{Item: Item{Kind: "place", ID: h.rank.id.String(), Label: h.label, Secondary: string(h.secondary), Category: string(h.category), Point: [2]float64{h.lon, h.lat}}}
+		if h.rank.id.kind == overture {
+			if p, e = x.view.place(&h.scored, q.Languages); e != nil {
+				return nil, e
+			}
 		}
 		out = append(out, p)
 	}

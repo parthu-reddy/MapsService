@@ -73,6 +73,42 @@ Time per type-ahead query, measured on this Mac: made-up multi-word queries, the
 - Some repeated rows remain (shops listed twice by Overture, other pairs); finer categories are only in the original
   Overture parquet on the archive drive.
 
+## The full search and homes inside their societies (26 December 2026, not yet live)
+
+**Gap.** The full search added only Overture places from the index; OpenStreetMap ones were left to Nominatim, which often
+finds nothing for a name with a locality. Live at 78.4, 17.4, "Jayabheri Orange County Gachibowli" gave only the club
+house gym, and both searches gave only a cafe for "My Home Bhooja Gachibowli".
+
+**Change.** No data, index or web change.
+
+- The full search also takes the index's OpenStreetMap places that the engine's answer lacks. Their cards come from one
+  extra engine `/lookup`, the same call that opening them makes, so source and attribution stay the engine's. An id the
+  engine does not hold is left out; if the lookup fails, the answer is the engine's and Overture's. Streets
+  (`highway:*`) are left to the engine. The share of a full page is unchanged: at most five of ten.
+- A home whose whole name was typed comes before a place that is only named after it and stands within 600 m, in both
+  searches, unless the further words ask for that place.
+- Where a locality finds such a place, the home it is in comes with it, even when the home's own point is just past 3 km
+  (My Home Bhooja is 3.04 km from the Gachibowli point, the cafe 2.93 km).
+- `Rd` and `Road`, `Bangalore` and `Bengaluru`, match each other in the address line.
+
+**Measured**, same index and sample, first 5 of 8. "Index part" is what the full search takes from the index
+(`maps-suggest-probe -search`); the engine's own results are not in it, so these rows are not what the site shows.
+
+| What was typed | n | type-ahead before | after | index part before | after |
+| --- | --- | --- | --- | --- | --- |
+| Homes from the sources, full name | 200 | 197 | 197 | 43 | 197 |
+| Shops from the sources, full name | 100 | 91 | 91 | 70 | 91 |
+| Well-known societies, name | 91 | 86 | 86 | 80 | 86 |
+| the same, name and locality | 91 | 71 | 73 | 66 | 73 |
+
+No sample query got worse in the type-ahead. 80 made-up four-word queries: median about 1 ms, slowest 21 ms, before and
+after. Ten OpenStreetMap ids were opened on the live site (read only); the engine had a card for all ten.
+
+**Not measured:** the merged full search itself (no local Nominatim); the time of the extra lookup on the server.
+
+**Left:** a locality typed before the name; a road or a place more than 3 km off as the locality (17 of 91 still fail);
+a suburb that the engine holds as a boundary and the index as a node may appear twice if their points are far apart.
+
 ## To repeat
 
 ```bash
@@ -80,6 +116,8 @@ python3 scripts/national/suggest_quality.py questions execution/maps-priority/pl
 go run ./cmd/maps-suggest-probe "$PWD/.tools/suggest/india-20261223" < questions.ndjson > answers.ndjson
 python3 scripts/national/suggest_quality.py score execution/maps-priority/place-search/sample.ndjson answers.ndjson
 ```
+
+With `-search` before the index directory, the probe gives the index part of the full search instead.
 
 `sample.ndjson` holds names and points from OpenStreetMap (ODbL, © OpenStreetMap contributors) and Overture Maps.
 
