@@ -50,9 +50,7 @@ func sourceAvoidRequest(points []Point, opt ProfileOptions) ([]byte, error) {
 		kind = enginepb.Costing_pedestrian
 	}
 	options := &enginepb.Options{Action: enginepb.Options_route, Format: enginepb.Options_json, Units: enginepb.Options_kilometers, CostingType: kind, Costings: map[int32]*enginepb.Costing{int32(kind): {Type: kind, HasOptions: &enginepb.Costing_Options_{Options: cost}}}, HasLanguage: &enginepb.Options_Language{Language: "en-US"}, HasShapeFormat: &enginepb.Options_ShapeFormat{ShapeFormat: enginepb.ShapeFormat_polyline6}, HasAlternates: &enginepb.Options_Alternates{Alternates: 0}}
-	for _, p := range points {
-		options.Locations = append(options.Locations, controlledLocation(p))
-	}
+	options.Locations = engineStops(points, opt.Heading)
 	return marshalControlled(options, MetadataLimit)
 }
 func deniedEdgeID(edge ProfileEdge) uint64 { id, _ := strconv.ParseUint(edge.ID, 10, 64); return id }

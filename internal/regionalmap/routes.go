@@ -37,15 +37,15 @@ func (s *server) route(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var q struct {
-		RoutingScope   string                `json:"routing_scope,omitempty"`
-		Locations      []routinggraph.Point  `json:"locations"`
-		Profile        string                `json:"profile"`
-		Graph          string                `json:"graph_release"`
-		Coverage       string                `json:"coverage_snapshot"`
-		Gate           string                `json:"profile_gate"`
-		ExcludeFerries bool                  `json:"exclude_ferries"`
-		Alternatives   *bool                 `json:"alternatives,omitempty"`
-		Vehicle        *routinggraph.Vehicle `json:"vehicle,omitempty"`
+		RoutingScope   string                   `json:"routing_scope,omitempty"`
+		Locations      []routinggraph.RouteStop `json:"locations"`
+		Profile        string                   `json:"profile"`
+		Graph          string                   `json:"graph_release"`
+		Coverage       string                   `json:"coverage_snapshot"`
+		Gate           string                   `json:"profile_gate"`
+		ExcludeFerries bool                     `json:"exclude_ferries"`
+		Alternatives   *bool                    `json:"alternatives,omitempty"`
+		Vehicle        *routinggraph.Vehicle    `json:"vehicle,omitempty"`
 	}
 	if !httpapi.DecodeObjectLimit(w, r, &q, 16384) {
 		return
@@ -62,17 +62,22 @@ func (s *server) route(w http.ResponseWriter, r *http.Request) {
 		issue(w, 400, "MALFORMED_REQUEST")
 		return
 	}
+	points, heading, e := routinggraph.RouteStops(q.Locations)
+	if e != nil {
+		issue(w, 400, "MALFORMED_REQUEST")
+		return
+	}
 	if q.Graph != graph || q.Coverage != coverage || q.Gate != gate {
 		issue(w, 409, "RELEASE_MISMATCH")
 		return
 	}
-	for _, p := range q.Locations {
+	for _, p := range points {
 		if !s.routingInside(p) {
 			issue(w, 422, "OUT_OF_COVERAGE")
 			return
 		}
 	}
-	rs, e := s.graph.Directions(r.Context(), q.Locations, routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries})
+	rs, e := s.graph.Directions(r.Context(), points, routinggraph.ProfileOptions{Heading: heading, Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries})
 	if e != nil {
 		code, status := "GRAPH_UNAVAILABLE", 503
 		for _, v := range []struct {

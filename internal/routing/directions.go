@@ -186,7 +186,7 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 			return
 		}
 
-		options := routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries}
+		options := routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries, Heading: q.Heading}
 		profileRelease, e := options.Release(profiles.Graph())
 		if e != nil {
 			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Truck requires four finite named SI dimensions within bounds; other modes cannot supply a vehicle.")

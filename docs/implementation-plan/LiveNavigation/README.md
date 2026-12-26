@@ -1,6 +1,6 @@
 # Live navigation after directions
 
-Written 26 December 2026. **Phase 1 is live since 26 December 2026, 18:17 IST (`b98e890eb`), marked Beta.** It has not been tried on a real phone or a real trip. Phases 2 to 4 are a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
+Written 26 December 2026. **Phase 1 is live since 26 December 2026, 18:17 IST (`b98e890eb`), marked Beta.** It has not been tried on a real phone or a real trip. **Phase 2 is built and not shipped.** Phases 3 and 4 are a plan only. Pictures: [mockup.html](mockup.html) (open it in a browser).
 
 **Goal.** After getting directions, a clear **Start** button opens a driving view: the next turn in large type, the map turned the way you
 are going, the time left, spoken turns, and a new route when you leave the old one.
@@ -13,7 +13,7 @@ removes it. The page can only keep the screen on, say so before the trip, and re
 
 | Phase | What you can do after it | Server change |
 | --- | --- | --- |
-| [1 Start and follow](Phase1_StartAndFollow/plan.md) | Start a car trip between two places, follow it by eye, see when you leave the route and press for a new one | None |
+| [1 Start and follow](Phase1_StartAndFollow/plan.md) | Start a car trip between two places, follow it by eye, see when you leave the route | None |
 | [2 Off route and new route](Phase2_OffRouteAndNewRoute/plan.md) | Get a new route by itself, in the direction you are driving | The first stop may carry a heading |
 | [3 Voice](Phase3_Voice/plan.md) | Hear the turns, and mute them | Three spoken texts for each turn |
 | [4 Stops, walking and comfort](Phase4_StopsWalkingAndComfort/plan.md) | Trips with several stops, on foot or by bicycle, through tunnels, in landscape, with measured battery use | None |
@@ -29,10 +29,10 @@ Phase 1 is useful alone and can ship alone. Phases 2 and 3 each need Phase 1 and
 | **Spoken instructions are not in the answer.** The engine's message has them, and our Go code drops them. | `VerbalPreTransitionInstruction` and others in `internal/nativevalhalla/enginepb/directions.pb.go`; not in `Maneuver` |
 | **Lanes, signs, speed limits and turn angles are not in the answer.** | The same two files |
 | The written text is English: every request asks for `en-US`. | `directions.go`, `route.go`, `profile_candidate.go` |
-| A stop is only longitude and latitude, and an unknown field is refused. So a new route cannot say which way the car is going. | `Point` in `bundle.go`; `DisallowUnknownFields` |
+| A stop was only longitude and latitude. Since Phase 2 the first stop may also have a heading. | `RouteStop` in `internal/routinggraph/heading.go` |
 | The route engine works on 2 requests at a time. A third waits 250 ms, then gets "busy". A route under 50 km may take 4 s. | `CountryEngineSlots`, `SlotWait`, `directionsTimeout` |
 | One route took 58 ms (median) and 740 ms (p95) at the engine, measured on 8 pairs. Our own checks of the route come on top. | LiquidGlassMapsUX Phase 6 checklist, P6.2 |
-| One visitor may ask for 60 routes a minute. | `HeavyPolicy` in `internal/edge/heavy.go` |
+| The gateway counts requests for directions by the visitor's network address. | `MapsGatewayFilter` in ApiGateway |
 | Times come from a fixed model. There is no live traffic, and the answer says so. | `eta_model: static_model`, `live_traffic: false` |
 | India routing is marked as development: legal and geographic checks are not complete. | The text in `DirectionsLevel.tsx`; `production_admitted: false` |
 | Motorcycle and scooter are not offered. A separate, deferred plan (RS14) holds them. | `routes.go`; `research-report-supplemental-plan/03_RoutingExtensions/Phase14…` |
@@ -67,8 +67,8 @@ Today the page asks for a position only after a press, and follows the device on
 3. **Positions stay in the page's memory.** Only the latest few are kept. Never in the address, browser history, storage, logs, errors or a shared link.
    A reload therefore ends the trip.
 4. **Two things do reach the server, and the page says so before the first trip.**
-   - *A new route* sends one position, and from Phase 2 the direction, as its first stop. That is what choosing "Your location" does today. The route
-     engine's own log line holds counts and causes, no coordinates. **Phase 2 must check every other log on the way.**
+   - *A new route* sends one position and the direction, as its first stop. From Phase 2 this happens **without a press**, and the words before the trip say so.
+     They are shown again to everyone who read the old ones. No log on the way holds a position (Phase 2 plan, "The logs on the way").
    - *Map tiles* are loaded for where you are, so the tile requests show the area you drive through. This is already so when Locate me follows you.
 5. **The tab stays private afterwards,** as after Locate me: the view is neither remembered nor shared.
 6. **No trip record.** No history, no analytics, no "improve the map" upload.
@@ -88,12 +88,12 @@ the law, not the map. Set it up before you drive."* The driving view has few, la
 | D1 | May the page read your position continuously during a trip you started, under the rules above? | **Decided: yes, during a trip** (user, 26 December 2026) |
 | D2 | A web page that must stay open, or a native iPhone and Android app? | **Decided: the web page first** (user, 26 December 2026) |
 | D3 | Offer Start to every visitor while India routing is marked as development? | **Decided: every visitor, labelled "Beta"**, with the safety words above (user, 26 December 2026) |
-| D4 | Phase 2: ask for a new route by itself, or only after a press? | **By itself,** at most once in 15 seconds, and with a press after three failures |
+| D4 | Phase 2: ask for a new route by itself, or only after a press? | **Decided: by itself** (user, 26 December 2026: "start phase 2, automatic rerouting"). At most once in 15 seconds, and a press after three failures, are this plan's defaults, not the user's words |
 | D5 | Spoken language | **English first.** Of the Indian languages the engine has only Hindi; Telugu, Tamil and Kannada would need our own texts |
 | D6 | Motorcycle and scooter | **Not in this plan.** Until plan RS14 checks which roads they may use, do not offer the car route as a two-wheeler route |
 | D7 | Who drives the test trips, and on which phone? | **You, or someone you name, with a passenger holding the phone.** Two short trips for each phase |
 
-D1, D2 and D3 are decided. The others can wait for their phase.
+D1 to D4 are decided. The others can wait for their phase.
 
 ## Not in this plan
 

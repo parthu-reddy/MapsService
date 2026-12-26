@@ -403,5 +403,473 @@
   "needs": [
    "apps/web/node_modules"
   ]
+ },
+ {
+  "name": "new-route-asked-at-once",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "sure:4000",
+  "new": "sure:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "it waits four seconds after leaving",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-from-a-poor-position",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "good:50",
+  "new": "good:100",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "nothing is asked while standing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-while-standing",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "moving:2,moved:30",
+  "new": "moving:0,moved:30",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "nothing is asked while standing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-for-a-wandering-position",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "moving:2,moved:30",
+  "new": "moving:2,moved:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a device without a speed has to have moved",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-while-hidden",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": " if(phase==='paused')return r.off||r.state==='asking'?{...dropped(r),off:null}:r;\n",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a hidden page and a lost connection take the request back",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-without-a-connection",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": " if(!online)return dropped(next);\n",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a hidden page and a lost connection take the request back",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "no-wait-after-busy",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "waits:[15000,30000]",
+  "new": "waits:[0,0]",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a service that is always busy",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "never-gives-up",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "failures>REROUTE.waits.length;",
+  "new": "failures>99;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a service that is always busy",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "wish-of-the-service-ignored",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "after*1000)",
+  "new": "0)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "the time that the service wants to be left alone is kept",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "no-wait-after-an-answer",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "asked:now,wait:REROUTE.every,",
+  "new": "asked:now,wait:0,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a driver who ignores every new route",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "late-answer-taken",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "&&awayFrom(track,trip.place.point,REROUTE.start)<=REROUTE.near",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "an answer for a place that the car has left is dropped",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "answer-taken-back-on-the-route",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "{...newReroute(),id:r.id,asked:r.asked",
+  "new": "{...newReroute(),state:r.state,id:r.id,asked:r.asked",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "back on the old route before the answer",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "direction-never-left-out",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "plain:DIRECTED.includes(code)",
+  "new": "plain:false",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "asked again without it",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "direction-of-a-slow-car",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "directed:3",
+  "new": "directed:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a slow car sends its place without a direction",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "direction-of-360",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "Math.round(place.bearing)%360",
+  "new": "Math.round(place.bearing)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "whole degrees under 360",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "asks-an-old-map-version-again",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "next.reload||next.asked",
+  "new": "next.asked",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "after a new map version nothing more is asked",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "asks-beside-its-start",
+  "file": "apps/web/src/navigate/reroute.ts",
+  "old": "(trip.joined||place.away>REROUTE.beside)",
+  "new": "true",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/reroute.test.mjs"
+  ],
+  "expect": "a trip that begins beside its route",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "request-lives-after-the-end",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "  request.current?.abort();request.current=null;\n",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "take the request back, and its answer changes nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "answer-after-the-end-is-used",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "renewing.current.state==='asking'&&renewing.current.id===id;",
+  "new": "true;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "take the request back, and its answer changes nothing",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "request-without-a-limit",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "setTimeout(()=>mine.abort(),REROUTE.limit)",
+  "new": "0 as never",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a request that takes too long is given up",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "place-in-the-failure-line",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "log('new_route',code.toLowerCase(),null)",
+  "new": "log('new_route',code.toLowerCase()+from,null)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-privacy.test.mjs"
+  ],
+  "expect": "a whole trip leaves no digit",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-loses-its-direction",
+  "file": "apps/web/src/map/directions.ts",
+  "old": "...(heading===null?{}:{heading})",
+  "new": "...{}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/directions.test.mjs"
+  ],
+  "expect": "a new route is asked for from the car",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-loses-its-stops",
+  "file": "apps/web/src/map/directions.ts",
+  "old": "...q.locations.slice(1)]",
+  "new": "q.locations[0]]",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/directions.test.mjs"
+  ],
+  "expect": "a new route is asked for from the car",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "seconds-of-the-service-lost",
+  "file": "apps/web/src/map/directions.ts",
+  "old": "error.code,error.after)",
+  "new": "error.code)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/directions.test.mjs"
+  ],
+  "expect": "a refusal keeps its code and the seconds",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "heading-lost-on-the-json-path",
+  "file": "internal/routinggraph/heading.go",
+  "old": "\t\tout[0][\"heading\"] = *heading\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routinggraph"
+  ],
+  "expect": "TestEverySearchHasTheHeadingAtTheFirstStopOnly"
+ },
+ {
+  "name": "heading-lost-on-the-avoided-roads-path",
+  "file": "internal/routinggraph/source_avoid.go",
+  "old": "engineStops(points, opt.Heading)",
+  "new": "engineStops(points, nil)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routinggraph"
+  ],
+  "expect": "TestEverySearchHasTheHeadingAtTheFirstStopOnly"
+ },
+ {
+  "name": "avoided-roads-shared-between-headings",
+  "file": "internal/routinggraph/source_avoid_memo.go",
+  "old": "points, opt.Heading, opt.Profile",
+  "new": "points, nil, opt.Profile",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routinggraph"
+  ],
+  "expect": "TestTwoHeadingsDoNotShareAvoidedRoads"
+ },
+ {
+  "name": "heading-of-360-accepted",
+  "file": "internal/routinggraph/heading.go",
+  "old": "*heading < 360",
+  "new": "*heading < 361",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routinggraph"
+  ],
+  "expect": "TestAHeadingIsWholeDegreesAtTheFirstStop"
+ },
+ {
+  "name": "heading-on-a-later-stop-accepted",
+  "file": "internal/routinggraph/heading.go",
+  "old": "if i > 0 && stop.Heading != nil || !validHeading(stop.Heading) {",
+  "new": "if !validHeading(stop.Heading) {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/nationalrelease"
+  ],
+  "expect": "TestDirectionsAlternativesRequest"
+ },
+ {
+  "name": "heading-lost-at-the-candidate-service",
+  "file": "internal/routing/profile_candidate.go",
+  "old": "\tif fields[\"locations\"], q.Heading, err =",
+  "new": "\tif fields[\"locations\"], _, err =",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/routing"
+  ],
+  "expect": "TestTheHeadingIsTakenFromTheFirstStopOnly"
+ },
+ {
+  "name": "found-route-still-looked-for",
+  "file": "apps/web/src/navigate/useTrip.ts",
+  "old": "renewing.current=next;setReroute(next);",
+  "new": "renewing.current=next;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a new route that begins across the way of the car",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "new-route-needs-the-direction",
+  "file": "apps/web/src/navigate/trip.ts",
+  "old": "heading:null,speed:null,time:old.time",
+  "new": "heading:old.bearing,speed:trip.speed,time:old.time",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/trip-device.test.mjs"
+  ],
+  "expect": "a new route that begins across the way of the car",
+  "needs": [
+   "apps/web/node_modules"
+  ]
  }
 ]

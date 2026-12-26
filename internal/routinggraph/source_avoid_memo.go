@@ -17,18 +17,19 @@ type avoidState struct {
 }
 
 // avoidKey names everything that decides a country request's native searches:
-// the graph, the exact points, the profile and its vehicle, ferry exclusion and
+// the graph, the exact points, the heading at the first, the profile and its vehicle, ferry exclusion and
 // whether the first search asked for alternatives. Requests with accepted
 // routing controls are never remembered (sourceAvoidRequest refuses them).
 func avoidKey(graph string, points []Point, opt ProfileOptions, alternatives bool) string {
 	raw, _ := json.Marshal(struct {
 		Graph          string   `json:"graph"`
 		Points         []Point  `json:"points"`
+		Heading        *int     `json:"heading"`
 		Profile        string   `json:"profile"`
 		Vehicle        *Vehicle `json:"vehicle"`
 		ExcludeFerries bool     `json:"exclude_ferries"`
 		Alternatives   bool     `json:"alternatives"`
-	}{graph, points, opt.Profile, opt.Vehicle, opt.ExcludeFerries, alternatives})
+	}{graph, points, opt.Heading, opt.Profile, opt.Vehicle, opt.ExcludeFerries, alternatives})
 	sum := sha256.Sum256(raw)
 	return string(sum[:])
 }

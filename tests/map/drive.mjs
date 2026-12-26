@@ -46,3 +46,31 @@ export function drive(route,{seed=1,noise=0,speeds=()=>10,stops=[],from=0,to=Inf
   east=keep*east+fresh*normal()*spread;north=keep*north+fresh*normal()*spread;time+=1000;
  }
 }
+/** Drives `steps` with the page's own trip and its rules for a new route, and a made-up service. `serve(request)` answers `{ms,route}` or
+ * `{ms,code,after}`; `more(i)` gives a step's `{online,hidden,press}`. Gives every request with when it went out and what became of it, and the trip after each step. */
+export async function driveWithRoutes(track,steps,serve=()=>({ms:800,code:'NO_ROUTE'}),more=()=>({})){
+ const TRIP='../../apps/web/src/navigate/trip.ts',REROUTE='../../apps/web/src/navigate/reroute.ts';
+ const [{newTrip,step},{answered,failed,newReroute,pressAgain,stillThere,watchTrip}]=await Promise.all([import(TRIP),import(REROUTE)]);
+ let trip=newTrip(track,steps[0].reading.time),state=newReroute(),coming=null;const requests=[],trips=[],states=[];
+ const follow=(next,now,online)=>{
+  const id=state.id;state=watchTrip(next,trip,now,online);
+  if(coming&&(state.state!=='asking'||state.id!==coming.request.id)){coming.request.became??='taken back';coming=null;}
+  if(state.state!=='asking'||state.id===id)return;
+  const request={id:state.id,at:now,from:state.last,heading:state.heading};requests.push(request);
+  const answer=serve(request,requests.length);coming={request,answer,due:now+answer.ms};
+ };
+ steps.forEach(({reading},i)=>{
+  const now=reading.time,{online=true,hidden=false,press=false}=more(i);
+  if(coming&&online&&now>=coming.due){
+   const {request,answer}=coming,route=answer.route&&trackOf(answer.route);coming=null;
+   if(!route){request.became=answer.code;follow(failed(state,answer.code,answer.after),now,online);}
+   else if(stillThere(trip,route)){request.became='taken';trip=step(trip,{type:'route',track:route,now});follow(answered(state,true),now,online);}
+   else{request.became='too late';follow(answered(state,false),now,online);}
+  }
+  if(hidden!==trip.hidden)trip=step(trip,{type:hidden?'hidden':'shown',now});
+  if(press)follow(pressAgain(state),now,online);
+  trip=step(trip,{type:'tick',now});if(!hidden)trip=step(trip,{type:'reading',reading,now});
+  follow(state,now,online);trips.push(trip);states.push(state);
+ });
+ return {requests,trips,states,trip,state};
+}

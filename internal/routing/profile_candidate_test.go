@@ -24,6 +24,20 @@ func TestProfileRequestStrictTypedControls(t *testing.T) {
 		t.Fatal(q)
 	}
 }
+func TestTheHeadingIsTakenFromTheFirstStopOnly(t *testing.T) {
+	stops := `{"locations":[{"lon":77.592,"lat":12.97A},{"lon":77.608,"lat":12.97B}],"profile":"car"}`
+	for _, c := range []struct {
+		first, second string
+		heading       int
+		ok            bool
+	}{{"", "", -1, true}, {`,"heading":0`, "", 0, true}, {`,"heading":359`, "", 359, true}, {`,"heading":360`, "", 0, false}, {`,"heading":12.5`, "", 0, false}, {`,"heading":null`, "", 0, false}, {"", `,"heading":90`, 0, false}, {`,"speed":3`, "", 0, false}} {
+		var q ProfileCandidateRequest
+		e := json.Unmarshal([]byte(strings.Replace(strings.Replace(stops, "A", c.first, 1), "B", c.second, 1)), &q)
+		if (e == nil) != c.ok || c.ok && (len(q.Locations) != 2 || (q.Heading == nil) != (c.heading < 0) || q.Heading != nil && *q.Heading != c.heading) {
+			t.Fatal(c, e, q.Heading)
+		}
+	}
+}
 func TestProfileCapabilitiesFailClosedWithoutCertificate(t *testing.T) {
 	var logs bytes.Buffer
 	h := httpapi.NewTelemetry("routing", &logs).Wrap(ProfileCandidateHandler(nil, nil, nil))

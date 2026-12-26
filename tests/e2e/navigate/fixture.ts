@@ -6,9 +6,9 @@ import {bengaluru} from '../../map/drive.mjs';
 
 // The product's own types come with code that needs Vite, so only what is used here is named.
 type Maneuver={type:string;street_names:string[];instruction:string;begin_shape_index:number;end_shape_index:number;distance_m:number;duration_s:number};
-type Stop={lon:number;lat:number};
+type Stop={lon:number;lat:number;heading?:number};
 type Direction={id:string;graph_release:string;requested_locations:Stop[];summary:{via:string[]};edge_walks:object[][];distance_m:number;duration_s:number;maneuver_modes:object[][];legs:{index:number;coordinates:[number,number][];distance_m:number;duration_s:number;maneuvers:Maneuver[]}[]};
-type RouteRequest={locations:Stop[]};
+type RouteRequest={locations:Stop[];alternatives:boolean};
 
 /** The answer of the live service for this route, recorded on 23 December 2026. */
 export const ROUTE=bengaluru() as unknown as Direction;
@@ -29,12 +29,12 @@ function routeFrom(request:RouteRequest):Direction{
  const next=leg.maneuvers.findIndex(m=>m.begin_shape_index>near+3),from=near+3,rest=leg.maneuvers.slice(next).map(m=>({...m,begin_shape_index:m.begin_shape_index-from+1,end_shape_index:m.end_shape_index-from+1}));
  const first={...leg.maneuvers[0],type:'start',instruction:'Drive to the next street.',street_names:[],begin_shape_index:0,end_shape_index:rest[0].begin_shape_index,distance_m:1200,duration_s:120},maneuvers=[first,...rest];
  const distance_m=maneuvers.reduce((n,m)=>n+m.distance_m,0),duration_s=maneuvers.reduce((n,m)=>n+m.duration_s,0),coordinates:[number,number][]=[[lon,lat],...points.slice(from)];
- return {...ROUTE,id:'sha256:'+sha(lon+','+lat),requested_locations:request.locations,distance_m,duration_s,summary:{via:[]},maneuver_modes:[maneuvers.map(()=>ROUTE.maneuver_modes[0][0])],
+ return {...ROUTE,id:'sha256:'+sha(lon+','+lat),requested_locations:request.locations.map(({lon,lat})=>({lon,lat})),distance_m,duration_s,summary:{via:[]},maneuver_modes:[maneuvers.map(()=>ROUTE.maneuver_modes[0][0])],
   edge_walks:[[{edge_id:'1',osm_way_id:'1',forward:true,begin_shape_index:0,end_shape_index:coordinates.length-1}]],legs:[{index:0,coordinates,maneuvers,distance_m,duration_s}]};
 }
-/** Answers everything the page asks for. Anything unknown is refused and kept in `unknown`. */
+/** Answers everything the page asks for. Anything unknown is refused and kept in `unknown`. While `state.busy` is set, no route is found. */
 export async function serve(page:Page){
- const origin=new URL(page.url()==='about:blank'?process.env.MAPS_NAVIGATE_ORIGIN??'http://127.0.0.1:8793':page.url()).origin,asked:RouteRequest[]=[],unknown:string[]=[];
+ const origin=new URL(page.url()==='about:blank'?process.env.MAPS_NAVIGATE_ORIGIN??'http://127.0.0.1:8793':page.url()).origin,asked:RouteRequest[]=[],unknown:string[]=[],state={busy:false};
  const styles:Record<string,string>={'styles/streets.json':style(false),'styles/dark.json':style(true)};
  const release={version:1,revision:REVISION,asset_url:origin+'/assets/'+REVISION,tilejson:origin+'/public/'+TILES+'/basemap.json',files:Object.fromEntries(REQUIRED_ASSETS.map(name=>[name,{sha256:sha(styles[name]??''),content_type:'application/json'}]))};
  const caps={scope:'country_development',alternatives_supported:true,graph_release:ROUTE.graph_release,coverage_snapshot:'sha256:'+'d'.repeat(64),profile_gate:'sha256:'+'e'.repeat(64),production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:['car','truck','bicycle','pedestrian'].map(profile=>({profile,available:true,reason:'RELEASE_ACTIVE'}))};
@@ -49,13 +49,13 @@ export async function serve(page:Page){
   if(documents[url.pathname])return route.fulfill({json:documents[url.pathname]()});
   if(styles[name])return route.fulfill({body:styles[name],contentType:'application/json'});
   if(url.pathname===SET+'graph/directions'){
-   const request=route.request().postDataJSON() as RouteRequest;asked.push(request);const found=routeFrom(request);
-   const answer={id:'sha256:'+sha(found.id),routes:[found],coverage_snapshot:caps.coverage_snapshot,coverage_source_release_id:'ac4a79b5-4db8-44b1-a8fe-61ba04b5f176',profile_gate:caps.profile_gate,alternatives_supported:true};
+   const request=route.request().postDataJSON() as RouteRequest;asked.push(request);if(state.busy)return route.fulfill({status:429,json:{error:{code:'ROUTING_BUSY'}},headers});const found=routeFrom(request);
+   const answer={id:'sha256:'+sha(found.id),routes:[found],coverage_snapshot:caps.coverage_snapshot,coverage_source_release_id:'ac4a79b5-4db8-44b1-a8fe-61ba04b5f176',profile_gate:caps.profile_gate,alternatives_supported:request.alternatives};
    return route.fulfill({json:answer,headers});
   }
   unknown.push(url.pathname);return route.fulfill({status:404,json:{error:{code:'NOT_FOUND'}},headers});
  });
- return {asked,unknown};
+ return {asked,unknown,state};
 }
 type Told={watches:Map<number,{ok:PositionCallback;fail?:PositionErrorCallback}>;locks:{released:boolean}[]};
 /** A device whose positions the test gives, before the page's own code runs. */

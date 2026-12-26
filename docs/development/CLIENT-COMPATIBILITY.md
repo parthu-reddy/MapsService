@@ -53,7 +53,9 @@ cancel and unmount. Only a second press on Locate me, or Start on a route, follo
 A trip begun with Start has one high-accuracy watch and one screen lock. Both end with End, arrival,
 a refusal, a hidden page, a closed or left page, and 15 minutes without movement plus a minute without an
 answer; a page that is seen again asks for both again. A position older than 10 s moves nothing in a
-trip. Its positions stay in memory; a new route sends one as its first stop.
+trip. Its positions stay in memory. Off the route the page asks for a new
+one by itself: that sends one position, and the direction while driving, as the first stop (`navigate/reroute.ts`).
+A request under way ends with the trip, on a hidden page and without a connection.
 A usable fix has finite WGS84 coordinates, a finite nonnegative uncertainty of
 at most 1000 m and a receipt age from -5 s to 30 s inclusive. A time further ahead
 than 5 s means that two clocks disagree; it is accepted only after three updates

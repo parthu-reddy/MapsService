@@ -28,6 +28,8 @@ type ProfileOptions struct {
 	Profile        string   `json:"profile"`
 	Vehicle        *Vehicle `json:"vehicle,omitempty"`
 	ExcludeFerries bool     `json:"exclude_ferries"`
+	// Heading is the direction of travel at the first stop. It belongs to one request: no release, saved route or log has it.
+	Heading        *int `json:"-"`
 	sourceAvoid    []uint64
 	sourceAttempts int
 	policy         *routingcontrols.Accepted
@@ -123,7 +125,7 @@ func (l Lease) RouteProfileCandidate(parent context.Context, points []Point, opt
 }
 func (l Lease) routeProfileCandidate(parent context.Context, points []Point, options ProfileOptions, check bool) (ProfileRoute, error) {
 	costing, mode, kind, controls, e := options.native()
-	if e != nil || len(points) < 2 || len(points) > RouteLocationLimit {
+	if e != nil || len(points) < 2 || len(points) > RouteLocationLimit || !validHeading(options.Heading) {
 		return ProfileRoute{}, ErrInput
 	}
 	for i, p := range points {
@@ -145,10 +147,7 @@ func (l Lease) routeProfileCandidate(parent context.Context, points []Point, opt
 	default:
 		return ProfileRoute{}, ErrBusy
 	}
-	locations := make([]map[string]any, len(points))
-	for i, pt := range points {
-		locations[i] = map[string]any{"lon": pt.Lon, "lat": pt.Lat, "type": "break", "radius": 50, "search_cutoff": 50, "minimum_reachability": 0}
-	}
+	locations := routeStops(points, options.Heading)
 	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": costing, "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{costing: controls}})
 	media := "application/json"
 	if options.policy != nil {

@@ -5,15 +5,16 @@ import {advance,arrived,type Place,type Reading,type Track} from './progress';
 export type Cause='end_pressed'|'arrived'|'refused'|'idle'|'page_closed'|null;
 export type Phase='following'|'waiting'|'off_route'|'paused'|'arrived'|'refused';
 /** A trip lives in the memory of the page only: the route, the last place and a few times. `heard` is the last good position's time,
- * `still` is where and since when the car has not moved, and `asking` is since when the page asks whether the trip goes on. `joined` says that the car has been on this route. */
-export type Trip={track:Track;phase:Phase;place:Place|null;accuracy:number;speed:number|null;heard:number;still:{point:[number,number]|null;since:number};asking:number|null;joined:boolean;hidden:boolean;ended:Cause;entered:number;spent:Partial<Record<Phase,number>>};
+ * `still` is where and since when the car has not moved, and `asking` is since when the page asks whether the trip goes on. `joined` says that the car has been on this route,
+ * and `renewed` since when a trip has a new one. */
+export type Trip={track:Track;phase:Phase;place:Place|null;accuracy:number;speed:number|null;heard:number;still:{point:[number,number]|null;since:number};asking:number|null;joined:boolean;renewed:number|null;hidden:boolean;ended:Cause;entered:number;spent:Partial<Record<Phase,number>>};
 export type TripEvent={now:number}&({type:'reading';reading:Reading}|{type:'tick'|'hidden'|'shown'|'refused'|'stay'}|{type:'route';track:Track}|{type:'end';cause:Exclude<Cause,null>});
 
 const SILENT_MS=10000,SLOW=2;
 /** A car that has not gone this far (m) in this time is asked whether the trip goes on, and the trip ends without an answer. */
 export const STILL_M=100,STILL_MS=15*60000,ANSWER_MS=60000;
 
-export const newTrip=(track:Track,now:number):Trip=>({track,phase:'waiting',place:null,accuracy:0,speed:null,heard:now,still:{point:null,since:now},asking:null,joined:false,hidden:false,ended:null,entered:now,spent:{}});
+export const newTrip=(track:Track,now:number):Trip=>({track,phase:'waiting',place:null,accuracy:0,speed:null,heard:now,still:{point:null,since:now},asking:null,joined:false,renewed:null,hidden:false,ended:null,entered:now,spent:{}});
 /** Enters a phase and counts the time spent in the one before it. */
 function enter(trip:Trip,phase:Phase,now:number):Trip{
  if(phase===trip.phase)return trip;
@@ -31,8 +32,12 @@ export function step(trip:Trip,event:TripEvent):Trip{
   case 'end':return finish(trip,event.cause,now);
   case 'refused':return finish(trip,'refused',now);
   case 'stay':return {...trip,asking:null,still:{...trip.still,since:now}};
-  // A new route begins without a place on it: the next position gives one.
-  case 'route':return enter({...trip,track:event.track,place:null,joined:false},'waiting',now);
+  // The last position is looked up on the new route at once, so that its first turn does not wait for the next one. That turn may be a turn
+  // round, so the way the car goes does not matter yet.
+  case 'route':{
+   const {place:old}=trip,place=old&&advance(event.track,null,{point:old.point,accuracy:trip.accuracy,heading:null,speed:null,time:old.time});
+   return enter({...trip,track:event.track,place,joined:!!place&&!place.left,renewed:now},!place?'waiting':place.left?'off_route':'following',now);
+  }
   case 'hidden':return enter({...trip,hidden:true},'paused',now);
   // The ten seconds for a good position begin when the page is back, not when it was left.
   case 'shown':return {...trip,hidden:false,heard:now};

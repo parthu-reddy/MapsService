@@ -29,9 +29,9 @@ const line=(coordinates:readonly [number,number][])=>({type:'FeatureCollection' 
 const source=(map:MapGL,id:string)=>{try{return map.getSource(id) as GeoJSONSource|undefined;}catch{return undefined;}};
 const ROUTE='trip-route',DRIVEN='trip-driven',LAYERS=['trip-casing',ROUTE,DRIVEN];
 
-/** The route ahead and the road behind in two colours. Both come back after a new style or a new map. */
+/** The route ahead and the road behind in two colours. A route that the car has left is all in the second one, until there is a new one. Both come back after a new style or a new map. */
 export function useTripLines(map:MapGL|null,trip:Trip){
- const {track}=trip,along=trip.place?.along??0,latest=useRef({track,along});latest.current={track,along};
+ const {track}=trip,along=trip.joined&&trip.phase==='off_route'?track.length:trip.place?.along??0,latest=useRef({track,along});latest.current={track,along};
  // A long route is a long line, so the driven part is drawn again only after some metres.
  const drawn=Math.floor(along/10);
  function draw(m:MapGL){source(m,DRIVEN)?.setData(line(driven(latest.current.track,latest.current.along)));}

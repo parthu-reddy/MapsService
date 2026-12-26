@@ -77,8 +77,8 @@ function turnAfter({turns}:Track,along:number,from=1):number{
  while(i<turns.length-1&&along>=turns[i].at+Math.min(LIMITS.passed,(turns[i+1].at-turns[i].at)/2))i++;
  return i;
 }
-/** How far a position is from the route, wherever on it. */
-export const awayFrom=(track:Track,point:[number,number])=>look(track,{point,accuracy:0,heading:null,speed:null,time:0},0,track.length,0,0).away;
+/** How far a position is from the route, or from its first `to` metres. */
+export const awayFrom=(track:Track,point:[number,number],to=track.length)=>look(track,{point,accuracy:0,heading:null,speed:null,time:0},0,to,0,0).away;
 
 /** The place after one more position, or the same place where the position says too little. */
 export function advance(track:Track,last:Place|null,reading:Reading):Place|null{

@@ -22,6 +22,7 @@ type ProfileCandidateRequest struct {
 	ExcludeFerries bool                  `json:"exclude_ferries,omitempty"`
 	ProfileGate    string                `json:"profile_gate,omitempty"`
 	ProfileRelease string                `json:"profile_release,omitempty"`
+	Heading        *int                  `json:"-"` // from the first of the locations
 }
 
 func (q *ProfileCandidateRequest) UnmarshalJSON(raw []byte) error {
@@ -88,6 +89,10 @@ func (q *ProfileCandidateRequest) UnmarshalJSON(raw []byte) error {
 			}
 		}
 		delete(fields, name)
+	}
+	var err error
+	if fields["locations"], q.Heading, err = routinggraph.TakeHeading(fields["locations"]); err != nil {
+		return routinggraph.ErrInput
 	}
 	remaining, _ := json.Marshal(fields)
 	return q.CoveredRequest.UnmarshalJSON(remaining)
@@ -226,7 +231,7 @@ func ProfileCandidateHandler(pool *routinggraph.Pool, coverage *Coverage, profil
 			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Choose a documented profile.")
 			return
 		}
-		options := routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries}
+		options := routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries, Heading: q.Heading}
 		profileRelease, e := options.Release(profiles.Graph())
 		if e != nil {
 			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Truck requires four finite named SI dimensions within bounds; other modes cannot supply a vehicle.")

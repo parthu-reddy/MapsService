@@ -39,9 +39,7 @@ func controlledRequest(graph string, points []Point, opt ProfileOptions, alterna
 		return nil, e
 	}
 	options.HasAlternates = &enginepb.Options_Alternates{Alternates: uint32(alternates)}
-	for _, p := range points {
-		options.Locations = append(options.Locations, controlledLocation(p))
-	}
+	options.Locations = engineStops(points, opt.Heading)
 	return marshalControlled(options, MetadataLimit)
 }
 

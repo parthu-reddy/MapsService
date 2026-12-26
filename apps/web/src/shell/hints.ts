@@ -1,5 +1,5 @@
 /** Two things the page can do that nothing on it shows, and the words to read before the first trip. Each is told once on this device, until it is dismissed or done. */
-export type Hint='press-hold'|'drag-stop'|'first-trip';
+export type Hint='press-hold'|'drag-stop'|'trip-words';
 const STORED='maps.hints-seen.v1';
 function seen():string[]{
  // Without storage the page could not tell that a hint was dismissed, and would tell it on every visit. That is right only for the words

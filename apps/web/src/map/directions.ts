@@ -1,9 +1,15 @@
 import type {ReleaseClient} from './release';
-import {ReleaseError} from './release';
+import {ReleaseError,retryAfter} from './release';
 import {coordinate} from './model';
 import {COPY} from '../shell/copy';
 import {sendOnline} from '../online';
-export type Stop={lon:number;lat:number};
+/** `heading` is the way a car is driving there, in whole degrees from north. Only the first stop may have one. */
+export type Stop={lon:number;lat:number;heading?:number};
+/** Why no route came, in the words of the page. `code` and `after` (seconds to wait) are for code that decides what to do next. */
+export class RouteError extends Error{
+ readonly code:string;readonly after:number;
+ constructor(message:string,code:string,after=0){super(message);this.code=code;this.after=after;}
+}
 export type Mode='car'|'truck'|'bicycle'|'pedestrian';
 export type RouteCapabilities={scope?:'country_development'|'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:boolean;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
 export type RouteRequest={routing_scope?:'country_development';alternatives?:boolean;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
@@ -39,6 +45,10 @@ export function routeRequest(rows:[string,string][],profile:Mode,c:RouteCapabili
  if(!c.modes.some(m=>m.profile===profile&&m.available))throw Error(COPY.route.modeCheck);
  return {...input,...(c.scope==='country_development'?{routing_scope:'country_development' as const}:{}),profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry,...(['regional_development','country_development'].includes(c.scope??'')?{alternatives:c.scope==='country_development'&&input.locations.length===2}:{})};
 }
+/** The request of a trip's route again, from where the car is now to the stops after the first, and for one route only. */
+export function renewedRequest(q:RouteRequest,[lon,lat]:[number,number],heading:number|null):RouteRequest{
+ return {...q,...(q.alternatives===undefined?{}:{alternatives:false}),locations:[{lon,lat,...(heading===null?{}:{heading})},...q.locations.slice(1)]};
+}
 export function checkDirections(s:DirectionSet,q:RouteRequest){try{return checkedDirections(s,q);}catch{throw invalid();}}
 function checkedDirections(s:DirectionSet,q:RouteRequest){
  if(s?.save_selection!==undefined&&!/^[a-f0-9]{64}$/.test(s.save_selection))throw invalid();
@@ -70,12 +80,13 @@ Object.assign(messages,{RELEASE_UNAVAILABLE:COPY.route.mapsDown,RELEASE_RELOAD_R
 export async function directionRequest<T>(path:string,signal:AbortSignal,body?:RouteRequest,release?:ReleaseClient):Promise<T>{
  let response:Response;
  try{response=release?await release.fetch('graph',path,signal,body):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),signal);}
- catch(error){if(error instanceof ReleaseError&&messages[error.code])throw Error(messages[error.code]);throw error;}
+ catch(error){if(error instanceof ReleaseError&&messages[error.code])throw new RouteError(messages[error.code],error.code,error.after);throw error;}
  const reader=response.body?.getReader();if(!reader)throw invalid();const parts:Uint8Array[]=[];let size=0;
  try{for(;;){const {value,done}=await reader.read();if(done)break;if((size+=value.length)>(body?.routing_scope==='country_development'?2097152:1048576))throw Error(COPY.route.tooMuch);parts.push(value);}}catch(e){await reader.cancel();throw e;}finally{reader.releaseLock();}
  const raw=new Uint8Array(size);let offset=0;for(const part of parts){raw.set(part,offset);offset+=part.length;}
  let value;try{value=JSON.parse(new TextDecoder().decode(raw));}catch{throw invalid();}
- if(!response.ok)throw Error(messages[value?.error?.code]??COPY.route.unavailableTry);return value as T;
+ if(!response.ok){const code=value?.error?.code;throw new RouteError(messages[code]??COPY.route.unavailableTry,messages[code]?code:'HTTP_'+response.status,retryAfter(response));}
+ return value as T;
 }
 export const routeDistance=(m:number)=>m>=1000?(m/1000).toFixed(2)+' km':m.toFixed(0)+' m';
 export function routeTime(s:number){

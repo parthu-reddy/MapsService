@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Replays made-up drives through the page's own route progress and trip states, and exits 1 when a promise of the plan is broken.
 //   node scripts/navigate/replay.mjs [--drives 200] [--json FILE]
-// The promises: docs/implementation-plan/LiveNavigation/Phase1_StartAndFollow/validation.md, V1. Nothing here is a real person's trip.
+// The promises: docs/implementation-plan/LiveNavigation, Phase1_StartAndFollow/validation.md (V1) and Phase2_OffRouteAndNewRoute/validation.md
+// (V2, with a made-up service). Nothing here is a real person's trip.
 import {writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
-import {bengaluru,drive,offset,random,route} from '../../tests/map/drive.mjs';
+import {bengaluru,drive,driveWithRoutes,offset,random,route} from '../../tests/map/drive.mjs';
 const {LIMITS,pointAt,remaining,trackOf}=await import('../../apps/web/src/navigate/progress.ts');
 const {newTrip,step}=await import('../../apps/web/src/navigate/trip.ts');
+const {REROUTE}=await import('../../apps/web/src/navigate/reroute.ts');
 
 const {values}=parseArgs({options:{drives:{type:'string',default:'200'},json:{type:'string'}}}),DRIVES=Number(values.drives);
 const straight=(east,to,every=200)=>Array.from({length:Math.floor(to/every)+1},(_,i)=>[east,i*every]);
@@ -98,7 +100,61 @@ function untilSaid(track,steps,lost){
  times.sort((a,b)=>a-b);const p95=times[949];
  promise('one position on 32,000 points costs under 2 ms (p95)',p95<2,{p95_ms:+p95.toFixed(2),most_ms:+times.at(-1).toFixed(2)});
 }
-if(values.json)writeFileSync(values.json,JSON.stringify({limits:LIMITS,results},null,1)+'\n');
+// New routes by themselves. "asked" are drives in which the page would ask without a reason; "said" are those with a false "off the route", which is
+// when it would have asked if it did not wait to be sure.
+const busy=()=>({ms:800,code:'ROUTING_BUSY'}),said=trips=>trips.some(t=>t.phase==='off_route'&&t.joined);
+/** Metres east and north of a place, as in the shapes of drive.mjs. */
+const flat=([lon,lat])=>[(lon-77.6)*111195*Math.cos(12.975*Math.PI/180),(lat-12.975)*111195];
+async function falsely(name,steps,ok){
+ let asked=0,off=0,requests=0;
+ for(let seed=1;seed<=DRIVES;seed++){const {track,drive}=steps(seed),seen=await driveWithRoutes(track,drive,busy);requests+=seen.requests.length;if(seen.requests.length)asked++;if(said(seen.trips))off++;}
+ const seen={drives:DRIVES,said:off,asked,requests};
+ if(ok===null)console.log('told no reason: '+name+'  '+JSON.stringify(seen));else promise('no reason: '+name,asked<=ok,seen);if(ok===null)results.push({name:'told no reason: '+name,ok:true,...seen});
+}
+// At most one drive in 200 asks for nothing's sake where the position is good to 25 m.
+for(const [name,track] of Object.entries(TRACKS))for(const noise of [10,25,40,60])await falsely(name+', '+noise+' m noise',seed=>({track,drive:drive(ROUTES[name],{seed,noise,...town(track,seed)})}),noise<=25?DRIVES/200:null);
+const straightRoad=route([[0,0],[0,1500],[1500,1500]],[1]);
+/** A tunnel of 400 to 900 m: no position in it, and 15 s of poor ones behind it. */
+const tunnel=(told,wander)=>seed=>{
+ const track=trackOf(straightRoad),{next}=random(seed),from=300+next()*300,to=from+400+next()*500,steps=drive(straightRoad,{seed,noise:10,speeds:()=>14}),bad=drive(straightRoad,{seed:seed+7,noise:wander,speeds:()=>14}),out=steps.findIndex(s=>s.along>to);
+ return {track,drive:steps.map((s,i)=>i>=out&&i<out+15?{...s,reading:{...bad[i].reading,accuracy:told}}:s).filter(s=>s.along<from||s.along>to)};
+};
+await falsely('behind a tunnel, 60 m off and says so',tunnel(60,60),DRIVES/200);
+await falsely('behind a tunnel, 60 m off and says 15 m',tunnel(15,60),null);
+/** Twenty minutes beside the road, standing, while the position wanders. */
+const standing=noise=>seed=>{const track=TRACKS.bengaluru;return {track,drive:drive(ROUTES.bengaluru,{seed,noise,from:400,to:900,stops:[{at:700,seconds:840}]})};};
+for(const noise of [25,40])await falsely('standing for 14 minutes, '+noise+' m noise',standing(noise),noise===25?DRIVES/200:null);
+{
+ /** Off at a turn instead of taking it, and on along the old bearing. A new route goes the way of the car and then to the old end. */
+ const once=[],late=[];let other=0;
+ for(let seed=1;seed<=DRIVES;seed++){
+  const track=TRACKS.bengaluru,turn=track.turns[1+Math.floor(random(seed).next()*3)],at=flat(pointAt(track,turn.at).point),{bearing}=pointAt(track,Math.max(0,turn.at-1)),way=[Math.sin(bearing*Math.PI/180),Math.cos(bearing*Math.PI/180)],to=m=>[at[0]+way[0]*m,at[1]+way[1]*m];
+  const before=drive(ROUTES.bengaluru,{seed,noise:10,from:Math.max(0,turn.at-300),to:turn.at}),after=drive(route([at,to(2500)]),{seed:seed+1,noise:10,start:before.at(-1).reading.time+1000});
+  const {requests,trip}=await driveWithRoutes(track,[...before,...after],({from})=>{const f=flat(from);return {ms:1500,route:route([f,[f[0]+way[0]*4000,f[1]+way[1]*4000]])};});
+  once.push(requests.length);const lost=[...before,...after].findIndex((s,i)=>i>=before.length&&awayOf(track,s.truth)>=60);if(requests.length&&lost>=0)late.push((requests[0].at-[...before,...after][lost].reading.time)/1000);if(trip.phase!=='following')other++;
+ }
+ promise('one wrong turn is one request, within 15 s of being 60 m away',once.every(n=>n===1)&&other===0&&Math.max(...late)<=15,{drives:DRIVES,most:Math.max(...once),least:Math.min(...once),slowest_s:Math.max(...late)});
+}
+{
+ /** Ten minutes of streets that the page did not choose. `heeds` is a service whose route goes on the way of the car; the other one always wants to turn round. */
+ for(const heeds of [true,false]){
+  const counts=[];let least=Infinity,drops=0;
+  for(let seed=1;seed<=DRIVES;seed++){
+   const {next}=random(seed+500),shape=[[0,0],[0,300]];let bearing=0;
+   for(let i=0;i<40;i++){bearing=(bearing+(next()<.5?90:270))%360;const long=150+next()*250,[x,y]=shape.at(-1);shape.push([x+Math.sin(bearing*Math.PI/180)*long,y+Math.cos(bearing*Math.PI/180)*long]);}
+   const steps=drive(route(shape),{seed,noise:10}).slice(0,600),{requests}=await driveWithRoutes(TRACKS.loop,steps,({from,heading})=>{const f=flat(from),b=((heading??0)+(heeds?0:180))*Math.PI/180;return {ms:1200,route:route([f,[f[0]+Math.sin(b)*3000,f[1]+Math.cos(b)*3000]])};});
+   counts.push(requests.length);requests.forEach((r,i)=>{if(i)least=Math.min(least,r.at-requests[i-1].at);if(r.became==='too late')drops++;});
+  }
+  counts.sort((a,b)=>a-b);
+  promise('ten minutes of never following the route, '+(heeds?'a route onward':'a route that turns round')+': never two requests in 15 s',least>=REROUTE.every&&counts.at(-1)<=40,{drives:DRIVES,median:counts[counts.length>>1],most:counts.at(-1),least_s:least/1000,dropped:drops});
+ }
+}
+{
+ const counts=[];
+ for(let seed=1;seed<=DRIVES;seed++){const before=drive(ROUTES.loop,{seed,noise:10,to:400}),after=drive(route([[0,400],[-9000,400]]),{seed,noise:10,start:before.at(-1).reading.time+1000}).slice(0,600);counts.push((await driveWithRoutes(TRACKS.loop,[...before,...after],busy)).requests.length);}
+ promise('a service that is always busy is asked three times in ten minutes',counts.every(n=>n===3),{drives:DRIVES,most:Math.max(...counts),least:Math.min(...counts)});
+}
+if(values.json)writeFileSync(values.json,JSON.stringify({limits:LIMITS,reroute:REROUTE,results},null,1)+'\n');
 process.exit(results.every(r=>r.ok)?0:1);
 function awayOf(track,point){
  let best=Infinity;const cos=Math.cos(point[1]*Math.PI/180),k=111195;

@@ -7,8 +7,12 @@ export type ReleasePin = Readonly<{contract: 1|2; release: string; expires_at_ut
   synthetic: boolean; services: Readonly<Services>; source_times?: Readonly<Partial<Record<"tiles"|"search",string>>>}>;
 export class ReleaseError extends Error {
   readonly code: string;
-  constructor(code: string) { super(code); this.code = code; }
+  /** How many seconds the service asks to be left alone, where it says so. */
+  readonly after: number;
+  constructor(code: string, after = 0) { super(code); this.code = code; this.after = after; }
 }
+/** The whole seconds of a Retry-After; 0 where there is none, or a date. */
+export const retryAfter=(response?:Response)=>Number(response?.headers.get('Retry-After')?.match(/^\d{1,5}$/)?.[0]??0);
 export class ReleaseClient {
   #pin: ReleasePin | undefined;
   readonly #base: URL;
@@ -22,7 +26,7 @@ export class ReleaseClient {
   #failure(code:string, stage:string, response?:Response, started=performance.now()): never {
     this.onFailure?.(code);
     this.#diagnostic(code,stage,response,started);
-    throw new ReleaseError(code);
+    throw new ReleaseError(code,retryAfter(response));
   }
   constructor(base: string, contract:1|2=1) {
     if(contract!==1&&contract!==2)throw new ReleaseError('INVALID_RELEASE_BASE');

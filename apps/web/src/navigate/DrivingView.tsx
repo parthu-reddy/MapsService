@@ -4,6 +4,7 @@ import {Button,IconButton} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {routeDistance,routeTime} from '../map/directions';
 import {TURN_ICONS} from '../directions/turns';
+import {offline} from '../online';
 import {COPY,LABEL} from '../shell/copy';
 import {remaining,type Turn} from './progress';
 import {sayNow,turnDistance,type Said} from './trip';
@@ -13,6 +14,8 @@ import './driving.css';
 
 /** Two turns nearer to each other (m) than this are shown together. */
 const THEN_M=200;
+/** How long (ms) a new route is said to be new. */
+const NEW_MS=6000;
 type Running=ReturnType<typeof useTrip>&{trip:NonNullable<ReturnType<typeof useTrip>['trip']>};
 const goal=(turn:Turn)=>turn.type.startsWith('destination');
 /** The few words of a turn to read at a glance: where it goes, or the whole instruction where the road has no name. */
@@ -32,25 +35,28 @@ function Question({text,onStay,onEnd}:{text:string;onStay:()=>void;onEnd:()=>voi
 const BIG={minHeight:52,fontSize:'1.0625rem'};
 /** The whole page while a trip runs: the next turn above, the map, and what is left below. Nothing here needs typing. */
 export function DrivingView({map,running}:{map:MapGL|null;running:Running}){
- const {trip,renewal}=running,{track,place,phase}=trip,view=useRef<HTMLElement>(null),said=useRef<Said>(null);
+ const {trip,reroute}=running,{track,place,phase}=trip,view=useRef<HTMLElement>(null),said=useRef<Said>(null);
  const [list,setList]=useState(false),[aloud,setAloud]=useState('');
  useTripLines(map,trip);const {free,recentre,overview}=useTripCamera(map,trip,view);
  useEffect(()=>view.current?.focus({preventScroll:true}),[]);
  const next=Math.min(place?.turn??1,track.turns.length-1),turn=track.turns[next],after=track.turns[next+1];
  const far=Math.max(0,turn.at-(place?.along??0)),left=remaining(track,place?.along??0),guiding=phase==='following';
  useEffect(()=>{said.current=null;},[track]);
- useEffect(()=>{if(!guiding)return;const now=sayNow(said.current,next,far);if(now!==said.current){said.current=now;setAloud(spoken(turn,far));}},[place,guiding]);
+ useEffect(()=>{if(!guiding)return;const now=sayNow(said.current,next,far);if(now!==said.current){said.current=now;setAloud((renewed?COPY.trip.newRoute+' ':'')+spoken(turn,far));}},[place,guiding]);
  const over=trip.ended!==null,question=!over&&(running.leaving||trip.asking!==null),Icon=TURN_ICONS[turn.type];
+ // Said while it is new: the route under the car is another one now.
+ const renewed=trip.renewed!==null&&trip.heard-trip.renewed<NEW_MS,looking=reroute.reload?COPY.trip.reload:reroute.state==='stopped'?COPY.trip.noRoute:offline()?COPY.trip.offline:reroute.state==='asking'||reroute.pressed?COPY.trip.renewing:reroute.failures?COPY.trip.notYet:null;
  let banner:ReactNode;
  if(over)banner=<div className="drive-turn" role="status">{trip.ended==='arrived'&&<Flag size={44} aria-hidden="true"/>}<div><strong className="drive-state">{trip.ended==='arrived'?COPY.trip.arrived:trip.ended==='refused'?COPY.trip.refused:COPY.trip.idle}</strong><span>{COPY.trip.arrivedNote}</span></div></div>;
  else if(guiding){const Then=after&&TURN_ICONS[after.type];banner=<button type="button" className="drive-turns" aria-expanded={list} onClick={()=>setList(open=>!open)}>
    <span className="drive-turn"><Icon size={52} aria-hidden="true"/><span><span className="drive-far">{turnDistance(far)||LABEL.now}</span><span className="drive-street">{words(turn)}</span></span></span>
+   {renewed&&<span className="drive-new">{COPY.trip.newRoute}</span>}
    {after&&after.at-turn.at<=THEN_M&&<span className="drive-then">{LABEL.then} <Then size={22} aria-hidden="true"/> {words(after)}</span>}
    <span className="visually-hidden">{LABEL.allTurns}</span></button>;}
  else banner=<div><div role="status"><strong className="drive-state">{phase==='off_route'?trip.joined?COPY.trip.offRoute:COPY.trip.toRoute:COPY.trip.waiting}</strong>
    {phase==='paused'&&<span>{COPY.trip.paused}</span>}{phase==='off_route'&&!trip.joined&&place&&<span>{routeDistance(place.away)}</span>}
-   {phase!=='off_route'&&place&&<span className="drive-last">Next: {words(turn)}</span>}{renewal&&<span>{renewal.message}</span>}</div>
-   {phase==='off_route'&&<Button size="lg" style={BIG} variant="secondary" disabled={renewal?.asked} onClick={running.renew}>{LABEL.newRouteFromHere}</Button>}</div>;
+   {phase!=='off_route'&&place&&<span className="drive-last">Next: {words(turn)}</span>}{phase==='off_route'&&looking&&<span>{looking}</span>}</div>
+   {phase==='off_route'&&reroute.state==='stopped'&&<Button size="lg" style={BIG} variant="secondary" onClick={running.tryAgain}>{LABEL.tryAgain}</Button>}</div>;
  return <section className="driving" ref={view} tabIndex={-1} aria-label={LABEL.drivingView} data-phase={phase}>
   <div className="drive-banner" inert={question}>{banner}</div>
   {list&&guiding&&<ol className="drive-list" aria-label={LABEL.turnsAhead} tabIndex={0} inert={question}>{track.turns.slice(next).map((t,i)=>{const Mark=TURN_ICONS[t.type];return <li key={next+i}><Mark size={24} aria-hidden="true"/><span>{goal(t)?LABEL.yourDestination:t.instruction}<small>{turnDistance(t.at-(place?.along??0))||LABEL.now}</small></span></li>;})}</ol>}

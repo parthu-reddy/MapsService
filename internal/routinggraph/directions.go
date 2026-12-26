@@ -39,7 +39,7 @@ func (l Lease) directions(parent context.Context, points []Point, opt ProfileOpt
 }
 func (l Lease) directionsConfigured(parent context.Context, points []Point, opt ProfileOptions, alternatives bool) (out []Direction, err error) {
 	costing, mode, kind, controls, e := opt.native()
-	if e != nil || len(points) < 2 || len(points) > RouteLocationLimit {
+	if e != nil || len(points) < 2 || len(points) > RouteLocationLimit || !validHeading(opt.Heading) {
 		return nil, ErrInput
 	}
 	for i, p := range points {
@@ -161,10 +161,7 @@ type nativeRoute struct {
 // directionsAttempt runs one native search and checks every returned path. A
 // path that uses denied ways returns them in denied for the caller to avoid.
 func (l Lease) directionsAttempt(ctx context.Context, points []Point, opt ProfileOptions, native nativeRoute, alternatives bool) ([]Direction, *sourceAccessError, error) {
-	locations := make([]map[string]any, len(points))
-	for i, p := range points {
-		locations[i] = map[string]any{"lon": p.Lon, "lat": p.Lat, "type": "break", "radius": 50, "search_cutoff": 50, "minimum_reachability": 0}
-	}
+	locations := routeStops(points, opt.Heading)
 	alternates := 0
 	if len(points) == 2 && alternatives {
 		alternates = 2

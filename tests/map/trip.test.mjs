@@ -35,8 +35,10 @@ test('leaving the route is said, and coming back or a new route ends it',()=>{
  assert.equal(trip.phase,'off_route');
  const back=[7,8].reduce((t,i)=>read(t,at(offset(HOME,0,350),from+i*1000)),trip);assert.equal(back.phase,'following');
  const other=trackOf(route([[80,300],[80,1300]])),renewed=step(trip,{type:'route',track:other,now:from+9000});
- assert.equal(renewed.phase,'waiting');assert.equal(renewed.place,null);
- assert.equal(read(renewed,at(offset(HOME,80,310),from+10000)).phase,'following');
+ // The last position is found on the new route at once.
+ assert.equal(renewed.phase,'following');assert.equal(renewed.joined,true);assert.equal(renewed.renewed,from+9000);assert.ok(renewed.place.along<1);
+ const elsewhere=step(trip,{type:'route',track,now:from+9000});assert.equal(elsewhere.phase,'off_route');assert.equal(elsewhere.joined,false);
+ assert.equal(step(newTrip(track,0),{type:'route',track:other,now:9}).phase,'waiting');
 });
 test('a hidden page pauses, and has ten seconds from its return to find the car',()=>{
  const trip=run(newTrip(track,0),drive(ROUTE,{to:300})),left=trip.heard;

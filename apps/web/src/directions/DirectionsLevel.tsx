@@ -5,7 +5,7 @@ import type {Map as MapGL} from 'maplibre-gl';
 import {mapsIdentity} from '../auth-lifecycle';
 import {Inspector} from '../LazyInspector';
 import type {RouteSelection} from '../map/analyses';
-import {checkRouteCapabilities,directionRequest,routeDistance,routeTime,type DirectionSet,type Mode,type RouteCapabilities} from '../map/directions';
+import {checkDirections,checkRouteCapabilities,directionRequest,renewedRequest,routeDistance,routeTime,type DirectionSet,type Mode,type RouteCapabilities} from '../map/directions';
 import type {Endpoint,EndpointChoice} from '../map/discovery';
 import type {ReleaseClient} from '../map/release';
 import {SaveSelection} from '../map/SaveSelection';
@@ -69,19 +69,12 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  const at=(list:readonly StopRow[],key:number)=>list.findIndex(r=>r.key===key);
  const set=(key:number,endpoint:Endpoint)=>setRows(old=>setStop(old,at(old,key),endpoint));
  function choose(index:number){setSelected(index);setStep(null);}
- // Live navigation: a car, between two stops. The trip keeps its own route, so this level can calculate a new one meanwhile.
+ // Live navigation: a car, between two stops. A trip keeps its own route, so what this level shows stays as it was at the start.
  const driving=!!navigation.trip,car=profile==='car'&&rows.length===2,[reading,setReading]=useState(false);
- /** Calculates again with the first stop at this place. False where there is no destination to go to. */
- function fromHere(point:[number,number]){
-  if(!caps||!rows.at(-1)!.endpoint)return false;
-  cancel();setRows(old=>setStop(old,0,{label:LABEL.yourLocation,id:'coordinate',point}));return true;
+ function go(){
+  if(!active||!request)return;
+  void navigation.start(active,async(from,heading,signal)=>{const q=renewedRequest(request,from,heading);return checkDirections(await directionRequest<DirectionSet>('directions',signal,q,release),q).routes[0];});
  }
- const again=useRef(fromHere);again.current=fromHere;
- function go(){if(active)void navigation.start(active,from=>again.current(from));}
- useEffect(()=>{
-  if(!driving||!navigation.renewal?.asked)return;
-  if(route.phase==='ready'&&route.result)navigation.renewed(route.result.routes[0]);else if(route.phase==='failed')navigation.notRenewed(route.message);
- },[route]);
  // What stopped a start was about the route that was shown then.
  useEffect(()=>{navigation.cancel();navigation.forget();},[active]);
  const drove=useRef(false);
@@ -148,11 +141,11 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
    {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>{LABEL.tryAgain}</button>}
    {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>{LABEL.cancelDirections}</button></>}
    {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>{LABEL.tryAgain}</button>}
-   {active&&result&&<><RoadGaps route={active} names={rows.map((row,i)=>row.endpoint?.label.split(',')[0]??stopName(i,rows.length))}/>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)} starting={navigation.starting} onStart={car?()=>{if(hintWanted('first-trip'))setReading(true);else go();}:undefined}/>
+   {active&&result&&<><RoadGaps route={active} names={rows.map((row,i)=>row.endpoint?.label.split(',')[0]??stopName(i,rows.length))}/>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>{LABEL.gotIt}</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)} starting={navigation.starting} onStart={car?()=>{if(hintWanted('trip-words'))setReading(true);else go();}:undefined}/>
     {navigation.starting&&<button type="button" onClick={navigation.cancel}>{LABEL.cancel}</button>}
-    {navigation.problem&&<div className="trip-problem"><p role="alert">{navigation.problem.message}</p>{navigation.problem.retry&&<button type="button" onClick={go}>{LABEL.tryAgain}</button>}{navigation.problem.from&&<button type="button" onClick={()=>fromHere(navigation.problem!.from!)}>{LABEL.routeFromHere}</button>}</div>}
-    <Modal open={reading} onClose={()=>setReading(false)} title={LABEL.beforeYouStart} size="sm"><div className="trip-words"><p><strong>{COPY.trip.safety}</strong></p><p>{COPY.trip.screen}</p><p>{COPY.trip.privacy}</p><p>{COPY.trip.kept}</p>
-     <Button size="lg" fullWidth onClick={()=>{hintDone('first-trip');setReading(false);go();}}>{LABEL.startTrip}</Button><Button size="lg" fullWidth variant="secondary" onClick={()=>setReading(false)}>{LABEL.notNow}</Button></div></Modal><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
+    {navigation.problem&&<div className="trip-problem"><p role="alert">{navigation.problem.message}</p>{navigation.problem.retry&&<button type="button" onClick={go}>{LABEL.tryAgain}</button>}{navigation.problem.from&&<button type="button" onClick={()=>setRows(old=>setStop(old,0,{label:LABEL.yourLocation,id:'coordinate',point:navigation.problem!.from!}))}>{LABEL.routeFromHere}</button>}</div>}
+    <Modal open={reading} onClose={()=>setReading(false)} title={LABEL.beforeYouStart} size="sm"><div className="trip-words"><p><strong>{COPY.trip.safety}</strong></p><p>{COPY.trip.screen}</p><p>{COPY.trip.privacy}</p><p>{COPY.trip.leaves}</p><p>{COPY.trip.kept}</p>
+     <Button size="lg" fullWidth onClick={()=>{hintDone('trip-words');setReading(false);go();}}>{LABEL.startTrip}</Button><Button size="lg" fullWidth variant="secondary" onClick={()=>setReading(false)}>{LABEL.notNow}</Button></div></Modal><p aria-label={LABEL.selectedRouteSummary}>Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
     {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
    {caps&&<details><summary>{LABEL.aboutTheseDirections}</summary>
     {rows.map((row,i)=>row.endpoint&&<p key={rowID(row)} aria-label={'Stop '+(i+1)+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>)}

@@ -12,6 +12,8 @@ registerHooks({resolve(s,c,next){
 globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};
 const {useTrip}=await import('../../apps/web/src/navigate/useTrip.ts');
 const {useLocation}=await import('../../apps/web/src/map/useLocation.ts');
+const {metres}=await import('../../apps/web/src/search/results.ts');
+const {RouteError}=await import('../../apps/web/src/map/directions.ts');
 const {COPY}=await import('../../apps/web/src/shell/copy.ts');
 
 const START=1800000000000,ROUTE=route([[0,0],[0,1000],[1000,1000]],[1]),HOME=ROUTE.legs[0].coordinates[0];
@@ -35,8 +37,8 @@ beforeEach(()=>{
  page=now();
 });
 afterEach(()=>{for(const end of ends)end?.();assert.equal(watches.size,0,'a watch outlived the page');mock.timers.reset();mock.restoreAll();});
-let asked;const again=from=>{asked=from;return true;};
-async function begin(point=HOME){void now().start(ROUTE,again);await settle();give(point);await settle();return now();}
+let asked;const ask=(from,heading,signal)=>new Promise((yes,no)=>{asked.push({from,heading,signal,yes,no});signal.addEventListener('abort',()=>no(signal.reason));});
+async function begin(point=HOME){asked=[];void now().start(ROUTE,ask);await settle();give(point);await settle();return now();}
 const nothingHeld=()=>{assert.equal(watches.size,0,'a watch is open');assert.equal(held(),0,'the screen is held');};
 const see=async state=>{document.visibilityState=state;document.say('visibilitychange');await settle();};
 
@@ -115,14 +117,40 @@ test('a start while the page is hidden reads nothing until it is seen',async()=>
  document.visibilityState='hidden';ready('view');await settle();assert.equal(watches.size,0);assert.equal(now().trip.phase,'paused');
  await see('visible');assert.equal(watches.size,1);
 });
-test('the old route stays until the new one is here, and Back only asks',async()=>{
- await begin();const old=now().trip.track;now().renew();assert.equal(now().renewal.asked,true);assert.equal(now().trip.track,old);
- assert.deepEqual(asked,HOME);now().notRenewed('busy');assert.deepEqual(now().renewal,{message:'busy',asked:false});assert.equal(now().trip.track,old);
- now().renewed(route([[0,0],[1000,0]]));assert.equal(now().renewal,null);assert.notEqual(now().trip.track,old);assert.equal(watches.size,1);
- now().askToLeave();assert.equal(now().leaving,true);assert.equal(watches.size,1);now().stay();assert.equal(now().leaving,false);assert.equal(now().trip.ended,null);
- for(const {reading} of drive(route([[0,0],[1000,0]]))){mock.timers.tick(1000);give(reading.point,{heading:reading.heading,speed:reading.speed});}
- assert.equal(now().trip.ended,'arrived');now().askToLeave();assert.equal(now().trip,null);
+const AWAY=route([[0,0],[-3000,0]]);
+/** Drives away from the start, one position a second, until `done` or for `seconds`. */
+async function away(seconds,done=()=>false){for(const {reading} of drive(AWAY).slice(1,seconds+1)){mock.timers.tick(1000);give(reading.point,{heading:270,speed:10});await settle();if(done())return;}}
+const awayAndAsked=()=>away(60,()=>asked.length>0);
+
+test('off the route it asks by itself, once, and the old route stays until the new one is here',async()=>{
+ await begin();const old=now().trip.track;await awayAndAsked();assert.equal(asked.length,1);assert.equal(asked[0].heading,270);assert.ok(metres(asked[0].from,now().trip.place.point)<=11);assert.equal(now().trip.track,old);
+ asked[0].yes(AWAY);await settle();assert.notEqual(now().trip.track,old);assert.equal(now().trip.phase,'following');assert.equal(watches.size,1);assert.equal(asked.length,1);
 });
-test('a new route without a destination says so',async()=>{
- void now().start(ROUTE,()=>false);await settle();give();await settle();now().renew();assert.deepEqual(now().renewal,{message:COPY.trip.noDestination,asked:false});
+test('a new route that begins across the way of the car is followed at once, and nothing more is being looked for',async()=>{
+ await begin();await awayAndAsked();const [lon,lat]=asked[0].from,metresEast=(lon-HOME[0])*108400;
+ asked[0].yes(route([[metresEast,(lat-HOME[1])*111195],[metresEast,2000]]));await settle();
+ assert.equal(now().trip.phase,'following');assert.equal(now().trip.joined,true);assert.equal(now().reroute.state,'idle');assert.equal(now().reroute.off,null);
+});
+test('End, a closed page, a refusal and a hidden page take the request back, and its answer changes nothing',async()=>{
+ for(const [how,ended] of [[()=>now().end(),true],[()=>window.say('pagehide'),true],[()=>{for(const w of [...watches.values()])w.fail({code:1});},true],[()=>see('hidden'),false]]){
+  await begin();const old=now().trip.track;await awayAndAsked();assert.equal(asked[0].signal.aborted,false);
+  await how();await settle();assert.equal(asked[0].signal.aborted,true);asked[0].yes(AWAY);await settle();
+  if(ended)nothingHeld();else assert.equal(now().trip.track,old);
+  assert.equal(asked.length,1);now().end();now().close();
+ }
+});
+test('a request that takes too long is given up, counts as a failure and is written without a place',async()=>{
+ await begin();await awayAndAsked();lines.length=0;mock.timers.tick(12000);await settle();
+ assert.equal(asked[0].signal.aborted,true);assert.equal(now().reroute.failures,1);assert.deepEqual(lines.map(l=>[l.operation,l.stage,l.error_kind]),[['navigation_trip','new_route','deadline_exceeded']]);
+ assert.deepEqual(Object.keys(lines[0]).sort(),['elapsed_ms','error_kind','operation','run_id','stage']);
+});
+test('after three failures it stops, and Try again asks once more',async()=>{
+ await begin();const seen=[];await away(150,()=>{for(const a of asked.splice(0)){seen.push(a);a.no(new RouteError('busy','ROUTING_BUSY'));}return false;});
+ assert.equal(seen.length,3);assert.equal(now().reroute.state,'stopped');now().tryAgain();await away(2);assert.equal(asked.length,1);
+});
+test('Back only asks, and a second trip begins without what the first one asked',async()=>{
+ await begin();now().askToLeave();assert.equal(now().leaving,true);assert.equal(watches.size,1);now().stay();assert.equal(now().leaving,false);assert.equal(now().trip.ended,null);
+ await awayAndAsked();now().end();await begin();assert.equal(now().reroute.id,0);assert.equal(now().reroute.asked,null);
+ for(const {reading} of drive(ROUTE)){mock.timers.tick(1000);give(reading.point,{heading:reading.heading,speed:reading.speed});}
+ assert.equal(now().trip.ended,'arrived');now().askToLeave();assert.equal(now().trip,null);
 });

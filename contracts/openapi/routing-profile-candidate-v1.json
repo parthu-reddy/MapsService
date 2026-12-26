@@ -337,6 +337,32 @@
           "lat"
         ]
       },
+      "RouteStart": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "heading": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 359
+          }
+        },
+        "required": [
+          "lon",
+          "lat"
+        ],
+        "description": "The first stop. heading: the direction of travel there, in whole degrees clockwise from north."
+      },
       "CandidateRouteRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -347,7 +373,12 @@
               "$ref": "#/components/schemas/Coordinate"
             },
             "minItems": 2,
-            "maxItems": 16
+            "maxItems": 16,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/RouteStart"
+              }
+            ]
           },
           "profile": {
             "type": "string",

@@ -31,17 +31,17 @@ test('a whole trip leaves no digit of a position anywhere but in the memory of t
  // The digits of each position, long enough that they are in nothing else.
  const digits=[...steps.flatMap(s=>s.reading.point),...aside].map(n=>n.toFixed(5));
  const give=(point,more={})=>watching?.({coords:{longitude:point[0],latitude:point[1],accuracy:10,heading:null,speed:null,...more},timestamp:Date.now()});
- void page().start(ROUTE,from=>{asked=from;return true;});await settle();give(steps[0].reading.point);await settle();assert.equal(page().trip.phase,'following');
- steps.slice(1).forEach(({reading},i)=>{
+ void page().start(ROUTE,async from=>{asked=from;throw Error('no route from '+from);});await settle();give(steps[0].reading.point);await settle();assert.equal(page().trip.phase,'following');
+ for(const [i,{reading}] of steps.slice(1).entries()){
   mock.timers.tick(1000);give(reading.point,{heading:reading.heading,speed:reading.speed});
-  if(i!==20)return;
-  for(let n=0;n<7;n++){mock.timers.tick(1000);give(aside);}
-  assert.equal(page().trip.phase,'off_route');page().renew();page().notRenewed('busy');
- });
+  if(i!==20)continue;
+  for(let n=0;n<14;n++){mock.timers.tick(1000);give(aside,{speed:5,heading:90});}
+  await settle();assert.equal(page().trip.phase,'off_route');
+ }
  assert.equal(page().trip.ended,'arrived');assert.equal(watching,null);
- // The one way out: what the visitor asks a new route with, handed to the directions.
+ // The one way out: what a new route is asked with, handed to the directions. Its failure is written without it.
  assert.deepEqual(asked,aside);
- assert.equal(out.filter(l=>l.startsWith('console')).length,1,out.join('\n'));
+ await settle();const written=out.filter(l=>l.startsWith('console')).map(l=>JSON.parse(l.slice(8)));assert.deepEqual(written.map(l=>l.stage).sort(),['end','new_route'],out.join('\n'));
  for(const line of out)for(const value of digits)assert.ok(!line.includes(value),line);
- assert.deepEqual(Object.keys(JSON.parse(out.find(l=>l.startsWith('console')).slice(8))).sort(),['cause','elapsed_ms','operation','run_id','seconds','stage']);
+ assert.deepEqual(Object.keys(written.find(l=>l.stage==='end')).sort(),['cause','elapsed_ms','operation','routes_asked','run_id','seconds','stage']);
 });

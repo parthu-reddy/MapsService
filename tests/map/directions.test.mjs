@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {readFile} from 'node:fs/promises';
 registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
-const {MANEUVER_TYPES,checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
+const {MANEUVER_TYPES,checkDirections,checkRouteCapabilities,routeRequest,directionRequest,renewedRequest,RouteError}=await import('../../apps/web/src/map/directions.ts');
 const {ReleaseClient}=await import('../../apps/web/src/map/release.ts');
 const hash=c=>'sha256:'+c.repeat(64);
 const caps={graph_release:hash('1'),coverage_snapshot:hash('2'),profile_gate:hash('3'),production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:['car','truck','bicycle','pedestrian'].map(profile=>({profile,available:true,reason:'SYNTHETIC_CORPUS_ONLY'}))};
@@ -146,4 +146,21 @@ test('analysis UI preserves elevation no-data units and rejects stale or mismatc
  const value=envelope({graph_release:q.graph_release,dem:acaps.elevation_dem,elevation_unit:'m',interpolation:'none',length_m:110,samples:[{position:[77,12],chainage_m:0,elevation:100,status:'sampled_nearest'},{position:[77.001,12],chainage_m:110,elevation:null,status:'no_data'}]});
  assert.equal(analysisResult('elevation',value,input).samples[1].elevation,null);
  for(const mutate of [v=>v.data.samples[1].elevation=0,v=>v.data.elevation_unit='ft',v=>v.data.dem.dem_release=hash('9'),v=>v.data.samples[1].chainage_m=0]){const bad=structuredClone(value);mutate(bad);assert.throws(()=>analysisResult('elevation',bad,input));}
+});
+test('a new route is asked for from the car, with its direction, to the same other stops and by the same rules',()=>{
+ const country=routeRequest([['77','12'],['77.1','12']],'car',{...caps,scope:'country_development',alternatives_supported:true},true,[]),again=renewedRequest(country,[77.05,12.01],90);
+ assert.deepEqual(again,{...country,alternatives:false,locations:[{lon:77.05,lat:12.01,heading:90},country.locations[1]]});
+ assert.deepEqual(renewedRequest(country,[77.05,12.01],null).locations[0],{lon:77.05,lat:12.01});assert.equal(renewedRequest(country,[77.05,12.01],0).locations[0].heading,0);
+ assert.equal('alternatives' in renewedRequest(q,[77.05,12.01],90),false);
+ // The answer repeats the places, never the direction.
+ const one=renewedRequest(q,[77,12],90),set={...result(),alternatives_supported:true};assert.equal(checkDirections(set,one),set);
+});
+test('a refusal keeps its code and the seconds that the service asks for',async()=>{
+ const refuse=(status,code,headers={})=>{globalThis.fetch=async()=>new Response(JSON.stringify({error:{code}}),{status,headers});};const before=globalThis.fetch;
+ const base='https://maps.test/api/v1/release/',release=new ReleaseClient(base),id='a'.repeat(64),services=Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+'v1/sets/'+id+'/'+s+'/']));
+ release.adopt({contract:1,release:id,expires_at_utc:'2099-01-01T00:00:00Z',synthetic:true,services});
+ try{for(const [status,code,headers,want] of [[429,'RATE_LIMITED',{'Retry-After':'40'},['RELEASE_UNAVAILABLE',40]],[503,'PROXY_API_BUSY',{'Retry-After':'1'},['RELEASE_UNAVAILABLE',1]],[409,'RELEASE_MISMATCH',{},['RELEASE_RELOAD_REQUIRED',0]],
+  [422,'NO_ROUTE',{'X-Maps-Release':id,'X-Maps-Contract':'1','Retry-After':'Fri, 01 Jan 2027 00:00:00 GMT'},['NO_ROUTE',0]]]){
+  refuse(status,code,headers);await assert.rejects(directionRequest('directions',new AbortController().signal,q,release),e=>e instanceof RouteError&&(assert.deepEqual([e.code,e.after],want),true));
+ }}finally{globalThis.fetch=before;}
 });
