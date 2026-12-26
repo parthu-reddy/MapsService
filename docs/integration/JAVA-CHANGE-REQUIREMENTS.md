@@ -2,6 +2,25 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## Directions on the release set get their own budget for each client — 26 December 2026
+
+Automatic rerouting asks for routes without a press, so the gateway now counts directions on the release set by themselves.
+The budget sits beside its general limit for each client.
+
+- Budget: 120 a minute for each client, with 30 saved up for a burst, divided among the replicas. A client is one IPv4 address
+  or one IPv6 /64, as everywhere in the gateway. It refills steadily, one every half second.
+- Refusal: 429 `ADMISSION_EXCEEDED` with `Retry-After`, the seconds until the next request is due. It is given before the body
+  is read and before any backend is asked, and does not count against the shared total. The page says that directions are busy, and
+  automatic rerouting waits for as long as it is told.
+- Why this size: a route takes the engine 58 ms (median) to 740 ms (p95), and the engine serves two at a time. One mobile address can be
+  many phones: 30 of them, each asking every 15 s (the page's fastest), stay inside it. The adopted load profiles do too; the
+  largest, P14-T004, sends 2 a second for each client (`tests/performance/p14-t004.test.mjs`).
+- Why the gateway: it alone knows the client. The edge would add a hop and hold its request slots for as long as a route takes.
+- Code: `MapsGatewayFilter`, `MapsGatewayProperties.publicClientDirectionsPerMinute`, `MAPS_GATEWAY_DIRECTIONS_CLIENT_RPM`
+  (120 when unset), on `codex/maps-production-integration`. The Go services and their contracts are unchanged. The gateway and the
+  page can be released in either order.
+- Tested: `MapsGatewayFilterTest`, with five planted defects, each caught.
+
 ## Gateway upstream pool too small for the rated tile load — 15 December 2026
 
 P14-T005's bounded 120 s run on Oracle staging (`20261215T013600Z`) gave 2,769 map 500s at the full rate. The gateway logged

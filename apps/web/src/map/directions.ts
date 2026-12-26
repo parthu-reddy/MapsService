@@ -76,7 +76,7 @@ function checkedDirections(s:DirectionSet,q:RouteRequest){
  }return s;
 }
 const messages:Record<string,string>={PATH_VERIFICATION_UNAVAILABLE:COPY.route.unverified,LOCATIONS_TOO_CLOSE:COPY.route.tooNear,NO_ROUTE:COPY.route.none,OUT_OF_COVERAGE:COPY.route.outside,IDENTICAL_LOCATIONS:COPY.route.same,ROUTE_ACCESS_REJECTED:COPY.route.blocked,RELEASE_MISMATCH:COPY.route.dataMoved,ROUTING_BUSY:COPY.route.busy,GRAPH_UNAVAILABLE:COPY.route.engineDown,COVERAGE_UNAVAILABLE:COPY.route.coverageDown,PROFILE_UNAVAILABLE:COPY.route.mode,CAPABILITY_UNAVAILABLE:COPY.route.option,MALFORMED_REQUEST:'Check the stops and vehicle dimensions.',TOO_COMPLEX:COPY.route.tooLong,NO_NEARBY_ROAD:COPY.route.offRoad};
-Object.assign(messages,{RELEASE_UNAVAILABLE:COPY.route.mapsDown,RELEASE_RELOAD_REQUIRED:COPY.route.reload,RELEASE_CONTEXT_MISMATCH:COPY.route.unsure});
+Object.assign(messages,{RELEASE_UNAVAILABLE:COPY.route.mapsDown,RELEASE_BUSY:COPY.route.busy,RELEASE_RELOAD_REQUIRED:COPY.route.reload,RELEASE_CONTEXT_MISMATCH:COPY.route.unsure});
 export async function directionRequest<T>(path:string,signal:AbortSignal,body?:RouteRequest,release?:ReleaseClient):Promise<T>{
  let response:Response;
  try{response=release?await release.fetch('graph',path,signal,body):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),signal);}

@@ -1286,5 +1286,50 @@
    "./internal/savedroutes"
   ],
   "expect": "TestSavedPathKeepsTheTextsForSpeechAndOpensWithoutThem"
+ },
+ {
+  "name": "busy-shown-as-an-outage",
+  "file": "apps/web/src/map/directions.ts",
+  "old": "RELEASE_BUSY:COPY.route.busy,",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/directions.test.mjs"
+  ],
+  "expect": "release failures have readable routing recovery",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "busy-counted-as-a-failure",
+  "file": "apps/web/src/map/release.ts",
+  "old": "&&!(error instanceof ReleaseError&&error.code==='RELEASE_BUSY')",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/release.test.mjs"
+  ],
+  "expect": "a busy answer is not an outage",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "busy-offers-a-reload",
+  "file": "apps/web/src/map/release.ts",
+  "old": "      this.#diagnostic('RELEASE_BUSY','response',response,started);\n",
+  "new": "      this.onFailure?.('RELEASE_BUSY');\n",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/release.test.mjs"
+  ],
+  "expect": "a busy answer is not an outage",
+  "needs": [
+   "apps/web/node_modules"
+  ]
  }
 ]

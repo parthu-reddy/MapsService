@@ -100,9 +100,9 @@ test('release failures have readable routing recovery without changing the pin o
  try{
   const client=new ReleaseClient(base);await client.connect();
   const unavailable='The map service is having trouble. Wait a moment, then try again.';
-  for(const status of [429,503]){
+  for(const [status,message] of [[429,'Directions are busy. Try again in a moment.'],[503,unavailable]]){
    response=new Response('{}',{status,headers});
-   await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:unavailable});assert.equal(client.pin.release,release);
+   await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message});assert.equal(client.pin.release,release);
   }
   for(const status of [409,426]){
    response=new Response('{}',{status,headers});
@@ -159,7 +159,7 @@ test('a refusal keeps its code and the seconds that the service asks for',async(
  const refuse=(status,code,headers={})=>{globalThis.fetch=async()=>new Response(JSON.stringify({error:{code}}),{status,headers});};const before=globalThis.fetch;
  const base='https://maps.test/api/v1/release/',release=new ReleaseClient(base),id='a'.repeat(64),services=Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+'v1/sets/'+id+'/'+s+'/']));
  release.adopt({contract:1,release:id,expires_at_utc:'2099-01-01T00:00:00Z',synthetic:true,services});
- try{for(const [status,code,headers,want] of [[429,'RATE_LIMITED',{'Retry-After':'40'},['RELEASE_UNAVAILABLE',40]],[503,'PROXY_API_BUSY',{'Retry-After':'1'},['RELEASE_UNAVAILABLE',1]],[409,'RELEASE_MISMATCH',{},['RELEASE_RELOAD_REQUIRED',0]],
+ try{for(const [status,code,headers,want] of [[429,'RATE_LIMITED',{'Retry-After':'40'},['RELEASE_BUSY',40]],[503,'PROXY_API_BUSY',{'Retry-After':'1'},['RELEASE_UNAVAILABLE',1]],[409,'RELEASE_MISMATCH',{},['RELEASE_RELOAD_REQUIRED',0]],
   [422,'NO_ROUTE',{'X-Maps-Release':id,'X-Maps-Contract':'1','Retry-After':'Fri, 01 Jan 2027 00:00:00 GMT'},['NO_ROUTE',0]]]){
   refuse(status,code,headers);await assert.rejects(directionRequest('directions',new AbortController().signal,q,release),e=>e instanceof RouteError&&(assert.deepEqual([e.code,e.after],want),true));
  }}finally{globalThis.fetch=before;}

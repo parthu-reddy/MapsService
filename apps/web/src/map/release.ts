@@ -113,11 +113,16 @@ export class ReleaseClient {
     try {
     const response = await this.#send(this.url(service, path), {credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal, method: body === undefined ? 'GET' : 'POST', headers: {Accept: 'application/json', ...(body === undefined ? {} : {'Content-Type': 'application/json'})}, ...(body === undefined ? {} : {body: JSON.stringify(body)})},'service_transport');
     if (response.status === 409 || response.status === 426) this.#failure('RELEASE_RELOAD_REQUIRED','response',response,started);
-    if (response.status >= 500 || response.status === 429) this.#failure('RELEASE_UNAVAILABLE','response',response,started);
+    // Busy is not an outage: the service answered, so nothing offers a reload, and the reader is asked to wait.
+    if (response.status === 429) {
+      this.#diagnostic('RELEASE_BUSY','response',response,started);
+      throw new ReleaseError('RELEASE_BUSY',retryAfter(response));
+    }
+    if (response.status >= 500) this.#failure('RELEASE_UNAVAILABLE','response',response,started);
     if (response.headers.get('X-Maps-Release') !== pin?.release || response.headers.get('X-Maps-Contract') !== String(this.#contract)) this.#failure('RELEASE_CONTEXT_MISMATCH','response',response,started);
     if(response.ok&&this.#failedServices.delete(service)&&this.#failedServices.size===0)this.onRecovery?.();
     return response;
-    }catch(error){if(!signal?.aborted)this.#failedServices.add(service);throw error;}
+    }catch(error){if(!signal?.aborted&&!(error instanceof ReleaseError&&error.code==='RELEASE_BUSY'))this.#failedServices.add(service);throw error;}
   }
   async request(service: Service, path: string, signal?: AbortSignal): Promise<Response> {
     const response = await this.fetch(service, path, signal);

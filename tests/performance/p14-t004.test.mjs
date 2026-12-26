@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {mixedLoad,PROFILES,assignment,aclOffsets,ACL} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES,assignment,schedule,aclOffsets,ACL} from '../../scripts/performance/mixed-public-load.mjs';
 import {USERS,SMOKE_USERS,cycle,fixture} from './p14-fixture.mjs';
 
 // ---- P14-T004: the source smoke's profile (execution/maps-priority/p14-t004-oracle, E2-E9)
@@ -80,4 +80,20 @@ test('P14-T004: at 60 s the ten shards partition the single schedule, each well 
  assert.ok([...writes.values()].every(n=>n===30),'30 writes a minute per user (E5)');
  assert.equal(aclOffsets(9,60000,'p14-t004').length,10);assert.ok(Array.from({length:10},(_,i)=>aclOffsets(i,60000,'p14-t004').length).every(n=>n===10));
  assert.deepEqual(ACL.probes,['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']);
+});
+
+test('every load profile keeps each shard inside the gateway directions budget of one client',()=>{
+ // ApiGateway MapsGatewayProperties.publicClientDirectionsPerMinute: 120 a minute for each client, 30 of them saved up.
+ const perMinute=120,burst=30,most={};
+ for(const [name,p] of Object.entries(PROFILES)){
+  const cyc=cycle(name),rate=Object.values(p.mix).reduce((a,b)=>a+b,0),users=Array.from({length:p.users??1},(_,i)=>i+1);
+  const assign=assignment(cyc,users,p.shards),plan=schedule(rate,p.steps,(p.steps?p.steps.reduce((a,[s])=>a+s,0):120)*1000);
+  const spent=Array(p.shards).fill(0),last=Array(p.shards).fill(0);most[name]=0;
+  for(let g=0;g<plan.count;g++){const a=assign(g);if(a.kind!=='route')continue;
+   const at=plan.at(g);spent[a.shard]=Math.max(0,spent[a.shard]-(at-last[a.shard])*perMinute/60000)+1;last[a.shard]=at;
+   most[name]=Math.max(most[name],spent[a.shard]);}
+  assert.ok(most[name]>0,name+' sends directions');
+  assert.ok(most[name]<=burst,`${name}: a shard would need ${most[name].toFixed(1)} saved up`);
+ }
+ assert.ok(most['p14-t004']>burst/4,'the 500-rps smoke, 2 a second for each shard, is the one that uses the burst');
 });
