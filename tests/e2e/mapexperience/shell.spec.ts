@@ -2,6 +2,7 @@ import {test,expect,type Page,type Route,type TestInfo} from '@playwright/test';
 import {PNG} from 'pngjs';
 import axe from 'axe-core';
 import fs from 'node:fs/promises';
+import {COPY} from '../../../apps/web/src/shell/copy';
 import {raise,sheet,title} from '../shell';
 // The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
 // sheet scrolls. What the panels do is tested where it always was.
@@ -293,14 +294,14 @@ test('the controls and the keyboard do the same things',async({page,context},inf
  await button('Locate me').click();await expect(button('Locate me')).toHaveAttribute('aria-pressed','true');await at(77.601);await expect(view).toContainText('77.601000, 12.975000');
  const card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768,x=wide?(card.x+card.width+size.width)/2:size.width/2,y=wide?size.height/2:(84+card.y)/2;
  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y+90,{steps:6});await page.mouse.up();await expect(button('Locate me')).toHaveAttribute('aria-pressed','false');await expect(dot).toHaveCount(1);
- await canvas.focus();await page.keyboard.press('Escape');await expect(dot).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('cleared');await expect(button('Locate me')).not.toHaveAttribute('aria-pressed');
+ await canvas.focus();await page.keyboard.press('Escape');await expect(dot).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.cleared);await expect(button('Locate me')).not.toHaveAttribute('aria-pressed');
  // Clearing does not bring sharing back in this tab, as the reason says; a new tab does share.
  await expect(share).toBeDisabled();await expect(paused).toBeVisible();
  const other=await context.newPage();await other.goto(url);await ready(other);await sheet(other).getByRole('button',{name:'Share',exact:true}).press('Enter');await expect(sheet(other).getByLabel('Public view link',{exact:true})).toHaveValue(/[?&]lon=/);await other.close();
  // A refused request is seen, as the fourth glass surface at most, until it is dismissed.
  // Explicit platform fault, as in the location specs: an engine keeps its grant once given.
- await page.evaluate(()=>{navigator.geolocation.watchPosition=(_ok,err)=>{err?.({code:1} as GeolocationPositionError);return 0;};});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
- await calm(page);await page.screenshot({path:info.outputPath('denied.png')});await dismiss.click();await expect(dismiss).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
+ await page.evaluate(()=>{navigator.geolocation.watchPosition=(_ok,err)=>{err?.({code:1} as GeolocationPositionError);return 0;};});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.denied);
+ await calm(page);await page.screenshot({path:info.outputPath('denied.png')});await dismiss.click();await expect(dismiss).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.denied);
 });
 
 /** One state of the shell as the phase 4 gate reads it, with its picture. */
