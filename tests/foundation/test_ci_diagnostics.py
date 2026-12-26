@@ -120,7 +120,7 @@ class Quick(unittest.TestCase):
         self.assertGreaterEqual(record['test_seconds']['test_sample.Slow.test_fails'],0.19)
         self.assertLess(record['test_seconds']['test_sample.Quick.test_quick'],0.19)
         self.assertGreaterEqual(record['fixture_seconds']['test_sample.Slow'],0.49)
-        self.assertNotIn('test_sample.Quick',record['fixture_seconds'])
+        self.assertLess(record['fixture_seconds'].get('test_sample.Quick',0),0.19)
 
     def test_module_fixtures_are_counted(self):
         source="""import time,unittest
@@ -133,6 +133,12 @@ class Only(unittest.TestCase):
             code,path=run_outcomes(Path(folder),source)
             self.assertEqual(code,0)
             self.assertGreaterEqual(ci.python_times(path)['fixture_seconds']['test_sample.Only'],0.39)
+
+    def test_a_fixture_under_a_millisecond_is_not_listed(self):
+        # Written times, not measured ones: on a busy computer an empty fixture took 13 ms (26 December 2026).
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'deploy-outcomes.json').write_text(json.dumps({'tests':{'t.C.test_ok':{'seconds':1}},'fixtures':{'t.Quick':0.0004,'t.Short':0.001,'t.Slow':0.5}}))
+            self.assertEqual(json.loads(ci.times_line('deploy',Path(folder),ROOT))['fixture_seconds'],{'t.Short':0.001,'t.Slow':0.5})
 
     def test_private_keys_and_values_that_are_not_seconds_never_leave_the_file(self):
         with tempfile.TemporaryDirectory() as folder:

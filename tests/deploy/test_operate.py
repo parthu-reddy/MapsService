@@ -714,13 +714,13 @@ echo "$state"
             fake = Path(folder)
             (fake/'docker').write_text(self.DOCKER)
             (fake/'docker').chmod(0o755)
-            (fake/'sleep').write_text('#!/bin/bash\n')
-            (fake/'sleep').chmod(0o755)
             (fake/'states').write_text('\n'.join(states) + '\n')
+            # A sleep takes no time and moves the script's own clock, so a busy computer cannot use the limit up.
+            clock = 'sleep() { SECONDS=$((SECONDS + $1)); }\n'
 
             def run(target, script, operation, stage, timeout, root):
                 self.assertGreater(timeout, limit, 'the call would end before the wait does')
-                return subprocess.run(['bash', '-c', script], env=dict(os.environ, FAKE=folder, PATH=f'{folder}:/usr/bin:/bin'),
+                return subprocess.run(['bash', '-c', clock + script], env=dict(os.environ, FAKE=folder, PATH=f'{folder}:/usr/bin:/bin'),
                                       capture_output=True, text=True, timeout=30, check=True).stdout
             with mock.patch.object(stack.remote, 'run', side_effect=run), mock.patch.object(stack, 'SEARCH_WAIT', limit):
                 checks, detail = stack.search_loaded({})
@@ -731,7 +731,7 @@ echo "$state"
 
     def test_a_search_that_waits_for_the_release_service_is_waited_for(self):
         self.assertEqual(self.ask('loading', 'waiting', 'waiting', 'loading', 'finished'), (True, 'finished', 5))
-        self.assertEqual(self.ask('waiting', limit=1)[:2], (False, 'waiting'))
+        self.assertEqual(self.ask('waiting', limit=60)[:2], (False, 'waiting'))
 
     def test_the_wait_covers_the_release_wait_and_the_load(self):
         # 11.8 GB at the 48.6 MB/s that the disk gave on 25 December 2026 are 243 s, after the release service at the latest.
@@ -747,11 +747,11 @@ echo "$state"
     def test_a_search_that_dies_while_loading_is_waited_for_until_it_is_back_or_the_time_is_up(self):
         # Docker restarts it, and it reads its files again from the start. Its state is gone meanwhile (/tmp is empty).
         self.assertEqual(self.ask('loading', 'absent', 'absent', 'loading', 'finished'), (True, 'finished', 5))
-        self.assertEqual(self.ask('loading', 'absent', limit=1)[:2], (False, 'absent'))
+        self.assertEqual(self.ask('loading', 'absent', limit=60)[:2], (False, 'absent'))
 
     def test_a_search_that_never_loads_fails_when_the_time_is_up(self):
         for state in ('loading', 'absent'):
-            passed, said, _ = self.ask(state, limit=1)
+            passed, said, _ = self.ask(state, limit=60)
             self.assertEqual((passed, said), (False, state))
 
     def test_the_deploy_waits_before_the_public_checks_and_a_failure_fails_it(self):
