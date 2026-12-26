@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {accuracyPixels,headingOf,locationFix} from '../../apps/web/src/map/location.ts';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
+const {accuracyPixels,fixReader,headingOf}=await import('../../apps/web/src/map/location.ts');
+// The first position of a watch.
+const locationFix=(position,now)=>fixReader()(position,now,0);
 const now=1800000000000,position=(age=0,accuracy=10)=>({coords:{longitude:77.6,latitude:12.975,accuracy},timestamp:now-age});
 test('location age and uncertainty inclusive boundaries, invalid platform fixes',()=>{
  for(const age of [-5000,0,29999,30000])for(const accuracy of [0,999,1000])assert.deepEqual(locationFix(position(age,accuracy),now).point,[77.6,12.975]);

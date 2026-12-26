@@ -36,8 +36,8 @@ async function countContexts(p:Page){
  return ()=>p.evaluate(()=>(window as unknown as {mapContexts:Set<unknown>}).mapContexts.size);
 }
 /** As in the location specs: a pinned engine's synthetic fix can be dated ahead of the page clock. */
-const currentFixes=(p:Page)=>p.addInitScript(()=>{const geo=navigator.geolocation,once=geo.getCurrentPosition.bind(geo),watch=geo.watchPosition.bind(geo),now=(ok:PositionCallback):PositionCallback=>fix=>ok({coords:fix.coords,timestamp:Date.now()} as GeolocationPosition);
- geo.getCurrentPosition=(ok,err,options)=>once(now(ok),err,options);geo.watchPosition=(ok,err,options)=>watch(now(ok),err,options);});
+const currentFixes=(p:Page)=>p.addInitScript(()=>{const geo=navigator.geolocation,watch=geo.watchPosition.bind(geo),now=(ok:PositionCallback):PositionCallback=>fix=>ok({coords:fix.coords,timestamp:Date.now()} as GeolocationPosition);
+ geo.watchPosition=(ok,err,options)=>watch(now(ok),err,options);});
 /** How much of the selection's red is drawn on the part of the map that nothing covers. */
 async function marked(p:Page){
  const card=(await sheet(p).boundingBox())!,size=p.viewportSize()!,x=size.width>=768?card.x+card.width+8:0;
@@ -299,7 +299,7 @@ test('the controls and the keyboard do the same things',async({page,context},inf
  const other=await context.newPage();await other.goto(url);await ready(other);await sheet(other).getByRole('button',{name:'Share',exact:true}).press('Enter');await expect(sheet(other).getByLabel('Public view link',{exact:true})).toHaveValue(/[?&]lon=/);await other.close();
  // A refused request is seen, as the fourth glass surface at most, until it is dismissed.
  // Explicit platform fault, as in the location specs: an engine keeps its grant once given.
- await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=(_ok,err)=>err?.({code:1} as GeolocationPositionError);});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
+ await page.evaluate(()=>{navigator.geolocation.watchPosition=(_ok,err)=>{err?.({code:1} as GeolocationPositionError);return 0;};});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
  await calm(page);await page.screenshot({path:info.outputPath('denied.png')});await dismiss.click();await expect(dismiss).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
 });
 

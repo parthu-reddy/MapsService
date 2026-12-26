@@ -46,10 +46,16 @@ The drawing adapter unregisters in the canvas capture phase before MapLibre
 destroys sources on context loss, then restarts after restored-style readiness;
 queued frames must not write to destroyed sources.
 
-Location is a one-shot lookup after Locate me. It never calls watchPosition.
+Locate me and a directions stop ask for one fix, by a press. A device can give an
+old or rough position first, so the page listens with watchPosition for at most
+10 seconds, takes the first usable fix, and clears the watch on success, failure,
+cancel and unmount. Only a second press on Locate me follows the device.
 A usable fix has finite WGS84 coordinates, a finite nonnegative uncertainty of
-at most 1000 m and a receipt age from -5 s to 30 s inclusive. Rejected fixes show
-text and allow manual browsing. Accepted fixes declare uncertainty rounded up
+at most 1000 m and a receipt age from -5 s to 30 s inclusive. A time further ahead
+than 5 s means that two clocks disagree; it is accepted only after three updates
+that advance in step with the page's monotonic clock. A time further back than
+30 s is always refused. When none is usable, the page says what was wrong with the
+last one, offers Try again where that can help, and allows manual browsing. Accepted fixes declare uncertainty rounded up
 in metres and age at receipt; they clear remembered public state and pause
 sharing/persistence for the rest of the tab. Clear location and a supported
 permission revocation event remove the marker and fence late callbacks. Clearing
