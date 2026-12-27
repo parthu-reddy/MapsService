@@ -507,7 +507,7 @@ export const LABEL={
  zoomOut:'Zoom out',
  homes:'Homes',
  oneHome:'Apartment or housing society',
- probablyHome:'Probably homes',
+ probablyHome:'Probably a residential property',
  food:'Food',
  oneFood:'Food and drink',
  health:'Health',

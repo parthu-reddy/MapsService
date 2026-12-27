@@ -3,7 +3,7 @@ import {PNG} from 'pngjs';
 import axe from 'axe-core';
 import fs from 'node:fs/promises';
 import {COPY} from '../../../apps/web/src/shell/copy';
-import {backButton,expectHome,freeCentre,leaveSearch,openLevel,raise,rest,searchField,sheet,stopField,title} from '../shell';
+import {backButton,closeCard,expectHome,freeCentre,leaveSearch,openLevel,raise,rest,searchField,sheet,stopField,title} from '../shell';
 // The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
 // sheet scrolls. What the panels do is tested where it always was.
 const url=process.env.MAPS_ASSET_CLIENT!;
@@ -78,6 +78,17 @@ test('every level opens, holds its panel, and closes with focus back where it wa
   await page.waitForTimeout(600);await calm(page);await page.screenshot({path:info.outputPath(heading.toLowerCase().replaceAll(' ','-')+'.png')});
   await page.keyboard.press('Escape');await expectHome(page);await expect(opener).toBeFocused();
  }
+});
+test('the cross of the search bar, or Escape in it, closes the card to the map; a card the bar does not name has its own',async({page})=>{
+ const clear=page.getByRole('button',{name:'Clear search',exact:true}),own=sheet(page).getByRole('button',{name:'Close',exact:true}),options=page.getByRole('option');
+ // A phone's map makes room for its card and stays there, so each card is opened on a map just given its place.
+ const open=async()=>{await page.goto('about:blank');await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);const free=await linkCentre(page);await page.mouse.click(free.x,free.y);await expect(sheet(page).locator('[data-level=place]')).toBeVisible();await expect(clear).toBeVisible();await rest(page);};
+ await open();await clear.click();await expectHome(page);await expect(options).toHaveCount(0);await expect(searchField(page)).toHaveValue('');
+ // By the keyboard alone: Tab stops at the field without opening it, and the cross is next.
+ await open();await clear.focus();await page.keyboard.press('Enter');await expectHome(page);
+ await open();await clear.focus();await page.keyboard.press('Shift+Tab');await expect(searchField(page)).toBeFocused();await page.keyboard.press('Escape');await expectHome(page);await expect(searchField(page)).toHaveValue('');
+ await page.locator('.map-canvas canvas').focus();await page.keyboard.press('p');await expect(title(page)).toHaveText("What's here");await expect(clear).toHaveCount(0);
+ await expect(own).toBeVisible();await own.click();await expectHome(page);
 });
 test('Back, Escape on the map and the browser each close one level, and a reload keeps the place',async({page})=>{
  await page.goto(url);await ready(page);
@@ -177,8 +188,8 @@ test('a tapped place opens over the map, survives a pan and is dismissed by an e
  // The link's centre is drawn in the middle of the part of the map that nothing covers.
  const canvas=page.locator('.map-canvas canvas'),free=await linkCentre(page),wide=page.viewportSize()!.width>=768;
  const place=sheet(page).locator('[data-level=place]');await page.mouse.click(free.x,free.y);await expect(place).toBeVisible();await expect(place).toContainText('osm:way:1');
- // A card closes to the map; it has no Back, for nothing lies under it.
- await expect(sheet(page).getByRole('button',{name:'Close',exact:true})).toBeVisible();await expect(backButton(page)).toHaveCount(0);
+ // A card closes to the map; it has no Back, for nothing lies under it. One cross closes it: a desktop's is the search bar's.
+ const cross=sheet(page).getByRole('button',{name:'Close',exact:true});if(wide)await expect(cross).toHaveCount(0);else await expect(cross).toBeVisible();await expect(closeCard(page)).toHaveCount(1);await expect(backButton(page)).toHaveCount(0);
  await page.waitForTimeout(600);await calm(page);await expect.poll(()=>marked(page)).toBeGreaterThan(100);await page.screenshot({path:info.outputPath('place.png')});
  // What it is comes first; where that came from waits behind its disclosure.
  const card_=place.getByRole('region',{name:'Feature inspector'}),release_=card_.getByText('osm:way:1',{exact:true});

@@ -36,7 +36,7 @@ test('no common kind shows the source\'s own word: it has a plain one, its group
   if(groupOf.has(kind))assert.ok(words,kind);
  }
  assert.equal(kindWords('building:apartments','homes'),groupNamed('homes').one);
- assert.equal(kindWords('overture:likely_home','homes'),'Probably homes');
+ assert.equal(kindWords('overture:likely_home','homes'),'Probably a residential property');
  // One source files many housing societies under these; the card says nothing rather than a wrong word.
  for(const kind of ['overture:historic_site','overture:real_estate_service','__proto__',null])assert.equal(kindWords(kind,'other'),'',String(kind));
 });

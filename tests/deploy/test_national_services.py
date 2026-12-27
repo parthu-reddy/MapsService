@@ -250,15 +250,18 @@ class Push(unittest.TestCase):
             self.assertEqual(events[-1][0], 'refused')
             self.assertNotIn(national_services.MANIFEST, [name for name, _ in events])
 
-    def test_a_rollback_brings_back_the_serving_file_of_the_earlier_image(self):
-        # A release image accepts only the serving file it was built with: the earlier one with the newer file, or the
-        # reverse, does not start, and directions stay away.
-        def text(sha, build='g'):
-            return json.dumps(dict(routing=dict(serving_file='runtime/valhalla-serving.json', serving_sha256=sha, build_sha256=build), other='kept'))
+    def test_a_rollback_brings_back_the_files_of_the_earlier_image(self):
+        # A release image accepts only the serving file and the type-ahead index of its own version: the earlier one with a
+        # newer file, or the reverse, does not start, and directions and search stay away.
+        def text(sha, build='g', index='old'):
+            return json.dumps(dict(routing=dict(serving_file='runtime/valhalla-serving.json', serving_sha256=sha, build_sha256=build),
+                                   suggest=dict(directory=f'index/{index}', manifest_sha256=hashlib.sha256(index.encode()).hexdigest()), other='kept'))
         old, new = (hashlib.sha256(name).hexdigest() for name in (b'old', b'new'))
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root/'runtime').mkdir()
+            (root/'index/old').mkdir(parents=True)
+            (root/'index/old/manifest.json').write_text('old')
             serving, config = root/'runtime/valhalla-serving.json', root/'config.json'
             with mock.patch.multiple(national_services, ROOT=root, CONFIG=config), \
                     mock.patch.object(national_services, 'prepare') as prepare:
@@ -283,6 +286,16 @@ class Push(unittest.TestCase):
                 national_services.valhalla_serving.kept(old, serving).write_text('damaged')
                 with self.assertRaises(national_services.Refused):
                     national_services.restore_serving(text(old))
+                # Only the index differs.
+                config.write_text(text(new, index='newer'))
+                prepare.reset_mock()
+                with self.assertRaisesRegex(national_services.Refused, 'type-ahead index'):
+                    national_services.restore_serving(text(new, index='gone'))
+                self.assertEqual(json.loads(config.read_text()), json.loads(text(new, index='newer')))
+                prepare.assert_not_called()
+                national_services.restore_serving(text(new))
+                self.assertEqual(json.loads(config.read_text()), json.loads(text(new)))
+                prepare.assert_called_once()
 
     def test_the_check_of_what_was_sent_runs_for_real(self):
         a, b = self.SHIPMENT['files']

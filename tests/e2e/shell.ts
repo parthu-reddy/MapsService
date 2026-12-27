@@ -19,6 +19,8 @@ export const backButton=(p:Page)=>sheet(p).getByRole('button',{name:'Back',exact
 export const searchField=(p:Page)=>p.getByRole('combobox',{name:'Search places, addresses, PIN codes',exact:true});
 /** Ends the open search and gives the map back; it is there only while the bar is open. */
 export const leaveSearch=(p:Page)=>p.getByRole('button',{name:'Back to the map',exact:true});
+/** What closes the card on screen: its own cross, or beside a desktop's search bar the bar's. */
+export const closeCard=(p:Page)=>sheet(p).getByRole('button',{name:'Close',exact:true}).or(p.locator('.shell[data-shape=card]:has(.card-close) .search-bar').getByRole('button',{name:'Clear search',exact:true})).filter({visible:true});
 /** The sheet slides to its place; wait for it to rest before measuring or tapping the map. */
 export const rest=(p:Page)=>p.waitForTimeout(600);
 /** Only the map and what floats over it. */
@@ -37,7 +39,7 @@ export async function goHome(p:Page){
  for(let steps=0;steps<12;steps++){
   if(await leaveSearch(p).isVisible()){await leaveSearch(p).click();await expect(leaveSearch(p)).toHaveCount(0);continue;}
   if(!await title(p).isVisible())break;
-  const before=await title(p).textContent(),close=sheet(p).getByRole('button',{name:'Close',exact:true});
+  const before=await title(p).textContent(),close=closeCard(p);
   await (await close.isVisible()?close:backButton(p)).click();await expect(title(p).filter({hasText:before!})).toHaveCount(0);
  }
  await expectHome(p);

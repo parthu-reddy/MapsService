@@ -156,6 +156,8 @@ body:has(.shell){overflow:hidden}
 .shell[data-shape=card] .sheet-header{padding-top:8px}
 .shell .sheet-header h1{flex:1;min-width:0;margin:0;overflow-wrap:anywhere;font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
 .shell .sheet-header h1:focus{outline:none}
+/* Beside the bar one cross is enough: the bar's closes the card too. */
+.shell[data-shape=card]:has(.search-bar [aria-label="Clear search"]) .card-close{display:none}
 .shell .workspace{padding:4px 18px 24px}
 .shell .workspace p{margin:8px 0;line-height:1.6}
 .shell .workspace h2{margin:18px 0 8px;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.01em}

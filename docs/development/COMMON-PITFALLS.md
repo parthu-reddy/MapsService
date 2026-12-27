@@ -6412,7 +6412,9 @@ done early it breaks the running map, forgotten it stops the new release service
   (`deliver_national` in `scripts/deploy/stack.py`). It verifies again only what it sent, and writes the list last.
 - After a change of `config/deploy/national-services.json`, run `python3 scripts/deploy/national_services.py prepare` in the shipping checkout first.
 - A release image accepts only the serving file it was built with. `deploy --rollback release` therefore brings that file back too, from the copy
-  `valhalla_serving.py write` keeps beside it, and refuses before it changes the server when it cannot.
+  `valhalla_serving.py write` keeps beside it, and refuses before it changes the server when it cannot. The same holds for the type-ahead index
+  since 27 December 2026, found before the first ship with another index recipe: only the serving file came back, and the earlier image would not
+  have started. Keep the earlier index folder in the shipping checkout until its image is no longer needed.
 
 ## CP-165: Enabled and active does not say which file
 

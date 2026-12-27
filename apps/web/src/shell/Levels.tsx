@@ -82,7 +82,7 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
  return <>
   {inStudio&&tools.length>0&&<StudioRail tools={tools} chosen={tool} choose={setTool} close={back} wide={wide}/>}
   <Sheet className={onSheet(level)?undefined:'sheet-away'} label={LABEL.mapPanel} detent={detent} onDetentChange={next=>{if(next!==detent)navigator.vibrate?.(10);setDetent(next);}} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
-   header={<div className="sheet-header">{depth>(card?2:1)&&<IconButton surface="none" label={LABEL.back} onClick={back}><ArrowLeft size={20}/></IconButton>}<h1 id="map-panel" ref={heading} tabIndex={-1}>{title}</h1>{card&&<IconButton surface="none" label={LABEL.close} onClick={home}><X size={20}/></IconButton>}</div>}>
+   header={<div className="sheet-header">{depth>(card?2:1)&&<IconButton surface="none" label={LABEL.back} onClick={back}><ArrowLeft size={20}/></IconButton>}<h1 id="map-panel" ref={heading} tabIndex={-1}>{title}</h1>{card&&<IconButton surface="none" className="card-close" label={LABEL.close} onClick={home}><X size={20}/></IconButton>}</div>}>
    <div className="workspace">
    <Panel {...panel('place')}>{!found&&<PlaceCard map={instance} styled={style.styled} shown={level==='place'} onDirections={directions} {...{selection,from,release,releaseURL,isCountry,sharing}}/>}
     <FoundPlaceCard map={instance} found={found} shown={level==='place'} postalAvailable={hasPostal} onDirections={choice=>directions({...choice,endpoint:{...choice.endpoint,saved:found?.saved}})} onPIN={openPIN} onCancel={tasks.cancel} save={save} onSearch={search} {...{from,release,countrySearch,sharing}}/></Panel>

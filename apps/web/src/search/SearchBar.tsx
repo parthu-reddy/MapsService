@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type SyntheticEvent} from 'react';
 import {ArrowLeft,Briefcase,House,Star} from 'lucide-react';
 import {IconButton,SearchField} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
@@ -36,14 +36,14 @@ type Props={map:MapGL|null;release?:ReleaseClient;countrySearch:boolean;availabl
  shown:{text:string;own:boolean}|null;
  /** Where distances are counted from, and how that is said. */
  origin:()=>{point:[number,number];said:string}|null;
- onPlace:(wanted:Wanted,instead:boolean)=>void;onDrop:()=>void;onEndpoint:(choice:EndpointChoice)=>void;onPIN?:(code:string)=>void;onWhatsHere:(point:[number,number])=>void;
+ onPlace:(wanted:Wanted,instead:boolean)=>void;onDrop:()=>void;/** Given while a place's card is over the map. */onCloseCard?:()=>void;onEndpoint:(choice:EndpointChoice)=>void;onPIN?:(code:string)=>void;onWhatsHere:(point:[number,number])=>void;
  onPrivateFocus:()=>void;onShowMap:()=>void;
  places?:Places;onSaved:(place:Place)=>void;onSignIn:()=>void}&Beside;
 const NONE:ResultPin[]=[],QUIET:TypeaheadState={text:'',items:[],known:false},KIND={home:House,work:Briefcase,starred:Star};
 
 /** The one search field of the page. Closed it is a bar over the map; a press opens it where it is, and its suggestions,
  * its results and what the visitor kept hang from it as one surface. */
-export function SearchBar({map,release,countrySearch,available,suggest,privateContent,postalBoundaries,wide,open,covered,onOpen,onClose,shown,origin,onPlace,onDrop,onEndpoint,onPIN,onWhatsHere,onPrivateFocus,onShowMap,places,onSaved,onSignIn,directions,account}:Props){
+export function SearchBar({map,release,countrySearch,available,suggest,privateContent,postalBoundaries,wide,open,covered,onOpen,onClose,shown,origin,onPlace,onDrop,onCloseCard,onEndpoint,onPIN,onWhatsHere,onPrivateFocus,onShowMap,places,onSaved,onSignIn,directions,account}:Props){
  const own=useYourStuff(map,onPrivateFocus,onShowMap);
  const [query,setQuery]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[ahead,setAhead]=useState<TypeaheadState>(QUIET);
  const [listed,setListed]=useState<Listed|null>(null),[endpoint,setEndpoint]=useState<Endpoint|null>(null),[pin,setPin]=useState<PostalCode|null>(null);
@@ -102,6 +102,8 @@ export function SearchBar({map,release,countrySearch,available,suggest,privateCo
   const centre=map?.getCenter().wrap();typeahead.current?.type(next,centre?[centre.lng,centre.lat]:null);
   if(privateContent)own.store.type(next);
  }
+ /** The closed bar's cross, or Escape in it: with a card over the map both close the card, and the list stays shut. */
+ function leaveCard(event:SyntheticEvent){if(open||!onCloseCard)return;event.preventDefault();event.stopPropagation();setQuery('');clear();onCloseCard();}
  /** A press on the field, or its key. What the closed bar named is taken over as text, to be typed over. */
  function focused(){
   setTyping(true);if(open)return;
@@ -143,8 +145,8 @@ export function SearchBar({map,release,countrySearch,available,suggest,privateCo
  return <>{ground&&<div className="search-ground"/>}
   <BarFrame open={open} covered={covered} ground={ground}
    onKeyDownCapture={event=>{if(event.key==='Escape'&&open&&!event.nativeEvent.isComposing){event.preventDefault();event.stopPropagation();onClose();}}}>
-   <div id="search-field" data-search-field onClick={event=>{if(!open&&event.target===input.current)focused();if(pressed.current)input.current?.select();pressed.current=false;}}
-    onKeyDownCapture={event=>{pressed.current=false;if(!open&&event.target===input.current&&(event.key==='ArrowDown'||event.key==='Enter')){event.preventDefault();event.stopPropagation();focused();}}}
+   <div id="search-field" data-search-field onClickCapture={event=>{if((event.target as Element).closest('[aria-label="Clear search"]'))leaveCard(event);}} onClick={event=>{if(!open&&event.target===input.current)focused();if(pressed.current)input.current?.select();pressed.current=false;}}
+    onKeyDownCapture={event=>{pressed.current=false;if(event.key==='Escape')leaveCard(event);else if(!open&&event.target===input.current&&(event.key==='ArrowDown'||event.key==='Enter')){event.preventDefault();event.stopPropagation();focused();}}}
     onFocus={event=>{if(event.target===input.current&&!passing())focused();}} onBlur={event=>{if(event.target===input.current&&!wide)setTyping(false);}}>
     <SearchField key={round} ref={input} className="search-box" label={LABEL.searchPlacesAddressesPin} placeholder={LABEL.searchPlacesOrPin} value={open?query:shown?.text??query} onChange={change} optionsLabel={LABEL.suggestions} onSubmit={submit} onSelect={pick}
      options={!open||answered?[]:rows.map(row=>({id:row.id,group:row.group,content:<OptionRow option={row} from={from?.said}/>}))}

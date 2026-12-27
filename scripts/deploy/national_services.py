@@ -279,21 +279,31 @@ def push(out=OUT):
 
 
 def restore_serving(earlier):
-    """For a rollback of the release image: make the serving file that its configuration (this text) pinned the current one again,
-    here and in the shipment. The image accepts only the file it was built with. Refuses before it changes anything."""
-    then, config = json.loads(earlier)['routing'], load_config(CONFIG)
-    now = config['routing']
-    if then['serving_sha256'] == now['serving_sha256']:
+    """For a rollback of the release image: make the serving file and the type-ahead index that its configuration (this text)
+    pinned the current ones again, here and in the shipment. The image accepts only the files of its own version. Refuses
+    before it changes anything."""
+    before, config = json.loads(earlier), load_config(CONFIG)
+    then, now = before['routing'], config['routing']
+    index, index_now = before['suggest'], config['suggest']
+    if (then['serving_sha256'], index['manifest_sha256']) == (now['serving_sha256'], index_now['manifest_sha256']):
         return
+    manifest = ROOT/index['directory']/'manifest.json'
+    if not manifest.is_file() or sha256_file(manifest) != index['manifest_sha256']:
+        raise Refused(f'the type-ahead index of the earlier release image is not at {manifest.parent}')
     if then['build_sha256'] != now['build_sha256']:
         raise Refused('the earlier release image was built for another routing graph')
     serving = ROOT/now['serving_file']
-    copy = valhalla_serving.kept(then['serving_sha256'], serving)
-    if not copy.is_file() or sha256_file(copy) != then['serving_sha256']:
-        raise Refused(f'the serving file of the earlier release image is not at {copy}')
-    valhalla_serving.keep(serving)
-    serving.write_bytes(copy.read_bytes())
-    CONFIG.write_text(CONFIG.read_text().replace(now['serving_sha256'], then['serving_sha256']))
+    if then['serving_sha256'] != now['serving_sha256']:
+        copy = valhalla_serving.kept(then['serving_sha256'], serving)
+        if not copy.is_file() or sha256_file(copy) != then['serving_sha256']:
+            raise Refused(f'the serving file of the earlier release image is not at {copy}')
+        valhalla_serving.keep(serving)
+        serving.write_bytes(copy.read_bytes())
+    text = CONFIG.read_text()
+    for new, old in ((now['serving_sha256'], then['serving_sha256']), (index_now['manifest_sha256'], index['manifest_sha256']),
+                     (index_now['directory'], index['directory'])):
+        text = text.replace(new, old)
+    CONFIG.write_text(text)
     prepare()
 
 

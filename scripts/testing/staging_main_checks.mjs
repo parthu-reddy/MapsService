@@ -180,6 +180,8 @@ const pick=async(p,box,text,name=new RegExp(text,'i'))=>{await box.click();await
  await row.first().click();
 };
 /** What the directions are to: the field fills just after the screen has opened. */
+// Beside a desktop's search bar the bar's cross closes the card; a phone's card has its own.
+const closeCard=async p=>{const own=p.getByRole('region',{name:'Map panel'}).getByRole('button',{name:'Close',exact:true}),bar=button(p,'Clear search');await (await own.isVisible()?own:bar).click();};
 const destination=async p=>{const to=p.locator('.route-stops').getByRole('combobox').last();for(let n=0;n<20&&!await to.inputValue();n++)await p.waitForTimeout(100);return to.inputValue();};
 /** A visitor looks for an apartment block by a mistyped name, and then for all homes around it. */
 const homes=async(p,check,state)=>{
@@ -192,7 +194,7 @@ const homes=async(p,check,state)=>{
  await check('its-card-says-what-and-where',async()=>{
   await p.getByRole('option').filter({hasText:'Keerthi Redezvour'}).click();
   await seen(p.getByRole('heading',{level:1,name:'Keerthi Redezvour'}));const card=p.getByLabel('Selected search detail');
-  await seen(card.getByText('Probably homes',{exact:true}));await seen(card.getByText(/16th Cross/));
+  await seen(card.getByText('Probably a residential property',{exact:true}));await seen(card.getByText(/16th Cross/));
   need(await card.locator('.filled').count()===1,'there is not exactly one filled button');await p.waitForTimeout(2500);
  });
  await check('homes-alone-keeps-its-card',async()=>{
@@ -205,7 +207,7 @@ const homes=async(p,check,state)=>{
   await button(p,'Back').click();await seen(p.getByRole('heading',{level:1,name:'Keerthi Redezvour'}));
  });
  await check('the-map-says-how-many-homes',async()=>{
-  await button(p,'Close').click();await seen(count);await p.waitForTimeout(1500);const said=await count.textContent();need(/^(More than )?\d+ homes here$/.test(said),'it said '+said);return said;
+  await closeCard(p);await seen(count);await p.waitForTimeout(1500);const said=await count.textContent();need(/^(More than )?\d+ homes here$/.test(said),'it said '+said);return said;
  });
  await check('a-home-on-the-map-opens',async()=>{
   // The middle of the map is where the card's place was: its mark is drawn there again.
@@ -216,7 +218,7 @@ const homes=async(p,check,state)=>{
   need(opened,'no mark was hit');await p.waitForTimeout(1500);return p.getByRole('heading',{level:1}).textContent();
  });
  await check('show-all-ends-it',async()=>{
-  await button(p,'Close').click();await button(p,'Show all').click();await count.waitFor({state:'detached'});need(await chip().getAttribute('aria-pressed')==='false','the chip stayed pressed');await p.waitForTimeout(2000);
+  await closeCard(p);await button(p,'Show all').click();await count.waitFor({state:'detached'});need(await chip().getAttribute('aria-pressed')==='false','the chip stayed pressed');await p.waitForTimeout(2000);
  });
  await check('directions-start-where-the-visitor-is',async()=>{
   // An invented position; the emulated one of WebKit carries a time that the page rightly refuses.

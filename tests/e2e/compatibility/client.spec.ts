@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {mapPoint,projection} from '../areas/drawing';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
-import {backButton,chooseStyle,expectHome,freeCentre,leaveSearch,openHelp,openLevel,openPIN,opener,searchField,searchFor,sheet,stopField,title,type Level,typeStop,contextLoss,rebuildMap} from '../shell';
+import {closeCard,backButton,chooseStyle,expectHome,freeCentre,leaveSearch,openHelp,openLevel,openPIN,opener,searchField,searchFor,sheet,stopField,title,type Level,typeStop,contextLoss,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const paths=JSON.parse(await fs.readFile(new URL('../../fixtures/savedroutes/native-directions.json',import.meta.url),'utf8'));
 const recorded=paths.find((p:any)=>p.status===200&&p.request.profile==='car'&&p.request.locations.length===2);
@@ -31,7 +31,7 @@ async function reach(p:Page,level:Exclude<Level,'home'|'pin-code'>,keyboard:bool
  const leave=async()=>{if(await leaveSearch(p).isVisible())await activate(p,leaveSearch(p));};
  await leave();
  if(level==='studio'){
-  while(await title(p).isVisible()){const before=(await title(p).textContent())!,close=sheet(p).getByRole('button',{name:'Close',exact:true});await activate(p,await close.isVisible()?close:backButton(p));await expect(title(p).filter({hasText:before})).toHaveCount(0);await leave();}
+  while(await title(p).isVisible()){const before=(await title(p).textContent())!,close=closeCard(p);await activate(p,await close.isVisible()?close:backButton(p));await expect(title(p).filter({hasText:before})).toHaveCount(0);await leave();}
   await expectHome(p);await activate(p,opener(p,'account'));await expect(title(p)).toHaveText('Your account');
  }
  await activate(p,opener(p,level));
