@@ -7,8 +7,8 @@
 The page now asks for the places in the part of the map on screen: `GET /api/v1/release/v1/sets/{set}/search/places?bbox=…&groups=…`.
 The national `search/pois` is deleted, so the gateway closes its path in the same change.
 
-- Code: `MapsRoutes`, commit `d3a80b7` on `codex/maps-production-integration`, [PR #15](https://github.com/parthu-reddy/ApiGateway/pull/15), open for review.
-  `deploy/java-integration.json` pins it. It goes live with the MapExperience ship, in the same deploy as the page: the older gateway refuses the new path.
+- Code: `MapsRoutes`, commit `d3a80b7` on `codex/maps-production-integration`, [PR #15](https://github.com/parthu-reddy/ApiGateway/pull/15), merged 27 December (`9fb3753`) at the user's request.
+  `deploy/java-integration.json` pins it. Live since 27 December, 22:04 IST, in the same deploy as the page: the older gateway refuses the new path.
   The policy stays `release-search`: anonymous `GET` and the ordinary budget of each client.
 - Order: the gateway must admit `places` before or together with the page. With the old gateway the map keeps its own icons, and a category finds nothing.
 - The regional service's `/api/v1/pois` is another route and is unchanged.

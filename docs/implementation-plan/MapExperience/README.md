@@ -1,6 +1,6 @@
 # Map experience: find any place, filter the map, one search bar
 
-Written 27 December 2026. Phases 1 to 4 and the local part of phase 5 are built on `claude/map-experience-f71c53`, not shipped; each phase's checklist says what is done. Prototype to click: [mockup.html](mockup.html) (places are real, streets are a sketch).
+Written 27 December 2026. Live since 27 December 2026, 22:04 IST (`1a543a85e`, pins `5dfd8d60b`), approved by the user; each phase's checklist says what is done. Prototype to click: [mockup.html](mockup.html) (places are real, streets are a sketch).
 
 ## What was found (live site `6f2e2de30` and the source data, 27 December 2026)
 

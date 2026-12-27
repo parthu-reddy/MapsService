@@ -22,3 +22,13 @@ The local part, 27 December 2026. The ship, the live journeys and the iPhone che
 - **"Fixed" was said of one half of a fault.** The slide at reload was closed for what the page keeps, not for how it opens (CP-168). The older road test showed the rest: its link was 0.0085 degrees off after a reload. The first guess,
   the private view of Studio, was a real fault too but not this one; only a printed trace of each step told them apart. A number that is off by a known size, here half a card, is a fault in the page until shown otherwise.
 - **A fault that does not compile proves nothing.** One fault run of the reload check failed at the type check, before any test ran. Read why a fault run failed, not only that it did.
+
+## The ship, 27 December 2026
+
+- **The check after the ship had lost its reference.** Its file of recorded route lengths went to the archive drive that morning. The check caught the error, kept only its class name and printed the six checks it never
+  reached as FAIL, so they looked like broken routes. Files that `config/deploy` names must not be archived, and a check that did not run should say so.
+- **A new limit made an older check impossible.** The gateway's budget for directions (120 a minute for a client, 30 at once) refuses the speed check, which sends 125 in about 15 s. Search for the callers of a path, checks included, when it gets a limit.
+- **Time away:** suggestions about 2 min 50 s, PIN codes about 30 s. The release service refuses suggestions from the moment the index starts to change until its restart.
+- **The plan named four restarts; there were five.** `valhalla` restarts whenever the national files change, even if only the type-ahead index did.
+- **`"$S:refs/..."` in zsh is not a branch name:** `:r` cut the end off the commit, so the first push failed, and the comment went out before the commit. Write `${S}:refs/...`, and stop after a failed push.
+- **`mv` into the app's own folder hung** without a message. The older plan copy is in `.tools/superseded` of the main checkout instead.

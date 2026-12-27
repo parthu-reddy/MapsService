@@ -3,8 +3,13 @@
 - [ ] Rerun the ones the user wants
 - [x] Suites touched by phases 1 to 4, one browser at a time. Not run: `maps_session.py` opens a public tunnel to this Mac; `identity.py` builds the page for another sign-in than the one it starts, and
   stops at the sign-in button; `private_projections.py`, broken before this work
-- [ ] Full CI once
-- [ ] The user's yes, one ship with the new index, then live journeys and the ten-minute watch
+- [x] Full CI once, on `1a543a85e`: 19 of 20 stages, then `api-types` after its package was put into the worktree (`ci.py --group web`)
+- [x] The user's yes, one ship with the new index (496 s), then live journeys (31 of 31) and the ten-minute watch (102 of 102 samples answered)
+- [x] By hand on the live page: "keerthi rendezvous" opens Keerthi Redezvour, and Homes shows only homes with their count
+- [ ] `national_services_check.py` passes. Run `20261227T163711Z`: 15 of 21 passed and six never ran, because their file of expected route lengths was moved to the archive drive the same day.
+  With the lengths the passed receipt of 23 December holds, five of the six pass. `route_latency` does not: 64 of its 120 requests were refused with 429, by the gateway's budget for directions, live since 26 December
+- [x] Measured on the server, 60 requests each: places p95 57 ms (limit 150), near spelling p95 80 ms against 81 ms for exact spelling (limit: 30 ms more). One request at a time, no load
+- [ ] 55 frames a second with 200 places
 - [ ] The user's iPhone check
 - [x] Records and `mistakes_and_improvements.md` of the local part
-- [ ] The same for the ship and the live journeys
+- [x] The same for the ship and the live journeys
