@@ -1134,8 +1134,9 @@ READER = ROOT / 'scripts/testing/liquid_glass_source.mjs'
 # Which phase builds each component the interaction map names (Phase4_MapShell/plan.md section 2; phases 5 to 7).
 THIS_PHASE = ('Shell', 'ControlCluster', 'KeyboardHelp', 'LayersSheet', 'WhatsHere', 'PlaceCard', 'InThisView')
 LATER_PHASES = {'Omnibox': 5, 'PinCard': 5, 'Directions': 6, 'Studio': 7, 'AccountMenu': 7}
-# A component may take a name from its own file and what that file imports, or from the two files that hold the sheet.
-SHELL_FILES = ('shell/Shell.tsx', 'shell/Levels.tsx')
+# A component may take a name from its own file and what that file imports, or from those that hold the shell,
+# its sheet and its keyboard dialog, where the list of what is in view and the pin at the centre are.
+SHELL_FILES = ('shell/Shell.tsx', 'shell/Levels.tsx', 'shell/KeyboardHelp.tsx')
 # A target the plan replaced: (component, name) -> (the name that must be there instead, why). Stale once it is built.
 TARGET_EXCEPTIONS = {
     ('Shell', 'Skip to details'): ('Skip to panel', 'plan.md section 5 names the skip link to the sheet "Skip to panel"'),
@@ -1147,15 +1148,15 @@ TOKEN_EXCEPTIONS = {
         'the package has no token for the period of a repeating pulse',
 }
 # The floating parts of the shell that may be glass, as (file under src, class). A sheet header is inside the package.
-GLASS_PLACES = (('shell/Shell.tsx', 'search-pill'), ('shell/Shell.tsx', 'map-toast'),
+GLASS_PLACES = (('search/BarFrame.tsx', 'search-bar'), ('shell/Shell.tsx', 'map-toast'),
                 ('shell/ControlCluster.tsx', 'map-controls'),
                 ('studio/StudioRail.tsx', 'studio-rail'))
 GLASS_LIMIT = 4
 COPY = 'A good map starts'
 OLD_FILES = ('Workspace.tsx', 'style.css', 'workspace.css')
 TITLE = 'labouffe Maps'
-MOUNTED = {  # sheet level -> panels of phases 5 to 7; a phase removes what it replaces.
-    'results': ('SearchLevel',), 'place': ('FoundPlaceCard',), 'pin-code': ('PinLevel',),
+MOUNTED = {  # sheet level -> panels of phases 5 to 7. Search is no level of the sheet: the bar over the map holds it.
+    'place': ('FoundPlaceCard',), 'pin-code': ('PinLevel',),
     'directions': ('DirectionsLevel',), 'account': ('Account', 'YourPlaces', 'SavedRoutes'),
     'studio': ('RoadPanel', 'AreaStudio', 'RelationsPanel', 'AnalysisPanel')}
 EVIDENCE = 'phase4-evidence*.json'
@@ -1407,7 +1408,7 @@ def check_glass_roles(root, facts):
     problems += bad
     problems += [('Maps CSS makes its own glass with backdrop-filter', f'{name} {clip(",".join(selectors), 60)}')
                  for name, declarations in sheets for _, selectors, prop, value in declarations
-                 if prop.lower().endswith('backdrop-filter') and value != 'none']
+                 if prop.lower().endswith('backdrop-filter') and not re.fullmatch(r'none(\s*!important)?', value)]
     return problems, f'glass only on {", ".join(sorted(p[1] for p in placed)) or "nothing"} (and the package\'s sheet)'
 
 

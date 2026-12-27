@@ -120,6 +120,66 @@ class OverturePlaces(unittest.TestCase):
         self.assertFalse(self.run_with(features=dict(features=[dict(id=self.CASE['id'], geometry=dict(coordinates=[77.6, 12.97]))])))
 
 
+def answering(status=200, **body):
+    client = mock.Mock()
+    client.request.return_value = (status, body)
+    return client
+
+
+class PlacesInView(unittest.TestCase):
+    CASE = dict(group='food', lon=77.6, lat=12.97, bbox=[77.59, 12.96, 77.62, 12.99])
+    RELEASE = dict(source_sha256='a' * 64, release_id='r')
+
+    def run_with(self, far=(422, {'error': {'code': 'ZOOM_IN'}}), status=200, source='a' * 64, **changed):
+        page = dict(release=self.RELEASE, places=[dict(id='osm:node:1', group='food', point=[77.6, 12.97])], total=1)
+        page.update(changed)
+        client, results = mock.Mock(), {}
+        client.request.side_effect = [(status, page), far]
+        check.places_checks(client, '/', [self.CASE], self.RELEASE, source, results, {})
+        asked = client.request.call_args_list[0].args[0]
+        self.assertEqual(asked, '/places?bbox=77.59%2C12.96%2C77.62%2C12.99&groups=food&limit=200&lang=en')
+        return results['search_places']
+
+    def test_places_are_of_the_group_inside_the_box_and_of_the_release(self):
+        self.assertTrue(self.run_with())
+        self.assertTrue(self.run_with(total=40))
+        for wrong in (dict(places=[], total=0), dict(places=[dict(group='health', point=[77.6, 12.97])]),
+                      dict(places=[dict(group='food', point=[77.63, 12.97])]), dict(places=[dict(group='food', point=[77.6, 12.95])]),
+                      dict(total=0), dict(release=dict(self.RELEASE, release_id='other')), dict(source='b' * 64),
+                      dict(status=503), dict(far=(200, {})), dict(far=(422, {'error': {'code': 'TOO_COMPLEX'}}))):
+            self.assertFalse(self.run_with(**wrong), wrong)
+
+
+class MistypedName(unittest.TestCase):
+    def run_with(self, status=200, kind='place', point=(77.6703, 12.9905), before=()):
+        results = {}
+        check.mistyped_check(answering(status, suggestions=[*before, dict(kind=kind, point=list(point))]), '/', results, {})
+        return results['suggest_mistyped']
+
+    def test_the_meant_place_is_suggested_first(self):
+        self.assertTrue(self.run_with())
+        self.assertTrue(self.run_with(point=(77.6703, 12.9930)))
+        self.assertFalse(self.run_with(point=(77.6703, 12.9940)))
+        self.assertFalse(self.run_with(before=[dict(kind='place', point=[77.6, 13.0])]))
+        self.assertFalse(self.run_with(kind='coordinate'))
+        self.assertFalse(self.run_with(status=503))
+
+
+class HomesOnTheMap(unittest.TestCase):
+    def run_with(self, label='Keerthi Redezvour', group='homes', point=(77.6703, 12.9905), status=200):
+        results = {}
+        page = dict(places=[dict(label=label, group=group, point=list(point))], total=1)
+        check.homes_check(answering(status, **page), '/', results, {})
+        return results['home_places']
+
+    def test_only_homes_and_the_named_one(self):
+        self.assertTrue(self.run_with())
+        self.assertFalse(self.run_with(label='Another Home'))
+        self.assertFalse(self.run_with(group='food'))
+        self.assertFalse(self.run_with(point=(77.69, 12.99)))
+        self.assertFalse(self.run_with(status=422))
+
+
 class LargePlaces(unittest.TestCase):
     """Directions to the middle of a stadium or an airport start and end at the nearest open road."""
     def run_with(self, status=200, north=0.003):

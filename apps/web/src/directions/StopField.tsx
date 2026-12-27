@@ -1,14 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
 import {SearchField} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
-import {checkSearchPage,discoveryRequest,featureEndpoint,searchText,type Endpoint,type SearchPage,type SuggestPage} from '../map/discovery';
+import {checkSearchPage,discoveryRequest,featureEndpoint,type Endpoint,type SearchPage,type SuggestPage} from '../map/discovery';
+import {searchText} from '../map/asked';
 import {LocationProblem} from '../map/location';
 import {coordinate,RequestEpoch} from '../map/model';
 import type {ReleaseClient} from '../map/release';
 import {OptionRow} from '../search/OptionRow';
 import {readings,type Reading} from '../search/readings';
 import {recents,remember} from '../search/recents';
-import {addressLine,NO_MATCHES,type Option} from '../search/results';
+import {addressLine} from '../search/results';
+import {NO_MATCHES,type Option} from '../search/choices';
 import {createTypeahead,roughly} from '../search/typeahead';
 import {placeOptions,stopOptions,type StopOption} from './options';
 import type {StopRow} from './stops';

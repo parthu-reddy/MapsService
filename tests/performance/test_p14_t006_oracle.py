@@ -271,7 +271,7 @@ class EvaluateStress(unittest.TestCase):
     def test_each_stepped_assertion_fails_on_its_own_defect(self):
         cases = {
             'schedule_offered_exactly': lambda r: r[1].update(rows=r[1]['rows'] - 1),
-            'every_endpoint_answered': lambda r: r[1]['endpoints']['search_poi'].update(offered=0),
+            'every_endpoint_answered': lambda r: r[1]['endpoints']['search_places'].update(offered=0),
             'soak_samples_complete': lambda r: r[11].update(max_gap_s=31.0),
             'acl_probes_complete_without_breach': lambda r: r[10][3]['acl']['rows'][2].update(status=200),
             'acknowledged_writes_read_back': lambda r: r[10][1]['readback'].update(lost=1),

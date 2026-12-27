@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {mapPoint,projection} from '../areas/drawing';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
-import {backButton,chooseStyle,freeCentre,openLevel,openPIN,opener,searchField,searchFor,sheet,stopField,title,type Level,typeStop,contextLoss,rebuildMap} from '../shell';
+import {backButton,chooseStyle,expectHome,freeCentre,leaveSearch,openHelp,openLevel,openPIN,opener,searchField,searchFor,sheet,stopField,title,type Level,typeStop,contextLoss,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const paths=JSON.parse(await fs.readFile(new URL('../../fixtures/savedroutes/native-directions.json',import.meta.url),'utf8'));
 const recorded=paths.find((p:any)=>p.status===200&&p.request.profile==='car'&&p.request.locations.length===2);
@@ -22,20 +22,31 @@ async function activate(p:Page,target:Locator){await tabTo(p,target);await p.key
 async function type(p:Page,target:Locator,value:string){await tabTo(p,target);await p.keyboard.press('ControlOrMeta+A');await p.keyboard.insertText(value);}
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 const area={format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Keyboard area',attributes:{exact:'0.12345678901234567890',feedback:'text, not colour'},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}};
-/** A level, by pointer or by keyboard alone. Studio is opened from the account level, and that from the home level, which Back leads to. */
+/** A level, by pointer or by keyboard alone. The search field opens where it is when it takes the focus; Studio is opened
+ * from the account level, and that from the map alone, which a card's Close or Back leads to. */
 async function reach(p:Page,level:Exclude<Level,'home'|'pin-code'>,keyboard:boolean){
  if(!keyboard)return openLevel(p,level);
- if(level==='studio')while(await title(p).textContent()!=='Explore'){const before=await title(p).textContent();await activate(p,backButton(p));await expect(title(p)).not.toHaveText(before!);}
- if(level==='studio'){await activate(p,opener(p,'account'));await expect(title(p)).toHaveText('Your account');}
+ if(level==='search')return tabTo(p,searchField(p));
+ // A card comes back once the search over it is left, and the PIN level closes to the search it was opened from.
+ const leave=async()=>{if(await leaveSearch(p).isVisible())await activate(p,leaveSearch(p));};
+ await leave();
+ if(level==='studio'){
+  while(await title(p).isVisible()){const before=(await title(p).textContent())!,close=sheet(p).getByRole('button',{name:'Close',exact:true});await activate(p,await close.isVisible()?close:backButton(p));await expect(title(p).filter({hasText:before})).toHaveCount(0);await leave();}
+  await expectHome(p);await activate(p,opener(p,'account'));await expect(title(p)).toHaveText('Your account');
+ }
  await activate(p,opener(p,level));
 }
 /** Every level a visitor can open from a control: the old page showed all of their panels at once. */
-const LEVELS=['home','results','directions','layers','pin-code','studio','account'] as const;
-/** The PIN level shows by a search for its code; the others by their own control. */
-const show=(p:Page,level:typeof LEVELS[number])=>level==='pin-code'?openPIN(p,'123456'):openLevel(p,level);
-/** A level's own content in the sheet. The map controls, the search pill and the sheet's header are on screen at every level,
- * so only what is found in here shows that the level itself was looked at. */
-const content=(p:Page,level:typeof LEVELS[number])=>sheet(p).locator(`[data-level="${level}"]`);
+const LEVELS=['search','directions','layers','pin-code','studio','account'] as const;
+/** The PIN level shows by a search for its code and the search by one for a name; the others by their own control. */
+async function show(p:Page,level:typeof LEVELS[number]){
+ if(level==='pin-code')return openPIN(p,'123456');
+ if(level!=='search')return openLevel(p,level);
+ await searchFor(p,'Twin Stop');await expect(button(p,'Select osm:node:9102')).toBeVisible();
+}
+/** A level's own content: in the sheet, or for the search in its bar. The map controls, the search bar and the sheet's header
+ * are on screen at many levels, so only what is found in here shows that the level itself was looked at. */
+const content=(p:Page,level:typeof LEVELS[number])=>level==='search'?p.getByRole('navigation',{name:'Search and account'}):sheet(p).locator(`[data-level="${level}"]`);
 async function importArea(p:Page,keyboard=false){
  await reach(p,'studio',keyboard);
  const dialog=p.getByRole('dialog',{name:'Area studio'});if(keyboard){await activate(p,button(p,'Open area studio'));await activate(p,dialog.locator('summary').filter({hasText:/^Import area$/}));await type(p,dialog.getByLabel('Area import JSON',{exact:true}),JSON.stringify(area));await activate(p,dialog.getByRole('button',{name:'Preview import',exact:true}));await activate(p,dialog.getByRole('button',{name:'Use imported draft',exact:true}));}
@@ -56,9 +67,9 @@ async function areaPixels(p:Page){const png=PNG.sync.read(await p.locator('.area
 
 test('keyboard public selection PIN route validation save export and deterministic modal focus',async({page})=>{
  await open(page);await activate(page,page.getByRole('link',{name:'Skip to map',exact:true}));await expect(page.getByRole('region',{name:'Public map',exact:true})).toBeFocused();await tabTo(page,page.getByLabel('Interactive public map',{exact:true}));const before=await page.getByLabel('Map view').textContent();await page.keyboard.press('ArrowRight');await expect(page.getByLabel('Map view')).not.toHaveText(before!);
- await activate(page,button(page,'In this view'));await activate(page,page.getByRole('list',{name:'Visible public features'}).getByRole('button').first());await expect(page.getByRole('status',{name:'Selection status'})).toContainText('Display attributes');
+ await page.keyboard.press('?');const help=page.getByRole('dialog',{name:'Keyboard shortcuts'});await activate(page,help.getByRole('button',{name:'In this view',exact:true}));await activate(page,help.getByRole('list',{name:'Visible public features'}).getByRole('button').first());await expect(help).toHaveCount(0);await expect(page.getByRole('status',{name:'Selection status'})).toContainText('Display attributes');
  const inspector=page.getByRole('region',{name:'Feature inspector'});await activate(page,inspector.locator('summary').filter({hasText:/^About this data$/}));await expect(inspector).toContainText(/(node|way|relation):\d+/);await expect(inspector.getByText('Details describe the selected display feature.')).toBeVisible();
- await reach(page,'results',true);await type(page,searchField(page),'123456');await page.keyboard.press('Enter');await activate(page,button(page,'Show boundary'));await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');
+ await reach(page,'search',true);await type(page,searchField(page),'123456');await page.keyboard.press('Enter');await activate(page,button(page,'Show boundary'));await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');
  await route(page,true);const dialog=await importArea(page,true);await type(page,dialog.getByLabel('Area longitude',{exact:true}),'181');await activate(page,dialog.getByRole('button',{name:'Apply area coordinate',exact:true}));await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('refused');await type(page,dialog.getByLabel('Area longitude',{exact:true}),'77.6');await activate(page,dialog.getByRole('button',{name:'Apply area coordinate',exact:true}));await activate(page,dialog.getByRole('button',{name:'Save area',exact:true}));await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision');await activate(page,dialog.getByRole('button',{name:'Export canonical area',exact:true}));expect(JSON.parse(await dialog.getByLabel('Canonical export JSON',{exact:true}).inputValue())).toEqual(area);
  const download=page.waitForEvent('download');await activate(page,dialog.getByRole('button',{name:'Download area JSON',exact:true}));expect((await download).suggestedFilename()).toBe('area.json');await activate(page,dialog.getByRole('button',{name:'Close area studio',exact:true}));await expect(button(page,'Open area studio')).toBeFocused();
 });
@@ -107,12 +118,12 @@ test('high DPR viewport orientation resize and style preserve selection and unsa
 
 for(const fault of ['stale','future','inaccurate','invalid'])test('location '+fault+' fix is rejected with manual continuation',async({page})=>{
  await page.addInitScript(f=>{navigator.geolocation.watchPosition=ok=>{ok({coords:{longitude:f==='invalid'?NaN:77.60123,latitude:12.97654,accuracy:f==='inaccurate'?1001:15},timestamp:Date.now()+(f==='future'?6000:f==='stale'?-31000:0)} as GeolocationPosition);return 0;};},fault);
- await open(page);await button(page,'Locate me').click();await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location[fault==='inaccurate'?'rough':fault==='invalid'?'unavailable':fault==='future'?'clock':'old'],{timeout:15000});await expect(button(page,'Try again')).toBeVisible();await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.6');await page.getByLabel('Latitude',{exact:true}).fill('12.975');await button(page,'Show coordinate').click();await expect(page.getByLabel('Map view')).toContainText('77.600000');
+ await open(page);await button(page,'Locate me').click();await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location[fault==='inaccurate'?'rough':fault==='invalid'?'unavailable':fault==='future'?'clock':'old'],{timeout:15000});await expect(button(page,'Try again')).toBeVisible();await expect(page.locator('.maplibregl-marker')).toHaveCount(0);const view=page.getByLabel('Map view'),before=await view.textContent();await page.locator('.map-canvas canvas').focus();await page.keyboard.press('ArrowRight');await expect(view).not.toHaveText(before!);
 });
 
 test('location clear fences a delayed fix and exposes uncertainty on an accepted one',async({page,context})=>{
  await context.grantPermissions(['geolocation']);await page.addInitScript(()=>{navigator.geolocation.watchPosition=ok=>{(window as any).deliverFix=()=>ok({coords:{longitude:77.60123,latitude:12.97654,accuracy:25},timestamp:Date.now()-2000} as GeolocationPosition);return 0;};});
- await open(page);await openLevel(page,'home');await button(page,'Locate me').click();await button(page,'Clear location').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.cleared);await button(page,'Locate me').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.getByRole('status',{name:'Location status'})).toContainText('±25 m, 2 s old');await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await button(page,'Clear location').click();await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(button(page,'Share')).toBeDisabled();expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('77.60123');
+ await open(page);await button(page,'Locate me').click();await openLevel(page,'layers');await button(page,'Clear location').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location.cleared);await button(page,'Locate me').click();await page.evaluate(()=>(window as any).deliverFix());await expect(page.getByRole('status',{name:'Location status'})).toContainText('±25 m, 2 s old');await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await button(page,'Clear location').click();await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await openLevel(page,'account');await expect(button(page,'Share')).toBeDisabled();expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('77.60123');
 });
 
 test('permission revocation removes a location and rejects late callbacks',async({page})=>{
@@ -133,8 +144,8 @@ test('unsupported graphics leaves textual search import save and retry available
 });
 
 test('reduced motion forced colours and large layout retain labels focus and touch targets',async({page},info)=>{
- await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});await open(page);await page.setViewportSize({width:640,height:900});await page.addStyleTag({content:'.workspace{zoom:1.5}'});await openLevel(page,'home');await expect(page.getByText('Longitude first, then latitude.',{exact:true})).toBeVisible();await expect.poll(()=>page.locator('.map-canvas canvas').evaluate((c:HTMLCanvasElement)=>{const box=c.closest('.map-canvas') as HTMLElement;return Math.abs(c.width-box.clientWidth*devicePixelRatio)<3&&Math.abs(c.height-box.clientHeight*devicePixelRatio)<3;})).toBe(true);await expect(status(page)).toHaveText('Streets map ready.');await button(page,'In this view').click();await expect(page.getByRole('list',{name:'Visible public features'}).getByRole('button').first()).toBeVisible();await openLevel(page,'studio');await tabTo(page,button(page,'Open area studio'));expect(await button(page,'Open area studio').evaluate(e=>getComputedStyle(e).outlineStyle)).not.toBe('none');
- for(const [level,role,name] of [['layers','radio','Light'],['layers','radio','Dark'],['home','button','Locate me'],['home','button','Show coordinate']] as const){await openLevel(page,level);const box=await page.getByRole(role,{name,exact:true}).boundingBox();expect(box!.height,name).toBeGreaterThanOrEqual(44);}
+ await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});await open(page);await page.setViewportSize({width:640,height:900});await page.addStyleTag({content:'.workspace{zoom:1.5}'});await expect.poll(()=>page.locator('.map-canvas canvas').evaluate((c:HTMLCanvasElement)=>{const box=c.closest('.map-canvas') as HTMLElement;return Math.abs(c.width-box.clientWidth*devicePixelRatio)<3&&Math.abs(c.height-box.clientHeight*devicePixelRatio)<3;})).toBe(true);await expect(status(page)).toHaveText('Streets map ready.');const help=await openHelp(page);await help.getByRole('button',{name:'In this view',exact:true}).click();await expect(help.getByRole('list',{name:'Visible public features'}).getByRole('button').first()).toBeVisible();await page.keyboard.press('Escape');await expect(help).toHaveCount(0);await openLevel(page,'studio');await tabTo(page,button(page,'Open area studio'));expect(await button(page,'Open area studio').evaluate(e=>getComputedStyle(e).outlineStyle)).not.toBe('none');
+ for(const [level,role,name] of [['layers','radio','Light'],['layers','radio','Dark'],['home','button','Locate me']] as const){await openLevel(page,level);const box=await page.getByRole(role,{name,exact:true}).boundingBox();expect(box!.height,name).toBeGreaterThanOrEqual(44);}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('large-forced-colours.png'),fullPage:false,scale:'css',animations:'disabled'});
 });
 
@@ -199,12 +210,14 @@ const lowContrast=(scope:Locator)=>scope.evaluate(root=>{
 
 test('controls, status regions and landmarks are named and announcements reuse their live region',async({page},info)=>{
  test.setTimeout(150000);await open(page);
- await expect(page.getByRole('main')).toHaveCount(1);await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+ await expect(page.getByRole('main')).toHaveCount(1);await expectHome(page);await everyControlIsNamed(page.locator('body'));
  // A level that is not shown has no accessible names, so each level's controls and regions are read while it is shown.
  let workspace=0;for(const level of LEVELS){await show(page,level);workspace+=await everyControlIsNamed(page.locator('body'));
+  // The sheet's title is the page's one heading of the first rank; the open search has no sheet.
+  await expect(page.getByRole('heading',{level:1})).toHaveCount(level==='search'?0:1);
   expect(await everyControlIsNamed(content(page,level)),level+': controls in the level').toBeGreaterThan(0);
   for(const region of await page.locator('[role=status]:visible,[role=alert]:visible').all())await expect(region,await region.evaluate(e=>e.outerHTML.slice(0,160))).toHaveAccessibleName(/\S/);}
- expect(workspace).toBeGreaterThan(20);await openLevel(page,'results');
+ expect(workspace).toBeGreaterThan(20);await openLevel(page,'search');
  // A screen reader announces changes inside a region that already exists; a region inserted with its text is often silent.
  const region=await searchStatus(page).elementHandle();await searchPIN(page);await expect(button(page,'Show boundary')).toBeVisible();
  expect(await region!.evaluate(e=>e.isConnected&&e.textContent!.trim().length>0)).toBe(true);

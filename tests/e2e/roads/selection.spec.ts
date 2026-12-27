@@ -69,19 +69,17 @@ async function pixels(p:Page){const png=PNG.sync.read(await mapRaster(p));let co
 
 test('native curved partial selection saves and reloads exact scope with visible style recovery',async({page},info)=>{
  await page.goto(url);await ready(page);
- await button(page,'Share').click();
+ await openLevel(page,'account');await button(page,'Share').click();
  const oldLink=await page.getByLabel('Public view link',{exact:true}).inputValue();
  const remembered=()=>page.evaluate(()=>sessionStorage.getItem('maps.public-view.v1:'+location.pathname));
  const oldView=await remembered();
  await openCatalogue(page);
- await openLevel(page,'home');await expect(button(page,'Share')).toBeDisabled();
- await expect(page.getByLabel('Public view link',{exact:true})).toHaveCount(0);
- expect(await remembered()).toBe(oldView);
+ // The private view is neither linked nor remembered; leaving Studio gives the public one back, and its link.
+ await expect(page.getByLabel('Public view link',{exact:true})).toHaveCount(0);expect(await remembered()).toBe(oldView);
+ await openLevel(page,'account');await button(page,'Share').click();await expect(page.getByLabel('Public view link',{exact:true})).toHaveValue(oldLink);expect(await remembered()).toBe(oldView);
  await openLevel(page,'studio');await add(page);const before=await preview(page);expect(before.selection.spans).toEqual([{edge_id:before.bindings[0].edge_id,from_ppm:123403,to_ppm:873543}]);expect(typeof before.bindings[0].edge_id).toBe('string');expect(before.bindings[0].edge.shape.length).toBeGreaterThan(2);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await mapRaster(page,info.outputPath('curved-selection.png'));
- const reference=await save(page);const raw=await page.getByLabel('Road binding JSON',{exact:true}).textContent();await chooseStyle(page,'Dark','studio');await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await page.reload();await expect(status(page)).toContainText('Saved section restored from reference.');await expect(page.getByLabel('Saved section reference',{exact:true})).toHaveValue(reference);await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(raw!);await inspect(page);await inspector(page).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('section-metadata.png'),animations:'disabled',fullPage:false});expect(page.url()).toBe(url);
- await openLevel(page,'home');await expect(button(page,'Share')).toBeDisabled();
- await button(page,'Return to public map view').click();
- await ready(page);
+ const reference=await save(page);const raw=await page.getByLabel('Road binding JSON',{exact:true}).textContent();await chooseStyle(page,'Dark','studio');await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Dark map ready.',{timeout:25000});await button(page,'Load saved section').click();await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await page.reload();await ready(page);await roadTool(page);await expect(status(page)).toContainText('Saved section restored from reference.');await expect(page.getByLabel('Saved section reference',{exact:true})).toHaveValue(reference);await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(raw!);await inspect(page);await inspector(page).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('section-metadata.png'),animations:'disabled',fullPage:false});expect(page.url()).toBe(url);
+ await openLevel(page,'account');await ready(page);
  await button(page,'Share').click();
  const link=await page.getByLabel('Public view link',{exact:true}).inputValue();
  for(const key of ['lon','lat','z','bearing','pitch'])expect(new URL(link).searchParams.get(key)).toBe(new URL(oldLink).searchParams.get(key));
@@ -141,7 +139,7 @@ test('saved road section metadata authoring publication correction and immutable
  const other=await page.context().newPage();
  try{
   await other.goto(url);await ready(other);
-  await openLevel(other,'studio');await button(other,'Open road selector').click();await other.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(other,'Load saved section').click();await expect(status(other)).toContainText('Saved section loaded.');
+  await roadTool(other);await button(other,'Open road selector').click();await other.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(other,'Load saved section').click();await expect(status(other)).toContainText('Saved section loaded.');
   const stale=other.getByRole('region',{name:'Metadata editor',exact:true}),draft=stale.getByLabel('Metadata attributes JSON',{exact:true}),head=stale.getByLabel('Metadata revision',{exact:true}),message=stale.getByRole('status',{name:'Metadata status',exact:true});
   await stale.getByRole('button',{name:'Refresh metadata records',exact:true}).click();await expect(message).toContainText('Choose a metadata record');await stale.getByLabel('Metadata record',{exact:true}).selectOption(record);await stale.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(head).toContainText('revision 5 · withdrawn');
   const winner='{"decimal":0.12345678901234567890123456789,"note":"concurrent winner"}',loser='{"decimal":0.98765432109876543210987654321,"note":"retained local draft","null":null}';
@@ -284,7 +282,7 @@ test('road metadata lost acknowledgement retry and late selection reads retain t
 });
 
 test('level-separated crossing feature clicks keep flyover records off the ground road',async({page},info)=>{
- await page.goto(url);await ready(page);await openLevel(page,'studio');await button(page,'Open road selector').click();
+ await page.goto(url);await ready(page);await roadTool(page);await button(page,'Open road selector').click();
  const choose=async(label:RegExp)=>{
   await button(page,'Refresh roads').click();await expect(status(page)).toContainText('Choose a road.');
   const select=page.getByLabel('Road catalogue',{exact:true});const id=await select.getByRole('option',{name:label}).getAttribute('value');await select.selectOption(id!);

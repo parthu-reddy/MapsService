@@ -2057,8 +2057,8 @@ console.log(JSON.stringify(out));`;
    await openOwnArea(pX,searchName,searchName);
    // The field still holds the name, and the same text again is no change, so the visitor clears it first.
    await searchField(pX).fill('');await searchField(pX).fill(searchName);await expect(pX.getByRole('option').filter({hasText:searchName})).toHaveCount(1,{timeout:15000});
-   // The search level keeps the opened area while other levels are shown, so it is read in the page and not only on screen.
-   const matches=pX.locator('[data-level="results"]');
+   // The search bar keeps the opened area while other levels are shown, so it is read in the page and not only on screen.
+   const matches=pX.getByRole('navigation',{name:'Search and account',exact:true});
    await expect(matches.getByRole('article',{name:'Private area',exact:true})).toContainText(searchName);
    await draft(pX,draftX);
    await mapReadyAt(pY,'?lon=77.603&lat=12.977&z=15');await signIn(pY,dPhone);

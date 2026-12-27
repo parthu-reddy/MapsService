@@ -13,13 +13,13 @@ test('the plain-HTTP fixture gives each journey the text it listens for',async({
  await page.goto(url);await expect(page).toHaveTitle('labouffe Maps');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
  await expect(page.getByRole('link',{name:'Skip to map',exact:true})).toHaveAttribute('href','#map-viewport');
  /** The journeys reach a control by going forward from the page's start, or from the heading that opening a level focuses. */
- const forward=async(name:string|RegExp,limit:number)=>{
-  const target=page.getByRole('button',{name,exact:true});
+ const forward=async(name:string|RegExp,limit:number,role:'button'|'combobox'='button')=>{
+  const target=page.getByRole(role,{name,exact:true});
   const steps=await target.evaluate(b=>{const all=[...document.querySelectorAll<HTMLElement>('a[href],h1,button,input,select,textarea,summary')].filter(e=>e.checkVisibility()),from=document.activeElement===document.body?-1:all.indexOf(document.activeElement as HTMLElement);return all.indexOf(b as HTMLElement)-from;});
   expect(steps).toBeGreaterThan(0);expect(steps).toBeLessThanOrEqual(limit);return target;
  };
  const field=page.getByRole('combobox',{name:LABEL.searchPlacesAddressesPin,exact:true}),status=page.getByRole('status',{name:LABEL.searchStatus,exact:true});
- await (await forward(LABEL.searchPlacesOrPin,15)).click();await expect(field).toBeFocused();
+ await (await forward(LABEL.searchPlacesAddressesPin,15,'combobox')).click();await expect(field).toBeFocused();
  const search=async(text:string,...said:string[])=>{await field.fill(text);await field.press('Enter');await expect.poll(async()=>said.includes((await status.textContent())!)).toBe(true);await expect(field).toBeFocused();};
  await search('Twin Stop',COPY.search.pick);await search('123456',COPY.search.pinFound,COPY.search.pinNoBoundary,COPY.search.pinObserved);
  await writeFile(flag,'');await search('Twin Stop',COPY.search.unavailable);

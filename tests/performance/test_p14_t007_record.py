@@ -35,7 +35,7 @@ WINDOW = (START + record.WARMUP_SECONDS, START + SECONDS + record.WARMUP_SECONDS
 TILES = {(12, i, i): f'city{i}' for i in range(20)}
 POSTAL = [(e, c) for c in ('north', 'south') for e in ('postal_code', 'postal_neighbours', 'postal_point')]
 ROUTES = [('route_short' if i % 2 else 'route_long', f'rcity{i}') for i in range(10)]
-SEARCH = [(('search_text', 'search_reverse', 'search_poi')[i % 3], i) for i in range(10)]
+SEARCH = [(('search_text', 'search_reverse', 'search_places')[i % 3], i) for i in range(10)]
 WRITES = ('area_update', 'area_create', 'note_create')
 TARGETS = {t['id']: t for t in (
     dict(id='immutable_tile_hit', p95_ms=25, p99_ms=75, measurement_boundary='edge'),
@@ -47,7 +47,7 @@ TARGETS = {t['id']: t for t in (
     dict(id='forward_geocode', p95_ms=400, p99_ms=None, measurement_boundary='ingress'),
     dict(id='reverse_geocode', p95_ms=250, p99_ms=None, measurement_boundary='ingress'))}
 LATENCY = dict(map=20, postal_code=10, postal_neighbours=30, postal_point=40, route_short=150, route_long=400, search_text=100,
-               search_reverse=60, search_poi=200, area_get=50, area_update=60, area_create=70, note_create=50, relation=80)
+               search_reverse=60, search_places=200, area_get=50, area_update=60, area_create=70, note_create=50, relation=80)
 SERVICES = ('proxy', 'gateway', 'edge', 'spatial', 'routing', 'assets', 'public', 'martin', 'database', 'valhalla', 'nominatim', 'release')
 SPEC = record.Spec(SECONDS, scaled=True)
 

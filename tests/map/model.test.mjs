@@ -6,20 +6,22 @@ test('coordinate boundaries, lexical validation and canonical precision',()=>{
  for(const p of [['180.000001','0'],['0','-90.00001'],['NaN','0'],['Infinity','0'],['','0'],['0x10','0'],['1;DROP TABLE','0'],[' ','0']])assert.throws(()=>coordinate(...p));
 });
 test('strict view and filter allowlist rejects duplicates, injection, role, private payload',()=>{
- for(const q of ['?z=23','?z=-1','?lat=90','?lon=181','?style=terrain','?roads=yes','?highways=primary,primary','?highways=proposed','?highways=primary%27%3BDROP','?role=admin','?area=private','?token=secret','?z=14&z=15','?lat=NaN','?lon=1&%6con=2'])assert.throws(()=>parseView(q),q);
+ for(const q of ['?z=23','?z=-1','?lat=90','?lon=181','?style=terrain','?roads=yes','?pois=1','?show=palaces','?show=homes,homes','?show=homes&show=food','?highways=primary,primary','?highways=proposed','?highways=primary%27%3BDROP','?role=admin','?area=private','?token=secret','?z=14&z=15','?lat=NaN','?lon=1&%6con=2'])assert.throws(()=>parseView(q),q);
  assert.deepEqual(parseView('?highways=service,primary').filters.highways,['primary','service']);
  assert.deepEqual(parseView('?highways=').filters.highways,[]);
+ assert.deepEqual(parseView('?show=food,homes').filters.show,['homes','food']);assert.deepEqual(parseView('').filters.show,[]);
+ assert.equal(new URL(viewLink('https://atlas.example/',DEFAULT_VIEW,DEFAULT_FILTERS)).searchParams.has('show'),false);
  assert.throws(()=>validateFilters({...DEFAULT_FILTERS,highways:[...HIGHWAYS,'sql']}));
- const frozenInput=Object.freeze({roads:false,pois:false,highways:Object.freeze(['service','primary'])});
+ const frozenInput=Object.freeze({roads:false,show:Object.freeze(['food','homes']),highways:Object.freeze(['service','primary'])});
  const validated=validateFilters(frozenInput);
- assert.equal(validated.roads,false);assert.equal(validated.pois,false);
+ assert.equal(validated.roads,false);assert.deepEqual(validated.show,['homes','food']);
  assert.deepEqual(validated.highways,['primary','service']);
  assert.deepEqual(frozenInput.highways,['service','primary']);
- for(const bad of [null,{...DEFAULT_FILTERS,role:'admin'},{...DEFAULT_FILTERS,state:'unknown'},{...DEFAULT_FILTERS,roads:'true'},{...DEFAULT_FILTERS,pois:'false'}])assert.throws(()=>validateFilters(bad));
+ for(const bad of [null,{...DEFAULT_FILTERS,role:'admin'},{...DEFAULT_FILTERS,state:'unknown'},{...DEFAULT_FILTERS,roads:'true'},{...DEFAULT_FILTERS,show:'homes'},{...DEFAULT_FILTERS,show:['palaces']},{...DEFAULT_FILTERS,show:['homes','homes']}])assert.throws(()=>validateFilters(bad));
 });
 test('safe link roundtrips public precision and removes original query and hash',()=>{
  const v={...DEFAULT_VIEW,lon:77.1234567890123,lat:12.9876543210987,zoom:22,bearing:-180,pitch:60,theme:'dark'};
- const f={roads:false,pois:true,highways:['service','primary']};
+ const f={roads:false,show:['homes','food'],highways:['service','primary']};
  const link=viewLink('https://atlas.example/maps-service/?token=secret#private-area',v,f);
  assert.equal(link.includes('secret'),false);assert.equal(link.includes('private'),false);
  assert.deepEqual(parseView(new URL(link).search),{view:v,filters:{...f,highways:['primary','service']}});

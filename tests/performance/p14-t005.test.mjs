@@ -26,7 +26,7 @@ test('every endpoint of the adopted mix is sent and every recorded live answer i
  const r=await mixedLoad(f.config,{durationMs:ALL_MS,onRow:async row=>rows.push(row)});
  assert.equal(r.status,'passed',JSON.stringify(r.first_failure));
  assert.equal(r.offered,220*ALL_MS/1000);assert.equal(r.completed,r.offered);assert.equal(r.unsent,0);
- assert.deepEqual(Object.keys(r.endpoints).sort(),['map','postal_code','postal_neighbours','postal_point','route_short','search_poi','search_reverse','search_text',...SIGNED_ENDPOINTS].sort());
+ assert.deepEqual(Object.keys(r.endpoints).sort(),['map','postal_code','postal_neighbours','postal_point','route_short','search_places','search_reverse','search_text',...SIGNED_ENDPOINTS].sort());
  for(const [name,e] of Object.entries(r.endpoints)){
   assert.ok(e.offered>0&&e.correct===e.offered&&e.classes['2xx']===e.offered,name);
   assert.ok([e.p50_ms,e.p95_ms,e.p99_ms,e.max_ms].every(Number.isFinite)&&e.p50_ms<=e.p95_ms&&e.p95_ms<=e.p99_ms&&e.p99_ms<=e.max_ms,name);

@@ -42,7 +42,7 @@ test('page-load: the title is announced and "Skip to map" lands on the map',asyn
 const field=literal(LABEL.searchPlacesAddressesPin),picked=literal(COPY.search.pick);
 
 test('search: a place, a PIN and a network failure are spoken without moving focus',async({journey:j})=>{
- await j.moveTo('Search button','findNextControl',literal(LABEL.searchPlacesOrPin),15);await j.activate();
+ await j.moveTo('Search field on the map','findNextControl',field,15);await j.activate();
  await j.focusIs('Search field',field);
  await j.type('Twin Stop');await j.enter();await j.hears('Place result',picked);
  await j.focusIs('Focus after the place result',field);

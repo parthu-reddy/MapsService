@@ -52,8 +52,9 @@ CLONES = Path.home()/'Documents/MapsDependenciesClones.nosync'
 WORK = ROOT/'.tools/review-stack'
 SESSIONS = ROOT/'evidence/integration/java-identity/browser'
 GOROOT = ROOT/'.tools/go/go1.27.5-darwin-arm64/go'
-# Not the server's 172.30.240.0/24, so a review stack and the developer's stack can exist together.
-INGRESS_SUBNET = '172.30.244.0/24'
+# Not the server's 172.30.240.0/24, so a review stack and the developer's stack can exist together. A second review stack
+# needs another range: Docker refuses a network that overlaps one it has, of a stopped stack too.
+INGRESS_SUBNET = os.environ.get('MAPS_REVIEW_INGRESS_SUBNET', '172.30.244.0/24')
 # The packaged IdentityService 7451e903. Its 145 classes were recompiled from that commit with JDK 26.0.1 on 22 December 2026
 # and are byte-identical; a different jar needs the same proof before its digest replaces this one.
 IDENTITY_JAR_SHA256 = '7be2713baa5d97f824f38a73c83c596e3f2ed004bc0b84415c7b00479f77147c'
@@ -76,6 +77,7 @@ JOURNEYS = {
     'P15-T004': ('original P15-T004 browser refuses cross-origin, fixed-session and logout replay mutations', STANDARD),
     'sign-in': ('real sign-in and sign-out hold the same cookie, proof and cross-tab boundaries in every engine', STANDARD),
     'P15-T016': ('original P15-T016 Identity outage fails closed and recovers on the owned stack', SHORT),
+    'saved-home': ('a signed-in visitor saves Home, finds it in the search bar, goes there and leaves no trace', STANDARD),
 }
 
 # journey -> (its spec, the features it exercises). `--tag` and `--changed` choose journeys by these.
@@ -92,6 +94,7 @@ TAGS = {
     'P15-T004': ('session-security', {'session', 'areas'}),
     'sign-in': ('session-security', {'session'}),
     'P15-T016': ('session-security', {'session', 'areas'}),
+    'saved-home': ('saved-home', {'session', 'search', 'routes'}),
 }
 # Specs in the same folder that need their own preparation and are run with maps_session.py, not from here.
 OTHER_SPECS = {'hostile-content', 'metadata-revocation', 'p05-authorization', 'private-search', 'revocation'}

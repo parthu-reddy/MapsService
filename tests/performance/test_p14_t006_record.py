@@ -34,7 +34,7 @@ START = 1_800_000_000.0
 TILES = {(12, i, i): f'city{i}' for i in range(20)}
 POSTAL = [(e, c) for c in ('north', 'south') for e in ('postal_code', 'postal_neighbours', 'postal_point')]
 ROUTES = [('route_short' if i % 2 else 'route_long', f'rcity{i}') for i in range(10)]
-SEARCH = [(('search_text', 'search_reverse', 'search_poi')[i % 3], i) for i in range(10)]
+SEARCH = [(('search_text', 'search_reverse', 'search_places')[i % 3], i) for i in range(10)]
 WRITES = ('area_update', 'area_create', 'note_create')
 READS = ('area_get', 'area_list', 'note_get')
 TARGETS = {t['id']: t for t in (
@@ -47,7 +47,7 @@ TARGETS = {t['id']: t for t in (
     dict(id='forward_geocode', p95_ms=400, p99_ms=None, measurement_boundary='ingress'),
     dict(id='reverse_geocode', p95_ms=250, p99_ms=None, measurement_boundary='ingress'))}
 LATENCY = dict(map=20, postal_code=10, postal_neighbours=30, postal_point=40, route_short=150, route_long=400, search_text=100,
-               search_reverse=60, search_poi=200, area_get=50, area_list=50, note_get=50, area_update=60, area_create=70, note_create=50, relation=80)
+               search_reverse=60, search_places=200, area_get=50, area_list=50, note_get=50, area_update=60, area_create=70, note_create=50, relation=80)
 SERVICES = ('proxy', 'gateway', 'edge', 'spatial', 'routing', 'assets', 'public', 'martin', 'database', 'valhalla', 'nominatim', 'release')
 BUSY = dict(warmup=60, baseline=60, step_1_5x=75, step_2x=85, hold_2_5x=96, recovery=60)
 

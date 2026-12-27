@@ -6,7 +6,7 @@ import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,bodyOf,jsonOf,panIntoView,panClientIntoView,openAreaStudio,openPINFromMap,keptPIN} from './fixtures';
-import {MAP_ONLY,chooseStyle,openLevel} from '../shell';
+import {MAP_ONLY,chooseStyle,openLevel,openHelp} from '../shell';
 import {LABEL} from '../../../apps/web/src/shell/copy';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
@@ -174,10 +174,15 @@ test('original P06-T018 compares public filters and private access to the fixtur
   });
  }
  async function visible(){
-  await openLevel(page,'home');await page.getByRole('button',{name:'In this view',exact:true}).click();
-  const labels=await page.getByRole('list',{name:'Visible public features',exact:true}).getByRole('button').evaluateAll(
+  const help=await openHelp(page);await help.getByRole('button',{name:'In this view',exact:true}).click();
+  const labels=await help.getByRole('list',{name:'Visible public features',exact:true}).getByRole('button').evaluateAll(
    buttons=>buttons.map(button=>button.getAttribute('aria-label')!.slice('Inspect '.length)).sort());
+  await page.keyboard.press('Escape');await expect(help).toHaveCount(0);
   return labels;
+ }
+ async function inspect(ref:string){
+  const help=await openHelp(page);await help.getByRole('button',{name:'In this view',exact:true}).click();
+  await help.getByRole('button',{name:'Inspect '+ref,exact:true}).click();await expect(help).toHaveCount(0);
  }
  async function privateAccess(){
   const allowed=(await overlay(context)).features.map((feature:{id:string})=>feature.id);
@@ -242,13 +247,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   await panIntoView(page,visible,state);
   await expect.poll(visible).toEqual(expect.arrayContaining([primary,cafe,state]));
   const baseline=await visible();
-  // The map fills the window, so it also shows the bench east of the pinned tile. Every oracle place goes, except one
-  // that another layer still draws.
-  const references=basemap.z14_references as Record<string,string[]>;
-  const others=new Set(Object.entries(references).flatMap(([layer,ids])=>layer==='pois'?[]:ids));
-  const onlyPOIs=references.pois.filter(feature=>!others.has(feature));
   const filters=[
-   {name:'POI',control:page.getByLabel('Places of interest',{exact:true}),removed:onlyPOIs},
    {name:'highway class',control:page.getByLabel('primary',{exact:true}),removed:[primary]},
    {name:'roads',control:page.getByLabel('Roads',{exact:true}),removed:expected.roads},
   ];
@@ -268,7 +267,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   steps.push({filter:'state hidden',expected:withoutState,observed:await visible(),private:await privateAccess()});
   await openLevel(page,'layers');await stateSelect.selectOption(state);
   await expect.poll(visible).toEqual(baseline);
-  await page.getByRole('button',{name:'Inspect '+state,exact:true}).click();
+  await inspect(state);
   const inspector=page.getByRole('region',{name:'Feature inspector'});
   await inspector.getByText(LABEL.aboutThisData,{exact:true}).click();
   await expect(inspector.getByText(state,{exact:true}).last()).toBeVisible();

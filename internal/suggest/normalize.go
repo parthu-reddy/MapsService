@@ -111,12 +111,12 @@ func asciiDigit(r rune) rune {
 }
 
 // Recipe identifies everything that decides which key matches which query:
-// format, normalisation (with its Unicode version), ranking constants.
+// format, normalisation (with its Unicode version), ranking constants, and the groups of the places on the map.
 func Recipe() string {
-	h := sha256.Sum256(fmt.Appendf(nil, "%s|%s|%s|unicode %s,%s,%s|%d %d %d %d %d %d|%g %g %g %g %g|cells %g %g %g %d %d",
+	h := sha256.Sum256(fmt.Appendf(nil, "%s|%s|%s|unicode %s,%s,%s|%d %d %d %d %d %d|%g %g %g %g %g|cells %g %g %g %d %d|%x",
 		FormatMagic, normaliseRules, soundRules, unicode.Version, norm.Version, cases.UnicodeVersion,
 		MaxQueryBytes, MaxRawBytes, MaxLimit, TopK, BlockKeys, ScanLimit,
 		QualityExact, QualityStart, QualitySuffix, WeightFloor, DecayKM,
-		cellDegrees, originLon, originLat, lonCells, latCells))
+		cellDegrees, originLon, originLat, lonCells, latCells, sha256.Sum256(groupsJSON)))
 	return hex.EncodeToString(h[:])
 }

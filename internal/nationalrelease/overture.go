@@ -23,7 +23,7 @@ func overtureFeature(p suggest.Place) discovery.Feature {
 	if p.Secondary != "" {
 		label += ", " + p.Secondary
 	}
-	f := discovery.Feature{ID: p.ID, Name: &p.Label, Category: &p.Category, Names: map[string]string{}, Address: map[string]string{},
+	f := discovery.Feature{ID: p.ID, Name: &p.Label, Category: &p.Category, Group: p.Group, Names: map[string]string{}, Address: map[string]string{},
 		Label: &discovery.Label{Text: label, Basis: "overture_places"}, GeometryStatus: "available", Supported: true}
 	f.Geometry, _ = json.Marshal(map[string]any{"type": "Point", "coordinates": p.Point})
 	for key, value := range map[string]string{"addr:street": p.Street, "addr:city": p.City, "addr:state": p.State, "addr:postcode": p.Postcode} {
@@ -50,7 +50,7 @@ func (s *searchService) overturePlace(w http.ResponseWriter, id, lang string) {
 	if site, ok := website(p.Website); ok {
 		f.Details = map[string]string{"website": site}
 	}
-	page, _ := s.geocoder.page(nil, nil, 0, 1)
+	page, _ := s.geocoder.page(nil, 1)
 	page.Features = []discovery.Feature{f}
 	reply(w, page)
 }
@@ -72,7 +72,10 @@ func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text
 	}
 	missed := []string{}
 	for _, p := range places {
-		if strings.HasPrefix(p.ID, "osm:") && !slices.ContainsFunc(page.Features, func(f discovery.Feature) bool { return f.ID == p.ID }) {
+		// The index knows a home by its name where the engine only knows a building.
+		if i := slices.IndexFunc(page.Features, func(f discovery.Feature) bool { return f.ID == p.ID }); i >= 0 {
+			page.Features[i].Category, page.Features[i].Group = &p.Category, p.Group
+		} else if strings.HasPrefix(p.ID, "osm:") {
 			missed = append(missed, p.ID)
 		}
 	}
@@ -94,6 +97,7 @@ func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text
 		if strings.HasPrefix(p.ID, "overture:") {
 			f, held = overtureFeature(p), true
 		}
+		f.Category, f.Group = &p.Category, p.Group
 		name := suggest.Normalize(p.Label)
 		if !held || slices.ContainsFunc(page.Features, func(have discovery.Feature) bool {
 			at := item(have)

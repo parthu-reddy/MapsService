@@ -38,6 +38,7 @@ type Feature struct {
 	OSMID          string            `json:"osm_id,omitempty"`
 	Name           *string           `json:"name"`
 	Category       *string           `json:"category"`
+	Group          string            `json:"group,omitempty"` // the map filter that shows it; only the national search fills it
 	Names          map[string]string `json:"names"`
 	Address        map[string]string `json:"address"`
 	Geometry       json.RawMessage   `json:"geometry"`

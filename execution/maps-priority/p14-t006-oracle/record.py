@@ -66,7 +66,7 @@ ACL_ASSESSED_MIN = 0.5
 SIGN_IN_BUDGET_PER_HOUR, SESSION_GAP_S, WRITE_LIMIT_PER_MINUTE, SETUP_PER_USER = 14, 180, 40, 4
 # ---- errors, latency and saturation (gates 3, 5, 6, 8)
 TARGET_OF = dict(map='dynamic_public_mvt', postal_neighbours='postal_neighbours', route_short='short_route', route_long='long_route',
-                 search_text='forward_geocode', search_poi='forward_geocode', search_reverse='reverse_geocode',
+                 search_text='forward_geocode', search_places='forward_geocode', search_reverse='reverse_geocode',
                  **{e: 'area_metadata' for e in ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create')})
 NOT_MEASURED = ('immutable_tile_hit',)
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005

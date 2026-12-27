@@ -295,7 +295,7 @@ class Selection(unittest.TestCase):
 
     def test_a_feature_change_runs_only_its_journeys(self):
         for path, expected in {'internal/relations/store.go': ['lifecycle-area', 'P07-T034'],
-                               'apps/web/src/signin/Sheet.tsx': ['lifecycle-area', 'lifecycle-route', 'P15-T004', 'sign-in', 'P15-T016'],
+                               'apps/web/src/signin/Sheet.tsx': ['lifecycle-area', 'lifecycle-route', 'P15-T004', 'sign-in', 'P15-T016', 'saved-home'],
                                'apps/web/src/roads/RoadPanel.tsx': ['P12-T004', 'P12-T002', 'lifecycle-route'],
                                'tests/e2e/maps-live/boundaries.spec.ts': ['P11-T007', 'P07-T034'],
                                'tests/e2e/workflows/flows.spec.ts': [], 'tests/e2e/workflows/retained.ts': [], 'tests/e2e/areas/resources.ts': ['P12-T002'],

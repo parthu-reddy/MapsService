@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {Star} from 'lucide-react';
 import {Button} from '@labouffe/ui';
 import {cutLabel,placeInput,validRef,type PlaceKind} from './api';
 import {aboutOf,findSaved,kindName} from './store';
@@ -25,12 +26,12 @@ export function PlaceNotice({places,about,label}:{places:Places;about?:string;la
 export function SavePlace({places,target,onSignIn}:{places:Places;target:Target;onSignIn:()=>void}){
  const [choosing,setChoosing]=useState(false),[label,setLabel]=useState(()=>cutLabel(target.name));
  const {state,store,signedIn}=places,ref=validRef(target.ref)?target.ref:undefined,about=aboutOf(target.point,ref);
- if(!signedIn)return <div className="save-place"><Button variant="secondary" onClick={onSignIn}>{LABEL.save}</Button></div>;
+ if(!signedIn)return <div className="save-place"><Button variant="secondary" onClick={onSignIn}><Star size={18} aria-hidden="true"/>{LABEL.save}</Button></div>;
  const saved=findSaved(state.places,target.point,ref),ready=state.status==='ready';
  const save=(kind:PlaceKind)=>{void store.save(placeInput(kind,label,target.point,ref),about);setChoosing(false);};
  return <div className="save-place">
   {saved?<div className="level-links"><span>{saved.kind==='starred'?LABEL.starred:'Saved as '+kindName(saved.kind)}</span><button disabled={state.busy} aria-label={LABEL.removeFromYourPlaces} onClick={()=>void store.remove(saved)}>{LABEL.remove}</button></div>
-   :<Button variant="secondary" aria-expanded={choosing} disabled={!ready||state.busy} onClick={()=>setChoosing(!choosing)}>{LABEL.save}</Button>}
+   :<Button variant="secondary" aria-expanded={choosing} disabled={!ready||state.busy} onClick={()=>setChoosing(!choosing)}><Star size={18} aria-hidden="true"/>{LABEL.save}</Button>}
   {!saved&&choosing&&ready&&<><label>Name<input aria-label={LABEL.savedPlaceName} maxLength={64} value={label} onChange={e=>setLabel(e.target.value)}/></label>
    <div className="level-links"><button disabled={state.busy} onClick={()=>save('home')}>{LABEL.saveAsHome}</button><button disabled={state.busy} onClick={()=>save('work')}>{LABEL.saveAsWork}</button><button disabled={state.busy} onClick={()=>save('starred')}>{LABEL.star}</button></div></>}
   {state.problem&&<p>{state.problem}</p>}

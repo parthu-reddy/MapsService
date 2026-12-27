@@ -29,6 +29,18 @@ func TestKindOf(t *testing.T) {
 	}
 }
 
+func TestBuildingKind(t *testing.T) {
+	for _, c := range []struct{ category, name, want string }{
+		{"building:yes", "Matoshree Apartments", housing}, {"building:yes", "Nilambar CHS", housing},
+		{"building:yes", "Mahindra Towers", "building:yes"}, {"building:yes", "Vijayapuri Colony Community Hall", "building:yes"},
+		{"building:yes", "Residency Properties", "building:yes"}, {"building:school", "Residency School", "building:school"},
+	} {
+		if got := buildingKind(osmPlace{Category: c.category, Names: map[string]string{"name": c.name}}); got != c.want {
+			t.Errorf("%s: %s, want %s", c.name, got, c.want)
+		}
+	}
+}
+
 // The reviewed sample: a sure home is right in at least 95 of 100, a likely one in at least 80.
 func TestHomesOnTheReviewedSample(t *testing.T) {
 	raw, e := os.ReadFile("testdata/homes.tsv")

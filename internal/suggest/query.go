@@ -439,7 +439,7 @@ func (v view) place(s *scored, languages []string) (Place, error) {
 	if e != nil || s.rank.id.kind != overture {
 		return Place{}, ErrUnavailable
 	}
-	p := Place{Item: Item{Kind: "place", ID: s.rank.id.String(), Label: text, Secondary: string(s.secondary), Category: string(s.category), Point: [2]float64{s.lon, s.lat}, Match: MatchExact}}
+	p := Place{Item: Item{Kind: "place", ID: s.rank.id.String(), Label: text, Secondary: string(s.secondary), Category: string(s.category), Group: Group(string(s.category)), Point: [2]float64{s.lon, s.lat}, Match: MatchExact}}
 	c := s.labelBytes
 	for range 2 * s.labels {
 		if c.text(); c.bad {

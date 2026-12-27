@@ -74,7 +74,7 @@ test('filter options and public feature identities reject forged or unsupported 
  assert.equal(publicReference(oracleFeatures[6].properties),null); // overflow ID
 
  // 2. Toggling public filters alters ONLY the declared presentation subset
- const initialFilters={roads:true,pois:true,highways:['motorway','primary']};
+ const initialFilters={roads:true,show:[],highways:['motorway','primary']};
  const validated=validateFilters(initialFilters);
  assert.deepEqual(validated.highways,['motorway','primary']);
 
@@ -89,7 +89,7 @@ test('filter options and public feature identities reject forged or unsupported 
 
  // Unknown highway classifications are rejected
  for(const badClass of ['sql_injection','admin','role','proposed','railway','aeroway',null,123]){
-  assert.throws(()=>validateFilters({roads:true,pois:true,highways:['primary',badClass]}));
+  assert.throws(()=>validateFilters({roads:true,show:[],highways:['primary',badClass]}));
  }
 });
 
@@ -114,7 +114,7 @@ test('view storage round-trips public references and excludes private references
   const pinSelection={code:'560001',release:uuid,corners:true};
   const searchSelection={id:'osm:node:101',release:uuid,index:'sha256:'+hash};
   const tileSelection={id:'osm:way:202',release:hash};
-  const activeFilters={roads:true,pois:true,highways:['primary','secondary']};
+  const activeFilters={roads:true,show:[],highways:['primary','secondary']};
   const viewStreets={...DEFAULT_VIEW,theme:'streets',lon:77.5946,lat:12.9716,zoom:14};
 
   // Remember public view and private references
@@ -170,21 +170,21 @@ test('filter normalization preserves settings through successive toggles',async(
  // Step 1: Start with custom filter configuration
  const customFilters=validateFilters({
   roads:true,
-  pois:false,
+  show:['homes'],
   highways:['motorway','primary','trunk','service']
  });
  assert.equal(customFilters.roads,true);
- assert.equal(customFilters.pois,false);
+ assert.deepEqual(customFilters.show,['homes']);
  assert.deepEqual(customFilters.highways,['motorway','trunk','primary','service']);
 
  // Step 2: Toggle filters in varied order
  const toggled1=validateFilters({...customFilters,roads:false});
  assert.equal(toggled1.roads,false);
- assert.equal(toggled1.pois,false);
+ assert.deepEqual(toggled1.show,['homes']);
 
- const toggled2=validateFilters({...toggled1,pois:true});
+ const toggled2=validateFilters({...toggled1,show:[]});
  assert.equal(toggled2.roads,false);
- assert.equal(toggled2.pois,true);
+ assert.deepEqual(toggled2.show,[]);
 
  const toggled3=validateFilters({...toggled2,highways:[...HIGHWAYS]});
  assert.equal(toggled3.highways.length,HIGHWAYS.length);

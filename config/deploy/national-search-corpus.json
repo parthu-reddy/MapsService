@@ -123,147 +123,71 @@
    "lat": 11.9564984
   }
  ],
- "pois": [
+ "places": [
   {
-   "category": "amenity:hospital",
-   "lon": 77.5946,
-   "lat": 12.9716,
-   "radius_m": 1000,
-   "nearest": "osm:way:38750705",
-   "expected_ids": [
-    "osm:way:38750705",
-    "osm:node:6944400815",
-    "osm:node:7576958120",
-    "osm:node:6944138105",
-    "osm:node:6947915400",
-    "osm:node:7576958116",
-    "osm:way:256703169",
-    "osm:node:3400223541",
-    "osm:node:7576958084",
-    "osm:node:7576958106",
-    "osm:node:6947504038",
-    "osm:way:38542913"
-   ]
-  },
-  {
-   "category": "amenity:cafe",
+   "group": "food",
    "lon": 77.6101,
    "lat": 12.9759,
-   "radius_m": 1000,
-   "nearest": "osm:node:11962616017",
-   "expected_ids": [
-    "osm:node:11962616017",
-    "osm:node:3862580459",
-    "osm:node:9230655241",
-    "osm:node:10524276373",
-    "osm:node:3355609489",
-    "osm:node:3760236416",
-    "osm:node:2181449422",
-    "osm:node:4846789723",
-    "osm:node:11505846466",
-    "osm:node:9981910307",
-    "osm:node:6584009931",
-    "osm:node:12118862838",
-    "osm:node:1851689644",
-    "osm:node:12492736881",
-    "osm:node:9775599250",
-    "osm:node:11215576556",
-    "osm:node:6584009960",
-    "osm:node:12632297989",
-    "osm:node:6584009961",
-    "osm:node:11214889007",
-    "osm:node:13068296071",
-    "osm:node:12492736879",
-    "osm:node:10908375116",
-    "osm:node:10265825073",
-    "osm:node:11458986892",
-    "osm:node:13461868322",
-    "osm:node:12260555320",
-    "osm:node:13403844133",
-    "osm:node:3846368541",
-    "osm:node:3257966389",
-    "osm:node:13013584281",
-    "osm:node:9796145357",
-    "osm:node:2496920257",
-    "osm:node:9967388991",
-    "osm:node:10295411750",
-    "osm:node:13062869383",
-    "osm:node:12145301107",
-    "osm:node:4535329595",
-    "osm:node:12529348118",
-    "osm:node:12749935725",
-    "osm:node:9672296508",
-    "osm:node:12452433472",
-    "osm:node:4846817422",
-    "osm:node:1821582118",
-    "osm:node:9381352866",
-    "osm:node:12492736878",
-    "osm:node:595411387",
-    "osm:node:9828605792",
-    "osm:node:11356383315",
-    "osm:node:13013584279",
-    "osm:node:11035521590",
-    "osm:node:13256101495",
-    "osm:node:12492736784",
-    "osm:node:12475698450",
-    "osm:node:661983038",
-    "osm:node:9796561552",
-    "osm:node:9230655291",
-    "osm:node:12078138003"
+   "bbox": [
+    77.6,
+    12.96,
+    77.63,
+    12.99
    ]
   },
   {
-   "category": "amenity:pharmacy",
+   "group": "health",
+   "lon": 77.5946,
+   "lat": 12.9716,
+   "bbox": [
+    77.58,
+    12.96,
+    77.61,
+    12.99
+   ]
+  },
+  {
+   "group": "health",
    "lon": 77.2167,
    "lat": 28.6315,
-   "radius_m": 1000,
-   "nearest": "osm:node:5784310847",
-   "expected_ids": [
-    "osm:node:5784310847",
-    "osm:node:13705276520",
-    "osm:node:5784312302",
-    "osm:node:5784312301",
-    "osm:node:12052474063",
-    "osm:node:12052465818",
-    "osm:node:12896628035",
-    "osm:node:12896513993"
+   "bbox": [
+    77.2,
+    28.62,
+    77.23,
+    28.65
    ]
   },
   {
-   "category": "amenity:school",
+   "group": "schools",
    "lon": 72.8777,
    "lat": 19.076,
-   "radius_m": 1000,
-   "nearest": "osm:node:7896696885",
-   "expected_ids": [
-    "osm:node:7896696885"
+   "bbox": [
+    72.86,
+    19.06,
+    72.89,
+    19.09
    ]
   },
   {
-   "category": "shop:supermarket",
+   "group": "shops",
    "lon": 80.2707,
    "lat": 13.0827,
-   "radius_m": 1000,
-   "nearest": "osm:node:4714404289",
-   "expected_ids": [
-    "osm:node:4714404289",
-    "osm:node:5263569122"
+   "bbox": [
+    80.26,
+    13.07,
+    80.29,
+    13.1
    ]
   },
   {
-   "category": "leisure:park",
+   "group": "parks",
    "lon": 88.3639,
    "lat": 22.5726,
-   "radius_m": 1000,
-   "nearest": "osm:way:103477676",
-   "expected_ids": [
-    "osm:way:103477676",
-    "osm:way:1522894436",
-    "osm:way:1346388598",
-    "osm:way:103477616",
-    "osm:way:104043498",
-    "osm:node:12492447304",
-    "osm:way:102953468"
+   "bbox": [
+    88.35,
+    22.56,
+    88.38,
+    22.59
    ]
   }
  ]

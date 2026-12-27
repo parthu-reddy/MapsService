@@ -100,7 +100,9 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
   try{const fix=await ask(signal);say(COPY.location.trip+' '+HELD);return fix;}
   catch(error){say(signal.aborted?LABEL.yourLocationIsUsed:(error as Error).message);throw error;}
  }
- return {message,locating,shown,following,problem,retryable,sensitive,marker,locate,once,forTrip,clear,
+ /** Where the visitor is, while they show it on the map. */
+ const at=()=>marker.current?fixed.current:null;
+ return {at,message,locating,shown,following,problem,retryable,sensitive,marker,locate,once,forTrip,clear,
   /** Called when the visitor turns location off for the site. A running trip sets it. */
   revoked,
   dismiss(){setProblem(false);},

@@ -23,10 +23,12 @@ test('every sentence for a visitor is finished, short and free of engineering wo
   assert.doesNotMatch(text,/\b(release|admitted|candidate|canonical|source-backed|payload|engine|fixture|geometry|UTF-8|ASCII)\b/i,name);
  }
 });
+// Said after a distance on the same line.
+const AFTER_NUMBER=new Set(['fromYou','fromTheMiddle']);
 test('every name on a screen is used, said once and written for a visitor',async()=>{
  const code=(await Promise.all((await files()).filter(f=>f!=='shell/copy.ts').map(f=>readFile(new URL(f,SRC),'utf8')))).join('\n');
  assert.equal(new Set(Object.values(LABEL)).size,Object.keys(LABEL).length);
- for(const [key,text] of Object.entries(LABEL)){assert.ok(new RegExp('LABEL\\.'+key+'\\b').test(code),key);assert.match(text,/^[A-Z][^<>{}]*$/,key);assert.equal(text,text.trim(),key);}
+ for(const [key,text] of Object.entries(LABEL)){assert.ok(new RegExp('LABEL\\.'+key+'\\b').test(code),key);assert.match(text,AFTER_NUMBER.has(key)?/^[a-z][^<>{}]*$/:/^[A-Z][^<>{}]*$/,key);assert.equal(text,text.trim(),key);}
 });
 test('no control waits for the exact words of a message, which may be reworded',async()=>{
  for(const file of await files())assert.doesNotMatch(await readFile(new URL(file,SRC),'utf8'),/[mM]essage\.(startsWith|includes)\('[A-Z]/,file);

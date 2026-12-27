@@ -68,7 +68,7 @@ test('storage that throws gives nothing and breaks nothing',()=>{
 });
 
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
-const item=label=>({kind:'place',id:'osm:node:7',label,secondary:'',category:'',point:[77,12],match:'exact'});
+const item=label=>({kind:'place',id:'osm:node:7',label,secondary:'',category:'',group:'other',point:[77,12],match:'exact'});
 const page=label=>({release,suggestions:[item(label)],exhaustive:false});
 const flush=()=>new Promise(setImmediate);
 // Each request is held until the test answers it.
@@ -84,7 +84,7 @@ function box(t,available=true){
 test('unavailable type-ahead asks nothing and sets no timer',async t=>{
  const b=box(t,false);const timer=t.mock.method(globalThis,'setTimeout');
  b.type('cafe',[77,12]);await b.wait(1000);
- assert.equal(b.asked.length,0);assert.equal(timer.mock.callCount(),0);assert.deepEqual(b.states,[{text:'cafe',items:[]}]);
+ assert.equal(b.asked.length,0);assert.equal(timer.mock.callCount(),0);assert.deepEqual(b.states,[{text:'cafe',items:[],known:false}]);
 });
 test('ten quick characters give one request, 120 ms after the last, with a coarse bias',async t=>{
  const b=box(t);
@@ -98,7 +98,7 @@ test('empty, long and coordinate text abort the request in flight and ask nothin
  const b=box(t);
  for(const [i,text] of ['   ','é'.repeat(33),'12.97, 77.59','LATLON:12,77'].entries()){
   b.type('cafe'+i);await b.wait();assert.equal(b.asked[i].signal.aborted,false);
-  b.type(text);assert.equal(b.asked[i].signal.aborted,true,text);assert.deepEqual(b.states.at(-1),{text,items:[]});
+  b.type(text);assert.equal(b.asked[i].signal.aborted,true,text);assert.deepEqual(b.states.at(-1),{text,items:[],known:false});
   await b.answer(i);assert.deepEqual(b.labels(),[]);
  }
  await b.wait(1000);assert.equal(b.asked.length,4);
@@ -138,7 +138,7 @@ test('failures and invalid pages show nothing, are not retried and are not cache
  const b=box(t);
  for(const [i,fail] of [r=>r.reject(Error('Search is busy.')),r=>r.resolve(null),r=>r.resolve({...page('x'),exhaustive:true})].entries()){
   b.type('cafe');await b.wait();fail(b.asked[i]);await flush();
-  assert.deepEqual(b.states.at(-1),{text:'cafe',items:[]});await b.wait(5000);assert.equal(b.asked.length,i+1);
+  assert.deepEqual(b.states.at(-1),{text:'cafe',items:[],known:false});await b.wait(5000);assert.equal(b.asked.length,i+1);
  }
 });
 test('stop clears the timer, aborts and ignores anything late',async t=>{

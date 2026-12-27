@@ -1,13 +1,15 @@
 // Public presentation state only. This module never constructs service queries.
 export const HIGHWAYS = ['motorway','trunk','primary','motorway_link','trunk_link','primary_link','secondary','tertiary','secondary_link','tertiary_link','residential','unclassified','service','living_street','path','track','footway','cycleway','pedestrian'] as const;
+const SHOWN = ['homes','food','health','shops','schools','hotels','fuel','money','parks','transit','worship','offices'];
 export type Theme = 'streets'|'dark';
 export type MapScope = 'india'|'regional';
-export type Filters = {roads:boolean;pois:boolean;highways:string[]};
+/** `show`: the groups of places shown alone (search/groups.ts); none shows all. */
+export type Filters = {roads:boolean;show:string[];highways:string[]};
 export type PublicSelection = {pin?:{code:string;release:string;corners?:boolean};search?:{id:string;release:string;index:string};tile?:{id:string;release:string}};
 export const VIEW_LINK_BYTES=2048;
 export type View = {lon:number;lat:number;zoom:number;bearing:number;pitch:number;theme:Theme};
 export const DEFAULT_VIEW:View = {lon:77.596,lat:12.974,zoom:14,bearing:0,pitch:0,theme:'streets'};
-export const DEFAULT_FILTERS:Filters = {roads:true,pois:true,highways:[...HIGHWAYS]};
+export const DEFAULT_FILTERS:Filters = {roads:true,show:[],highways:[...HIGHWAYS]};
 // OSM identifiers travel as decimal strings. Converting them through Number
 // would lose identity above 2^53; the owning database uses signed bigint.
 export function publicFeatureID(value:unknown):value is string {
@@ -28,18 +30,19 @@ export function coordinate(lon:string,lat:string):[number,number]{return [number
 // Remove sub-micrometre projection noise without moving a rendered boundary to one side.
 export function mapPoint(lon:number,lat:number):[number,number]{return coordinate(lon.toFixed(12),lat.toFixed(12));}
 export function validateFilters(value:Filters):Filters {
-  if(!value||Object.keys(value).sort().join(',')!=='highways,pois,roads'||typeof value.roads!=='boolean'||typeof value.pois!=='boolean'||!Array.isArray(value.highways)||value.highways.length>HIGHWAYS.length||value.highways.some(x=>!HIGHWAYS.includes(x as typeof HIGHWAYS[number]))||new Set(value.highways).size!==value.highways.length)throw Error('Unsupported public map filter.');
-  return {roads:value.roads,pois:value.pois,highways:HIGHWAYS.filter(x=>value.highways.includes(x))};
+  if(!value||Object.keys(value).sort().join(',')!=='highways,roads,show'||typeof value.roads!=='boolean'||!Array.isArray(value.show)||value.show.length>SHOWN.length||value.show.some(x=>!SHOWN.includes(x))||new Set(value.show).size!==value.show.length||!Array.isArray(value.highways)||value.highways.length>HIGHWAYS.length||value.highways.some(x=>!HIGHWAYS.includes(x as typeof HIGHWAYS[number]))||new Set(value.highways).size!==value.highways.length)throw Error('Unsupported public map filter.');
+  return {roads:value.roads,show:SHOWN.filter(x=>value.show.includes(x)),highways:HIGHWAYS.filter(x=>value.highways.includes(x))};
 }
 export function parseView(search:string):{view:View;filters:Filters;selection?:PublicSelection;mapScope?:MapScope} {
   if(new TextEncoder().encode(search).length>VIEW_LINK_BYTES||/%(?![a-f0-9]{2})/i.test(search))throw Error('The view link exceeds supported limits.');
-  const q=new URLSearchParams(search),allowed=['lon','lat','z','bearing','pitch','style','roads','pois','highways','pin','postal_release','feature','search_release','index','tile','tile_release','corners','map_scope'];
+  const q=new URLSearchParams(search),allowed=['lon','lat','z','bearing','pitch','style','roads','show','highways','pin','postal_release','feature','search_release','index','tile','tile_release','corners','map_scope'];
   for(const k of q.keys())if(!allowed.includes(k)||q.getAll(k).length!==1)throw Error('The view link contains an unsupported or duplicate parameter.');
   const v={...DEFAULT_VIEW};
   for(const [key,param,min,max] of [['lon','lon',-180,180],['lat','lat',-85.051129,85.051129],['zoom','z',0,22],['bearing','bearing',-180,180],['pitch','pitch',0,60]] as const)if(q.has(param))v[key]=numberIn(q.get(param)!,min,max);
   if(q.has('style')){const theme=q.get('style');if(theme!=='streets'&&theme!=='dark')throw Error('Unknown map style.');v.theme=theme;}
   const f={...DEFAULT_FILTERS};
-  for(const key of ['roads','pois'] as const)if(q.has(key)){if(!['0','1'].includes(q.get(key)!))throw Error('Invalid visibility filter.');f[key]=q.get(key)==='1';}
+  if(q.has('roads')){if(!['0','1'].includes(q.get('roads')!))throw Error('Invalid visibility filter.');f.roads=q.get('roads')==='1';}
+  if(q.has('show'))f.show=q.get('show')!.split(',').filter(Boolean);
   if(q.has('highways'))f.highways=q.get('highways')!.split(',').filter(Boolean);
   const selection:PublicSelection={};
   const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -54,7 +57,7 @@ export function parseView(search:string):{view:View;filters:Filters;selection?:P
 export function viewLink(base:string,view:View,filters:Filters,selection:PublicSelection={},mapScope?:MapScope):string {
   const u=new URL(base);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error('Unsupported public view origin.');u.search='';u.hash='';const f=validateFilters(filters);
   for(const [key,n] of Object.entries({lon:view.lon,lat:view.lat,z:view.zoom,bearing:view.bearing,pitch:view.pitch}))u.searchParams.set(key,String(n));
-  u.searchParams.set('style',view.theme);u.searchParams.set('roads',f.roads?'1':'0');u.searchParams.set('pois',f.pois?'1':'0');u.searchParams.set('highways',f.highways.join(','));
+  u.searchParams.set('style',view.theme);u.searchParams.set('roads',f.roads?'1':'0');if(f.show.length)u.searchParams.set('show',f.show.join(','));u.searchParams.set('highways',f.highways.join(','));
   if(selection.pin){u.searchParams.set('pin',selection.pin.code);u.searchParams.set('postal_release',selection.pin.release);if(selection.pin.corners)u.searchParams.set('corners','1');}
   if(selection.search){u.searchParams.set('feature',selection.search.id);u.searchParams.set('search_release',selection.search.release);u.searchParams.set('index',selection.search.index);}
   if(selection.tile){u.searchParams.set('tile',selection.tile.id);u.searchParams.set('tile_release',selection.tile.release);}

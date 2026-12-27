@@ -2,7 +2,7 @@ import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {observeResources,resourceCounts} from '../areas/resources';
-import {backButton,chooseStyle,MAP_ONLY,openLevel,openPIN,rebuildMap,searchFor,stopField} from '../shell';
+import {backButton,chooseStyle,goHome,leaveSearch,MAP_ONLY,openLevel,openPIN,rebuildMap,searchFor,stopField} from '../shell';
 import {COPY} from '../../../apps/web/src/shell/copy';
 import {footprintBytes,retainedDOM,retainedGrowth} from './retained';
 import {execFileSync} from 'node:child_process';
@@ -23,7 +23,13 @@ async function nothingSelected(p:Page){
  await expect(p.getByLabel('Search route endpoint')).toHaveCount(0);await expect(p.getByLabel('Selected search detail').filter({hasText:/9102|Twin Stop/})).toHaveCount(0);
  const link=new URL(await share(p)).searchParams;for(const key of ['feature','search_release','index'])expect(link.get(key)).toBeNull();
 }
-async function share(p:Page){await openLevel(p,'home');await expect(p.getByRole('button',{name:'Share',exact:true})).toBeEnabled();await p.getByRole('button',{name:'Share',exact:true}).click();return p.getByLabel('Public view link',{exact:true}).inputValue();}
+/** The link to the view shown: the Share button on the card, or on the account level, or on Layers where there is no account. */
+async function share(p:Page){
+ if(!await p.getByRole('button',{name:'Share',exact:true}).isVisible()){
+  if(await leaveSearch(p).isVisible())await goHome(p);
+  await openLevel(p,await p.getByRole('button',{name:/^Account(, needs attention)?$/}).count()?'account':'layers');
+ }
+ await expect(p.getByRole('button',{name:'Share',exact:true})).toBeEnabled();await p.getByRole('button',{name:'Share',exact:true}).click();return p.getByLabel('Public view link',{exact:true}).inputValue();}
 async function purple(p:Page){const png=PNG.sync.read(await p.locator('.map-canvas').screenshot({style:MAP_ONLY}));let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-161)<4&&Math.abs(png.data[i+1]-63)<4&&Math.abs(png.data[i+2]-130)<4)n++;return n;}
 
 test('long session retains saved route and draft through style remount and native context recovery',async({page,context,browser,browserName},info)=>{
@@ -75,15 +81,16 @@ test('long session retains saved route and draft through style remount and nativ
  }
 });
 test('public selection filters and release pins roundtrip through style retry reload and another browser context',async({page,browser})=>{
- await open(page);await select(page);await openLevel(page,'layers');await page.getByLabel('Roads',{exact:true}).uncheck();await backButton(page).click();await page.getByRole('button',{name:'Directions from here',exact:true}).click();await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('9102');await chooseStyle(page,'Dark');await ready(page,'Dark');await expect(page.getByLabel('Selected search detail')).toContainText('9102');await page.reload();await ready(page,'Dark');await expect(page.getByLabel('Selected search detail')).toContainText('9102');await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveCount(0);await openLevel(page,'directions');await expect(stopField(page,1)).toHaveValue('');
+ await open(page);await select(page);await openLevel(page,'layers');await page.getByLabel('Roads',{exact:true}).uncheck();await backButton(page).click();await page.getByRole('button',{name:'Directions to here',exact:true}).click();await page.getByRole('button',{name:'Swap start and destination',exact:true}).click();await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('9102');await chooseStyle(page,'Dark');await ready(page,'Dark');await expect(page.getByLabel('Selected search detail')).toContainText('9102');await page.reload();await ready(page,'Dark');await expect(page.getByLabel('Selected search detail')).toContainText('9102');await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveCount(0);await openLevel(page,'directions');await expect(stopField(page,1)).toHaveValue('');
  const link=await share(page);const q=new URL(link).searchParams;expect(q.get('feature')).toBe('osm:node:9102');expect(q.get('search_release')).toMatch(/^[a-f0-9-]{36}$/);expect(q.get('index')).toMatch(/^sha256:[a-f0-9]{64}$/);expect(link).not.toMatch(/Twin|cookie|token|attributes|geometry|locations|endpoint/);
  const other=await browser.newContext({ignoreHTTPSErrors:true});try{const tab=await other.newPage();await tab.goto(link);await ready(tab,'Dark');await expect(tab.getByLabel('Selected search detail')).toContainText('9102');await expect(tab.getByLabel('Roads',{exact:true})).not.toBeChecked();}finally{await other.close();}
 });
 test('PIN boundary and corner filter remain release bound through style and public link reload',async({page})=>{
  await open(page);await openPIN(page,'123456');await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');await page.getByLabel('Include corner contacts',{exact:true}).check();await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');await chooseStyle(page,'Dark');await ready(page,'Dark');const link=await share(page);expect(new URL(link).searchParams.get('pin')).toBe('123456');expect(new URL(link).searchParams.get('corners')).toBe('1');await expect(page.getByLabel('Postal page count')).toContainText('of 18');await page.goto(link);await ready(page,'Dark');await expect(page.getByRole('region',{name:'Postal explorer'}).getByRole('heading',{name:'PIN 123456',exact:true})).toBeVisible();await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');await expect(page.getByLabel('Include corner contacts',{exact:true})).toBeChecked();
 });
+// The list is opened by its key: from Layers, opening Layers again would go back past the card and end the selection.
 test('selected public tile is refetched on style recreation and link opening',async({page})=>{
- await open(page);await page.getByLabel('Longitude',{exact:true}).fill('77.6');await page.getByLabel('Latitude',{exact:true}).fill('12.975');await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await ready(page);await page.getByRole('button',{name:'In this view',exact:true}).click();const pick=page.getByRole('button',{name:'Inspect osm:way:1',exact:true});const label=await pick.getAttribute('aria-label');await pick.click();await chooseStyle(page,'Dark');await ready(page,'Dark');await expect(page.getByLabel('Feature inspector')).toContainText(label!.slice(8));const link=await share(page);await page.goto(link);await ready(page,'Dark');await expect(page.getByRole('region',{name:'Feature inspector'})).toContainText(label!.slice(8));await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.6');await page.getByLabel('Latitude',{exact:true}).fill('12.975');await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await ready(page,'Dark');
+ await open(page);await searchFor(page,'lonlat:77.6,12.975');await ready(page);await page.locator('.map-canvas canvas').focus();await page.keyboard.press('?');const help=page.getByRole('dialog',{name:'Keyboard shortcuts'});await help.getByRole('button',{name:'In this view',exact:true}).click();const pick=help.getByRole('button',{name:'Inspect osm:way:1',exact:true});const label=await pick.getAttribute('aria-label');await pick.click();await expect(page.getByLabel('Feature inspector')).toContainText(label!.slice(8));await chooseStyle(page,'Dark');await ready(page,'Dark');await expect(page.getByLabel('Feature inspector')).toContainText(label!.slice(8));const link=await share(page);await page.goto(link);await ready(page,'Dark');await expect(page.getByRole('region',{name:'Feature inspector'})).toContainText(label!.slice(8));await page.locator('.map-canvas canvas').focus();await page.keyboard.press('ArrowRight');await ready(page,'Dark');
  // A selection survives a camera move (LiquidGlassMapsUX decision 5) and ends when its layers are filtered.
  const inspected=page.getByLabel('Feature inspector').filter({hasText:label!.slice(8)});await expect(inspected).toHaveCount(1);
  await openLevel(page,'layers');await page.getByLabel('Roads',{exact:true}).uncheck();await expect(inspected).toHaveCount(0);expect(new URL(await share(page)).searchParams.get('tile')).toBeNull();
@@ -100,11 +107,11 @@ test('private saved path uses current native store and survives style and reload
  const pixel=360/(512*2**Number(before.get('z')));for(const key of ['lon','lat'])expect(Math.abs(Number(before.get(key))-Number(publicCamera.get(key)))).toBeLessThan(pixel);
  await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await page.getByRole('region',{name:'Saved routes'}).getByRole('region',{name:'Saved path notes',exact:true}).getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('PERMITTED-WORKFLOW-NOTE');await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('<script>inert</script>');await expect(page.getByRole('region',{name:'Saved routes'})).toContainText('0.12345678901234567890123456789');await page.getByLabel('Saved route reference',{exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('saved-path.png'),animations:'disabled',fullPage:false});await expect.poll(()=>purple(page)).toBeGreaterThan(20);
  await expect(page.getByLabel('Map view',{exact:true})).not.toHaveText(initialCamera!);
- await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
+ await openLevel(page,'account');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
  await expect(page.getByLabel('Public view link',{exact:true})).toHaveCount(0);
  expect(await remembered()).toBe(publicView);
  await chooseStyle(page,'Dark');await ready(page,'Dark');await expect.poll(()=>purple(page)).toBeGreaterThan(20);
- await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
+ await openLevel(page,'account');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
  expect(await remembered()).toBe(publicView);
  await page.getByRole('button',{name:'Return to public map view',exact:true}).click();
  await ready(page,'Dark');
@@ -112,7 +119,7 @@ test('private saved path uses current native store and survives style and reload
  for(const key of ['lon','lat','z','bearing','pitch'])expect(restoredCamera.get(key)).toBe(before.get(key));
  expect(restoredLink).not.toContain(fixture.route_id);
  await page.reload();await ready(page,'Dark');await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await expect.poll(()=>purple(page)).toBeGreaterThan(20);const stored=await page.evaluate(()=>JSON.stringify({...sessionStorage,...localStorage}));expect(stored).toContain(fixture.route_id);expect(stored).not.toMatch(/Retained native path|path_json|edge_walks|instructions|graph_release/);
- await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
+ await openLevel(page,'account');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'Return to public map view',exact:true}).click();
  await ready(page,'Dark');const link=await share(page);expect(link).not.toContain(fixture.route_id);await page.goto(link);await ready(page,'Dark');await expect(page.getByLabel('Saved route identity')).toHaveCount(0);
 });

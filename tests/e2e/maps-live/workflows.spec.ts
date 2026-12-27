@@ -6,7 +6,7 @@ import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,clipboardPad,bodyOf,jsonOf,panIntoView,panClientIntoView,openAreaStudio,openRoadSelector,calculateRoute,saveRoute,openPINFromMap,keptPIN,backTo} from './fixtures';
-import {MAP_ONLY,openLevel,searchFor} from '../shell';
+import {MAP_ONLY,openLevel,searchFor,openHelp,title,goHome,leaveSearch} from '../shell';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
@@ -107,11 +107,16 @@ test('original P12-T003 layer state and public filters survive complete workflow
  }
 
  async function visible(){
-  await openLevel(page,'home');await page.getByRole('button',{name:'In this view',exact:true}).click();
-  const labels=await page.getByRole('list',{name:'Visible public features',exact:true}).getByRole('button').evaluateAll(
+  const help=await openHelp(page);await help.getByRole('button',{name:'In this view',exact:true}).click();
+  const labels=await help.getByRole('list',{name:'Visible public features',exact:true}).getByRole('button').evaluateAll(
    buttons=>buttons.map(button=>button.getAttribute('aria-label')!.slice('Inspect '.length)).sort()
   );
+  await page.keyboard.press('Escape');await expect(help).toHaveCount(0);
   return labels;
+ }
+ async function inspect(ref:string){
+  const help=await openHelp(page);await help.getByRole('button',{name:'In this view',exact:true}).click();
+  await help.getByRole('button',{name:'Inspect '+ref,exact:true}).click();await expect(help).toHaveCount(0);
  }
 
  async function privateAccess(){
@@ -178,29 +183,19 @@ test('original P12-T003 layer state and public filters survive complete workflow
   const stateSelect=page.getByLabel('State',{exact:true});
   const highwayDetails=page.getByText('Highway classes',{exact:true});
   const highwayPrimary=page.getByLabel('primary',{exact:true});
-  const poiCheckbox=page.getByLabel('Places of interest',{exact:true});
   const roadsCheckbox=page.getByLabel('Roads',{exact:true});
   const postal=page.getByRole('region',{name:'Postal explorer',exact:true});
 
-  // Filter Sequence 1: POI uncheck -> highway primary uncheck -> State hidden -> presentation toggle of My areas -> POI recheck (assert highway & state still excluded) -> restore
+  // Filter Sequence 1: highway primary uncheck -> State hidden -> presentation toggle of My areas -> restore
   stage='filter_sequence_1';
-  await openLevel(page,'layers');await poiCheckbox.uncheck();
-  // The map fills the window, so it also shows the bench east of the pinned tile. Every oracle place goes, except one
-  // that another layer still draws.
-  const references=basemap.z14_references as Record<string,string[]>;
-  const others=new Set(Object.entries(references).flatMap(([layer,ids])=>layer==='pois'?[]:ids));
-  const onlyPOIs=references.pois.filter(feature=>!others.has(feature));
-  const withoutPOI=baseline.filter(f=>!onlyPOIs.includes(f));
-  await expect.poll(visible).toEqual(withoutPOI);
-
   await openLevel(page,'layers');await highwayDetails.click();
   await openLevel(page,'layers');await highwayPrimary.uncheck();
-  const withoutPOIAndPrimary=withoutPOI.filter(f=>f!==primary);
-  await expect.poll(visible).toEqual(withoutPOIAndPrimary);
+  const withoutPrimary=baseline.filter(f=>f!==primary);
+  await expect.poll(visible).toEqual(withoutPrimary);
 
   await openLevel(page,'layers');await stateSelect.selectOption('hidden');
-  const withoutPOIPrimaryState=withoutPOIAndPrimary.filter(f=>f!==state);
-  await expect.poll(visible).toEqual(withoutPOIPrimaryState);
+  const withoutPrimaryState=withoutPrimary.filter(f=>f!==state);
+  await expect.poll(visible).toEqual(withoutPrimaryState);
 
   // Presentation filtering never substitutes for private-resource authorization:
   await openLevel(page,'layers');await ownAreas.uncheck();
@@ -209,10 +204,8 @@ test('original P12-T003 layer state and public filters survive complete workflow
   expect(accessWhileHidden.owner).toEqual([id]);
   expect(accessWhileHidden.ungranted).toEqual([]);
 
-  // Check interaction: Re-checking POI must NOT reset highway or state filters!
-  await openLevel(page,'layers');await poiCheckbox.check();
-  const poiRestoredHighwayStateStillExcluded=baseline.filter(f=>f!==primary&&f!==state);
-  await expect.poll(visible).toEqual(poiRestoredHighwayStateStillExcluded);
+  // Showing or hiding private areas must not reset the highway or state filters.
+  await expect.poll(visible).toEqual(withoutPrimaryState);
   expect(await highwayPrimary.isChecked()).toBe(false);
   expect(await stateSelect.inputValue()).toBe('hidden');
 
@@ -225,7 +218,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await expect.poll(visible).toEqual(baseline);
   steps.push({sequence:'sequence_1',observed:await visible(),private:await privateAccess()});
 
-  // Filter Sequence 2: Roads uncheck -> State hidden -> POI uncheck -> POI recheck -> State select specific -> roads recheck
+  // Filter Sequence 2: Roads uncheck -> State hidden -> State select specific -> roads recheck
   stage='filter_sequence_2';
   await openLevel(page,'layers');await roadsCheckbox.uncheck();
   const withoutRoads=baseline.filter(f=>!expected.roads.includes(f));
@@ -237,21 +230,10 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await expect.poll(visible).toEqual(withoutRoadsAndState);
   expect(await roadsCheckbox.isChecked()).toBe(false);
 
-  await openLevel(page,'layers');await poiCheckbox.uncheck();
-  const withoutRoadsStatePOI=withoutRoadsAndState.filter(f=>!onlyPOIs.includes(f));
-  await expect.poll(visible).toEqual(withoutRoadsStatePOI);
-
-  // Re-check POI: verify roads still unchecked and state still hidden (no unwanted reset)
-  await openLevel(page,'layers');await poiCheckbox.check();
-  expect(await roadsCheckbox.isChecked()).toBe(false);
-  expect(await stateSelect.inputValue()).toBe('hidden');
-  await expect.poll(visible).toEqual(withoutRoadsAndState);
-
-  // Re-select specific state: verify roads still unchecked and POI still checked (no unwanted reset)
+  // Re-select specific state: verify roads still unchecked (no unwanted reset)
   await openLevel(page,'layers');await stateSelect.selectOption(state);
   expect(await stateSelect.inputValue()).toBe(state);
   expect(await roadsCheckbox.isChecked()).toBe(false);
-  expect(await poiCheckbox.isChecked()).toBe(true);
   await expect.poll(visible).toEqual(withoutRoads);
 
   // Re-check roads: verify back to full baseline
@@ -265,11 +247,11 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await openLevel(page,'layers');await highwayPrimary.uncheck();
   const poiExpected=baseline.filter(ref=>ref!==primary);
   await expect.poll(visible).toEqual(poiExpected);
-  await page.getByRole('button',{name:'Inspect '+cafe,exact:true}).click();
+  await inspect(cafe);
   const inspector=page.getByLabel('Feature inspector');
   await inspector.getByText(LABEL.aboutThisData,{exact:true}).click();
   await expect(inspector.getByText(cafe,{exact:true}).last()).toBeVisible();
-  const poiHeading=await inspector.locator(':scope > h3').textContent();
+  const poiHeading=(await title(page).textContent())!;
 
   // Enter edit mode
   await openAreaStudio(page);
@@ -284,11 +266,10 @@ test('original P12-T003 layer state and public filters survive complete workflow
 
   // Assertions after returning from edit mode:
   // - Selected feature persists in feature inspector
-  await backTo(page,LABEL.placeDetails);
+  await backTo(page,poiHeading);
   await expect(inspector.getByText(cafe,{exact:true}).last()).toBeVisible();
-  expect(await inspector.locator(':scope > h3').textContent()).toBe(poiHeading);
+  expect(await title(page).textContent()).toBe(poiHeading);
   // - UI filter state preserved
-  expect(await poiCheckbox.isChecked()).toBe(true);
   expect(await roadsCheckbox.isChecked()).toBe(true);
   await expect(highwayPrimary).not.toBeChecked();
   await openLevel(page,'layers');await expect(ownAreas).toBeChecked();
@@ -342,7 +323,6 @@ test('original P12-T003 layer state and public filters survive complete workflow
   expect(await stateSelect.inputValue()).toBe(state);
   await expect(roadsCheckbox).not.toBeChecked();
   await openLevel(page,'layers');await expect(ownAreas).toBeChecked();
-  expect(await poiCheckbox.isChecked()).toBe(true);
   // - Unrelated public features and visible IDs preserved
   await expect.poll(visible).toEqual(pinExpected);
   expect(await visible()).toEqual(expect.arrayContaining([state]));
@@ -379,7 +359,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
  expect(failures).toEqual([]);
 });
 
-const baseFields=['lon','lat','z','bearing','pitch','style','roads','pois','highways'];
+const baseFields=['lon','lat','z','bearing','pitch','style','roads','highways'];
 const cameraFields=['lon','lat','z','bearing','pitch','style'];
 const publicView=(page:Page)=>page.getByLabel('Map view',{exact:true});
 const shareButton=(page:Page)=>page.getByRole('button',{name:'Share',exact:true});
@@ -417,8 +397,11 @@ test('original P12-T004 copies safe view links and checks current destination au
  async function copy():Promise<URL>{
   await pad.arm('maps-p12-copy-sentinel');
   await page.bringToFront();
-  // The home level and every place card offer the link; the other levels do not.
-  if(!await shareButton(page).isVisible())await openLevel(page,'home');
+  // The account level (Layers where there is no account) and every place card offer the link; the other levels do not.
+  if(!await shareButton(page).isVisible()){
+   if(await leaveSearch(page).isVisible())await goHome(page);
+   await openLevel(page,await page.getByRole('button',{name:/^Account(, needs attention)?$/}).count()?'account':'layers');
+  }
   await shareButton(page).click();
   const input=linkField(page);
   await expect(input).toBeVisible();
@@ -446,7 +429,8 @@ test('original P12-T004 copies safe view links and checks current destination au
   for(const pair of geometryPairs)expect(camera).not.toEqual(pair);
  }
  async function openForRecipients(variant:string,link:URL,privatePaths:string[],checkSelection:(page:Page)=>Promise<void>=async()=>{},reloadEditor=false){
-  const ownerView=await publicView(page).innerText();
+  // The owner has a card over the map and a recipient may not, so each has its own middle of the same picture. The link names the recipient's.
+  const [lon,lat,zoom,bearing]=['lon','lat','z','bearing'].map(key=>Number(link.searchParams.get(key))),linkedView=`${lon.toFixed(6)}, ${lat.toFixed(6)} · z${zoom.toFixed(2)} · bearing ${bearing.toFixed(1)}°`;
   const outcomes=[];
   for(const target of recipients){
    const tab=await target.context.newPage();
@@ -455,7 +439,7 @@ test('original P12-T004 copies safe view links and checks current destination au
    try{
     await tab.goto(link.href);
     await mapReady(tab,link.searchParams.get('style')==='dark'?'Dark':'Streets');
-    await expect(publicView(tab)).toHaveText(ownerView);
+    await expect(publicView(tab)).toHaveText(linkedView);
     await checkSelection(tab);
     await expect(tab.getByLabel('Saved route identity',{exact:true})).toHaveCount(0);
     await expect(tab.getByLabel('Saved section reference',{exact:true})).toHaveCount(0);
@@ -493,7 +477,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   await expect(linkField(page)).toHaveCount(0);
   // Studio offers no link at all, and leaving it already returns to the public view.
   if(label==='road_metadata')await expect(shareButton(page)).toHaveCount(0);
-  else{await openLevel(page,'home');await expect(shareButton(page)).toBeDisabled();}
+  else{await openLevel(page,'account');await expect(shareButton(page)).toBeDisabled();}
   await page.getByRole('button',{name:'Return to public map view',exact:true}).click();
   await mapReady(page);
   const restored=await copy();
@@ -550,8 +534,8 @@ test('original P12-T004 copies safe view links and checks current destination au
 
   stage='public_tile';
   const tileID='osm:way:1';
-  await openLevel(page,'home');await page.getByRole('button',{name:'In this view',exact:true}).click();
-  await page.getByRole('button',{name:'Inspect '+tileID,exact:true}).click();
+  const help=await openHelp(page);await help.getByRole('button',{name:'In this view',exact:true}).click();
+  await help.getByRole('button',{name:'Inspect '+tileID,exact:true}).click();
   const tileLink=await copy();
   verifyLink(tileLink,['tile','tile_release']);
   expect(tileLink.searchParams.get('tile')).toBe(tileID);
@@ -581,9 +565,11 @@ test('original P12-T004 copies safe view links and checks current destination au
   expect(searchLink.searchParams.get('index')).toBe(feature.release.index_release);
   await openForRecipients('public_search',searchLink,[areaPath(area)],async tab=>{
    await expect(tab.getByLabel('Selected search detail',{exact:true})).toContainText(publicFeature);
-   await expect(tab.getByRole('combobox',{name:LABEL.searchPlacesAddressesPin,exact:true,includeHidden:true})).toHaveValue('');
+   // The bar names the public place the link is about; the owner's searches do not come along.
+   await expect(tab.getByRole('combobox',{name:LABEL.searchPlacesAddressesPin,exact:true,includeHidden:true})).toHaveValue('Meridian Test Cafe');
+   expect(await tab.evaluate(()=>localStorage.getItem('maps.recent-searches.v1'))).toBeNull();
   });
-  await openLevel(page,'results');await search.getByRole('button',{name:'Clear search',exact:true}).click();
+  await openLevel(page,'search');await page.getByRole('button',{name:'Clear search',exact:true}).click();
   await reloadWithRelease(page,false);
 
   stage='public_pin';
@@ -612,9 +598,7 @@ test('original P12-T004 copies safe view links and checks current destination au
 
   stage='saved_route';
   await calculateRoute(page);
-  await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.596');
-  await page.getByLabel('Latitude',{exact:true}).fill('12.974');
-  await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
+  await searchFor(page,'lonlat:77.596,12.974');
   await expect(publicView(page)).toContainText('77.596000, 12.974000');
   await mapReady(page);
   const beforeRoute=await copy();

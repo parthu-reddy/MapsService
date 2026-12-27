@@ -214,7 +214,7 @@ export async function keptPIN(page:Page,code:string,neighbour?:string){
 }
 /** Finds one of the account's own areas in the search field and opens it. */
 export async function openOwnArea(page:Page,text:string,name:string){
- await openLevel(page,'results');await searchField(page).fill(text);
+ await openLevel(page,'search');await searchField(page).fill(text);
  const option=page.getByRole('option').filter({hasText:name});
  await expect(option).toHaveCount(1,{timeout:15000});await option.click();
  const card=page.getByRole('article',{name:LABEL.privateArea,exact:true});await expect(card).toContainText(name);return card;

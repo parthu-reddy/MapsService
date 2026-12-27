@@ -1,0 +1,92 @@
+[
+ {
+  "name": "second-field",
+  "file": "apps/web/src/search/SearchBar.tsx",
+  "old": "<section className=\"search-answer\"",
+  "new": "<SearchField label={LABEL.searchPlacesOrPin} value=\"\" onChange={()=>{}} onSubmit={()=>{}} onSelect={()=>{}} options={[]}/><section className=\"search-answer\"",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/search-bar.test.mjs"
+  ],
+  "expect": "the bar is one field to type into",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "late-suggestion-shown",
+  "file": "apps/web/src/search/typeahead.ts",
+  "old": "if(token===latest&&!signal.aborted)report",
+  "new": "if(true)report",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/search-box.test.mjs"
+  ],
+  "expect": "a stale or aborted answer",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "near-names-not-said",
+  "file": "apps/web/src/search/choices.ts",
+  "old": "near?LABEL.nearNames:LABEL.places",
+  "new": "LABEL.places",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/search-level.test.mjs"
+  ],
+  "expect": "where no name is spelled as typed",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "enter-guesses-between-two",
+  "file": "apps/web/src/search/choices.ts",
+  "old": "called.length===1&&",
+  "new": "called.length>0&&",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/search-level.test.mjs"
+  ],
+  "expect": "Enter opens a place at once",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "list-hides-the-pins",
+  "file": "apps/web/src/shell/space.ts",
+  "old": "top:Math.round(viewportHeight/2)",
+  "new": "top:0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/space.test.mjs"
+  ],
+  "expect": "under a phone's open list",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "unfinished-list-offers-home",
+  "file": "apps/web/src/search/your-places.ts",
+  "old": "if(places.signedIn&&places.state.status!=='ready')return [];",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/search-bar.test.mjs"
+  ],
+  "expect": "Home and Work are first",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]

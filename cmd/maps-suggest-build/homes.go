@@ -62,3 +62,14 @@ func kindOf(p overturePlace) string {
 	}
 	return likelyHome
 }
+
+// buildingKind is the category of an OpenStreetMap building: many societies are mapped as a building of no kind. A
+// "tower" is as often an office there.
+func buildingKind(p osmPlace) string {
+	name := suggest.Normalize(p.Names["name"])
+	if p.Category == "building:yes" && (any1(name, homeWords.Always) || any1(name, homeWords.Housing) &&
+		!any1(name, []string{"tower", "towers"}) && !any1(name, homeWords.Agent) && !any1(name, homeWords.Other)) {
+		return housing
+	}
+	return p.Category
+}

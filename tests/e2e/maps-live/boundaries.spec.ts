@@ -97,7 +97,7 @@ async function postalOnMap(page:Page){
  // here, since Chromium may discard a cached response body from its debugger.
  await expect(controls.getByRole('status',{name:'Postal boundary lookup status',exact:true})).toHaveText('More than one PIN code covers this point, so we can\'t say which one is right.');
  for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Show boundary of PIN '+pin,exact:true})).toBeVisible();
- await expect(controls.getByRole('heading',{name:/^PIN /})).toHaveCount(0);
+ await expect(controls.getByRole('heading',{name:/^PIN \d/})).toHaveCount(0);
 }
 
 test('original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs',async({page,context,browser},info)=>{

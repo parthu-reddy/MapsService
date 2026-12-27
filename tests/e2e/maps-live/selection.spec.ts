@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,jsonOf,openTool,openAreaStudio,openRoadSelector,openPINFromMap,calculateRoute,backTo} from './fixtures';
 import {observeResources,resourceCounts} from '../areas/resources';
-import {MAP_ONLY,chooseStyle,openLevel,searchFor} from '../shell';
+import {MAP_ONLY,chooseStyle,openLevel,searchFor,title} from '../shell';
 import {LABEL} from '../../../apps/web/src/shell/copy';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
@@ -237,17 +237,18 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(searchData.features.map((feature:{id:string})=>feature.id)).toContain(poiId);
   await expect(search.getByRole('button', {name: 'Select ' + poiId, exact: true})).toBeVisible();
   await search.getByRole('button', {name: 'Select ' + poiId, exact: true}).click();
-  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(title(page)).toHaveText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText(poiId);
 
   await streets();
   await dark();
-  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText(poiId);
 
   await terrain();
-  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText(poiId);
 
   // Reload
-  await backTo(page, LABEL.placeDetails);
+  await backTo(page, 'Meridian Test Cafe');
   let restoredPoiData: any;
   const restorePoiRead = page.waitForResponse(async r => {
    const path = new URL(r.url()).pathname;
@@ -262,7 +263,8 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredPoiData.release.release_id).toBe(searchData.release.release_id);
   expect(restoredPoiData.release.index_release).toBe(searchData.release.index_release);
   expect(restoredPoiData.features[0].id).toBe(poiId);
-  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
+  await expect(title(page)).toHaveText('Meridian Test Cafe');
+  await expect(page.getByLabel('Selected search detail', {exact: true})).toContainText(poiId);
   await expect(page.getByRole('status', {name: 'Search status', exact: true})).toContainText('Opened from your link, with today\'s details.');
 
   await measure('reload');
@@ -331,10 +333,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   stage = 'road_metadata';
   // Leaving Studio gives the public view back, so the public view is put over the road first: its line can then be
   // counted from the other levels as well.
-  await openLevel(page, 'home');
-  await page.getByLabel('Longitude', {exact: true}).fill('77.6525');
-  await page.getByLabel('Latitude', {exact: true}).fill('12.95');
-  await page.getByRole('button', {name: 'Show coordinate', exact: true}).click();
+  await searchFor(page, 'lonlat:77.6525,12.95');
   const roads = page.getByRole('region', {name: 'Road sections', exact: true});
   await openRoadSelector(roads.page());
   await roads.getByRole('button', {name: 'Refresh roads', exact: true}).click();

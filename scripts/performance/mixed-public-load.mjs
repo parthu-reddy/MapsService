@@ -120,10 +120,10 @@ function validVolley(c,p){
 const ACL_EXPECT={acl_area_get_foreign:{status:404,code:'NOT_FOUND'},acl_note_get_foreign:{status:404,code:'NOT_FOUND'},acl_area_put_foreign:{status:404,code:'NOT_FOUND'},acl_area_get_anonymous:{status:401,code:null}};
 // Signed-in kinds run as one load user each; that user's shard sends all of them (D19), so its writes see their own etags.
 export const SIGNED=new Set(['area_read','write','relation']);
-const PUBLIC_ENDPOINTS={map:['map'],route:['route_short','route_long','route'],postal:['postal_code','postal_neighbours','postal_point'],search:['search_text','search_reverse','search_poi']};
+const PUBLIC_ENDPOINTS={map:['map'],route:['route_short','route_long','route'],postal:['postal_code','postal_neighbours','postal_point'],search:['search_text','search_reverse','search_places']};
 // map: P13 reads tiles uncompressed (sha256, frozen); P14 asks for gzip as a browser does (D23) and checks that the bytes
 // are the stored ones readiness captured and decoded (stored_sha256, MapTileLatency Phase 2), so nothing is decoded here.
-const CHECKS={map:['sha256','stored_sha256'],route:['route_equal'],route_short:['directions'],route_long:['directions'],postal_code:['postal_code'],postal_neighbours:['postal_page'],postal_point:['postal_point'],search_text:['search'],search_reverse:['search'],search_poi:['search']};
+const CHECKS={map:['sha256','stored_sha256'],route:['route_equal'],route_short:['directions'],route_long:['directions'],postal_code:['postal_code'],postal_neighbours:['postal_page'],postal_point:['postal_point'],search_text:['search'],search_reverse:['search'],search_places:['places']};
 // Two measurement origins. Local fixtures: plain HTTP on the owned serving container's loopback. Oracle staging:
 // HTTPS to Caddy on the VM's loopback with the public host name (SNI and Host), trusting exactly the installed Cloudflare
 // Origin CA certificate (c.connect.ca, PEM text); the host name is still checked.
@@ -175,6 +175,7 @@ function validCase(kind,x,tilePrefix){
  if(x.endpoint==='postal_code')return /^[a-f0-9]{64}$/.test(x.check.sha256)&&/^[0-9]{6}$/.test(x.check.code);
  if(x.endpoint==='postal_neighbours')return !!x.check.target;
  if(x.endpoint==='postal_point')return /^[0-9]{6}$/.test(x.check.pin);
+ if(x.endpoint==='search_places')return typeof x.check.group==='string'&&Array.isArray(x.check.bbox)&&x.check.bbox.length===4&&x.check.bbox.every(Number.isFinite);
  return x.check.expect_id===null||typeof x.check.expect_id==='string';
 }
 // Validate the configuration against the profile. Every number that defines the workload must be the frozen one.
@@ -286,6 +287,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   if(t.type==='postal_code'){V.checkCode(v,t.code);return digest(raw)===t.sha256;}
   if(t.type==='postal_page'){V.checkPage(v,t.target);return true;}
   if(t.type==='postal_point'){V.checkPostalPoint(v);return v.matches.some(m=>m.postal_code===t.pin);}
+  if(t.type==='places'){const [west,south,east,north]=t.bbox,{places}=V.checkPlacesPage(v);return places.length>0&&places.every(p=>p.group===t.group&&p.point[0]>=west&&p.point[0]<=east&&p.point[1]>=south&&p.point[1]<=north);}
   if(t.type==='search'){const page=V.checkSearchPage(v);return t.expect_id===null||page.features.some(f=>f.id===t.expect_id);}
   return false;
  }

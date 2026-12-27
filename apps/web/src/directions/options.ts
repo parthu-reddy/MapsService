@@ -1,17 +1,18 @@
 import type {Direction,Maneuver,RouteCapabilities} from '../map/directions';
 import type {SearchFeature,Suggestion} from '../map/discovery';
 import type {Recent} from '../search/recents';
-import {addressLine,metres,searchOptions,type Option} from '../search/results';
+import {addressLine,metres} from '../search/results';
+import {searchOptions,type Option} from '../search/choices';
 import {COPY,LABEL} from '../shell/copy';
 
-export type StopOption=Option|{id:'here';group:undefined;label:string;secondary:string;category:null;choice:{type:'here'}};
+export type StopOption=Option|{id:'here';group:undefined;label:string;secondary:string;mark:null;choice:{type:'here'}};
 /** What a stop field offers: the device's own place in an empty field, then what search offers. A PIN has no exact point,
  * so it is never offered, and a recent search is offered only where it named a place. */
 export function stopOptions(query:string,recent:readonly Recent[],suggestions:readonly Suggestion[],locate:boolean):StopOption[]{
  const found=searchOptions(query,recent.filter(entry=>entry.place),suggestions).filter(option=>option.choice.type!=='pin');
- return locate&&!query?[{id:'here',group:undefined,label:LABEL.yourLocation,secondary:LABEL.asksThisDeviceOnce,category:null,choice:{type:'here'}},...found]:found;
+ return locate&&!query?[{id:'here',group:undefined,label:LABEL.yourLocation,secondary:LABEL.asksThisDeviceOnce,mark:null,choice:{type:'here'}},...found]:found;
 }
-export const placeOptions=(features:readonly SearchFeature[]):Option[]=>features.map(f=>({id:'place:'+f.id,group:'Places',label:f.label.text,secondary:addressLine(f.address),category:f.category,choice:{type:'place',id:f.id}}));
+export const placeOptions=(features:readonly SearchFeature[]):Option[]=>features.map(f=>({id:'place:'+f.id,group:LABEL.places,label:f.label.text,secondary:addressLine(f.address),mark:f.group??'',choice:{type:'place',id:f.id}}));
 export const stopName=(index:number,count:number)=>index===0?LABEL.from:index===count-1?LABEL.to:'Stop '+(index+1);
 
 const ARROWS:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};

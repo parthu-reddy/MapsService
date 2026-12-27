@@ -231,7 +231,7 @@ func readAnswers(t *testing.T) map[string]string {
 	return out
 }
 
-func TestSearchAddressesPOIsPinsAndRefusals(t *testing.T) {
+func TestSearchAddressesPinsAndRefusals(t *testing.T) {
 	c, root := postalFixture(t, nil)
 	p, err := openPostal(context.Background(), c)
 	if err != nil {
@@ -268,40 +268,8 @@ func TestSearchAddressesPOIsPinsAndRefusals(t *testing.T) {
 	if status, v = get(t, s, "/features/osm:area:1"); status != 400 {
 		t.Fatal("invalid feature id", status, v)
 	}
-	status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=1000&category=amenity:cafe&limit=10")
-	pois, _ := v["features"].([]any)
-	if status != 200 || len(pois) == 0 {
-		t.Fatal("pois", status, v)
-	}
-	last := -1.0
-	for _, f := range pois {
-		m := f.(map[string]any)
-		d := m["distance_m"].(float64)
-		if m["category"] != "amenity:cafe" || d > 1000 || d < last {
-			t.Fatal("POI outside the radius, of another category or out of order", m)
-		}
-		last = d
-	}
-	// The engine answers within 0.1 degree; the radius is applied here, so a smaller radius keeps fewer cafés.
-	_, wide := get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=1000&category=amenity:cafe&limit=50")
-	status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=300&category=amenity:cafe&limit=50")
-	near, _ := v["features"].([]any)
-	if status != 200 || len(near) == 0 || len(near) >= len(wide["features"].([]any)) {
-		t.Fatal("radius not applied", status, len(near), len(wide["features"].([]any)))
-	}
-	for _, f := range near {
-		if f.(map[string]any)["distance_m"].(float64) > 300 {
-			t.Fatal("POI outside a 300 m radius", f)
-		}
-	}
-	if status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=20000&category=amenity:cafe"); status != 422 || errorCode(v) != "TOO_COMPLEX" {
-		t.Fatal("radius bound", status, v)
-	}
-	if status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=500&category=amenity%3Bcafe"); status != 400 {
-		t.Fatal("category shape", status, v)
-	}
-	if status, v = get(t, s, "/pois?lon=10&lat=10&radius_m=500&category=amenity:cafe"); status != 422 || errorCode(v) != "OUT_OF_COVERAGE" {
-		t.Fatal("POI outside India", status, v)
+	if status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=1000&category=amenity:cafe&limit=10"); status == 200 {
+		t.Fatal("the places around a point are read with /places", status, v)
 	}
 	if status, v = get(t, s, "/reverse?lon=77.5946&lat=12.9716"); status != 200 || len(v["features"].([]any)) != 1 {
 		t.Fatal("reverse", status, v)
@@ -352,35 +320,6 @@ func TestGeocoderRefusals(t *testing.T) {
 	}
 	if _, _, err := feature(place{OSMType: "node", OSMID: 1, Lat: "x", Lon: "77"}); err == nil {
 		t.Fatal("malformed coordinate accepted")
-	}
-	// A row of another category in the engine's answer is not returned as the requested category.
-	key := "/search?[amenity=cafe] 12.9716000,77.5946000"
-	var rows []map[string]any
-	d := json.NewDecoder(strings.NewReader(answers[key]))
-	d.UseNumber()
-	if err := d.Decode(&rows); err != nil || len(rows) < 2 {
-		t.Fatal("recorded café answer", err)
-	}
-	rows[0]["type"] = "restaurant"
-	other := fmt.Sprintf("osm:%v:%v", rows[0]["osm_type"], rows[0]["osm_id"])
-	mixed := map[string]string{}
-	for k, v := range answers {
-		mixed[k] = v
-	}
-	raw, _ := json.Marshal(rows)
-	mixed[key] = string(raw)
-	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, mixed), strings.Repeat("c", 64))
-	if err != nil {
-		t.Fatal(err)
-	}
-	page, err := g.POIs(context.Background(), "amenity:cafe", 77.5946, 12.9716, 1000, "en", 50)
-	if err != nil || len(page.Features) == 0 {
-		t.Fatal("POIs", err)
-	}
-	for _, f := range page.Features {
-		if f.ID == other {
-			t.Fatal("a restaurant returned as a café", f.ID)
-		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
@@ -525,9 +464,6 @@ func TestPlaceDetailsAreCheckedAndLookupOnly(t *testing.T) {
 	if asked["/lookup"] != "1" || asked["/search"] != "" || asked["/reverse"] != "" {
 		t.Fatal("extratags asked of the engine", asked)
 	}
-	if _, err = g.POIs(context.Background(), "amenity:cafe", 77.5946, 12.9716, 1000, "en", 50); err != nil || asked["/search"] != "" {
-		t.Fatal("extratags asked for nearby places", err, asked)
-	}
 }
 
 func TestConfigShape(t *testing.T) {
@@ -643,7 +579,7 @@ func suggestIndex(t testing.TB, source string, rows []suggest.Row) suggest.Confi
 
 var canaryRows = []suggest.Row{{ID: "osm:node:7", Category: "place:suburb", Importance: 0.3, Lon: 77.123456, Lat: 12.987654,
 	Names: map[string]string{"name": "Zzqxcanary Nagar", "name:hi": "कैनरी नगर"}, Context: []string{"Bengaluru", "Karnataka"}},
-	{ID: overtureID, Category: "overture:ice_cream", Importance: 0.009, Lon: 77.59, Lat: 12.97, Names: map[string]string{"name": "Qqcanary Scoops", "name:hi": "स्कूप्स"},
+	{ID: overtureID, Category: "amenity:ice_cream", Importance: 0.009, Lon: 77.59, Lat: 12.97, Names: map[string]string{"name": "Qqcanary Scoops", "name:hi": "स्कूप्स"},
 		Context: []string{"4 Church Street", "Bengaluru", "Karnataka"}, Details: suggest.Details{Street: "4 Church Street, first floor", City: "Bengaluru", State: "Karnataka", Postcode: "560001", Website: "https://scoops.example/"}}}
 
 const overtureID = "overture:0000049d-5431-44b2-8711-a2a83cd4d597"
@@ -672,7 +608,7 @@ func suggestService(t *testing.T, rows []suggest.Row) *searchService {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &searchService{geocoder: g, postal: p, gate: make(chan struct{}, 1), suggestGate: make(chan struct{}, 1)}
+	s := &searchService{geocoder: g, postal: p, gate: make(chan struct{}, 1), suggestGate: make(chan struct{}, 1), placesGate: make(chan struct{}, 1)}
 	if rows != nil {
 		config := suggestIndex(t, strings.Repeat("c", 64), rows)
 		if s.suggest, err = openSuggest(context.Background(), &config, strings.Repeat("c", 64)); err != nil {
@@ -728,13 +664,13 @@ func TestSuggestPlacesPinsAndCoordinates(t *testing.T) {
 			t.Fatalf("%s\n got %s\nwant %s", path, got, want)
 		}
 	}
-	expect("/suggest?q=zzqx&lon=77.1&lat=12.9", `[{"category":"place:suburb","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","match":"exact","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
+	expect("/suggest?q=zzqx&lon=77.1&lat=12.9", `[{"category":"place:suburb","group":"","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","match":"exact","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
 	if got := items("/suggest?q=zzqx&lang=hi")[0].(map[string]any)["label"]; got != "कैनरी नगर" {
 		t.Fatal("language", got)
 	}
-	expect("/suggest?q=560001", `[{"category":"","id":"pin:560001","kind":"pin_code","label":"560001","match":"exact","point":[77.05,12.05],"secondary":"PIN code"}]`)
-	expect("/suggest?q=12.5%2C77.5", `[{"category":"","id":"lonlat:77.5,12.5","kind":"coordinate","label":"12.5, 77.5","match":"exact","point":[77.5,12.5],"secondary":""}]`)
-	expect("/suggest?q=zzqxcanery", `[{"category":"place:suburb","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","match":"near","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
+	expect("/suggest?q=560001", `[{"category":"","group":"","id":"pin:560001","kind":"pin_code","label":"560001","match":"exact","point":[77.05,12.05],"secondary":"PIN code"}]`)
+	expect("/suggest?q=12.5%2C77.5", `[{"category":"","group":"","id":"lonlat:77.5,12.5","kind":"coordinate","label":"12.5, 77.5","match":"exact","point":[77.5,12.5],"secondary":""}]`)
+	expect("/suggest?q=zzqxcanery", `[{"category":"place:suburb","group":"","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","match":"near","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
 	expect("/suggest?q=110001", `[]`)
 	expect("/suggest?q=nothingmatches&limit=1", `[]`)
 }
@@ -848,8 +784,8 @@ func TestOverturePlacesInSearch(t *testing.T) {
 		t.Fatal(status, v)
 	}
 	got, _ := json.Marshal(v["features"].([]any)[0])
-	const card = `{"address":{"addr:city":"Bengaluru","addr:postcode":"560001","addr:state":"Karnataka","addr:street":"4 Church Street, first floor"},"category":"overture:ice_cream","details":{"website":"https://scoops.example/"},` +
-		`"distance_m":null,"geometry":{"coordinates":[77.59,12.97],"type":"Point"},"geometry_status":"available","id":"` + overtureID + `","label":{"basis":"overture_places","language":null,"text":"स्कूप्स, 4 Church Street, Bengaluru, Karnataka"},"name":"स्कूप्स","names":{},"supported_coverage":true}`
+	const card = `{"address":{"addr:city":"Bengaluru","addr:postcode":"560001","addr:state":"Karnataka","addr:street":"4 Church Street, first floor"},"category":"amenity:ice_cream","details":{"website":"https://scoops.example/"},` +
+		`"distance_m":null,"geometry":{"coordinates":[77.59,12.97],"type":"Point"},"geometry_status":"available","group":"food","id":"` + overtureID + `","label":{"basis":"overture_places","language":null,"text":"स्कूप्स, 4 Church Street, Bengaluru, Karnataka"},"name":"स्कूप्स","names":{},"supported_coverage":true}`
 	if string(got) != card {
 		t.Fatalf("card\n got %s\nwant %s", got, card)
 	}
@@ -884,6 +820,92 @@ func TestSuggestRefusesBadParameters(t *testing.T) {
 	s.ServeHTTP(w, httptest.NewRequest("POST", "/suggest?q=a", nil))
 	if w.Code != 405 {
 		t.Fatal("method", w.Code)
+	}
+}
+
+// The places a part of the map holds: the box and the groups are checked before the index is read, a full gate and an
+// absent index say so, and the log line has neither the box nor a name.
+func TestPlacesInView(t *testing.T) {
+	rows := slices.Clone(canaryRows)
+	rows = append(rows, suggest.Row{ID: "osm:way:8", Category: "building:apartments", Importance: .1, Lon: 77.5912, Lat: 12.9712, Names: map[string]string{"name": "Canary Heights"}})
+	s, absent := suggestService(t, rows), suggestService(t, nil)
+	var out bytes.Buffer
+	captureLog(t, &out)
+	names := func(path string) string {
+		t.Helper()
+		status, v := get(t, s, path)
+		list, ok := v["places"].([]any)
+		if status != 200 || !ok || len(v) != 3 || v["release"].(map[string]any)["source_id"] == nil {
+			t.Fatal(path, status, v)
+		}
+		found := fmt.Sprint(v["total"], ":")
+		for _, p := range list {
+			found += fmt.Sprint(" ", p.(map[string]any)["label"], "/", p.(map[string]any)["group"])
+		}
+		return found
+	}
+	box := "/places?bbox=77.58,12.96,77.6,12.98"
+	for path, want := range map[string]string{
+		box:                            "2: Canary Heights/homes Qqcanary Scoops/food",
+		box + "&limit=1":               "2: Canary Heights/homes",
+		box + "&groups=food":           "1: Qqcanary Scoops/food",
+		box + "&groups=food&lang=hi":   "1: स्कूप्स/food",
+		box + "&groups=parks,food":     "1: Qqcanary Scoops/food",
+		box + "&groups=parks":          "0:",
+		"/places?bbox=10,10,10.1,10.1": "0:",
+	} {
+		if got := names(path); got != want {
+			t.Errorf("%s: %s, want %s", path, got, want)
+		}
+	}
+	for path, want := range map[string]string{
+		"/places":                             "400 MALFORMED_REQUEST",
+		"/places?bbox=77.58,12.96,77.6":       "400 MALFORMED_REQUEST",
+		"/places?bbox=77.6,12.96,77.58,12.98": "400 MALFORMED_REQUEST",
+		"/places?bbox=NaN,12.96,77.6,12.98":   "400 MALFORMED_REQUEST",
+		"/places?bbox=77.58,12.96,77.6,+Inf":  "400 MALFORMED_REQUEST",
+		"/places?bbox=77.5,12.96,77.76,12.98": "422 ZOOM_IN",
+		box + "&groups=castles":               "400 UNKNOWN_GROUP",
+		box + "&groups=":                      "400 UNKNOWN_GROUP",
+		box + "&limit=201":                    "400 INVALID_LIMIT",
+		box + "&limit=0":                      "400 INVALID_LIMIT",
+		box + "&zoom=3":                       "400 MALFORMED_REQUEST",
+		box + "&limit=1&limit=2":              "400 MALFORMED_REQUEST",
+		box + "&lang=%21":                     "400 MALFORMED_REQUEST",
+	} {
+		if status, v := get(t, s, path); fmt.Sprint(status, " ", errorCode(v)) != want {
+			t.Errorf("%s: %d %v, want %s", path, status, v, want)
+		}
+	}
+	if status, v := get(t, absent, box); status != 503 || errorCode(v) != "PLACES_UNAVAILABLE" {
+		t.Error("no index", status, v)
+	}
+	// Its slots are its own.
+	s.gate <- struct{}{}
+	s.suggestGate <- struct{}{}
+	if status, v := get(t, s, box); status != 200 {
+		t.Error("full search and typing gates stopped the map", status, v)
+	}
+	<-s.gate
+	<-s.suggestGate
+	s.placesGate <- struct{}{}
+	if status, v := get(t, s, box); status != 429 || errorCode(v) != "SEARCH_BUSY" {
+		t.Error("full gate", status, v)
+	}
+	if status, v := get(t, s, "/suggest?q=zzqx"); status != 200 {
+		t.Error("a full map gate stopped typing", status, v)
+	}
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	if len(lines) != 7+13+1+3 {
+		t.Error("one line per request", len(lines))
+	}
+	for _, line := range lines {
+		if strings.Contains(strings.ToLower(line), "canary") || strings.Contains(line, "77.") || strings.Contains(line, "12.9") {
+			t.Error("a box or a name was logged", line)
+		}
+	}
+	if !strings.Contains(lines[0], `"operation":"places","stage":"complete"`) {
+		t.Error(lines[0])
 	}
 }
 

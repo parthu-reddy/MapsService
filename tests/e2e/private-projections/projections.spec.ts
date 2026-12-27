@@ -273,7 +273,7 @@ async function reverseAt(page:Page,lon='77.603',lat='12.977'){
 }
 test('boundary lookup connects coordinate search reverse lookup and actual map clicks without picking one unique address',async({page,audit})=>{
  const state=await fixture(page,'boundaries',true);
- await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('lonlat:77.608,12.97');await page.getByRole('button',{name:'Search places',exact:true}).click();
+ const field=page.getByRole('combobox',{name:'Search places, addresses, PIN codes',exact:true});await field.fill('lonlat:77.608,12.97');await field.press('Enter');
  const postal=page.getByRole('list',{name:'Postal boundary candidates',exact:true});
  const matches=page.getByRole('list',{name:'Permitted custom areas',exact:true});await expect(matches.getByRole('listitem')).toHaveCount(2);await expect(page.getByLabel('Boundary ambiguity')).toContainText('no unique address');expect(state.lookupPoints.at(-1)).toEqual([77.608,12.97]);
  await expect(postal.getByRole('listitem')).toHaveCount(2);

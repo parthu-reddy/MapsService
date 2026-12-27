@@ -17,7 +17,8 @@ export function useMapStyle({map,start,onFilters}:{map:RefObject<MapGL|null>;sta
  // isStyleLoaded() stays false until every tile has arrived, so it would drop a filter changed while the map loads.
  useEffect(()=>{const m=map.current;if(m&&styled.current===m)apply(m);
   onFilters(first.current);first.current=false;
- },[filters,stateFilter]);
+ // A choice of places hides nothing that this selection holds; its owner decides what stays chosen.
+ },[filters.roads,filters.highways,stateFilter]);
  return {theme,choice,chooseStyle(next:StyleChoice){keepChoice(next);setChoice(next);},filters,setFilters,states,stateFilter,setStateFilter,styled,
   forgetStates(){setStateFilter('');setStates([]);},
   /** The next style brings its own filters. */

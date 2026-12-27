@@ -5,12 +5,12 @@
 //
 // # File format (suggest.idx, little-endian)
 //
-//	0   magic   8 bytes "MAPSUG03"
+//	0   magic   8 bytes "MAPSUG04"
 //	8   u32     rows, keys, blocks, tables
-//	24  u64×10  absolute offsets, contiguous and in this order: rows, records,
+//	24  u64×11  absolute offsets, contiguous and in this order: rows, records,
 //	            blocks, keys, postings, table directory, tables, Overture rows,
-//	            words, end of file
-//	104         first section
+//	            words, places, end of file
+//	112         first section
 //
 //	rows        24 bytes each: i32 lon×1e7, i32 lat×1e7, f32 importance, u32 zero,
 //	            u64 offset into records. Row order is importance descending, then
@@ -33,6 +33,9 @@
 //	words       every word of 3 to 32 letters a to z in a name, by its sound (near.go): u32 end × 26×32, one per
 //	            first letter and length of the sound, counted from the end of these numbers; then per word the
 //	            sound, whose length the group gives, and string word, "" where it is spelled as it sounds
+//	places      u32 count; (u32 key, u32 cumulative end) × count, keys ascending; u32 row × last end, ascending in a
+//	            key. key = small cell × 16 + group number (groups.json, from 1); small cell =
+//	            floor((lat-5)/0.01)*3200 + floor((lon-67)/0.01). A home mapped several times is there once (places.go)
 //
 // A table exists for exactly the prefixes (cut at character boundaries) that
 // match more than ScanLimit postings; any other prefix is scanned. It holds the
@@ -48,7 +51,7 @@ import (
 )
 
 const (
-	FormatMagic   = "MAPSUG03"
+	FormatMagic   = "MAPSUG04"
 	IndexFile     = "suggest.idx"
 	ManifestFile  = "manifest.json"
 	MaxQueryBytes = 64  // after normalisation
@@ -142,6 +145,7 @@ type Item struct {
 	Secondary string     `json:"secondary"`
 	Category  string     `json:"category"`
 	Point     [2]float64 `json:"point"`
+	Group     string     `json:"group"` // "" when no filter of the map shows it
 	Match     string     `json:"match"` // MatchExact, or MatchNear when a word was typed otherwise
 }
 

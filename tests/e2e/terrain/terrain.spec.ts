@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
-import {chooseStyle,freeCentre,MAP_ONLY,openLevel,zoomIn} from '../shell';
+import {chooseStyle,freeCentre,MAP_ONLY,openLevel,zoomIn,goHome} from '../shell';
 
 const url=process.env.MAPS_ASSET_CLIENT!,control=process.env.MAPS_TERRAIN_FIXTURE!,actualRaster=process.env.MAPS_TERRAIN_ACTUAL==='1';
 test('elevation renders derived content restores after style and withdraws without breaking streets',async({page,context},info)=>{
@@ -34,7 +34,7 @@ test('elevation renders derived content restores after style and withdraws witho
   await canvas.screenshot({path:info.outputPath('terrain-hillshade.png'),animations:'disabled',timeout:30000});
   await chooseStyle(page,'Dark');await expect(map).toHaveText('Dark map ready.',{timeout:25000});
   await expect(page.getByRole('switch',{name:'Terrain',exact:true})).toBeChecked();await expect(page.getByRole('switch',{name:'Hillshade',exact:true})).toBeChecked();
-  await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(link).not.toMatch(/token|credential|terrain_cookie|fixture\/admission/);
+  await goHome(page);await openLevel(page,await page.getByRole('button',{name:/^Account(, needs attention)?$/}).count()?'account':'layers');await page.getByRole('button',{name:'Share',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();await goHome(page);expect(link).not.toMatch(/token|credential|terrain_cookie|fixture\/admission/);
   // The ordinary map may overzoom, while the elevation source retains z14.
   const zoom=async()=>Number((await page.getByLabel('Map view',{exact:true}).innerText()).match(/z([0-9.]+)/)![1]);
   for(let n=0;n<10&&await zoom()<22;n++){const before=await zoom();await zoomIn(page,15000);await expect.poll(zoom,{timeout:10000}).toBeGreaterThan(before);}

@@ -7,7 +7,9 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"mapsservice.local/maps/internal/discovery"
@@ -15,8 +17,11 @@ import (
 	"mapsservice.local/maps/internal/suggest"
 )
 
-// suggestSlots bounds type-ahead on its own, so typing never takes a search slot.
-const suggestSlots = 16
+// Type-ahead and the places on the map each have their own bound, so neither takes a search slot or the other's.
+const (
+	suggestSlots = 16
+	placesSlots  = 16
+)
 
 // openSuggest opens the configured type-ahead index, or nothing when none is configured. A configured index that is
 // wrong, or was built from another source than the graph, refuses startup.
@@ -41,84 +46,169 @@ type suggestPage struct {
 	Exhaustive  bool              `json:"exhaustive"`
 }
 
-// suggestions answers one type-ahead request and writes one log line for it. The line never carries what was typed,
-// the bias point or anything found (docs/development/TELEMETRY.md).
-func (s *searchService) suggestions(w http.ResponseWriter, r *http.Request) {
+// refusal is why a read of the index has no answer: what the caller is told, and the cause for the log.
+type refusal struct {
+	status       int
+	code, reason string
+}
+
+// fromIndex answers one read of the index behind its own gate and writes one log line for it. The line never carries
+// what was typed, a point or box of the map, or anything found (docs/development/TELEMETRY.md).
+func (s *searchService) fromIndex(w http.ResponseWriter, r *http.Request, operation string, gate chan struct{}, read func(q url.Values) (any, int, *refusal)) {
 	started := time.Now()
 	stage, status, results, cause := "method", http.StatusOK, 0, ""
 	defer func() {
-		fields := []any{"operation", "suggest", "stage", stage, "duration_seconds", time.Since(started).Seconds(), "results", results, "status", status}
+		fields := []any{"operation", operation, "stage", stage, "duration_seconds", time.Since(started).Seconds(), "results", results, "status", status}
 		if id := w.Header().Get("X-Request-ID"); id != "" {
 			fields = append(fields, "request_id", id)
 		}
 		if cause != "" {
-			log.Warn("suggest_request", append(fields, "error_kind", cause)...)
+			log.Warn(operation+"_request", append(fields, "error_kind", cause)...)
 			return
 		}
-		log.Info("suggest_request", fields...)
+		log.Info(operation+"_request", fields...)
 	}()
-	refuse := func(code int, public, kind string) {
-		status, cause = code, kind
-		issue(w, code, public)
+	refuse := func(no refusal) {
+		status, cause = no.status, no.reason
+		issue(w, no.status, no.code)
 	}
 	if r.Method != "GET" {
-		refuse(http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "request_rejected")
+		refuse(refusal{http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "request_rejected"})
 		return
 	}
 	stage = "gate"
 	select {
-	case s.suggestGate <- struct{}{}:
-		defer func() { <-s.suggestGate }()
+	case gate <- struct{}{}:
+		defer func() { <-gate }()
 	default:
-		refuse(http.StatusTooManyRequests, "SEARCH_BUSY", "capacity_busy")
+		refuse(refusal{http.StatusTooManyRequests, "SEARCH_BUSY", "capacity_busy"})
 		return
 	}
 	stage = "parameters"
-	query, code := suggestQuery(r.URL.RawQuery)
-	if code != "" {
-		refuse(http.StatusBadRequest, code, "request_rejected")
+	q, e := url.ParseQuery(r.URL.RawQuery)
+	if e != nil {
+		refuse(refusal{http.StatusBadRequest, "MALFORMED_REQUEST", "request_rejected"})
 		return
 	}
-	stage = "index"
-	items, e := s.suggest.Suggest(r.Context(), query, s.postal.pinLookup(r.Context()))
-	switch {
-	case errors.Is(e, suggest.ErrQuery):
-		refuse(http.StatusBadRequest, "INVALID_QUERY", "request_rejected")
-		return
-	case e != nil:
-		kind := "index_unavailable"
-		if r.Context().Err() != nil {
-			kind = "request_cancelled"
-		} else if s.suggest == nil {
-			kind = "index_not_configured"
+	body, found, no := read(q)
+	if no != nil {
+		if no.status == http.StatusServiceUnavailable {
+			stage = "index"
+			if r.Context().Err() != nil {
+				no.reason = "request_cancelled"
+			} else if s.suggest == nil {
+				no.reason = "index_not_configured"
+			}
 		}
-		refuse(http.StatusServiceUnavailable, "SUGGEST_UNAVAILABLE", kind)
+		refuse(*no)
 		return
 	}
-	if items == nil {
-		items = []suggest.Item{}
+	stage, results = "complete", found
+	reply(w, body)
+}
+
+func (s *searchService) suggestions(w http.ResponseWriter, r *http.Request) {
+	s.fromIndex(w, r, "suggest", s.suggestGate, func(q url.Values) (any, int, *refusal) {
+		query, code := suggestQuery(q)
+		if code != "" {
+			return nil, 0, &refusal{http.StatusBadRequest, code, "request_rejected"}
+		}
+		items, e := s.suggest.Suggest(r.Context(), query, s.postal.pinLookup(r.Context()))
+		switch {
+		case errors.Is(e, suggest.ErrQuery):
+			return nil, 0, &refusal{http.StatusBadRequest, "INVALID_QUERY", "request_rejected"}
+		case e != nil:
+			return nil, 0, &refusal{http.StatusServiceUnavailable, "SUGGEST_UNAVAILABLE", "index_unavailable"}
+		}
+		if items == nil {
+			items = []suggest.Item{}
+		}
+		return suggestPage{Release: s.geocoder.release, Suggestions: items}, len(items), nil
+	})
+}
+
+type placesPage struct {
+	Release discovery.Release `json:"release"`
+	Places  []suggest.Shown   `json:"places"`
+	Total   int               `json:"total"` // of the asked groups in the box; Places holds the best of them
+}
+
+// placesInView answers which places a part of the map holds.
+func (s *searchService) placesInView(w http.ResponseWriter, r *http.Request) {
+	s.fromIndex(w, r, "places", s.placesGate, func(q url.Values) (any, int, *refusal) {
+		rejected := func(status int, code string) (any, int, *refusal) {
+			return nil, 0, &refusal{status, code, "request_rejected"}
+		}
+		if !once(q, "bbox", "groups", "limit", "lang") {
+			return rejected(http.StatusBadRequest, "MALFORMED_REQUEST")
+		}
+		box, ok := boxOf(q.Get("bbox"))
+		if !ok {
+			return rejected(http.StatusBadRequest, "MALFORMED_REQUEST")
+		}
+		if box.TooWide() {
+			return rejected(http.StatusUnprocessableEntity, "ZOOM_IN")
+		}
+		limit := suggest.MaxShown
+		if q.Has("limit") {
+			var e error
+			if limit, e = strconv.Atoi(q.Get("limit")); e != nil || limit < 1 || limit > suggest.MaxShown {
+				return rejected(http.StatusBadRequest, "INVALID_LIMIT")
+			}
+		}
+		languages, e := discovery.Languages(language(q.Get("lang")))
+		if e != nil {
+			return rejected(http.StatusBadRequest, "MALFORMED_REQUEST")
+		}
+		var groups []string
+		if q.Has("groups") {
+			groups = strings.Split(q.Get("groups"), ",")
+		}
+		places, total, e := s.suggest.InView(r.Context(), box, groups, limit, languages)
+		switch {
+		case errors.Is(e, suggest.ErrQuery):
+			return rejected(http.StatusBadRequest, "UNKNOWN_GROUP")
+		case e != nil:
+			return nil, 0, &refusal{http.StatusServiceUnavailable, "PLACES_UNAVAILABLE", "index_unavailable"}
+		}
+		return placesPage{s.geocoder.release, places, total}, len(places), nil
+	})
+}
+
+// boxOf reads "west,south,east,north" in degrees.
+func boxOf(raw string) (suggest.Box, bool) {
+	parts := strings.Split(raw, ",")
+	if len(parts) != 4 {
+		return suggest.Box{}, false
 	}
-	stage, results = "complete", len(items)
-	reply(w, suggestPage{Release: s.geocoder.release, Suggestions: items})
+	var v [4]float64
+	for i, part := range parts {
+		var e error
+		if v[i], e = strconv.ParseFloat(part, 64); e != nil {
+			return suggest.Box{}, false
+		}
+	}
+	box := suggest.Box{West: v[0], South: v[1], East: v[2], North: v[3]}
+	return box, box.Valid()
+}
+
+// once reports that only the known parameters are given, each once.
+func once(q url.Values, known ...string) bool {
+	for k, v := range q {
+		if !slices.Contains(known, k) || len(v) != 1 {
+			return false
+		}
+	}
+	return true
 }
 
 // suggestQuery reads the parameters; the second result is the refusal code.
-func suggestQuery(raw string) (suggest.Query, string) {
+func suggestQuery(q url.Values) (suggest.Query, string) {
 	none := suggest.Query{}
-	q, e := url.ParseQuery(raw)
-	if e != nil {
+	if !once(q, "q", "lon", "lat", "limit", "lang") {
 		return none, "MALFORMED_REQUEST"
 	}
-	for k, v := range q {
-		switch k {
-		case "q", "lon", "lat", "limit", "lang":
-		default:
-			return none, "MALFORMED_REQUEST"
-		}
-		if len(v) != 1 {
-			return none, "MALFORMED_REQUEST"
-		}
-	}
+	var e error
 	out := suggest.Query{Text: q.Get("q"), Limit: 8}
 	var ok bool
 	if out.Bias, ok = biasPoint(q); !ok {

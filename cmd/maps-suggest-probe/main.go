@@ -1,7 +1,8 @@
 // Command maps-suggest-probe asks a built type-ahead index many queries at once, for measuring what it finds
 // (scripts/national/suggest_quality.py). Each input line is {"id","q","lon","lat"}; each output line is the id and the
 // suggestions, as the page would be given them. With -search it gives instead what the full search takes from the
-// index, which it then merges with the engine's answer.
+// index, which it then merges with the engine's answer. A line with a "box" gives the places in view
+// (scripts/national/places_in_view.py).
 package main
 
 import (
@@ -25,13 +26,19 @@ type question struct {
 	Q   string  `json:"q"`
 	Lon float64 `json:"lon"`
 	Lat float64 `json:"lat"`
+	// Box asks for the places in view instead: west, south, east, north.
+	Box    *[4]float64 `json:"box"`
+	Groups []string    `json:"groups"`
 }
 
 type answer struct {
 	ID    string         `json:"id"`
 	Items []suggest.Item `json:"items"`
-	Error string         `json:"error,omitempty"`
-	MS    float64        `json:"ms"` // the time of this one query
+	// Places and Total answer a box.
+	Places []suggest.Shown `json:"places,omitempty"`
+	Total  int             `json:"total,omitempty"`
+	Error  string          `json:"error,omitempty"`
+	MS     float64         `json:"ms"` // the time of this one query
 }
 
 func run(directory string, search bool, in io.Reader, out io.Writer) error {
@@ -58,7 +65,9 @@ func run(directory string, search bool, in io.Reader, out io.Writer) error {
 		a := answer{ID: q.ID}
 		query := suggest.Query{Text: q.Q, Limit: 8, Bias: &[2]float64{q.Lon, q.Lat}, Languages: []string{"en"}}
 		began := time.Now()
-		if search {
+		if b := q.Box; b != nil {
+			a.Places, a.Total, e = index.InView(ctx, suggest.Box{West: b[0], South: b[1], East: b[2], North: b[3]}, q.Groups, suggest.MaxShown, []string{"en"})
+		} else if search {
 			var places []suggest.Place
 			places, e = index.Places(ctx, query)
 			for _, p := range places {

@@ -1,11 +1,13 @@
 import {useCallback,useEffect,useLayoutEffect,useReducer,useRef,useState,type RefObject} from 'react';
 import type {Detent} from '@labouffe/ui';
 import {DIALOG,typing} from './shortcuts';
-import {historyStep,HOME,levelOf,navigate,readEntry,type Level} from './navigation';
+import {historyStep,HOME,levelOf,navigate,onSheet,readEntry,type Level} from './navigation';
 
 /** The sheet's levels, mirrored in the browser's history so that a phone's Back button closes one, and the focus that
  * goes to a level's heading when it opens and back to whatever opened it when it closes. */
 export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
+ /** What takes the focus where no sheet has a heading for it. */
+ map:RefObject<HTMLElement|null>,
  /** Escape on the first level, where there is nothing to close. */
  escapedHome:()=>void,
  /** While this is set nothing closes a level: Back and Escape call it instead. A trip asks whether it is to end. */
@@ -23,6 +25,7 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
   const step=historyStep(written.current,latest.current);
   if(!step)return;
   if('back' in step){returning.current=true;history.go(-step.back);return;}
+  if('replace' in step){written.current=step.replace;history.replaceState({sheet:step.replace},'');return;}
   written.current=step.push;history.pushState({sheet:step.push},'');
  },[]);
  useEffect(()=>{
@@ -39,7 +42,7 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
  },[mirror,entry]);
  useEffect(mirror,[stack,mirror]);
 
- // Inside the sheet the sheet answers Escape itself. From the map or the search pill it closes a level too, unless a
+ // Inside the sheet the sheet answers Escape itself. From the map or the search bar it closes a level too, unless a
  // dialog over the page is what Escape is for.
  useEffect(()=>{
   const pressed=(event:KeyboardEvent)=>{
@@ -55,11 +58,19 @@ export function useNavigation(start:Level,heading:RefObject<HTMLElement|null>,
  useLayoutEffect(()=>{
   const before=shown.current;shown.current=stack;
   if(before===stack)return;
-  const opened=stack.length>before.length,closed=before[stack.length],opener=closed&&openers.current.get(closed);
+  const now=stack.at(-1)!;
+  // The search field takes the focus itself, by a press or by its key.
+  if(now==='search')return;
+  const opened=stack.length>before.length||stack.length===before.length&&stack.length>1,closed=before[stack.length],opener=closed&&openers.current.get(closed);
   if(!opened&&opener instanceof HTMLElement&&opener!==document.body&&opener.isConnected&&opener.checkVisibility()){opener.focus({preventScroll:true});return;}
-  heading.current?.focus({preventScroll:true});
- },[stack,heading]);
- const open=useCallback((level:Level)=>{if(!latest.current.includes(level))openers.current.set(level,document.activeElement);dispatch({type:'open',level});},[]);
+  (onSheet(now)?heading:map).current?.focus({preventScroll:true});
+ },[stack,heading,map]);
+ const open=useCallback((level:Level,instead=false)=>{
+  // Focus never goes back to the search field, or it would open again.
+  const from=document.activeElement;
+  if(!latest.current.includes(level))openers.current.set(level,from?.matches('.search-bar input')?null:from);
+  dispatch({type:'open',level,instead});
+ },[]);
  return {level:levelOf(state),stack,depth:stack.length,detent:state.detent,open,
   back:useCallback(()=>dispatch({type:'back'}),[]),home:useCallback(()=>dispatch({type:'home'}),[]),
   setDetent:useCallback((detent:Detent)=>dispatch({type:'detent',detent}),[])};

@@ -6423,3 +6423,33 @@ the unit only in the step that it skips when no container differs. A direct depl
 - `boot_unit_current` compares the hash of the installed file with the one this checkout writes. The plan names it, a difference makes the deploy
   run its start step, and the check after the deploy fails when the file is still another one.
 - After a ship, look for the change itself on the server. Exit 0 says that the known questions were answered, not that they were enough.
+
+## CP-166: A new map layer or source takes a name the base style already uses
+
+- Observed 27 December 2026 while building the places in view: the new layer `places` met the style's own layer `places`. `addLayer` does not throw; MapLibre fires an `error`, and the page answers every map error with
+  "The map didn't load". The type check, the build and the unit tests passed.
+- Prevention: name a layer or source of the page after its feature (`places-in-view`), never after a common word, and open the built page once over the real style before writing tests for a new layer.
+- Verified: the preview visit `homes-desktop` of `scripts/testing/staging_main_checks.mjs` failed at its first step with the old name and passes with the new one.
+
+## CP-167: A sentence that was true when it was made is still shown after the page has changed
+
+- Observed 27 December 2026: a card said "7.4 km from the middle of the map" after the map had moved to that very place.
+- Prevention: a text that depends on the view, the time or the position is worked out again when that changes, or not said. Read each picture of a journey as a visitor would, after everything has come to rest.
+- Verified: `tests/map/place-card.test.mjs`, seen to fail with the old rule (`tests/map/mutations/place-card.json`).
+
+## CP-168: A part that was always on the screen is taken away, and code elsewhere counted on it
+
+- Observed 27 December 2026: the first screen lost its panel. The camera code had always had a panel to measure, so "height 0" had meant "not measured yet"; and the remembered view was the middle beside the panel, which was
+  right only as long as every page opened with one. The map slid by half a card (198 px) at sign-in, and at every reload with a card open.
+- Prevention: before removing something that was always there, search for every reader of its size, state or place, and say for each what "absent" means now. Then try reload, sign-in and a shared link from every state.
+- Verified: `tests/map/space.test.mjs` ("what is remembered or shared under a card opens as the same picture without it") and the journey `saved-home` of `scripts/e2e/review_stack.py`; both failed before the fix.
+- Recurrence the same day: that fix was called complete, and only its first half was. The view was kept for a bare map, but a page loaded again with a card open still gave the kept centre to the part beside the card, so every such
+  reload moved the map by half a card. The private view of Studio had the same fault: it kept the camera's centre without the part of the map that was free then. A centre means nothing without its free part: keep both, or neither.
+- Verified: "a kept picture comes back the same under another card" in `tests/map/space.test.mjs`, and "a reload keeps the place" in `tests/e2e/mapexperience/shell.spec.ts`, which now reads the map's place after two reloads. Both
+  were seen to fail with the fault, the second on the desktop and the iPhone profile. Before, it read only the card's title.
+
+## CP-169: A field that opens on focus swallows the keyboard's way past it
+
+- Observed 27 December 2026: the closed search bar opened when it got the focus, also from Tab, and the open bar drops the buttons that stood beside it. Someone with only a keyboard could never tab on to Directions or Account.
+- Prevention: open on a press, a typed letter, Enter or the down arrow; let Tab pass (`passing()` in `apps/web/src/search/BarFrame.tsx`). Walk the Tab order of each new surface once, forwards and back.
+- Verified: `savedareas/acceptance` "keyboard-only import" failed at the missing Account button before the change; `mapexperience/shell` "every level opens" now walks the order on desktop and iPhone profiles.

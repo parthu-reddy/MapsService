@@ -1,3 +1,4 @@
+import {BY_CARD} from './camera';
 import {useEffect} from 'react';
 import type {Map as MapGL} from 'maplibre-gl';
 import type {Selection} from './selection';
@@ -16,9 +17,7 @@ export function boundsOf(coordinates:unknown[]):Bounds|null{
 }
 type Projected={getPadding():{top?:number;left?:number;right?:number;bottom?:number};getContainer():{clientWidth:number;clientHeight:number};
  project(at:[number,number]):{x:number;y:number};easeTo(options:{center:[number,number];duration:number},data:object):unknown};
-const MARGIN=16,BY_CARD={uncovering:true};
-/** Whether a map event comes from uncover. The visitor chose a feature and went nowhere, so the list it may have come from stays. */
-export const uncovered=(event:object)=>'uncovering' in event;
+const MARGIN=16;
 /** Brings the box to the middle of the free map, only if none of it shows there now. The free part is what the camera's
  * padding says, which the sheet keeps current. MapLibre jumps instead of easing under reduced motion. */
 export function uncover(map:Projected,[[west,south],[east,north]]:Bounds){

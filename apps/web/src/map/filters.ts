@@ -4,7 +4,7 @@ import {HIGHLIGHT} from './selection';
 
 export type StateBoundary={id:string;name:string};
 export const stateBoundary:ExpressionSpecification=['all',['==',['get','class'],'administrative'],['==',['get','admin_level'],'4']];
-type StyledMap={getStyle():{layers:LayerSpecification[]};getFilter(id:string):FilterSpecification|void|null;getLayer(id:string):unknown;
+type StyledMap={getStyle():{layers:LayerSpecification[]};getFilter(id:string):FilterSpecification|void|null;
  setLayoutProperty(id:string,name:'visibility',value:'visible'|'none'):unknown;setFilter(id:string,filter?:FilterSpecification|null):unknown};
 
 /** Applies the visitor's layer choices on top of the style's own filters, which `originals` keeps from the first time. */
@@ -24,7 +24,6 @@ export function applyFilters(map:StyledMap,filters:Filters,state:string,original
   const otherBoundaries:ExpressionSpecification=['!',stateBoundary];
   narrow(state==='hidden'?otherBoundaries:['any',otherBoundaries,['==',['get','feature_ref'],state]]);
  }
- if(map.getLayer('pois'))map.setLayoutProperty('pois','visibility',f.pois?'visible':'none');
 }
 /** The states in the loaded tiles, by name. A chosen state stays listed after the map has moved away from it. */
 export function listedStates(features:{properties:Record<string,unknown>}[],previous:StateBoundary[],chosen:string):StateBoundary[]{

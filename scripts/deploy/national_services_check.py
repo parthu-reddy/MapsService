@@ -40,6 +40,11 @@ ROUTE_TOLERANCE = 0.005
 # Three of the 29 October source samples (auto profile, the browser's car), besides the interstate route.
 ROUTE_SAMPLES = ('chennai_auto', 'kolkata_auto', 'mumbai_auto')
 # Points that search gives for large places whose middle has no open road within 50 m, and one with none within 2 km.
+# A name typed wrongly and where the place it means lies; and a box that holds it among the homes there.
+MISTYPED = dict(query='keerthi rendezvous', near=(77.6, 13.0), place=(77.6703, 12.9905), reach_m=300)
+HOMES = dict(bbox=(77.66, 12.98, 77.68, 13.00), label='Keerthi Redezvour')
+# Wider than the 0.25 degrees the service lists.
+WIDE_BOX = (77.4, 12.9, 77.8, 13.1)
 LARGE_PLACES = {'chinnaswamy_stadium': (77.599569, 12.9788285), 'golconda_fort': (78.4009086, 17.3835672),
                 'hyderabad_airport': (78.4318122, 17.2316904), 'mysuru': (76.6553609, 12.3051828)}
 OFF_ROAD = {'lon': 93.2892572, 'lat': 26.6443959}
@@ -52,7 +57,8 @@ LATENCY_CASES = ('chennai_auto', 'delhi_auto', 'kolkata_auto', 'mumbai_auto')
 LATENCY_SHORT = [{'lon': 77.592, 'lat': 12.97}, {'lon': 77.608, 'lat': 12.97}]
 LATENCY = dict(warmup=5, sequential=60, paced=60, rate=5.0, p95_ms=300, p99_ms=800)
 SEARCH_CORPUS = ROOT/'config/deploy/national-search-corpus.json'
-CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'poi_search', 'overture_places',
+CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'search_places', 'suggest_mistyped', 'home_places',
+          'overture_places',
           'browser_accepts_search', 'route_interstate', 'browser_accepts_route', 'route_large_places', 'release_headers', 'capabilities', 'attribution',
           'limits', 'route_latency', 'artifacts', 'memory', 'restarts')
 
@@ -325,7 +331,7 @@ def public_checks(origin, config, results, details, carry=None):
             misses.append(f"{place['osm_id']}:{status}")
     results['place_search'] = found == PLACE_SAMPLE
     details['places'] = dict(found=found, misses=misses)
-    search_checks(client, services['search'], results, details)
+    search_checks(client, services['search'], config, results, details)
     overture_checks(client, services['search'], config, results, details)
 
     # ---- routing
@@ -387,9 +393,10 @@ def public_checks(origin, config, results, details, carry=None):
     details['calls'] = client.calls
 
 
-def search_checks(client, search, results, details):
-    """Addresses and POIs from the national Nominatim build. Expectations come from config/deploy/national-search-corpus.json,
-    sampled by seed from the engine's own database rows (national_search.py corpus), never from the release service."""
+def search_checks(client, search, config, results, details):
+    """Addresses from the national Nominatim build, and the places in view. The expected addresses come from
+    config/deploy/national-search-corpus.json, sampled by seed from the engine's own database rows (national_search.py
+    corpus), never from the release service."""
     corpus = json.loads(SEARCH_CORPUS.read_text())
     pages, details_for_browser, found, misses = [], [], 0, []
     for case in corpus['addresses']:
@@ -406,35 +413,63 @@ def search_checks(client, search, results, details):
             pages.append(page)
     results['address_search'] = found == len(corpus['addresses'])
     details['addresses'] = dict(cases=len(corpus['addresses']), found=found, misses=misses)
-    poi_ok, poi_details = True, []
-    for case in corpus['pois']:
-        query = dict(category=case['category'], lon=repr(case['lon']), lat=repr(case['lat']), radius_m=str(case['radius_m']), limit='10', lang='en')
-        status, page = client.request(search + 'pois?' + urllib.parse.urlencode(query))
-        got = [f for f in (page or {}).get('features', [])] if status == 200 else []
-        ids = [f['id'] for f in got]
-        # Every answer is of the category, inside the radius by the check's own distance, nearest first, from the
-        # database's own set within the radius, and holds the database's nearest one.
-        distances = [metres(f['geometry']['coordinates'], (case['lon'], case['lat'])) for f in got]
-        ok = status == 200 and got and all(f.get('category') == case['category'] for f in got) and all(d <= case['radius_m'] + 1 for d in distances) \
-            and distances == sorted(distances) and set(ids) <= set(case['expected_ids']) and case['nearest'] in ids \
-            and len(ids) == min(10, len(case['expected_ids']))
-        poi_ok = poi_ok and bool(ok)
-        poi_details.append(dict(category=case['category'], status=status, returned=len(ids), expected=len(case['expected_ids']), ok=bool(ok)))
-        if status == 200:
-            pages.append(page)
-    status, far = client.request(search + 'pois?' + urllib.parse.urlencode(dict(category='amenity:cafe', lon='77.5946', lat='12.9716', radius_m='20000')))
-    poi_ok = poi_ok and status == 422 and (far or {}).get('error', {}).get('code') == 'TOO_COMPLEX'
-    results['poi_search'] = poi_ok
-    details['pois'] = dict(cases=poi_details, over_radius=status)
+    listed = places_checks(client, search, corpus['places'], pages[0]['release'] if pages else None, config['osm_source_sha256'], results, details)
+    mistyped_check(client, search, results, details)
+    homes_check(client, search, results, details)
     # The browser re-checks every page and the chosen feature's detail (discovery.ts); run that code on the live answers.
     accepted = None
     if pages and details_for_browser:
-        done = subprocess.run(['node', str(ROOT/'scripts/deploy/web_search_check.mjs')], input=json.dumps(dict(pages=pages, details=details_for_browser)),
+        done = subprocess.run(['node', str(ROOT/'scripts/deploy/web_search_check.mjs')], input=json.dumps(dict(pages=pages, places=listed, details=details_for_browser)),
                               capture_output=True, text=True, timeout=120)
         lines = done.stdout.split()
-        accepted = done.returncode == 0 and len(done.stdout.splitlines()) == len(pages) + len(details_for_browser) and set(lines) == {'accepted'}
-        details['browser_search'] = dict(pages=len(pages), details=len(details_for_browser), refused=[l for l in done.stdout.splitlines() if l != 'accepted'][:10])
+        accepted = done.returncode == 0 and len(done.stdout.splitlines()) == len(pages) + len(listed) + len(details_for_browser) and set(lines) == {'accepted'}
+        details['browser_search'] = dict(pages=len(pages), places=len(listed), details=len(details_for_browser), refused=[l for l in done.stdout.splitlines() if l != 'accepted'][:10])
     results['browser_accepts_search'] = bool(accepted)
+
+
+def in_view(client, search, bbox, group):
+    """One places-in-view page of a group, its status, and whether every place is of the group and inside the box."""
+    query = dict(bbox=','.join(map(str, bbox)), groups=group, limit='200', lang='en')
+    status, page = client.request(search + 'places?' + urllib.parse.urlencode(query))
+    page = page if status == 200 and isinstance(page, dict) else {}
+    places, (west, south, east, north) = page.get('places') or [], bbox
+    held = bool(places) and isinstance(page.get('total'), int) and page['total'] >= len(places) \
+        and all(p.get('group') == group and west <= p['point'][0] <= east and south <= p['point'][1] <= north for p in places)
+    return status, page, held
+
+
+def places_checks(client, search, cases, release, source_sha256, results, details):
+    """Every corpus case lists places of its group inside its box, in the release the addresses came from, built from
+    the pinned OpenStreetMap extract; a box wider than the service lists is refused. Returns the pages."""
+    ok, pages, seen = bool(release) and release.get('source_sha256') == source_sha256, [], []
+    for case in cases:
+        status, page, held = in_view(client, search, case['bbox'], case['group'])
+        held = held and page.get('release') == release
+        ok = ok and held
+        seen.append(dict(group=case['group'], status=status, returned=len(page.get('places') or []), total=page.get('total'), ok=held))
+        if status == 200:
+            pages.append(page)
+    status, far = client.request(search + 'places?' + urllib.parse.urlencode(dict(bbox=','.join(map(str, WIDE_BOX)), groups='food')))
+    results['search_places'] = bool(ok) and status == 422 and (far or {}).get('error', {}).get('code') == 'ZOOM_IN'
+    details['places_in_view'] = dict(cases=seen, over_wide=status)
+    return pages
+
+
+def mistyped_check(client, search, results, details):
+    """A name typed wrongly is still suggested first, as the place it means."""
+    query = dict(q=MISTYPED['query'], lon=str(MISTYPED['near'][0]), lat=str(MISTYPED['near'][1]), lang='en')
+    status, page = client.request(search + 'suggest?' + urllib.parse.urlencode(query))
+    first = next(iter((page or {}).get('suggestions') or []), {}) if status == 200 else {}
+    away = metres(first['point'], MISTYPED['place']) if first.get('kind') == 'place' else None
+    results['suggest_mistyped'] = away is not None and away <= MISTYPED['reach_m']
+    details['suggest_mistyped'] = dict(status=status, away_m=None if away is None else round(away))
+
+
+def homes_check(client, search, results, details):
+    status, page, held = in_view(client, search, HOMES['bbox'], 'homes')
+    labels = [p.get('label') for p in page.get('places') or []]
+    results['home_places'] = held and HOMES['label'] in labels
+    details['home_places'] = dict(status=status, returned=len(labels), total=page.get('total'), named=HOMES['label'] in labels)
 
 
 def overture_checks(client, search, config, results, details):

@@ -3288,370 +3288,120 @@
    },
    "status": 200
   },
-  "search_poi": {
+  "search_places": {
    "body": {
-    "exhaustive": false,
-    "features": [
+    "places": [
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:housenumber": "2",
-       "addr:neighbourhood": "Sampangirama Nagar",
-       "addr:postcode": "560001",
-       "addr:state": "Karnataka",
-       "addr:street": "Vittal Mallya Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 405.819,
-      "geometry": {
-       "coordinates": [
-        77.5950745,
-        12.9679798
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:way:38750705",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Vydehi Superspeciality Hospital, 2, Vittal Mallya Road, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560001, India"
-      },
-      "name": "Vydehi Superspeciality Hospital",
-      "names": {},
-      "osm_id": "38750705",
-      "osm_type": "way",
-      "supported_coverage": true
+      "label": "Vydehi Superspeciality Hospital",
+      "point": [
+       77.5950745,
+       12.9679798
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangi Rama Nagara",
-       "addr:postcode": "560027",
-       "addr:state": "Karnataka",
-       "addr:street": "8th Main Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 685.682,
-      "geometry": {
-       "coordinates": [
-        77.5903161,
-        12.9670615
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:6944400815",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Bhavatprabhu Hospitals Pvt Limited, 8th Main Road, Sampangi Rama Nagara, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560027, India"
-      },
-      "name": "Bhavatprabhu Hospitals Pvt Limited",
-      "names": {},
-      "osm_id": "6944400815",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Bhavatprabhu Hospitals Pvt Limited",
+      "point": [
+       77.5903161,
+       12.9670615
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangirama Nagar",
-       "addr:postcode": "560027",
-       "addr:state": "Karnataka",
-       "addr:street": "Rajaram Mohan Roy Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 736.922,
-      "geometry": {
-       "coordinates": [
-        77.5954946,
-        12.9650303
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:7576958120",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Dr. Rudrappa's Hospital, Rajaram Mohan Roy Road, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560027, India"
-      },
-      "name": "Dr. Rudrappa's Hospital",
-      "names": {},
-      "osm_id": "7576958120",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Dr. Rudrappa's Hospital",
+      "point": [
+       77.5954946,
+       12.9650303
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangi Rama Nagara",
-       "addr:postcode": "560027",
-       "addr:state": "Karnataka",
-       "addr:street": "\u0cea\u0ca8\u0cc7 \u0c85\u0ca1\u0ccd\u0ca1 \u0cb0\u0cb8\u0ccd\u0ca4\u0cc6",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 770.174,
-      "geometry": {
-       "coordinates": [
-        77.5892667,
-        12.9670215
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:6944138105",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Bangalore Kidney Stones Hospital, \u0cea\u0ca8\u0cc7 \u0c85\u0ca1\u0ccd\u0ca1 \u0cb0\u0cb8\u0ccd\u0ca4\u0cc6, Sampangi Rama Nagara, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560027, India"
-      },
-      "name": "Bangalore Kidney Stones Hospital",
-      "names": {},
-      "osm_id": "6944138105",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Bangalore Kidney Stones Hospital",
+      "point": [
+       77.5892667,
+       12.9670215
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangi Rama Nagara",
-       "addr:postcode": "560027",
-       "addr:state": "Karnataka",
-       "addr:street": "\u0ce7\u0ce9\u0ca8\u0cc7 \u0c85\u0ca1\u0ccd\u0ca1 \u0cb0\u0cb8\u0ccd\u0ca4\u0cc6",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 802.659,
-      "geometry": {
-       "coordinates": [
-        77.5926509,
-        12.9646359
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:6947915400",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Pd Hinduja Sindhi Hospital, \u0ce7\u0ce9\u0ca8\u0cc7 \u0c85\u0ca1\u0ccd\u0ca1 \u0cb0\u0cb8\u0ccd\u0ca4\u0cc6, Sampangi Rama Nagara, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560027, India"
-      },
-      "name": "Pd Hinduja Sindhi Hospital",
-      "names": {},
-      "osm_id": "6947915400",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Pd Hinduja Sindhi Hospital",
+      "point": [
+       77.5926509,
+       12.9646359
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangi Rama Nagara",
-       "addr:postcode": "560002",
-       "addr:state": "Karnataka",
-       "addr:street": "9th Main Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 812.038,
-      "geometry": {
-       "coordinates": [
-        77.589928,
-        12.9658901
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:7576958116",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Punarjyoti Eye Hospital, 9th Main Road, Sampangi Rama Nagara, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560002, India"
-      },
-      "name": "Punarjyoti Eye Hospital",
-      "names": {},
-      "osm_id": "7576958116",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Punarjyoti Eye Hospital",
+      "point": [
+       77.589928,
+       12.9658901
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangi Rama Nagara",
-       "addr:postcode": "560027",
-       "addr:state": "Karnataka",
-       "addr:street": "12th A Cross Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 822.967,
-      "geometry": {
-       "coordinates": [
-        77.5926745,
-        12.9644407
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:way:256703169",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "P.D. Hinduja Sindhi Hospital, 12th A Cross Road, Sampangi Rama Nagara, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560027, India"
-      },
-      "name": "P.D. Hinduja Sindhi Hospital",
-      "names": {},
-      "osm_id": "256703169",
-      "osm_type": "way",
-      "supported_coverage": true
+      "label": "P.D. Hinduja Sindhi Hospital",
+      "point": [
+       77.5926745,
+       12.9644407
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Cubbonpet",
-       "addr:postcode": "560002",
-       "addr:state": "Karnataka",
-       "addr:street": "Kasturba Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 834.795,
-      "geometry": {
-       "coordinates": [
-        77.5878222,
-        12.968031
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:3400223541",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Dr. Rajkumar Blood Bank, Kasturba Road, Cubbonpet, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560002, India"
-      },
-      "name": "Dr. Rajkumar Blood Bank",
-      "names": {},
-      "osm_id": "3400223541",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Dr. Rajkumar Blood Bank",
+      "point": [
+       77.5878222,
+       12.968031
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Sampangi Rama Nagara",
-       "addr:postcode": "560002",
-       "addr:state": "Karnataka",
-       "addr:street": "Devanga Hostel Road",
-       "addr:suburb": "Sampangirama Nagar"
-      },
       "category": "amenity:hospital",
-      "distance_m": 879.612,
-      "geometry": {
-       "coordinates": [
-        77.5894756,
-        12.9654649
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:7576958084",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Furtde Hospital, Devanga Hostel Road, Sampangi Rama Nagara, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560002, India"
-      },
-      "name": "Furtde Hospital",
-      "names": {},
-      "osm_id": "7576958084",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Furtde Hospital",
+      "point": [
+       77.5894756,
+       12.9654649
+      ],
+      "secondary": "Sampangirama Nagar, Bengaluru"
      },
      {
-      "address": {
-       "addr:city": "Bengaluru",
-       "addr:city_district": "Bengaluru Central City Corporation",
-       "addr:country": "India",
-       "addr:county": "Bangalore North",
-       "addr:district": "Bengaluru Urban",
-       "addr:neighbourhood": "Langford Gardens",
-       "addr:postcode": "560025",
-       "addr:state": "Karnataka",
-       "addr:street": "Richmond Road",
-       "addr:suburb": "Richmond Town"
-      },
       "category": "amenity:hospital",
-      "distance_m": 893.346,
-      "geometry": {
-       "coordinates": [
-        77.5999044,
-        12.9654497
-       ],
-       "type": "Point"
-      },
-      "geometry_status": "available",
+      "group": "health",
       "id": "osm:node:7576958106",
-      "label": {
-       "basis": "openstreetmap_nominatim_display_name",
-       "language": null,
-       "text": "Gleneagles Global Hospitals, Richmond Road, Langford Gardens, Richmond Town, Shanthinagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560025, India"
-      },
-      "name": "Gleneagles Global Hospitals",
-      "names": {},
-      "osm_id": "7576958106",
-      "osm_type": "node",
-      "supported_coverage": true
+      "label": "Gleneagles Global Hospitals",
+      "point": [
+       77.5999044,
+       12.9654497
+      ],
+      "secondary": "Richmond Town, Bengaluru"
      }
     ],
-    "interpretation": {
-     "address_verified": false,
-     "ambiguity": "not_resolved",
-     "confidence": "unassessed",
-     "coverage_rule": "full_canonical_geometry",
-     "method": "openstreetmap_nominatim"
-    },
-    "next_cursor": null,
     "release": {
      "coverage_release_id": "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176",
      "index_release": "sha256:9cef3635507724b667c41f8bcff9e4fec4f976692ec9cfca487dc80d953032cf",
@@ -3661,9 +3411,11 @@
      "source_effective_at": null,
      "source_id": "osm-india-261018-nominatim",
      "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06"
-    }
+    },
+    "total": 10
    },
-   "path": "/api/v1/release/v1/sets/1f196a709e1dd02698f40c7767ee6881cd149898f9acb9f8ae5d904a081907c0/search/pois?category=amenity%3Ahospital&lon=77.5946&lat=12.9716&radius_m=1000&limit=10&lang=en",
+   "constructed": "Not a recording: built from the /places contract, with places taken from the recorded answer of the removed /pois endpoint. --record-answers replaces it with a live one.",
+   "path": "/api/v1/release/v1/sets/1f196a709e1dd02698f40c7767ee6881cd149898f9acb9f8ae5d904a081907c0/search/places?bbox=77.58%2C12.96%2C77.61%2C12.99&groups=health&limit=200&lang=en",
    "release": "1f196a709e1dd02698f40c7767ee6881cd149898f9acb9f8ae5d904a081907c0",
    "request": null,
    "status": 200

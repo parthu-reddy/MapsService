@@ -314,7 +314,7 @@ func (m *merger) osmRow(p osmPlace) (suggest.Row, bool) {
 	if parts[p.Category] {
 		return suggest.Row{}, false
 	}
-	r := suggest.Row{ID: p.ID, Category: p.Category, Importance: importance(p), Lon: p.Point[0], Lat: p.Point[1], Names: p.Names}
+	r := suggest.Row{ID: p.ID, Category: buildingKind(p), Importance: importance(p), Lon: p.Point[0], Lat: p.Point[1], Names: p.Names}
 	if p.Category == "boundary:administrative" {
 		// A town is both a point and an outline; the point stands for it.
 		if m.towns.has(suggest.Normalize(p.Names["name"]), p.Point) || p.Names["name:en"] != "" && m.towns.has(suggest.Normalize(p.Names["name:en"]), p.Point) {

@@ -1,16 +1,19 @@
 import type {Detent} from '@labouffe/ui';
 
-/** Every place the sheet can be. What a level shows lives in the map's hooks and the panels; this is only its name, so
+/** Every place the page can be. On `home` only the map is there, and on `search` the open search bar; every other level is
+ * one the sheet shows. What a level shows lives in the map's hooks and the panels; this is only its name, so
  * nothing private can reach the browser's history, which keeps the names across a reload. */
-export const LEVELS=['home','results','place','pin','pin-code','directions','layers','account','studio'] as const;
+export const LEVELS=['home','search','place','pin','pin-code','directions','layers','account','studio'] as const;
 export type Level=typeof LEVELS[number];
+/** Whether the sheet is there at all. */
+export const onSheet=(level:Level)=>level!=='home'&&level!=='search';
 export type Navigation={stack:readonly Level[];detent:Detent};
-export type Move={type:'open';level:Level}|{type:'back'}|{type:'home'}|{type:'detent';detent:Detent}
+export type Move={type:'open';level:Level;/** The level takes the place of the one shown, which Back then passes over. */instead?:boolean}|{type:'back'}|{type:'home'}|{type:'detent';detent:Detent}
  /** The browser went to a history entry this page wrote. */
  |{type:'restored';stack:readonly Level[]};
 
 /** How much of a phone's screen a level takes when it opens. */
-const OPENS_AT:Record<Level,Detent>={home:'peek',results:'half',place:'half',pin:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'half'};
+const OPENS_AT:Record<Level,Detent>={home:'peek',search:'half',place:'half',pin:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'half'};
 /** The level that shows what a shared link or this tab's last view selected. */
 export const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown}):Level=>selection?.tile?'place':selection?.pin?'pin-code':selection?.search?'place':'home';
 
@@ -29,6 +32,7 @@ export function navigate(state:Navigation,move:Move):Navigation{
   case 'open':{
    // A level that is already open further down is returned to, so Back never walks through the same one twice.
    const open=stack.indexOf(move.level);
+   if(move.instead&&open<0&&stack.length>1)return at([...stack.slice(0,-1),move.level]);
    if(open<0)return at([...stack,move.level]);
    if(open<stack.length-1)return at(stack.slice(0,open+1));
    return state.detent==='peek'?at(stack):state;
@@ -36,9 +40,10 @@ export function navigate(state:Navigation,move:Move):Navigation{
  }
 }
 
-/** What the browser's history needs after a move: a new entry, some steps back, or nothing. */
-export function historyStep(before:readonly Level[],after:readonly Level[]):{push:readonly Level[]}|{back:number}|null{
+/** What the browser's history needs after a move: a new entry, another name for this one, some steps back, or nothing. */
+export function historyStep(before:readonly Level[],after:readonly Level[]):{push:readonly Level[]}|{replace:readonly Level[]}|{back:number}|null{
  if(sameStack(before,after))return null;
+ if(before.length>1&&before.length===after.length&&sameStack(before.slice(0,-1),after.slice(0,-1)))return {replace:after};
  return before.length>after.length&&sameStack(before.slice(0,after.length),after)?{back:before.length-after.length}:{push:after};
 }
 /** The stack in a history entry, or null for an entry this page did not write. */

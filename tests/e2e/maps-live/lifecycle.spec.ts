@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {root,origin,phone,authority,uuid,command,sql,fixtureOwner,terrainAdmission,signIn,session,logout,nationalRelease,reloadWithRelease,productPath,PHONE_LABEL,CODE_LABEL,openTool,openAreaStudio,openRoadSelector,calculateRoute,saveRoute,openOwnArea} from './fixtures';
-import {openLevel,openPIN,dropPinAt,searchFor,searchField} from '../shell';
+import {openLevel,openPIN,dropPinAt,searchFor,searchField,title} from '../shell';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 test('real Java sign-in saves and reloads a private area then clears access across tabs',async({page,context},info)=>{
  await fixtureOwner();
@@ -168,7 +168,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await searchFor(page,'Meridian Test Cafe');
   await expect(placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true}),'Native public search must return its source-backed candidate').toBeVisible();
   await placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true}).click();
-  await expect(page.getByLabel('Selected search detail',{exact:true})).toContainText('Meridian Test Cafe');
+  await expect(title(page)).toHaveText('Meridian Test Cafe');
   const canonical=page.getByRole('region',{name:'Canonical feature detail',exact:true});
   await page.getByLabel('Selected search detail',{exact:true}).getByText(LABEL.aboutThisData,{exact:true}).click();
   await expect(canonical,'Selected search must offer canonical details without a release-host fixture').toBeVisible();
@@ -178,13 +178,12 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await expect(canonical).toContainText('Meridian Test Cafe');
   await dropPinAt(page,'77.6','12.98');
   await expect(page.getByRole('region',{name:'Address',exact:true}).getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
-  await openLevel(page,'results');
-  await placeSearch.getByRole('button',{name:'Cafés',exact:true}).click();
+  await searchFor(page,'Meridian Test Cafe');
   await expect(placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
   await expect(placeSearch).toContainText('Synthetic candidate · not admitted for production');
   expect(publicSearches,'Every search operation must have been observed').toBeGreaterThanOrEqual(4);
   expect(publicSearchCredentials,'Public discovery must omit person credentials while signed in').toBe(false);
-  await placeSearch.getByRole('button',{name:'Clear search',exact:true}).click();
+  await page.getByRole('button',{name:'Clear search',exact:true}).click();
   await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
   await page.screenshot({path:info.outputPath('signed-in-synthetic-map.png'),animations:'disabled'});
   await openLevel(page,'account');await page.getByRole('button',{name:'Sign out',exact:true}).click();
@@ -193,7 +192,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   expect((await context.request.get(origin+'/api/v1/areas/'+area)).status()).toBe(401);
   expect((await context.request.get(origin+resourcePath)).status()).toBe(401);
   expect((await context.request.get(origin+tilePath)).status()).toBe(401);
-  await expect(page.locator('[data-level="results"]').getByText(label),'Sign-out must erase private search content').toHaveCount(0);
+  await expect(page.getByRole('navigation',{name:'Search and account',exact:true}).getByText(label),'Sign-out must erase private search content').toHaveCount(0);
   expect((await context.request.post(origin+'/api/v1/spatial/relations',{headers:{Origin:origin,'X-CSRF-Token':me.csrf},data:analysis})).status()).toBe(401);
 
   await page.reload();await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();

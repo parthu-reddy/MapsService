@@ -45,7 +45,7 @@ ACL_ASSESSED_MIN = 0.5                     # gate 7: at least half the probes in
 ACL_EXPECT = dict(acl_area_get_foreign=(404, 'NOT_FOUND'), acl_note_get_foreign=(404, 'NOT_FOUND'), acl_area_put_foreign=(404, 'NOT_FOUND'),
                   acl_area_get_anonymous=(401, None))
 TARGET_OF = dict(map='dynamic_public_mvt', postal_neighbours='postal_neighbours', route_short='short_route', route_long='long_route',
-                 search_text='forward_geocode', search_poi='forward_geocode', search_reverse='reverse_geocode',
+                 search_text='forward_geocode', search_places='forward_geocode', search_reverse='reverse_geocode',
                  **{e: 'area_metadata' for e in ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create')})
 
 

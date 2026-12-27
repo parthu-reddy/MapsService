@@ -41,6 +41,7 @@ type pending struct {
 	importance          float32
 	lon, lat            int32
 	runes               int32
+	shown               uint8 // the number of its group, 0 for none
 }
 
 type posting struct {
@@ -173,7 +174,7 @@ func (b *builder) add(r Row) error {
 	secondary := strings.Join(context, ", ")
 
 	p := pending{record: uint64(len(b.records)), group: uint64(len(b.groups)), id: id, importance: float32(r.Importance),
-		lon: int32(math.Round(r.Lon * 1e7)), lat: int32(math.Round(r.Lat * 1e7)), runes: int32(utf8.RuneCountInString(labels[0].text))}
+		lon: int32(math.Round(r.Lon * 1e7)), lat: int32(math.Round(r.Lat * 1e7)), runes: int32(utf8.RuneCountInString(labels[0].text)), shown: groupNumber(r.Category)}
 	b.records = id.append(b.records)
 	b.records = appendText(appendText(b.records, r.Category), secondary)
 	b.records = binary.AppendUvarint(b.records, uint64(len(labels)))
@@ -634,6 +635,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 	}
 	blocks, coded := b.keySections(keys, len(list))
 	words, wordCount := b.wordSection(keys)
+	view := b.placeSection(final)
 
 	var records, tableBytes uint64
 	for _, r := range final {
@@ -649,7 +651,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 	}
 	at := uint64(headerBytes)
 	header = le.AppendUint64(header, at)
-	for _, size := range []uint64{rowBytes * uint64(len(final)), records, uint64(len(blocks)), uint64(len(coded)), 4 * uint64(len(list)), 8 * uint64(len(tables)), tableBytes, 4 * uint64(len(places)), uint64(len(words))} {
+	for _, size := range []uint64{rowBytes * uint64(len(final)), records, uint64(len(blocks)), uint64(len(coded)), 4 * uint64(len(list)), 8 * uint64(len(tables)), tableBytes, 4 * uint64(len(places)), uint64(len(words)), uint64(len(view))} {
 		at += size
 		header = le.AppendUint64(header, at)
 	}
@@ -697,6 +699,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 			write(le.AppendUint32(scratch[:0], v))
 		}
 		write(words)
+		write(view)
 		return errors.Join(failed, ctx.Err())
 	}); e != nil {
 		return Manifest{}, cmp.Or(ctx.Err(), e)

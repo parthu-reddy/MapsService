@@ -3,8 +3,7 @@ import {addProtocol,LngLat,Map as MapGL,ScaleControl,type RequestParameters} fro
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
 import {creditControl,scaleAfterZoom} from './credit';
-import {madeRoom,viewOf} from './camera';
-import {uncovered} from './uncover';
+import {madeRoom,uncovered,viewOf} from './camera';
 import {approvedResource,mapRelease,type MapSource} from './map-release';
 import {INDIA,RequestEpoch,type MapScope,type Theme} from './model';
 import {observeMapResources} from './resource-observer';

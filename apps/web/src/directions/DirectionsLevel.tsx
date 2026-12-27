@@ -62,7 +62,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  /** Drops this request and keeps the stops: the next change asks again. */
  function cancel(){if(!caps)return;calculator.current?.stop();calculator.current=calculate(caps);showRoute({...WAITING,message:COPY.route.cancelled});}
  useEffect(()=>onSelection(result&&request?{set:result,alternative:selected,request}:null),[result,selected]);
- useEffect(()=>{if(endpointChoice)setRows(old=>setStop(old,endpointChoice.destination?old.length-1:0,endpointChoice.endpoint));},[endpointChoice]);
+ useEffect(()=>{if(endpointChoice)setRows(old=>{const next=setStop(old,endpointChoice.destination?old.length-1:0,endpointChoice.endpoint);return endpointChoice.from&&!next[0].endpoint&&!next[0].text?setStop(next,0,endpointChoice.from):next;});},[endpointChoice]);
  useLayoutEffect(()=>{if(focus.current){root.current?.querySelector<HTMLElement>(focus.current)?.focus();focus.current='';}});
  usePrivateScope({validate:async()=>{},clear:reason=>setRows(old=>keptStops(reason,old))},'saved_places');
  const rowID=(row:StopRow)=>cleared+':'+row.key;
@@ -115,11 +115,11 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
       onPointerCancel={endDrag}
       onKeyDown={e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();focus.current='[data-handle="'+row.key+'"]';setRows(moveStop(rows,i,i+(e.key==='ArrowUp'?-1:1)));}}><GripVertical size={18} aria-hidden="true"/></button>
      <StopField name={name} row={row} map={map} release={release} suggest={suggest} locate={locate} onType={text=>setRows(old=>typeStop(old,at(old,row.key),text))} onSet={endpoint=>set(row.key,endpoint)}/>
-     <div className="stop-tools">
+     {rows.length>2&&<div className="stop-tools">
       <IconButton surface="none" label={'Move stop '+n+' up'} disabled={i===0} onClick={()=>setRows(moveStop(rows,i,i-1))}><ArrowUp size={18}/></IconButton>
       <IconButton surface="none" label={'Move stop '+n+' down'} disabled={i===rows.length-1} onClick={()=>setRows(moveStop(rows,i,i+1))}><ArrowDown size={18}/></IconButton>
       <IconButton surface="none" label={'Remove stop '+n} disabled={rows.length===2} onClick={()=>setRows(removeStop(rows,i))}><X size={18}/></IconButton>
-     </div>
+     </div>}
     </li>;})}</ol>
     <div className="stop-actions">
      <IconButton surface="none" label={LABEL.swapStartAndDestination} onClick={()=>setRows(swapStops)}><ArrowUpDown size={20}/></IconButton>

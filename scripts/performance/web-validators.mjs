@@ -23,4 +23,4 @@ export const {snapshot} = await import(web + 'metadata/client.ts');
 export const {checkAnalysis} = await import(web + 'map/relations.ts');
 export const {checkCode, checkPage, checkPostalPoint} = await import(web + 'map/postal.ts');
 export const {checkDirections} = await import(web + 'map/directions.ts');
-export const {checkSearchPage} = await import(web + 'map/discovery.ts');
+export const {checkSearchPage, checkPlacesPage} = await import(web + 'map/discovery.ts');

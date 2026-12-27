@@ -1,0 +1,77 @@
+[
+ {
+  "name": "second-filled-button",
+  "file": "apps/web/src/shell/PlaceFace.tsx",
+  "old": "{actions}</div>",
+  "new": "<button type=\"button\" className=\"filled\">{LABEL.save}</button>{actions}</div>",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/place-card.test.mjs"
+  ],
+  "expect": "a card says what it is",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "raw-kind",
+  "file": "apps/web/src/search/groups.ts",
+  "old": "||(kind.startsWith('highway:')?LABEL.road:'')",
+  "new": "||kind",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/filter.test.mjs"
+  ],
+  "expect": "no common kind shows",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "prototype-as-kind",
+  "file": "apps/web/src/search/groups.ts",
+  "old": "(Object.hasOwn(WORDS,kind)?WORDS[kind]:'')",
+  "new": "(WORDS[kind]??'')",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/filter.test.mjs"
+  ],
+  "expect": "no common kind shows",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "card-hides-its-pin",
+  "file": "apps/web/src/shell/space.ts",
+  "old": "space.bottom>0&&point.y>",
+  "new": "space.bottom<0&&point.y>",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/space.test.mjs"
+  ],
+  "expect": "a place is under the sheet",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "distance-from-a-map-that-moved",
+  "file": "apps/web/src/shell/PlaceFace.tsx",
+  "old": "from?.mine&&point?",
+  "new": "from&&point?",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/place-card.test.mjs"
+  ],
+  "expect": "a distance is only ever from the visitor",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]

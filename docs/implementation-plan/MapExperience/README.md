@@ -1,6 +1,6 @@
 # Map experience: find any place, filter the map, one search bar
 
-Written 27 December 2026. Nothing here is built. Prototype to click: [mockup.html](mockup.html) (places are real, streets are a sketch).
+Written 27 December 2026. Phases 1 to 4 and the local part of phase 5 are built on `claude/map-experience-f71c53`, not shipped; each phase's checklist says what is done. Prototype to click: [mockup.html](mockup.html) (places are real, streets are a sketch).
 
 ## What was found (live site `6f2e2de30` and the source data, 27 December 2026)
 
@@ -14,6 +14,8 @@ Written 27 December 2026. Nothing here is built. Prototype to click: [mockup.htm
 | Category chips ask Nominatim (OpenStreetMap) for at most 10 places of 8 kinds. The other icons stay on the map. "Cafés" at Pai Layout: "Nothing found". | `SearchLevel.tsx`, `geocoder.go` `POIs`, live page |
 | Two search boxes: the pill is a button that opens a sheet with the real field. | `Shell.tsx` `#map-search`, `SearchLevel.tsx` |
 | The first panel shows longitude and latitude fields. A place card has five equal buttons. | Live page, phone and desktop |
+
+The files named above are those of `6f2e2de30`; `SearchLevel.tsx` and the national `POIs` no longer exist.
 
 A word-by-word match that allows one wrong letter in words of 4 to 7 letters and two in longer ones, first letter fixed, was tried on all names.
 "keerthi rendezvous" matches **one** place, the right one; "jaybheri orange county", "prestige shantinikethan" and "my home booja" also find theirs.

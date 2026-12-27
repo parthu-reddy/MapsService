@@ -1,0 +1,137 @@
+[
+ {
+  "name": "edge-cell-dropped",
+  "file": "apps/web/src/map/places-in-view.ts",
+  "old": "up=(v:number)=>Math.ceil(v/STEP-1e-9)",
+  "new": "up=(v:number)=>Math.floor(v/STEP+1e-9)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "the box asked for holds the whole view",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "own-icons-under-a-choice",
+  "file": "apps/web/src/map/usePlacesInView.ts",
+  "old": "=>!groups.length&&(!state.known||!!state.problem)",
+  "new": "=>!state.known||!!state.problem",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "the map's own icons stand in",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "late-answer-accepted",
+  "file": "apps/web/src/map/places-in-view.ts",
+  "old": "   if(token!==latest)return;\n",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "a late answer for an older view",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "late-failure-accepted",
+  "file": "apps/web/src/map/places-in-view.ts",
+  "old": "catch{if(token===latest){",
+  "new": "catch{if(token<=latest){",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "a late answer for an older view",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "cut-answer-reused",
+  "file": "apps/web/src/map/places-in-view.ts",
+  "old": "(answered.more?answered.box.join()===wanted.join():holds(answered.box,wanted))",
+  "new": "holds(answered.box,wanted)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "a small move inside an answered box",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "others-stay-until-the-answer",
+  "file": "apps/web/src/map/places-in-view.ts",
+  "old": "groups.length?state.places.filter(place=>groups.includes(place.group)):state.places",
+  "new": "state.places",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "a new choice takes the others off",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "chosen-drawn-twice",
+  "file": "apps/web/src/map/places-in-view.ts",
+  "old": "place.id===chosen?[]:",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/places-in-view.test.mjs"
+  ],
+  "expect": "only what is on screen is counted",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "link-forgets-a-group",
+  "file": "apps/web/src/map/model.ts",
+  "old": "'worship','offices'];",
+  "new": "'worship'];",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/filter.test.mjs"
+  ],
+  "expect": "the page, its links and the server",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "unknown-group-in-link",
+  "file": "apps/web/src/map/model.ts",
+  "old": "value.show.some(x=>!SHOWN.includes(x))||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/model.test.mjs"
+  ],
+  "expect": "strict view and filter allowlist",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]

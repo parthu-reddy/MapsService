@@ -28,7 +28,7 @@ SPATIAL, ROUTING = 'http://spatial:8781', 'http://routing:8782'
 BODY_LIMIT, ANSWER_LIMIT = 65536, 4 << 20
 # Exactly the service paths ApiGateway admits for a release set (MapsRoutes.java), and the product address behind each.
 FORWARDS = [
-    ('GET', re.compile(r'search/(search|reverse|pois|features/osm:(?:node|way|relation):[1-9][0-9]{0,18})'), SPATIAL+'/api/v1/'),
+    ('GET', re.compile(r'search/(search|reverse|places|features/osm:(?:node|way|relation):[1-9][0-9]{0,18})'), SPATIAL+'/api/v1/'),
     ('GET', re.compile(r'postal/([0-9]{6}(?:/(?:geometry|neighbors))?|at-point)'), SPATIAL+'/api/v1/countries/IN/postal-codes/'),
     ('GET', re.compile(r'graph/(capabilities)'), ROUTING+'/api/v1/routes/'),
     ('POST', re.compile(r'graph/(directions)'), ROUTING+'/api/v1/routes/'),

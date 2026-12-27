@@ -87,5 +87,15 @@ class Driver(unittest.TestCase):
             national_services.search_config(config, path)
 
 
+class PlaceCases(unittest.TestCase):
+    def test_the_retained_corpus_holds_these_cases_each_point_well_inside_its_box(self):
+        corpus = json.loads(national_search.CORPUS.read_text())
+        self.assertEqual(corpus['places'], national_search.place_cases())
+        for case in corpus['places']:
+            west, south, east, north = case['bbox']
+            self.assertTrue(west + .009 < case['lon'] < east - .009 and south + .009 < case['lat'] < north - .009, case)
+            self.assertLess(max(east - west, north - south), .25, case)
+
+
 if __name__ == '__main__':
     unittest.main()

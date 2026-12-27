@@ -1,7 +1,9 @@
 import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
-import {PlaceFailure,archiveWrite,createWrite,listPlaces,placeInput,replaceWrite,writePlace,type Place,type PlaceInput,type PlaceKind,type PlaceReceipt,type PlaceWrite} from './api';
+import {PlaceFailure,archiveWrite,createWrite,placeInput,replaceWrite,type Place,type PlaceInput,type PlaceKind,type PlaceReceipt,type PlaceWrite} from './api';
 import {LABEL} from '../shell/copy';
 
+/** The signal is always taken before this wait: a clear during it must also stop what was about to be sent. */
+const requests=()=>import('./requests');
 /** What the store needs of the session controller. */
 export type PlacesPort={
  getSnapshot:()=>{session:{authenticated:boolean;subject?:string}|null};
@@ -75,11 +77,11 @@ export class PlacesStore{
  /** Reads the list as a private read. A refusal comes back as a value: a throw would hide every private panel. */
  async load(){
   if(this.subject()===null)return;
-  const current=this.ticket(),reading=++this.reading,started=performance.now();
+  const current=this.ticket(),reading=++this.reading,started=performance.now(),mine=this.abort.signal;
   if(this.state.status!=='ready')this.set({status:'loading'});
   try{
    const answer=await this.port.privateRead(async signal=>{
-    try{return {places:await listPlaces(AbortSignal.any([signal,this.abort.signal]))};}
+    try{return {places:await (await requests()).listPlaces(AbortSignal.any([signal,mine]))};}
     catch(error){if(signal.aborted)throw error;return {error};}
    });
    if(!current()||reading!==this.reading)return;
@@ -89,11 +91,11 @@ export class PlacesStore{
  /** The current-access check: reloads what was or should be shown, empties it on failure, and never throws. */
  validate=async(signal:AbortSignal)=>{
   if(this.subject()===null||this.state.status==='denied'||this.state.status==='loading')return;
-  const current=this.ticket(),reading=++this.reading,started=performance.now();
+  const current=this.ticket(),reading=++this.reading,started=performance.now(),mine=this.abort.signal;
   // A first read begun here is the only one: load() then has nothing left to do.
   if(this.state.status==='idle')this.set({status:'loading'});
   try{
-   const places=await listPlaces(AbortSignal.any([signal,this.abort.signal,AbortSignal.timeout(REVALIDATE_MS)]));
+   const places=await (await requests()).listPlaces(AbortSignal.any([signal,mine,AbortSignal.timeout(REVALIDATE_MS)]));
    if(current()&&reading===this.reading)this.shown(places);
   }catch(error){if(current()&&reading===this.reading)this.failed(error,'revalidate',started);}
  };
@@ -128,10 +130,10 @@ export class PlacesStore{
   let csrf:string;
   try{if(subject===null)throw Error();csrf=this.port.mutationProof();}
   catch{this.set({notice:{text:LABEL.signInAgainTo,about:next.about}});return;}
-  const command:Command={...next,subject},current=this.ticket(),started=performance.now();
+  const command:Command={...next,subject},current=this.ticket(),started=performance.now(),mine=this.abort.signal;
   this.pending=command;this.set({busy:true,retry:false,notice:null,ask:null});
   try{
-   const receipt:PlaceReceipt=await writePlace(command.write,csrf,this.abort.signal);
+   const receipt:PlaceReceipt=await (await requests()).writePlace(command.write,csrf,mine);
    if(!current())return;
    this.pending=null;
    if(command.stage==='archive')this.set({removed:{id:receipt.resource_id,revision:receipt.revision,about:command.about},notice:{text:LABEL.removedFromYourPlaces,about:command.about}});

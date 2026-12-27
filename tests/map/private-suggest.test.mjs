@@ -111,7 +111,7 @@ test('the access check keeps what is still permitted and empties only itself on 
 test('a private lookup that fails or hangs leaves the public suggestions as they are',async t=>{
  const s=setup(t),states=[];
  const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
- const ahead=createTypeahead({available:true,onChange:state=>states.push(state),ask:async()=>({release,exhaustive:false,suggestions:[{kind:'place',id:'osm:node:7',label:'Depot Road',secondary:'',category:'',point:[77,12],match:'exact'}]})});
+ const ahead=createTypeahead({available:true,onChange:state=>states.push(state),ask:async()=>({release,exhaustive:false,suggestions:[{kind:'place',id:'osm:node:7',label:'Depot Road',secondary:'',category:'',group:'other',point:[77,12],match:'exact'}]})});
  ahead.type('depot');s.store.type('depot');await s.wait(DEBOUNCE_MS);
  assert.deepEqual(states.at(-1).items.map(i=>i.label),['Depot Road'],'shown while nothing private was even asked');
  await s.wait(PRIVATE_DEBOUNCE_MS);calls[0].reject(Error('down'));await flush();

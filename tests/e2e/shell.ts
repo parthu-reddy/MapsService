@@ -2,18 +2,27 @@ import {expect,type Page,type Route} from '@playwright/test';
 import {PNG} from 'pngjs';
 import {COPY} from '../../apps/web/src/shell/copy';
 
-/** How every spec of the product's own page moves around the shell: one sheet, one level of it shown at a time. */
-export type Level='home'|'results'|'directions'|'layers'|'pin-code'|'studio'|'account';
-const TITLES:Record<Level,string>={home:'Explore',results:'Search',directions:'Directions',layers:'Layers','pin-code':'PIN codes',studio:'Studio',account:'Your account'};
+/** How every spec of the product's own page moves around the shell: the map with its one search bar, and one sheet that
+ * shows one level at a time. At home, and while the bar is open, there is no sheet. */
+export type Level='home'|'search'|'directions'|'layers'|'pin-code'|'studio'|'account';
+type OnSheet=Exclude<Level,'home'|'search'>;
+const TITLES:Record<OnSheet,string>={directions:'Directions',layers:'Layers','pin-code':'PIN codes',studio:'Studio',account:'Your account'};
 /** The accessible name of the control that opens each level. Studio is a button of the account level, for a signed-in
  * account; the PIN level has no opener of its own, see openPIN. */
-const OPENERS:Record<Exclude<Level,'home'|'pin-code'>,string|RegExp>={results:'Search places or PIN codes',directions:'Directions',layers:'Layers',studio:'Open Studio',account:/^Account(, needs attention)?$/};
+const OPENERS:Record<Exclude<OnSheet,'pin-code'>,string|RegExp>={directions:'Directions',layers:'Layers',studio:'Open Studio',account:/^Account(, needs attention)?$/};
+/** Only there while a level is on it. */
 export const sheet=(p:Page)=>p.getByRole('region',{name:'Map panel'});
+/** What the sheet shows: a level's title, or on a card the name of its place. */
 export const title=(p:Page)=>sheet(p).getByRole('heading',{level:1});
-export const opener=(p:Page,level:Exclude<Level,'home'|'pin-code'>)=>p.getByRole('button',{name:OPENERS[level],exact:typeof OPENERS[level]==='string'});
+export const opener=(p:Page,level:Exclude<OnSheet,'pin-code'>)=>p.getByRole('button',{name:OPENERS[level],exact:typeof OPENERS[level]==='string'});
 export const backButton=(p:Page)=>sheet(p).getByRole('button',{name:'Back',exact:true});
+export const searchField=(p:Page)=>p.getByRole('combobox',{name:'Search places, addresses, PIN codes',exact:true});
+/** Ends the open search and gives the map back; it is there only while the bar is open. */
+export const leaveSearch=(p:Page)=>p.getByRole('button',{name:'Back to the map',exact:true});
 /** The sheet slides to its place; wait for it to rest before measuring or tapping the map. */
 export const rest=(p:Page)=>p.waitForTimeout(600);
+/** Only the map and what floats over it. */
+export async function expectHome(p:Page){await expect(sheet(p)).toHaveCount(0);await expect(leaveSearch(p)).toHaveCount(0);await expect(searchField(p)).toBeVisible();}
 
 /** A phone's sheet may open as a strip; show what the level holds. A desktop card has no grip to wait for. */
 export async function raise(p:Page){
@@ -22,32 +31,41 @@ export async function raise(p:Page){
  const grip=p.getByRole('button',{name:/^(Expand|Collapse) panel$/});await expect(grip).toBeVisible();
  if(await grip.getAttribute('aria-expanded')==='false'){await grip.click();await rest(p);}
 }
+/** Closes whatever is open, by the sheet's own buttons: a card closes at once, a level goes back to the one before. */
 export async function goHome(p:Page){
- await expect(title(p)).toBeVisible();
- while(await title(p).textContent()!==TITLES.home){
-  const before=await title(p).textContent();await backButton(p).click();await expect(title(p)).not.toHaveText(before!);
+ await expect(searchField(p).or(sheet(p)).first()).toBeAttached();
+ for(let steps=0;steps<12;steps++){
+  if(await leaveSearch(p).isVisible()){await leaveSearch(p).click();await expect(leaveSearch(p)).toHaveCount(0);continue;}
+  if(!await title(p).isVisible())break;
+  const before=await title(p).textContent(),close=sheet(p).getByRole('button',{name:'Close',exact:true});
+  await (await close.isVisible()?close:backButton(p)).click();await expect(title(p).filter({hasText:before!})).toHaveCount(0);
  }
+ await expectHome(p);
 }
-/** Shows a level by its own control, whatever level is showing now, and leaves its content in view. */
+/** Shows a level by its own control, whatever is showing now, and leaves its content in view. */
 export async function openLevel(p:Page,level:Level){
- await expect(title(p)).toBeVisible();
- const now=await title(p).textContent();
+ if(level==='home')return goHome(p);
+ if(level==='search'){
+  if(await leaveSearch(p).isVisible())return;
+  // A full sheet covers the bar on a phone.
+  if(p.viewportSize()!.width<768)await goHome(p);
+  await searchField(p).click();await expect(leaveSearch(p)).toBeVisible();return;
+ }
+ const now=await title(p).isVisible()?await title(p).textContent():null;
  if(now!==TITLES[level]){
   // The PIN level is only ever returned to, over the levels opened from it.
   if(level==='pin-code')while(await title(p).textContent()!==TITLES[level]){const before=await title(p).textContent();await backButton(p).click();await expect(title(p)).not.toHaveText(before!);}
   else{
-   // A full sheet covers the floating openers on a phone.
-   if(level==='home'||now===TITLES.studio||now===TITLES.account)await goHome(p);
+   if(now===null||now===TITLES.studio||now===TITLES.account)await goHome(p);
    if(level==='studio')await openLevel(p,'account');
-   if(level!=='home')await opener(p,level).click();
+   await opener(p,level).click();
   }
   await expect(title(p)).toHaveText(TITLES[level]);await rest(p);
  }
  await raise(p);
 }
-export const searchField=(p:Page)=>p.getByRole('combobox',{name:'Search places, addresses, PIN codes',exact:true});
 /** Types into the search field and presses Enter, as a visitor does. */
-export async function searchFor(p:Page,text:string){await openLevel(p,'results');await searchField(p).fill(text);await searchField(p).press('Enter');}
+export async function searchFor(p:Page,text:string){await openLevel(p,'search');await searchField(p).fill(text);await searchField(p).press('Enter');}
 /** The PIN level, by the search a visitor makes for the code. */
 export async function openPIN(p:Page,code:string){
  await searchFor(p,code);await p.getByRole('button',{name:'Show boundary',exact:true}).click();
@@ -64,17 +82,21 @@ export async function chooseStyle(p:Page,style:'Auto'|'Light'|'Dark',back?:Level
  await openLevel(p,'layers');await p.getByRole('radio',{name:style,exact:true}).click();
  if(back)await openLevel(p,back);
 }
-/** A pin at the map's centre, and the card about it. */
+/** A pin at an exact point, by the search a visitor makes for a coordinate, and the card about it. */
 export async function dropPinAt(p:Page,longitude:string|number,latitude:string|number){
- await openLevel(p,'home');
- await p.getByLabel('Longitude',{exact:true}).fill(String(longitude));await p.getByLabel('Latitude',{exact:true}).fill(String(latitude));
- await p.getByRole('button',{name:'Show coordinate',exact:true}).click();await p.getByRole('button',{name:'Drop pin at map centre',exact:true}).click();
+ await searchFor(p,`lonlat:${longitude},${latitude}`);await p.getByRole('button',{name:"What's here",exact:true}).click();
  await expect(title(p)).toHaveText("What's here");await raise(p);
+}
+/** The dialog that lists the keys, and with them what a pointer can reach on the map: "In this view" and a pin at the centre. */
+export async function openHelp(p:Page){
+ await openLevel(p,'layers');await p.getByRole('button',{name:'Keyboard shortcuts',exact:true}).click();
+ const help=p.getByRole('dialog',{name:'Keyboard shortcuts'});await expect(help).toBeVisible();return help;
 }
 /** The middle of the map left free by the sheet: a tap or a click there reaches the map, not a panel. */
 export async function freeCentre(p:Page){
  await rest(p);
- const size=p.viewportSize()!,card=(await sheet(p).boundingBox())!,wide=size.width>=768;
+ const size=p.viewportSize()!,wide=size.width>=768,card=await sheet(p).isVisible()?await sheet(p).boundingBox():null;
+ if(!card)return {x:size.width/2,y:size.height/2};
  return wide?{x:(card.x+card.width+size.width)/2,y:size.height/2}:{x:size.width/2,y:(84+card.y)/2};
 }
 /** One zoom step: a desktop has the button; a phone has none, so the focused map takes the key. */

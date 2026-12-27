@@ -2,7 +2,6 @@ package nationalrelease
 
 import (
 	"errors"
-	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,8 +11,8 @@ import (
 	"mapsservice.local/maps/internal/suggest"
 )
 
-// searchService answers address, place and POI search from the national Nominatim engine and PIN and coordinate
-// queries from the postal boundaries. Type-ahead answers from its own index behind its own gate.
+// searchService answers address and place search from the national Nominatim engine and PIN and coordinate queries
+// from the postal boundaries. Type-ahead and the places on the map answer from their own index behind their own gates.
 type searchService struct {
 	geocoder *geocoder
 	postal   *postalService
@@ -21,11 +20,16 @@ type searchService struct {
 	// suggest is nil when no index is configured.
 	suggest     *suggest.Index
 	suggestGate chan struct{}
+	placesGate  chan struct{}
 }
 
 func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/suggest" {
 		s.suggestions(w, r)
+		return
+	}
+	if r.URL.Path == "/places" {
+		s.placesInView(w, r)
 		return
 	}
 	if r.Method != "GET" {
@@ -46,10 +50,6 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		allowed["q"], allowed["limit"], allowed["lon"], allowed["lat"] = true, true, true, true
 	case "/reverse":
 		allowed["lon"], allowed["lat"] = true, true
-	case "/pois":
-		for _, k := range []string{"lon", "lat", "limit", "radius_m", "category"} {
-			allowed[k] = true
-		}
 	}
 	for k, v := range q {
 		if !allowed[k] || len(v) != 1 {
@@ -106,36 +106,9 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		reply(w, page)
-	case r.URL.Path == "/pois":
-		s.pois(w, r, limit, lang)
 	default:
 		http.NotFound(w, r)
 	}
-}
-
-func (s *searchService) pois(w http.ResponseWriter, r *http.Request, limit int, lang string) {
-	q := r.URL.Query()
-	lon, e1 := strconv.ParseFloat(q.Get("lon"), 64)
-	lat, e2 := strconv.ParseFloat(q.Get("lat"), 64)
-	radius, e3 := strconv.ParseFloat(q.Get("radius_m"), 64)
-	if e1 != nil || e2 != nil || e3 != nil || !poiCategory.MatchString(q.Get("category")) || math.IsNaN(radius) || radius <= 0 {
-		issue(w, 400, "MALFORMED_REQUEST")
-		return
-	}
-	if radius > POIRadiusM {
-		issue(w, 422, "TOO_COMPLEX")
-		return
-	}
-	if !india(lon, lat) {
-		issue(w, 422, "OUT_OF_COVERAGE")
-		return
-	}
-	page, e := s.geocoder.POIs(r.Context(), q.Get("category"), lon, lat, radius, lang, limit)
-	if e != nil {
-		issue(w, 503, "SEARCH_UNAVAILABLE")
-		return
-	}
-	reply(w, page)
 }
 
 func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int) {

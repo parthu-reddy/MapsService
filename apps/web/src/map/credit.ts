@@ -2,7 +2,7 @@ import {AttributionControl,type Map as MapGL} from 'maplibre-gl';
 
 /** The short name of the sources behind the map. OpenStreetMap is claimed only where the full text names it, so the
  * synthetic fixture never passes for it. */
-export const creditLabel=(full:string)=>full.includes('OpenStreetMap')&&!full.includes('synthetic')?'© OpenStreetMap':'Map data';
+export const creditLabel=(full:string)=>full.includes('OpenStreetMap')&&!full.includes('synthetic')?'© OpenStreetMap'+(full.includes('Overture')?' · Overture':''):'Map data';
 /** MapLibre's own attribution, which collects each source's required text, folded behind that short name. */
 export function creditControl(map:MapGL){
  map.addControl(new AttributionControl({compact:true}));

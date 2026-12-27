@@ -6,7 +6,7 @@
     python3 scripts/deploy/national_search.py status   # stage log, free space, memory, container state (receipt)
     python3 scripts/deploy/national_search.py stop     # stop the build cleanly (PostgreSQL shut down; resumable)
     python3 scripts/deploy/national_search.py seal     # after a finished build: write the manifest the release service pins
-    python3 scripts/deploy/national_search.py corpus   # sample the national check's address/POI corpus and record engine answers
+    python3 scripts/deploy/national_search.py corpus   # sample the national check's address corpus and record engine answers
 
 `seal` writes config/deploy/national-search.manifest.json (committed; stack.py configure pins its SHA-256) and the same
 bytes to /opt/maps/data/search/manifest.json, which deploy/nominatim-serve.sh compares with the database's own marker.
@@ -253,11 +253,17 @@ SERVE = ROOT/'deploy/nominatim-serve.sh'
 CORPUS = ROOT/'config/deploy/national-search-corpus.json'
 ANSWERS = ROOT/'internal/nationalrelease/testdata/nominatim/answers.json'
 SEED = 'maps-national-search-20261204'
-# Centres and categories for the POI corpus: the browser's category list, in four cities.
-POI_CASES = (('amenity:hospital', 77.5946, 12.9716), ('amenity:cafe', 77.6101, 12.9759), ('amenity:pharmacy', 77.2167, 28.6315),
-             ('amenity:school', 72.8777, 19.0760), ('shop:supermarket', 80.2707, 13.0827), ('leisure:park', 88.3639, 22.5726))
-POI_RADIUS_M = 1000
+# Where the check's and the load test's places-in-view cases look, and the group each asks for. They need no sampling: the
+# places come from the suggestions index, not from this engine.
+PLACE_CASES = (('food', 77.6101, 12.9759), ('health', 77.5946, 12.9716), ('health', 77.2167, 28.6315),
+               ('schools', 72.8777, 19.0760), ('shops', 80.2707, 13.0827), ('parks', 88.3639, 22.5726))
 
+
+def place_cases():
+    """Each case with its box: the hundredth of a degree that holds the point, and one more on every side."""
+    edge = lambda value, step: round((math.floor(value*100) + step)/100, 2)  # noqa: E731
+    return [dict(group=group, lon=lon, lat=lat, bbox=[edge(lon, -1), edge(lat, -1), edge(lon, 2), edge(lat, 2)])
+            for group, lon, lat in PLACE_CASES]
 
 def probe_script(config, sql, paths):
     """Start the engine on the sealed build in a temporary owned container (loopback only), wait for it, run the corpus
@@ -330,26 +336,12 @@ setsid nohup bash -c 'bash {PROBE_JOB_VM}; echo "PROBE_EXIT $?"' > {PROBE_OUT_VM
     return result
 
 
-def box_degrees(lat):
-    """Half-width in degrees of a box holding every point within POI_RADIUS_M of a point at this latitude (with margin).
-    A row's centroid lies inside its geometry's bounding box, so `geometry && box` keeps every row whose centroid is in
-    range while letting the GiST index on geometry answer (a bare geography ST_DWithin scans all of placex: 76 s each)."""
-    return round(POI_RADIUS_M / (111_320 * math.cos(math.radians(abs(lat)))) * 1.25, 6)
-
-
 def sample_sql():
     addresses = f"""SELECT json_agg(t) FROM (SELECT osm_type, osm_id, housenumber, address->'street' AS street, address->'city' AS city,
  ST_X(centroid) AS lon, ST_Y(centroid) AS lat FROM placex WHERE osm_type='N' AND country_code='in' AND rank_address=30
  AND housenumber ~ '^[0-9]{{1,4}}$' AND address ? 'street' AND address ? 'city' AND linked_place_id IS NULL AND indexed_status=0
  ORDER BY md5(osm_id::text || '{SEED}') LIMIT 40) t"""
-    pois = []
-    for category, lon, lat in POI_CASES:
-        cls, typ = category.split(':')
-        pois.append(f"""SELECT json_agg(t) FROM (SELECT osm_type, osm_id, ST_Distance(centroid::geography, ST_SetSRID(ST_MakePoint({lon},{lat}),4326)::geography) AS d
- FROM placex WHERE class='{cls}' AND type='{typ}' AND linked_place_id IS NULL AND indexed_status=0
- AND geometry && ST_Expand(ST_SetSRID(ST_MakePoint({lon},{lat}),4326), {box_degrees(lat)})
- AND ST_DWithin(centroid::geography, ST_SetSRID(ST_MakePoint({lon},{lat}),4326)::geography, {POI_RADIUS_M}) ORDER BY d) t""")
-    return [addresses, *pois]
+    return [addresses]
 
 
 TYPES = {'N': 'node', 'W': 'way', 'R': 'relation'}
@@ -366,14 +358,10 @@ def corpus(config, target=None):
     for row in rows:
         q = f"{row['housenumber']} {row['street']}, {row['city']}"
         paths['address:' + str(row['osm_id'])] = '/search?' + urllib.parse.urlencode(dict(q=q, format='jsonv2', limit='10', countrycodes='in', addressdetails='1', **{'accept-language': 'en'}))
-    for category, lon, lat in POI_CASES:
-        cls, typ = category.split(':')
-        paths['poi:' + category] = '/search?' + urllib.parse.urlencode(dict(q=f'[{cls}={typ}] {lat:.7f},{lon:.7f}', format='jsonv2', limit='50', countrycodes='in', addressdetails='1', **{'accept-language': 'en'}))
     fixed = {'/search?MG Road, Bengaluru': dict(q='MG Road, Bengaluru', format='jsonv2', addressdetails='1', countrycodes='in', limit='5', **{'accept-language': 'en'}),
              '/status': dict(format='json'),
              '/reverse?77.5946000,12.9716000': dict(lat='12.9716000', lon='77.5946000', format='jsonv2', addressdetails='1', zoom='18', **{'accept-language': 'en'}),
-             '/reverse?93.0000000,8.0000000': dict(lat='8.0000000', lon='93.0000000', format='jsonv2', addressdetails='1', zoom='18', **{'accept-language': 'en'}),
-             '/search?[amenity=cafe] 12.9716000,77.5946000': dict(q='[amenity=cafe] 12.9716000,77.5946000', format='jsonv2', addressdetails='1', countrycodes='in', limit='50', **{'accept-language': 'en'})}
+             '/reverse?93.0000000,8.0000000': dict(lat='8.0000000', lon='93.0000000', format='jsonv2', addressdetails='1', zoom='18', **{'accept-language': 'en'})}
     for key, query in fixed.items():
         paths['fixed:' + key] = key.split('?')[0] + '?' + urllib.parse.urlencode(query)
     second = probe(config, [], paths, target)
@@ -386,14 +374,8 @@ def corpus(config, target=None):
         else:
             rejected += 1
     addresses = addresses[:20]
-    pois = []
-    for (category, lon, lat), raw in zip(POI_CASES, first['sql'][1:]):
-        within = json.loads(raw or 'null') or []
-        if within:
-            pois.append(dict(category=category, lon=lon, lat=lat, radius_m=POI_RADIUS_M, nearest=f"osm:{TYPES[within[0]['osm_type']]}:{within[0]['osm_id']}",
-                             expected_ids=[f"osm:{TYPES[r['osm_type']]}:{r['osm_id']}" for r in within]))
     CORPUS.write_text(json.dumps(dict(seed=SEED, source='national_search.py corpus: seeded rows of the sealed build (placex)', addresses=addresses,
-                                      pois=pois), indent=1) + '\n')
+                                      places=place_cases()), indent=1) + '\n')
     recorded = {k.split(':', 1)[1]: json.loads(v) for k, v in answers.items() if k.startswith('fixed:')}
     # Detail lookups for the first MG Road answer and for an id the build does not hold.
     top = recorded['/search?MG Road, Bengaluru'][0]
@@ -405,7 +387,7 @@ def corpus(config, target=None):
     ANSWERS.parent.mkdir(parents=True, exist_ok=True)
     ANSWERS.write_text(json.dumps(recorded, indent=1, ensure_ascii=False) + '\n')
     return dict(operation='national_search_corpus', sampled_addresses=len(rows), engine_found=len(rows) - rejected, kept=len(addresses),
-                poi_cases=len(pois), poi_expected=[len(p['expected_ids']) for p in pois], timings_ms=second['timings_ms'],
+                place_cases=len(PLACE_CASES), timings_ms=second['timings_ms'],
                 probe_ready_seconds=[first['ready_seconds'], second['ready_seconds']], probe_memory_peak_bytes=[first['memory_peak_bytes'], second['memory_peak_bytes']],
                 first_address=first_address)
 

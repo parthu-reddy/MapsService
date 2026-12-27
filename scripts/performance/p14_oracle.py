@@ -593,19 +593,20 @@ def route_candidates(rng=None, corpus=None):
 
 
 def search_cases(search_path):
-    """Text, reverse and POI cases from the national search corpus, interleaved so the three endpoints share the search
-    rate evenly. Text expects the corpus's own id; POI its nearest; reverse is judged by the browser's validator alone."""
+    """Text, reverse and places-in-view cases from the national search corpus, interleaved so the three endpoints share the search
+    rate evenly. Text expects the corpus's own id; places
+    must be of the asked group and inside the asked box; reverse is judged by the browser's validator alone. The box and
+    the limit are as the page asks them."""
     corpus = json.loads(SEARCH_CORPUS.read_text())
     q = lambda name, params: search_path + name + '?' + urllib.parse.urlencode(params)  # noqa: E731
     text = [dict(endpoint='search_text', method='GET', path=q('search', dict(q=c['query'], limit='10', lang='en')), check=dict(type='search', expect_id=c['id']))
             for c in corpus['addresses']]
     reverse = [dict(endpoint='search_reverse', method='GET', path=q('reverse', dict(lon=repr(c['lon']), lat=repr(c['lat']), lang='en')), check=dict(type='search', expect_id=None))
                for c in corpus['addresses']]
-    poi = [dict(endpoint='search_poi', method='GET', path=q('pois', dict(category=c['category'], lon=repr(c['lon']), lat=repr(c['lat']), radius_m=str(c['radius_m']),
-                                                                         limit='10', lang='en')), check=dict(type='search', expect_id=c['nearest']))
-           for c in corpus['pois']]
-    n = max(len(text), len(reverse), len(poi))
-    return [group[i % len(group)] for i in range(n) for group in (text, reverse, poi)]
+    places = [dict(endpoint='search_places', method='GET', path=q('places', dict(bbox=','.join(map(str, c['bbox'])), groups=c['group'], limit='200', lang='en')),
+                   check=dict(type='places', group=c['group'], bbox=c['bbox'])) for c in corpus['places']]
+    n = max(len(text), len(reverse), len(places))
+    return [group[i % len(group)] for i in range(n) for group in (text, reverse, places)]
 
 
 # ------------------------------------------------------------------ readiness (on the VM, host loopback, paced)
@@ -1079,7 +1080,7 @@ get('route', services['graph'] + 'directions', dict(locations=[dict(lon=77.592, 
     coverage_snapshot=graph['coverage_snapshot'], profile_gate=graph['profile_gate'], exclude_ferries=True, alternatives=False, routing_scope='country_development'))
 get('search_text', services['search'] + 'search?' + urllib.parse.urlencode(dict(q='Indiranagar', limit='10', lang='en')))
 get('search_reverse', services['search'] + 'reverse?lon=77.6408&lat=12.9784&lang=en')
-get('search_poi', services['search'] + 'pois?' + urllib.parse.urlencode(dict(category='amenity:hospital', lon='77.5946', lat='12.9716', radius_m='1000', limit='10', lang='en')))
+get('search_places', services['search'] + 'places?' + urllib.parse.urlencode(dict(bbox='77.58,12.96,77.61,12.99', groups='health', limit='200', lang='en')))
 del answers['context'], answers['graph']
 sessions, _ = vm.sign_in_all(edge, dict(config, users=[config['users'][0]]), state)
 session = sessions[config['users'][0]]

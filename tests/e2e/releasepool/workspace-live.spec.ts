@@ -2,7 +2,7 @@ import {readFile,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {expect} from '@playwright/test';
 import {test,state,open,color,find,placeStop,route,pins,provenance,searchStatus,directionsStatus} from './workspace-fixture';
-import {chooseStyle,openLevel,openPIN,rebuildMap,searchField,searchFor,typeStop} from '../shell';
+import {chooseStyle,openLevel,openPIN,rebuildMap,searchFor,title,typeStop} from '../shell';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,prefix=process.env.MAPS_POOL_BASE!;
@@ -15,7 +15,7 @@ test('live MVT search and native directions share the workspace pin through recr
   const bootstrap=origin+prefix+'bootstrap';
   await page.route(bootstrap,route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}));
   await page.goto(origin+process.env.MAPS_POOL_UI_BASE+'?lon=77.6&lat=12.97&z=12');
-  await openLevel(page,'results');await expect(searchField(page)).toHaveCount(0);
+  await openLevel(page,'search');await expect(page.getByRole('region',{name:LABEL.locationSearch,exact:true})).toContainText(COPY.search.notYet);
   await page.unroute(bootstrap);
   await page.getByRole('button',{name:'Retry map',exact:true}).click();
   await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
@@ -28,7 +28,7 @@ test('live MVT search and native directions share the workspace pin through recr
  // The independently authored native street style paints roads #b16b29.
  await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
  await find(page,'Meridian Test Cafe','osm:node:101');
- await expect(page.getByLabel('Selected search detail')).toContainText('Meridian Test Cafe');
+ await expect(title(page)).toHaveText('Meridian Test Cafe');
  await page.getByLabel(LABEL.selectedSearchDetail,{exact:true}).getByText(LABEL.aboutThisData,{exact:true}).click();
  await page.getByRole('button',{name:LABEL.loadSourceDetail,exact:true}).click();
  await expect(page.getByLabel('Canonical feature detail')).toContainText('Meridian Test Cafe');
@@ -179,7 +179,7 @@ test('search release skew preserves selected source across actual publication an
  const activeBefore=await request.get(activeURL);expect(activeBefore.status()).toBe(200);
  const active=await activeBefore.json();expect(active.release).toBe(hashes[0]);
  await open(page);await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
- const results=page.locator('[data-level="results"] .search-provenance');
+ const results=page.getByRole('region',{name:LABEL.locationSearch,exact:true}).locator('.search-provenance');
  await searchFor(page,'Earlier Synthetic Cafe');await expect(searchStatus(page)).toHaveText(COPY.search.pick);
  await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();
  await expect(page.getByLabel('Basemap source date')).toHaveText('Basemap source date '+review.review.map_source_time);
@@ -215,7 +215,7 @@ test('search release skew preserves selected source across actual publication an
  let entered!:()=>void,release!:()=>void;const arrived=new Promise<void>(r=>entered=r),resume=new Promise<void>(r=>release=r);
  const detailURL=origin+prefix+'v1/sets/'+hashes[0]+'/search/features/osm:node:2?lang=en';
  await page.route(detailURL,async route=>{entered();await resume;await route.fallback();},{times:1});
- await openLevel(page,'results');
+ await openLevel(page,'search');
  const selection=page.getByRole('button',{name:'Select osm:node:2',exact:true}).click();await arrived;
  const changed=await request.post(origin+'/_fixture/skew?set=s2');
  expect(changed.status()).toBe(200);

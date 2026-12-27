@@ -91,16 +91,14 @@ The human approved a measured smaller candidate at `evidence/acceptance/maps93/2
 
 Final compact result is locally active at8810: `evidence/acceptance/maps93/20261029T102726.387626Z/completion-summary.json`. All source/CI/full12browser and affected4label checks pass with honest scoped reuse; current binary/referenced web assets and all20city/PINsource/livepinHTTPchecks pass. Whole-unit/full-address/geographic/source/Java/deployment/production and all93original Maps procedures remain open. The current decision resolves the compact local candidate only, and starts no additional Nominatim import.
 
-## Nearby places ask for fewer rows (21 December 2026)
+## Places on the map
 
-The release `search/pois` request (its URL comes from `/api/v1/release/v1/context`) used to ask Nominatim for 50 rows whatever the caller wanted. It now asks for half as many rows again as the
-caller's limit (15 for the browser's 10) and asks for 50 only when the short answer does not prove itself. The page returned is the same.
+The release `search/places?bbox=w,s,e,n&groups=a,b&limit=&lang=en` request (its URL comes from `/api/v1/release/v1/context`) lists the places of a
+part of the map. It replaced `search/pois`. The answer is `{release, places:[{id,label,secondary,category,group,point}], total}`, read from the
+memory-mapped suggestions index, not from Nominatim.
 
-- **Why it is safe:** Nominatim 5.3.2 reads a category query in order of distance in degrees (`poi_search.py`), so a short answer is the start of
-  the long one. That order is not the order in metres. The short answer is used only when every unseen place must be further in metres than the
-  last place returned, or than the radius when the page is not full (`unseenBeyond` in `internal/nationalrelease/geocoder.go`).
-- **Measured on staging, one request at a time, 8 rounds, six corpus queries:** 15 rows took 62 to 129 ms at the median, 50 rows 95 to 170 ms. That
-  is 31 to 43 ms less for each query. All six short answers were the start of the long one, gave the same ten places and proved themselves.
-- **When the short answer is not enough** the request costs both queries. None of the six corpus queries needs that.
-- **Not changed:** the 50-row limit itself. A place behind the 50 nearest in degrees is still not seen.
-- **Guards:** `internal/nationalrelease/nearby_test.go`, with planted defects in `internal/nationalrelease/nearby_mutations.json`.
+- **Groups** are those of `internal/suggest/groups.json`; none named means every group.
+- **Bounds:** a box at most 0.25 degrees wide and high (422 `ZOOM_IN`), at most 200 places (400 `INVALID_LIMIT`), its own admission gate
+  (429 `SEARCH_BUSY`). Other refusals: 400 `MALFORMED_REQUEST` or `UNKNOWN_GROUP`, 503 `PLACES_UNAVAILABLE`.
+- **Checks:** `scripts/deploy/national_services_check.py` (`search_places`, `suggest_mistyped`, `home_places`) with the boxes of
+  `config/deploy/national-search-corpus.json`.

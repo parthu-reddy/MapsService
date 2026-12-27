@@ -8,7 +8,7 @@ const {HIGHLIGHT,selectionOf}=await import('../../apps/web/src/map/selection.ts'
 const {applyFilters}=await import('../../apps/web/src/map/filters.ts');
 const {DEFAULT_FILTERS}=await import('../../apps/web/src/map/model.ts');
 const {shareReason}=await import('../../apps/web/src/map/camera.ts');
-const {boundsOf,uncover,uncovered}=await import('../../apps/web/src/map/uncover.ts');
+const {uncovered}=await import('../../apps/web/src/map/camera.ts'),{boundsOf,uncover}=await import('../../apps/web/src/map/uncover.ts');
 
 test('a point feature carries its own position, a line or an area none',()=>{
   const properties={feature_ref:'osm:node:2',osm_type:'node',osm_id:'2'};

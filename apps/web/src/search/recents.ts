@@ -1,6 +1,6 @@
 import {publicPlaceID} from '../map/model';
 import {readings} from './readings';
-export type Recent={text:string;place?:{id:string;label:string;secondary:string}};
+export type Recent={text:string;place?:{id:string;label:string;secondary:string;kind?:{category:string;group:string}}};
 const STORED='maps.recent-searches.v1',LIMIT=20;
 const collapse=(s:string)=>s.trim().replace(/\s+/g,' ');
 // Without the second test a label cut inside a surrogate pair would leave half a character.
@@ -12,9 +12,9 @@ function kept(entry:unknown):Recent|null{
  const words=collapse(text);
  if(!words||new TextEncoder().encode(words).length>128||/^(lonlat|latlon):/i.test(words)||readings(words).length)return null;
  if(place===undefined)return {text:words};
- const {id,label,secondary}=(place??{}) as {id?:unknown;label?:unknown;secondary?:unknown};
+ const {id,label,secondary,kind}=(place??{}) as {id?:unknown;label?:unknown;secondary?:unknown;kind?:unknown},{category,group}=(kind??{}) as {category?:unknown;group?:unknown};
  if(!publicPlaceID(id)||typeof label!=='string'||typeof secondary!=='string')return null;
- return {text:words,place:{id,label:cut(label),secondary:cut(secondary)}};
+ return {text:words,place:{id,label:cut(label),secondary:cut(secondary),...(typeof category==='string'&&typeof group==='string'?{kind:{category:cut(category),group:cut(group)}}:{})}};
 }
 const same=(a:Recent,b:Recent)=>a.text.toLowerCase()===b.text.toLowerCase()||!!a.place&&a.place.id===b.place?.id;
 

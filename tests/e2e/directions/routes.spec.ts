@@ -1,7 +1,7 @@
 import {test as base,expect,type BrowserContext,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
-import {chooseStyle,freeCentre,markedPixels,openLevel,pixels,raise,rebuildMap,stopField,title,typeStop} from '../shell';
+import {chooseStyle,freeCentre,goHome,markedPixels,openLevel,pixels,raise,rebuildMap,stopField,title,typeStop} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const test=base.extend<{audit:{responses:{url:string;body:any}[];pending:Promise<unknown>[]}}>({audit:[async({page,context,browser},use,info)=>{
  const pending:Promise<unknown>[]=[],responses:{url:string;body:any}[]=[],errors:string[]=[],network:unknown[]=[],console:unknown[]=[];
@@ -112,10 +112,14 @@ test('strict input truck controls modes limits and static estimate remain explic
  for(let i=0;i<14;i++){await page.getByRole('button',{name:'Add stop',exact:true}).click({noWaitAfter:true});await expect(page.getByRole('list',{name:'Ordered stops'}).getByRole('listitem')).toHaveCount(i+3);}expect(page.url()).toBe(url);await expect(page.getByRole('button',{name:'Add stop',exact:true})).toBeDisabled();await expect(page.getByRole('list',{name:'Ordered stops'}).getByRole('listitem')).toHaveCount(16);
 });
 test('map picking edits the intended stop and bicycle dismount is explicitly narrated',async({page,audit})=>{
- await open(page);await openLevel(page,'home');await page.getByLabel('Longitude',{exact:true}).fill('77.592');await page.getByLabel('Latitude',{exact:true}).fill('12.97');await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await expect(page.getByRole('status',{name:'Map status'})).toContainText('map ready.');
- for(const [name,edited,other] of [['Directions from here',1,2],['Directions to here',2,1]] as const){
-  await openLevel(page,'directions');await page.getByRole('button',{name:LABEL.clearRoute,exact:true}).click();await openLevel(page,'home');const centre=await freeCentre(page);await page.mouse.click(centre.x,centre.y,{button:'right'});await expect(title(page)).toHaveText("What's here");await raise(page);
-  await page.getByRole('button',{name,exact:true}).click();await openLevel(page,'directions');await expect(stopField(page,edited)).toHaveValue(LABEL.droppedPin);await expect(stopField(page,other)).toHaveValue('');
+ // This fixture has no search service, so the visitor's way to an exact point is a link to it.
+ await page.goto(url+'?lon=77.592&lat=12.97');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
+ // A dropped pin offers the way to it; swapping the stops makes the picked point the start.
+ for(const [swap,edited,other] of [[true,1,2],[false,2,1]] as const){
+  await openLevel(page,'directions');await page.getByRole('button',{name:LABEL.clearRoute,exact:true}).click();await goHome(page);const centre=await freeCentre(page);await page.mouse.click(centre.x,centre.y,{button:'right'});await expect(title(page)).toHaveText("What's here");await raise(page);
+  await page.getByRole('button',{name:LABEL.directionsToHere,exact:true}).click();await openLevel(page,'directions');await expect(stopField(page,2)).toHaveValue(LABEL.droppedPin);
+  if(swap)await page.getByRole('button',{name:LABEL.swapStartAndDestination,exact:true}).click();
+  await expect(stopField(page,edited)).toHaveValue(LABEL.droppedPin);await expect(stopField(page,other)).toHaveValue('');
  }
  // Dismount locations come from the independently authored W04 source corpus.
  const response=await contextCorpus(page);await fill(page,response);await openLevel(page,'directions');await panel(page).getByRole('radio',{name:LABEL.bike,exact:true}).check();await calculate(page);expect((await latest(page,audit)).routes[0].maneuver_modes.flat().some((m:{travel_mode:string})=>m.travel_mode==='pedestrian')).toBe(true);await openSteps(page);await expect(instructions(page)).toContainText('Dismount and walk your bicycle.');

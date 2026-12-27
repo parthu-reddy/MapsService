@@ -1,6 +1,6 @@
 // What the P14 profile tests of the one generator (scripts/performance/mixed-public-load.mjs) share: the fake edge,
 // which replays answers recorded live from staging (tests/performance/fixtures/p14-live-answers.json, written by
-// p14_oracle.py --record-answers), a generator configuration against it, the cycle and the lag setting. Not a test file.
+// p14_oracle.py --record-answers; search_places is constructed from the contract until the next recording), a generator configuration against it, the cycle and the lag setting. Not a test file.
 import https from 'node:https';
 import {createHash,randomUUID} from 'node:crypto';
 import {execFile} from 'node:child_process';
@@ -40,7 +40,7 @@ export function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Obje
 // keeps the first area update and answers it 503; commitThenStall keeps it and sends its 200 headers but never the body.
 function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,commitThenStall=false,busyGets=[]}={}){
  const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0,refuseTiles:0};
- for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
+ for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_places'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
  function json(res,status,value,headers={}){res.writeHead(status,{'Content-Type':'application/json',...headers});res.end(JSON.stringify(value));}
@@ -67,7 +67,7 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
     if(name==='route'){const r=v.routes[0],l=r.legs[0];r.distance_m+=25;l.distance_m+=25;l.maneuvers[0].distance_m+=25;} // a consistent route, 25 m longer than the captured one
     if(name==='search_text')v.features=v.features.slice(1);                                                   // the expected place is missing
     if(name==='search_reverse')v.release={...v.release,production_admitted:true};
-    if(name==='search_poi')v.features=v.features.filter(f=>f.id!=='osm:way:38750705');
+    if(name==='search_places')v.places[0]={...v.places[0],group:'food'};                                      // a valid page holding a place of another group
     raw=Buffer.from(JSON.stringify(v));}
    res.writeHead(200,{'Content-Type':'application/json','X-Maps-Release':release});res.end(raw);return;
   }
@@ -123,7 +123,7 @@ export async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody
   route:[{endpoint:'route_short',method:'POST',path:P.route.path,body:P.route.request,check:{type:'directions',distance_m:P.route.body.routes[0].distance_m}}],
   search:[{endpoint:'search_text',method:'GET',path:P.search_text.path,check:{type:'search',expect_id:P.search_text.body.features[0].id}},
           {endpoint:'search_reverse',method:'GET',path:P.search_reverse.path,check:{type:'search',expect_id:null}},
-          {endpoint:'search_poi',method:'GET',path:P.search_poi.path,check:{type:'search',expect_id:'osm:way:38750705'}}]};
+          {endpoint:'search_places',method:'GET',path:P.search_places.path,check:{type:'places',group:'health',bbox:[77.58,12.96,77.61,12.99]}}]};
  const config={profile:'p14-t005',origin:ORIGIN+'/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},stage:'owned-test',runId:'owned-test',seconds:1,
   rps:220,actors:25,maxInFlight:IN_FLIGHT,timeoutMs:5000,maxLagMs:HOST_PAUSE_MS,cycle:cycle(),cases,release:P.postal_code.release,tileRelease,users:USERS,sessionsFile};
  if(smoke){

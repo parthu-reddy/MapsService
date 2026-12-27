@@ -1,5 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {openLevel,searchField} from '../shell';
 
 // Only HTTP fault responses are substituted in the explicitly labelled fault
 // cases. Recovery and normal availability use the real owned Go edge process.
@@ -41,15 +42,14 @@ for(const target of origins)test.describe('base '+target.base,()=>{
     expect(Object.values(data.features).every((f:any)=>f.available===false)).toBe(true);
     await expect(mapStatus(page)).toHaveText(unavailable);
     // The shell stands, and nothing on it pretends to work.
-    await expect(page.getByRole('region',{name:'Map panel'})).toBeVisible();await expect(page.getByRole('button',{name:'Search places or PIN codes',exact:true})).toBeVisible();
+    await expect(searchField(page)).toBeVisible();
     await expect(page.getByRole('button',{name:'Directions',exact:true})).toBeDisabled();
-    for(const name of ['Locate me','Tilt map'])await expect(page.getByRole('button',{name,exact:true})).toBeDisabled();
+    await expect(page.getByRole('button',{name:'Locate me',exact:true})).toBeDisabled();
     await expect(page.locator('canvas')).toHaveCount(0);
     // Exercise each engine's keyboard command for including links in tab order.
     const tab=browserName==='webkit'?'Alt+Tab':'Tab';
     await page.keyboard.press(tab);await expect(page.getByRole('link',{name:'Skip to map'})).toBeFocused();
     await page.keyboard.press(tab);await expect(page.getByRole('link',{name:'Skip to search'})).toBeFocused();
-    await page.keyboard.press(tab);await expect(page.getByRole('link',{name:'Skip to panel'})).toBeFocused();
     await page.keyboard.press(tab);await expect(page.getByRole('link',{name:'labouffe Maps home'})).toBeFocused();
     const retry=retryButton(page);await retry.focus();
     const next=page.waitForResponse(bootstrap);await page.keyboard.press('Enter');expect((await next).status()).toBe(404);
@@ -60,6 +60,7 @@ for(const target of origins)test.describe('base '+target.base,()=>{
     expect(toast.x+toast.width<=controls.x||controls.x+controls.width<=toast.x||toast.y+toast.height<=controls.y||controls.y+controls.height<=toast.y,'toast on controls').toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.screenshot({path:test.info().outputPath('unavailable.png')});
+    await openLevel(page,'layers');await expect(page.getByRole('switch',{name:'Tilted view',exact:true})).toBeDisabled();
   });
   test('in-flight request shows loading and disables duplicate retry',async({page})=>{
     const held:(()=>void)[]=[];

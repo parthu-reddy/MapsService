@@ -2,6 +2,17 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## The places in view take the path of the national `pois` — 27 December 2026
+
+The page now asks for the places in the part of the map on screen: `GET /api/v1/release/v1/sets/{set}/search/places?bbox=…&groups=…`.
+The national `search/pois` is deleted, so the gateway closes its path in the same change.
+
+- Code: `MapsRoutes`, commit `d3a80b7` on `codex/maps-production-integration`. **Local only: not pushed, no pull request yet, not pinned in
+  `deploy/java-integration.json`.** The policy stays `release-search`: anonymous `GET` and the ordinary budget of each client.
+- Order: the gateway must admit `places` before or together with the page. With the old gateway the map keeps its own icons, and a category finds nothing.
+- The regional service's `/api/v1/pois` is another route and is unchanged.
+- Tested: `MapsGatewayConfigurationTest` (failed before the change), `MapsGatewayFilterTest`, `MapsStandaloneProfileTest`: 20, 37 and 17 pass.
+
 ## Directions on the release set get their own budget for each client — 26 December 2026
 
 Automatic rerouting asks for routes without a press, so the gateway now counts directions on the release set by themselves.

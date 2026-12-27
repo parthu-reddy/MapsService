@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(s.startsWith('.')&&!/\.[a-z]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const at=name=>import('../../apps/web/src/map/'+name+'.ts');
-const {cameraIsPublic,coordinateMessage,viewOf}=await at('camera');
+const {cameraIsPublic,viewOf}=await at('camera');
 const {firstSelection,restoredSelection,visibleSelections}=await at('selection');
 const {dropGesture,droppedPin}=await at('gestures');
 const {outsideCoverage}=await at('location');
@@ -23,10 +23,6 @@ test('each private state alone stops the camera from being remembered or shared'
   const open={privateFocus:false,sensitiveLocation:false,locating:false};
   assert.equal(cameraIsPublic(open),true);
   for(const key of Object.keys(open))assert.equal(cameraIsPublic({...open,[key]:true}),false,key);
-});
-test('a latitude beyond the map is kept and said',()=>{
-  for(const lat of [85.06,-89])assert.match(coordinateMessage(lat),/Mercator/);
-  for(const lat of [85.05,0])assert.match(coordinateMessage(lat),/without rounding/);
 });
 test('a press selects the topmost feature with a public identity',()=>{
   const anonymous={sourceLayer:'water',properties:{class:'lake'}},forged={sourceLayer:'pois',properties:{feature_ref:'osm:node:7',osm_type:'node',osm_id:'8'}};
@@ -111,13 +107,13 @@ test('filters narrow the style\'s own, never replace them, and can be undone',()
   const filters=new Map([['road',own]]),visibility={},originals=new Map();
   const map={getStyle:()=>({layers}),getFilter:id=>filters.get(id),getLayer:id=>layers.find(l=>l.id===id),setFilter:(id,f)=>filters.set(id,f),setLayoutProperty:(id,name,value)=>{visibility[id]=value;}};
   const apply=(f,state='')=>applyFilters(map,{...DEFAULT_FILTERS,...f},state,originals);
-  apply({highways:['primary'],pois:false},'osm:relation:5');
+  apply({highways:['primary']},'osm:relation:5');
   assert.deepEqual(filters.get('road'),['all',own,['in',['get','class'],['literal',['primary']]]]);
   assert.deepEqual(filters.get('state'),['any',['!',stateBoundary],['==',['get','feature_ref'],'osm:relation:5']]);
-  assert.deepEqual(visibility,{road:'visible',pois:'none'});
+  assert.deepEqual(visibility,{road:'visible'});
   apply({highways:['path'],roads:false},'hidden');
   assert.deepEqual(filters.get('road'),['all',own,['in',['get','class'],['literal',['path']]]]);
-  assert.deepEqual(filters.get('state'),['!',stateBoundary]);assert.deepEqual(visibility,{road:'none',pois:'visible'});
+  assert.deepEqual(filters.get('state'),['!',stateBoundary]);assert.deepEqual(visibility,{road:'none'});
   apply({});assert.equal(filters.get('state'),undefined);
 });
 test('states are listed by name, and the chosen one stays after the map has left it',()=>{

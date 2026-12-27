@@ -37,7 +37,7 @@ RESUMED = [dict(detail=None, error_kind='RemoteError', stage='rated')]
 # D24: each endpoint → the workloads.v1.json latency target it is judged against. Endpoints absent here have no adopted
 # latency target (D25); they are still recorded with their percentiles and classes.
 TARGET_OF = dict(map='dynamic_public_mvt', postal_neighbours='postal_neighbours', route_short='short_route', route_long='long_route',
-                 search_text='forward_geocode', search_poi='forward_geocode', search_reverse='reverse_geocode',
+                 search_text='forward_geocode', search_places='forward_geocode', search_reverse='reverse_geocode',
                  **{e: 'area_metadata' for e in ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create')})
 # D24: targets defined at a boundary this path does not have.
 NOT_MEASURED = dict(immutable_tile_hit='defined at the local/edge boundary for a warmed immutable tile; staging has no edge '
@@ -156,7 +156,7 @@ def context_for(report):
               for n in names if ready[n]['status'] == 200]
     corpus = load('config/deploy/national-search-corpus.json')
     groups = ([('search_text', (c['lon'], c['lat'])) for c in corpus['addresses']], [('search_reverse', (c['lon'], c['lat'])) for c in corpus['addresses']],
-              [('search_poi', (c['lon'], c['lat'])) for c in corpus['pois']])
+              [('search_places', (c['lon'], c['lat'])) for c in corpus['places']])
     n = max(len(g) for g in groups)
     search = [g[i % len(g)] for i in range(n) for g in groups]  # p14_oracle.search_cases' interleave
     if [e for e, _ in search] != [c['endpoint'] for c in p14_oracle.search_cases('/s/')]:
@@ -429,8 +429,8 @@ def main(run, *flags):
         f'assertions pass and re-derive from raw rows. {derived["offers"]} offers after a 30 s warm-up, all correct, no 4xx/429/5xx/'
         f'timeouts, {derived["actors"]} actors, tiles from {derived["geography"]["observed"]["tile_cities"]} cities, postal from all '
         f'{derived["geography"]["observed"]["postal_circles"]} circles. p95/p99 ms: map {e["map"]["p95_ms"]:.1f}/{e["map"]["p99_ms"]:.1f}, '
-        f'route_short {e["route_short"]["p95_ms"]:.1f}/{e["route_short"]["p99_ms"]:.1f}, search_poi {e["search_poi"]["p95_ms"]:.1f}/'
-        f'{e["search_poi"]["p99_ms"]:.1f}. Budgets met: dynamic_public_mvt, postal_neighbours, area_metadata, short_route, '
+        f'route_short {e["route_short"]["p95_ms"]:.1f}/{e["route_short"]["p99_ms"]:.1f}, search_places {e["search_places"]["p95_ms"]:.1f}/'
+        f'{e["search_places"]["p99_ms"]:.1f}. Budgets met: dynamic_public_mvt, postal_neighbours, area_metadata, short_route, '
         'forward_geocode, reverse_geocode, dynamic 5xx/timeout fraction; immutable_tile_hit not measured (no edge cache). '
         'One 4-CPU VM; capacity_rated and production_ready false.'))
     ledger['current_passed'] += 1

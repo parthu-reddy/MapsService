@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
-const {checkCountryPostcodeObservation,checkSearchPage,checkSuggestPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText,telephone}=await import('../../apps/web/src/map/discovery.ts');
+const {checkSearchPage,featureEndpoint,sameFeature,telephone}=await import('../../apps/web/src/map/discovery.ts');
+const {checkCountryPostcodeObservation,checkSuggestPage,coordinateEndpoint,searchText}=await import('../../apps/web/src/map/asked.ts');
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
 const feature={id:'osm:node:9007199254740993',osm_type:'node',osm_id:'9007199254740993',name:'<img onerror=alert(1)>',label:{text:'Second place',language:'en',basis:'source_name'},category:null,address:{street:'Literal text'},geometry:{type:'Point',coordinates:[77.602,12.97]},geometry_status:'available',supported_coverage:true};
 const page=()=>({release:structuredClone(release),features:[structuredClone(feature)],next_cursor:null,exhaustive:false,interpretation:{confidence:'unassessed',address_verified:false,ambiguity:'not_resolved',coverage_rule:'full_canonical_geometry'}});
@@ -18,7 +19,7 @@ test('an Overture place is a point named by its UUID, with no OpenStreetMap iden
  const id='overture:0000049d-5431-44b2-8711-a2a83cd4d597',{osm_type,osm_id,...rest}=structuredClone(feature),place={...rest,id};
  const p=checkSearchPage({...page(),features:[structuredClone(feature),{...place,match:'near'}]});assert.equal(featureEndpoint(p.features[1],p.release).id,id);
  for(const bad of [{...place,osm_type,osm_id},{...place,id:id.toUpperCase()},{...place,id:id+'0'},{...place,id:'overture:1'},{...rest,id:'osm:node:9007199254740993'},{...place,match:'exact'}])assert.throws(()=>checkSearchPage({...page(),features:[bad]}),/changed while loading/);
- const suggestion={kind:'place',id,label:'Shop',secondary:'Bengaluru',category:'overture:ice_cream',point:[77.6,12.9],match:'near'};
+ const suggestion={kind:'place',id,label:'Shop',secondary:'Bengaluru',category:'overture:ice_cream',group:'food',point:[77.6,12.9],match:'near'};
  assert.equal(checkSuggestPage({release,suggestions:[suggestion],exhaustive:false}).suggestions[0].id,id);
  assert.throws(()=>checkSuggestPage({release,suggestions:[{...suggestion,id:'overture:1'}],exhaustive:false}));
 });
@@ -85,9 +86,9 @@ test('place details are accepted only as the seven checked OpenStreetMap facts',
 test('a telephone link carries only the plus sign and digits',()=>{
  assert.equal(telephone('+91 (80) 2345-67.89'),'tel:+918023456789');assert.equal(telephone('080-2345 6789'),'tel:08023456789');
 });
-const item={kind:'place',id:'osm:node:7',label:'<b>Indiranagar</b>',secondary:'Bengaluru, Karnataka',category:'place:suburb',point:[77.64,12.97],match:'exact'};
-const pin={kind:'pin_code',id:'pin:560001',label:'560001',secondary:'PIN code',category:'',point:[77.6,12.98],match:'exact'};
-const typed={kind:'coordinate',id:'lonlat:77.5,-12.5',label:'-12.5, 77.5',secondary:'',category:'',point:[77.5,-12.5],match:'exact'};
+const item={kind:'place',id:'osm:node:7',label:'<b>Indiranagar</b>',secondary:'Bengaluru, Karnataka',category:'place:suburb',group:'other',point:[77.64,12.97],match:'exact'};
+const pin={kind:'pin_code',id:'pin:560001',label:'560001',secondary:'PIN code',category:'',group:'other',point:[77.6,12.98],match:'exact'};
+const typed={kind:'coordinate',id:'lonlat:77.5,-12.5',label:'-12.5, 77.5',secondary:'',category:'',group:'other',point:[77.5,-12.5],match:'exact'};
 const suggestions=(...items)=>({release:structuredClone(release),suggestions:structuredClone(items.length?items:[item,pin,typed]),exhaustive:false});
 test('a suggest page is accepted only with the search release, known kinds and their own identities',()=>{
  assert.equal(checkSuggestPage(suggestions()).suggestions.length,3);

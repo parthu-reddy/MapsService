@@ -6,6 +6,7 @@ registerHooks({
  load(url,c,next){const r=next(url,c);if(url.includes('/apps/web/src/')&&r.source)r.source=String(r.source).replaceAll('import.meta.env.BASE_URL',"'/'").replaceAll('import.meta.env.VITE_MAPS_AUTH_MODE',"'java'");return r;},
 });
 const api=await import('../../apps/web/src/places/api.ts');
+const requests=await import('../../apps/web/src/places/requests.ts');
 const {PlacesStore,findSaved}=await import('../../apps/web/src/places/store.ts');
 
 const csrf='c'.repeat(43),AT='2026-12-23T10:00:00.000000Z';
@@ -41,7 +42,7 @@ test('each operation sends exactly its headers, body and cache rules',async()=>{
   [api.replaceWrite(old,input),'PUT','/'+old.id,`"place:${old.id}:3"`,input],
   [api.archiveWrite(old),'POST',`/${old.id}/archive`,`"place:${old.id}:3"`,{}],
   [api.archiveWrite(old,'restore'),'POST',`/${old.id}/restore`,`"place:${old.id}:3"`,{}]]){
-  calls.length=0;queue.push(answer(receipt(1)));await api.writePlace(write,csrf,new AbortController().signal);
+  calls.length=0;queue.push(answer(receipt(1)));await requests.writePlace(write,csrf,new AbortController().signal);
   const [sent]=calls;
   assert.equal(sent.url,'/api/v1/places'+path);assert.equal(sent.method,method);assert.deepEqual(JSON.parse(sent.body),body);
   assert.deepEqual([sent.credentials,sent.cache,sent.redirect],['same-origin','no-store','error']);
@@ -49,29 +50,30 @@ test('each operation sends exactly its headers, body and cache rules',async()=>{
   assert.deepEqual(sent.headers,{Accept:'application/json','Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':write.key,...(match?{'If-Match':match}:{})});
  }
  calls.length=0;queue.push(page([place(1)],uuid(1)),page([place(2)]));
- assert.equal((await api.listPlaces(new AbortController().signal)).length,2);
+ assert.equal((await requests.listPlaces(new AbortController().signal)).length,2);
  assert.deepEqual(calls.map(c=>[c.url,c.method,c.headers]),[['/api/v1/places?limit=50','GET',{Accept:'application/json'}],[`/api/v1/places?limit=50&after=${uuid(1)}`,'GET',{Accept:'application/json'}]]);
 });
 test('a list is at most ten pages and refuses repeats',async()=>{
  const signal=new AbortController().signal;
  for(let n=1;n<=10;n++)queue.push(page([place(n)],uuid(n)));
- assert.equal((await api.listPlaces(signal)).length,10);assert.equal(queue.length,0);assert.equal(calls.length,10);
- queue.push(page([place(1)],uuid(1)),page([place(1)]));await assert.rejects(api.listPlaces(signal),/INVALID_RESPONSE/);
- queue.push(page([place(2)],uuid(2)),page([place(3)],uuid(2)));await assert.rejects(api.listPlaces(signal),/INVALID_RESPONSE/);
+ assert.equal((await requests.listPlaces(signal)).length,10);assert.equal(queue.length,0);assert.equal(calls.length,10);
+ queue.push(page([place(1)],uuid(1)),page([place(1)]));await assert.rejects(requests.listPlaces(signal),/INVALID_RESPONSE/);
+ queue.push(page([place(2)],uuid(2)),page([place(3)],uuid(2)));await assert.rejects(requests.listPlaces(signal),/INVALID_RESPONSE/);
 });
 test('answers outside the contract are refused',async()=>{
  const bad=[{extra:1},{id:'x'},{revision:0},{revision:1.5},{kind:'shop'},{label:''},{label:'é'.repeat(33)},{label:'a\nb'},{point:[181,0]},{point:[0,91]},{point:[1]},{point:['1','2']},{feature_ref:'osm:node:0'},{feature_ref:null},{created_at:'2026-12-23'},{updated_at:undefined}];
- for(const change of bad)assert.throws(()=>api.checkPlace(JSON.parse(JSON.stringify({...place(1),...change}))),/INVALID_RESPONSE/,JSON.stringify(change));
- assert.throws(()=>api.checkPage({items:[],total:0}));assert.throws(()=>api.checkPage({items:Array.from({length:51},(_,n)=>place(n))}));
- assert.throws(()=>api.checkReceipt({...receipt(1),label:'x'}));
- for(const cache of ['public, no-store','private','no-store',''])await assert.rejects((queue.push(answer({items:[]},200,cache)),api.listPlaces(new AbortController().signal)),/INVALID_RESPONSE/,cache);
- queue.push(answer({items:[],padding:'x'.repeat(70000)}));await assert.rejects(api.listPlaces(new AbortController().signal),/UNREACHABLE/);
+ for(const change of bad)assert.throws(()=>requests.checkPlace(JSON.parse(JSON.stringify({...place(1),...change}))),/INVALID_RESPONSE/,JSON.stringify(change));
+ assert.throws(()=>requests.checkPage({items:[],total:0}));assert.throws(()=>requests.checkPage({items:Array.from({length:51},(_,n)=>place(n))}));
+ assert.throws(()=>requests.checkReceipt({...receipt(1),label:'x'}));
+ for(const cache of ['public, no-store','private','no-store',''])await assert.rejects((queue.push(answer({items:[]},200,cache)),requests.listPlaces(new AbortController().signal)),/INVALID_RESPONSE/,cache);
+ queue.push(answer({items:[],padding:'x'.repeat(70000)}));await assert.rejects(requests.listPlaces(new AbortController().signal),/UNREACHABLE/);
 });
 test('an answer after a clear, or for another account, is dropped',async()=>{
  for(const between of [(store)=>store.clear('inactive'),(store,port)=>{port.session={authenticated:true,subject:'two'};}])for(const use of ['load','validate']){
   const port=fake(),store=new PlacesStore(port);let release;
   queue.push(()=>new Promise(done=>release=done));
   const running=use==='load'?store.load():store.validate(new AbortController().signal);
+  while(!release)await new Promise(setImmediate);
   between(store,port);release(page([place(1)]));await running;
   assert.equal(store.getSnapshot().places.length,0,use);
  }
@@ -149,7 +151,7 @@ test('labels are cut to 64 bytes between characters',()=>{
  assert.equal(api.cutLabel('a'+'ಕ'.repeat(30)),'a'+'ಕ'.repeat(21));
  assert.equal(api.cutLabel('a'.repeat(63)+'😀'),'a'.repeat(63));
  assert.equal(api.cutLabel(' \n\ud800 '),'Saved place');
- assert.ok(api.checkPlace(place(1,{label:api.cutLabel('😀'.repeat(20))})));
+ assert.ok(requests.checkPlace(place(1,{label:api.cutLabel('😀'.repeat(20))})));
  assert.equal('feature_ref' in api.placeInput('starred','x',[1,2],'pin:560001'),false);
  assert.throws(()=>api.placeInput('starred','x',[200,2]));
 });
@@ -165,4 +167,12 @@ test('logs carry fixed fields and nothing private',async()=>{
  queue.push(answer({items:[place(3,{extra:'Secret'})]}));await store.validate(new AbortController().signal);
  assert.equal(logs.length,2);
  for(const line of logs){assert.deepEqual(Object.keys(JSON.parse(line)).sort(),['elapsed_ms','error_kind','operation','run_id','stage']);assert.doesNotMatch(line,/Secret|77\.|13\.45|osm:|private server text/);}
+});
+
+test('a sign-out before the request code has arrived sends nothing',async()=>{
+ const port=fake(),store=await loaded([],port),signals=[];
+ globalThis.fetch=async(url,init)=>{signals.push(init.signal.aborted);throw init.signal.reason;};
+ const saving=store.save({kind:'starred',label:'Secret label',point:[77.1,12.5]},'x');
+ port.session={authenticated:false};store.clear('logout');await saving;
+ assert.deepEqual(signals.filter(aborted=>!aborted),[]);assert.deepEqual(store.getSnapshot().places,[]);
 });

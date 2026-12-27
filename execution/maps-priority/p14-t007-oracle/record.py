@@ -59,7 +59,7 @@ SESSION_GAP_S = 180
 WRITE_LIMIT_PER_MINUTE = 40
 # ---- errors and latency (S12): workloads.v1.json targets as D24/D25 map them, judged over the full window and each hour
 TARGET_OF = dict(map='dynamic_public_mvt', postal_neighbours='postal_neighbours', route_short='short_route', route_long='long_route',
-                 search_text='forward_geocode', search_poi='forward_geocode', search_reverse='reverse_geocode',
+                 search_text='forward_geocode', search_places='forward_geocode', search_reverse='reverse_geocode',
                  **{e: 'area_metadata' for e in ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create')})
 NOT_MEASURED = ('immutable_tile_hit',)
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005  # unanswered (5xx, timeout, transport, other) per population, full window and each hour

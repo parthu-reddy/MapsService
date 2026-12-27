@@ -91,7 +91,7 @@ class Workload(unittest.TestCase):
         self.assertEqual(sorted({z for z, _, _ in oracle.tile_requests()}), [10, 11, 12, 13, 14])
         self.assertEqual(oracle.tile_xy(77.5946, 12.9716, 14), (11723, 7596))
         search = oracle.search_cases('/s/')
-        self.assertEqual([c['endpoint'] for c in search[:3]], ['search_text', 'search_reverse', 'search_poi'])
+        self.assertEqual([c['endpoint'] for c in search[:3]], ['search_text', 'search_reverse', 'search_places'])
         self.assertEqual(len(search), 3 * 20)
 
     def test_cases_take_fixed_answers_from_readiness_and_refuse_an_unusable_capture(self):
@@ -407,7 +407,7 @@ def passing():
     endpoints = {name: dict(offered=10, completed=10, correct=10, failed=0, unsent=0, measured=8, p50_ms=1.0, p95_ms=2.0, p99_ms=3.0, max_ms=4.0,
                             classes={'2xx': 10}, refusals={})
                  for name in ('map', 'postal_code', 'postal_neighbours', 'postal_point', 'route_short', 'route_long', 'search_text', 'search_reverse',
-                              'search_poi') + oracle.SIGNED_ENDPOINTS}
+                              'search_places') + oracle.SIGNED_ENDPOINTS}
     total = 150 + oracle.PLACEMENT['warmup_seconds']
     kinds = oracle.expected_kinds(T005, total)
     stage = dict(status='passed', offered=sum(kinds.values()), completed=sum(kinds.values()), failed=0, unsent=0, kinds=kinds, endpoints=endpoints,
@@ -430,7 +430,7 @@ class Evaluate(unittest.TestCase):
             'all_offered_work_correct': lambda r: r[1].update(unsent=1),
             'mix_offered_as_declared': lambda r: r[1]['kinds'].update(relation=r[1]['kinds']['relation'] - 1),
             'every_endpoint_answered_correctly': lambda r: r[1]['endpoints'].pop('relation'),
-            'per_endpoint_statistics': lambda r: r[1]['endpoints']['search_poi'].update(p99_ms=None),
+            'per_endpoint_statistics': lambda r: r[1]['endpoints']['search_places'].update(p99_ms=None),
             'actors': lambda r: r[1].update(logical_actors=24),
             'setup_correct': lambda r: r[1].update(setup=[dict(correct=True)] * 23 + [dict(correct=False)]),
             'per_user_write_rate_within_quota': lambda r: r[2].extend([dict(kind='relation', user=481)] * 3000),
@@ -733,8 +733,8 @@ class RecordedAnswers(unittest.TestCase):
     def test_the_fixture_holds_only_good_answers_and_an_error_answer_is_refused(self):
         public = json.loads(oracle.FIXTURE.read_text())['public']
         self.assertEqual(oracle.refused_answers(public), {})
-        public['search_poi'] = dict(public['search_poi'], status=504, body=dict(code='UPSTREAM_TIMEOUT'))
-        self.assertEqual(oracle.refused_answers(public), {'search_poi': 504})
+        public['search_places'] = dict(public['search_places'], status=504, body=dict(code='UPSTREAM_TIMEOUT'))
+        self.assertEqual(oracle.refused_answers(public), {'search_places': 504})
 
 
 if __name__ == '__main__':

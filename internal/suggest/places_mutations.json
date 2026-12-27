@@ -1,0 +1,155 @@
+[
+ {
+  "name": "edge-cell-unchecked",
+  "file": "internal/suggest/places.go",
+  "old": "if y > y0 && y < y1 && column > x0 && column < x1 {",
+  "new": "if y >= y0 && y <= y1 && column >= x0 && column <= x1 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestInViewAgainstEveryPlace"
+  ],
+  "expect": "groups"
+ },
+ {
+  "name": "last-row-of-cells-lost",
+  "file": "internal/suggest/places.go",
+  "old": "for y := y0; y <= y1; y++ {",
+  "new": "for y := y0; y < max(y1, y0+1); y++ {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestInViewAgainstEveryPlace"
+  ],
+  "expect": "groups"
+ },
+ {
+  "name": "cell-order-instead-of-rank",
+  "file": "internal/suggest/places.go",
+  "old": "\tslices.Sort(found)\n\treturn found",
+  "new": "\treturn found",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestInViewAgainstEveryPlace"
+  ],
+  "expect": "groups"
+ },
+ {
+  "name": "groups-ignored",
+  "file": "internal/suggest/places.go",
+  "old": "if mask&(1<<(key(i)%keyGroups)) == 0 {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestInViewAgainstEveryPlace"
+  ],
+  "expect": "groups"
+ },
+ {
+  "name": "repeated-home-kept",
+  "file": "internal/suggest/places.go",
+  "old": "if r.shown == homeGroup {",
+  "new": "if false && r.shown == homeGroup {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestInView$"
+  ],
+  "expect": "a home mapped twice counts once"
+ },
+ {
+  "name": "kind-without-a-group",
+  "file": "internal/suggest/groups.json",
+  "old": "    \"amenity:cafe\",\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestKindsHaveAGroup"
+  ],
+  "expect": "amenity:cafe"
+ },
+ {
+  "name": "wide-box-answered",
+  "file": "internal/nationalrelease/suggest.go",
+  "old": "if box.TooWide() {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestPlacesInView"
+  ],
+  "expect": "ZOOM_IN"
+ },
+ {
+  "name": "map-shares-the-typing-gate",
+  "file": "internal/nationalrelease/suggest.go",
+  "old": "\"places\", s.placesGate,",
+  "new": "\"places\", s.suggestGate,",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestPlacesInView"
+  ],
+  "expect": "typing gates stopped the map"
+ },
+ {
+  "name": "box-in-the-log",
+  "file": "internal/nationalrelease/suggest.go",
+  "old": "fields := []any{\"operation\", operation,",
+  "new": "fields := []any{\"query\", r.URL.RawQuery, \"operation\", operation,",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestPlacesInView"
+  ],
+  "expect": "a box or a name was logged"
+ }
+]

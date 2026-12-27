@@ -147,7 +147,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if s.index, err = openSuggest(ctx, c.Suggest, graph.SourceSHA); err != nil {
 		return nil, err
 	}
-	s.search = &searchService{geocoder: g, postal: s.postal, gate: make(chan struct{}, 8), suggest: s.index, suggestGate: make(chan struct{}, suggestSlots)}
+	s.search = &searchService{geocoder: g, postal: s.postal, gate: make(chan struct{}, 8), suggest: s.index, suggestGate: make(chan struct{}, suggestSlots), placesGate: make(chan struct{}, placesSlots)}
 	ref := func(name, hash string) releases.Ref { return releases.Ref{Release: name, SHA256: hash} }
 	components := map[string]releases.Ref{
 		"coverage_source": ref("national-osm-source", graph.SourceSHA), "map_source": ref("national-osm-source", graph.SourceSHA),

@@ -85,6 +85,7 @@ LOOK = {
         'original P07-T034': 'Asking about private neighbours must reveal nothing to the other account.',
         'original P15-T004': 'Requests from a foreign page and replays after sign-out must be refused.',
         'real sign-in and sign-out': 'Sign-out in one tab should sign out the other tab too.',
+        'a signed-in visitor saves Home': 'Home is saved, found again in the search bar after a reload, used for directions, removed, and gone after sign-out.',
         'original P15-T016': 'The account service stops: private content hides with a plain message, then returns.'}}
 
 

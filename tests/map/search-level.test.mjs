@@ -2,19 +2,20 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
-const {placeHeading,searchOptions,entered,detailRows,nearbyRadius,metres,distanceText,featurePoint,addressLine}=await import('../../apps/web/src/search/results.ts');
-const {CATEGORIES,categoryWords}=await import('../../apps/web/src/search/categories.ts');
+const {placeHeading,metres,distanceText,addressLine}=await import('../../apps/web/src/search/results.ts');
+const {searchOptions,entered,meant}=await import('../../apps/web/src/search/choices.ts'),{detailRows,featurePoint}=await import('../../apps/web/src/search/details.ts');
 const {createTypeahead,roughly}=await import('../../apps/web/src/search/typeahead.ts');
 const {textSearch}=await import('../../apps/web/src/search/text-search.ts');
 const {COPY}=await import('../../apps/web/src/shell/copy.ts');
 const {levelFor}=await import('../../apps/web/src/shell/navigation.ts');
 
-const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:kind==='place'?'amenity:cafe':'',point:[77,12],match:'exact'});
+const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:kind==='place'?'amenity:cafe':'',group:kind==='place'?'food':'other',point:[77,12],match:'exact'});
 const recent=[{text:'mg road'},{text:'Cafe',place:{id:'osm:node:1',label:'Cafe',secondary:'MG Road'}}];
 const found=[suggestion('place','osm:node:7','Cafe'),suggestion('coordinate','lonlat:77,12','77, 12'),suggestion('pin_code','pin:560001','560001')];
 test('an empty field offers recent searches only; text offers coordinates, PIN codes and places, never the server\'s coordinate',()=>{
  assert.deepEqual(searchOptions('  ',recent,found).map(o=>[o.group,o.label,o.secondary,o.choice.type]),[['Recent','mg road','Search again','recent'],['Recent','Cafe','MG Road','recent']]);
- assert.deepEqual(searchOptions('ca',recent,found).map(o=>[o.group,o.id,o.choice]),[['PIN codes','pin_code:pin:560001',{type:'pin',code:'560001'}],['Places','place:osm:node:7',{type:'place',id:'osm:node:7'}]]);
+ assert.deepEqual(searchOptions('ca',recent,found).map(o=>[o.group,o.id,o.choice]),[['PIN codes','pin_code:pin:560001',{type:'pin',code:'560001'}],['Places','place:osm:node:7',{type:'place',id:'osm:node:7',kind:{category:'amenity:cafe',group:'food'}}]]);
+ assert.deepEqual(searchOptions('ca',recent,found,[77,12.01]).map(o=>[o.mark,o.metres&&Math.round(o.metres)]),[[null,undefined],['food',1112]]);
  const both=searchOptions('10, 20',recent,[]);
  assert.deepEqual(both.map(o=>[o.group,o.choice.reading.query]),[['Coordinates','lonlat:20,10'],['Coordinates','lonlat:10,20']]);
  assert.equal(new Set(both.map(o=>o.id)).size,2);
@@ -35,12 +36,15 @@ test('Enter sends the one reading of a coordinate, asks between two, and leaves 
 test('a search tells where the map is to one decimal only, or nothing',()=>{
  assert.deepEqual(roughly([77.59456,12.97163]),{lon:'77.6',lat:'13.0'});assert.deepEqual(roughly(null),{});
 });
-test('a category is said in words',()=>{
- assert.equal(categoryWords('overture:ice_cream'),'ice cream');
- assert.equal(categoryWords('amenity:cafe'),'Café');assert.equal(categoryWords('amenity:fast_food'),'fast food');assert.equal(categoryWords(null),'');
- // Overture files many housing societies as this; the card says nothing rather than a wrong word.
- assert.equal(categoryWords('overture:historic_site'),'');
- assert.equal(CATEGORIES.length,8);assert.equal(new Set(CATEGORIES.map(c=>c.value)).size,8);
+test('where no name is spelled as typed the list says so; one exact name among them keeps the plain heading',()=>{
+ const near=id=>({...suggestion('place',id,'Keerthi Redezvour'),match:'near'}),heading=items=>searchOptions('keerthi rendezvous',[],items).at(-1).group;
+ assert.match(heading([near('osm:node:1'),near('osm:node:2')]),/^Nothing is spelled exactly like that/);
+ assert.equal(heading([near('osm:node:1'),suggestion('place','osm:node:3','Cafe')]),'Places');
+});
+test('Enter opens a place at once only when the first is called exactly that, and no other is',()=>{
+ const of=(...labels)=>searchOptions('x',[],labels.map((label,i)=>suggestion('place','osm:node:'+(i+1),label)));
+ assert.equal(meant('cubbon  PARK',of('Cubbon Park','Cubbon Park Road'))?.label,'Cubbon Park');
+ for(const [typed,labels] of [['cubbon park',['Cubbon Park','Cubbon Park']],['cubbon park',['Cubbon Park Road','Cubbon Park']],['cubbon',['Cubbon Park']],['  ',['Cubbon Park']]])assert.equal(meant(typed,of(...labels)),null,typed);
 });
 test('details are rows of text, with a link only for a dialled number and a plain https address',()=>{
  assert.deepEqual(detailRows(),[]);
@@ -53,17 +57,9 @@ test('details are rows of text, with a link only for a dialled number and a plai
  for(const row of detailRows({opening_hours:hostile,brand:hostile,operator:hostile,cuisine:hostile,wheelchair:'__proto__'})){assert.equal(row.href,undefined);assert.equal(typeof row.lines[0],'string');}
  assert.equal(detailRows({phone:'javascript:alert(1)'})[0].href,'tel:1');
 });
-test('the radius is the way to the nearest visible edge, held to the server\'s limit',()=>{
- const centre=[77.6,12.97],edges=d=>[[77.6-d,12.97],[77.6+2*d,12.97],[77.6,12.97+2*d],[77.6,12.97-2*d]];
- const near=nearbyRadius(centre,edges(0.005),1000);
- assert.equal(near.clamped,false);assert.equal(near.radius,Math.round(metres(centre,[77.595,12.97])));
- assert.deepEqual(nearbyRadius(centre,edges(0.05),1000),{radius:1000,clamped:true});
- assert.equal(nearbyRadius(centre,edges(0.05),10000).clamped,false);
- assert.deepEqual(nearbyRadius(centre,[centre],1000),{radius:1,clamped:false});
-});
 test('distances are said in metres or kilometres',()=>{
  assert.ok(Math.abs(metres([0,0],[0,1])-111195)<10);
- assert.deepEqual([0,454,994,996,1234,99940,99960,250400].map(distanceText),['10 m away','450 m away','990 m away','1.0 km away','1.2 km away','99.9 km away','100 km away','250 km away']);
+ assert.deepEqual([0,454,994,996,1234,99940,99960,250400].map(distanceText),['10 m','450 m','990 m','1.0 km','1.2 km','99.9 km','100 km','250 km']);
 });
 test('a feature is placed at the middle of its shape, and its address is one line',()=>{
  assert.deepEqual(featurePoint({geometry:{type:'Point',coordinates:[77,12]}}),[77,12]);

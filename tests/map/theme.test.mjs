@@ -22,6 +22,7 @@ test('the page carries the dark tokens exactly while the shown style is dark',()
 });
 test('OpenStreetMap is named only where the full attribution names it',()=>{
  assert.equal(creditLabel('© OpenStreetMap contributors · ODbL'),'© OpenStreetMap');
+ assert.equal(creditLabel('© OpenStreetMap contributors · ODbL | © Overture Maps Foundation'),'© OpenStreetMap · Overture');
  assert.equal(creditLabel('MapsService self-authored synthetic fixture; no actual India coverage'),'Map data');
  assert.equal(creditLabel('OpenStreetMap-shaped synthetic fixture'),'Map data');
  assert.equal(creditLabel(''),'Map data');

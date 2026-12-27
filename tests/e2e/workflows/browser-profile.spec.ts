@@ -82,7 +82,7 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
      phase='journeys';const started=()=>performance.now();
      const browserNow=()=>page.evaluate(()=>performance.now());
      const detail=(start:number)=>page.evaluate(start=>({browser_start_ms:start,browser_end_ms:performance.now(),long_tasks:(window as any).__profile.tasks.filter((t:any)=>t.start_ms>=start),resources:performance.getEntriesByType('resource').filter(r=>r.startTime>=start).map(r=>r.toJSON())}),start);
-     await openLevel(page,'results');let start=started(),browserStart=await browserNow();await searchField(page).fill('123456');await searchField(page).press('Enter');await page.getByRole('button',{name:'Show boundary',exact:true}).click();
+     await openLevel(page,'search');let start=started(),browserStart=await browserNow();await searchField(page).fill('123456');await searchField(page).press('Enter');await page.getByRole('button',{name:'Show boundary',exact:true}).click();
      await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');await expect(page.getByLabel('Postal page count')).toHaveText('Showing 16 of 17 edge neighbours.');
      journeys.push({iteration,operation:'neighbour',network_inclusive_ms:started()-start,...await detail(browserStart),source:'explicit retained native public HTTPS transport'});
      const fixture=await(await context.request.get(new URL('api/fixture-workflow',url).href)).json();

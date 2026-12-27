@@ -138,6 +138,7 @@ type decoded struct {
 	Tables   map[string]table
 	Overture []string
 	Words    map[string][]string // by first letter and length of the sound, "k5": "sound=word"
+	Places   map[string][]uint32 // the rows on the map by "south,west/group", hundredths of a degree and the group's number
 }
 type table struct {
 	National []uint32
@@ -151,21 +152,21 @@ func decode(t *testing.T, dir string) decoded {
 		t.Fatal(e)
 	}
 	le := binary.LittleEndian
-	if len(raw) < 104 || string(raw[:8]) != "MAPSUG03" {
+	if len(raw) < 112 || string(raw[:8]) != "MAPSUG04" {
 		t.Fatal("header")
 	}
 	var count [4]int
 	for i := range count {
 		count[i] = int(le.Uint32(raw[8+4*i:]))
 	}
-	var at [10]uint64
+	var at [11]uint64
 	for i := range at {
 		at[i] = le.Uint64(raw[24+8*i:])
 		if i > 0 && at[i] < at[i-1] {
 			t.Fatal("sections out of order")
 		}
 	}
-	if at[0] != 104 || at[9] != uint64(len(raw)) || at[1]-at[0] != uint64(24*count[0]) || at[3]-at[2] != uint64(16*count[2]) || at[6]-at[5] != uint64(8*count[3]) || count[2] != (count[1]+15)/16 {
+	if at[0] != 112 || at[10] != uint64(len(raw)) || at[1]-at[0] != uint64(24*count[0]) || at[3]-at[2] != uint64(16*count[2]) || at[6]-at[5] != uint64(8*count[3]) || count[2] != (count[1]+15)/16 {
 		t.Fatal("section sizes", at, count)
 	}
 	section := func(i int) []byte { return raw[at[i]:at[i+1]] }
@@ -312,6 +313,25 @@ func decode(t *testing.T, dir string) decoded {
 	if len(rest) != 0 {
 		t.Fatal("word bytes left")
 	}
+	rest = section(9)
+	spans, from, before := rest[4:], uint32(0), uint32(0)
+	size = int(fixed(&rest))
+	rest = rest[8*size:]
+	d.Places = map[string][]uint32{}
+	for i := range size {
+		k, end := le.Uint32(spans[8*i:]), le.Uint32(spans[8*i+4:])
+		if i > 0 && k <= before || end <= from {
+			t.Fatal("place order", i)
+		}
+		cell := int(k / 16)
+		name := fmt.Sprintf("%d,%d/%d", 500+cell/3200, 6700+cell%3200, k%16)
+		for before = k; from < end; from++ {
+			d.Places[name] = append(d.Places[name], fixed(&rest))
+		}
+	}
+	if len(rest) != 0 {
+		t.Fatal("place bytes left")
+	}
 	return d
 }
 
@@ -347,6 +367,10 @@ func TestFormat(t *testing.T) {
 	// Words of the initials, of other scripts and of "name:left" are not there.
 	if words := (map[string][]string{"g6": {"gandhi="}, "h5": {"house="}, "m7": {"mahatma="}, "p6": {"parade="}, "r4": {"road="}}); !reflect.DeepEqual(d.Words, words) {
 		t.Errorf("words %v", d.Words)
+	}
+	// The hotel is of the sixth group; a road is of none.
+	if places := (map[string][]uint32{"1300,7750/6": {1}}); !reflect.DeepEqual(d.Places, places) {
+		t.Errorf("places %v", d.Places)
 	}
 	raw, _ := os.ReadFile(filepath.Join(dir, IndexFile))
 	expected := Manifest{Identity: identity, IndexRecipe: Recipe(), IndexSHA: digestOf(raw), Bytes: int64(len(raw)), RowsRead: 2, Rows: 2, Keys: 11, Postings: 11, Words: 5, BuildSeconds: m.BuildSeconds, PeakRSSBytes: m.PeakRSSBytes}
@@ -395,7 +419,7 @@ func TestOverturePlaces(t *testing.T) {
 	defer x.Close()
 	want(t, "typed", ids(t, x, Query{Text: "truff", Bias: &[2]float64{77.6, 12.97}}), "osm:node:1", truffles, truffles2)
 	first := overtureRows()[1]
-	expected := Place{Item{Kind: "place", ID: truffles, Label: "ट्रफल्स", Secondary: "St Marks Road, Bengaluru, Karnataka", Category: "amenity:cafe", Point: [2]float64{77.6, 12.97}, Match: MatchExact}, first.Details}
+	expected := Place{Item{Kind: "place", ID: truffles, Label: "ट्रफल्स", Secondary: "St Marks Road, Bengaluru, Karnataka", Category: "amenity:cafe", Group: "food", Point: [2]float64{77.6, 12.97}, Match: MatchExact}, first.Details}
 	if p, ok, e := x.Place(truffles, []string{"hi"}); e != nil || !ok || p != expected {
 		t.Errorf("place %v %v %+v", ok, e, p)
 	}
@@ -859,7 +883,7 @@ func TestOpenRefusesAnyOtherFile(t *testing.T) {
 	refused("another format", func(d string, c *Config) {
 		reseal(d, c, func(b []byte) []byte { b[7] = '2'; return b })
 	})
-	refused("only a header", func(d string, c *Config) { reseal(d, c, func(b []byte) []byte { return b[:104] }) })
+	refused("only a header", func(d string, c *Config) { reseal(d, c, func(b []byte) []byte { return b[:112] }) })
 	refused("section past the end", func(d string, c *Config) {
 		reseal(d, c, func(b []byte) []byte { binary.LittleEndian.PutUint64(b[24+8*4:], 1<<40); return b })
 	})
@@ -874,7 +898,7 @@ func TestDamagedContentsNeverPanic(t *testing.T) {
 	dir := buildBoth(t, Options{ScanLimit: 1}, append(formatRows(), overtureRows()...)...)
 	clean, _ := os.ReadFile(filepath.Join(dir, IndexFile))
 	manifest, _ := os.ReadFile(filepath.Join(dir, ManifestFile))
-	for at := 104; at < len(clean); at++ {
+	for at := 112; at < len(clean); at++ {
 		other := directory(t)
 		raw := bytes.Clone(clean)
 		raw[at] = 0xff
@@ -896,6 +920,7 @@ func TestDamagedContentsNeverPanic(t *testing.T) {
 			x.Places(ctx, Query{Text: q, Limit: 10})
 		}
 		x.Place(truffles, nil)
+		x.InView(ctx, Box{77.5, 12.9, 77.7, 13.1}, nil, 5, nil)
 		x.Close()
 	}
 }

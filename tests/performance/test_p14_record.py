@@ -37,14 +37,14 @@ TARGETS = {t['id']: t for t in (
 STATED = dict(dynamic_public_mvt='met', postal_neighbours='met', area_metadata='met', short_route='met', forward_geocode='met',
               reverse_geocode='met', immutable_tile_hit='not_measured', dynamic_5xx_timeout_fraction='met')
 LATENCY = dict(map=20, postal_code=10, postal_neighbours=30, postal_point=40, route_short=150, search_text=100, search_reverse=60,
-               search_poi=200, area_get=50)
+               search_places=200, area_get=50)
 
 
 def context(**changes):
     ctx = dict(cycle=CYCLE, rate=RATE, expected_kinds={k: TOTAL // len(CYCLE) for k in CYCLE},
                cases=dict(postal=[(e, c) for c in ('north', 'south') for e in ('postal_code', 'postal_neighbours', 'postal_point')],
                           route=[('route_short', 'delhi'), ('route_short', 'pune')],
-                          search=[('search_text', 0), ('search_reverse', 0), ('search_poi', 1)]),
+                          search=[('search_text', 0), ('search_reverse', 0), ('search_places', 1)]),
                tile_city=TILES, minimums=dict(tile_cities=2, postal_circles=2, route_cities=2, search_places=2), actors=ACTORS,
                targets=TARGETS, error_budget=0.005, budgets_sha256='b', adopted_budgets_sha256='b', workload_sha256='w', stated=dict(STATED))
     ctx.update(changes)
@@ -150,8 +150,8 @@ class RecorderTest(unittest.TestCase):
         self.refused('route_short: re-derived percentiles differ')
 
     def test_refuses_report_counts_that_differ(self):
-        self.report['stages']['rated']['endpoints']['search_poi']['classes'] = {'2xx': 1}
-        self.refused('search_poi: counts differ')
+        self.report['stages']['rated']['endpoints']['search_places']['classes'] = {'2xx': 1}
+        self.refused('search_places: counts differ')
 
     def test_refuses_a_missing_offer(self):
         del self.rows[700]

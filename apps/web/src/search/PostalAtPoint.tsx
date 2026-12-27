@@ -31,7 +31,7 @@ export function PostalAtPoint({point,release,onPIN}:{point:[number,number];relea
   })();
   return ()=>{current=false;endTimer();controller.abort();};
  },[lon,lat,release,retry]);
- return <section className="postal-at-point" aria-label={LABEL.postalBoundariesAtThis}><h3>{LABEL.postalBoundariesAtThis}</h3>
+ return <section className="postal-at-point" aria-label={LABEL.postalBoundariesAtThis}><h3>{LABEL.pinCode}</h3>
   <p role="status" aria-label={LABEL.postalBoundaryLookupStatus}>{message}</p>
   {message===CHECKING&&<SkeletonRows/>}
   {result&&result.matches.length>0&&<ul aria-label={LABEL.postalBoundaryCandidates}>{result.matches.map(match=><li key={match.postal_code}>

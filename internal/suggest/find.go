@@ -120,7 +120,7 @@ func (p *picked) holders(ranked []scored, name string, found []hit) error {
 }
 
 func (h hit) item() Item {
-	return Item{Kind: "place", ID: h.rank.id.String(), Label: h.label, Secondary: string(h.secondary), Category: string(h.category),
+	return Item{Kind: "place", ID: h.rank.id.String(), Label: h.label, Secondary: string(h.secondary), Category: string(h.category), Group: Group(string(h.category)),
 		Point: [2]float64{h.lon, h.lat}, Match: h.match()}
 }
 

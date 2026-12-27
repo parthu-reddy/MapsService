@@ -1,7 +1,8 @@
-- [ ] Group table, contract and the coverage test
-- [ ] Cell section in the index, box reader, limit, total
-- [ ] Endpoint with its rate class in the gateway, on the Maps branch
-- [ ] Map source, icons for each group in both styles, collision order
-- [ ] Filter state, link, "N homes here", "Show all", "Look wider"
-- [ ] Delete `pois` and its callers
-- [ ] `mistakes_and_improvements.md`
+- [x] Group table, contract and the coverage test
+- [x] Cell section in the index, box reader, limit, total
+- [x] Endpoint with its rate class in the gateway, on the Maps branch: ApiGateway `d3a80b7`, a local commit, not pushed
+- [x] Map source, icons for each group in both styles, collision order
+- [x] Filter state, link, "N homes here", "Show all", "Look wider"
+- [x] Delete `pois` and its callers: the national one; the regional service keeps its own
+- [x] `mistakes_and_improvements.md`
+- [ ] Not measured: 95 of 100 answers under 150 ms on the server, and 55 frames a second with 200 places. Both need the server or a quiet graphics run; the reads take at most 3.8 ms for the widest box on this Mac

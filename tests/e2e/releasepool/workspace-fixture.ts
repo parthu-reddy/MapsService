@@ -46,7 +46,7 @@ export function pins(audit:any[]):any[]{expect(audit.filter(r=>r.url.endsWith('/
 export const state=(page:Page)=>page.getByRole('status',{name:'Map status',exact:true});
 export async function open(page:Page){await page.goto(origin+(process.env.MAPS_POOL_UI_BASE??prefix)+'?lon=77.6&lat=12.97&z=12');await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});}
 export async function color(page:Page,rgb:number[]){const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({scale:'css',animations:'disabled',style:MAP_ONLY}));let n=0;for(let i=0;i<p.data.length;i+=4)if(rgb.every((v,j)=>Math.abs(p.data[i+j]-v)<16))n++;return n;}
-export const searchStatus=(page:Page)=>page.locator('[data-level="results"]').getByRole('status',{name:LABEL.searchStatus,exact:true});
+export const searchStatus=(page:Page)=>page.getByRole('status',{name:LABEL.searchStatus,exact:true});
 export const directionsStatus=(page:Page)=>page.getByRole('status',{name:LABEL.directionsStatus,exact:true});
 /** Where the chosen place came from, on its own card. */
 export const provenance=(page:Page)=>page.locator('[data-level="place"] .search-provenance');
@@ -57,7 +57,9 @@ export async function find(page:Page,name:string,id:string){
 }
 /** Uses the place on the card as the start or the destination, and proves the stop kept its source. */
 export async function placeStop(page:Page,stop:1|2,id:string){
- await page.getByRole('group',{name:LABEL.searchRouteEndpoint,exact:true}).getByRole('button',{name:stop===1?LABEL.directionsFromHere:LABEL.directionsToHere,exact:true}).click();
+ // A place's card offers the way to it; swapping the stops starts the route there instead.
+ await page.getByRole('button',{name:LABEL.directionsToHere,exact:true}).click();
+ if(stop===1)await page.getByRole('button',{name:LABEL.swapStartAndDestination,exact:true}).click();
  await expect(page.getByLabel('Stop '+stop+' source',{exact:true})).toContainText(id);
 }
 export async function search(page:Page){await find(page,'Twin Stop','osm:node:9102');await placeStop(page,1,'osm:node:9102');}
