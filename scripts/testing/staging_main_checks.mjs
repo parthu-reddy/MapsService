@@ -94,8 +94,8 @@ async function answers(context,state){
    const search=new URL(url);search.pathname=at.replace(/suggest$/,'search');search.search=new URLSearchParams({q:url.searchParams.get('q')??'',limit:'5',lang:'en'});
    const live=await ask(route,{url:search.href}),page=await live.json();
    if(!live.ok()||!page.features)return route.fulfill({response:live});
-   const suggestions=page.features.filter(f=>f.geometry?.type==='Point').map(f=>({kind:'place',id:f.id,label:f.label.text,secondary:'Bengaluru',category:f.category??'',point:f.geometry.coordinates}));
-   if(/^truffles/i.test(url.searchParams.get('q')))suggestions.push({kind:'place',id:OVERTURE.id,label:OVERTURE.name,secondary:OVERTURE.street+', Bengaluru, Karnataka',category:OVERTURE.category,point:OVERTURE.point});
+   const suggestions=page.features.filter(f=>f.geometry?.type==='Point').map(f=>({kind:'place',id:f.id,label:f.label.text,secondary:'Bengaluru',category:f.category??'',point:f.geometry.coordinates,match:'exact'}));
+   if(/^truffles/i.test(url.searchParams.get('q')))suggestions.push({kind:'place',id:OVERTURE.id,label:OVERTURE.name,secondary:OVERTURE.street+', Bengaluru, Karnataka',category:OVERTURE.category,point:OVERTURE.point,match:'exact'});
    return route.fulfill({response:live,json:{release:page.release,suggestions,exhaustive:false}});
   }
   if(at.startsWith(API+'maps-session/')){

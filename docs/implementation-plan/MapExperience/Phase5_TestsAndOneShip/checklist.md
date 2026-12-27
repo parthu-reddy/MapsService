@@ -1,0 +1,7 @@
+- [ ] Journeys 1 and 2 in the browser suites, 1 in `staging_main_checks.mjs`
+- [ ] List every acceptance receipt whose journey changed and mark it out of date; rerun the ones the user wants
+- [ ] Suites touched by phases 1 to 4, one browser at a time
+- [ ] Full CI once
+- [ ] The user's yes, one ship with the new index, then live journeys and the ten-minute watch
+- [ ] The user's iPhone check
+- [ ] Records and `mistakes_and_improvements.md`

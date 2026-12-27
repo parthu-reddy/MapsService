@@ -9,7 +9,7 @@ const {textSearch}=await import('../../apps/web/src/search/text-search.ts');
 const {COPY}=await import('../../apps/web/src/shell/copy.ts');
 const {levelFor}=await import('../../apps/web/src/shell/navigation.ts');
 
-const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:kind==='place'?'amenity:cafe':'',point:[77,12]});
+const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:kind==='place'?'amenity:cafe':'',point:[77,12],match:'exact'});
 const recent=[{text:'mg road'},{text:'Cafe',place:{id:'osm:node:1',label:'Cafe',secondary:'MG Road'}}];
 const found=[suggestion('place','osm:node:7','Cafe'),suggestion('coordinate','lonlat:77,12','77, 12'),suggestion('pin_code','pin:560001','560001')];
 test('an empty field offers recent searches only; text offers coordinates, PIN codes and places, never the server\'s coordinate',()=>{

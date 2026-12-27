@@ -7,7 +7,7 @@ const {emptyStops,addStop,setStop,moveStop}=await import('../../apps/web/src/dir
 const {routeTime}=await import('../../apps/web/src/map/directions.ts');
 const {otherRouteAt}=await import('../../apps/web/src/map/gestures.ts');
 
-const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:'',point:[77,12]});
+const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:'',point:[77,12],match:'exact'});
 const recent=[{text:'mg road'},{text:'Cafe',place:{id:'osm:node:1',label:'Cafe',secondary:'MG Road'}}];
 const found=[suggestion('place','osm:node:7','Cafe'),suggestion('pin_code','pin:560001','560001')];
 const kinds=options=>options.map(o=>[o.label,o.choice.type]);

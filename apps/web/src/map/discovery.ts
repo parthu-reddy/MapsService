@@ -4,7 +4,7 @@ import {COPY} from '../shell/copy';
 import {onlineTimeout,sendOnline} from '../online';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
 export type PlaceDetails=Partial<Record<'opening_hours'|'phone'|'website'|'wheelchair'|'cuisine'|'brand'|'operator',string>>;
-export type SearchFeature={id:string;osm_type?:string;osm_id?:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails};
+export type SearchFeature={id:string;osm_type?:string;osm_id?:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails;match?:'near'};
 export type SearchPage={release:SearchRelease;features:SearchFeature[];next_cursor:string|null;exhaustive:false;interpretation:{confidence:'unassessed';address_verified:false;ambiguity:'not_resolved';coverage_rule:'full_canonical_geometry'}};
 /** `release` is absent where the point came from no search result, such as a dropped pin. */
 /** `saved`: it is one of the account's own places, and goes when the account does. */
@@ -39,14 +39,14 @@ export function checkSearchPage(p:SearchPage,prior?:SearchRelease):SearchPage{tr
  if(!i||i.confidence!=='unassessed'||i.address_verified!==false||i.ambiguity!=='not_resolved'||i.coverage_rule!=='full_canonical_geometry'||p.exhaustive!==false||!Array.isArray(p.features)||p.features.length>50||p.next_cursor!==null&&(typeof p.next_cursor!=='string'||p.next_cursor.length>4096))throw invalid();
  const seen=new Set<string>();let vertices=0;
  for(const f of p.features){
-  if(!f||!publicPlaceID(f.id)||(overturePlace(f.id)?f.osm_type!==undefined||f.osm_id!==undefined:f.id!=='osm:'+f.osm_type+':'+f.osm_id)||seen.has(f.id)||f.name!==null&&(typeof f.name!=='string'||f.name.length>16384)||f.category!==null&&(typeof f.category!=='string'||new TextEncoder().encode(f.category).length>SOURCE_CATEGORY_LIMIT)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Array.isArray(f.address)||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384)||f.details!==undefined&&!validDetails(f.details))throw invalid();seen.add(f.id);
+  if(!f||!publicPlaceID(f.id)||(overturePlace(f.id)?f.osm_type!==undefined||f.osm_id!==undefined:f.id!=='osm:'+f.osm_type+':'+f.osm_id)||seen.has(f.id)||f.name!==null&&(typeof f.name!=='string'||f.name.length>16384)||f.category!==null&&(typeof f.category!=='string'||new TextEncoder().encode(f.category).length>SOURCE_CATEGORY_LIMIT)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Array.isArray(f.address)||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384)||f.details!==undefined&&!validDetails(f.details)||f.match!==undefined&&f.match!=='near')throw invalid();seen.add(f.id);
   if(f.geometry!==null){if(!f.supported_coverage||f.geometry_status!=='available'||!['Point','LineString','Polygon','MultiPolygon'].includes(f.geometry.type))throw invalid();
    const walk=(a:unknown):void=>{if(!Array.isArray(a)||!a.length)throw invalid();if(typeof a[0]==='number'){if(a.length!==2||a.some(v=>typeof v!=='number'||!Number.isFinite(v))||Math.abs(a[0])>180||Math.abs(a[1])>90||++vertices>20000)throw invalid();}else a.forEach(walk);};walk(f.geometry.coordinates);
    if(f.geometry.type==='Point'&&(!Array.isArray(f.geometry.coordinates)||typeof f.geometry.coordinates[0]!=='number'))throw invalid();
   }else if(f.geometry_status==='available'||f.supported_coverage)throw invalid();
  }return p;
 }catch{throw invalid();}}
-export type Suggestion={kind:'place'|'pin_code'|'coordinate';id:string;label:string;secondary:string;category:string;point:[number,number]};
+export type Suggestion={kind:'place'|'pin_code'|'coordinate';id:string;label:string;secondary:string;category:string;point:[number,number];match:'exact'|'near'};
 export type SuggestPage={release:SearchRelease;suggestions:Suggestion[];exhaustive:false};
 const lonLat=(lon:unknown,lat:unknown)=>typeof lon==='number'&&typeof lat==='number'&&Math.abs(lon)<=180&&Math.abs(lat)<=90;
 const decimal=/^-?\d+(\.\d+)?$/;
@@ -62,7 +62,7 @@ export function checkSuggestPage(p:SuggestPage,prior?:SearchRelease):SuggestPage
  if(p.exhaustive!==false||!Array.isArray(p.suggestions)||p.suggestions.length>10)throw invalid();
  const seen=new Set<string>();
  for(const s of p.suggestions){
-  if(!s||typeof s.id!=='string'||!suggestionID(s.kind,s.id)||seen.has(s.id)||typeof s.label!=='string'||!s.label||s.label.length>4096||typeof s.secondary!=='string'||s.secondary.length>4096||typeof s.category!=='string'||s.category.length>SOURCE_CATEGORY_LIMIT||!Array.isArray(s.point)||s.point.length!==2||!lonLat(s.point[0],s.point[1]))throw invalid();
+  if(!s||typeof s.id!=='string'||!suggestionID(s.kind,s.id)||seen.has(s.id)||typeof s.label!=='string'||!s.label||s.label.length>4096||typeof s.secondary!=='string'||s.secondary.length>4096||typeof s.category!=='string'||s.category.length>SOURCE_CATEGORY_LIMIT||!Array.isArray(s.point)||s.point.length!==2||!lonLat(s.point[0],s.point[1])||s.match!=='exact'&&s.match!=='near')throw invalid();
   seen.add(s.id);
  }return p;
 }catch{throw invalid();}}

@@ -5,12 +5,12 @@
 //
 // # File format (suggest.idx, little-endian)
 //
-//	0   magic   8 bytes "MAPSUG02"
+//	0   magic   8 bytes "MAPSUG03"
 //	8   u32     rows, keys, blocks, tables
-//	24  u64×9   absolute offsets, contiguous and in this order: rows, records,
+//	24  u64×10  absolute offsets, contiguous and in this order: rows, records,
 //	            blocks, keys, postings, table directory, tables, Overture rows,
-//	            end of file
-//	96          first section
+//	            words, end of file
+//	104         first section
 //
 //	rows        24 bytes each: i32 lon×1e7, i32 lat×1e7, f32 importance, u32 zero,
 //	            u64 offset into records. Row order is importance descending, then
@@ -30,6 +30,9 @@
 //	            u32 posting × national; (u32 cell, u32 cumulative end) × cells, cells
 //	            ascending; u32 posting × last end
 //	overture    u32 row, one per 'O' row, Overture ids ascending
+//	words       every word of 3 to 32 letters a to z in a name, by its sound (near.go): u32 end × 26×32, one per
+//	            first letter and length of the sound, counted from the end of these numbers; then per word the
+//	            sound, whose length the group gives, and string word, "" where it is spelled as it sounds
 //
 // A table exists for exactly the prefixes (cut at character boundaries) that
 // match more than ScanLimit postings; any other prefix is scanned. It holds the
@@ -45,7 +48,7 @@ import (
 )
 
 const (
-	FormatMagic   = "MAPSUG02"
+	FormatMagic   = "MAPSUG03"
 	IndexFile     = "suggest.idx"
 	ManifestFile  = "manifest.json"
 	MaxQueryBytes = 64  // after normalisation
@@ -111,6 +114,7 @@ type Manifest struct {
 	Keys         int64   `json:"keys"`
 	Postings     int64   `json:"postings"`
 	Tables       int64   `json:"tables"`
+	Words        int64   `json:"words"` // that a misspelt word can be compared with
 	BuildSeconds float64 `json:"build_seconds"`
 	PeakRSSBytes int64   `json:"peak_rss_bytes"`
 }
@@ -138,7 +142,13 @@ type Item struct {
 	Secondary string     `json:"secondary"`
 	Category  string     `json:"category"`
 	Point     [2]float64 `json:"point"`
+	Match     string     `json:"match"` // MatchExact, or MatchNear when a word was typed otherwise
 }
+
+const (
+	MatchExact = "exact"
+	MatchNear  = "near"
+)
 
 // Place is one Overture place with everything the index holds about it.
 type Place struct {

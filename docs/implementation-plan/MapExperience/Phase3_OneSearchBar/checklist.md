@@ -1,0 +1,8 @@
+- [ ] Move the field and its state out of `SearchLevel` into the bar; delete the level and `#map-search`
+- [ ] Suggestions, recent, Home and Work, "Did you mean", the empty answer
+- [ ] Chips row and More
+- [ ] Remove the Explore panel; move what stays
+- [ ] Controls
+- [ ] Private results stay last and never join the recent searches
+- [ ] Screenshots of phone and desktop in both styles beside the prototype, looked at before phase 4
+- [ ] `mistakes_and_improvements.md`

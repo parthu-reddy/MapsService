@@ -16,9 +16,9 @@ test('chosen source identity and exact point survive without deriving polygon ce
 });
 test('an Overture place is a point named by its UUID, with no OpenStreetMap identity, and can be a suggestion',()=>{
  const id='overture:0000049d-5431-44b2-8711-a2a83cd4d597',{osm_type,osm_id,...rest}=structuredClone(feature),place={...rest,id};
- const p=checkSearchPage({...page(),features:[structuredClone(feature),place]});assert.equal(featureEndpoint(p.features[1],p.release).id,id);
- for(const bad of [{...place,osm_type,osm_id},{...place,id:id.toUpperCase()},{...place,id:id+'0'},{...place,id:'overture:1'},{...rest,id:'osm:node:9007199254740993'}])assert.throws(()=>checkSearchPage({...page(),features:[bad]}),/changed while loading/);
- const suggestion={kind:'place',id,label:'Shop',secondary:'Bengaluru',category:'overture:ice_cream',point:[77.6,12.9]};
+ const p=checkSearchPage({...page(),features:[structuredClone(feature),{...place,match:'near'}]});assert.equal(featureEndpoint(p.features[1],p.release).id,id);
+ for(const bad of [{...place,osm_type,osm_id},{...place,id:id.toUpperCase()},{...place,id:id+'0'},{...place,id:'overture:1'},{...rest,id:'osm:node:9007199254740993'},{...place,match:'exact'}])assert.throws(()=>checkSearchPage({...page(),features:[bad]}),/changed while loading/);
+ const suggestion={kind:'place',id,label:'Shop',secondary:'Bengaluru',category:'overture:ice_cream',point:[77.6,12.9],match:'near'};
  assert.equal(checkSuggestPage({release,suggestions:[suggestion],exhaustive:false}).suggestions[0].id,id);
  assert.throws(()=>checkSuggestPage({release,suggestions:[{...suggestion,id:'overture:1'}],exhaustive:false}));
 });
@@ -85,9 +85,9 @@ test('place details are accepted only as the seven checked OpenStreetMap facts',
 test('a telephone link carries only the plus sign and digits',()=>{
  assert.equal(telephone('+91 (80) 2345-67.89'),'tel:+918023456789');assert.equal(telephone('080-2345 6789'),'tel:08023456789');
 });
-const item={kind:'place',id:'osm:node:7',label:'<b>Indiranagar</b>',secondary:'Bengaluru, Karnataka',category:'place:suburb',point:[77.64,12.97]};
-const pin={kind:'pin_code',id:'pin:560001',label:'560001',secondary:'PIN code',category:'',point:[77.6,12.98]};
-const typed={kind:'coordinate',id:'lonlat:77.5,-12.5',label:'-12.5, 77.5',secondary:'',category:'',point:[77.5,-12.5]};
+const item={kind:'place',id:'osm:node:7',label:'<b>Indiranagar</b>',secondary:'Bengaluru, Karnataka',category:'place:suburb',point:[77.64,12.97],match:'exact'};
+const pin={kind:'pin_code',id:'pin:560001',label:'560001',secondary:'PIN code',category:'',point:[77.6,12.98],match:'exact'};
+const typed={kind:'coordinate',id:'lonlat:77.5,-12.5',label:'-12.5, 77.5',secondary:'',category:'',point:[77.5,-12.5],match:'exact'};
 const suggestions=(...items)=>({release:structuredClone(release),suggestions:structuredClone(items.length?items:[item,pin,typed]),exhaustive:false});
 test('a suggest page is accepted only with the search release, known kinds and their own identities',()=>{
  assert.equal(checkSuggestPage(suggestions()).suggestions.length,3);
@@ -103,7 +103,8 @@ test('a suggest page is accepted only with the search release, known kinds and t
   ...['lonlat:','lonlat:77.5','lonlat:77.5,','lonlat:77.5,x','lonlat:77.5,Infinity','lonlat:77.5,12,1','latlon:12,77.5','lonlat:181,12','lonlat: 77.5,12'].map(id=>p=>p.suggestions[2].id=id),
   p=>p.suggestions[0].label='',p=>p.suggestions[0].label=7,p=>p.suggestions[0].label='x'.repeat(4097),
   p=>p.suggestions[0].secondary=null,p=>p.suggestions[0].secondary='x'.repeat(4097),p=>delete p.suggestions[0].category,p=>p.suggestions[0].category='x'.repeat(4354),
-  p=>p.suggestions[0].point=null,p=>p.suggestions[0].point=[77],p=>p.suggestions[0].point=[77,12,0],p=>p.suggestions[0].point=['77',12],p=>p.suggestions[0].point=[NaN,12],p=>p.suggestions[0].point=[181,12],p=>p.suggestions[0].point=[77,-91]
+  p=>p.suggestions[0].point=null,p=>p.suggestions[0].point=[77],p=>p.suggestions[0].point=[77,12,0],p=>p.suggestions[0].point=['77',12],p=>p.suggestions[0].point=[NaN,12],p=>p.suggestions[0].point=[181,12],p=>p.suggestions[0].point=[77,-91],
+  p=>delete p.suggestions[0].match,p=>p.suggestions[0].match='close'
  ]){const p=suggestions();mutate(p);assert.throws(()=>checkSuggestPage(p),/changed while loading/,String(mutate));}
  assert.throws(()=>checkSuggestPage(null),/changed while loading/);
  assert.throws(()=>checkSuggestPage(suggestions(),{...release,index_release:'sha256:'+'d'.repeat(64)}),/changed/);

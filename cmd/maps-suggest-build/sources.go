@@ -377,7 +377,7 @@ func (m *merger) overtureRow(p overturePlace) (suggest.Row, bool) {
 	for language, name := range p.Names {
 		names["name:"+language] = name
 	}
-	return suggest.Row{ID: "overture:" + p.ID, Category: p.Category, Importance: ordinary * p.Confidence, Lon: p.Point[0], Lat: p.Point[1], Names: names,
+	return suggest.Row{ID: "overture:" + p.ID, Category: kindOf(p), Importance: ordinary * p.Confidence, Lon: p.Point[0], Lat: p.Point[1], Names: names,
 		Context: slices.Concat(shortAddress(p.Address), []string{p.Locality, state}),
 		Details: suggest.Details{Street: p.Address, City: p.Locality, State: state, Postcode: p.Postcode, Website: p.Website}}, true
 }

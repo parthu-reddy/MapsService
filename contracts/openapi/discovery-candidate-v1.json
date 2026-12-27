@@ -990,6 +990,10 @@
           },
           "label": {
             "$ref": "#/components/schemas/Label"
+          },
+          "match": {
+            "const": "near",
+            "description": "Present when a word of the name is spelled otherwise than typed."
           }
         },
         "required": [
@@ -1196,6 +1200,13 @@
             ],
             "minItems": 2,
             "maxItems": 2
+          },
+          "match": {
+            "enum": [
+              "exact",
+              "near"
+            ],
+            "description": "near: a word of the name is spelled otherwise than typed."
           }
         },
         "required": [
@@ -1204,7 +1215,8 @@
           "label",
           "secondary",
           "category",
-          "point"
+          "point",
+          "match"
         ]
       },
       "SuggestPage": {

@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	headerBytes = 96
+	headerBytes = 104
 	rowBytes    = 24
 	blockBytes  = 16
 	cellDegrees = 0.5
@@ -247,7 +247,7 @@ func pin(ctx context.Context, name, want string, limit int64, keep io.Writer) (*
 type view struct {
 	rows, keys, tables                                  int
 	records, blocks, coded, postings, directory, tabled []byte
-	row, overture                                       []byte
+	row, overture, words                                []byte
 }
 
 func sections(data []byte) (view, error) {
@@ -260,7 +260,7 @@ func sections(data []byte) (view, error) {
 	for i := range count {
 		count[i] = uint64(le.Uint32(data[8+4*i:]))
 	}
-	var at [9]uint64
+	var at [10]uint64
 	for i := range at {
 		at[i] = le.Uint64(data[24+8*i:])
 		if at[i] > uint64(len(data)) || i > 0 && at[i] < at[i-1] {
@@ -270,12 +270,12 @@ func sections(data []byte) (view, error) {
 	section := func(i int) []byte { return data[at[i]:at[i+1]] }
 	rows, keys, blocks, tables := count[0], count[1], count[2], count[3]
 	// Counts are 32-bit, so none of these products can overflow.
-	if at[0] != headerBytes || at[8] != uint64(len(data)) || rows >= 1<<31 || at[1]-at[0] != rowBytes*rows || at[3]-at[2] != blockBytes*blocks ||
-		blocks != (keys+BlockKeys-1)/BlockKeys || (at[5]-at[4])%4 != 0 || at[6]-at[5] != 8*tables || (at[8]-at[7])%4 != 0 {
+	if at[0] != headerBytes || at[9] != uint64(len(data)) || rows >= 1<<31 || at[1]-at[0] != rowBytes*rows || at[3]-at[2] != blockBytes*blocks ||
+		blocks != (keys+BlockKeys-1)/BlockKeys || (at[5]-at[4])%4 != 0 || at[6]-at[5] != 8*tables || (at[8]-at[7])%4 != 0 || at[9]-at[8] < 4*wordEnds {
 		return v, ErrUnavailable
 	}
 	return view{rows: int(rows), keys: int(keys), tables: int(tables), row: section(0), records: section(1), blocks: section(2),
-		coded: section(3), postings: section(4), directory: section(5), tabled: section(6), overture: section(7)}, nil
+		coded: section(3), postings: section(4), directory: section(5), tabled: section(6), overture: section(7), words: section(8)}, nil
 }
 
 // Open verifies the pinned manifest and the index it pins, then maps the index.

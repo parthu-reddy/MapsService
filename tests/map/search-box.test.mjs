@@ -68,7 +68,7 @@ test('storage that throws gives nothing and breaks nothing',()=>{
 });
 
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
-const item=label=>({kind:'place',id:'osm:node:7',label,secondary:'',category:'',point:[77,12]});
+const item=label=>({kind:'place',id:'osm:node:7',label,secondary:'',category:'',point:[77,12],match:'exact'});
 const page=label=>({release,suggestions:[item(label)],exhaustive:false});
 const flush=()=>new Promise(setImmediate);
 // Each request is held until the test answers it.

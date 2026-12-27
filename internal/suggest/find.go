@@ -22,6 +22,7 @@ const (
 type hit struct {
 	scored
 	label, name string // name is the label as it is matched
+	near        bool   // a word of it was typed otherwise
 }
 
 // picked collects the hits of one answer, best first.
@@ -36,7 +37,9 @@ type picked struct {
 
 // find answers a typed text: first the rows whose name starts with it, then, where that leaves room, those whose
 // name is its first words and whose place its other words name ("dream acres panathur"). A home comes before a place
-// that is only named after it.
+// that is only named after it. What room is then left goes to names spelled almost like that; one that has every typed word
+// also goes before the second kind where its score is better ("sidharth apartment": the Siddhartha Apartment here, not
+// a Sidharth in some apartment far away).
 func (v view) find(ctx context.Context, text []byte, q Query, limit int, noStreets bool) ([]hit, error) {
 	p := &picked{v: v, q: q, limit: limit, noStreets: noStreets, already: map[uint32]bool{}}
 	ranked, e := v.matches(ctx, text, q.Bias)
@@ -78,6 +81,11 @@ func (v view) find(ctx context.Context, text []byte, q Query, limit int, noStree
 		}
 	}
 	HomesFirst(p.hits, hit.item, string(text))
+	if len(p.hits) < limit || len(p.hits) > before {
+		if e := p.near(ctx, words, before); e != nil {
+			return nil, e
+		}
+	}
 	return p.hits[:min(len(p.hits), limit)], ctx.Err()
 }
 
@@ -112,7 +120,15 @@ func (p *picked) holders(ranked []scored, name string, found []hit) error {
 }
 
 func (h hit) item() Item {
-	return Item{Label: h.label, Category: string(h.category), Point: [2]float64{h.lon, h.lat}}
+	return Item{Kind: "place", ID: h.rank.id.String(), Label: h.label, Secondary: string(h.secondary), Category: string(h.category),
+		Point: [2]float64{h.lon, h.lat}, Match: h.match()}
+}
+
+func (h hit) match() string {
+	if h.near {
+		return MatchNear
+	}
+	return MatchExact
 }
 
 // HomesFirst moves a home whose whole name was typed, at the start, before the first place that is only named after it
@@ -174,25 +190,36 @@ func (p *picked) take(ranked []scored, pass func(*scored) bool) error {
 		slices.SortFunc(tied, func(a, b scored) int { return cmp.Or(a.rank.compare(b.rank), cmp.Compare(a.row, b.row)) })
 		for i := range tied {
 			s := &tied[i]
-			if len(p.hits) >= p.limit || p.already[s.row] || p.noStreets && bytes.HasPrefix(s.category, []byte("highway:")) || pass != nil && !pass(s) {
+			if len(p.hits) >= p.limit || pass != nil && !pass(s) {
 				continue
 			}
-			label, e := s.label(p.q.Languages)
-			if e != nil {
+			if e := p.add(s, false); e != nil {
 				return e
-			}
-			h := hit{*s, label, Normalize(label)}
-			if !slices.ContainsFunc(p.hits, h.repeats) {
-				p.hits, p.already[s.row] = append(p.hits, h), true
 			}
 		}
 	}
 	return nil
 }
 
+// add takes a row that is not there yet, nor repeats a home that is.
+func (p *picked) add(s *scored, near bool) error {
+	if p.already[s.row] || p.noStreets && bytes.HasPrefix(s.category, []byte("highway:")) {
+		return nil
+	}
+	label, e := s.label(p.q.Languages)
+	if e != nil {
+		return e
+	}
+	h := hit{*s, label, Normalize(label), near}
+	if !slices.ContainsFunc(p.hits, h.repeats) {
+		p.hits, p.already[s.row] = append(p.hits, h), true
+	}
+	return nil
+}
+
 // homeKinds are the ways the sources map one home or neighbourhood, often several at once: as an area, its
 // buildings, and Overture places filed under whatever their supplier chose.
-var homeKinds = map[string]bool{"landuse:residential": true, "overture:apartment": true, "overture:condominium": true, "overture:historic_site": true,
+var homeKinds = map[string]bool{"landuse:residential": true, "overture:apartment": true, "overture:likely_home": true, "overture:condominium": true, "overture:historic_site": true,
 	"overture:real_estate_service": true, "overture:lodging": true, "overture:place": true}
 
 func home(category []byte) bool {

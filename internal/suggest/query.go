@@ -59,7 +59,7 @@ func coordinate(raw string) (Item, bool) {
 	}
 	number := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	return Item{Kind: "coordinate", ID: "lonlat:" + number(lon) + "," + number(lat),
-		Label: strings.TrimSpace(typed[0]) + ", " + strings.TrimSpace(typed[1]), Point: [2]float64{lon, lat}}, true
+		Label: strings.TrimSpace(typed[0]) + ", " + strings.TrimSpace(typed[1]), Point: [2]float64{lon, lat}, Match: MatchExact}, true
 }
 
 func cutCoordinatePrefix(s string) (string, bool) {
@@ -97,7 +97,7 @@ func (x *Index) Suggest(ctx context.Context, q Query, pins PINLookup) ([]Item, e
 	items := []Item{}
 	if pins != nil && postal.ValidCode(text) {
 		if lon, lat, secondary, ok := pins(text); ok {
-			items = append(items, Item{Kind: "pin_code", ID: "pin:" + text, Label: text, Secondary: secondary, Point: [2]float64{lon, lat}})
+			items = append(items, Item{Kind: "pin_code", ID: "pin:" + text, Label: text, Secondary: secondary, Point: [2]float64{lon, lat}, Match: MatchExact})
 		}
 	}
 	if len(items) == q.Limit {
@@ -395,7 +395,11 @@ func (v view) matches(ctx context.Context, prefix []byte, bias *[2]float64) ([]s
 	if e != nil {
 		return nil, e
 	}
-	// One row once, at its best quality.
+	return v.scored(matches, bias)
+}
+
+// scored gives each matched row its score, once, at its best quality.
+func (v view) scored(matches []match, bias *[2]float64) ([]scored, error) {
 	slices.SortFunc(matches, func(a, b match) int { return cmp.Or(cmp.Compare(a.row, b.row), cmp.Compare(a.quality, b.quality)) })
 	matches = slices.CompactFunc(matches, func(a, b match) bool { return a.row == b.row })
 	le := binary.LittleEndian
@@ -421,8 +425,7 @@ func (v view) search(ctx context.Context, prefix []byte, q Query, limit int) ([]
 	}
 	items := []Item{}
 	for _, h := range found {
-		items = append(items, Item{Kind: "place", ID: h.rank.id.String(), Label: h.label,
-			Secondary: string(h.secondary), Category: string(h.category), Point: [2]float64{h.lon, h.lat}})
+		items = append(items, h.item())
 	}
 	return items, ctx.Err()
 }
@@ -436,7 +439,7 @@ func (v view) place(s *scored, languages []string) (Place, error) {
 	if e != nil || s.rank.id.kind != overture {
 		return Place{}, ErrUnavailable
 	}
-	p := Place{Item: Item{Kind: "place", ID: s.rank.id.String(), Label: text, Secondary: string(s.secondary), Category: string(s.category), Point: [2]float64{s.lon, s.lat}}}
+	p := Place{Item: Item{Kind: "place", ID: s.rank.id.String(), Label: text, Secondary: string(s.secondary), Category: string(s.category), Point: [2]float64{s.lon, s.lat}, Match: MatchExact}}
 	c := s.labelBytes
 	for range 2 * s.labels {
 		if c.text(); c.bad {
@@ -521,11 +524,12 @@ func (x *Index) Places(ctx context.Context, q Query) ([]Place, error) {
 	}
 	out := []Place{}
 	for _, h := range found {
-		p := Place{Item: Item{Kind: "place", ID: h.rank.id.String(), Label: h.label, Secondary: string(h.secondary), Category: string(h.category), Point: [2]float64{h.lon, h.lat}}}
+		p := Place{Item: h.item()}
 		if h.rank.id.kind == overture {
 			if p, e = x.view.place(&h.scored, q.Languages); e != nil {
 				return nil, e
 			}
+			p.Match = h.match()
 		}
 		out = append(out, p)
 	}

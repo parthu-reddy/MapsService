@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
@@ -14,6 +15,9 @@ import (
 // normaliseRules names the steps in normalise; change it when they change, so
 // that an index built with the old ones is refused.
 const normaliseRules = "nfkc,fold,drop-cf-apostrophes,drop-latin-mn,ascii-digits,letters-marks-numbers"
+
+// soundRules names the steps in sound, for the same reason.
+const soundRules = "ee-i,oo-u,th-t,doubled-once"
 
 // Normalize returns the searchable form of a name or query.
 func Normalize(s string) string {
@@ -27,6 +31,9 @@ func Normalize(s string) string {
 }
 
 func normalise(s string) string {
+	if out, ok := plain(s); ok {
+		return out
+	}
 	s = cases.Fold().String(norm.NFKC.String(s))
 	var b strings.Builder
 	latin, space := false, false
@@ -64,6 +71,30 @@ func normalise(s string) string {
 	return norm.NFKC.String(b.String())
 }
 
+// plain is normalise for ASCII, which most names are; false for anything else.
+func plain(s string) (string, bool) {
+	out, space := make([]byte, 0, len(s)), false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c >= utf8.RuneSelf:
+			return "", false
+		case c >= 'A' && c <= 'Z':
+			c += 'a' - 'A'
+		case c == '\'' || c == '`':
+			continue
+		case !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9'):
+			space = len(out) > 0
+			continue
+		}
+		if space {
+			out, space = append(out, ' '), false
+		}
+		out = append(out, c)
+	}
+	return string(out), true
+}
+
 // Every range of decimal digits starts at a zero and holds whole tens.
 func asciiDigit(r rune) rune {
 	for _, t := range unicode.Nd.R16 {
@@ -82,8 +113,8 @@ func asciiDigit(r rune) rune {
 // Recipe identifies everything that decides which key matches which query:
 // format, normalisation (with its Unicode version), ranking constants.
 func Recipe() string {
-	h := sha256.Sum256(fmt.Appendf(nil, "%s|%s|unicode %s,%s,%s|%d %d %d %d %d %d|%g %g %g %g %g|cells %g %g %g %d %d",
-		FormatMagic, normaliseRules, unicode.Version, norm.Version, cases.UnicodeVersion,
+	h := sha256.Sum256(fmt.Appendf(nil, "%s|%s|%s|unicode %s,%s,%s|%d %d %d %d %d %d|%g %g %g %g %g|cells %g %g %g %d %d",
+		FormatMagic, normaliseRules, soundRules, unicode.Version, norm.Version, cases.UnicodeVersion,
 		MaxQueryBytes, MaxRawBytes, MaxLimit, TopK, BlockKeys, ScanLimit,
 		QualityExact, QualityStart, QualitySuffix, WeightFloor, DecayKM,
 		cellDegrees, originLon, originLat, lonCells, latCells))

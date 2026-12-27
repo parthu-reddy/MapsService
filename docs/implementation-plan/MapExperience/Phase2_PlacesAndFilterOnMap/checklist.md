@@ -1,0 +1,7 @@
+- [ ] Group table, contract and the coverage test
+- [ ] Cell section in the index, box reader, limit, total
+- [ ] Endpoint with its rate class in the gateway, on the Maps branch
+- [ ] Map source, icons for each group in both styles, collision order
+- [ ] Filter state, link, "N homes here", "Show all", "Look wider"
+- [ ] Delete `pois` and its callers
+- [ ] `mistakes_and_improvements.md`

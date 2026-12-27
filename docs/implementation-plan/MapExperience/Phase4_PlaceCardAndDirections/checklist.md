@@ -1,0 +1,6 @@
+- [ ] Card for a found place, a tapped place, a dropped pin and a saved place: one component
+- [ ] Kind names for every group, with the raw kind never shown
+- [ ] Copy, Share, Save, signed in and signed out
+- [ ] Directions start, swap, ways, route cards, Start
+- [ ] Screenshots beside the prototype, both styles
+- [ ] `mistakes_and_improvements.md`

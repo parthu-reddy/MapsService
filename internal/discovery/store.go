@@ -43,6 +43,7 @@ type Feature struct {
 	Geometry       json.RawMessage   `json:"geometry"`
 	GeometryStatus string            `json:"geometry_status"`
 	Supported      bool              `json:"supported_coverage"`
+	Match          string            `json:"match,omitempty"` // "near" when a word of the name is spelled otherwise than typed
 	Distance       *float64          `json:"distance_m"`
 	// Details are a few checked facts about one place; only the national lookup fills them.
 	Details map[string]string `json:"details,omitempty"`

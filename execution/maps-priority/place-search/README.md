@@ -144,3 +144,8 @@ The same 30 requests (`live-homes.tsv`) still find ten of ten in every row. What
 
 Time of the full search from one Mac, 26 texts three times, one at a time: median 430 ms before and 425 ms after, 90th percentile 1,020 and 524 ms,
 slowest 2,072 and 947 ms. The extra lookup does not show. The slow tail before was probably the network or the caches: do not read it as a gain.
+
+## Mistyped names: built 27 December 2026, not live
+
+The index and the full search also find names spelled almost as typed, and mark them. Results, limits and the gate: `docs/implementation-plan/MapExperience/Phase1_FindAnyPlace/`.
+The 391 names of `sample.ndjson` keep their places or move up.

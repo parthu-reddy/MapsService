@@ -728,12 +728,13 @@ func TestSuggestPlacesPinsAndCoordinates(t *testing.T) {
 			t.Fatalf("%s\n got %s\nwant %s", path, got, want)
 		}
 	}
-	expect("/suggest?q=zzqx&lon=77.1&lat=12.9", `[{"category":"place:suburb","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
+	expect("/suggest?q=zzqx&lon=77.1&lat=12.9", `[{"category":"place:suburb","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","match":"exact","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
 	if got := items("/suggest?q=zzqx&lang=hi")[0].(map[string]any)["label"]; got != "कैनरी नगर" {
 		t.Fatal("language", got)
 	}
-	expect("/suggest?q=560001", `[{"category":"","id":"pin:560001","kind":"pin_code","label":"560001","point":[77.05,12.05],"secondary":"PIN code"}]`)
-	expect("/suggest?q=12.5%2C77.5", `[{"category":"","id":"lonlat:77.5,12.5","kind":"coordinate","label":"12.5, 77.5","point":[77.5,12.5],"secondary":""}]`)
+	expect("/suggest?q=560001", `[{"category":"","id":"pin:560001","kind":"pin_code","label":"560001","match":"exact","point":[77.05,12.05],"secondary":"PIN code"}]`)
+	expect("/suggest?q=12.5%2C77.5", `[{"category":"","id":"lonlat:77.5,12.5","kind":"coordinate","label":"12.5, 77.5","match":"exact","point":[77.5,12.5],"secondary":""}]`)
+	expect("/suggest?q=zzqxcanery", `[{"category":"place:suburb","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","match":"near","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
 	expect("/suggest?q=110001", `[]`)
 	expect("/suggest?q=nothingmatches&limit=1", `[]`)
 }
@@ -831,6 +832,16 @@ func TestOverturePlacesInSearch(t *testing.T) {
 		if len(merged) != limit || merged[kept-1].ID != fmt.Sprintf("osm:node:%d", kept) || kept < limit && !strings.HasPrefix(merged[kept].ID, "overture:") {
 			t.Fatal("share of a full page", limit, len(merged))
 		}
+	}
+	// Names spelled otherwise than typed are told apart, and take no other place's room.
+	wrong := func(limit int, have ...discovery.Feature) []discovery.Feature {
+		return s.withIndex(context.Background(), discovery.Page{Features: have}, "mg road bengaluru shpo", "en", nil, limit).Features
+	}
+	if got := wrong(4); len(got) != 4 || got[0].Match != "near" {
+		t.Fatal("a near name", got)
+	}
+	if got := wrong(2, discovery.Feature{ID: "osm:node:1"}, discovery.Feature{ID: "osm:node:2"}); len(got) != 2 || got[1].ID != "osm:node:2" {
+		t.Fatal("a near name took a place's room", got)
 	}
 	status, v := get(t, s, "/features/"+overtureID+"?lang=hi")
 	if status != 200 || len(v["features"].([]any)) != 1 {

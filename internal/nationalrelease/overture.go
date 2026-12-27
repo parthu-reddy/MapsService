@@ -57,7 +57,8 @@ func (s *searchService) overturePlace(w http.ResponseWriter, id, lang string) {
 
 // withIndex adds to the engine's answer the places of the index that it lacks: Overture places, and OpenStreetMap
 // places its search missed. They fill what the engine left free, and at least overtureShare places; the engine comes
-// first, a place it already gave is not repeated, and a home comes before a place that is only named after it.
+// first, a place it already gave is not repeated, and a home comes before a place that is only named after it. Names
+// spelled otherwise than typed come last.
 func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text, lang string, bias *[2]float64, limit int) discovery.Page {
 	if s.suggest == nil {
 		return page
@@ -86,7 +87,8 @@ func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text
 			cards[f.ID] = f
 		}
 	}
-	added := []discovery.Feature{}
+	// A place whose name is spelled otherwise than typed takes no other one's room.
+	added, nearly := []discovery.Feature{}, []discovery.Feature{}
 	for _, p := range places {
 		f, held := cards[p.ID]
 		if strings.HasPrefix(p.ID, "overture:") {
@@ -99,10 +101,16 @@ func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text
 		}) {
 			continue
 		}
+		if p.Match == suggest.MatchNear {
+			f.Match = p.Match
+			nearly = append(nearly, f)
+			continue
+		}
 		added = append(added, f)
 	}
 	page.Features = page.Features[:min(len(page.Features), limit-min(len(added), overtureShare, limit/2))]
 	page.Features = append(page.Features, added[:min(len(added), limit-len(page.Features))]...)
+	page.Features = append(page.Features, nearly[:min(len(nearly), limit-len(page.Features))]...)
 	suggest.HomesFirst(page.Features, item, text)
 	return page
 }

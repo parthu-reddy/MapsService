@@ -1,0 +1,172 @@
+[
+ {
+  "name": "second-pass-off",
+  "file": "internal/suggest/find.go",
+  "old": "if len(p.hits) < limit || len(p.hits) > before {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "wrong letters"
+ },
+ {
+  "name": "first-letter-free",
+  "file": "internal/suggest/near.go",
+  "old": "if word[0] != w.text[0] && spoken[0] != w.sound[0] {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "TestMisspeltNames"
+ },
+ {
+  "name": "sound-off",
+  "file": "internal/suggest/near.go",
+  "old": "case pair == \"ee\":\n\t\t\t\tc, i = 'i', i+1",
+  "new": "case pair == \"ee\":\n\t\t\t\ti++",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestSound|TestMisspeltNames"
+  ],
+  "expect": "TestSound"
+ },
+ {
+  "name": "near-never-goes-forward",
+  "file": "internal/suggest/near.go",
+  "old": "p.forward(placed, before, found)",
+  "new": "_ = found",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "nearly the whole name here"
+ },
+ {
+  "name": "whole-name-counts-for-nothing",
+  "file": "internal/suggest/near.go",
+  "old": "s.score *= QualityExact / QualityStart",
+  "new": "s.score *= 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "nearly the whole name before a longer one"
+ },
+ {
+  "name": "near-said-exact",
+  "file": "internal/suggest/find.go",
+  "old": "if h.near {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "which one is near"
+ },
+ {
+  "name": "locality-not-checked",
+  "file": "internal/suggest/near.go",
+  "old": "if k < len(words) && !said(",
+  "new": "if false && !said(",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "another locality"
+ },
+ {
+  "name": "letter-filter-too-tight",
+  "file": "internal/suggest/near.go",
+  "old": "> 2*w.most {",
+  "new": "> 0 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/suggest",
+   "-run",
+   "TestMisspeltNames|TestNeighboursMissNothing"
+  ],
+  "expect": "TestNeighboursMissNothing"
+ },
+ {
+  "name": "near-takes-a-places-room",
+  "file": "internal/nationalrelease/overture.go",
+  "old": "nearly = append(nearly, f)\n",
+  "new": "added = append(added, f)\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestOverturePlacesInSearch"
+  ],
+  "expect": "a near name took"
+ },
+ {
+  "name": "agent-words-off",
+  "file": "cmd/maps-suggest-build/homes.go",
+  "old": "if any1(name, homeWords.Agent) {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./cmd/maps-suggest-build",
+   "-run",
+   "TestKindOf"
+  ],
+  "expect": "Prestige Heights Realtors"
+ }
+]

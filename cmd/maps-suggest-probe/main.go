@@ -15,6 +15,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 
 	"mapsservice.local/maps/internal/suggest"
 )
@@ -30,6 +31,7 @@ type answer struct {
 	ID    string         `json:"id"`
 	Items []suggest.Item `json:"items"`
 	Error string         `json:"error,omitempty"`
+	MS    float64        `json:"ms"` // the time of this one query
 }
 
 func run(directory string, search bool, in io.Reader, out io.Writer) error {
@@ -55,6 +57,7 @@ func run(directory string, search bool, in io.Reader, out io.Writer) error {
 		// The page asks for 8 and sends the map's centre rounded to one decimal.
 		a := answer{ID: q.ID}
 		query := suggest.Query{Text: q.Q, Limit: 8, Bias: &[2]float64{q.Lon, q.Lat}, Languages: []string{"en"}}
+		began := time.Now()
 		if search {
 			var places []suggest.Place
 			places, e = index.Places(ctx, query)
@@ -64,6 +67,7 @@ func run(directory string, search bool, in io.Reader, out io.Writer) error {
 		} else {
 			a.Items, e = index.Suggest(ctx, query, nil)
 		}
+		a.MS = float64(time.Since(began).Microseconds()) / 1000
 		if e != nil {
 			a.Error = e.Error()
 		}

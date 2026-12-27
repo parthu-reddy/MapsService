@@ -137,6 +137,7 @@ type decoded struct {
 	Posts    [][]uint32
 	Tables   map[string]table
 	Overture []string
+	Words    map[string][]string // by first letter and length of the sound, "k5": "sound=word"
 }
 type table struct {
 	National []uint32
@@ -150,21 +151,21 @@ func decode(t *testing.T, dir string) decoded {
 		t.Fatal(e)
 	}
 	le := binary.LittleEndian
-	if len(raw) < 96 || string(raw[:8]) != "MAPSUG02" {
+	if len(raw) < 104 || string(raw[:8]) != "MAPSUG03" {
 		t.Fatal("header")
 	}
 	var count [4]int
 	for i := range count {
 		count[i] = int(le.Uint32(raw[8+4*i:]))
 	}
-	var at [9]uint64
+	var at [10]uint64
 	for i := range at {
 		at[i] = le.Uint64(raw[24+8*i:])
 		if i > 0 && at[i] < at[i-1] {
 			t.Fatal("sections out of order")
 		}
 	}
-	if at[0] != 96 || at[8] != uint64(len(raw)) || at[1]-at[0] != uint64(24*count[0]) || at[3]-at[2] != uint64(16*count[2]) || at[6]-at[5] != uint64(8*count[3]) || count[2] != (count[1]+15)/16 {
+	if at[0] != 104 || at[9] != uint64(len(raw)) || at[1]-at[0] != uint64(24*count[0]) || at[3]-at[2] != uint64(16*count[2]) || at[6]-at[5] != uint64(8*count[3]) || count[2] != (count[1]+15)/16 {
 		t.Fatal("section sizes", at, count)
 	}
 	section := func(i int) []byte { return raw[at[i]:at[i+1]] }
@@ -292,6 +293,25 @@ func decode(t *testing.T, dir string) decoded {
 		previous = id
 		d.Overture = append(d.Overture, id)
 	}
+	ends := section(8)
+	rest = ends[4*26*32:]
+	size := len(rest)
+	d.Words = map[string][]string{}
+	for i := range 26 * 32 {
+		for end := int(le.Uint32(ends[4*i:])); size-len(rest) < end; {
+			spoken := string(rest[:i%32+1])
+			rest = rest[i%32+1:]
+			word := text(&rest)
+			if spoken[0] != byte('a'+i/32) || word == spoken {
+				t.Fatal("word group", i, spoken, word)
+			}
+			group := fmt.Sprintf("%c%d", 'a'+i/32, i%32+1)
+			d.Words[group] = append(d.Words[group], spoken+"="+word)
+		}
+	}
+	if len(rest) != 0 {
+		t.Fatal("word bytes left")
+	}
 	return d
 }
 
@@ -324,8 +344,12 @@ func TestFormat(t *testing.T) {
 	if !slices.Equal(d.Keys, keys) || !reflect.DeepEqual(d.Posts, posts) || len(d.Tables) != 0 {
 		t.Errorf("keys %q\npostings %v\ntables %v", d.Keys, d.Posts, d.Tables)
 	}
+	// Words of the initials, of other scripts and of "name:left" are not there.
+	if words := (map[string][]string{"g6": {"gandhi="}, "h5": {"house="}, "m7": {"mahatma="}, "p6": {"parade="}, "r4": {"road="}}); !reflect.DeepEqual(d.Words, words) {
+		t.Errorf("words %v", d.Words)
+	}
 	raw, _ := os.ReadFile(filepath.Join(dir, IndexFile))
-	expected := Manifest{Identity: identity, IndexRecipe: Recipe(), IndexSHA: digestOf(raw), Bytes: int64(len(raw)), RowsRead: 2, Rows: 2, Keys: 11, Postings: 11, BuildSeconds: m.BuildSeconds, PeakRSSBytes: m.PeakRSSBytes}
+	expected := Manifest{Identity: identity, IndexRecipe: Recipe(), IndexSHA: digestOf(raw), Bytes: int64(len(raw)), RowsRead: 2, Rows: 2, Keys: 11, Postings: 11, Words: 5, BuildSeconds: m.BuildSeconds, PeakRSSBytes: m.PeakRSSBytes}
 	if m != expected || m.BuildSeconds <= 0 || m.PeakRSSBytes < 1<<20 || len(m.IndexRecipe) != 64 {
 		t.Errorf("manifest %+v", m)
 	}
@@ -371,7 +395,7 @@ func TestOverturePlaces(t *testing.T) {
 	defer x.Close()
 	want(t, "typed", ids(t, x, Query{Text: "truff", Bias: &[2]float64{77.6, 12.97}}), "osm:node:1", truffles, truffles2)
 	first := overtureRows()[1]
-	expected := Place{Item{Kind: "place", ID: truffles, Label: "ट्रफल्स", Secondary: "St Marks Road, Bengaluru, Karnataka", Category: "amenity:cafe", Point: [2]float64{77.6, 12.97}}, first.Details}
+	expected := Place{Item{Kind: "place", ID: truffles, Label: "ट्रफल्स", Secondary: "St Marks Road, Bengaluru, Karnataka", Category: "amenity:cafe", Point: [2]float64{77.6, 12.97}, Match: MatchExact}, first.Details}
 	if p, ok, e := x.Place(truffles, []string{"hi"}); e != nil || !ok || p != expected {
 		t.Errorf("place %v %v %+v", ok, e, p)
 	}
@@ -692,9 +716,9 @@ func TestPINCodesAndCoordinates(t *testing.T) {
 	pins := func(code string) (float64, float64, string, bool) {
 		return 77.61, 12.98, "Bengaluru G.P.O.", code == "560001"
 	}
-	pin := Item{Kind: "pin_code", ID: "pin:560001", Label: "560001", Secondary: "Bengaluru G.P.O.", Point: [2]float64{77.61, 12.98}}
+	pin := Item{Kind: "pin_code", ID: "pin:560001", Label: "560001", Secondary: "Bengaluru G.P.O.", Point: [2]float64{77.61, 12.98}, Match: MatchExact}
 	point := func(label string) Item {
-		return Item{Kind: "coordinate", ID: "lonlat:77.6063,12.9752", Label: label, Point: [2]float64{77.6063, 12.9752}}
+		return Item{Kind: "coordinate", ID: "lonlat:77.6063,12.9752", Label: label, Point: [2]float64{77.6063, 12.9752}, Match: MatchExact}
 	}
 	for _, c := range []struct {
 		q     string
@@ -833,9 +857,9 @@ func TestOpenRefusesAnyOtherFile(t *testing.T) {
 		*c = pinned(t, d)
 	})
 	refused("another format", func(d string, c *Config) {
-		reseal(d, c, func(b []byte) []byte { b[7] = '1'; return b })
+		reseal(d, c, func(b []byte) []byte { b[7] = '2'; return b })
 	})
-	refused("only a header", func(d string, c *Config) { reseal(d, c, func(b []byte) []byte { return b[:96] }) })
+	refused("only a header", func(d string, c *Config) { reseal(d, c, func(b []byte) []byte { return b[:104] }) })
 	refused("section past the end", func(d string, c *Config) {
 		reseal(d, c, func(b []byte) []byte { binary.LittleEndian.PutUint64(b[24+8*4:], 1<<40); return b })
 	})
@@ -850,7 +874,7 @@ func TestDamagedContentsNeverPanic(t *testing.T) {
 	dir := buildBoth(t, Options{ScanLimit: 1}, append(formatRows(), overtureRows()...)...)
 	clean, _ := os.ReadFile(filepath.Join(dir, IndexFile))
 	manifest, _ := os.ReadFile(filepath.Join(dir, ManifestFile))
-	for at := 96; at < len(clean); at++ {
+	for at := 104; at < len(clean); at++ {
 		other := directory(t)
 		raw := bytes.Clone(clean)
 		raw[at] = 0xff
@@ -867,7 +891,7 @@ func TestDamagedContentsNeverPanic(t *testing.T) {
 		if e != nil {
 			continue
 		}
-		for _, q := range []string{"r", "road", "m", "ರ", "zz", "g road", "truffles"} {
+		for _, q := range []string{"r", "road", "m", "ರ", "zz", "g road", "truffles", "trufles", "mahtma gandi"} {
 			x.Suggest(ctx, Query{Text: q, Limit: 10, Bias: &[2]float64{77.6, 13}}, nil)
 			x.Places(ctx, Query{Text: q, Limit: 10})
 		}

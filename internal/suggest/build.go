@@ -515,6 +515,34 @@ func (b *builder) keySections(keys []key, postings int) (blocks, coded []byte) {
 	return blocks, coded
 }
 
+// wordSection groups the words of the names by the first letter and the length of their sound.
+func (b *builder) wordSection(keys []key) (section []byte, count int64) {
+	groups := make([][]byte, wordEnds)
+	last := ""
+	// Every word begins some key, and the keys are in order.
+	for _, k := range keys {
+		word, _, _ := strings.Cut(string(b.keyText[k.offset:uint64(k.offset)+uint64(k.length)]), " ")
+		if word == last || len(word) < wordLeast || len(word) > wordMost || !latin(word) {
+			continue
+		}
+		last = word
+		count++
+		spoken := sound(word)
+		g := &groups[int(spoken[0]-'a')*wordMost+len(spoken)-1]
+		*g = append(*g, spoken...)
+		if spoken == word {
+			word = ""
+		}
+		*g = appendText(*g, word)
+	}
+	end := uint32(0)
+	for _, g := range groups {
+		end += uint32(len(g))
+		section = binary.LittleEndian.AppendUint32(section, end)
+	}
+	return append(section, slices.Concat(groups...)...), count
+}
+
 // create writes one new read-only file and syncs it. A file it could not finish
 // is removed; one that was already there is left alone.
 func create(path string, write func(io.Writer) error) (err error) {
@@ -605,6 +633,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 		return Manifest{}, e
 	}
 	blocks, coded := b.keySections(keys, len(list))
+	words, wordCount := b.wordSection(keys)
 
 	var records, tableBytes uint64
 	for _, r := range final {
@@ -620,7 +649,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 	}
 	at := uint64(headerBytes)
 	header = le.AppendUint64(header, at)
-	for _, size := range []uint64{rowBytes * uint64(len(final)), records, uint64(len(blocks)), uint64(len(coded)), 4 * uint64(len(list)), 8 * uint64(len(tables)), tableBytes, 4 * uint64(len(places))} {
+	for _, size := range []uint64{rowBytes * uint64(len(final)), records, uint64(len(blocks)), uint64(len(coded)), 4 * uint64(len(list)), 8 * uint64(len(tables)), tableBytes, 4 * uint64(len(places)), uint64(len(words))} {
 		at += size
 		header = le.AppendUint64(header, at)
 	}
@@ -667,6 +696,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 		for _, v := range places {
 			write(le.AppendUint32(scratch[:0], v))
 		}
+		write(words)
 		return errors.Join(failed, ctx.Err())
 	}); e != nil {
 		return Manifest{}, cmp.Or(ctx.Err(), e)
@@ -677,7 +707,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 		}
 	}()
 	m = Manifest{Identity: id, IndexRecipe: Recipe(), IndexSHA: hex.EncodeToString(hash.Sum(nil)), Bytes: int64(at),
-		RowsRead: b.read, RowsSkipped: b.skipped, Rows: int64(len(final)), OvertureRows: int64(len(places)), Keys: int64(len(keys)), Postings: int64(len(list)), Tables: int64(len(tables)),
+		RowsRead: b.read, RowsSkipped: b.skipped, Rows: int64(len(final)), OvertureRows: int64(len(places)), Keys: int64(len(keys)), Postings: int64(len(list)), Tables: int64(len(tables)), Words: wordCount,
 		BuildSeconds: time.Since(began).Seconds(), PeakRSSBytes: peakRSS()}
 	raw, e := json.Marshal(m)
 	if e != nil {

@@ -5,9 +5,12 @@
     python3 scripts/national/suggest_quality.py questions SAMPLE.ndjson > questions.ndjson
     maps-suggest-probe INDEX_DIR < questions.ndjson > answers.ndjson
     python3 scripts/national/suggest_quality.py score SAMPLE.ndjson answers.ndjson
+    python3 scripts/national/suggest_quality.py near internal/suggest/testdata/near.tsv INDEX_DIR PROBE [SAMPLE.ndjson BEFORE.ndjson]
     python3 scripts/national/suggest_quality.py live SAMPLE.ndjson   # about 30 read-only requests to the site, one at a time
 
 The sample is drawn once from the inputs (by a hash of the id, so it repeats) and kept: before and after use one file.
+"near" is a gate, exit 1 when it fails: mistyped names must find their place and made-up ones nothing. With a sample and the
+answers another index gave to its questions, no name of the sample may be found further down than it was there.
 "data" places are taken from the sources, so they measure finding and ranking, not coverage. "known" places are
 known_societies.tsv, written from general knowledge; only those measure what neither source has.
 """
@@ -16,6 +19,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -149,6 +153,63 @@ def score(path, answered):
         print(' '.join(group), f'n={total}', ' '.join(f'{k}={counts[k]}' for k in ('top5', 'lower', 'elsewhere', 'missing', 'with duplicate')))
 
 
+def ask(probe, index, wanted):
+    """Answers by id; each question is (id, text, lon, lat)."""
+    asked = ''.join(json.dumps({'id': i, 'q': q, 'lon': round(lon, 1), 'lat': round(lat, 1)}, ensure_ascii=False) + '\n' for i, q, lon, lat in wanted)
+    done = subprocess.run([probe, index], input=asked, capture_output=True, text=True, check=True)
+    return {a['id']: a for a in map(json.loads, done.stdout.splitlines())}
+
+
+def place_of(items, name, point):
+    """Where in the list the place is, from 1: its name, within 600 m. None when it is not there."""
+    return next((n for n, i in enumerate(items or [], 1) if fold(i['label']) == fold(name) and km(i['point'], point) <= 0.6), None)
+
+
+NEAR_FOUND, NEAR_FIRST, MADE_UP = 57, ('keerthi rendezvous', 'kirthi rendezvous'), 2
+
+
+def near(cases, index, probe, sample_path=None, before=None):
+    lines = [line.split('\t') for line in Path(cases).read_text().splitlines() if line and not line.startswith('#')]
+    answers = ask(probe, index, [(q, q, float(lon), float(lat)) for q, _, lon, lat in lines])
+    failed, found, invented, real = [], 0, 0, 0
+    for q, name, lon, lat in lines:
+        items = answers[q].get('items')
+        if name == '-':
+            if items:
+                invented += 1
+                print('made up, but found:', q, '->', items[0]['label'])
+            continue
+        real += 1
+        at = place_of(items, name, (float(lon), float(lat)))
+        if at and at <= 3:
+            found += 1
+        else:
+            print('not in the first three:', q, '->', name, at, [i['label'] for i in (items or [])[:3]])
+        if q in NEAR_FIRST and at != 1:
+            failed.append(f'{q} is not first')
+    print(f'mistyped: {found} of {real} in the first three; made up: {invented} of {len(lines) - real} found something')
+    if found < NEAR_FOUND or real != 60:
+        failed.append('mistyped names')
+    if invented > MADE_UP or len(lines) - real != 40:
+        failed.append('made-up names')
+    if sample_path:
+        kept, moved, old = rows(sample_path), 0, {a['id']: a['items'] for a in rows(before)}
+        now = ask(probe, index, [(s['id'], s['name'].encode()[:64].decode(errors='ignore'), *CITIES[s['city']][:2]) for s in kept])
+        for s in kept:
+            # A known society has no point of its own, so its place is what the earlier answer gave.
+            was = next((n for n, i in enumerate(old[s['id'] + '|name'] or [], 1) if judge(s, [i])[0] == 'top5'), None)
+            item = was and old[s['id'] + '|name'][was - 1]
+            at = was and place_of(now[s['id']].get('items'), item['label'], item['point'])
+            if was and (not at or at > was):
+                moved += 1
+                print('moved down:', s['name'], was, '->', at)
+        print(f'sample: {len(kept)} names, {moved} further down than before')
+        if moved:
+            failed.append('the sample')
+    print('PASS' if not failed else 'FAIL: ' + ', '.join(failed))
+    return 1 if failed else 0
+
+
 def live(path, base='https://maps.labouffe.in/api/v1/release/', every=9):
     """The type-ahead and the full search of the running site for every `every`th known society: 30 requests."""
     def get(url):
@@ -171,4 +232,4 @@ def live(path, base='https://maps.labouffe.in/api/v1/release/', every=9):
 
 if __name__ == '__main__':
     command, *args = sys.argv[1:]
-    {'sample': sample, 'questions': questions, 'score': score, 'live': live}[command](*args)
+    sys.exit({'sample': sample, 'questions': questions, 'score': score, 'near': near, 'live': live}[command](*args))
