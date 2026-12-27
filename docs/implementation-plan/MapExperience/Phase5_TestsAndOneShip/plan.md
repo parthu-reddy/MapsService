@@ -25,3 +25,9 @@ A few journeys, not every case. Main things once, plus one iPhone profile.
 4. **Real iPhone, by the user:** the same visitor journey and two short trips with voice.
 
 The whole CI (20 stages) runs once on the final version. One deployment, after a separate yes.
+
+## The ship, in order
+
+1. Push the gateway commit and comment on its pull request. Its pin and the index's are already in the Maps commit.
+2. Clone the new index into `.tools/suggest/india-20261227` of the shipping checkout and run `national_services.py prepare` there. Never `push` it by hand: the deploy sends it right before the restart (CP-164).
+3. Push Maps to `main` and run `ship.py`. It checks, builds the images, and restarts the search service and the gateway together with the page.

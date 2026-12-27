@@ -24,8 +24,8 @@
     "notice": "PIN boundaries: All India Pincode Boundary (19,312 polygons), Kaggle version 1, distributed under CC0 1.0 and described by its mirror as data.gov.in (GODL-India). Boundaries are approximations, not survey records."
   },
   "suggest": {
-    "directory": ".tools/suggest/india-20261223",
-    "manifest_sha256": "e13c7c4217e028de32a9a9a931e6f66b8f4fcd88e985ef3b27c3a6cf73e7350f",
+    "directory": ".tools/suggest/india-20261227",
+    "manifest_sha256": "2c810122ecdefe973aa947f1a13bc9f7b0f4456ada0e62183812016a0b7ee13b",
     "overture_sha256": "f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1",
     "notice": "Business and place listings: Overture Maps Foundation, 2026-12-16 release: data from Meta, Microsoft, DAC, Uberall, PinMeTo, OpenTravel and Birdeye (CDLA Permissive 2.0), Foursquare (Copyright 2024 Foursquare Labs, Inc. All rights reserved. Apache 2.0; transformed to the Overture schema) and AllThePlaces (CC0 1.0).",
     "cases": [
