@@ -12,4 +12,6 @@
 | [x] 5.7 | Row 7, the page | Sonnet |
 | [x] 5.8 | Row 8, Python live tools | Sonnet |
 | [x] 5.9 | Affected tests and contracts; budget lowered; `validate.py 5` passes; diff read for changed behaviour | Opus review |
-| [ ] 5.10 | `mistakes_and_improvements.md`; ship after the user's yes | Haiku |
+| [x] 5.10 | `mistakes_and_improvements.md`; ship after the user's yes | Haiku |
+
+Live since 29 December 2026, 03:58 IST (pins `e501de9be`). Afterwards every live page check passed on all browser profiles, and no service logged an error.
