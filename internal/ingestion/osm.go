@@ -6,14 +6,15 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"io"
-	"math"
+	"maps"
 	"os"
-	"sort"
+	"slices"
 	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/geodesy"
 )
 
 // These limits apply to the bounded XML adapter, not to a national PBF build.
@@ -97,189 +98,230 @@ func validateOSM(ctx context.Context, m Manifest, raw, manifest, config []byte) 
 	if err != nil {
 		return nil, err
 	}
-	// Token scanning before DecodeElement rejects DTDs, namespaces and unknown
-	// nesting even though encoding/xml normally ignores unmatched fields.
+	if err := checkOSMStructure(ctx, raw); err != nil {
+		return nil, err
+	}
+	elements, refs, err := readOSMElements(ctx, raw)
+	if err != nil {
+		return nil, err
+	}
+	keys := slices.Sorted(maps.Keys(elements))
+	if err := checkOSMReferences(elements, keys); err != nil {
+		return nil, err
+	}
+	features, err := projectOSM(ctx, cfg, elements, keys)
+	if err != nil {
+		return nil, err
+	}
+	// The exact original, config and version pin the build inputs; the stable
+	// feature projection is additionally hashed independent of release identity.
+	prepared, _ := json.Marshal(features)
+	return &OSM{Source: m, ManifestSHA: digest.Hex(manifest), ConfigSHA: digest.Hex(config), PreparedSHA: digest.Hex(prepared), XML: raw, Config: config, Manifest: manifest, Elements: len(elements), References: refs, Public: features}, nil
+}
+
+// eachOSMToken stops at the first refusal, malformed XML or a cancelled worker.
+func eachOSMToken(ctx context.Context, raw []byte, visit func(*xml.Decoder, xml.Token) error) error {
 	decoder := xml.NewDecoder(bytes.NewReader(raw))
-	depth := 0
-	rootSeen := false
-	closed := false
 	for {
 		if ctx.Err() != nil {
-			return nil, issue(408, "CANCELLED", "worker")
+			return issue(408, "CANCELLED", "worker")
 		}
-		tok, e := decoder.Token()
-		if e == io.EOF {
-			break
+		tok, err := decoder.Token()
+		if err == io.EOF {
+			return nil
 		}
-		if e != nil {
-			return nil, issue(400, "MALFORMED_OSM", "xml")
+		if err != nil {
+			return issue(400, "MALFORMED_OSM", "xml")
 		}
-		switch v := tok.(type) {
-		case xml.Directive:
-			return nil, issue(400, "OSM_DIRECTIVE_DISABLED", "xml")
-		case xml.ProcInst:
-			if v.Target != "xml" || rootSeen {
-				return nil, issue(400, "OSM_DIRECTIVE_DISABLED", "xml")
-			}
-		case xml.StartElement:
-			if v.Name.Space != "" || closed {
-				return nil, issue(400, "INVALID_OSM", "xml")
-			}
-			allowed := false
-			switch depth {
-			case 0:
-				allowed = v.Name.Local == "osm"
-				rootSeen = true
-				if allowed {
-					version := ""
-					for _, a := range v.Attr {
-						if a.Name.Local == "version" {
-							version = a.Value
-						}
-					}
-					allowed = version == "0.6"
-				}
-			case 1:
-				allowed = v.Name.Local == "node" || v.Name.Local == "way" || v.Name.Local == "relation" || v.Name.Local == "bounds"
-			case 2:
-				allowed = v.Name.Local == "tag" || v.Name.Local == "nd" || v.Name.Local == "member"
-			}
-			if !allowed {
-				return nil, issue(400, "INVALID_OSM", "xml.structure")
-			}
-			attrs := map[string]bool{}
-			for _, a := range v.Attr {
-				if a.Name.Space != "" || attrs[a.Name.Local] {
-					return nil, issue(400, "INVALID_OSM", "xml.attributes")
-				}
-				attrs[a.Name.Local] = true
-			}
-			depth++
-		case xml.EndElement:
-			depth--
-			if depth == 0 {
-				closed = true
-			}
-		case xml.CharData:
-			if len(bytes.TrimSpace(v)) != 0 {
-				return nil, issue(400, "INVALID_OSM", "xml.text")
-			}
+		if err := visit(decoder, tok); err != nil {
+			return err
 		}
 	}
-	if !rootSeen || !closed || depth != 0 {
-		return nil, issue(400, "MALFORMED_OSM", "xml")
+}
+
+// checkOSMStructure reads every token before an element is decoded: it rejects DTDs, namespaces and unknown nesting,
+// which encoding/xml otherwise ignores.
+func checkOSMStructure(ctx context.Context, raw []byte) error {
+	s := osmStructure{}
+	if err := eachOSMToken(ctx, raw, func(_ *xml.Decoder, tok xml.Token) error { return s.token(tok) }); err != nil {
+		return err
 	}
-	decoder = xml.NewDecoder(bytes.NewReader(raw))
-	elements := map[string]OSMElement{}
-	keys := []string{}
-	refs := 0
-	for {
-		if ctx.Err() != nil {
-			return nil, issue(408, "CANCELLED", "worker")
+	if !s.closed || s.depth != 0 {
+		return issue(400, "MALFORMED_OSM", "xml")
+	}
+	return nil
+}
+
+type osmStructure struct {
+	depth            int
+	rootSeen, closed bool
+}
+
+func (s *osmStructure) token(tok xml.Token) error {
+	switch v := tok.(type) {
+	case xml.Directive:
+		return issue(400, "OSM_DIRECTIVE_DISABLED", "xml")
+	case xml.ProcInst:
+		if v.Target != "xml" || s.rootSeen {
+			return issue(400, "OSM_DIRECTIVE_DISABLED", "xml")
 		}
-		tok, e := decoder.Token()
-		if e == io.EOF {
-			break
+	case xml.StartElement:
+		return s.start(v)
+	case xml.EndElement:
+		s.depth--
+		s.closed = s.closed || s.depth == 0
+	case xml.CharData:
+		if len(bytes.TrimSpace(v)) != 0 {
+			return issue(400, "INVALID_OSM", "xml.text")
 		}
-		if e != nil {
-			return nil, issue(400, "MALFORMED_OSM", "xml")
-		}
+	}
+	return nil
+}
+
+// osmNesting names the elements of each depth.
+var osmNesting = [][]string{{"osm"}, {"node", "way", "relation", "bounds"}, {"tag", "nd", "member"}}
+
+func (s *osmStructure) start(v xml.StartElement) error {
+	if v.Name.Space != "" || s.closed {
+		return issue(400, "INVALID_OSM", "xml")
+	}
+	if s.depth >= len(osmNesting) || !slices.Contains(osmNesting[s.depth], v.Name.Local) {
+		return issue(400, "INVALID_OSM", "xml.structure")
+	}
+	attributes, plain := map[string]string{}, true
+	for _, a := range v.Attr {
+		_, twice := attributes[a.Name.Local]
+		plain = plain && !twice && a.Name.Space == ""
+		attributes[a.Name.Local] = a.Value
+	}
+	if s.depth == 0 && attributes["version"] != "0.6" {
+		return issue(400, "INVALID_OSM", "xml.structure")
+	}
+	if !plain {
+		return issue(400, "INVALID_OSM", "xml.attributes")
+	}
+	s.rootSeen = true
+	s.depth++
+	return nil
+}
+
+// readOSMElements gives the elements by key, and how many references they hold.
+func readOSMElements(ctx context.Context, raw []byte) (map[string]OSMElement, int, error) {
+	elements, refs := map[string]OSMElement{}, 0
+	err := eachOSMToken(ctx, raw, func(decoder *xml.Decoder, tok xml.Token) error {
 		start, ok := tok.(xml.StartElement)
 		if !ok || (start.Name.Local != "node" && start.Name.Local != "way" && start.Name.Local != "relation") {
-			continue
+			return nil
 		}
 		var element OSMElement
 		if decoder.DecodeElement(&element, &start) != nil || element.ID <= 0 || (element.Visible != "" && element.Visible != "true") {
-			return nil, issue(400, "INVALID_OSM_ELEMENT", "osm")
+			return issue(400, "INVALID_OSM_ELEMENT", "osm")
 		}
-		kind := start.Name.Local
-		key := osmKey(kind, element.ID)
+		key := osmKey(start.Name.Local, element.ID)
 		if _, exists := elements[key]; exists {
-			return nil, issue(409, "DUPLICATE_SOURCE_ID", key)
+			return issue(409, "DUPLICATE_SOURCE_ID", key)
 		}
 		if len(elements) >= OSMElementLimit {
-			return nil, issue(422, "TOO_COMPLEX", "osm.elements")
+			return issue(422, "TOO_COMPLEX", "osm.elements")
 		}
-		tags := map[string]bool{}
-		for _, tag := range element.Tags {
-			if tag.Key == "" || len(tag.Key) > 256 || len(tag.Value) > 4096 || tags[tag.Key] {
-				return nil, issue(400, "INVALID_OSM_TAG", key)
-			}
-			tags[tag.Key] = true
+		if err := checkOSMTags(key, element.Tags); err != nil {
+			return err
 		}
-		if len(tags) > 128 {
-			return nil, issue(422, "TOO_COMPLEX", "osm.tags")
-		}
-		switch kind {
-		case "node":
-			if element.Lat == nil || element.Lon == nil || math.IsNaN(*element.Lat) || math.IsNaN(*element.Lon) || math.IsInf(*element.Lat, 0) || math.IsInf(*element.Lon, 0) || *element.Lat < -90 || *element.Lat > 90 || *element.Lon < -180 || *element.Lon > 180 {
-				return nil, issue(422, "INVALID_COORDINATE", key)
-			}
-			if len(element.Nodes)+len(element.Members) != 0 {
-				return nil, issue(400, "INVALID_OSM_ELEMENT", key)
-			}
-		case "way":
-			if len(element.Nodes) < 2 || len(element.Members) != 0 || element.Lat != nil || element.Lon != nil {
-				return nil, issue(400, "INVALID_OSM_ELEMENT", key)
-			}
-		case "relation":
-			if len(element.Members) == 0 || len(element.Nodes) != 0 || element.Lat != nil || element.Lon != nil {
-				return nil, issue(400, "INVALID_OSM_ELEMENT", key)
-			}
+		if err := checkOSMShape(start.Name.Local, key, element); err != nil {
+			return err
 		}
 		refs += len(element.Nodes) + len(element.Members)
 		if refs > OSMReferenceLimit {
-			return nil, issue(422, "TOO_COMPLEX", "osm.references")
+			return issue(422, "TOO_COMPLEX", "osm.references")
 		}
 		elements[key] = element
-		keys = append(keys, key)
+		return nil
+	})
+	if err != nil {
+		return nil, 0, err
 	}
 	if len(elements) == 0 {
-		return nil, issue(400, "EMPTY_OSM", "osm")
+		return nil, 0, issue(400, "EMPTY_OSM", "osm")
 	}
-	sort.Strings(keys)
-	// Check ALL references including nested relations, preserving missing-ID
-	// diagnostics deterministically. Cycles need no expansion: raw relations stay
-	// intact and relation geometry is explicitly unavailable in this adapter.
+	return elements, refs, nil
+}
+
+func checkOSMTags(key string, tags []OSMTag) error {
+	seen := map[string]bool{}
+	for _, tag := range tags {
+		if tag.Key == "" || len(tag.Key) > 256 || len(tag.Value) > 4096 || seen[tag.Key] {
+			return issue(400, "INVALID_OSM_TAG", key)
+		}
+		seen[tag.Key] = true
+	}
+	if len(seen) > 128 {
+		return issue(422, "TOO_COMPLEX", "osm.tags")
+	}
+	return nil
+}
+
+// checkOSMShape: a node has a position, a way nodes and a relation members, and none has what belongs to another.
+func checkOSMShape(kind, key string, element OSMElement) error {
+	placed := element.Lat != nil || element.Lon != nil
+	sound := false
+	switch kind {
+	case "node":
+		if element.Lat == nil || element.Lon == nil || !geodesy.Valid([2]float64{*element.Lon, *element.Lat}) {
+			return issue(422, "INVALID_COORDINATE", key)
+		}
+		sound = len(element.Nodes)+len(element.Members) == 0
+	case "way":
+		sound = len(element.Nodes) >= 2 && len(element.Members) == 0 && !placed
+	case "relation":
+		sound = len(element.Members) > 0 && len(element.Nodes) == 0 && !placed
+	}
+	if !sound {
+		return issue(400, "INVALID_OSM_ELEMENT", key)
+	}
+	return nil
+}
+
+// checkOSMReferences checks ALL references including nested relations, in the order of the keys so that the missing ID
+// it names is always the same. Cycles need no expansion: raw relations stay
+// intact and relation geometry is explicitly unavailable in this adapter.
+func checkOSMReferences(elements map[string]OSMElement, keys []string) error {
 	for _, key := range keys {
-		el := elements[key]
-		for _, ref := range el.Nodes {
+		for _, ref := range elements[key].Nodes {
 			if _, ok := elements[osmKey("node", ref.Ref)]; !ok {
-				return nil, issue(422, "OSM_MISSING_REFERENCE", key+"/"+osmKey("node", ref.Ref))
+				return issue(422, "OSM_MISSING_REFERENCE", key+"/"+osmKey("node", ref.Ref))
 			}
 		}
-		for _, member := range el.Members {
+		for _, member := range elements[key].Members {
 			if member.Type != "node" && member.Type != "way" && member.Type != "relation" {
-				return nil, issue(400, "INVALID_OSM_MEMBER", key)
+				return issue(400, "INVALID_OSM_MEMBER", key)
 			}
 			if _, ok := elements[osmKey(member.Type, member.Ref)]; !ok {
-				return nil, issue(422, "OSM_MISSING_REFERENCE", key+"/"+osmKey(member.Type, member.Ref))
+				return issue(422, "OSM_MISSING_REFERENCE", key+"/"+osmKey(member.Type, member.Ref))
 			}
 		}
 	}
-	result := &OSM{Source: m, ManifestSHA: digest.Hex(manifest), ConfigSHA: digest.Hex(config), XML: raw, Config: config, Manifest: manifest, Elements: len(elements), References: refs, Public: []OSMPublicFeature{}}
+	return nil
+}
+
+func projectOSM(ctx context.Context, cfg OSMConfig, elements map[string]OSMElement, keys []string) ([]OSMPublicFeature, error) {
+	features := []OSMPublicFeature{}
 	for _, key := range keys {
 		if ctx.Err() != nil {
 			return nil, issue(408, "CANCELLED", "worker")
 		}
-		el := elements[key]
-		if len(el.Tags) == 0 {
+		if len(elements[key].Tags) == 0 {
 			continue
 		}
-		f, err := projectOSMFeature(cfg, el, func(id int64) ([]float64, error) {
+		f, err := projectOSMFeature(cfg, elements[key], func(id int64) ([]float64, error) {
 			n := elements[osmKey("node", id)]
 			return []float64{*n.Lon, *n.Lat}, nil
 		})
 		if err != nil {
 			return nil, err
 		}
-		result.Public = append(result.Public, f)
+		features = append(features, f)
 	}
-	// The exact original, config and version pin the build inputs; the stable
-	// feature projection is additionally hashed independent of release identity.
-	prepared, _ := json.Marshal(result.Public)
-	result.PreparedSHA = digest.Hex(prepared)
-	return result, nil
+	return features, nil
 }
 
 // StageOSM stores prepared inputs and owned indexed features in one inactive

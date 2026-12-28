@@ -8,13 +8,25 @@ const {firstSelection,restoredSelection,visibleSelections}=await at('selection')
 const {dropGesture,droppedPin}=await at('gestures');
 const {outsideCoverage}=await at('location');
 const {applyFilters,listedStates,stateBoundary}=await at('filters');
-const {approvedResource}=await at('map-release');
+const {approvedResource,askForTiles}=await at('map-release');
 const {DEFAULT_FILTERS}=await at('model');
 const {keepChoice,shownStyle,startChoice,storedChoice}=await at('theme');
 globalThis.location={href:'https://maps.example/',origin:'https://maps.example'};
 const release='a'.repeat(64);
 const feature=(id,extra={},type='node')=>({sourceLayer:'pois',properties:{feature_ref:`osm:${type}:${id}`,osm_type:type,osm_id:String(id),...extra}});
 
+test('the tile description is asked for without cookies, and a failure is left to MapLibre',async()=>{
+  const original=globalThis.fetch,asked=[],{signal}=new AbortController(),assets={tilejson:'https://maps.example/public/'+release+'/basemap.json'};let read=0;
+  try{
+    globalThis.fetch=async(...request)=>{asked.push(request);return {arrayBuffer:async()=>{read++;}};};
+    askForTiles({assets},signal);await new Promise(done=>setImmediate(done));
+    assert.deepEqual(asked,[[assets.tilejson,{signal,credentials:'omit',redirect:'error'}]]);
+    assert.equal(read,1,'an answer nobody reads is not kept');
+    askForTiles({assets,inSet:async()=>{}},signal);assert.equal(asked.length,1);
+    globalThis.fetch=async()=>{throw Error('offline');};
+    askForTiles({assets},signal);await new Promise(done=>setImmediate(done));
+  }finally{globalThis.fetch=original;}
+});
 test('the view keeps the camera and brings a centre past the antimeridian back',()=>{
   const map={getCenter:()=>({lat:12.5,lng:437.6,wrap:()=>({lng:77.6})}),getZoom:()=>14,getBearing:()=>-30,getPitch:()=>45};
   assert.deepEqual(viewOf(map,'dark'),{lon:77.6,lat:12.5,zoom:14,bearing:-30,pitch:45,theme:'dark'});

@@ -1,0 +1,128 @@
+{
+ "measured": "29 December 2026, from this Mac over the home line, new browser profile for each load, times in ms from the start of the visit (changes: from the arrival of the page)",
+ "questions": [
+  {
+   "id": 1,
+   "cause": "Not seen any more. No search request ended in a 5xx answer in the minutes after the ships of 29 December, and no service logged an error after them. The cause found on 24 December (an index file missing from the files read into memory at start) stays fixed.",
+   "source": "Server logs read after the three ships of 29 December 2026"
+  },
+  {
+   "id": 2,
+   "cause": "Mostly the line, not the drawing: a chain of page, code, start answer, style, tile description and tiles, each of which waits for the one before. The nearest Cloudflare location answers in about 65 ms per round trip. In about half the Chromium loads the browser chose an address of the site that this line routes to Newark, about 230 ms per round trip, and the same page took three times as long.",
+   "source": "Five cold loads on each of three devices, and 12 on the desktop with the location noted (5 of 12 from Newark)",
+   "loads": {
+    "desktop": {
+     "page": 959,
+     "first_paint": 1548,
+     "tiles_asked": 3545,
+     "first_tile": 4431,
+     "map_ready": 5584,
+     "ready_each": [
+      2011,
+      7298,
+      5900,
+      2423,
+      5584
+     ]
+    },
+    "iphone": {
+     "page": 381,
+     "first_paint": 874,
+     "tiles_asked": 1206,
+     "first_tile": 1333,
+     "map_ready": 1637,
+     "ready_each": [
+      1642,
+      1661,
+      1524,
+      1498,
+      1637
+     ]
+    },
+    "android4g": {
+     "page": 548,
+     "first_paint": 948,
+     "tiles_asked": 1955,
+     "first_tile": 2575,
+     "map_ready": 3311,
+     "ready_each": [
+      3311,
+      7215,
+      2967,
+      3159,
+      6534
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "cause": "Yes. The tile description was asked for only after the style had come, which cost one round trip for nothing. The start answer waits for the page code and for a second connection (it sends no cookies); a script that asked for it sooner, or sending cookies so that the first connection serves, gained less than 10 % over the change that was kept.",
+   "source": "Start and end of each request in the same loads; paired loads with one change made inside the browser"
+  }
+ ],
+ "changes": [
+  {
+   "name": "Ask for the tile description beside the style, near location (measured by changing the live page inside the browser)",
+   "before": [
+    1606,
+    1459,
+    1642,
+    1857,
+    1529,
+    1564,
+    1513,
+    1635,
+    1613,
+    1580
+   ],
+   "after": [
+    1710,
+    1368,
+    1437,
+    1672,
+    1477,
+    1373,
+    1377,
+    1476,
+    1430,
+    1240
+   ],
+   "kept": true
+  }
+ ],
+ "notes": {
+  "the same change from Newark": {
+   "before": [
+    5015,
+    4646,
+    4697,
+    4722,
+    4699,
+    4694,
+    4779,
+    4708,
+    4679,
+    4586
+   ],
+   "after": [
+    4065,
+    4300,
+    4238,
+    4352,
+    4317,
+    4253,
+    3938,
+    4186,
+    4254,
+    4343
+   ],
+   "result": "9.5 % better, just under the 10 % rule; it is the same change, so it is kept for the near location"
+  },
+  "tried and not kept": [
+   "A connection hint in the page: no difference in 11 pairs near and 11 far",
+   "A small script that asks for the start answer before the page code comes: no difference near, 7 % far beyond the kept change",
+   "Sending cookies with the start answer: worse"
+  ]
+ }
+}

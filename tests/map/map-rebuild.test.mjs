@@ -11,7 +11,7 @@ const stubs={
   export class Map{handlers={};constructor(){globalThis.maps.push(this);}on(n,f){const before=this.handlers[n];this.handlers[n]=e=>{before?.(e);f(e);};}once(n,f){this.on(n,f);}setStyle(){}addControl(){}remove(){this.removed=true;}
   getSource(){return {type:'vector'};}refreshTiles(){}isSourceLoaded(){return true;}
   getCanvas(){return {setAttribute(){}};}getCenter(){return {lng:77,lat:12,wrap(){return this;}};}getZoom(){return 14;}getBearing(){return 0;}getPitch(){return 0;}}`,
- './map-release':`export const approvedResource=u=>u;export const mapRelease=async()=>({assets:{},assetPrefix:'/',revision:'r'});`,
+ './map-release':`export const approvedResource=u=>u,askForTiles=(from,signal)=>globalThis.asked?.push({from,signal,maps:globalThis.maps.length});export const mapRelease=async()=>({assets:{},assetPrefix:'/',revision:'r'});`,
  '../map-assets/load':`export const loadVerified=()=>{};export class VerifiedAssets{mapLoad(kind){globalThis.loads?.push(kind);}tilesMissing(){}async bytes(){return new TextEncoder().encode('{}');}close(){}owns(){return false;}}`,
  './credit':`export const creditControl=()=>{},scaleAfterZoom=()=>{};`,
  './resource-observer':`export const observeMapResources=()=>{};`};
@@ -45,6 +45,15 @@ function workspace(owns=()=>{}){const style={theme:'streets'};
   selection:{release:{current:''},mapReplaced:nothing,restore:nothing,moved:nothing},place:{detach:nothing},gestures:{press:nothing}}));
  return {maps,page,style};
 }
+
+test('the tile description is asked for once per map, before MapLibre starts, and dropped with it',async()=>{
+ const asked=globalThis.asked=[],{maps,page}=workspace();
+ try{
+  await page.settle();assert.deepEqual(asked.map(a=>[a.from.revision,a.maps,a.signal.aborted]),[['r',0,false]]);
+  page.renders.at(-1).retry();await page.settle();
+  assert.equal(maps.length,2);assert.deepEqual(asked.map(a=>[a.maps,a.signal.aborted]),[[0,true],[1,false]]);
+ }finally{delete globalThis.asked;}
+});
 
 test('one lost tile leaves the map ready and says that a part is missing; a lost style loses the map',async()=>{
  const {maps,page}=workspace();await page.settle();

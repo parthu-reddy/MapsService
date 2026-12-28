@@ -53,6 +53,12 @@ func TestOSMStrictAdapterAndBudgets(t *testing.T) {
 		{"nonfinite", strings.Replace(string(raw), `lat="12"`, `lat="NaN"`, 1), "INVALID_COORDINATE"},
 		{"no coordinate", strings.Replace(string(raw), `lat="12"`, "", 1), "INVALID_COORDINATE"},
 		{"out of range", strings.Replace(string(raw), `lat="12"`, `lat="91"`, 1), "INVALID_COORDINATE"},
+		{"other version", strings.Replace(string(raw), `version="0.6"`, `version="0.7"`, 1), "INVALID_OSM"},
+		{"second root", string(raw) + `<osm version="0.6"/>`, "INVALID_OSM"},
+		{"way of one node", `<osm version="0.6"><node id="1" lat="1" lon="1"/><way id="1"><nd ref="1"/></way></osm>`, "INVALID_OSM_ELEMENT"},
+		{"way with a position", `<osm version="0.6"><node id="1" lat="1" lon="1"/><way id="1" lat="1"><nd ref="1"/><nd ref="1"/></way></osm>`, "INVALID_OSM_ELEMENT"},
+		{"relation with a position", `<osm version="0.6"><node id="1" lat="1" lon="1"/><relation id="1" lon="1"><member type="node" ref="1" role=""/></relation></osm>`, "INVALID_OSM_ELEMENT"},
+		{"node with nodes", `<osm version="0.6"><node id="1" lat="1" lon="1"><nd ref="1"/></node></osm>`, "INVALID_OSM_ELEMENT"},
 		{"unknown root", "<osmChange version=\"0.6\"/>", "INVALID_OSM"},
 		{"unknown child", strings.Replace(string(raw), "<node id=", "<unknown/><node id=", 1), "INVALID_OSM"},
 		{"duplicate node", strings.Replace(string(raw), "</osm>", `<node id="1" lat="1" lon="1"/></osm>`, 1), "DUPLICATE_SOURCE_ID"},
@@ -86,6 +92,19 @@ func TestOSMStrictAdapterAndBudgets(t *testing.T) {
 			r, m, c := osmFixture(t, s)
 			_, err := ValidateOSM(context.Background(), r, m, c)
 			if (err == nil) != (n <= 1000) {
+				t.Fatalf("boundary %d %v", n, err)
+			}
+		})
+	}
+	for _, n := range []int{128, 129} {
+		t.Run(fmt.Sprint("tags-", n), func(t *testing.T) {
+			s := `<osm version="0.6"><node id="1" lat="12" lon="77">`
+			for j := range n {
+				s += fmt.Sprintf(`<tag k="k%d" v="v"/>`, j)
+			}
+			r, m, c := osmFixture(t, s+`</node></osm>`)
+			_, err := ValidateOSM(context.Background(), r, m, c)
+			if (err == nil) != (n <= 128) {
 				t.Fatalf("boundary %d %v", n, err)
 			}
 		})
