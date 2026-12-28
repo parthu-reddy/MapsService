@@ -19,7 +19,7 @@ import (
 
 // nationalDir writes the manifest an admitted national snapshot has: no PMTiles file, the MBTiles hash as the archive
 // hash, a sampled tile list, and the admitted source hash.
-func nationalDir(t *testing.T, mutate func(*Manifest), samples ...Tile) string {
+func nationalDir(t testing.TB, mutate func(*Manifest), samples ...Tile) string {
 	t.Helper()
 	dir, _ := filepath.EvalSymlinks(t.TempDir())
 	layers := map[string]any{}
@@ -45,7 +45,7 @@ func nationalDir(t *testing.T, mutate func(*Manifest), samples ...Tile) string {
 
 // stored compresses a tile the way the national MBTiles holds it. BestCompression differs from any level this
 // package would choose, so a response equal to these bytes was passed through, not re-encoded.
-func stored(t *testing.T, tile []byte) []byte {
+func stored(t testing.TB, tile []byte) []byte {
 	t.Helper()
 	var b bytes.Buffer
 	z, _ := gzip.NewWriterLevel(&b, gzip.BestCompression)
