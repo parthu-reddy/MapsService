@@ -1,7 +1,7 @@
 {
   "scope": "Local ARM64 development/fixtures; native PostGIS. Original AMD64 production/compatibility candidates remain separate.",
   "postgis": "hyd.ocir.io/axboggo7hxqm/maps/postgis:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:15565eedd4d2f3db9bbb8db90edf453341a346f4d9561b84f5ec326bbeb9599d",
-  "gateway": "hyd.ocir.io/axboggo7hxqm/maps/caddy:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:8d8bd09779d26df191d61423f210e650f246eccd49500a45a82602f41b272473",
+  "gateway": "hyd.ocir.io/axboggo7hxqm/maps/caddy:4324e7764df64101255109d01367d8977b2044eb@sha256:4e9da1bd4d4253b87ae92a650173034d0331a7218fed9da993548528bfae1f04",
   "cache": "hyd.ocir.io/axboggo7hxqm/maps/cache:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:37b3ed40089f416eedbff326fa06133d38fea18f9b76dabc1a86674127b52b47",
   "resolution_evidence": "evidence/P03/image-resolution/20261019T103635.847224Z",
   "postgis_platform": "linux/arm64"
