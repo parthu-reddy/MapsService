@@ -101,6 +101,7 @@ type Hosting struct {
 	live                   bool
 	tiles                  *tileGate
 	times                  *tileTimes
+	failures               *tileFailures
 }
 
 func hash(b []byte) string              { d := sha256.Sum256(b); return hex.EncodeToString(d[:]) }
@@ -149,7 +150,8 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 		return nil, errors.New("too many retained snapshots")
 	}
 	h := &Hosting{base: strings.TrimSuffix(public.Path, "/"), martin: c.MartinURL, live: c.LiveFixtures, snapshots: map[string]*snapshot{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: ActiveTiles, MaxIdleConnsPerHost: 8, IdleConnTimeout: 30 * time.Second, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
-		tiles: newTileGate(ActiveTiles, QueuedTiles, TileQueueWait, time.Now, slog.Default())}
+		tiles:    newTileGate(ActiveTiles, QueuedTiles, TileQueueWait, time.Now, slog.Default()),
+		failures: newTileFailures(time.Now, slog.Default())}
 	defer h.client.CloseIdleConnections()
 	for i, directory := range append([]string{c.Directory}, c.RetainedDirectories...) {
 		revision, s, err := h.load(ctx, c.PublicURL, directory)
@@ -343,7 +345,8 @@ func (h *Hosting) fetch(ctx context.Context, path string) ([]byte, error) {
 }
 
 // fetchTile returns a tile in the encoding asked for ("identity" or "gzip") and Martin's status (200, or 204 for a
-// tile that does not exist). A 200 in any other encoding is refused, never re-encoded here.
+// tile that does not exist). A 200 in any other encoding is refused, never re-encoded here. So is a 200 with no bytes:
+// Martin answers 204 for every empty tile. A failure is a tileCause.
 func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64, encoding string) ([]byte, int, error) {
 	r, err := http.NewRequestWithContext(ctx, "GET", h.martin+path, nil)
 	if err != nil {
@@ -356,19 +359,28 @@ func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64, encod
 	}
 	res, err := h.client.Do(r)
 	if err != nil {
-		return nil, 0, errors.New("tile service unavailable")
+		return nil, 0, timedOut(err, causeMartinUnreachable)
 	}
 	defer res.Body.Close()
 	want := encoding
 	if encoding == "identity" || res.StatusCode == 204 {
 		want = ""
 	}
-	if (res.StatusCode != 200 && res.StatusCode != 204) || res.Header.Get("Content-Encoding") != want {
-		return nil, 0, errors.New("unexpected tile response")
+	if res.StatusCode != 200 && res.StatusCode != 204 {
+		return nil, 0, causeMartinStatus
+	}
+	if res.Header.Get("Content-Encoding") != want {
+		return nil, 0, causeUnexpectedEncoding
 	}
 	b, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
-	if err != nil || int64(len(b)) > limit {
-		return nil, 0, errors.New("tile response exceeds budget")
+	if err != nil {
+		return nil, 0, timedOut(err, causeReadFailed)
+	}
+	if int64(len(b)) > limit {
+		return nil, 0, causeTooLarge
+	}
+	if res.StatusCode == 200 && len(b) == 0 {
+		return nil, 0, causeEmptyAnswer
 	}
 	return b, res.StatusCode, nil
 }
@@ -380,23 +392,26 @@ func (h *Hosting) nationalTile(ctx context.Context, key string, decode bool) (ti
 	if err != nil {
 		return tileData{}, false, err
 	}
-	if status == 204 || len(stored) == 0 {
+	if status == 204 {
 		return tileData{}, true, nil
 	}
 	// A gzip member is at least 18 bytes and starts with 1f 8b; checking that costs nothing per tile, unlike decoding.
 	if len(stored) < 18 || stored[0] != 0x1f || stored[1] != 0x8b {
-		return tileData{}, false, errors.New("stored tile is not gzip")
+		return tileData{}, false, causeNotGzip
 	}
 	if !decode {
 		return tileData{gzip: makeBlob(stored, mvt)}, false, nil
 	}
 	zr, err := gzip.NewReader(bytes.NewReader(stored))
 	if err != nil {
-		return tileData{}, false, errors.New("stored tile is not gzip")
+		return tileData{}, false, causeNotGzip
 	}
 	data, err := io.ReadAll(io.LimitReader(zr, maxNationalTile+1))
-	if err != nil || len(data) > maxNationalTile {
-		return tileData{}, false, errors.New("stored tile is not gzip within budget")
+	if err != nil {
+		return tileData{}, false, causeNotGzip
+	}
+	if len(data) > maxNationalTile {
+		return tileData{}, false, causeTooLarge
 	}
 	return tileData{makeBlob(data, mvt), makeBlob(stored, mvt)}, false, nil
 }
@@ -486,7 +501,10 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					defer h.times.answered(arrived)
 					decode := layers != "" || httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
 					var err error
-					if tiles, empty, err = h.nationalTile(r.Context(), key, decode); err != nil {
+					started := h.failures.now()
+					tiles, empty, err = h.nationalTile(r.Context(), key, decode)
+					h.failures.observe(r.Context(), err, started, r.Header.Get("X-Request-ID"))
+					if err != nil {
 						fail(w, 503)
 						return
 					}
@@ -532,7 +550,9 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			defer release()
 			defer h.times.answered(arrived)
+			started := h.failures.now()
 			body, err := h.fetch(r.Context(), "/public_fixture/"+key+"?revision="+parts[0])
+			h.failures.observe(r.Context(), err, started, r.Header.Get("X-Request-ID"))
 			if err != nil {
 				fail(w, 503)
 				return

@@ -86,7 +86,7 @@ export async function readRelease(releaseURL: string, signal: AbortSignal, read?
 }
 type Request={url:string;type?:string};
 /** One line per client startup stage (docs/development/TELEMETRY.md). `error_kind` is null when the stage succeeded. */
-export function stageLine(stage: 'startup'|'style_verify'|'asset_verify'|'map_load', runID: string, started: number, errorKind: string|null, detail: Record<string,unknown>={}):void {
+export function stageLine(stage: 'startup'|'style_verify'|'asset_verify'|'map_load'|'map_tiles', runID: string, started: number, errorKind: string|null, detail: Record<string,unknown>={}):void {
   console.info(JSON.stringify({operation:'startup',stage,run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:errorKind,...detail}));
 }
 const opened=new Map<string,VerifiedAssets>();
@@ -114,6 +114,8 @@ export class VerifiedAssets {
     if (errorKind===null) stageLine('asset_verify',this.#id,this.#created,null,{files:this.#files});
     stageLine('map_load',this.#id,this.#created,errorKind);
   }
+  /** Tiles in view were asked for again in vain, or none is missing any more. */
+  tilesMissing(missing: boolean):void { stageLine('map_tiles',this.#id,this.#created,missing?'tiles_missing':null); }
   owns(url: string):boolean { return url.startsWith(this.#prefix); }
   /** The address MapLibre must request instead of an asset's own URL. */
   url(raw: string):string {

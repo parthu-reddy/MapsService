@@ -1058,3 +1058,9 @@ Not tested: the new paths through a running gateway.
 ApiGateway `bae227a` on `codex/maps-production-integration`, [PR #14](https://github.com/parthu-reddy/ApiGateway/pull/14), merged on the user's word: `MapsRoutes` admits `GET` on the release set's `/search/features/overture:<uuid>` in the
 `release-search` class, lowercase 36-character UUIDs only. The regional path keeps OpenStreetMap ids. `MapsGatewayConfigurationTest` passes (20), with the new path admitted and
 three malformed ones refused. `deploy/java-integration.json` pins it; it goes live with the MapsService ship of Liquid Glass P5.7.
+
+## Refused requests are logged — 28 December 2026
+
+ApiGateway `58e8169` on `codex/maps-production-integration`, [PR #16](https://github.com/parthu-reddy/ApiGateway/pull/16), open for Java review: a Maps request that the per-client or the total per-second limit refuses
+writes one line, at most once a minute for each bucket, never with the client's address. Limits and answers are unchanged. All 178 tests pass with Deployment `ec80be21`; with an older Deployment beside it,
+4 tests of `OrganisationGatewayRoutesTest` fail for that reason alone. `deploy/java-integration.json` pins it.

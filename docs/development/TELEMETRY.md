@@ -159,7 +159,9 @@ startup document, with its `request_id`; a refusal adds a finite `step`
 `style_verify`, `asset_verify` and `map_load` share the map's `run_id`:
 `style_verify` once per checked style; `asset_verify` when the map has loaded,
 with the number of other `files` checked; `map_load` once, on the load event or
-with `graphics_unavailable`/`resources_unavailable`. A retried or refused file
+with `graphics_unavailable`/`resources_unavailable`. `map_tiles` has the same
+`run_id`: `tiles_missing` when tiles in view still fail after their retries, null
+when none is missing any more; never an address or a count. A retried or refused file
 logs its stage with `step` `asset_name`, `resource_transport`, `bounded_body` or
 `integrity`, never its name or URL. The server side logs under
 `operation=release_bootstrap` with the request ID and `duration_seconds`: one
@@ -469,6 +471,20 @@ load shed` record for each 10 s window that refused anything. The record carries
 
 A client that leaves while queued is not counted. No tile address, client address or header value is logged.
 Guards: `internal/publicmaps/admission_test.go`; planted defects in `internal/publicmaps/admission_mutations.json`.
+
+## Public tile read failures — 28 December 2026
+
+A tile the public tile service cannot read from Martin is answered 503 with `no-store`. The service writes at most one
+`public tile read failed` record for each 10 s: the first failure after a quiet interval at once, later ones summed and
+written by the next tile read after the interval. The record carries:
+- `operation=public_tile`, `stage=read`, `error_kind=tile_unavailable`;
+- one count for each cause: `failed_martin_unreachable`, `failed_martin_status`, `failed_unexpected_encoding`,
+  `failed_too_large`, `failed_read_failed`, `failed_not_gzip`, `failed_empty_answer` (a 200 with no bytes; Martin answers
+  204 for an empty tile) and `failed_deadline`;
+- `window_ms` (since the first failure it counts), `slowest_elapsed_ms` and `first_failed_request_id`.
+
+A client that leaves is not counted. No tile address, URL or error text is logged. Guards:
+`internal/publicmaps/tile_failures_test.go`; planted defects in `tests/foundation/mutations/tile_recovery.json`.
 
 ## Proxy load shedding — 18 December 2026
 

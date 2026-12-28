@@ -1,0 +1,275 @@
+[
+ {
+  "name": "tile-cause-not-recorded",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "h.failures.observe(r.Context(), err, started, r.Header.Get(\"X-Request-ID\"))\n\t\t\t\t\tif err",
+  "new": "h.failures.observe(r.Context(), nil, started, r.Header.Get(\"X-Request-ID\"))\n\t\t\t\t\tif err",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/publicmaps",
+   "-run",
+   "TestTileFailureRecordsItsCause"
+  ],
+  "expect": "--- FAIL: TestTileFailureRecordsItsCause"
+ },
+ {
+  "name": "tile-empty-200-is-empty-tile",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if res.StatusCode == 200 && len(b) == 0 {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/publicmaps",
+   "-run",
+   "TestEmptyTileAnswerIsAFailure"
+  ],
+  "expect": "--- FAIL: TestEmptyTileAnswerIsAFailure"
+ },
+ {
+  "name": "tile-line-per-tile",
+  "file": "internal/publicmaps/tile_failures.go",
+  "old": "now.Sub(f.written) < shedLogInterval",
+  "new": "false && now.Sub(f.written) < shedLogInterval",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/publicmaps",
+   "-run",
+   "TestTileFailureRecordsItsCause"
+  ],
+  "expect": "a second record inside the interval"
+ },
+ {
+  "name": "tile-cancelled-client-counted",
+  "file": "internal/publicmaps/tile_failures.go",
+  "old": "&& !errors.Is(ctx.Err(), context.Canceled)",
+  "new": "&& ctx != nil",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/publicmaps",
+   "-run",
+   "TestTileFailureRecordsItsCause"
+  ],
+  "expect": "a client that left was counted"
+ },
+ {
+  "name": "tile-first-failure-waits",
+  "file": "internal/publicmaps/tile_failures.go",
+  "old": "now.Sub(f.written) < shedLogInterval",
+  "new": "now.Sub(f.since) < shedLogInterval",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/publicmaps",
+   "-run",
+   "TestTileFailureRecordsItsCause"
+  ],
+  "expect": "one JSON record expected"
+ },
+ {
+  "name": "tile-sum-never-written-by-good-tiles",
+  "file": "internal/publicmaps/tile_failures.go",
+  "old": "var cause tileCause\n",
+  "new": "var cause tileCause\n\tif err == nil {\n\t\treturn\n\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/publicmaps",
+   "-run",
+   "TestTileFailureRecordsItsCause"
+  ],
+  "expect": "one JSON record expected"
+ },
+ {
+  "name": "page_never_asks_again",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "map.refreshTiles(source,[...batch.values()]);",
+  "new": "{}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "a lost tile is asked for again and the visitor is told nothing when it comes"
+ },
+ {
+  "name": "page_never_gives_up",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "m.tries>=(any?TRIES:TRIES_BEFORE_ANY)",
+  "new": "false",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "after four retries, each later than the last, the tile is given up and Retry asks for it alone"
+ },
+ {
+  "name": "page_repeats_a_refusal",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "status===0||status===408",
+  "new": "status===0||status>=400||status===408",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "a tile the server refuses for good is not asked for again"
+ },
+ {
+  "name": "page_keeps_tiles_out_of_view",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "map.on('sourcedataabort',event=>forget((event as TileEvent).tile));",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "a tile that left the view, or belongs to the style before, is forgotten"
+ },
+ {
+  "name": "page_floods_the_server",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "&&count===AT_ONCE",
+  "new": "&&count===1e9",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "many lost tiles are asked for six at a time, and copies of one address once"
+ },
+ {
+  "name": "page_hides_a_total_loss",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "missing.clear();nothing();",
+  "new": "missing.clear();",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "the whole map is lost only when not one tile came and the last has failed three times"
+ },
+ {
+  "name": "page_one_tile_loses_the_map",
+  "file": "apps/web/src/map/useMapInstance.ts",
+  "old": "||tiles?.failed(event))return;",
+  "new": ")return;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/map-rebuild.test.mjs"
+  ],
+  "expect": "one lost tile leaves the map ready and says that a part is missing; a lost style loses the map",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "page_empty_map_called_ready",
+  "file": "apps/web/src/map/useMapInstance.ts",
+  "old": "||switching||tiles?.waiting())return;",
+  "new": "||switching)return;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/map-rebuild.test.mjs"
+  ],
+  "expect": "a map without a single tile is neither ready nor loaded, and lost once the tile is given up",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "page_retry_left_out_of_view_is_lost",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "if(tile.state==='expired'){tile.state='loading';delete tile.actor;}",
+  "new": "{}",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry-maplibre.test.mjs"
+  ],
+  "expect": "a tile that leaves the view while it is asked for again is asked for anew on the way back",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "page_gives_up_a_broken_answer",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "typeof status!=='number'||status===0",
+  "new": "typeof status==='number'&&status===0",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "a lost tile is asked for again and the visitor is told nothing when it comes"
+ },
+ {
+  "name": "page_total_loss_not_seen_at_rest",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "map.on('idle',lostAll);",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry.test.mjs"
+  ],
+  "expect": "the whole map is lost only when not one tile came and the last has failed three times"
+ },
+ {
+  "name": "page_message_outlives_the_graphics",
+  "file": "apps/web/src/map/useMapInstance.ts",
+  "old": "interactive=false;tiles?.clear();",
+  "new": "interactive=false;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/map-rebuild.test.mjs"
+  ],
+  "expect": "what was missing is forgotten with its style and with its graphics",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "page_corrects_only_due_copies",
+  "file": "apps/web/src/map/tile-retry.ts",
+  "old": "for(const m of missing.values()){const at=",
+  "new": "for(const m of missing.values()){if(m.due===undefined||m.due>time.now())continue;const at=",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/tile-retry-maplibre.test.mjs"
+  ],
+  "expect": "beyond the last zoom every copy of a lost tile comes back, also one that was not due yet",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]

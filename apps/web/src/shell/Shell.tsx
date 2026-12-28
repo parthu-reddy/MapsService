@@ -76,7 +76,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // Without a release the same toast carries the news and the way to ask again, in the middle of the empty map. It gives no
  // reason: nothing published, a fault and a lost connection all end here.
  const status=unavailable?unavailable.checking?COPY.map.checking:COPY.map.down:built.status;
- const failed=!!unavailable||built.failed,retry=unavailable?.retry??built.retry;
+ const failed=!!unavailable||built.failed,holes=!failed&&built.holes,retry=unavailable?.retry??(holes?built.refill:built.retry);
  useLayoutEffect(()=>paintPage(theme),[theme]);
  function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();setPin(null);fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
  function browseFeatures(){const current=map.current;if(current&&style.styled.current===current)selected.browse(current);}
@@ -140,7 +140,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // The hint waits until a first place was opened, for a map that is ready and for a toast with nothing else to say.
  const [opened,setOpened]=useState(false);useEffect(()=>{if(level==='place')setOpened(true);},[level]);
  const [badLink,setBadLink]=useState(start.error),stale=!!connection?.failed;
- const urgent=failed||!!place.problem||!!hidden||offline||!!badLink||stale,hint=hinting&&opened&&ready&&level==='home'&&!urgent,toast=urgent||hint;
+ const urgent=failed||holes||!!place.problem||!!hidden||offline||!!badLink||stale,hint=hinting&&opened&&ready&&level==='home'&&!urgent,toast=urgent||hint;
  const shown=level!=='place'?null:found?{text:foundTitle(found),own:found.saved}:selected.selection?{text:featureName(selected.selection),own:false}:null;
  const chips=suggest&&!unavailable&&!driving&&(wide?level!=='studio':['home','place','pin','pin-code'].includes(level)&&detent!=='full'),cardUp=!wide&&(sheetUp||listOpen);
  return <main className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} data-driving={driving||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':covering+'px'} as CSSProperties}>
@@ -159,7 +159,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   {/* One toast for the map, the location, hidden private content, the connection and the first hint: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
   <div className={toast?'map-toast':'visually-hidden'} data-failed={failed||undefined} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
-   <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.mapStatus}>{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>{LABEL.retryMap}</Button>}</div>
+   <div className={failed||holes?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.mapStatus}>{status}</span>{(failed||holes)&&<Button variant="secondary" disabled={unavailable?.checking} onClick={()=>{retry();if(holes)mapStage.current?.focus();}}>{LABEL.retryMap}</Button>}</div>
    <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.locationStatus}>{place.message}</span>{place.problem&&place.retryable&&<Button variant="secondary" onClick={()=>{void place.locate();mapStage.current?.focus();}}>{LABEL.tryAgain}</Button>}{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>{LABEL.dismiss}</Button>}</div>
    <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.privateContentStatus}>{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>{LABEL.checkAccess}</Button>}</div>
    <div className={offline?undefined:'visually-hidden'}><span role="status" aria-label={LABEL.connectionStatus}>{offline?COPY.map.offline:''}</span></div>

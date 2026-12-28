@@ -151,6 +151,7 @@ export const COPY={
   loading:'Loading the map…',
   checking:'Looking for the map…',
   failed:'The map didn\'t load. Check your connection and try again.',
+  holes:'Part of the map didn\'t load.',
   noGraphics:'This device can\'t draw the map right now. Search and directions still work.',
   lostGraphics:'The map stopped drawing. Your search and directions are safe. Retry the map.',
   unavailable:'The map isn\'t working. Retry it.',

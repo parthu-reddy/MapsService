@@ -6498,3 +6498,10 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 28 December 2026, 14:36 to 16:19: an iPhone-profile suite ran into its 15 minutes and the load passed 300. macOS reported critical memory pressure (`sysctl kern.memorystatus_vm_pressure_level` = 4) and kept
   restarting its own services, while "memory free" still said 38%. Quitting an unused editor (4 GB) brought the level to 1 and the load from 280 to 40 in two minutes.
 - Prevention: when a run slows down, read the pressure level, not only the free share. Ask the user to close what is theirs, and run the suite again; do not lengthen its limits.
+
+## CP-177: A stand-in that only records calls hides what the real library does with them
+
+- Observed 28 December 2026: the page asked MapLibre again for lost tiles, and eight tests with a stand-in map passed. MapLibre's `refreshTiles` marks an empty failed tile as one that has data, so a tile that left the view during its
+  retry stayed a hole for good. Beyond zoom 14 each lost tile also has several copies. An independent review found both by running MapLibre's own tile code.
+- Prevention: when code depends on how a library keeps its state, test it against that library's own source, and use a stand-in only for the network and the clock.
+- Verified: `tests/map/tile-retry-maplibre.test.mjs`; four of its tests fail without the correction (`tests/foundation/mutations/tile_recovery.json`).
