@@ -173,126 +173,165 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 	if err != nil {
 		return "", nil, err
 	}
-	var m Manifest
-	if strict(raw, &m) != nil || m.Version != 1 || !digestPattern.MatchString(m.ArchiveSHA256) || !digestPattern.MatchString(m.MBTilesSHA256) || !digestPattern.MatchString(m.SchemaSHA256) || len(m.Tiles) == 0 || len(m.Tiles) > 256 {
-		return "", nil, errors.New("invalid bounded manifest")
+	m, national, err := readManifest(raw)
+	if err != nil {
+		return "", nil, err
 	}
-	national, admitted := mapsource.Admit(m.Synthetic, m.ProductionAdmitted, m.SourceSHA256)
-	if !admitted || national && len(m.Tiles) > maxNationalSamples {
-		return "", nil, errors.New("manifest not admitted")
-	}
+	s := &snapshot{static: map[string]tileData{}, tiles: map[string]tileData{}, national: national}
 	// The synthetic fixture ships its tiny PMTiles archive. The national basemap is served from Martin's MBTiles
 	// only: its archive_sha256 is that of basemap.mbtiles (verified by the build's receipt, not re-read here), and
 	// there is no PMTiles file to range-serve.
-	var archive []byte
 	if !national {
-		var err error
-		archive, err = readFile(dir, "basemap.pmtiles", maxArchive)
+		archive, err := readFile(dir, "basemap.pmtiles", maxArchive)
 		if err != nil || len(archive) < 127 || string(archive[:8]) != "PMTiles\x03" || digest.Hex(archive) != m.ArchiveSHA256 {
 			return "", nil, errors.New("archive integrity failed")
 		}
+		s.static["basemap.pmtiles"] = tileData{identity: makeBlob(archive, "application/vnd.pmtiles")}
 	}
 	schema, err := readFile(dir, "schema.json", 64<<10)
 	if err != nil || digest.Hex(schema) != m.SchemaSHA256 || !json.Valid(schema) {
 		return "", nil, errors.New("schema integrity failed")
 	}
-	var tj map[string]any
-	if json.Unmarshal(m.TileJSON, &tj) != nil || tj["minzoom"] != float64(0) || tj["maxzoom"] != float64(14) {
-		return "", nil, errors.New("invalid TileJSON")
+	revision := digest.Hex(raw)
+	description, err := describe(m.TileJSON, schema, national, strings.TrimSuffix(publicURL, "/")+"/public/"+revision)
+	if err != nil {
+		return "", nil, err
 	}
-	// Reconstruct public metadata; upstream URLs, query parameters, catalogue
-	// fields and connection details never enter public responses.
-	tilejson := map[string]any{"tilejson": "3.0.0", "scheme": "xyz", "minzoom": 0, "maxzoom": 14, "name": "Tiny synthetic basemap", "attribution": "MapsService self-authored synthetic fixture; no actual India coverage", "promoteId": "feature_ref"}
-	if national {
-		tilejson["name"], tilejson["attribution"] = "India OpenStreetMap basemap", mapsource.Attribution
+	s.static["basemap.json"] = representations(description, "application/json")
+	s.static["schema.json"] = representations(schema, "application/json")
+	if err := h.loadTiles(ctx, s, m.Tiles); err != nil {
+		return "", nil, err
+	}
+	return revision, s, nil
+}
+
+// readManifest reads an admitted manifest, and says whether it is the national one.
+func readManifest(raw []byte) (m Manifest, national bool, err error) {
+	if strict(raw, &m) != nil || m.Version != 1 || !digestPattern.MatchString(m.ArchiveSHA256) || !digestPattern.MatchString(m.MBTilesSHA256) || !digestPattern.MatchString(m.SchemaSHA256) || len(m.Tiles) == 0 || len(m.Tiles) > 256 {
+		return m, false, errors.New("invalid bounded manifest")
+	}
+	national, admitted := mapsource.Admit(m.Synthetic, m.ProductionAdmitted, m.SourceSHA256)
+	if !admitted || national && len(m.Tiles) > maxNationalSamples {
+		return m, false, errors.New("manifest not admitted")
+	}
+	return m, national, nil
+}
+
+// layer is one layer of the TileJSON of the build.
+type layer struct {
+	ID      string            `json:"id"`
+	Fields  map[string]string `json:"fields"`
+	MinZoom int               `json:"minzoom"`
+	MaxZoom int               `json:"maxzoom"`
+}
+
+// layerContract is the schema: the properties that the layers may carry.
+type layerContract struct {
+	Required map[string]string `json:"common_required"`
+	Optional map[string]string `json:"common_optional"`
+	Layers   map[string]struct {
+		Optional map[string]string `json:"optional"`
+	} `json:"layers"`
+}
+
+// describe reconstructs the public TileJSON; upstream URLs, query parameters, catalogue fields and connection
+// details never enter public responses.
+func describe(raw json.RawMessage, schema []byte, national bool, address string) ([]byte, error) {
+	var given map[string]any
+	if json.Unmarshal(raw, &given) != nil || given["minzoom"] != float64(0) || given["maxzoom"] != float64(14) {
+		return nil, errors.New("invalid TileJSON")
 	}
 	var metadata struct {
 		Bounds []float64 `json:"bounds"`
-		Layers []struct {
-			ID      string            `json:"id"`
-			Fields  map[string]string `json:"fields"`
-			MinZoom int               `json:"minzoom"`
-			MaxZoom int               `json:"maxzoom"`
-		} `json:"vector_layers"`
+		Layers []layer   `json:"vector_layers"`
 	}
-	var contract struct {
-		Required map[string]string `json:"common_required"`
-		Optional map[string]string `json:"common_optional"`
-		Layers   map[string]struct {
-			Optional map[string]string `json:"optional"`
-		} `json:"layers"`
+	var contract layerContract
+	if json.Unmarshal(raw, &metadata) != nil || json.Unmarshal(schema, &contract) != nil || len(metadata.Bounds) != 4 || len(metadata.Layers) != len(contract.Layers) || len(contract.Layers) != 7 {
+		return nil, errors.New("schema/metadata agreement failed")
 	}
-	if json.Unmarshal(m.TileJSON, &metadata) != nil || json.Unmarshal(schema, &contract) != nil || len(metadata.Bounds) != 4 || len(metadata.Layers) != len(contract.Layers) || len(contract.Layers) != 7 {
-		return "", nil, errors.New("schema/metadata agreement failed")
+	if err := checkBounds(metadata.Bounds); err != nil {
+		return nil, err
 	}
-	for i, n := range metadata.Bounds {
-		bound := 180.0
-		if i%2 == 1 {
-			bound = 90
+	if err := contract.check(metadata.Layers); err != nil {
+		return nil, err
+	}
+	name, attribution := "Tiny synthetic basemap", "MapsService self-authored synthetic fixture; no actual India coverage"
+	if national {
+		name, attribution = "India OpenStreetMap basemap", mapsource.Attribution
+	}
+	return json.Marshal(map[string]any{"tilejson": "3.0.0", "scheme": "xyz", "minzoom": 0, "maxzoom": 14, "name": name, "attribution": attribution, "promoteId": "feature_ref",
+		"bounds": metadata.Bounds, "vector_layers": metadata.Layers, "tiles": []string{address + "/tiles/{z}/{x}/{y}.mvt"}})
+}
+
+// checkBounds wants west, south, east, north. JSON holds no NaN and no infinity.
+func checkBounds(bounds []float64) error {
+	for i, n := range bounds {
+		if math.Abs(n) > [2]float64{180, 90}[i%2] {
+			return errors.New("invalid bounds")
 		}
-		if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > bound {
-			return "", nil, errors.New("invalid bounds")
-		}
 	}
-	if metadata.Bounds[0] >= metadata.Bounds[2] || metadata.Bounds[1] >= metadata.Bounds[3] {
-		return "", nil, errors.New("invalid bounds order")
+	if bounds[0] >= bounds[2] || bounds[1] >= bounds[3] {
+		return errors.New("invalid bounds order")
 	}
+	return nil
+}
+
+// check wants every layer of the contract once, with its required properties and no unknown one.
+func (contract layerContract) check(layers []layer) error {
 	seen := map[string]bool{}
-	for _, l := range metadata.Layers {
+	for _, l := range layers {
 		definition, ok := contract.Layers[l.ID]
 		if !ok || seen[l.ID] || l.MinZoom < 0 || l.MaxZoom > 14 || l.MinZoom > l.MaxZoom {
-			return "", nil, errors.New("invalid source layer")
+			return errors.New("invalid source layer")
 		}
 		seen[l.ID] = true
 		for name, kind := range l.Fields {
 			if kind != "String" || (contract.Required[name] != "string" && contract.Optional[name] != "string" && definition.Optional[name] != "string") {
-				return "", nil, errors.New("unknown public property")
+				return errors.New("unknown public property")
 			}
 		}
 		for name := range contract.Required {
 			if l.Fields[name] != "String" {
-				return "", nil, errors.New("missing public identity")
+				return errors.New("missing public identity")
 			}
 		}
 	}
-	tilejson["bounds"] = metadata.Bounds
-	tilejson["vector_layers"] = metadata.Layers
-	revision := digest.Hex(raw)
-	urls := strings.TrimSuffix(publicURL, "/") + "/public/" + revision
-	tilejson["tiles"] = []string{urls + "/tiles/{z}/{x}/{y}.mvt"}
-	tjbytes, _ := json.Marshal(tilejson)
-	s := &snapshot{static: map[string]tileData{"basemap.json": representations(tjbytes, "application/json"), "schema.json": representations(schema, "application/json")}, tiles: map[string]tileData{}, national: national}
-	if !national {
-		s.static["basemap.pmtiles"] = tileData{identity: makeBlob(archive, "application/vnd.pmtiles")}
-	}
+	return nil
+}
+
+// loadTiles reads every tile of the manifest from Martin once. The national ones are samples: checked, not held.
+func (h *Hosting) loadTiles(ctx context.Context, s *snapshot, tiles []Tile) error {
 	total := 0
-	for _, tile := range m.Tiles {
+	for _, tile := range tiles {
 		key, ok := address(strconv.Itoa(tile.Z), strconv.Itoa(tile.X), strconv.Itoa(tile.Y))
 		if !ok || !digestPattern.MatchString(tile.SHA256) {
-			return "", nil, errors.New("invalid tile address/hash")
+			return errors.New("invalid tile address/hash")
 		}
 		if _, exists := s.tiles[key]; exists {
-			return "", nil, errors.New("duplicate tile")
+			return errors.New("duplicate tile")
 		}
-		if national {
-			body, _, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile, "identity")
-			if err != nil || digest.Hex(body) != tile.SHA256 {
-				return "", nil, errors.New("Martin tile integrity failed")
-			}
-			s.tiles[key] = tileData{} // sampled, not held
+		body, err := h.manifestTile(ctx, key, s.national)
+		if err != nil || digest.Hex(body) != tile.SHA256 {
+			return errors.New("Martin tile integrity failed")
+		}
+		if s.national {
+			s.tiles[key] = tileData{}
 			continue
 		}
-		body, err := h.fetch(ctx, "/basemap/"+key)
-		if err != nil || digest.Hex(body) != tile.SHA256 {
-			return "", nil, errors.New("Martin tile integrity failed")
-		}
-		total += len(body)
-		if total > maxSnapshot {
-			return "", nil, errors.New("snapshot budget exceeded")
+		if total += len(body); total > maxSnapshot {
+			return errors.New("snapshot budget exceeded")
 		}
 		s.tiles[key] = representations(body, mvt)
 	}
-	return revision, s, nil
+	return nil
+}
+
+func (h *Hosting) manifestTile(ctx context.Context, key string, national bool) ([]byte, error) {
+	if !national {
+		return h.fetch(ctx, "/basemap/"+key)
+	}
+	body, _, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile, "identity")
+	return body, err
 }
 
 func representations(body []byte, contentType string) tileData {

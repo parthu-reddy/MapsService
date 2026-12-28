@@ -158,8 +158,8 @@
  {
   "name": "public_national_attribution_dropped",
   "file": "internal/publicmaps/hosting.go",
-  "old": "tilejson[\"name\"], tilejson[\"attribution\"] = \"India OpenStreetMap basemap\", mapsource.Attribution",
-  "new": "tilejson[\"name\"] = \"India OpenStreetMap basemap\"",
+  "old": "\"India OpenStreetMap basemap\", mapsource.Attribution",
+  "new": "\"India OpenStreetMap basemap\", attribution",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",

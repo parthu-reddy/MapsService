@@ -38,7 +38,7 @@ func Answer(h http.Handler, r *http.Request, calls *[]string) (line string) {
 		httpapi.NewTelemetry("recorded", &logs).Wrap(h).ServeHTTP(w, r)
 	}()
 	headers := []string{}
-	for name, values := range w.Header() {
+	for name, values := range w.Result().Header { // as sent: a header set after the body never arrives
 		if name != "X-Request-Id" && name != "Traceparent" {
 			headers = append(headers, name+"="+strings.Join(values, "|"))
 		}

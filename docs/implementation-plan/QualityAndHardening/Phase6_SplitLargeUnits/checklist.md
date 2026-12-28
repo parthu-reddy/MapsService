@@ -8,8 +8,9 @@
 | `savedplaces.Handler` | 80 | 18 | 775 |
 | `publicmaps.Hosting.ServeHTTP` | 73 | 14 | 938 |
 | `releasestartup.Config.validate` | 136 | 13 | 1.5 million random configurations, old beside new (not kept) |
+| `publicmaps.Hosting.load` | 63 | 16 | 60,000 damaged snapshots, old beside new (not kept); `load_test.go` names every refusal |
 
-How: `internal/platform/recorded` sends many requests and stores every status, header, body, store call and log line that the **old** code gave (`testdata/`). The new code must give the same bytes. 29 planted defects in `tests/foundation/mutations/split_units.json` are each caught by these lists.
+How: `internal/platform/recorded` sends many requests and stores every status, header, body, store call and log line that the **old** code gave (`testdata/`). The new code must give the same bytes. 37 planted defects in `tests/foundation/mutations/split_units.json` are each caught by these lists.
 
 For 6.5: `TestNativeCancellationKillsDescendantsAndReleasesResources` in `internal/enginejobs` failed twice on a busy Mac on 29 December and passed 18 times in a row alone. The run took the full second that `native` waits for an open pipe, so a descendant may have outlived the kill. Not proven; look at it when that unit is split.
 

@@ -195,7 +195,7 @@
   "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
  },
  {
-  "name": "places-query-after-the-caller",
+  "name": "places-post-takes-paging-keys",
   "file": "internal/savedplaces/http.go",
   "old": "if action == \"collection\" && read {\n\t\t\tpaging",
   "new": "if action == \"collection\" {\n\t\t\tpaging",
@@ -423,5 +423,111 @@
    "./internal/releasestartup"
   ],
   "expect": "--- FAIL: TestRegionalModeIsLocalAndDisjoint"
+ },
+ {
+  "name": "tiles-length-set-too-late",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\tw.Header().Set(\"Content-Length\", strconv.Itoa(len(b.data)))\n\tw.WriteHeader(200)\n",
+  "new": "\tw.WriteHeader(200)\n\tw.Header().Set(\"Content-Length\", strconv.Itoa(len(b.data)))\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "snapshot-archive-not-checked",
+  "file": "internal/publicmaps/hosting.go",
+  "old": " || digest.Hex(archive) != m.ArchiveSHA256",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-schema-not-checked",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "digest.Hex(schema) != m.SchemaSHA256 || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-tile-not-checked",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if err != nil || digest.Hex(body) != tile.SHA256 {\n\t\t\treturn errors.New(\"Martin",
+  "new": "if err != nil {\n\t\t\treturn errors.New(\"Martin",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-unknown-property",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if kind != \"String\" || (contract",
+  "new": "if kind != \"String\" && (contract",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-bounds-swapped",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "[2]float64{180, 90}[i%2]",
+  "new": "[2]float64{180, 180}[i%2]",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-duplicate-tile",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if _, exists := s.tiles[key]; exists {",
+  "new": "if _, exists := s.tiles[key]; exists && false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-national-tiles-held",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\t\ts.tiles[key] = tileData{}\n",
+  "new": "\t\t\ts.tiles[key] = representations(body, mvt)\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
  }
 ]
