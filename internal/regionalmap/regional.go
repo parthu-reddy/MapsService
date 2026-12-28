@@ -3,7 +3,6 @@
 package regionalmap
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -25,6 +24,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -96,10 +96,8 @@ type server struct {
 func read(root *os.Root, name string, limit int64) ([]byte, error) {
 	return routinggraph.Read(root, name, limit)
 }
-func strict(raw []byte, out any) error {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(out) != nil || d.Decode(new(any)) != io.EOF {
+func strict(raw []byte, target any) error {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: len(raw), Depth: 32}) != nil {
 		return ErrInvalid
 	}
 	return nil

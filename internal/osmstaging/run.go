@@ -4,7 +4,6 @@ package osmstaging
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -20,6 +19,7 @@ import (
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/pgtx"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 const Version = "regional-osm-postgis-v1"
@@ -40,32 +40,7 @@ func fail(code string) error {
 }
 func LoadBudget(raw []byte) (Budget, error) {
 	var b Budget
-	// Flat policy fields must be unique; encoding/json otherwise accepts a
-	// duplicated key with a later value, obscuring the exact reviewed budget.
-	keys := json.NewDecoder(bytes.NewReader(raw))
-	first, e := keys.Token()
-	if e != nil || first != json.Delim('{') {
-		return b, fail("INVALID_STAGING_BUDGET")
-	}
-	seen := map[string]bool{}
-	for keys.More() {
-		key, e := keys.Token()
-		if e != nil {
-			return b, fail("INVALID_STAGING_BUDGET")
-		}
-		name, ok := key.(string)
-		if !ok || seen[name] {
-			return b, fail("INVALID_STAGING_BUDGET")
-		}
-		seen[name] = true
-		var value json.RawMessage
-		if keys.Decode(&value) != nil {
-			return b, fail("INVALID_STAGING_BUDGET")
-		}
-	}
-	d := json.NewDecoder(io.LimitReader(bytes.NewReader(raw), ingestion.ManifestLimit+1))
-	d.DisallowUnknownFields()
-	if len(raw) > ingestion.ManifestLimit || d.Decode(&b) != nil || d.Decode(new(any)) != io.EOF || b.Version != Version || b.Rows < 1 || b.Rows > 2000000 || b.InputBytes < 1 || b.InputBytes > 512<<20 || b.StorageBytes < 1 || b.StorageBytes > 2<<30 || b.TimeoutSeconds < 1 || b.TimeoutSeconds > 300 {
+	if strictjson.Decode(raw, &b, strictjson.Rules{Bytes: ingestion.ManifestLimit, Depth: 1}) != nil || b.Version != Version || b.Rows < 1 || b.Rows > 2000000 || b.InputBytes < 1 || b.InputBytes > 512<<20 || b.StorageBytes < 1 || b.StorageBytes > 2<<30 || b.TimeoutSeconds < 1 || b.TimeoutSeconds > 300 {
 		return b, fail("INVALID_STAGING_BUDGET")
 	}
 	return b, nil

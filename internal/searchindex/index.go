@@ -16,6 +16,7 @@ import (
 
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 const Version = "search-index-v1"
@@ -64,55 +65,8 @@ type Manifest struct {
 	EngineVersion string `json:"engine_version"`
 }
 
-func decode(raw []byte, dst any) error {
-	if len(raw) > MetadataLimit {
-		return ErrInvalid
-	}
-	// encoding/json otherwise silently accepts duplicate keys.
-	scan := json.NewDecoder(bytes.NewReader(raw))
-	var value func(int) error
-	value = func(depth int) error {
-		if depth > 16 {
-			return ErrInvalid
-		}
-		t, e := scan.Token()
-		if e != nil {
-			return ErrInvalid
-		}
-		switch t {
-		case json.Delim('{'):
-			keys := map[string]bool{}
-			for scan.More() {
-				k, e := scan.Token()
-				s, ok := k.(string)
-				if e != nil || !ok || keys[s] {
-					return ErrInvalid
-				}
-				keys[s] = true
-				if e = value(depth + 1); e != nil {
-					return e
-				}
-			}
-			_, e = scan.Token()
-		case json.Delim('['):
-			for scan.More() {
-				if e = value(depth + 1); e != nil {
-					return e
-				}
-			}
-			_, e = scan.Token()
-		}
-		return e
-	}
-	if value(0) != nil {
-		return ErrInvalid
-	}
-	if _, e := scan.Token(); e != io.EOF {
-		return ErrInvalid
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(dst) != nil || d.Decode(new(any)) != io.EOF {
+func decode(raw []byte, target any) error {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: MetadataLimit, Depth: 16}) != nil {
 		return ErrInvalid
 	}
 	return nil

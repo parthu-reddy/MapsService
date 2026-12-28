@@ -167,5 +167,96 @@
    "./internal/releasepool"
   ],
   "expect": "--- FAIL: TestSingleServesItsOwnSetWhileItIsReadable"
+ },
+ {
+  "name": "json-key-twice",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || keys[key] {",
+  "new": " {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-any-depth",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || depth > r.Depth",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-null-allowed",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || token == nil && r.NoNull",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-second-value",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "err != io.EOF {",
+  "new": "err == nil && io.EOF == nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-not-utf8",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || !utf8.Valid(raw)",
+  "new": " || !utf8.Valid(nil)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-any-length",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "len(raw) > rules.Bytes",
+  "new": "false",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-unknown-field",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "\td.DisallowUnknownFields()\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
  }
 ]

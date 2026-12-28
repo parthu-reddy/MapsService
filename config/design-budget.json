@@ -131,7 +131,7 @@
   "internal/suggest builder.add": 31,
   "internal/terrain HTTPServer.ServeHTTP": 43,
   "internal/terrain NewHTTP": 54,
-  "internal/terrain OpenRaster": 40,
+  "internal/terrain OpenRaster": 36,
   "internal/terrain Render": 33,
   "internal/workdashboard Load": 74
  },

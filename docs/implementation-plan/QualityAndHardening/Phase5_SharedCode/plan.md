@@ -25,3 +25,27 @@ A rule that must be the same everywhere exists once. Every caller changes in the
 - A shared package may import only the standard library, so it never pulls one domain into another.
 - Order: 1, 3, 2, then the rest. Row 3 closes the silent failures and is worth most.
 - Per row: characterisation tests on the present behaviour, the shared unit, all callers, delete the copies, lower the budget. A row is finished before the next starts.
+
+## Row 2: the rules of the strict readers, read one by one on 29 December 2026
+
+There were 41 readers, not 14, and 13 of them carried their own walker against keys that come twice. The walkers differed in length, depth and `null` only.
+`internal/platform/strictjson` has those three as settings. Each package keeps its own error.
+
+| Reader | Longest | Depth | Changed |
+| --- | --- | --- | --- |
+| `nationaltiles`, `terrain` | 64 KiB | 8, 4 | Nothing; both refuse `null` |
+| `releases`, `catalogue`, `buildplan`, `releasestartup` | As before | 8, 8, 8, 6 | Nothing |
+| `searchindex`, `routinggraph` | As before | 16, 32 | Text that is not UTF-8 is refused |
+| `enginejobs`, `osmstaging` | 64 KiB | 32, 1 | The same; `enginejobs` had no depth limit |
+| `publicmaps`, `mapassets`, `regionalmap`, `securityrecovery`, `identity`, `suggest`, `nationalrelease` (search), `database` (schema window) | As before | 32 or 8 | **A key that comes twice is refused; it was accepted, and the last one won** |
+
+Kept, with the reason:
+
+| Reader | Why |
+| --- | --- |
+| `httpapi` (4) | Tells the caller about unsafe numbers with its own code |
+| `ingestion` (6), `postalgeometry` | Own codes per fault, refuses `$ref` and `href`, 64 levels |
+| `relations` | Reads a visitor's request and accepts a key that comes twice; refusing it would change a public answer |
+| `postalgraph` | Asks for exactly five fields |
+| `areas`, `roads`, `routing`, `routingcontrols`, `savedroutes`, `edge` | Decode a part of a document whose rules were checked before |
+| `nationalrelease` (postal), `quality`, `securityjournal` | Up to 32 MB with a fixed hash, or signed by this program: a second pass gains nothing |

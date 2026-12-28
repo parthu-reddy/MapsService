@@ -3,14 +3,11 @@
 package nationaltiles
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
-	"io"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"math"
 	"regexp"
 	"time"
-	"unicode/utf8"
 )
 
 const Version = "local-country-basemap-v1"
@@ -61,55 +58,7 @@ type Approval struct {
 }
 
 func decode(raw []byte, target any) error {
-	if len(raw) == 0 || len(raw) > Limit || !utf8.Valid(raw) {
-		return ErrPolicy
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var walk func(int) error
-	walk = func(depth int) error {
-		if depth > 8 {
-			return ErrPolicy
-		}
-		t, e := d.Token()
-		if e != nil {
-			return ErrPolicy
-		}
-		if t == nil {
-			return ErrPolicy
-		}
-		if delim, ok := t.(json.Delim); ok {
-			if delim != '{' && delim != '[' {
-				return ErrPolicy
-			}
-			seen := map[string]bool{}
-			for d.More() {
-				if delim == '{' {
-					key, e := d.Token()
-					s, ok := key.(string)
-					if e != nil || !ok || seen[s] {
-						return ErrPolicy
-					}
-					seen[s] = true
-				}
-				if e := walk(depth + 1); e != nil {
-					return e
-				}
-			}
-			_, e = d.Token()
-			return e
-		}
-		return nil
-	}
-	if walk(0) != nil {
-		return ErrPolicy
-	}
-	if _, e := d.Token(); e != io.EOF {
-		return ErrPolicy
-	}
-	d = json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(target) != nil {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: Limit, Depth: 8, NoNull: true}) != nil {
 		return ErrPolicy
 	}
 	return nil

@@ -136,7 +136,7 @@
   },
   {
     "name": "manifest-unknown-fields-accepted",
-    "file": "internal/releases/manifest.go",
+    "file": "internal/platform/strictjson/strictjson.go",
     "old": "d.DisallowUnknownFields()",
     "new": "",
     "command": [
@@ -151,7 +151,7 @@
   },
   {
     "name": "bundle-unknown-fields-accepted",
-    "file": "internal/catalogue/bundle.go",
+    "file": "internal/platform/strictjson/strictjson.go",
     "old": "d.DisallowUnknownFields()",
     "new": "",
     "command": [

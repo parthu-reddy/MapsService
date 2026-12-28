@@ -13,7 +13,6 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"slices"
 	"strings"
@@ -21,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/recoveryfence"
 	"mapsservice.local/maps/internal/securityjournal"
 )
@@ -87,10 +87,8 @@ type Approval struct {
 
 func (a *Approval) names(s recoveryfence.Scope) bool { return slices.Contains(a.Scopes, s.String()) }
 
-func strict(raw []byte, into any) error {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(into) != nil || d.Decode(&struct{}{}) != io.EOF {
+func strict(raw []byte, target any) error {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: len(raw), Depth: 32}) != nil {
 		return ErrApproval
 	}
 	return nil

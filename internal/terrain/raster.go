@@ -6,12 +6,12 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"math"
 	"os"
 	"regexp"
-	"unicode/utf8"
 )
 
 // RasterManifest describes an explicitly converted north-first point grid.
@@ -39,58 +39,18 @@ type Raster struct {
 
 var hashPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
-func unique(raw []byte) bool {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var walk func(int) bool
-	walk = func(depth int) bool {
-		if depth > 4 {
-			return false
-		}
-		t, e := d.Token()
-		if e != nil || t == nil {
-			return false
-		}
-		if delim, ok := t.(json.Delim); ok {
-			if delim != '{' {
-				return false
-			}
-			seen := map[string]bool{}
-			for d.More() {
-				k, e := d.Token()
-				s, ok := k.(string)
-				if e != nil || !ok || seen[s] || !walk(depth+1) {
-					return false
-				}
-				seen[s] = true
-			}
-			_, e = d.Token()
-			return e == nil
-		}
-		return true
-	}
-	if !walk(0) {
-		return false
-	}
-	_, e := d.Token()
-	return e == io.EOF
-}
-
 // OpenRaster verifies the complete explicit grid bytes once, without loading
 // them into memory. The serving owner must keep this source immutable while in
 // use. Native COG conversion belongs to source engineering, not the HTTP path.
 func OpenRaster(ctx context.Context, root *os.Root, raw []byte, expected string) (*Raster, error) {
-	if root == nil || ctx == nil || len(raw) < 1 || len(raw) > 65536 || !utf8.Valid(raw) || !hashPattern.MatchString(expected) || !unique(raw) {
+	if root == nil || ctx == nil || !hashPattern.MatchString(expected) {
 		return nil, ErrInput
 	}
-	h := sha256.Sum256(raw)
-	if hex.EncodeToString(h[:]) != expected {
+	if digest.Hex(raw) != expected {
 		return nil, ErrInput
 	}
 	var m RasterManifest
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(&m) != nil || m.Version != "wgs84-north-first-f32le-v1" || !hashPattern.MatchString(m.SourceSHA) || !hashPattern.MatchString(m.DataSHA) || m.Rows < 2 || m.Columns < 2 || m.Rows > 4096 || m.Columns > 4096 || int64(m.Rows)*int64(m.Columns)*4 > 64<<20 || !finite(m.West) || !finite(m.North) || !finite(m.Step) || m.Step <= 0 || m.Step > 1 || m.West < -180 || m.West+float64(m.Columns-1)*m.Step > 180 || m.North > 90 || m.North-float64(m.Rows-1)*m.Step < -90 || m.Metadata.Release != "" {
+	if strictjson.Decode(raw, &m, strictjson.Rules{Bytes: 65536, Depth: 4, NoNull: true}) != nil || m.Version != "wgs84-north-first-f32le-v1" || !hashPattern.MatchString(m.SourceSHA) || !hashPattern.MatchString(m.DataSHA) || m.Rows < 2 || m.Columns < 2 || m.Rows > 4096 || m.Columns > 4096 || int64(m.Rows)*int64(m.Columns)*4 > 64<<20 || !finite(m.West) || !finite(m.North) || !finite(m.Step) || m.Step <= 0 || m.Step > 1 || m.West < -180 || m.West+float64(m.Columns-1)*m.Step > 180 || m.North > 90 || m.North-float64(m.Rows-1)*m.Step < -90 || m.Metadata.Release != "" {
 		return nil, ErrInput
 	}
 	m.Metadata.Release = "sha256:" + expected

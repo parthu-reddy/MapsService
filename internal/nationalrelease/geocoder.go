@@ -1,7 +1,6 @@
 package nationalrelease
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,6 +19,7 @@ import (
 
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -77,9 +77,7 @@ func openGeocoder(ctx context.Context, c SearchConfig, sourceSHA string) (*geoco
 		return nil, ErrInvalid
 	}
 	var m SearchManifest
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(&m) != nil || m.Version != 1 || m.SourceSHA != sourceSHA || !digestPattern.MatchString(m.RecipeSHA) || m.EngineVersion != EngineVersion || m.PlacexRows < 1 || m.SearchRows < 1 {
+	if strictjson.Decode(raw, &m, strictjson.Rules{Bytes: 65536, Depth: 8}) != nil || m.Version != 1 || m.SourceSHA != sourceSHA || !digestPattern.MatchString(m.RecipeSHA) || m.EngineVersion != EngineVersion || m.PlacexRows < 1 || m.SearchRows < 1 {
 		return nil, ErrInvalid
 	}
 	u, _ := url.Parse(c.EngineURL)

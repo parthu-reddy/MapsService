@@ -19,6 +19,7 @@ import (
 
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 const Version = "valhalla-regional-job-v1"
@@ -54,49 +55,8 @@ type TilePolicy struct {
 func fault(code string) error { return &ingestion.Issue{Status: 409, Code: code, Field: "engine_job"} }
 
 // Duplicate object keys are refused as well as unknown fields and trailing JSON.
-func decode(raw []byte, dest any) error {
-	if len(raw) > ingestion.ManifestLimit {
-		return fault("INVALID_JOB_DOCUMENT")
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	var walk func() error
-	walk = func() error {
-		t, err := d.Token()
-		if err != nil {
-			return err
-		}
-		if delim, ok := t.(json.Delim); ok {
-			keys := map[string]bool{}
-			for d.More() {
-				if delim == '{' {
-					k, e := d.Token()
-					if e != nil {
-						return e
-					}
-					s, ok := k.(string)
-					if !ok || keys[s] {
-						return fault("INVALID_JOB_DOCUMENT")
-					}
-					keys[s] = true
-				}
-				if e := walk(); e != nil {
-					return e
-				}
-			}
-			_, err = d.Token()
-			return err
-		}
-		return nil
-	}
-	if err := walk(); err != nil {
-		return fault("INVALID_JOB_DOCUMENT")
-	}
-	if _, err := d.Token(); err != io.EOF {
-		return fault("INVALID_JOB_DOCUMENT")
-	}
-	d = json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(dest) != nil {
+func decode(raw []byte, target any) error {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: ingestion.ManifestLimit, Depth: 32}) != nil {
 		return fault("INVALID_JOB_DOCUMENT")
 	}
 	return nil

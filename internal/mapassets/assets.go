@@ -19,6 +19,7 @@ import (
 	"mapsservice.local/maps/internal/mapsource"
 	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 // Config binds Directory to one exact TileJSON revision. Each Retained binding
@@ -106,16 +107,8 @@ func RequiredAssets() []string {
 	return out
 }
 
-func decode(b []byte, v any) error {
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.DisallowUnknownFields()
-	if e := d.Decode(v); e != nil {
-		return e
-	}
-	if d.Decode(new(any)) != io.EOF {
-		return errors.New("trailing JSON")
-	}
-	return nil
+func decode(raw []byte, target any) error {
+	return strictjson.Decode(raw, target, strictjson.Rules{Bytes: len(raw), Depth: 32}) // its caller has checked the length
 }
 func read(dir, n string, limit int64) ([]byte, error) {
 	p := filepath.Join(dir, n)

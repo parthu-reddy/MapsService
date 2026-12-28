@@ -14,6 +14,7 @@ import (
 	"mapsservice.local/maps/internal/mapsource"
 	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"math"
 	"net/http"
 	"net/url"
@@ -106,15 +107,7 @@ type Hosting struct {
 func makeBlob(b []byte, ct string) blob { return blob{b, ct, `"` + digest.Hex(b) + `"`} }
 
 func strict(raw []byte, target any) error {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if err := d.Decode(target); err != nil {
-		return err
-	}
-	if d.Decode(new(any)) != io.EOF {
-		return errors.New("trailing JSON")
-	}
-	return nil
+	return strictjson.Decode(raw, target, strictjson.Rules{Bytes: len(raw), Depth: 32}) // its caller has checked the length
 }
 
 func readFile(dir, name string, limit int64) ([]byte, error) {
