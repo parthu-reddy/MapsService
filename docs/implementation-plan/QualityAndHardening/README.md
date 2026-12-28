@@ -1,6 +1,6 @@
 # Quality and hardening: whole map, safe page, less code, measured speed
 
-Written 28 December 2026 from an audit of `main` at `2c3823209` and the live site. Phase 1 is live since 28 December ([checklist](Phase1_TilesThatRecover/checklist.md)). The tables below are the state before it.
+Written 28 December 2026 from an audit of `main` at `2c3823209` and the live site. Phase 1 is live since 28 December and phase 2 since 29 December. Phases 3 and 4 are live except for what waits for the user ([3](Phase3_Security/checklist.md), [4](Phase4_QualityGates/checklist.md)). The tables below are the state before phase 1.
 
 ## Are errors suppressed when tiles are made? Yes, in four places
 

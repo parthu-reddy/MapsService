@@ -59,7 +59,7 @@ def python_tests(path, minimum):
     text(path)
     done = subprocess.run([sys.executable, '-m', 'unittest', '-v', path], cwd=ROOT, capture_output=True, text=True, timeout=900)
     ran = re.search(r'Ran (\d+) test', done.stderr)
-    check(done.returncode == 0 and 'skipped' not in done.stderr and ran and int(ran[1]) >= minimum, f'{path}: at least {minimum} must pass\n{done.stderr[-1200:]}')
+    check(done.returncode == 0 and 'skipped=' not in done.stderr and ran and int(ran[1]) >= minimum, f'{path}: at least {minimum} must pass\n{done.stderr[-1200:]}')
 
 
 def mutations(spec, minimum):

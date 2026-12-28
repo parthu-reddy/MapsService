@@ -6537,3 +6537,9 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 29 December 2026: the design budget passed on the Mac and failed in publish-images run 52392616718. It used the length of `ast.dump` as the size of a function, and Python 3.14 writes 58 copies over the limit where 3.15 writes 54. The local check before a ship also failed first, because its clean copy has no `.tools` and one test needs Go.
 - Prevention: measure what the source contains, not how one version prints it, and run a new gate with a second version of its tool before the first ship. A hosted gate names what broke it.
 - Verified: `scripts/dev/design_budget.py` gives the same counts on Python 3.14 and 3.15; `tests/foundation/test_design_budget.py`, `tests/foundation/test_ci_diagnostics.py` and `tests/deploy/test_preflight.py`, each seen failing with its fault put back.
+
+## CP-183: A moved source file breaks the runners that name it by path
+
+- Observed 29 December 2026: `cmd/maps-db/main_test.go` moved into `internal/platform`. 17 database runners hash their inputs by path and would have stopped at their start. No unit test starts them.
+- Prevention: before moving or deleting a source file, search `scripts/` for its path; in a runner, name a folder with `rglob` where the whole folder is the input.
+- Verified: `tests/foundation/test_probe_inputs.py` checks every path that a runner names, and was seen failing with one moved file.
