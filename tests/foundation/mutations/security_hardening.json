@@ -1,0 +1,106 @@
+[
+ {
+  "name": "page-policy-allows-inline-scripts",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "script-src 'self';",
+  "new": "script-src 'self' 'unsafe-inline';",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_security_headers.py"
+  ],
+  "expect": "test_the_page_may_load_from_its_own_address_only"
+ },
+ {
+  "name": "page-may-be-framed",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "frame-ancestors 'none'",
+  "new": "frame-ancestors *",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_security_headers.py"
+  ],
+  "expect": "test_the_page_may_load_from_its_own_address_only"
+ },
+ {
+  "name": "https-binds-subdomains",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "max-age=31536000\"",
+  "new": "max-age=31536000; includeSubDomains\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_security_headers.py"
+  ],
+  "expect": "test_https_is_kept_for_a_year"
+ },
+ {
+  "name": "database-regains-a-right",
+  "file": "deploy/compose.production.json",
+  "old": "        \"SETGID\",\n",
+  "new": "        \"SETGID\",\n        \"SYS_ADMIN\",\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_container_rights.py"
+  ],
+  "expect": "test_every_container_has_exactly"
+ },
+ {
+  "name": "deploy-copies-into-a-read-only-container",
+  "file": "scripts/deploy/stack.py",
+  "old": "$C exec -T database sh -c 'umask 077; cat > /tmp/maps-db && chmod 0700 /tmp/maps-db' < __TOOLS__/maps-db",
+  "new": "$C cp __TOOLS__/maps-db database:/tmp/maps-db",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_container_rights.py"
+  ],
+  "expect": "test_the_deploy_copies_nothing"
+ },
+ {
+  "name": "npm-accepted-fault-never-ends",
+  "file": "scripts/security/npm_audit.py",
+  "old": "elif entry['until'] < today:",
+  "new": "elif False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_npm_audit.py"
+  ],
+  "expect": "test_an_accepted_fault"
+ },
+ {
+  "name": "npm-silence-passes",
+  "file": "scripts/security/npm_audit.py",
+  "old": "    if counted and not found:",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_npm_audit.py"
+  ],
+  "expect": "test_no_answer_is_never_a_pass"
+ },
+ {
+  "name": "guard-misses-signed-tokens",
+  "file": "scripts/dev/repository_guard.py",
+  "old": "'signed_token':(b'eyJ',)",
+  "new": "'signed_token':(b'eyK',)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_repository_guard.py"
+  ],
+  "expect": "test_every_kind_of_key_is_found"
+ }
+]

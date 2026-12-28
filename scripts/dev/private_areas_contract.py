@@ -52,7 +52,7 @@ def main():
   tool='/tmp/area-contract-tool-'+rid;dsn_remote='/tmp/area-contract-dsn-'+rid
   operator=private/'operator-dsn';operator.write_text(f'postgres://maps_bootstrap:{state["database_password"]}@127.0.0.1:5432/{database}?sslmode=disable');operator.chmod(0o600)
   db_binary=private/'maps-db';call('build-database-tool',go,'build','-trimpath','-o',db_binary,'./cmd/maps-db',env=env);db_binary.chmod(0o755)
-  call('copy-tool',*compose,'cp',db_binary,'database:'+tool);call('copy-operator',*compose,'cp',operator,'database:'+dsn_remote)
+  stack.put_in_database({tool:db_binary,dsn_remote:operator})
   for action in ['bootstrap','migrate']:call(action,*compose,'exec','--no-TTY','database',tool,'--dsn-file',dsn_remote,'--local-insecure',action)
   sql(database,f"CREATE ROLE {login} LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '{password}';");created_role=True
   sql(database,f"GRANT maps_spatial TO {login}; GRANT CONNECT ON DATABASE {database} TO {login}, relay_runtime;")

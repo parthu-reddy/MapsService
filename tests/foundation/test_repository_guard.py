@@ -5,9 +5,11 @@ class GuardTests(unittest.TestCase):
  def test_fast_scan_matches_original_rules_on_binary_and_boundary_cases(self):
   # Independent exhaustive regex oracle includes all supported key/token kinds,
   # malformed prefixes, word boundaries and multiple findings in one file.
-  values=[b'-----BEGIN '+kind+b'PRIVATE KEY-----' for kind in [b'',b'RSA ',b'EC ',b'OPENSSH ']]
+  values=[b'-----BEGIN '+kind+b'PRIVATE KEY-----' for kind in [b'',b'RSA ',b'EC ',b'OPENSSH ',b'DSA ',b'ENCRYPTED ']]
   values += [b'AKIA'+b'Z'*16,b'AKIA'+b'z'*16,b'AKIA'+b'Z'*15,b'AKIA'+b'Z'*17]
   values += [b'gh'+bytes([kind])+b'_'+b'a'*count for kind in b'pousrx' for count in [35,36,255,256]]
+  values += [b'github'+b'_pat_'+b'a'*count for count in [59,60]]+[b'xo'+b'xb-'+b'1'*count for count in [9,10]]+[b'AI'+b'za'+b'b'*count for count in [34,35,36]]
+  values += [b'.'.join([b'ey'+b'J'+b'a'*10,b'ey'+b'J'+b'b'*10,b'c'*count]) for count in [19,20]]
   rng=random.Random(401);bodies=[rng.randbytes(65536),b'ordinary source',b'\x00'.join(values)]
   bodies += [left+value+right for value in values for left,right in [(b'',b''),(b'\x00',b'\xff'),(b'x',b' '),(b' ',b'_')]]
   with tempfile.TemporaryDirectory() as temp:
@@ -19,6 +21,13 @@ class GuardTests(unittest.TestCase):
  def test_secret_canary_rejected_without_echoing_value(self):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp);value='gh'+'p_'+'a'*36;(root/'canary.txt').write_text(value);findings=guard.scan_paths(root,['canary.txt']);self.assertEqual(findings,[{'path':'canary.txt','code':'github_classic_token'}]);self.assertNotIn(value,str(findings))
+ def test_every_kind_of_key_is_found(self):
+  kinds={'private_key':b'-----BEGIN '+b'ENCRYPTED PRIVATE KEY-----','aws_access_id':b'AKIA'+b'Z'*16,'github_classic_token':b'gh'+b'p_'+b'a'*36,'github_fine_token':b'github'+b'_pat_'+b'a'*60,
+   'slack_token':b'xo'+b'xb-'+b'1'*12,'google_api_key':b'AI'+b'za'+b'b'*35,'signed_token':b'.'.join([b'ey'+b'J'+b'a'*10,b'ey'+b'J'+b'b'*10,b'c'*20])}
+  self.assertEqual(set(kinds),{code for code,_ in guard.SIGNATURES})
+  with tempfile.TemporaryDirectory() as temp:
+   for code,value in kinds.items():
+    (Path(temp)/code).write_bytes(b'x = "'+value+b'"');self.assertEqual(guard.scan_paths(Path(temp),[code]),[{'path':code,'code':code}])
  def test_raw_and_large_inputs_rejected(self):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp);(root/'.env').write_text('dummy=synthetic');(root/'large.dat').write_bytes(b'x'*10_000_001);(root/'fine.txt').write_text('ordinary source');self.assertEqual([r['code'] for r in guard.scan_paths(root,['.env','large.dat','fine.txt'])],['PRIVATE_OR_RAW_INPUT_CANDIDATE','LARGE_SOURCE_ARTIFACT'])

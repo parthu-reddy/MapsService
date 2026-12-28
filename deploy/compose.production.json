@@ -4,6 +4,18 @@
       "image": "${MAPS_POSTGIS_IMAGE:?pinned database required}",
       "restart": "no",
       "user": "0:0",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER"
+      ],
+      "read_only": true,
       "mem_limit": "32m",
       "network_mode": "none",
       "entrypoint": [
@@ -423,6 +435,23 @@
     "database": {
       "image": "${MAPS_POSTGIS_IMAGE}",
       "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "SETGID",
+        "SETUID"
+      ],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,exec,nosuid,nodev,size=128m",
+        "/run/postgresql:rw,noexec,nosuid,nodev,size=1m,uid=70,gid=70,mode=3775"
+      ],
       "mem_limit": "768m",
       "cpus": 1,
       "pids_limit": 256,

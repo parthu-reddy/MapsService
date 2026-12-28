@@ -9,6 +9,11 @@
 }
 {$MAPS_PUBLIC_HOST} {
  header X-Content-Type-Options nosniff
+ # This host only, for a year: subdomains and the browsers' preload list would bind names this project does not own.
+ # Not for the local stack: a browser would then force HTTPS on every program at localhost.
+ @public not host localhost
+ header @public Strict-Transport-Security "max-age=31536000"
+ header ?Referrer-Policy strict-origin-when-cross-origin
  # The web build also emits /assets/<name>, so map data is matched by its 64-hex release identity, not by /assets/.
  @gateway {
   path_regexp ^/(?:api/|terrain/|(?:public|assets)/[0-9a-f]{64}/)
@@ -57,6 +62,11 @@
  }
  handle {
   root * /srv
+  # The page, its worker and its data all come from this address; blob: is for the pictures and files MapLibre and an
+  # export make in the browser, data: for MapLibre's own button icons. scripts/testing/staging_main_checks.mjs --preview
+  # opens a build under exactly these headers and fails on a refusal. Other sites may use /public/ tiles, which are not here.
+  header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  header Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
   # Vite names these by content and the MapLibre worker by its version, so a repeat visit never asks again. Everything
   # else, the page above all, is revalidated. `file` keeps the page out: a missing name falls through to index.html.
   @hashed {

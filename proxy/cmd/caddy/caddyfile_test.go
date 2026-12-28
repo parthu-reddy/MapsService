@@ -137,3 +137,58 @@ func TestDeployedClassesKeepSessionTrafficApart(t *testing.T) {
 		}
 	}
 }
+
+// TestPagePolicyIsSentWithThePageOnly runs the whole deployed site in Caddy itself. The page and its files carry the page's
+// policy; public tiles, which other sites may use, and API answers do not.
+func TestPagePolicyIsSentWithThePageOnly(t *testing.T) {
+	gateway := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Referrer-Policy", "no-referrer") // as the session API does
+		_, _ = w.Write([]byte("gateway"))
+	}))
+	defer gateway.Close()
+	root := t.TempDir()
+	if err := os.WriteFile(root+"/index.html", []byte("<title>page</title>"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"Caddyfile.cloudflare", "Caddyfile.production.example"} {
+		t.Run(file, func(t *testing.T) {
+			raw, err := os.ReadFile("../../../deploy/" + file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			site := regexp.MustCompile(`(?ms)^ header X-Content-Type-Options.*?^}\n`).FindString(string(raw))
+			if site == "" {
+				t.Fatal("no site block")
+			}
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			address := listener.Addr().String()
+			listener.Close()
+			site = strings.ReplaceAll(strings.ReplaceAll(site, "gateway:8080", strings.TrimPrefix(gateway.URL, "http://")), "/srv", root)
+			config, _, err := caddyconfig.GetAdapter("caddyfile").Adapt([]byte("{\n admin off\n persist_config off\n}\nhttp://"+address+" {\n"+site), map[string]any{"filename": file})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = caddy.Load(config, true); err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = caddy.Stop() }()
+			for path, page := range map[string]bool{"/": true, "/some/view": true, "/api/v1/capabilities": false, "/public/" + strings.Repeat("a", 64) + "/tiles/1/2/3.mvt": false} {
+				res, err := http.Get("http://" + address + path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				res.Body.Close()
+				if res.StatusCode != 200 || res.Header.Get("Strict-Transport-Security") == "" || len(res.Header.Values("Referrer-Policy")) != 1 || (res.Header.Get("Referrer-Policy") == "no-referrer") == page {
+					t.Fatal(path, res.StatusCode, res.Header)
+				}
+				policy := res.Header.Get("Content-Security-Policy")
+				if strings.Contains(policy, "frame-ancestors 'none'") != page || (res.Header.Get("Permissions-Policy") != "") != page {
+					t.Fatal(path, "page policy", policy)
+				}
+			}
+		})
+	}
+}

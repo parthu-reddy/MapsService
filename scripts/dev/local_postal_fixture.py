@@ -73,7 +73,7 @@ def main():
         for tool in ('maps-postal-import', 'maps-postal-graph'):
             call(go, 'build', '-trimpath', '-o', folder / tool, './cmd/' + tool, env=env)
         try:
-            call('docker', 'cp', str(folder) + '/.', DATABASE + ':' + remote)
+            stack.put_in_database({remote: folder}, DATABASE)
             existing = sql(f"SELECT count(*) FROM ingest.postal_batches WHERE release_id='{release}'")
             if existing == '0':
                 args = ['docker', 'exec', DATABASE, remote + '/maps-postal-import', '--root', remote + '/source',

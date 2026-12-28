@@ -10,7 +10,7 @@
 | [ ] 3.5 | Vite update; build output compared | Sonnet |
 | [ ] 3.6 | `npm audit` and `govulncheck` in CI, with dated exceptions | Sonnet |
 | [ ] 3.7 | Weekly scan of the live images; first run read, findings sorted | Sonnet |
-| [ ] 3.8 | `gitleaks` over history, then in CI | Sonnet |
+| [ ] 3.8 | Keys: the whole history once, then every file in CI with the same key shapes | Sonnet |
 | [ ] 3.9 | Review by reading (section 5); every finding with a failing test first | Opus |
 | [ ] 3.10 | `validate.py 3` passes; diff read as an attacker | Opus review |
 | [ ] 3.11 | Ship after the user's yes; `validate.py 3 --live`; `mistakes_and_improvements.md` | Haiku |

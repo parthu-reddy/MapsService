@@ -105,8 +105,7 @@ def main():
     remote='/tmp/maps-discovery-seed-'+run_id
     try:
         call('docker','exec',stack.PROJECT+'-database-1','mkdir',remote)
-        for path,name in [(tools/'maps-discovery','seed'),(acquired,'acquired'),(target,'candidate')]:
-            call('docker','cp',path,stack.PROJECT+'-database-1:'+remote+'/'+name)
+        stack.put_in_database({remote+'/seed':tools/'maps-discovery',remote+'/acquired':acquired,remote+'/candidate':target})
         binding=json.loads(call('docker','exec','--env','MAPS_LOCAL_DISCOVERY=owned-local',stack.PROJECT+'-database-1',remote+'/seed','seed-local',remote+'/acquired',remote+'/candidate',release,postal))
     finally:call('docker','exec',stack.PROJECT+'-database-1','rm','-rf','--',remote)
     config={'version':1,'mode':'synthetic','database_file':'/run/maps/routing/coverage-dsn','index_root':'/candidate','index_release':manifest['index_release'],'discovery_release':release,'postal_release':postal,'binding':binding}

@@ -22,6 +22,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import urllib.error
@@ -203,6 +204,21 @@ def wait_for(description, check, seconds=120):
         time.sleep(1)
 
 
+def put_in_database(files, container=PROJECT+'-database-1'):
+    """Files and folders of this Mac into /tmp of the database container, {path there: path here}. The container is read-only,
+    which `docker cp` refuses even for its folder in memory, so they go in through a program inside it."""
+    with tempfile.TemporaryFile() as bundle:
+        with tarfile.open(fileobj=bundle, mode='w') as archive:
+            for there, here in files.items():
+                if not there.startswith('/tmp/') or '..' in there.split('/'):
+                    raise ValueError('only /tmp of the database container can be written')
+                archive.add(here, there.removeprefix('/tmp/'))
+        bundle.seek(0)
+        done = subprocess.run(['docker', 'exec', '--interactive', container, 'tar', '-x', '-o', '-f', '-', '-C', '/tmp'], stdin=bundle, capture_output=True, timeout=TOOL_TIMEOUT)
+    if done.returncode:
+        raise SystemExit(f'files could not be put in the database container: tar ended with {done.returncode}')
+
+
 def relay_database(go, arch, state):
     """Migrating is an explicit operator step, never an application start hook. The database is on an internal network,
     which Docker will not publish, so the tool runs inside its container and reaches it over loopback."""
@@ -213,8 +229,7 @@ def relay_database(go, arch, state):
     run(go, 'build', '-trimpath', '-o', tool, './cmd/maps-db', env={**go_environment(), 'GOOS': 'linux', 'GOARCH': arch})
     operator.write_text(f"postgres://maps_bootstrap:{state['database_password']}@127.0.0.1:5432/maps?sslmode=disable")
     operator.chmod(0o600)
-    run(*compose, 'cp', tool, 'database:/tmp/maps-db')
-    run(*compose, 'cp', operator, 'database:/tmp/operator-dsn')
+    put_in_database({'/tmp/maps-db': tool, '/tmp/operator-dsn': operator})
     try:
         for action in ('bootstrap', 'migrate'):
             run(*compose, 'exec', '--no-TTY', 'database', '/tmp/maps-db', '--dsn-file', '/tmp/operator-dsn', '--local-insecure', action)

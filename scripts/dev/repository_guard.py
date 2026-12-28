@@ -5,11 +5,15 @@ from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
 import multiprocessing
 import hashlib,json,re,stat,subprocess
 ROOT=Path(__file__).resolve().parents[2]
-SIGNATURES=[('private_key',re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')),('aws_access_id',re.compile(rb'\bAKIA[A-Z0-9]{16}\b')),('github_classic_token',re.compile(rb'\bgh[pousr]_[A-Za-z0-9]{36,255}\b'))]
+SIGNATURES=[('private_key',re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----')),('aws_access_id',re.compile(rb'\bAKIA[A-Z0-9]{16}\b')),('github_classic_token',re.compile(rb'\bgh[pousr]_[A-Za-z0-9]{36,255}\b')),
+ # The exact shapes of scripts/security/history_secrets.py, which looks through the whole history.
+ ('github_fine_token',re.compile(rb'\bgithub_pat_[A-Za-z0-9_]{60,}\b')),('slack_token',re.compile(rb'\bxox[abposr]-[A-Za-z0-9-]{10,}\b')),('google_api_key',re.compile(rb'\bAIza[0-9A-Za-z_-]{35}\b')),
+ ('signed_token',re.compile(rb'\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}\b'))]
 # Every match contains one of these literal prefixes. C-level byte searches
 # avoid running word-boundary regular expressions across ordinary binary
 # evidence; matching files still receive the unchanged complete expression.
-PREFIXES={'private_key':(b'-----BEGIN ',),'aws_access_id':(b'AKIA',),'github_classic_token':tuple(b'gh'+bytes([kind])+b'_' for kind in b'pousr')}
+PREFIXES={'private_key':(b'-----BEGIN ',),'aws_access_id':(b'AKIA',),'github_classic_token':tuple(b'gh'+bytes([kind])+b'_' for kind in b'pousr'),
+ 'github_fine_token':(b'github_pat_',),'slack_token':(b'xox',),'google_api_key':(b'AIza',),'signed_token':(b'eyJ',)}
 def scan_paths(root,paths):
  errors=[]
  for relative in paths:

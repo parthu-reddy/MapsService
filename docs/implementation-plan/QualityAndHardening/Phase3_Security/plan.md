@@ -28,8 +28,8 @@ Prove a start from an empty volume and from an existing one, a restart, a backup
 
 ## 4. Scans
 
-- `supply-chain.yml` gets a weekly schedule. It does **not** become part of a ship: the user stopped that on 23 December. The last five runs were refused for billing while the repository was private, so the first run is itself a finding.
-- `gitleaks` over the whole history once, then over each change in CI, beside `repository_guard.py`. **The repository is public**: a real secret found is told to the user privately, is never written in a record, and is replaced, not only removed.
+- `supply-chain.yml` gets a weekly schedule **if the user agrees**: the user made it manual on 19 and 23 December. It does **not** become part of a ship: the user stopped that on 23 December. The last five runs were refused for billing while the repository was private, so the first run is itself a finding.
+- Secrets: the project's own `scripts/security/history_secrets.py` over the whole history (it did what `gitleaks` was to do, without a new download), and `repository_guard.py` over every file in CI, with the same key shapes. **The repository is public**: a real secret found is told to the user privately, is never written in a record, and is replaced, not only removed.
 - GitHub's own secret scanning, push protection, Dependabot alerts and CodeQL are free for a public repository. They are account settings: the user turns them on.
 
 ## 5. Review by reading

@@ -29,12 +29,18 @@ for folder in ('apps/web', 'tests/e2e', 'tools/api-types'):
 check(not wrong, '; '.join(wrong))
 ```
 
-### CI scans dependencies and secrets, and the images every week
+### CI scans the npm packages and every file for keys
 ```python
-ci = text('scripts/dev/ci.py')
-missing = [name for name in ('govulncheck', 'npm-audit', 'gitleaks') if name not in ci]
-check(not missing, f'not in ci.py: {missing}')
-check('schedule:' in text('.github/workflows/supply-chain.yml'), 'the image scan has no schedule')
+check('npm-audit' in text('scripts/dev/ci.py'), 'npm-audit is not in ci.py')
+python_tests('tests/foundation/test_npm_audit.py', 4)
+python_tests('tests/foundation/test_repository_guard.py', 6)
+run(sys.executable, 'scripts/dev/repository_guard.py')
+```
+
+### Go packages are scanned, and the images every week (needs the user: decision C and the schedule)
+```python
+check('govulncheck' in text('scripts/dev/ci.py'), 'govulncheck is a new download that the user has not approved')
+check('schedule:' in text('.github/workflows/supply-chain.yml'), 'the user made the image scan manual; a schedule is the user\'s decision')
 ```
 
 ### Every guard was seen to fail

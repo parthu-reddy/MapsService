@@ -21,7 +21,7 @@ import {createInterface} from 'node:readline';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {watchPageErrors} from './page_errors.mjs';
+import {pageHeaders,watchPageErrors} from './page_errors.mjs';
 const ORIGIN='https://maps.labouffe.in',API='/api/v1/';
 if(process.argv[2]==='--release'){
  const {assets}=await (await fetch(ORIGIN+API+'release/bootstrap')).json();
@@ -58,6 +58,9 @@ async function newBundle(){
  }finally{rmSync(scratch,{recursive:true,force:true});}
 }
 const bundle=preview?await newBundle():null;
+// The page's own headers, as the proxy will send them with this build.
+const CADDY=readFileSync(new URL('../../deploy/Caddyfile.cloudflare',import.meta.url),'utf8');
+const PAGE_HEADERS=pageHeaders(CADDY);
 
 /** The new index itself, answering as the service does: the probe reads a question a line and stays for the next one. */
 function openIndex(){
@@ -81,7 +84,7 @@ async function answers(context,state){
  }
  await context.route(url=>url.origin===ORIGIN,async route=>{
   const request=route.request(),url=new URL(request.url()),file=path.join(DIST,url.pathname==='/'?'index.html':decodeURIComponent(url.pathname));
-  if(file.startsWith(DIST)&&path.extname(file)&&existsSync(file))return route.fulfill({status:200,contentType:TYPES[path.extname(file)]??'application/octet-stream',body:readFileSync(file)});
+  if(file.startsWith(DIST)&&path.extname(file)&&existsSync(file))return route.fulfill({status:200,headers:{...PAGE_HEADERS,'content-type':TYPES[path.extname(file)]??'application/octet-stream'},body:readFileSync(file)});
   const at=url.pathname;
   if(at.startsWith(bundle.prefix)){
    const name=decodeURIComponent(at.slice(bundle.prefix.length)),file=bundle.files.get(name.replace(/^glyphs\/[^/]+\//,'glyphs/'));
@@ -157,7 +160,7 @@ async function visit(name,type,options,start,checks){
   if(broken)return results.push({name,label,passed:false,error:'not run: an earlier step failed'}),console.log(`skip ${name} ${label}`);
   const at=Date.now();let error=null,note='';
   try{note=await run()??'';}catch(e){error=e.message.split('\n').slice(0,5).join(' ');broken=true;}
-  try{await page.screenshot({path:path.join(out,`${name}-${label}.png`)});}catch(e){error??='no picture: '+e.message.split('\n')[0];}
+  try{await watches.get(page).picture({path:path.join(out,`${name}-${label}.png`)});}catch(e){error??='no picture: '+e.message.split('\n')[0];}
   results.push({name,label,passed:!error,seconds:(Date.now()-at)/1000,note,error});
   console.log(`${error?'FAIL':'pass'} ${name} ${label} ${((Date.now()-at)/1000).toFixed(1)}s ${error??note}`);
  };
@@ -317,7 +320,7 @@ if(preview)await visit('account',chromium,desktop,{signedIn:true},async(p,check,
  await check('studio-opens-and-closes',async()=>{
   await p.getByRole('button',{name:/^Account/}).click();await seen(p.getByRole('region',{name:'Your places'}));
   await button(p,'Open Studio').click();const rail=p.getByRole('toolbar',{name:'Studio tools'});await seen(rail);await button(p,'Compare').click();await p.waitForTimeout(800);
-  await p.screenshot({path:path.join(out,'account-studio.png')});
+  await watches.get(p).picture({path:path.join(out,'account-studio.png')});
   await button(p,'Close Studio').click();await rail.waitFor({state:'detached'});
  });
  await check('sign-out-clears-home',async()=>{
