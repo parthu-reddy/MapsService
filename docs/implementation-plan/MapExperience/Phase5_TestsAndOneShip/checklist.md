@@ -6,10 +6,10 @@
 - [x] Full CI once, on `1a543a85e`: 19 of 20 stages, then `api-types` after its package was put into the worktree (`ci.py --group web`)
 - [x] The user's yes, one ship with the new index (496 s), then live journeys (31 of 31) and the ten-minute watch (102 of 102 samples answered)
 - [x] By hand on the live page: "keerthi rendezvous" opens Keerthi Redezvour, and Homes shows only homes with their count
-- [ ] `national_services_check.py` passes. Run `20261227T163711Z`: 16 of 22 passed and six never ran, because their file of expected route lengths was moved to the archive drive the same day.
+- [x] `national_services_check.py` passes: 22 of 22 on 28 December, run `20261228T003825Z`. The first try, run `20261227T163711Z`: 16 of 22 passed and six never ran, because their file of expected route lengths was moved to the archive drive the same day.
   With the lengths the passed receipt of 23 December holds, five of the six pass. `route_latency` does not: 64 of its 120 requests were refused with 429, by the gateway's budget for directions, live since 26 December.
   Since 28 December the speed test keeps to that budget, 2 routes a second instead of 5, with the same time limits. Run alone on the live site it passes: 120 of 120 answered, p95 95 ms (limit 300), p99 98 ms (limit 800).
-  Left: connect the archive drive, restore the file of route lengths, run the whole check
+  The file of route lengths came back from the archive drive, with the same SHA-256 as before, for the run that passed
 - [x] Measured on the server, 60 requests each: places p95 57 ms (limit 150), near spelling p95 80 ms against 81 ms for exact spelling (limit: 30 ms more). One request at a time, no load
 - [ ] 55 frames a second with 200 places
 - [ ] The user's iPhone check

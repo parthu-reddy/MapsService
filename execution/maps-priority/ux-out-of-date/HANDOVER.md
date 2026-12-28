@@ -53,7 +53,7 @@ clean-up found none. Not covered: the signed-in page in a browser, sharing, publ
 
 **Live since 27 December, 22:04 IST (`1a543a85e`, pins `5dfd8d60b`), approved by the user.** The new map design: one search bar, places and category filters on the map, mistyped names, a place card
 (`docs/implementation-plan/MapExperience`), with gateway `d3a80b7`. Suggestions were away about 2 min 50 s, PIN codes about 30 s. Afterwards: main journeys 31 of 31, `live_check.py`, all services, backups, 102 of 102
-samples in ten minutes. **Open:** `national_services_check.py` did not pass; the phase 5 checklist says why. Not tried: a real iPhone, 55 frames a second, load.
+samples in ten minutes. `national_services_check.py` passed on 28 December, 22 of 22 (`20261228T003825Z`), after a first try that did not; the phase 5 checklist says why. Not tried: a real iPhone, 55 frames a second, load.
 
 **Live before that, from 26 December, 21:03 IST (`6f2e2de30`, pins `649b7dd4a`), approved by the user.** Live navigation phases 2 and 3 (a new route by itself, voice) and the
 gateway's budget for directions (ApiGateway `6b29d74b`, PR #15 open for Java review). Edge, gateway, proxy, release, routing and spatial restarted. Directions, PIN codes and search were away for
