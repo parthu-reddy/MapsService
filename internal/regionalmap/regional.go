@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
@@ -312,7 +313,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 			issue(w, 400, "MALFORMED_REQUEST")
 			return
 		}
-		reply(w, map[string]any{"version": 1, "country_url": nil})
+		httpapi.Reply(w, map[string]any{"version": 1, "country_url": nil})
 	})
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -359,7 +360,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 		rw := &observed{ResponseWriter: w, status: 200}
 		mux.ServeHTTP(rw, r)
 		if rw.status >= 400 {
-			log.Error("regional_request_failed", "operation", "regional_map", "stage", operation(r.URL.Path), "request_id", w.Header().Get("X-Request-ID"), "duration_seconds", time.Since(at).Seconds(), "error_kind", rw.cause(), "status", rw.status)
+			log.Error("regional_request_failed", "operation", "regional_map", "stage", operation(r.URL.Path), "request_id", w.Header().Get("X-Request-ID"), "duration_seconds", time.Since(at).Seconds(), "error_kind", httpapi.StatusCause(rw.code, rw.status), "status", rw.status)
 		}
 	})
 	log.Info("regional_startup_ready", "operation", "regional_startup", "stage", "ready", "run_id", c.ManifestSHA256, "duration_seconds", time.Since(at).Seconds(), "production_admitted", false)
@@ -402,18 +403,6 @@ func (w *observed) Write(p []byte) (int, error) {
 		}
 	}
 	return w.ResponseWriter.Write(p)
-}
-func (w *observed) cause() string {
-	if w.code != "" {
-		return w.code
-	}
-	if w.status == 429 {
-		return "capacity_busy"
-	}
-	if w.status >= 500 {
-		return "dependency_unavailable"
-	}
-	return "request_rejected"
 }
 func (w *observed) WriteHeader(code int) { w.status = code; w.ResponseWriter.WriteHeader(code) }
 func operation(p string) string {
@@ -503,11 +492,6 @@ func (s *server) componentHash(prefix string) string {
 func (s *server) inside(p routinggraph.Point) bool {
 	b := s.m.Bounds
 	return !math.IsNaN(p.Lon) && !math.IsNaN(p.Lat) && !math.IsInf(p.Lon, 0) && !math.IsInf(p.Lat, 0) && p.Lon >= b[0] && p.Lon <= b[2] && p.Lat >= b[1] && p.Lat <= b[3]
-}
-func reply(w http.ResponseWriter, v any) {
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(v)
 }
 func issue(w http.ResponseWriter, status int, code string) {
 	w.Header().Set("Cache-Control", "no-store")

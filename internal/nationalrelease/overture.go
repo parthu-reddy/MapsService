@@ -9,6 +9,7 @@ import (
 
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/platform/geodesy"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -53,7 +54,7 @@ func (s *searchService) overturePlace(w http.ResponseWriter, id, lang string) {
 	}
 	page, _ := s.geocoder.page(nil, 1)
 	page.Features = []discovery.Feature{f}
-	reply(w, page)
+	httpapi.Reply(w, page)
 }
 
 // withIndex adds to the engine's answer the places of the index that it lacks: Overture places, and OpenStreetMap

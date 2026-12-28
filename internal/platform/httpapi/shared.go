@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"net/http"
 	"strconv"
 	"strings"
 )
@@ -52,4 +54,24 @@ func ValidEscapes(raw []byte) bool {
 		}
 	}
 	return true
+}
+
+// Reply answers 200 with a document that no cache may keep.
+func Reply(w http.ResponseWriter, value any) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(value)
+}
+
+// StatusCause names a failed answer for the log: its own error code, or else a word for its status.
+func StatusCause(code string, status int) string {
+	switch {
+	case code != "":
+		return code
+	case status == http.StatusTooManyRequests:
+		return "capacity_busy"
+	case status >= 500:
+		return "dependency_unavailable"
+	}
+	return "request_rejected"
 }

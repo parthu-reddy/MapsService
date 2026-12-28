@@ -137,14 +137,6 @@
  },
  "go_identical": [
   [
-   "internal/nationalrelease observed.cause",
-   "internal/regionalmap observed.cause"
-  ],
-  [
-   "internal/nationalrelease reply",
-   "internal/regionalmap reply"
-  ],
-  [
    "internal/nationaltiles RoutingPolicy.limits",
    "internal/nationaltiles SearchPolicy.limits"
   ],

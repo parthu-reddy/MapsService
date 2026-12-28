@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/postalgeometry"
 )
@@ -250,7 +251,7 @@ func (p *postalService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			issue(w, 503, "POSTAL_UNAVAILABLE")
 			return
 		}
-		reply(w, v)
+		httpapi.Reply(w, v)
 		return
 	}
 	if len(parts) < 1 || len(parts) > 2 {
@@ -263,7 +264,7 @@ func (p *postalService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(parts) == 1 {
-		reply(w, code)
+		httpapi.Reply(w, code)
 		return
 	}
 	if q.Get("release_id") != p.release.ID {
@@ -345,6 +346,6 @@ func (p *postalService) neighbours(w http.ResponseWriter, r *http.Request, targe
 	if len(selected) == 0 {
 		state = "COMPLETE_EMPTY"
 	}
-	reply(w, map[string]any{"type": "FeatureCollection", "target": target, "state": state, "complete": true, "adjacency_release_id": p.adjacent,
+	httpapi.Reply(w, map[string]any{"type": "FeatureCollection", "target": target, "state": state, "complete": true, "adjacency_release_id": p.adjacent,
 		"algorithm_version": AdjacencyAlgorithm, "total_count": len(selected), "returned_count": len(features), "next_cursor": next, "features": features})
 }

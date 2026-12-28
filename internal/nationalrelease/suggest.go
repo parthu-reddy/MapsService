@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/suggest"
 )
@@ -104,7 +105,7 @@ func (s *searchService) fromIndex(w http.ResponseWriter, r *http.Request, operat
 		return
 	}
 	stage, results = "complete", found
-	reply(w, body)
+	httpapi.Reply(w, body)
 }
 
 func (s *searchService) suggestions(w http.ResponseWriter, r *http.Request) {

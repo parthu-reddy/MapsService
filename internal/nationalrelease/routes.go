@@ -33,7 +33,7 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		for _, p := range []string{"car", "truck", "bicycle", "pedestrian"} {
 			modes = append(modes, map[string]any{"profile": p, "available": true, "reason": "COUNTRY_DEVELOPMENT_SOURCE_GUARDED"})
 		}
-		reply(w, map[string]any{"graph_release": graph, "coverage_snapshot": coverage, "profile_gate": gate, "production_admitted": false, "eta_model": "static_model",
+		httpapi.Reply(w, map[string]any{"graph_release": graph, "coverage_snapshot": coverage, "profile_gate": gate, "production_admitted": false, "eta_model": "static_model",
 			"live_traffic": false, "departure_time": false, "ferry_exclusion": true, "modes": modes, "scope": "country_development",
 			"coverage_model": "extract_envelope_and_original_way_membership", "alternatives_supported": true})
 		return
@@ -107,5 +107,5 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	set := routing.DirectionSet{Routes: rs, CoverageSnapshot: coverage, CoverageSourceRelease: g.coverage, ProfileGate: gate, AlternativesSupported: *q.Alternatives}
 	set.ID = routing.SetID(set)
-	reply(w, set)
+	httpapi.Reply(w, set)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/routinggraph"
 	"net/http"
 	"net/http/httptest"
@@ -109,10 +110,10 @@ func TestRegionalPostalHolesAndIncompleteState(t *testing.T) {
 func TestRegionalNativeSearchRejectsRedirectsAndMissingCanaries(t *testing.T) {
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/status" {
-			reply(w, map[string]any{"status": 0, "software_version": "5.3.2"})
+			httpapi.Reply(w, map[string]any{"status": 0, "software_version": "5.3.2"})
 			return
 		}
-		reply(w, []any{})
+		httpapi.Reply(w, []any{})
 	}))
 	defer origin.Close()
 	s := server{config: Config{SearchURL: origin.URL}, client: origin.Client(), m: Manifest{POIs: []string{"osm:node:303924572"}}}

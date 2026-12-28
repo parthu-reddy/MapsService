@@ -8,6 +8,7 @@ import (
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/geodesy"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/routinggraph"
 	"net/http"
 	"net/url"
@@ -166,7 +167,7 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 			issue(w, 404, "FEATURE_UNAVAILABLE")
 			return
 		}
-		reply(w, s.page([]string{id}))
+		httpapi.Reply(w, s.page([]string{id}))
 		return
 	}
 	nativeQuery := url.Values{"format": {"jsonv2"}, "limit": {strconv.Itoa(limit)}, "viewbox": {"77.55,13.04,77.66,12.92"}, "bounded": {"1"}, "addressdetails": {"0"}, "accept-language": {"en"}}
@@ -189,7 +190,7 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 				issue(w, 404, "UNKNOWN_POSTAL_CODE")
 				return
 			}
-			reply(w, map[string]any{"kind": "pin", "postal": code})
+			httpapi.Reply(w, map[string]any{"kind": "pin", "postal": code})
 			return
 		case "coordinate":
 			point := routinggraph.Point{Lon: p.Lon, Lat: p.Lat}
@@ -197,7 +198,7 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 				issue(w, 422, "OUT_OF_COVERAGE")
 				return
 			}
-			reply(w, map[string]any{"kind": "coordinate", "location": point, "postal": s.atPoint(point)})
+			httpapi.Reply(w, map[string]any{"kind": "coordinate", "location": point, "postal": s.atPoint(point)})
 			return
 		case "content":
 			issue(w, 503, "PRIVATE_SEARCH_UNAVAILABLE")
@@ -241,7 +242,7 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 		}
 		ids = append(ids, row.id())
 	}
-	reply(w, s.page(ids))
+	httpapi.Reply(w, s.page(ids))
 }
 func (s *server) pois(w http.ResponseWriter, r *http.Request, p routinggraph.Point, limit int) {
 	category := r.URL.Query().Get("category")
@@ -292,5 +293,5 @@ func (s *server) pois(w http.ResponseWriter, r *http.Request, p routinggraph.Poi
 			break
 		}
 	}
-	reply(w, s.page(ids))
+	httpapi.Reply(w, s.page(ids))
 }

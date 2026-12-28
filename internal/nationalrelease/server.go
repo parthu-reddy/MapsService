@@ -14,6 +14,7 @@ import (
 
 	"mapsservice.local/maps/internal/countryrouting"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -25,11 +26,6 @@ const Base = "/api/v1/release/"
 
 var log = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
-func reply(w http.ResponseWriter, v any) {
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(v)
-}
 func issue(w http.ResponseWriter, status int, code string) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
@@ -204,7 +200,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 			issue(w, 405, "METHOD_NOT_ALLOWED")
 			return
 		}
-		reply(w, map[string]any{"release": s.hash, "services": s.status(r.Context())})
+		httpapi.Reply(w, map[string]any{"release": s.hash, "services": s.status(r.Context())})
 	})
 	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
 		for _, ok := range s.status(r.Context()) {
@@ -227,7 +223,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		mux.ServeHTTP(rw, r)
 		if rw.status >= 400 {
 			log.Warn("national_request_failed", "operation", "national_release", "stage", operation(r.URL.Path), "request_id", request,
-				"duration_seconds", time.Since(started).Seconds(), "error_kind", rw.cause(), "status", rw.status)
+				"duration_seconds", time.Since(started).Seconds(), "error_kind", httpapi.StatusCause(rw.code, rw.status), "status", rw.status)
 		}
 	})
 	log.Info("national_startup_ready", "operation", "national_startup", "stage", "ready", "run_id", run, "release", s.hash, "duration_seconds", time.Since(at).Seconds())
@@ -288,18 +284,6 @@ func (w *observed) Write(p []byte) (int, error) {
 		}
 	}
 	return w.ResponseWriter.Write(p)
-}
-func (w *observed) cause() string {
-	if w.code != "" {
-		return w.code
-	}
-	if w.status == 429 {
-		return "capacity_busy"
-	}
-	if w.status >= 500 {
-		return "dependency_unavailable"
-	}
-	return "request_rejected"
 }
 func operation(p string) string {
 	for _, k := range []string{"graph", "search", "postal", "tiles"} {

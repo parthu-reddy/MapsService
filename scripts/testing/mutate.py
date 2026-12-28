@@ -49,6 +49,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True  # the cache of the import below would be copied along with the checkout
 sys.path.insert(0, str(ROOT/'scripts/lib'))
 from files import alive
 # A mutant of the same size written in the same second as the file it replaces looks unchanged to Python's bytecode cache,

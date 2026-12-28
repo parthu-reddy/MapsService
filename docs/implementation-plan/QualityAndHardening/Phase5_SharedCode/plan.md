@@ -49,3 +49,22 @@ Kept, with the reason:
 | `postalgraph` | Asks for exactly five fields |
 | `areas`, `roads`, `routing`, `routingcontrols`, `savedroutes`, `edge` | Decode a part of a document whose rules were checked before |
 | `nationalrelease` (postal), `quality`, `securityjournal` | Up to 32 MB with a fixed hash, or signed by this program: a second pass gains nothing |
+
+## Row 6: both load gates stay
+
+`internal/publicmaps/admission.go` and `proxy/admission/admission.go` count and wait alike, but sharing them fails the rule above. They are in two Go modules, and
+`deploy/Dockerfile.proxy` copies only `proxy/`: a shared package would send the main module into the proxy's build and rebuild the proxy on every change there.
+Their edges differ as well: one refuses with the gateway's request ID and logs with `slog`; the other makes its own ID, logs with Caddy's logger and has a class.
+About 40 lines are alike.
+
+## Row 8 and the rest: copies that stay
+
+54 extra copies in the Python tools became 11, and 24 identical groups in Go became 5.
+
+| Copy | Why it stays |
+| --- | --- |
+| Go: `latencies.add`, `latencies.take`, `raise` | The two gates above |
+| Go: `limits` of two policies, `Load` of three small configurations | Each belongs to its own type; sharing needs more code than it saves |
+| Python: `run`, `write`, `at_1x`, `__init__` in `scripts/performance` (5) | These files run alone on the test server or with `python3 -I`, so they import nothing |
+| Python: `staging.py` and `benchmark_evidence.py` file hash; `facts_from` in `host_setup.py` | A passed check (P11-T017, P14-T023, P15-T008) names the file's hash; a change would put the check out of date |
+| Python: `call` and `start` of two browser runners, `metres`, `main` of two plan checkers, `path` | One use each, tied to the variables around it |
