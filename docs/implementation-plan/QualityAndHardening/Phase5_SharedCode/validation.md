@@ -42,7 +42,7 @@ run(GO, 'test', './internal/...', './cmd/...')
 
 ### Every shared rule was seen to fail
 ```python
-mutations('tests/foundation/mutations/shared_code.json', 28)
+mutations('tests/foundation/mutations/shared_code.json', 30)
 ```
 
 ## Results, 29 December 2026
@@ -51,3 +51,6 @@ mutations('tests/foundation/mutations/shared_code.json', 28)
 - The Opus review found no fault in the shared rules. One must-fix: a test file had moved, and 17 database runners still hashed it by its old name.
   Repaired, and `tests/foundation/test_probe_inputs.py` now refuses such a move.
 - Not run: the other 15 runners, container builds, and the live site.
+- **Coverage floors, 29 December 2026.** The gate refused the merged code. Six packages lost tested code to the shared units, so their share fell while their count of untested statements fell too:
+  `cmd/maps-db` 118 to 114, `cmd/maps-postal-graph` 47 to 39, `internal/catalogue` 648 to 608, `internal/osmstaging` 200 to 194. For `internal/nationaltiles` (now 267 of 631) and `internal/searchindex` (now 153 of 260)
+  the old count follows from the old floor: at most 273 of 668 and 157 of 292. These six floors were lowered by hand. The seventh, `internal/platform/httpapi`, was a real gap: two shared rules had no test beside them. They have now, and two planted defects.

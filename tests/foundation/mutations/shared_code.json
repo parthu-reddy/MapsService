@@ -362,5 +362,31 @@
    "tests/foundation/test_files.py"
   ],
   "expect": "FAIL: test_facts_keep"
+ },
+ {
+  "name": "a-lone-surrogate-is-valid",
+  "file": "internal/platform/httpapi/shared.go",
+  "old": "if n >= 0xdc00 && n <= 0xdfff {\n\t\t\treturn false",
+  "new": "if n >= 0xdc00 && n <= 0xdfff {\n\t\t\treturn true",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/httpapi"
+  ],
+  "expect": "--- FAIL: TestOnlyWholeEscapes"
+ },
+ {
+  "name": "a-weak-tag-is-another-tag",
+  "file": "internal/platform/httpapi/shared.go",
+  "old": "strings.TrimPrefix(v, \"W/\") == etag",
+  "new": "v == etag",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/httpapi"
+  ],
+  "expect": "--- FAIL: TestAnETagHeader"
  }
 ]
