@@ -37,7 +37,7 @@ There were 41 readers, not 14, and 13 of them carried their own walker against k
 | `releases`, `catalogue`, `buildplan`, `releasestartup` | As before | 8, 8, 8, 6 | Nothing |
 | `searchindex`, `routinggraph` | As before | 16, 32 | Text that is not UTF-8 is refused |
 | `enginejobs`, `osmstaging` | 64 KiB | 32, 1 | The same; `enginejobs` had no depth limit |
-| `publicmaps`, `mapassets`, `regionalmap`, `securityrecovery`, `identity`, `suggest`, `nationalrelease` (search), `database` (schema window) | As before | 32 or 8 | **A key that comes twice is refused; it was accepted, and the last one won** |
+| `publicmaps`, `mapassets`, `regionalmap`, `securityrecovery`, `identity`, `suggest`, `nationalrelease` (search), `database` (schema window) | As before | 32 or 8 | **A key that comes twice is refused; it was accepted, and the last one won.** Text that is not UTF-8 and deeper nesting are refused as well |
 
 Kept, with the reason:
 
@@ -68,3 +68,9 @@ About 40 lines are alike.
 | Python: `run`, `write`, `at_1x`, `__init__` in `scripts/performance` (5) | These files run alone on the test server or with `python3 -I`, so they import nothing |
 | Python: `staging.py` and `benchmark_evidence.py` file hash; `facts_from` in `host_setup.py` | A passed check (P11-T017, P14-T023, P15-T008) names the file's hash; a change would put the check out of date |
 | Python: `call` and `start` of two browser runners, `metres`, `main` of two plan checkers, `path` | One use each, tied to the variables around it |
+
+## Small differences, on purpose
+
+- `maps-postal-graph` no longer names TLS 1.2 as its lowest version; Go's client has that as its default.
+- The distance in search suggestions uses 6371.0088 km in place of 6371.0 km: 1.4 parts in a million.
+- An empty or too long answer has the same two texts everywhere on the page.

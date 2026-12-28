@@ -42,7 +42,7 @@ def main():
                   scope='Native PostGIS migrations/roles/synthetic fixture integration. Go arm64 client, amd64-emulated PostgreSQL 18/PostGIS 3.6. Dedicated fixture database only; no source admission, identity/RBAC, product/API/browser journey, deployment or production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for p in (ROOT/'internal/platform/database').rglob('*') if p.is_file()]
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
 

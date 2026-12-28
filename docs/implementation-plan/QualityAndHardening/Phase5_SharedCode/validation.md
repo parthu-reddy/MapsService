@@ -44,3 +44,10 @@ run(GO, 'test', './internal/...', './cmd/...')
 ```python
 mutations('tests/foundation/mutations/shared_code.json', 28)
 ```
+
+## Results, 29 December 2026
+
+- All six checks above pass. `scripts/catalogue/probe.py` and `scripts/releases/probe.py` pass on a real throwaway PostGIS (staff rights, publisher, expiry, restart).
+- The Opus review found no fault in the shared rules. One must-fix: a test file had moved, and 17 database runners still hashed it by its old name.
+  Repaired, and `tests/foundation/test_probe_inputs.py` now refuses such a move.
+- Not run: the other 15 runners, container builds, and the live site.

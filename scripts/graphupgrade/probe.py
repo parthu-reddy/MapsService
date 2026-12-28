@@ -49,7 +49,7 @@ def main():
                   scope='P13-W04 unmounted durable graph-upgrade queue, actual cross-domain road reviews, immutable path/control retention, release admission locks and restart over synthetic admitted sets and straight-edge catalogs. Product UI, actual engine-catalog import, source/India/operator/distributed/device and full original/production acceptance remain open.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     if args.native_graphs:
         inputs += [ROOT/'scripts/graphupgrade/native_fixture.py',ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
     inputs += [p for folder in ['internal','cmd'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store' and (not p.name.endswith('_test.go') or 'graphupgrade' in p.parts)]

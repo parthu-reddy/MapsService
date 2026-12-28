@@ -42,7 +42,7 @@ def main():
                   scope='Unmounted typed-control proposal, separate approval/withdrawal, current authority, exact graph/profile/direction/fraction bindings and departure-pinned policy. Ten fixed-principal native inventories and database/process restart. Twenty-six application-compiled policy payloads execute through an owned pinned native protobuf fixture bridge. No mounted product adapter, login, browser, general engine catalog importer, actual source/India/device/production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal/platform/database','internal/roads','internal/routingcontrols','internal/access','internal/metadata','internal/inspection'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
     inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'contracts/schemas/routing-control.schema.json',ROOT/'scripts/implementation/check_routing_control_schema.mjs']
     module=ROOT/'experiments/P02/routing'

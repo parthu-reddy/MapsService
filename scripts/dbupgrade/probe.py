@@ -55,7 +55,7 @@ def main():
                   scope='P13-W05 test-only old/new SQL consumers exercise the actual forward migration runner in an owned schema rehearsal. Actual area/metadata/saved-route stores and full user-table hashes prove synthetic release rollback retention. No production schema, service startup gate or browser changes; full product/source/operator/device acceptance remains open.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'scripts/dbupgrade/schema_candidate.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'scripts/dbupgrade/schema_candidate.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal','cmd'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
     inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/dbupgrade/retire.py',ROOT/'Makefile']
     if args.rolling_applications:

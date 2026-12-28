@@ -11,5 +11,5 @@
 | [x] 5.6 | Row 6, the gate, or the reason to keep two | Opus |
 | [x] 5.7 | Row 7, the page | Sonnet |
 | [x] 5.8 | Row 8, Python live tools | Sonnet |
-| [ ] 5.9 | Affected tests and contracts; budget lowered; `validate.py 5` passes; diff read for changed behaviour | Opus review |
+| [x] 5.9 | Affected tests and contracts; budget lowered; `validate.py 5` passes; diff read for changed behaviour | Opus review |
 | [ ] 5.10 | `mistakes_and_improvements.md`; ship after the user's yes | Haiku |
