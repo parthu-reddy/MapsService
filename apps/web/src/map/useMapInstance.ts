@@ -4,7 +4,7 @@ import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
 import {creditControl,scaleAfterZoom} from './credit';
 import {madeRoom,uncovered,viewOf} from './camera';
-import {approvedResource,mapRelease,type MapSource} from './map-release';
+import {approvedResource,askForTiles,mapRelease,type MapSource} from './map-release';
 import {INDIA,RequestEpoch,type MapScope,type Theme} from './model';
 import {observeMapResources} from './resource-observer';
 import {tileRetry} from './tile-retry';
@@ -48,6 +48,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
   void(async()=>{
    try{
     const from=await mapRelease(source,abort.signal,setCountry);if(!live())return;
+    askForTiles(from,abort.signal);
     const {regionalBounds}=from;
     selection.release.current=from.revision;
     const v=camera.viewRef.current;

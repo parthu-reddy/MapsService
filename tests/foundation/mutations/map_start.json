@@ -1,0 +1,92 @@
+[
+ {
+  "name": "start_waits_for_the_style",
+  "file": "apps/web/src/map/useMapInstance.ts",
+  "old": "    askForTiles(from,abort.signal);\n",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/map-rebuild.test.mjs"
+  ],
+  "expect": "the tile description is asked for once per map, before MapLibre starts, and dropped with it",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "start_ask_outlives_the_map",
+  "file": "apps/web/src/map/useMapInstance.ts",
+  "old": "askForTiles(from,abort.signal)",
+  "new": "askForTiles(from,new AbortController().signal)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/map-rebuild.test.mjs"
+  ],
+  "expect": "the tile description is asked for once per map, before MapLibre starts, and dropped with it",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "start_asks_a_pinned_set",
+  "file": "apps/web/src/map/map-release.ts",
+  "old": " if(inSet)return;\n",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/workspace-logic.test.mjs"
+  ],
+  "expect": "the tile description is asked for without cookies, and a failure is left to MapLibre",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "start_asks_with_cookies",
+  "file": "apps/web/src/map/map-release.ts",
+  "old": "{signal,credentials:'omit',redirect:'error'}).then(response=>response.arrayBuffer())",
+  "new": "{signal,credentials:'same-origin',redirect:'error'}).then(response=>response.arrayBuffer())",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/workspace-logic.test.mjs"
+  ],
+  "expect": "the tile description is asked for without cookies, and a failure is left to MapLibre",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "start_answer_not_read",
+  "file": "apps/web/src/map/map-release.ts",
+  "old": ".then(response=>response.arrayBuffer())",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/workspace-logic.test.mjs"
+  ],
+  "expect": "the tile description is asked for without cookies, and a failure is left to MapLibre",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "start_failure_not_caught",
+  "file": "apps/web/src/map/map-release.ts",
+  "old": ".then(response=>response.arrayBuffer()).catch(()=>{/* MapLibre reports it. */})",
+  "new": ".then(response=>response.arrayBuffer())",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/workspace-logic.test.mjs"
+  ],
+  "expect": "the tile description is asked for without cookies, and a failure is left to MapLibre",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]
