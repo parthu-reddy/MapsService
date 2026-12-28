@@ -39,6 +39,11 @@ func TestDamagedSnapshotIsRefusedByName(t *testing.T) {
 		"zoom": {func(f *files) {
 			swap(&f.tilejson, `"maxzoom":14,"minzoom":0,"vector`, `"maxzoom":15,"minzoom":0,"vector`)
 		}, "invalid TileJSON"},
+		"lowest zoom": {func(f *files) {
+			swap(&f.tilejson, `"maxzoom":14,"minzoom":0,"vector`, `"maxzoom":14,"minzoom":1,"vector`)
+		}, "invalid TileJSON"},
+		"schema too large":   {func(f *files) { f.schema += strings.Repeat(" ", 64<<10) }, "schema integrity failed"},
+		"manifest too large": {func(f *files) { f.manifest += strings.Repeat(" ", 256<<10) }, "snapshot file unavailable"},
 		"layer missing": {func(f *files) {
 			swap(&f.tilejson, `{"fields":{"feature_ref":"String"},"id":"land","maxzoom":14,"minzoom":0},`, ``)
 		}, "schema/metadata agreement failed"},
@@ -96,5 +101,49 @@ func TestDamagedSnapshotIsRefusedByName(t *testing.T) {
 	}
 	if held := h.snapshots[h.Revision()].tiles["0/0/0"]; held.identity.data != nil {
 		t.Fatal("a national sample is held in memory")
+	}
+}
+
+func TestSnapshotDirectoryAndBudget(t *testing.T) {
+	big := make([]byte, maxTile)
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(big) }))
+	defer up.Close()
+	load := func(dir string) string {
+		if _, err := New(context.Background(), Config{Directory: dir, PublicURL: "https://maps.example/", MartinURL: up.URL}); err != nil {
+			return err.Error()
+		}
+		return ""
+	}
+	dir := snapshotDir(t, big, 1)
+	link := filepath.Join(filepath.Dir(dir), "link")
+	if err := os.Symlink(dir, link); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{dir: "", link: "invalid snapshot directory", dir + "/none": "invalid snapshot directory", filepath.Dir(dir): "snapshot file unavailable"} {
+		if got := load(path); got != want {
+			t.Errorf("%s: %q, not %q", path, got, want)
+		}
+	}
+	// 32 of the largest tiles fill the budget, one more does not fit.
+	for count, want := range map[int]string{maxSnapshot / maxTile: "", maxSnapshot/maxTile + 1: "snapshot budget exceeded"} {
+		raw, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var m Manifest
+		if err := json.Unmarshal(raw, &m); err != nil {
+			t.Fatal(err)
+		}
+		m.Tiles = nil
+		for x := range count {
+			m.Tiles = append(m.Tiles, Tile{6, x, 0, digest.Hex(big)})
+		}
+		raw, _ = json.Marshal(m)
+		if err := os.WriteFile(filepath.Join(dir, "manifest.json"), raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := load(dir); got != want {
+			t.Errorf("%d tiles: %q, not %q", count, got, want)
+		}
 	}
 }

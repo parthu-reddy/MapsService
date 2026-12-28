@@ -529,5 +529,135 @@
    "./internal/publicmaps"
   ],
   "expect": "--- FAIL: "
+ },
+ {
+  "name": "tiles-place-freed-before-the-answer",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\tdefer release()\n\t\tdefer h.times.answered(arrived)\n\t\tstarted := h.failures.now()\n\t\terr := h.read(r, &at)\n\t\th.failures.observe(r.Context(), err, started, id)\n",
+  "new": "\t\tdefer h.times.answered(arrived)\n\t\tstarted := h.failures.now()\n\t\terr := h.read(r, &at)\n\t\th.failures.observe(r.Context(), err, started, id)\n\t\trelease()\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestTilePlaceIsHeldWhileTheAnswerIsWritten"
+ },
+ {
+  "name": "tiles-longer-path",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "len(r.URL.Path) > 256",
+  "new": "len(r.URL.Path) > 257",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestTilePlaceIsHeldWhileTheAnswerIsWritten"
+ },
+ {
+  "name": "snapshot-linked-directory",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "dir != filepath.Clean(directory) || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestSnapshotDirectoryAndBudget"
+ },
+ {
+  "name": "snapshot-lowest-zoom",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "given[\"minzoom\"] != float64(0) || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestDamagedSnapshotIsRefusedByName"
+ },
+ {
+  "name": "snapshot-no-budget",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "total > maxSnapshot {",
+  "new": "total > 2*maxSnapshot {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestSnapshotDirectoryAndBudget"
+ },
+ {
+  "name": "startup-controls-not-checked",
+  "file": "internal/releasestartup/config.go",
+  "old": "Config.validateAnalysis, Config.validateControls}",
+  "new": "Config.validateAnalysis}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEngineeringModeChecksItsControlsAndHasNoRegionalMap"
+ },
+ {
+  "name": "startup-regional-other-port",
+  "file": "internal/releasestartup/config.go",
+  "old": " || u.Scheme == \"http\" && u.Host != c.Listen",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEngineeringModeChecksItsControlsAndHasNoRegionalMap"
+ },
+ {
+  "name": "startup-engineering-takes-regional",
+  "file": "internal/releasestartup/config.go",
+  "old": "c.National != nil || c.Regional != nil || c.Country != nil || c.Database",
+  "new": "c.National != nil || c.Database",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEngineeringModeChecksItsControlsAndHasNoRegionalMap"
+ },
+ {
+  "name": "startup-earlier-bundle-version",
+  "file": "internal/releasestartup/config.go",
+  "old": " || previous.Version != 1",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
+ },
+ {
+  "name": "startup-earlier-bundle-mode",
+  "file": "internal/releasestartup/config.go",
+  "old": " || previous.Mode != \"engineering\"",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
  }
 ]

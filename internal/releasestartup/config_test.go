@@ -108,6 +108,16 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 			c.Retained[strings.Repeat("a", 64)] = p
 		},
 		func(c *Config) {
+			p := previousBundle
+			p.Version = 2
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			p := previousBundle
+			p.Mode = "production"
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
 			for _, h := range []string{"b", "c", "d"} {
 				c.Retained[strings.Repeat(h, 64)] = previousBundle
 			}
@@ -330,5 +340,36 @@ func TestEachModeRefusesTheFieldsItDoesNotUse(t *testing.T) {
 				t.Errorf("%s accepts %s", mode.c.Mode, name)
 			}
 		}
+	}
+}
+
+func TestEngineeringModeChecksItsControlsAndHasNoRegionalMap(t *testing.T) {
+	h := strings.Repeat("a", 64)
+	controls := ControlsConfig{DatabaseFile: "/controls/dsn", CatalogueFile: "/controls/catalogue", CatalogueSHA256: h, LegalityFile: "/controls/legality", LegalitySHA256: h}
+	c := configuration()
+	c.Controls = &controls
+	if c.validate() != nil {
+		t.Fatal("complete controls refused")
+	}
+	for name, mutate := range map[string]func(*Config){
+		"database":       func(c *Config) { c.Controls.DatabaseFile = "dsn" },
+		"catalogue":      func(c *Config) { c.Controls.CatalogueFile = "/controls/../catalogue" },
+		"legality":       func(c *Config) { c.Controls.LegalityFile = "" },
+		"catalogue hash": func(c *Config) { c.Controls.CatalogueSHA256 = strings.ToUpper(h) },
+		"legality hash":  func(c *Config) { c.Controls.LegalitySHA256 = h[1:] },
+		"regional":       func(c *Config) { c.Regional = regionalConfiguration().Regional },
+		"country":        func(c *Config) { c.Country = &countrymap.Config{PublicURL: c.PublicURL} },
+	} {
+		v, own := c, controls
+		v.Controls = &own
+		mutate(&v)
+		if v.validate() == nil {
+			t.Error(name, "accepted")
+		}
+	}
+	other := regionalConfiguration()
+	other.PublicURL = "http://127.0.0.1:8811/"
+	if other.validate() == nil {
+		t.Error("a local regional map is announced on another port than it listens to")
 	}
 }

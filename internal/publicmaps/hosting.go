@@ -453,7 +453,7 @@ func fail(w http.ResponseWriter, status int) {
 	_, _ = w.Write([]byte(http.StatusText(status) + "\n"))
 }
 
-// target is what a public address names, before anything is read.
+// target is what a public address names. read and filter then bring its body.
 type target struct {
 	blob              // the PMTiles archive: one identity body, served in ranges
 	tiles    tileData // a body with a compressed copy
@@ -469,7 +469,7 @@ type target struct {
 
 func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	at, refused := h.target(r)
+	at, refused := h.resolve(r)
 	switch refused {
 	case 0:
 	case 400:
@@ -523,8 +523,8 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 const immutable = "public, max-age=31536000, immutable, no-transform"
 
-// target reads the address, or gives the status that refuses it. An unknown address is refused before its method.
-func (h *Hosting) target(r *http.Request) (target, int) {
+// resolve reads the address, or gives the status that refuses it. An unknown revision is refused before the method.
+func (h *Hosting) resolve(r *http.Request) (target, int) {
 	path, ok := strings.CutPrefix(r.URL.Path, h.base+"/public/")
 	if !ok || r.URL.RawPath != "" || len(r.URL.Path) > 256 {
 		return target{}, 404

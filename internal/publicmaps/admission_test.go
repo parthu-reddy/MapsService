@@ -400,3 +400,40 @@ func TestTileTimeRecords(t *testing.T) {
 		closed(t, 2, 30, 35, 35, 2, 5, 30, 30)
 	})
 }
+
+// heldWriter notes how many admission places are taken when the answer is written.
+type heldWriter struct {
+	*httptest.ResponseRecorder
+	gate *tileGate
+	held int
+}
+
+func (w *heldWriter) Write(raw []byte) (int, error) {
+	w.held = len(w.gate.active)
+	return w.ResponseRecorder.Write(raw)
+}
+
+// A slow client keeps its place until it has the whole answer, or more tiles than the bound would be in memory.
+func TestTilePlaceIsHeldWhileTheAnswerIsWritten(t *testing.T) {
+	tile := bytes.Join([][]byte{roadLayer, poiLayer}, nil)
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { martinServes(w, r, tile, stored(t, tile)) }))
+	defer up.Close()
+	h, err := New(context.Background(), Config{Directory: nationalDir(t, nil, Tile{0, 0, 0, digest.Hex(tile)}), PublicURL: "https://maps.example/maps/", MartinURL: up.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &heldWriter{ResponseRecorder: httptest.NewRecorder(), gate: h.tiles}
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/maps/public/"+h.Revision()+"/tiles/0/0/0.mvt", nil))
+	if w.Code != 200 || w.held != 1 || len(h.tiles.active) != 0 || len(h.tiles.pending) != 0 {
+		t.Fatalf("%d: %d places held while writing, %d after", w.Code, w.held, len(h.tiles.active))
+	}
+	// A path of 256 bytes is still read (405 for its method), one of 257 is not.
+	for length, status := range map[int]int{256: 405, 257: 404} {
+		path := "/maps/public/" + h.Revision() + "/"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("POST", path+strings.Repeat("a", length-len(path)), nil))
+		if w.Code != status {
+			t.Fatalf("%d bytes: %d", length, w.Code)
+		}
+	}
+}
