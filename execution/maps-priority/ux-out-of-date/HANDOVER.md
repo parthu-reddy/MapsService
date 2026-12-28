@@ -27,6 +27,9 @@ cancelled question could go on for ever in WebKit (CP-170).
 - The first view on a slow phone profile takes 3.5 s for three quarters of the visits against a target of 3 s (3.6 s on 24 December). Repeat visits: 0.8 s.
 - `security-surfaces.json` was read again for every listed file that had changed; the inputs of the places in view and the car drawing are on it now.
 
+**Shipped 28 December 2026, 17:04 IST**, `abda48c23` in 393 s: the web page only, no image built, nothing restarted. The live files hold all three fixes. `staging_main_checks.mjs`, signed out: 32 of 32 (it
+needs `PLAYWRIGHT_BROWSERS_PATH` at the main checkout's `.tools/playwright-browsers`; its four `homes-*` visits run only with a preview index). The café check of P11-T017 passed again on the shipped page.
+
 ## How to carry on
 
 1. Work in the worktree `.claude/worktrees/ux-phase-8-9-finish`, branch `claude/rerun-84-checks`. The evidence is there and Git
