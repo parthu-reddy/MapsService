@@ -406,10 +406,10 @@ func TestSelectLimitsTheWholePath(t *testing.T) {
 		empty.Instruction = ""
 		size, _ := json.Marshal(empty)
 		mode, _ := json.Marshal(d.ManeuverModes[0][0])
-		each := len(size) + len(mode) + 2
+		each := len(size) + len(mode) + 2 // one more manoeuvre without text, its mode, and a comma before each
 		for left > 0 {
 			next, text := one, min(800, left-each)
-			if rest := left - each - text; rest > 0 && rest < each+1 {
+			if rest := left - each - text; rest > 0 && rest < each+1 { // too little is left for another one with text, so this one leaves more
 				text -= each + 1
 			}
 			next.Instruction = strings.Repeat("x", text)

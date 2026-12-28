@@ -39,8 +39,9 @@ export async function mapRelease({releaseURL,release,countryURL,terrainURL,isCou
  return {assets,assetPrefix:base.href+'/',tilePrefix:tiles.href.slice(0,tiles.href.lastIndexOf('/')+1),elevationPrefix,revision:tiles.pathname.split('/').at(-2)!,regionalBounds,inSet,resource:raw=>set?set.resource(raw):raw};
 }
 /** Asks for the tile description beside the style. MapLibre learns its address only from the style, so the first tiles
- * waited for one more round trip; now it finds the answer in the browser's cache, where it may stay for good. A failure
- * is left to MapLibre, which asks again and reports it. A pinned release set is not kept in the cache, so it is not asked. */
+ * waited for one more round trip. Now the answer is in the browser's cache by then, where it may stay for good; Safari
+ * asks a second time while the first is still on its way (0.9 KB). A failure is left to MapLibre,
+ * which asks again and reports it. A pinned release set is not kept in the cache, so it is not asked. */
 export function askForTiles({assets,inSet}:Pick<MapRelease,'assets'|'inSet'>,signal:AbortSignal):void{
  if(inSet)return;
  void fetch(assets.tilejson,{signal,credentials:'omit',redirect:'error'}).then(response=>response.arrayBuffer()).catch(()=>{/* MapLibre reports it. */});

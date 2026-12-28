@@ -14,7 +14,7 @@ type RouteRequest={locations:Stop[];alternatives:boolean};
 export const ROUTE=withTexts(bengaluru()) as unknown as Direction;
 const RELEASE='b'.repeat(64),REVISION='a'.repeat(64),TILES='c'.repeat(64),BASE='/api/v1/release/',SET=BASE+'v1/sets/'+RELEASE+'/';
 const sha=(text:string)=>createHash('sha256').update(text).digest('hex'),points=ROUTE.legs[0].coordinates;
-/** A street map drawn from the route itself and a grid, in the plain colours of the two styles. No tile is asked for. */
+/** A street map drawn from the route itself and a grid, in the plain colours of the two styles. No tile is asked for, only their description. */
 function style(dark:boolean){
  const line=(coordinates:number[][])=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates}}),grid=[];
  for(let i=0;i<24;i++){const lon=77.585+i*.0013,lat=12.955+i*.0011;grid.push(line([[lon,12.95],[lon+.002,12.985]]),line([[77.58,lat],[77.615,lat+.0015]]));}
@@ -40,6 +40,7 @@ export async function serve(page:Page){
  const caps={scope:'country_development',alternatives_supported:true,graph_release:ROUTE.graph_release,coverage_snapshot:'sha256:'+'d'.repeat(64),profile_gate:'sha256:'+'e'.repeat(64),production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:['car','truck','bicycle','pedestrian'].map(profile=>({profile,available:true,reason:'RELEASE_ACTIVE'}))};
  const feature=(available:boolean)=>({available,reason:available?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'});
  const documents:Record<string,()=>unknown>={
+  ['/public/'+TILES+'/basemap.json']:()=>({tilejson:'3.0.0',tiles:[]}),
   [BASE+'bootstrap']:()=>({version:1,base:BASE,context:{contract:1,release:RELEASE,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:{graph:SET+'graph/',tiles:SET+'tiles/',search:SET+'search/',postal:SET+'postal/'}},route_capabilities:caps,search_options:null,attribution:null,assets:release,
    features:{map:feature(true),postal:feature(false),routing:feature(true),editing:feature(false),search:feature(false),terrain:feature(false)},suggest:feature(false)}),
   '/api/v1/maps-session/session':()=>({available:true,authenticated:false,mfa:false}),
