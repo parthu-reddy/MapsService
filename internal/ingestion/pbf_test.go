@@ -96,7 +96,7 @@ func TestPBFEnvelopeAndSemanticValidation(t *testing.T) {
 		{"dense-tags-left-over", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
 			b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{3}, Lat: []int64{1}, Lon: []int64{1}, KeysVals: []int32{1, 2, 0, 0}}
 		}},
-		{"dense-visible-length", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
+		{"dense-info-length", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
 			b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{3, 1}, Lat: []int64{1, 1}, Lon: []int64{1, 1}, Denseinfo: &pb.DenseInfo{Timestamp: []int64{1}}}
 		}},
 		{"dense-invisible", "INVALID_OSM_ELEMENT", func(b *pb.PrimitiveBlock) {

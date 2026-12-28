@@ -765,7 +765,7 @@
   "expect": "--- FAIL: "
  },
  {
-  "name": "pbf-dense-visible-lengths",
+  "name": "pbf-dense-info-lengths",
   "file": "internal/ingestion/pbf.go",
   "old": "if n != 0 && n != len(d.Id) {",
   "new": "if n > len(d.Id) {",
@@ -899,6 +899,97 @@
   "file": "internal/savedroutes/path.go",
   "old": " || o.ExcludeFerries && d.UsesFerry",
   "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-tag-count",
+  "file": "internal/ingestion/osm.go",
+  "old": "if len(seen) > 128 {",
+  "new": "if len(seen) > 129 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-way-position",
+  "file": "internal/ingestion/osm.go",
+  "old": "len(element.Members) == 0 && !placed",
+  "new": "len(element.Members) == 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-relation-position",
+  "file": "internal/ingestion/osm.go",
+  "old": "len(element.Nodes) == 0 && !placed",
+  "new": "len(element.Nodes) == 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-node-children",
+  "file": "internal/ingestion/osm.go",
+  "old": "sound = len(element.Nodes)+len(element.Members) == 0",
+  "new": "sound = true",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "path-vertices-per-leg",
+  "file": "internal/savedroutes/path.go",
+  "old": "vertices += len(l.Geometry)",
+  "new": "vertices = len(l.Geometry)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "path-size",
+  "file": "internal/savedroutes/path.go",
+  "old": "\traw, err := json.Marshal(doc)\n\tif err != nil {\n\t\treturn Path{}, ErrInput\n\t}\n\tif len(raw) > MaxPathBytes {",
+  "new": "\traw, err := json.Marshal(doc)\n\tif err != nil {\n\t\treturn Path{}, ErrInput\n\t}\n\tif len(raw) > MaxPathBytes+1 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "path-duration-sum",
+  "file": "internal/savedroutes/path.go",
+  "old": "math.Abs(duration-d.Duration) > .01*",
+  "new": "math.Abs(duration-d.Duration) > .02*",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",

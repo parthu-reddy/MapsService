@@ -137,7 +137,7 @@ func identified(d routinggraph.Direction) bool {
 	return err == nil && id == "sha256:"+digest.Hex(raw)
 }
 
-// joinLegs checks that every leg goes on where the one before it ended, and gives the points between them.
+// joinLegs checks that every leg goes on where the one before it ended, and gives the start, the joins and the end.
 func joinLegs(d routinggraph.Direction) ([][2]float64, error) {
 	vertices, distance, duration := 0, 0.0, 0.0
 	snapped := make([][2]float64, 0, len(d.Requested))
