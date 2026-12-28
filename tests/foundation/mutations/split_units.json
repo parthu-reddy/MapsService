@@ -1,0 +1,533 @@
+[
+ {
+  "name": "metadata-says-what-is-denied",
+  "file": "internal/metadata/http.go",
+  "old": "case errors.Is(err, access.ErrNotFound), errors.Is(err, access.ErrDenied):",
+  "new": "case errors.Is(err, access.ErrDenied):\n\t\tstatus, code = 403, \"DENIED\"\n\tcase errors.Is(err, access.ErrNotFound):",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-public-read-shows-the-author",
+  "file": "internal/metadata/http.go",
+  "old": "snapshotWire(c.id, snapshot, false)",
+  "new": "snapshotWire(c.id, snapshot, true)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-change-without-its-revision",
+  "file": "internal/metadata/http.go",
+  "old": "\tif err != nil {\n\t\treturn access.Receipt{}, err\n\t}\n\tif replace {",
+  "new": "\tif err != nil && !replace {\n\t\treturn access.Receipt{}, err\n\t}\n\tif replace {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-retire-only-revises",
+  "file": "internal/metadata/http.go",
+  "old": "h.revise(c, key, expected, true)",
+  "new": "h.revise(c, key, expected, false)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-withdraw-publishes",
+  "file": "internal/metadata/http.go",
+  "old": "h.transition(c, h.records.Withdraw,",
+  "new": "h.transition(c, h.records.Publish,",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-query-values-are-ignored",
+  "file": "internal/metadata/http.go",
+  "old": "if key != name && c.query.Get(key) != \"\"",
+  "new": "if key != name && c.query.Get(key) == \"x\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-two-reasons-are-taken",
+  "file": "internal/metadata/http.go",
+  "old": "[]string{\"X-Change-Reason\", \"If-Match\",",
+  "new": "[]string{\"If-Match\",",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-refusal-is-sent-twice",
+  "file": "internal/metadata/http.go",
+  "old": "\tif err == errAnswered {\n\t\treturn\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-refusal-tells-that-the-place-exists",
+  "file": "internal/savedplaces/http.go",
+  "old": "errors.Is(err, access.ErrDenied) && x.id != \"\"",
+  "new": "errors.Is(err, access.ErrDenied) && x.id == \"none\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-body-before-the-revision",
+  "file": "internal/savedplaces/http.go",
+  "old": "\tkey, expected, err := x.conditions()\n\tif err != nil {\n\t\treturn err\n\t}\n\traw, err := x.body()\n\tif err != nil {\n\t\treturn err\n\t}",
+  "new": "\traw, err := x.body()\n\tif err != nil {\n\t\treturn err\n\t}\n\tkey, expected, err := x.conditions()\n\tif err != nil {\n\t\treturn err\n\t}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-restore-archives",
+  "file": "internal/savedplaces/http.go",
+  "old": "return x.repo.Restore(",
+  "new": "return x.repo.Archive(",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-page-has-no-limit",
+  "file": "internal/savedplaces/http.go",
+  "old": "limit < 1 || limit > MaxPage",
+  "new": "limit < 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-store-failure-is-not-logged",
+  "file": "internal/savedplaces/http.go",
+  "old": "if status >= 500 || status == 499 {",
+  "new": "if status == 499 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-post-takes-paging-keys",
+  "file": "internal/savedplaces/http.go",
+  "old": "if action == \"collection\" && read {\n\t\t\tpaging",
+  "new": "if action == \"collection\" {\n\t\t\tpaging",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-anyone-may-call",
+  "file": "internal/savedplaces/http.go",
+  "old": "if issuer, subject, _, _ := principal.Authority(); issuer == \"\" || subject == \"\" {",
+  "new": "if issuer, _, _, _ := principal.Authority(); issuer == \"\" {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-failed-read-is-empty",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\tif err != nil {\n\t\t\tfail(w, 503)\n\t\t\treturn\n\t\t}\n\t}\n\tw.Header()",
+  "new": "\t\tif err != nil {\n\t\t\tat.empty = true\n\t\t}\n\t}\n\tw.Header()",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-method-before-address",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\tif !known && !live {\n\t\treturn target{}, 404\n\t}\n\tif r.Method != \"GET\" && r.Method != \"HEAD\" && r.Method != \"OPTIONS\" {\n\t\treturn target{}, 405\n\t}",
+  "new": "\tif r.Method != \"GET\" && r.Method != \"HEAD\" && r.Method != \"OPTIONS\" {\n\t\treturn target{}, 405\n\t}\n\tif !known && !live {\n\t\treturn target{}, 404\n\t}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-live-is-kept-for-a-year",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\tcase at.live:\n\t\tw.Header().Set(\"Cache-Control\", \"no-store\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-filtered-shares-the-tag",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "at.cacheKey+\"\\n\"+item.etag",
+  "new": "item.etag",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-gzip-although-refused",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if httpapi.EncodingQuality(accepted, \"gzip\") > 0 {",
+  "new": "if true {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-no-vary",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\tw.Header().Set(\"Vary\", \"Accept-Encoding\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-range-past-the-end",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if err != nil || start >= size {",
+  "new": "if err != nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-two-ranges",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if ranges := r.Header.Values(\"Range\"); len(ranges) > 1 ||",
+  "new": "if ranges := r.Header.Values(\"Range\");",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-query-on-a-live-tile",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if query != \"\" || !ok",
+  "new": "if !ok",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "startup-production-takes-more",
+  "file": "internal/releasestartup/config.go",
+  "old": " || !c.uses(Config{National: c.National})",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEachModeRefusesTheFieldsItDoesNotUse"
+ },
+ {
+  "name": "startup-regional-takes-more",
+  "file": "internal/releasestartup/config.go",
+  "old": "Country: c.Country, PublicURL: c.PublicURL, WebDirectory: c.WebDirectory})",
+  "new": "Country: c.Country, PublicURL: c.PublicURL, WebDirectory: c.WebDirectory, SearchDirectory: c.SearchDirectory})",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEachModeRefusesTheFieldsItDoesNotUse"
+ },
+ {
+  "name": "startup-earlier-bundle-of-another-host",
+  "file": "internal/releasestartup/config.go",
+  "old": "!lowerSHA256(hash) || !sameHost ||",
+  "new": "!lowerSHA256(hash) || !sameHost && false ||",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
+ },
+ {
+  "name": "startup-workers-share-an-address",
+  "file": "internal/releasestartup/config.go",
+  "old": "if seen[endpoint] {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
+ },
+ {
+  "name": "startup-regional-listens-to-all",
+  "file": "internal/releasestartup/config.go",
+  "old": "host != \"127.0.0.1\" ||",
+  "new": "host == \"\" ||",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestRegionalModeIsLocalAndDisjoint"
+ },
+ {
+  "name": "tiles-length-set-too-late",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\tw.Header().Set(\"Content-Length\", strconv.Itoa(len(b.data)))\n\tw.WriteHeader(200)\n",
+  "new": "\tw.WriteHeader(200)\n\tw.Header().Set(\"Content-Length\", strconv.Itoa(len(b.data)))\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "snapshot-archive-not-checked",
+  "file": "internal/publicmaps/hosting.go",
+  "old": " || digest.Hex(archive) != m.ArchiveSHA256",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-schema-not-checked",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "digest.Hex(schema) != m.SchemaSHA256 || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-tile-not-checked",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if err != nil || digest.Hex(body) != tile.SHA256 {\n\t\t\treturn errors.New(\"Martin",
+  "new": "if err != nil {\n\t\t\treturn errors.New(\"Martin",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-unknown-property",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if kind != \"String\" || (contract",
+  "new": "if kind != \"String\" && (contract",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-bounds-swapped",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "[2]float64{180, 90}[i%2]",
+  "new": "[2]float64{180, 180}[i%2]",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-duplicate-tile",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if _, exists := s.tiles[key]; exists {",
+  "new": "if _, exists := s.tiles[key]; exists && false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "snapshot-national-tiles-held",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\t\ts.tiles[key] = tileData{}\n",
+  "new": "\t\t\ts.tiles[key] = representations(body, mvt)\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: "
+ }
+]

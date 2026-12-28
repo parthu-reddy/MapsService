@@ -12,12 +12,26 @@ import (
 	"mapsservice.local/maps/internal/regionalmap"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
 
 func configuration() Config {
 	return Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: "https://maps.example/maps-service/", WebDirectory: "/web", DatabaseFile: "/secrets/dsn", CursorKeyFile: "/secrets/key", DescriptorsDirectory: "/descriptors", GraphDirectory: "/graph", GraphEngineURL: "http://engine:8002", ProfileCorpusFile: "/corpus.json", CoverageRelease: "00000000-0000-4000-8000-000000000001", PostalRelease: "00000000-0000-4000-8000-000000000001", MapDirectory: "/map", AssetsDirectory: "/assets", MartinURL: "http://martin:3000", SearchDirectory: "/search", DiscoveryRelease: "00000000-0000-4000-8000-000000000001"}
+}
+
+func productionConfiguration() Config {
+	h := strings.Repeat("a", 64)
+	n := nationalrelease.Config{BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL 1.0", PostalNotice: "India PIN code boundaries, CC0 1.0"}
+	n.Routing = countryrouting.Config{Directory: "/data/graph", BuildSHA: h, ServingFile: "/data/serving.json", ServingSHA: h, AccessFile: "/data/access.bin", AccessSHA: h, CorpusFile: "/data/corpus.json", CorpusSHA: h, QAFile: "/data/qa.json", QASHA: h, EngineURL: "http://valhalla:8002"}
+	n.Postal = nationalrelease.PostalConfig{Geometry: postalgeometry.Config{Source: "/data/postal.geojson", Index: "/data/index.json", IndexSHA: h}, Adjacency: "/data/adjacency.json", AdjacencySHA: h}
+	n.Search = nationalrelease.SearchConfig{EngineURL: "http://nominatim:8080", Manifest: "/data/search/manifest.json", ManifestSHA: h}
+	return Config{Version: 1, Mode: "production", Listen: "0.0.0.0:8794", National: &n}
+}
+
+func regionalConfiguration() Config {
+	return Config{Version: 1, Mode: "regional_development", Listen: "127.0.0.1:8810", PublicURL: "http://127.0.0.1:8810/", WebDirectory: "/web", Regional: &regionalmap.Config{Directory: "/regional", ManifestSHA256: strings.Repeat("a", 64), GraphURL: "http://127.0.0.1:8811", SearchURL: "http://127.0.0.1:8812"}}
 }
 
 func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
@@ -162,7 +176,7 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 }
 
 func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
-	c := Config{Version: 1, Mode: "regional_development", Listen: "127.0.0.1:8810", PublicURL: "http://127.0.0.1:8810/", WebDirectory: "/web", Regional: &regionalmap.Config{Directory: "/regional", ManifestSHA256: strings.Repeat("a", 64), GraphURL: "http://127.0.0.1:8811", SearchURL: "http://127.0.0.1:8812"}}
+	c := regionalConfiguration()
 	raw, _ := json.Marshal(c)
 	if _, e := decode(raw); e != nil {
 		t.Fatal(e)
@@ -171,6 +185,10 @@ func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
 	preview.PublicURL = "https://owned-preview.trycloudflare.com/"
 	if preview.validate() != nil {
 		t.Fatal("explicit HTTPS preview refused")
+	}
+	preview.Listen = "0.0.0.0:8810"
+	if preview.validate() == nil {
+		t.Fatal("HTTPS preview listens to every address")
 	}
 	withCountry := c
 	withCountry.Country = &countrymap.Config{PublicURL: c.PublicURL}
@@ -249,12 +267,8 @@ func TestManagedGraphConfigurationIsExplicitAndBounded(t *testing.T) {
 // Production mode carries only the pinned national set and a container listener;
 // every engineering and regional field, and a web directory, refuse.
 func TestProductionModeIsNationalOnly(t *testing.T) {
-	h := strings.Repeat("a", 64)
-	n := nationalrelease.Config{BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL 1.0", PostalNotice: "India PIN code boundaries, CC0 1.0"}
-	n.Routing = countryrouting.Config{Directory: "/data/graph", BuildSHA: h, ServingFile: "/data/serving.json", ServingSHA: h, AccessFile: "/data/access.bin", AccessSHA: h, CorpusFile: "/data/corpus.json", CorpusSHA: h, QAFile: "/data/qa.json", QASHA: h, EngineURL: "http://valhalla:8002"}
-	n.Postal = nationalrelease.PostalConfig{Geometry: postalgeometry.Config{Source: "/data/postal.geojson", Index: "/data/index.json", IndexSHA: h}, Adjacency: "/data/adjacency.json", AdjacencySHA: h}
-	n.Search = nationalrelease.SearchConfig{EngineURL: "http://nominatim:8080", Manifest: "/data/search/manifest.json", ManifestSHA: h}
-	c := Config{Version: 1, Mode: "production", Listen: "0.0.0.0:8794", National: &n}
+	c := productionConfiguration()
+	n := *c.National
 	raw, _ := json.Marshal(c)
 	if _, e := decode(raw); e != nil {
 		t.Fatal("production configuration refused", e)
@@ -279,5 +293,42 @@ func TestProductionModeIsNationalOnly(t *testing.T) {
 	engineering.National = &n
 	if engineering.validate() == nil {
 		t.Fatal("national set attached to engineering mode")
+	}
+}
+
+// A field that a mode does not read refuses the configuration, a field added later too.
+func TestEachModeRefusesTheFieldsItDoesNotUse(t *testing.T) {
+	for _, mode := range []struct {
+		c    Config
+		used string
+	}{
+		{productionConfiguration(), " Version Mode Listen National "},
+		{regionalConfiguration(), " Version Mode Listen PublicURL WebDirectory Regional Country "},
+	} {
+		if mode.c.validate() != nil {
+			t.Fatal(mode.c.Mode, "refused")
+		}
+		for i := range reflect.TypeFor[Config]().NumField() {
+			name := reflect.TypeFor[Config]().Field(i).Name
+			if strings.Contains(mode.used, " "+name+" ") {
+				continue
+			}
+			c := mode.c
+			switch field := reflect.ValueOf(&c).Elem().Field(i); field.Kind() {
+			case reflect.String:
+				field.SetString("x")
+			case reflect.Int:
+				field.SetInt(1)
+			case reflect.Map:
+				field.Set(reflect.MakeMap(field.Type()))
+			case reflect.Pointer:
+				field.Set(reflect.New(field.Type().Elem()))
+			default:
+				t.Fatal(name, "has a kind that this test does not set")
+			}
+			if c.validate() == nil {
+				t.Errorf("%s accepts %s", mode.c.Mode, name)
+			}
+		}
 	}
 }

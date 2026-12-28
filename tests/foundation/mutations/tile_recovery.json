@@ -2,8 +2,8 @@
  {
   "name": "tile-cause-not-recorded",
   "file": "internal/publicmaps/hosting.go",
-  "old": "h.failures.observe(r.Context(), err, started, r.Header.Get(\"X-Request-ID\"))\n\t\t\t\t\tif err",
-  "new": "h.failures.observe(r.Context(), nil, started, r.Header.Get(\"X-Request-ID\"))\n\t\t\t\t\tif err",
+  "old": "h.failures.observe(r.Context(), err, started, id)",
+  "new": "h.failures.observe(r.Context(), nil, started, id)",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",

@@ -206,8 +206,8 @@
   {
     "name": "national-tile-ungated",
     "file": "internal/publicmaps/hosting.go",
-    "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tarrived := h.times.arrived()\n\t\t\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
-    "new": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tarrived := h.times.arrived()\n\t\t\t\t\trelease, refused := func() {}, \"\"",
+    "old": "\t\trelease, cause := h.tiles.enter(r.Context(), id)\n",
+    "new": "\t\trelease, cause := func() {}, \"\"\n\t\tif at.live {\n\t\t\trelease, cause = h.tiles.enter(r.Context(), id)\n\t\t}\n",
     "command": [
       "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
@@ -223,8 +223,8 @@
   {
     "name": "live-tile-ungated",
     "file": "internal/publicmaps/hosting.go",
-    "old": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\tarrived := h.times.arrived()\n\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
-    "new": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\tarrived := h.times.arrived()\n\t\t\trelease, refused := func() {}, \"\"",
+    "old": "\t\trelease, cause := h.tiles.enter(r.Context(), id)\n",
+    "new": "\t\trelease, cause := func() {}, \"\"\n\t\tif !at.live {\n\t\t\trelease, cause = h.tiles.enter(r.Context(), id)\n\t\t}\n",
     "command": [
       "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
@@ -240,8 +240,8 @@
   {
     "name": "tile-time-starts-after-queue",
     "file": "internal/publicmaps/hosting.go",
-    "old": "\t\t\t\t\tdefer h.times.answered(arrived)\n\t\t\t\t\tdecode",
-    "new": "\t\t\t\t\tarrived = h.times.now()\n\t\t\t\t\tdefer h.times.answered(arrived)\n\t\t\t\t\tdecode",
+    "old": "\t\tdefer h.times.answered(arrived)\n",
+    "new": "\t\tarrived = h.times.now()\n\t\tdefer h.times.answered(arrived)\n",
     "command": [
       "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",

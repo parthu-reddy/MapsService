@@ -1,6 +1,7 @@
 package metadata
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -24,243 +25,307 @@ func Handler(s SpatialStore, resolve func(*http.Request) access.Identity) http.H
 // EditorHandler shares bounded wire, retry and lifecycle transport across domain
 // owners. A nil template backend refuses templates without crossing DB ownership.
 func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects string, resolve func(*http.Request) access.Identity) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		defer r.Body.Close()
-		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("Cache-Control", "private, no-store")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		started := time.Now()
-		fail := func(e error) {
-			status, code := 503, "METADATA_UNAVAILABLE"
-			var i *Issue
-			if errors.As(e, &i) {
-				status, code = i.Status, i.Code
-			}
-			switch {
-			case errors.Is(e, access.ErrUnauthenticated):
-				status, code = 401, "AUTHENTICATION_REQUIRED"
-			case errors.Is(e, access.ErrNotFound), errors.Is(e, access.ErrDenied):
-				status, code = 404, "NOT_FOUND"
-			case errors.Is(e, access.ErrPreconditionRequired):
-				status, code = 428, "PRECONDITION_REQUIRED"
-			case errors.Is(e, access.ErrStale):
-				status, code = 412, "STALE_REVISION"
-			case errors.Is(e, access.ErrIdempotencyConflict):
-				status, code = 409, "IDEMPOTENCY_CONFLICT"
-			}
-			httpapi.ServerFault(r.Context(), httpapi.RoadMetadataRequest, started, status, e)
-			w.WriteHeader(status)
-			_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
-		}
-		if !strings.HasPrefix(r.URL.Path, prefix) {
-			fail(access.ErrNotFound)
-			return
-		}
-		path := strings.TrimPrefix(r.URL.Path, prefix)
-		parts := strings.Split(path, "/")
-		q, queryErr := url.ParseQuery(r.URL.RawQuery)
-		if queryErr != nil {
-			fail(issue(400, "MALFORMED_REQUEST"))
-			return
-		}
-		// Only explicit bounded pagination/effective-time query keys exist.
-		for k, values := range q {
-			if len(values) != 1 || !(k == "after" || k == "before" || k == "at") {
-				fail(issue(400, "MALFORMED_REQUEST"))
-				return
-			}
-		}
-		p := resolve(r)
-		if len(parts) > 0 && parts[0] == "templates" && templates == nil {
-			fail(issue(422, "TEMPLATES_UNAVAILABLE"))
-			return
-		}
-		if r.Method == "GET" {
-			switch {
-			case len(parts) == 1 && parts[0] == "templates" && len(q) <= 1 && q.Get("before") == "" && q.Get("at") == "":
-				v, e := templates.ListTemplates(r.Context(), p, q.Get("after"))
-				if e != nil {
-					fail(e)
-					return
-				}
-				_ = json.NewEncoder(w).Encode(v)
-				return
-			case len(parts) == 2 && parts[0] == subjects && len(q) <= 1 && q.Get("before") == "" && q.Get("at") == "":
-				v, e := s.ListRecords(r.Context(), p, parts[1], q.Get("after"))
-				if e != nil {
-					fail(e)
-					return
-				}
-				_ = json.NewEncoder(w).Encode(v)
-				return
-			case len(parts) == 3 && parts[0] == "templates" && len(q) == 0:
-				rev, e := strconv.ParseInt(parts[2], 10, 64)
-				if e != nil {
-					fail(issue(400, "MALFORMED_REQUEST"))
-					return
-				}
-				v, e := templates.ReadTemplate(r.Context(), p, parts[1], rev)
-				if e != nil {
-					fail(e)
-					return
-				}
-				w.Header().Set("ETag", ETag(parts[1], rev))
-				_ = json.NewEncoder(w).Encode(map[string]any{"id": parts[1], "revision": rev, "document_json": string(v.JSON()), "etag": ETag(parts[1], rev)})
-				return
-			case len(parts) == 3 && parts[0] == "records" && parts[2] == "history" && len(q) <= 1 && q.Get("after") == "" && q.Get("at") == "":
-				before := int64(0)
-				if q.Get("before") != "" {
-					v, e := strconv.ParseInt(q.Get("before"), 10, 64)
-					if e != nil {
-						fail(issue(400, "MALFORMED_REQUEST"))
-						return
-					}
-					before = v
-				}
-				v, e := s.History(r.Context(), p, parts[1], before, 20)
-				if e != nil {
-					fail(e)
-					return
-				}
-				_ = json.NewEncoder(w).Encode(v)
-				return
-			case len(parts) == 2 && parts[0] == "public" && len(q) <= 1 && q.Get("after") == "" && q.Get("before") == "":
-				at := time.Now().UTC()
-				if q.Get("at") != "" {
-					v, e := time.Parse(time.RFC3339Nano, q.Get("at"))
-					if e != nil || !utcPattern.MatchString(q.Get("at")) {
-						fail(issue(400, "MALFORMED_REQUEST"))
-						return
-					}
-					at = v
-				}
-				v, e := s.PublicRecord(r.Context(), parts[1], at)
-				if e != nil {
-					fail(e)
-					return
-				}
-				_ = json.NewEncoder(w).Encode(snapshotWire(parts[1], v, false))
-				return
-			case len(parts) >= 2 && len(parts) <= 3 && parts[0] == "records" && len(q) == 0:
-				rev := int64(0)
-				if len(parts) == 3 {
-					v, e := strconv.ParseInt(parts[2], 10, 64)
-					if e != nil || v < 1 {
-						fail(issue(400, "MALFORMED_REQUEST"))
-						return
-					}
-					rev = v
-				}
-				v, e := s.GetRevision(r.Context(), p, parts[1], rev)
-				if e != nil {
-					fail(e)
-					return
-				}
-				w.Header().Set("ETag", ETag(parts[1], v.Revision))
-				_ = json.NewEncoder(w).Encode(snapshotWire(parts[1], v, true))
-				return
-			}
-			fail(issue(400, "MALFORMED_REQUEST"))
-			return
-		}
-		if len(q) != 0 || r.Method != "POST" && r.Method != "PUT" {
-			fail(issue(400, "MALFORMED_REQUEST"))
-			return
-		}
-		if r.Header.Get("Content-Type") != "application/json" {
-			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
-			return
-		}
-		if !httpapi.BoundBody(w, r, RecordBytes, RecordBytes) {
-			return
-		}
-		key := r.Header.Get("Idempotency-Key")
-		reason := r.Header.Get("X-Change-Reason")
-		if len(r.Header.Values("X-Change-Reason")) > 1 || len(r.Header.Values("If-Match")) > 1 || len(r.Header.Values("Idempotency-Key")) > 1 {
-			fail(issue(400, "MALFORMED_REQUEST"))
-			return
-		}
-		if reason != "" {
-			var err error
-			reason, err = url.PathUnescape(reason)
-			if err != nil {
-				fail(issue(400, "MALFORMED_REQUEST"))
-				return
-			}
-		}
-		var receipt access.Receipt
-		var e error
-		switch {
-		case path == "records" && r.Method == "POST":
-			var d Document
-			d, e = DecodeRecord(r.Body)
-			if e == nil {
-				receipt, e = s.CreateRecord(r.Context(), p, key, d)
-			}
-		case path == "templates" && r.Method == "POST":
-			var t Template
-			t, e = DecodeTemplate(r.Body)
-			if e == nil {
-				receipt, e = templates.CreateTemplate(r.Context(), p, key, t)
-			}
-		case len(parts) == 2 && (parts[0] == "records" || parts[0] == "templates") && r.Method == "PUT":
-			var expected int64
-			expected, e = ParseETag(parts[1], r.Header.Get("If-Match"))
-			if e != nil {
-				break
-			}
-			if parts[0] == "records" {
-				var d Document
-				d, e = DecodeRecord(r.Body)
-				if e == nil {
-					receipt, e = s.ReplaceRecord(r.Context(), p, parts[1], key, expected, d, reason)
-				}
-			} else {
-				var t Template
-				t, e = DecodeTemplate(r.Body)
-				if e == nil {
-					receipt, e = templates.ReviseTemplate(r.Context(), p, parts[1], key, expected, t, false)
-				}
-			}
-		case len(parts) == 3 && r.Method == "POST":
-			var expected int64
-			expected, e = ParseETag(parts[1], r.Header.Get("If-Match"))
-			if e != nil {
-				break
-			}
-			if parts[0] == "templates" && parts[2] == "retire" {
-				var t Template
-				t, e = DecodeTemplate(r.Body)
-				if e == nil {
-					receipt, e = templates.ReviseTemplate(r.Context(), p, parts[1], key, expected, t, true)
-				}
-			} else if parts[0] == "records" && (parts[2] == "publish" || parts[2] == "withdraw") {
-				m, err := decode(r.Body)
-				e = err
-				if e == nil && (len(m) != 0) {
-					e = issue(400, "MALFORMED_REQUEST")
-				}
-				if e == nil {
-					if parts[2] == "publish" {
-						receipt, e = s.Publish(r.Context(), p, parts[1], key, expected, reason)
-					} else {
-						receipt, e = s.Withdraw(r.Context(), p, parts[1], key, expected, reason)
-					}
-				}
-			} else {
-				e = access.ErrNotFound
-			}
-		default:
-			e = access.ErrNotFound
-		}
-		if e != nil {
-			fail(e)
-			return
-		}
-		w.Header().Set("ETag", ETag(receipt.ResourceID, receipt.Revision))
-		_ = json.NewEncoder(w).Encode(receipt)
-	})
+	return editorHandler{s, templates, prefix, subjects, resolve}
 }
+
+type editorHandler struct {
+	records          RecordEditor
+	templates        TemplateEditor
+	prefix, subjects string
+	resolve          func(*http.Request) access.Identity
+}
+
+// editorCall is one request after its address and query were read. first is the collection, id the one record or template.
+type editorCall struct {
+	*http.Request
+	caller    access.Identity
+	parts     []string
+	first, id string
+	query     url.Values
+}
+
+// editorAnswer is what a route found: the body to send, and the revision tag when it has one.
+type editorAnswer struct {
+	body any
+	etag string
+}
+
+// errAnswered says that a shared step has sent the refusal itself.
+var errAnswered = errors.New("already answered")
+
+func malformed() error { return issue(400, "MALFORMED_REQUEST") }
+
+func (h editorHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "private, no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	started := time.Now()
+	answer, err := h.answer(w, r)
+	if err == errAnswered {
+		return
+	}
+	if err != nil {
+		status, code := refusal(err)
+		httpapi.ServerFault(r.Context(), httpapi.RoadMetadataRequest, started, status, err)
+		w.WriteHeader(status)
+		_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
+		return
+	}
+	if answer.etag != "" {
+		w.Header().Set("ETag", answer.etag)
+	}
+	_ = json.NewEncoder(w).Encode(answer.body)
+}
+
+// refusal is the public status and code of a failure. Denied and absent look the same.
+func refusal(err error) (int, string) {
+	status, code := 503, "METADATA_UNAVAILABLE"
+	var i *Issue
+	if errors.As(err, &i) {
+		status, code = i.Status, i.Code
+	}
+	switch {
+	case errors.Is(err, access.ErrUnauthenticated):
+		status, code = 401, "AUTHENTICATION_REQUIRED"
+	case errors.Is(err, access.ErrNotFound), errors.Is(err, access.ErrDenied):
+		status, code = 404, "NOT_FOUND"
+	case errors.Is(err, access.ErrPreconditionRequired):
+		status, code = 428, "PRECONDITION_REQUIRED"
+	case errors.Is(err, access.ErrStale):
+		status, code = 412, "STALE_REVISION"
+	case errors.Is(err, access.ErrIdempotencyConflict):
+		status, code = 409, "IDEMPOTENCY_CONFLICT"
+	}
+	return status, code
+}
+
+func (h editorHandler) answer(w http.ResponseWriter, r *http.Request) (editorAnswer, error) {
+	path, ok := strings.CutPrefix(r.URL.Path, h.prefix)
+	if !ok {
+		return editorAnswer{}, access.ErrNotFound
+	}
+	query, err := editorQuery(r.URL.RawQuery)
+	if err != nil {
+		return editorAnswer{}, err
+	}
+	c := editorCall{Request: r, caller: h.resolve(r), parts: strings.Split(path, "/"), query: query}
+	c.first = c.parts[0]
+	if len(c.parts) > 1 {
+		c.id = c.parts[1]
+	}
+	if c.first == "templates" && h.templates == nil {
+		return editorAnswer{}, issue(422, "TEMPLATES_UNAVAILABLE")
+	}
+	if r.Method == http.MethodGet {
+		return h.read(c)
+	}
+	return h.write(w, c)
+}
+
+// editorQuery admits only the bounded page and effective-time keys, each once.
+func editorQuery(raw string) (url.Values, error) {
+	query, err := url.ParseQuery(raw)
+	if err != nil {
+		return nil, malformed()
+	}
+	for key, values := range query {
+		if len(values) != 1 || !(key == "after" || key == "before" || key == "at") {
+			return nil, malformed()
+		}
+	}
+	return query, nil
+}
+
+// asksOnly holds when the query gives no value but the named one's.
+func (c editorCall) asksOnly(name string) bool {
+	if len(c.query) > 1 {
+		return false
+	}
+	for key := range c.query {
+		if key != name && c.query.Get(key) != "" {
+			return false
+		}
+	}
+	return true
+}
+
+func (h editorHandler) read(c editorCall) (editorAnswer, error) {
+	n := len(c.parts)
+	switch {
+	case n == 1 && c.first == "templates" && c.asksOnly("after"):
+		page, err := h.templates.ListTemplates(c.Context(), c.caller, c.query.Get("after"))
+		return editorAnswer{body: page}, err
+	case n == 2 && c.first == h.subjects && c.asksOnly("after"):
+		page, err := h.records.ListRecords(c.Context(), c.caller, c.id, c.query.Get("after"))
+		return editorAnswer{body: page}, err
+	case n == 3 && c.first == "templates" && len(c.query) == 0:
+		return h.readTemplate(c)
+	case n == 3 && c.first == "records" && c.parts[2] == "history" && c.asksOnly("before"):
+		return h.readHistory(c)
+	case n == 2 && c.first == "public" && c.asksOnly("at"):
+		return h.readPublic(c)
+	case (n == 2 || n == 3) && c.first == "records" && len(c.query) == 0:
+		return h.readRecord(c)
+	}
+	return editorAnswer{}, malformed()
+}
+
+func (h editorHandler) readTemplate(c editorCall) (editorAnswer, error) {
+	revision, err := strconv.ParseInt(c.parts[2], 10, 64)
+	if err != nil {
+		return editorAnswer{}, malformed()
+	}
+	template, err := h.templates.ReadTemplate(c.Context(), c.caller, c.id, revision)
+	if err != nil {
+		return editorAnswer{}, err
+	}
+	tag := ETag(c.id, revision)
+	return editorAnswer{map[string]any{"id": c.id, "revision": revision, "document_json": string(template.JSON()), "etag": tag}, tag}, nil
+}
+
+func (h editorHandler) readHistory(c editorCall) (editorAnswer, error) {
+	before := int64(0)
+	if raw := c.query.Get("before"); raw != "" {
+		var err error
+		if before, err = strconv.ParseInt(raw, 10, 64); err != nil {
+			return editorAnswer{}, malformed()
+		}
+	}
+	history, err := h.records.History(c.Context(), c.caller, c.id, before, 20)
+	return editorAnswer{body: history}, err
+}
+
+func (h editorHandler) readPublic(c editorCall) (editorAnswer, error) {
+	at := time.Now().UTC()
+	if raw := c.query.Get("at"); raw != "" {
+		var err error
+		if at, err = time.Parse(time.RFC3339Nano, raw); err != nil || !utcPattern.MatchString(raw) {
+			return editorAnswer{}, malformed()
+		}
+	}
+	snapshot, err := h.records.PublicRecord(c.Context(), c.id, at)
+	if err != nil {
+		return editorAnswer{}, err
+	}
+	return editorAnswer{body: snapshotWire(c.id, snapshot, false)}, nil
+}
+
+func (h editorHandler) readRecord(c editorCall) (editorAnswer, error) {
+	revision := int64(0)
+	if len(c.parts) == 3 {
+		var err error
+		if revision, err = strconv.ParseInt(c.parts[2], 10, 64); err != nil || revision < 1 {
+			return editorAnswer{}, malformed()
+		}
+	}
+	snapshot, err := h.records.GetRevision(c.Context(), c.caller, c.id, revision)
+	if err != nil {
+		return editorAnswer{}, err
+	}
+	return editorAnswer{snapshotWire(c.id, snapshot, true), ETag(c.id, snapshot.Revision)}, nil
+}
+
+func (h editorHandler) write(w http.ResponseWriter, c editorCall) (editorAnswer, error) {
+	if len(c.query) != 0 || c.Method != http.MethodPost && c.Method != http.MethodPut {
+		return editorAnswer{}, malformed()
+	}
+	if c.Header.Get("Content-Type") != "application/json" {
+		return editorAnswer{}, issue(415, "UNSUPPORTED_MEDIA_TYPE")
+	}
+	if !httpapi.BoundBody(w, c.Request, RecordBytes, RecordBytes) {
+		return editorAnswer{}, errAnswered
+	}
+	for _, name := range []string{"X-Change-Reason", "If-Match", "Idempotency-Key"} {
+		if len(c.Header.Values(name)) > 1 {
+			return editorAnswer{}, malformed()
+		}
+	}
+	reason, err := url.PathUnescape(c.Header.Get("X-Change-Reason"))
+	if err != nil {
+		return editorAnswer{}, malformed()
+	}
+	receipt, err := h.command(c, c.Header.Get("Idempotency-Key"), reason)
+	if err != nil {
+		return editorAnswer{}, err
+	}
+	return editorAnswer{receipt, ETag(receipt.ResourceID, receipt.Revision)}, nil
+}
+
+// command runs the one change that the method and address name. A change of an existing one needs its revision first.
+func (h editorHandler) command(c editorCall, key, reason string) (access.Receipt, error) {
+	kind := c.first == "records" || c.first == "templates"
+	if len(c.parts) == 1 && kind && c.Method == http.MethodPost {
+		return h.create(c, key)
+	}
+	replace := len(c.parts) == 2 && kind && c.Method == http.MethodPut
+	if !replace && !(len(c.parts) == 3 && c.Method == http.MethodPost) {
+		return access.Receipt{}, access.ErrNotFound
+	}
+	expected, err := ParseETag(c.id, c.Header.Get("If-Match"))
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	if replace {
+		return h.replace(c, key, expected, reason)
+	}
+	switch c.first + " " + c.parts[2] {
+	case "templates retire":
+		return h.revise(c, key, expected, true)
+	case "records publish":
+		return h.transition(c, h.records.Publish, key, expected, reason)
+	case "records withdraw":
+		return h.transition(c, h.records.Withdraw, key, expected, reason)
+	}
+	return access.Receipt{}, access.ErrNotFound
+}
+
+func (h editorHandler) create(c editorCall, key string) (access.Receipt, error) {
+	if c.first == "templates" {
+		template, err := DecodeTemplate(c.Body)
+		if err != nil {
+			return access.Receipt{}, err
+		}
+		return h.templates.CreateTemplate(c.Context(), c.caller, key, template)
+	}
+	document, err := DecodeRecord(c.Body)
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	return h.records.CreateRecord(c.Context(), c.caller, key, document)
+}
+
+func (h editorHandler) replace(c editorCall, key string, expected int64, reason string) (access.Receipt, error) {
+	if c.first == "templates" {
+		return h.revise(c, key, expected, false)
+	}
+	document, err := DecodeRecord(c.Body)
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	return h.records.ReplaceRecord(c.Context(), c.caller, c.id, key, expected, document, reason)
+}
+
+func (h editorHandler) revise(c editorCall, key string, expected int64, retire bool) (access.Receipt, error) {
+	template, err := DecodeTemplate(c.Body)
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	return h.templates.ReviseTemplate(c.Context(), c.caller, c.id, key, expected, template, retire)
+}
+
+// transition publishes or withdraws a record; its body is an empty object.
+func (h editorHandler) transition(c editorCall, change func(context.Context, access.Identity, string, string, int64, string) (access.Receipt, error), key string, expected int64, reason string) (access.Receipt, error) {
+	body, err := decode(c.Body)
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	if len(body) != 0 {
+		return access.Receipt{}, malformed()
+	}
+	return change(c.Context(), c.caller, c.id, key, expected, reason)
+}
+
 func snapshotWire(id string, s Snapshot, private bool) map[string]any {
 	out := map[string]any{"id": id, "revision": s.Revision, "etag": ETag(id, s.Revision), "lifecycle": s.Lifecycle, "document_json": string(s.Document.JSON()), "document_sha256": digest.Hex(s.Document.JSON())}
 	if s.Template != nil {
