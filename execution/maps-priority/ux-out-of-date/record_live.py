@@ -20,8 +20,8 @@ from rerun import FOLDER, LEDGER, PAGE, ROOT, STATE, dump, sha  # noqa: E402
 
 CHECK, RUNS, SPEC = 'P11-T017', 'evidence/deploy/oracle-staging/e2e', 'tests/e2e/staging/place.spec.ts'
 BROWSERS = {'chromium-desktop', 'firefox-desktop', 'webkit-desktop', 'chromium-android-emulated', 'webkit-ios-emulated'}
-SCOPE = ('On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail '
-         'and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles.')
+SCOPE = ('On the live site, reading only: a café chosen on the map has the same source id, type, name and place among the places the map shows, in its detail '
+         'and in the bytes of the map tile, from the pinned source; the answer holds only the asked group and says how many there are in all. Five browser profiles.')
 LIMITS = ['The live page has no source-detail button on a place picked from the map, because its map and its search are separate releases. The detail is the one the place card reads for the same id.',
           'One café in Bengaluru. Emulated phones, not physical devices.']
 
@@ -55,7 +55,8 @@ def judge(report, found, spec_sha):
             wrong.append(f'{browser}: {status}, record {bool(link)}')
             continue
         drawn, detail = link['tile']['properties'], link['detail']
-        if not (link['id'] == link['listed']['id'] == detail['id'] == drawn['feature_ref'] and link['listed']['geometry'] == detail['geometry']
+        if not (link['id'] == link['listed']['id'] == detail['id'] == drawn['feature_ref'] and detail['geometry']['type'] == 'Point' and link['listed']['label'] == detail['name']
+                and all(abs(a - b) < 1e-6 for a, b in zip(link['listed']['point'], detail['geometry']['coordinates'], strict=True))
                 and all(drawn[k] == detail[k] for k in ('osm_type', 'osm_id', 'name'))
                 and all(abs(a - b) <= 1 for a, b in zip(link['tile']['at'], link['tile']['expected'], strict=True))):
             wrong.append(f'{browser}: not one source object')

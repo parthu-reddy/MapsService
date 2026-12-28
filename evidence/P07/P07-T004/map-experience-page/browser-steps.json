@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "P07-T004",
+  "verdict": "passed",
+  "commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": {
+    "postal": {
+      "chromium-desktop": [
+        "malformed unknown unavailable incomplete and complete-empty states stay distinct",
+        "real point lookup preserves incomplete coverage for interior holes and outside points"
+      ],
+      "firefox-desktop": [
+        "malformed unknown unavailable incomplete and complete-empty states stay distinct",
+        "real point lookup preserves incomplete coverage for interior holes and outside points"
+      ],
+      "webkit-desktop": [
+        "malformed unknown unavailable incomplete and complete-empty states stay distinct",
+        "real point lookup preserves incomplete coverage for interior holes and outside points"
+      ],
+      "chromium-android-emulated": [
+        "malformed unknown unavailable incomplete and complete-empty states stay distinct",
+        "real point lookup preserves incomplete coverage for interior holes and outside points"
+      ],
+      "webkit-ios-emulated": [
+        "malformed unknown unavailable incomplete and complete-empty states stay distinct",
+        "real point lookup preserves incomplete coverage for interior holes and outside points"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P07/P07-T004/rebuilt-page/manifest.json",
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

@@ -1,0 +1,2011 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience.config.ts",
+      "--grep",
+      "canonical\\ inspector\\ clears|canonical\\ inspector\\ distinguishes|canonical\\ inspector\\ gives\\ explicit|canonical\\ inspector\\ ignores|canonical\\ inspector\\ keeps"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 35000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 35000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 35000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 35000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 35000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 35000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 35000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "firefox-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 35000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 35000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 412,
+            "height": 839
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=metal"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+          "screen": {
+            "width": 412,
+            "height": 915
+          },
+          "deviceScaleFactor": 2.625,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium",
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-android-emulated"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/mapexperience",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 35000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 664
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true
+          },
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "screen": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "webkit-ios-emulated"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workspace.spec.ts",
+      "file": "workspace.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "canonical inspector clears previous detail on missing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5084,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:38:52.834Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-ee241--previous-detail-on-missing-chromium-desktop/attachments/diagnostics-9272d41c9e9dbd452c9db31738313c564efd82c3.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-cf571a4b13db4837a02b",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on wrong-id",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4208,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:38:58.528Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-b9269-previous-detail-on-wrong-id-chromium-desktop/attachments/diagnostics-2bc2d7b545ee5b6484d6e91195c7586bd035adf0.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-f923cc26b69ea3440995",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on malformed-name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4111,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:02.746Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-d223b-us-detail-on-malformed-name-chromium-desktop/attachments/diagnostics-7e1ce853cbe787fd6a0ad6d5ae3a7fb1ee3a0d1a.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-98284b6763aeb8e92475",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector ignores late details after a new typed selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6605,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:06.862Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-6e45c-after-a-new-typed-selection-chromium-desktop/attachments/diagnostics-323ca67dfb7d8c12ab55df8f6ee52fd1b75dadec.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-ca11fd3f7427245a3c57",
+          "file": "workspace.spec.ts",
+          "line": 150,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector keeps missing source name and address unknown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4082,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:13.475Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-f1508-ce-name-and-address-unknown-chromium-desktop/attachments/diagnostics-50d52a9a4b6a744cbdf25ec1514986517f59a36e.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-269bf96511b43653b748",
+          "file": "workspace.spec.ts",
+          "line": 156,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector distinguishes same-number node and way on one source release",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6091,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:17.566Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-93442-d-way-on-one-source-release-chromium-desktop/attachments/diagnostics-5d1be3b045118b86f87173e6dca43f12192f90b5.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-2f32ad0de4c61f55f292",
+          "file": "workspace.spec.ts",
+          "line": 160,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector gives explicit deleted tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 592,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:23.664Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "deleted-source-refusal",
+                      "contentType": "application/json",
+                      "body": "eyJyZWxlYXNlIjoiYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OSIsImlkIjoib3NtOm5vZGU6NiIsInN0YXR1cyI6NDA0LCJoZWFkZXJzIjp7ImNhY2hlLWNvbnRyb2wiOiJuby1zdG9yZSIsImNvbnRlbnQtbGVuZ3RoIjoiMzkiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwieC1jb250ZW50LXR5cGUtb3B0aW9ucyI6Im5vc25pZmYiLCJ4LW1hcHMtY29udHJhY3QiOiIxIiwieC1tYXBzLXJlbGVhc2UiOiJiMDc1ZTI4ZTQwNDVhMDc2YjQxMTRiYzk2MDAzZjgyZjcyMzQ5MWNlZWY4NTc2OTIyYWJmMzAzMWVkODIwZTQ5IiwieC1yZXF1ZXN0LWlkIjoiZDI5YTNiZjI4OGRiNDIyNjBmYTRkNmU3OWQzYmRlMWEiLCJkYXRlIjoiTW9uLCAyOCBEZWMgMjAyNiAwNzozOToyNCBHTVQiLCJjb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImtlZXAtYWxpdmUiOiJ0aW1lb3V0PTUifSwiYm9keSI6eyJlcnJvciI6eyJjb2RlIjoiRkVBVFVSRV9OT1RfRk9VTkQifX19"
+                    },
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-3db2e-eleted-tile-reference-state-chromium-desktop/attachments/diagnostics-e1d24eb83b3e62dce36ba9d39c4649598fbc6bcd.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-100e91aa47669ef1a312",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector gives explicit stale tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 562,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:24.265Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-4b06e--stale-tile-reference-state-chromium-desktop/attachments/diagnostics-2c6fdf1d5967dad8ff55d36b64fc48a6c8fb0a83.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-3bb13cadaee56a3eaaa3",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector clears previous detail on missing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5423,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:25.120Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-ee241--previous-detail-on-missing-firefox-desktop/attachments/diagnostics-94a6336523ef83d75fc94ab2a5083cb9d7936cfb.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-85152c8cc7aedcdab521",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on wrong-id",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5083,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:31.198Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-b9269-previous-detail-on-wrong-id-firefox-desktop/attachments/diagnostics-8c33030065a1284a077e78c2476dae183332b856.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-da5e3cfea253ec091313",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on malformed-name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:36.286Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-d223b-us-detail-on-malformed-name-firefox-desktop/attachments/diagnostics-6167bfa4126098819ad8b3e309773e248f63307a.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-5eba2df0aa87696c2a22",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector ignores late details after a new typed selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7138,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:41.264Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-6e45c-after-a-new-typed-selection-firefox-desktop/attachments/diagnostics-287c452cff6de6fdaeeb6561f8b7f074e18e8937.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-da0a9e7272f18673aca5",
+          "file": "workspace.spec.ts",
+          "line": 150,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector keeps missing source name and address unknown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5086,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:48.407Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-f1508-ce-name-and-address-unknown-firefox-desktop/attachments/diagnostics-7f17c2638fa019aa8a15c584d72f6c361ec5b7b4.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-7361f2361bca59adefc7",
+          "file": "workspace.spec.ts",
+          "line": 156,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector distinguishes same-number node and way on one source release",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7247,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:39:53.498Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-93442-d-way-on-one-source-release-firefox-desktop/attachments/diagnostics-a078a94fccc19c3785d6f3e434ba72de18853165.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-d3dabaf7f5248e233a5f",
+          "file": "workspace.spec.ts",
+          "line": 160,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector gives explicit deleted tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1200,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:00.749Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "deleted-source-refusal",
+                      "contentType": "application/json",
+                      "body": "eyJyZWxlYXNlIjoiYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OSIsImlkIjoib3NtOm5vZGU6NiIsInN0YXR1cyI6NDA0LCJoZWFkZXJzIjp7ImNhY2hlLWNvbnRyb2wiOiJuby1zdG9yZSIsImNvbnRlbnQtbGVuZ3RoIjoiMzkiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwieC1jb250ZW50LXR5cGUtb3B0aW9ucyI6Im5vc25pZmYiLCJ4LW1hcHMtY29udHJhY3QiOiIxIiwieC1tYXBzLXJlbGVhc2UiOiJiMDc1ZTI4ZTQwNDVhMDc2YjQxMTRiYzk2MDAzZjgyZjcyMzQ5MWNlZWY4NTc2OTIyYWJmMzAzMWVkODIwZTQ5IiwieC1yZXF1ZXN0LWlkIjoiNzM0MmYzMjQ3ZWI5MDY3NjA1NjY5NmJlMzBlODc4MDkiLCJkYXRlIjoiTW9uLCAyOCBEZWMgMjAyNiAwNzo0MDowMSBHTVQiLCJjb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImtlZXAtYWxpdmUiOiJ0aW1lb3V0PTUifSwiYm9keSI6eyJlcnJvciI6eyJjb2RlIjoiRkVBVFVSRV9OT1RfRk9VTkQifX19"
+                    },
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-3db2e-eleted-tile-reference-state-firefox-desktop/attachments/diagnostics-3de5a46c5eb1c6478704b60302e6fa337bfd8b4f.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-883259b835780b5cc014",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector gives explicit stale tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-desktop",
+              "projectName": "firefox-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1144,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:01.953Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-4b06e--stale-tile-reference-state-firefox-desktop/attachments/diagnostics-17712876bad5e803281a0ea71e1abaf72bd1abb6.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-e8cc927a75bddf1b01a7",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector clears previous detail on missing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4898,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:03.513Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-ee241--previous-detail-on-missing-webkit-desktop/attachments/diagnostics-8d918d000805c1055280a6dbff3c7dd1f7915cd3.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-c6148cdbff774360fbd5",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on wrong-id",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4466,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:09.109Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-b9269-previous-detail-on-wrong-id-webkit-desktop/attachments/diagnostics-53b41a252dd15c6c711c9894a0a34222ef91a60a.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-8d50f0c57d01549d706c",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on malformed-name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4364,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:13.581Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-d223b-us-detail-on-malformed-name-webkit-desktop/attachments/diagnostics-2715c2705981b7139f3043bd086a0173fecf73f1.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-5885bd43f96d365c376b",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector ignores late details after a new typed selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:17.950Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-6e45c-after-a-new-typed-selection-webkit-desktop/attachments/diagnostics-02118361d076bd39e2e1f12ddceed81965d48421.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-71d48dd8254f8f483e91",
+          "file": "workspace.spec.ts",
+          "line": 150,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector keeps missing source name and address unknown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4236,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:24.365Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-f1508-ce-name-and-address-unknown-webkit-desktop/attachments/diagnostics-21a98af5ddca9fa74b13902241697582574a94de.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-ff98d4ab61dac6ea6966",
+          "file": "workspace.spec.ts",
+          "line": 156,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector distinguishes same-number node and way on one source release",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6316,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:28.608Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-93442-d-way-on-one-source-release-webkit-desktop/attachments/diagnostics-dc7ca56c37e8279fe423c1551cdf89877dfae551.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-801ba0b718471a73daff",
+          "file": "workspace.spec.ts",
+          "line": 160,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector gives explicit deleted tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 702,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:34.931Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "deleted-source-refusal",
+                      "contentType": "application/json",
+                      "body": "eyJyZWxlYXNlIjoiYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OSIsImlkIjoib3NtOm5vZGU6NiIsInN0YXR1cyI6NDA0LCJoZWFkZXJzIjp7ImNhY2hlLWNvbnRyb2wiOiJuby1zdG9yZSIsImNvbnRlbnQtbGVuZ3RoIjoiMzkiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwieC1jb250ZW50LXR5cGUtb3B0aW9ucyI6Im5vc25pZmYiLCJ4LW1hcHMtY29udHJhY3QiOiIxIiwieC1tYXBzLXJlbGVhc2UiOiJiMDc1ZTI4ZTQwNDVhMDc2YjQxMTRiYzk2MDAzZjgyZjcyMzQ5MWNlZWY4NTc2OTIyYWJmMzAzMWVkODIwZTQ5IiwieC1yZXF1ZXN0LWlkIjoiYTczMmEzMTBkOThhY2RmMzhmZDk5ZTNkYjhiMjU4YzIiLCJkYXRlIjoiTW9uLCAyOCBEZWMgMjAyNiAwNzo0MDozNSBHTVQiLCJjb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImtlZXAtYWxpdmUiOiJ0aW1lb3V0PTUifSwiYm9keSI6eyJlcnJvciI6eyJjb2RlIjoiRkVBVFVSRV9OT1RfRk9VTkQifX19"
+                    },
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-3db2e-eleted-tile-reference-state-webkit-desktop/attachments/diagnostics-20dbbebef1e0d0b5c0927ac37651ec2a1cfdae9d.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-68df20269a28c688200b",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector gives explicit stale tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-desktop",
+              "projectName": "webkit-desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 606,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:35.639Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-4b06e--stale-tile-reference-state-webkit-desktop/attachments/diagnostics-1bd54a9f495447495eb00611ce3947f1a1975297.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-3717b4de8e231174f798",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector clears previous detail on missing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4778,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:36.491Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-ee241--previous-detail-on-missing-chromium-android-emulated/attachments/diagnostics-51563456be2a537b12811db6b5677184fb6a2bf1.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-975744f87827329d49dc",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on wrong-id",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4435,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:42.067Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-b9269-previous-detail-on-wrong-id-chromium-android-emulated/attachments/diagnostics-7cb953ca1dbf3f8588d9b4a66119b95f813a6d26.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-aaa9ebc1a1379168dee2",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on malformed-name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4442,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:46.508Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-d223b-us-detail-on-malformed-name-chromium-android-emulated/attachments/diagnostics-1b64efbcc949e14397ba8372cb2ed8b15230b720.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-937f1510ab91207a053f",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector ignores late details after a new typed selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6352,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:50.957Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-6e45c-after-a-new-typed-selection-chromium-android-emulated/attachments/diagnostics-737182e2a2fbbaf954a9af7dcfb167c19aa259c5.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-f720ec7a13ae7042846c",
+          "file": "workspace.spec.ts",
+          "line": 150,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector keeps missing source name and address unknown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4352,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:40:57.317Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-f1508-ce-name-and-address-unknown-chromium-android-emulated/attachments/diagnostics-3993724defce4ba4fac520cfb85278437e24ea83.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-aed99b6cb9c918574f70",
+          "file": "workspace.spec.ts",
+          "line": 156,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector distinguishes same-number node and way on one source release",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6246,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:01.678Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-93442-d-way-on-one-source-release-chromium-android-emulated/attachments/diagnostics-018ffacc780997b624cb866ec43b4916481edb7d.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-ff54199901ef057b2569",
+          "file": "workspace.spec.ts",
+          "line": 160,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector gives explicit deleted tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 589,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:07.929Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "deleted-source-refusal",
+                      "contentType": "application/json",
+                      "body": "eyJyZWxlYXNlIjoiYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OSIsImlkIjoib3NtOm5vZGU6NiIsInN0YXR1cyI6NDA0LCJoZWFkZXJzIjp7ImNhY2hlLWNvbnRyb2wiOiJuby1zdG9yZSIsImNvbnRlbnQtbGVuZ3RoIjoiMzkiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwieC1jb250ZW50LXR5cGUtb3B0aW9ucyI6Im5vc25pZmYiLCJ4LW1hcHMtY29udHJhY3QiOiIxIiwieC1tYXBzLXJlbGVhc2UiOiJiMDc1ZTI4ZTQwNDVhMDc2YjQxMTRiYzk2MDAzZjgyZjcyMzQ5MWNlZWY4NTc2OTIyYWJmMzAzMWVkODIwZTQ5IiwieC1yZXF1ZXN0LWlkIjoiYTYyZWNjMDAwN2UzNTA1MzRlYTBlYmQ1YjQzMWI4YzIiLCJkYXRlIjoiTW9uLCAyOCBEZWMgMjAyNiAwNzo0MTowOCBHTVQiLCJjb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImtlZXAtYWxpdmUiOiJ0aW1lb3V0PTUifSwiYm9keSI6eyJlcnJvciI6eyJjb2RlIjoiRkVBVFVSRV9OT1RfRk9VTkQifX19"
+                    },
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-3db2e-eleted-tile-reference-state-chromium-android-emulated/attachments/diagnostics-b844b4fc38707bbc208035e4364446f1ca2a3b46.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-aa62edbfff2dd0a815f5",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector gives explicit stale tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-android-emulated",
+              "projectName": "chromium-android-emulated",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 600,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:08.524Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-4b06e--stale-tile-reference-state-chromium-android-emulated/attachments/diagnostics-c38c256d4af5485f236a1f92fac9d8eb93291640.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-d8ef693b04d31d44d3b2",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector clears previous detail on missing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4688,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:09.421Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-ee241--previous-detail-on-missing-webkit-ios-emulated/attachments/diagnostics-6be750307d635fc5101f8aaff5c9d1550d30675c.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-54e2ae15cf9f7a9d3fc5",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on wrong-id",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4583,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:14.485Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-b9269-previous-detail-on-wrong-id-webkit-ios-emulated/attachments/diagnostics-2c0eb08708fd7ecefb21c82414965de2f0d289ac.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-e51147420f894abf6261",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector clears previous detail on malformed-name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4381,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:19.073Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-d223b-us-detail-on-malformed-name-webkit-ios-emulated/attachments/diagnostics-75bb7c6bbf24c2bda546a16950cc248cc0e66943.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-b7934d99cecf73b52977",
+          "file": "workspace.spec.ts",
+          "line": 137,
+          "column": 61
+        },
+        {
+          "title": "canonical inspector ignores late details after a new typed selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6287,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:23.460Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-6e45c-after-a-new-typed-selection-webkit-ios-emulated/attachments/diagnostics-aee4012b636bf6ae629ddb2633213867be88d4d7.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-35d01b7b4d1a2fe6ed6b",
+          "file": "workspace.spec.ts",
+          "line": 150,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector keeps missing source name and address unknown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4350,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:29.751Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-f1508-ce-name-and-address-unknown-webkit-ios-emulated/attachments/diagnostics-1b8b7628db1ced0f61ce5ea1210653b9dcd22808.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-b316c63dd99415f6e26c",
+          "file": "workspace.spec.ts",
+          "line": 156,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector distinguishes same-number node and way on one source release",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6474,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:34.105Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-93442-d-way-on-one-source-release-webkit-ios-emulated/attachments/diagnostics-b8fa997ecd00ec7500cb1a7dfaba4a8f25d1eadf.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-c7b8bb434ad5ae0597c2",
+          "file": "workspace.spec.ts",
+          "line": 160,
+          "column": 2
+        },
+        {
+          "title": "canonical inspector gives explicit deleted tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 789,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:40.584Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "deleted-source-refusal",
+                      "contentType": "application/json",
+                      "body": "eyJyZWxlYXNlIjoiYjA3NWUyOGU0MDQ1YTA3NmI0MTE0YmM5NjAwM2Y4MmY3MjM0OTFjZWVmODU3NjkyMmFiZjMwMzFlZDgyMGU0OSIsImlkIjoib3NtOm5vZGU6NiIsInN0YXR1cyI6NDA0LCJoZWFkZXJzIjp7ImNhY2hlLWNvbnRyb2wiOiJuby1zdG9yZSIsImNvbnRlbnQtbGVuZ3RoIjoiMzkiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwieC1jb250ZW50LXR5cGUtb3B0aW9ucyI6Im5vc25pZmYiLCJ4LW1hcHMtY29udHJhY3QiOiIxIiwieC1tYXBzLXJlbGVhc2UiOiJiMDc1ZTI4ZTQwNDVhMDc2YjQxMTRiYzk2MDAzZjgyZjcyMzQ5MWNlZWY4NTc2OTIyYWJmMzAzMWVkODIwZTQ5IiwieC1yZXF1ZXN0LWlkIjoiZWFmNWQ3MmQ3ODNjOGExOTJlYmViZWE1ZWU5ODJmZjgiLCJkYXRlIjoiTW9uLCAyOCBEZWMgMjAyNiAwNzo0MTo0MSBHTVQiLCJjb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImtlZXAtYWxpdmUiOiJ0aW1lb3V0PTUifSwiYm9keSI6eyJlcnJvciI6eyJjb2RlIjoiRkVBVFVSRV9OT1RfRk9VTkQifX19"
+                    },
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-3db2e-eleted-tile-reference-state-webkit-ios-emulated/attachments/diagnostics-2f85c166d816e6927f63066d7cf961a4f0e8912a.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-16a0eee4070cbb752d19",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        },
+        {
+          "title": "canonical inspector gives explicit stale tile-reference state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 35000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-ios-emulated",
+              "projectName": "webkit-ios-emulated",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 641,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:41:41.381Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "diagnostics",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P06/map-runs/20261228T073837.582128Z/artifacts/workspace-canonical-inspec-4b06e--stale-tile-reference-state-webkit-ios-emulated/attachments/diagnostics-72683add1bee598bf4156593b73b7fd080c49413.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-e062c3f164374b69834c",
+          "file": "workspace.spec.ts",
+          "line": 168,
+          "column": 41
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-28T07:38:52.559Z",
+    "duration": 169517.857,
+    "expected": 40,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

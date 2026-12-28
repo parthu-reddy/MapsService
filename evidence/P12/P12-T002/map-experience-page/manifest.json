@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "P12-T002",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T002\" in 5 browsers.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T071935.697367Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T060027.771043Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T060829.208582Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T061815.988583Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T062912.323569Z, selection {\"grep\": \"original\\\\ P12\\\\-T002\\\\ selection\\\\ persists\\\\ across\\\\ style\\\\ changes\\\\ and\\\\ reload$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}"
+  ],
+  "started_at_utc": "2026-12-28T06:00:28.719000+00:00",
+  "finished_at_utc": "2026-12-28T07:21:17.948264+00:00",
+  "inputs_sha256": {
+    "evidence/P12/P12-T002/map-experience-page/inputs/0138733e148f-selection.spec.ts.snapshot": "0138733e148fec41c7d2c66089211b3f0b292557f2762d51590b019dbbe81f88"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/browser-steps.json",
+      "sha256": "33813ec2f2a3da7037e6cb448f75e3d36a742c3d2edd44cade3548764911f619"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T071935.697367Z-report.json",
+      "sha256": "82230044240e1220c0029c25310f8bc0e551f5f98a0e73b262f1a1f7c3af8543"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T071935.697367Z-playwright.json",
+      "sha256": "cd0b8a04d07c82919f84c27815eeaf60c5765ba21d261c4798e86ebae8191767"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T060027.771043Z-report.json",
+      "sha256": "912b215ea6553cdcdf3f11b379bf78c71e8df78d5feffd5479ae5993f1850774"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T060027.771043Z-playwright.json",
+      "sha256": "d3d30d487799fb2a234fd6cea16a07476ff7a4186945896a0a00c77286e791d2"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T060829.208582Z-report.json",
+      "sha256": "6f21ea8114713cdc01c74777cf6bfa82c5d8197df9849af3c5977fc1a6a8d1f1"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T060829.208582Z-playwright.json",
+      "sha256": "d3f86dd02766da6dbc31575f555211962d5d2f57a1ac192d66042aa09eddddac"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T061815.988583Z-report.json",
+      "sha256": "664b4c5c094d760687da582373f351e943103b0dd7c7496452f1340eea225e63"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T061815.988583Z-playwright.json",
+      "sha256": "5040c0280ccf48bf8fa4a3169f9997cfe0a1a5bedc117f7b6c04e49f24d381aa"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T062912.323569Z-report.json",
+      "sha256": "d5d54fbd1681f5729a5824bbb90a1e2e11bc8ca5dae0a03da2f7178a84dbece8"
+    },
+    {
+      "path": "evidence/P12/P12-T002/map-experience-page/runs/session-20261228T062912.323569Z-playwright.json",
+      "sha256": "80ffb2908e0d81a6170ee6660ec4565a0826091c97fecec72a95392a9f6911ee"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

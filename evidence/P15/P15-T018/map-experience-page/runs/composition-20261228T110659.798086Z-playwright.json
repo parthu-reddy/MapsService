@@ -1,0 +1,292 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/release-workspace-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep-invert",
+      "search release skew"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/release-workspace-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 240000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace-live.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workspace-live.spec.ts",
+      "file": "workspace-live.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "live MVT search and native directions share the workspace pin through recreation and revocation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16574,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T11:08:17.944Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts/workspace-live-live-MVT-se-ecf8e-h-recreation-and-revocation-chromium-desktop/attachments/workspace-network-1b7fdac2e66ea7d1a570614a0b91eb43276c028d.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d63e1affa558f8b8641a-58e921fc2b1db38fae38",
+          "file": "workspace-live.spec.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "actual graph and search stops preserve rendered map and PIN with probed recovery",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24082,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T11:08:35.070Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/P13/release-composition-runs/20261228T110659.798086Z/artifacts/workspace-live-actual-grap-4cbc5-nd-PIN-with-probed-recovery-chromium-desktop/attachments/workspace-network-3a79cf1157473ed5385e6d6d3d8c280cb42e537d.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d63e1affa558f8b8641a-5fae7fd1fe869602738e",
+          "file": "workspace-live.spec.ts",
+          "line": 110,
+          "column": 43
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-28T11:08:17.745Z",
+    "duration": 41511.861,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

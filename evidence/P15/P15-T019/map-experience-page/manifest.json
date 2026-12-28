@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "P15-T019",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser.",
+  "command": [
+    "python3 scripts/releasecomposition/probe.py --startup --outages --object-rollback --search-recovery  # 20261228T110659.798086Z, selection {\"automatic_retries\": 0, \"base\": \"/\", \"browser_executions\": 1, \"native\": \"one whole release context plus actual tile/search/directions projection and all-service admission revocation\", \"ordinary_race\": [\"releasepool\", \"releasegraph\"], \"projects\": [\"chromium-desktop\"], \"startup\": true}"
+  ],
+  "started_at_utc": "2026-12-28T11:08:17.745000+00:00",
+  "finished_at_utc": "2026-12-28T11:08:59.256861+00:00",
+  "inputs_sha256": {
+    "evidence/P15/P15-T019/map-experience-page/inputs/6d2fe983dc88-workspace-live.spec.ts.snapshot": "6d2fe983dc88140e435fcd790b0d6b9abd485d377f691e4f05cb0cedd4d63f03"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T019/map-experience-page/browser-steps.json",
+      "sha256": "41440b94b65a41de42e83cb0076c601e378575f0899d7aa1d1f16d8faabb9237"
+    },
+    {
+      "path": "evidence/P15/P15-T019/map-experience-page/runs/composition-20261228T110659.798086Z-report.json",
+      "sha256": "9faceb863e97e7b0e7801ed894772d00a5166703367219a5b1705a2516ffafda"
+    },
+    {
+      "path": "evidence/P15/P15-T019/map-experience-page/runs/composition-20261228T110659.798086Z-playwright.json",
+      "sha256": "faeb5d3ce01dde536d9662877fcd5d2b49db446eb55edaaf7ccdd64f16d4e34c"
+    },
+    {
+      "path": "evidence/P15/P15-T019/map-experience-page/runs/composition-20261228T110659.798086Z-native-composition.stdout",
+      "sha256": "d149ba22dd6bf58b97c4cc0caa51bfdd7ed669896b4af18bd49f3fc0bb553356"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}

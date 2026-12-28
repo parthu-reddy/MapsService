@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P13-T003",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (streets and dark render) in 1 browser.",
+  "command": [
+    "python3 scripts/mapassets/probe.py"
+  ],
+  "started_at_utc": "2026-12-28T08:31:53.165000+00:00",
+  "finished_at_utc": "2026-12-28T08:32:15.955064+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "e3d28639e973aa05bfa9b84059e45fe44e91a2bade0cc3e3365e777b28ba4a47",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "6a4c2c1a28d6d01d4181576fb5153faee845ba35f8cd9db7c71d40e35008c4d1",
+    "tests/e2e/assets/assets.spec.ts": "dd78eeebd14cf93e551ab1aa6f4d07b8c8e54b51c607b194ed01e647c0874ce4"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T003/map-experience-page/browser-steps.json",
+      "sha256": "382dde74b4ed5b42840cd211edec7f23cfc114b61a7af5a81e6d68e24a8fa129"
+    },
+    {
+      "path": "evidence/P13/P13-T003/map-experience-page/runs/assets-20261228T083145.231689Z.json",
+      "sha256": "e84068cc4122e6ff43e49fbfea712b9747983708c48c7940d2d38b849e211a41"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

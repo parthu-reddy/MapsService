@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P11-T011",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P11-T011\" in 1 browser.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T063456.125362Z, selection {\"grep\": \"original P11-T011\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-28T06:34:57.056000+00:00",
+  "finished_at_utc": "2026-12-28T06:35:28.339105+00:00",
+  "inputs_sha256": {
+    "evidence/P11/P11-T011/map-experience-page/inputs/ab6b1759ce83-private-search.spec.ts.snapshot": "ab6b1759ce8339d313144017b6268b8629751f3cf498290025801661d0ad1a33"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T011/map-experience-page/browser-steps.json",
+      "sha256": "9d7475ae4c4a84a54f39cc7f0f093a60e86388f73b88d7a8676e0c3959d2550a"
+    },
+    {
+      "path": "evidence/P11/P11-T011/map-experience-page/runs/session-20261228T063456.125362Z-report.json",
+      "sha256": "3de2629155a751ad99d31b439b0a4d99630dcc8ac65d28ddfc043846a9e216b5"
+    },
+    {
+      "path": "evidence/P11/P11-T011/map-experience-page/runs/session-20261228T063456.125362Z-playwright.json",
+      "sha256": "0224452d61f22e6af243c06a476e6d369cd539f0b7a9d52ef4a3953297ad90f3"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

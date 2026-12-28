@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "P13-T013",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers.",
+  "command": [
+    "python3 scripts/releasepool/browser.py  # 20261228T110515.608015Z, selection {\"base\": \"/\", \"grep\": null, \"kind\": \"full_pool_inventory\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"workspace\": false}",
+    "python3 scripts/releasepool/browser.py  # 20261228T110544.017925Z, selection {\"base\": \"/maps-service/\", \"grep\": null, \"kind\": \"full_pool_inventory\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"workspace\": false}"
+  ],
+  "started_at_utc": "2026-12-28T11:05:18.670000+00:00",
+  "finished_at_utc": "2026-12-28T11:06:11.103886+00:00",
+  "inputs_sha256": {
+    "evidence/P13/P13-T013/map-experience-page/inputs/841a513692bc-pinning.spec.ts.snapshot": "841a513692bc9a3dd6257ffe8730e32635e9a26f0e3b4b4d016db5e52202d371"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T013/map-experience-page/browser-steps.json",
+      "sha256": "1a715c66a6c39841deb156abb973be5b729d0b704b5309f7116bee7fca5bf58e"
+    },
+    {
+      "path": "evidence/P13/P13-T013/map-experience-page/runs/pool-20261228T110515.608015Z-report.json",
+      "sha256": "0c1df197cddd59b1597b6db1b092d18e449be792656cebfa46b193e9c97be7ee"
+    },
+    {
+      "path": "evidence/P13/P13-T013/map-experience-page/runs/pool-20261228T110515.608015Z-playwright.json",
+      "sha256": "4ef29166b5fb7aea94d0a820760fcfabbd0b44a3153ca934e7af59055add3a5e"
+    },
+    {
+      "path": "evidence/P13/P13-T013/map-experience-page/runs/pool-20261228T110544.017925Z-report.json",
+      "sha256": "051a8e5f81aaecc1363676b67d7fea5114a4bea36460834eb54242b0b926ccf2"
+    },
+    {
+      "path": "evidence/P13/P13-T013/map-experience-page/runs/pool-20261228T110544.017925Z-playwright.json",
+      "sha256": "7eef273ec8d94c3b3eec6a591c0c71101f01aeab7072a88eb9e1322970693019"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

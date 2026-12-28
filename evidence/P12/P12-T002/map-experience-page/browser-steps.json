@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "P12-T002",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "original P12-T002",
+      "browser": "chromium-desktop",
+      "run": "20261228T071935.697367Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "firefox-desktop",
+      "run": "20261228T060027.771043Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "webkit-desktop",
+      "run": "20261228T060829.208582Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T061815.988583Z"
+    },
+    {
+      "test": "original P12-T002",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T062912.323569Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T055139.537000Z",
+      "browser": "chromium-desktop",
+      "test": "original P12-T002 selection persists across style changes and reload",
+      "error": "Error: expect(locator).toHaveCount(expected) failed"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T071935.697367Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/boundaries.spec.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T060027.771043Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/boundaries.spec.ts",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T060829.208582Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/boundaries.spec.ts",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T061815.988583Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/boundaries.spec.ts",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T062912.323569Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/boundaries.spec.ts",
+      "tests/e2e/maps-live/fixtures.ts",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ]
+  },
+  "earlier_receipt": "evidence/P12/P12-T002/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

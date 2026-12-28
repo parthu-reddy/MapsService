@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "P11-T021",
+  "verdict": "passed",
+  "commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": {
+    "search": {
+      "chromium-desktop": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "reverse and category queries keep uncertainty source details and manual location usable",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "firefox-desktop": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "reverse and category queries keep uncertainty source details and manual location usable",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "webkit-desktop": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "reverse and category queries keep uncertainty source details and manual location usable",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "chromium-android-emulated": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "reverse and category queries keep uncertainty source details and manual location usable",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ],
+      "webkit-ios-emulated": [
+        "PIN and coordinate states remain exact while advanced autocomplete stays unavailable",
+        "cancel reaches the owned HTTP boundary and subsequent native search recovers",
+        "map reverse picking clear and a share-safe reload keep query data out of URLs and storage",
+        "reverse and category queries keep uncertainty source details and manual location usable",
+        "stale success failure query edits and cancellation cannot replace the current results",
+        "submit suggestions choose the second same-name point and route preserves its identity"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P11/P11-T021/rebuilt-page/manifest.json",
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

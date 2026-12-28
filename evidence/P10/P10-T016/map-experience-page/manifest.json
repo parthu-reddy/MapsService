@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P10-T016",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+  "command": [
+    "python3 scripts/implementation/probe_roads.py --browser --closed-loop"
+  ],
+  "started_at_utc": "2026-12-28T08:28:14.998000+00:00",
+  "finished_at_utc": "2026-12-28T08:29:36.967279+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "e3d28639e973aa05bfa9b84059e45fe44e91a2bade0cc3e3365e777b28ba4a47",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "6a4c2c1a28d6d01d4181576fb5153faee845ba35f8cd9db7c71d40e35008c4d1",
+    "tests/e2e/roads/selection.spec.ts": "4b8cc2f9e111f706cc0c37ce23894d50207c634e0f6c4b3f939857d64d49cb6d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P10/P10-T016/map-experience-page/browser-steps.json",
+      "sha256": "88a6b1a30f1829adc80a34a06ec58e5439cd4ebda0d164056d99677a205c4bb4"
+    },
+    {
+      "path": "evidence/P10/P10-T016/map-experience-page/runs/roads-20261228T082804.370863Z.json",
+      "sha256": "75b9f6db09b98771af9a9551e50513bef17fd87864f379a8c4fa7160808f4255"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "P06-T021",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+  "command": [
+    "python3 scripts/mapexperience/probe.py --inspector",
+    "python3 scripts/mapexperience/probe.py"
+  ],
+  "started_at_utc": "2026-12-28T07:38:52.559000+00:00",
+  "finished_at_utc": "2026-12-28T08:19:32.286914+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "e3d28639e973aa05bfa9b84059e45fe44e91a2bade0cc3e3365e777b28ba4a47",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "6a4c2c1a28d6d01d4181576fb5153faee845ba35f8cd9db7c71d40e35008c4d1",
+    "tests/e2e/mapexperience/workspace.spec.ts": "e5dba3e098b8516dcbf931a40988d9fdfc5bc03af0a1c02d61fbc5a65477f795"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T021/map-experience-page/browser-steps.json",
+      "sha256": "89bdd62dfcf86753c8530d011e4d57468d1a8461914310a59cb64d400a9ce23f"
+    },
+    {
+      "path": "evidence/P06/P06-T021/map-experience-page/runs/inspector-20261228T073837.582128Z.json",
+      "sha256": "27075cdf62ddfb05bb35b2e2c12a040049f6f74c4260850a62ba00c26774cdba"
+    },
+    {
+      "path": "evidence/P06/P06-T021/map-experience-page/runs/map-20261228T081102.295702Z.json",
+      "sha256": "a405d48c8a98c53e0f4092601eb37c8489ab7b609e8c12d65a4dbe504d3dc701"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

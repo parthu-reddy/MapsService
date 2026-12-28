@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "P09-T021",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+  "command": [
+    "python3 scripts/directions/probe.py --saved-selection"
+  ],
+  "started_at_utc": "2026-12-28T10:58:53.299000+00:00",
+  "finished_at_utc": "2026-12-28T11:04:10.897246+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "e3d28639e973aa05bfa9b84059e45fe44e91a2bade0cc3e3365e777b28ba4a47",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "6a4c2c1a28d6d01d4181576fb5153faee845ba35f8cd9db7c71d40e35008c4d1",
+    "tests/e2e/directions/routes.spec.ts": "693d3a462241c56ce76249bc13280f22c66321ee1001e1c30921b009ec5e230c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P09/P09-T021/map-experience-page/browser-steps.json",
+      "sha256": "b49db917c9a60c542ca96b3b9144f041124656f89af8b9c80121a54398cd641b"
+    },
+    {
+      "path": "evidence/P09/P09-T021/map-experience-page/runs/directions-20261228T105843.601236Z.json",
+      "sha256": "5e638c31d2e6a7872fee9cfce1a83dbbed20ea6e11101b9a8b956ce8739bc2f5"
+    },
+    {
+      "path": "evidence/P09/P09-T021/map-experience-page/runs/directions-20261228T110128.064019Z.json",
+      "sha256": "eb8ba23e076e3f5431b1a9bd2dd90b4e3092e7e34013e7034afe37f804da8b90"
+    },
+    {
+      "path": "evidence/P09/P09-T021/map-experience-page/earlier/directions-20261228T024925.719300Z.json",
+      "sha256": "d511db407db7b923008ee588e50ce74feaa30c45dc347156156a0958a9e667ee"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

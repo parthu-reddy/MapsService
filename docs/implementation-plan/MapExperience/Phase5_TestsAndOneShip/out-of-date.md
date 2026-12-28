@@ -4,6 +4,8 @@ Written 27 December 2026. These 84 acceptance checks were recorded on 23 to 25 D
 search, the first screen, the place card or the directions start, so their passes no longer speak for the present page. The receipts and `CURRENT-LEDGER.json` are unchanged: a pass is taken back or
 renewed only by a recorded run. Which of them to run again is the user's choice; `execution/maps-priority/ux-out-of-date/HANDOVER.md` says how.
 
+**All 84 were run again and recorded on 28 December 2026**, on the page with its three fixes; receipts in `evidence/<phase>/<check>/map-experience-page/`.
+
 - P05: T004, T024, T029
 - P06: T013, T015, T016, T017, T018, T019, T020, T021, T022, T023, T024, T025, T026, T027, T028, T029, T030
 - P07: T004, T027, T028, T029

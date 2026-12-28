@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "P10-T025",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "original P10-T025",
+      "browser": "chromium-desktop",
+      "run": "20261228T075038.684669Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T063429.594425Z",
+      "browser": "chromium-desktop",
+      "test": "original P10-T025 revocation invalidates new route, map, export and history responses",
+      "error": "Error: ENOENT: no such file or directory, open '/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/.tools/p05-complete/control/publisher-login.json'"
+    },
+    {
+      "run": "20261228T072135.483994Z",
+      "browser": "chromium-desktop",
+      "test": "original P10-T025 revocation invalidates new route, map, export and history responses",
+      "error": "Error: Owned spatial fixture operation refused"
+    },
+    {
+      "run": "20261228T072446.284727Z",
+      "browser": "chromium-desktop",
+      "test": "original P10-T025 revocation invalidates new route, map, export and history responses",
+      "error": "Error: expect(received).toBe(expected) // Object.is equality"
+    },
+    {
+      "run": "20261228T073738.892271Z",
+      "browser": "chromium-desktop",
+      "test": "original P10-T025 revocation invalidates new route, map, export and history responses",
+      "error": "Error: Owned spatial fixture operation refused"
+    },
+    {
+      "run": "20261228T074839.107897Z",
+      "browser": "chromium-desktop",
+      "test": "original P10-T025 revocation invalidates new route, map, export and history responses",
+      "error": "Error: expect(received).toBe(expected) // Object.is equality"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T075038.684669Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json"
+    ]
+  },
+  "earlier_receipt": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

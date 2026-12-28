@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-25T02:14:46.192187+00:00",
+  "updated_at_utc": "2026-12-28T11:24:52.246160+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -40382,14 +40382,14 @@
   "scenarios": {
     "P06-T020": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T020/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T001228.711873Z",
+      "evidence_path": "evidence/P06/P06-T020/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\" in 5 browsers.",
+      "run_id": "20261228T112251.985544Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Original P06-T020 with two current Java-backed actors, rendered independent Chromium public and private views, pinned synthetic archive/style, and concurrent filtered tile IDs, headers, canonical keys, distinct-control and conditional request.",
-        "evidence_path": "evidence/P06/scenarios/P06-T020/manifest.json",
-        "run_id": "20261114T064601.045972Z"
+        "evidence_path": "evidence/P06/P06-T020/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T001228.711873Z"
       }
     },
     "P00-T001": {
@@ -42262,26 +42262,26 @@
     },
     "P06-T024": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T024/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
-      "run_id": "20261223T233035.516233Z",
+      "evidence_path": "evidence/P06/P06-T024/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_fixture_acceptance",
-        "evidence_path": "evidence/P06/scenarios/P06-T024/manifest.json",
-        "run_id": "20261027T041452.419328Z"
+        "evidence_path": "evidence/P06/P06-T024/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
+        "run_id": "20261223T233035.516233Z"
       }
     },
     "P06-T025": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
-      "run_id": "20261223T233035.516233Z",
+      "evidence_path": "evidence/P06/P06-T025/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_fixture_acceptance",
-        "evidence_path": "evidence/P06/scenarios/P06-T025/manifest.json",
-        "run_id": "20261027T041452.419328Z"
+        "evidence_path": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
+        "run_id": "20261223T233035.516233Z"
       }
     },
     "P07-T005": {
@@ -42358,50 +42358,50 @@
     },
     "P07-T004": {
       "status": "passed",
-      "evidence_path": "evidence/P07/P07-T004/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (malformed unknown, real point lookup) in 5 browsers.",
-      "run_id": "20261224T000933.487991Z",
+      "evidence_path": "evidence/P07/P07-T004/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (malformed unknown, real point lookup) in 5 browsers.",
+      "run_id": "20261228T074158.589291Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_fixture_acceptance",
-        "evidence_path": "evidence/P07/scenarios/P07-T004/manifest.json",
-        "run_id": "20261027T042350.422997Z"
+        "evidence_path": "evidence/P07/P07-T004/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (malformed unknown, real point lookup) in 5 browsers.",
+        "run_id": "20261224T000933.487991Z"
       }
     },
     "P07-T027": {
       "status": "passed",
-      "evidence_path": "evidence/P07/P07-T027/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (search pages exact, map polygon clicks) in 5 browsers.",
-      "run_id": "20261224T000933.487991Z",
+      "evidence_path": "evidence/P07/P07-T027/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (search pages exact, map polygon clicks) in 5 browsers.",
+      "run_id": "20261228T074158.589291Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_fixture_acceptance",
-        "evidence_path": "evidence/P07/scenarios/P07-T027/manifest.json",
-        "run_id": "20261027T042350.422997Z"
+        "evidence_path": "evidence/P07/P07-T027/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (search pages exact, map polygon clicks) in 5 browsers.",
+        "run_id": "20261224T000933.487991Z"
       }
     },
     "P07-T028": {
       "status": "passed",
-      "evidence_path": "evidence/P07/P07-T028/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (late selection, changed release) in 5 browsers.",
-      "run_id": "20261224T000933.487991Z",
+      "evidence_path": "evidence/P07/P07-T028/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (late selection, changed release) in 5 browsers.",
+      "run_id": "20261228T074158.589291Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_fixture_acceptance",
-        "evidence_path": "evidence/P07/scenarios/P07-T028/manifest.json",
-        "run_id": "20261027T042350.422997Z"
+        "evidence_path": "evidence/P07/P07-T028/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (late selection, changed release) in 5 browsers.",
+        "run_id": "20261224T000933.487991Z"
       }
     },
     "P07-T029": {
       "status": "passed",
-      "evidence_path": "evidence/P07/P07-T029/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers.",
-      "run_id": "20261224T000933.487991Z",
+      "evidence_path": "evidence/P07/P07-T029/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers.",
+      "run_id": "20261228T074158.589291Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_fixture_acceptance",
-        "evidence_path": "evidence/P07/scenarios/P07-T029/manifest.json",
-        "run_id": "20261027T042350.422997Z"
+        "evidence_path": "evidence/P07/P07-T029/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers.",
+        "run_id": "20261224T000933.487991Z"
       }
     },
     "P07-T001": {
@@ -42616,14 +42616,14 @@
     },
     "P12-T026": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T026/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers; compatibility tests (location, permission revocation) in 5 browsers.",
-      "run_id": "20261223T233035.516233Z",
+      "evidence_path": "evidence/P12/P12-T026/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers; compatibility tests (location, permission revocation) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "browser_location_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T026/manifest.json",
-        "run_id": "20261027T055510.310598Z"
+        "evidence_path": "evidence/P12/P12-T026/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers; compatibility tests (location, permission revocation) in 5 browsers.",
+        "run_id": "20261223T233035.516233Z"
       }
     },
     "XC-T024": {
@@ -42634,38 +42634,38 @@
     },
     "P12-T001": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T001/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public map renders, coordinate precision, public view link restores, public view link rejects) in 5 browsers; assets tests (streets and dark render) in 5 browsers.",
-      "run_id": "20261224T013428.096867Z",
+      "evidence_path": "evidence/P12/P12-T001/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (public map renders, coordinate precision, public view link restores, public view link rejects) in 5 browsers; assets tests (streets and dark render) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "public_map_browser_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T001/manifest.json",
-        "run_id": "20261027T063754.630887Z"
+        "evidence_path": "evidence/P12/P12-T001/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public map renders, coordinate precision, public view link restores, public view link rejects) in 5 browsers; assets tests (streets and dark render) in 5 browsers.",
+        "run_id": "20261224T013428.096867Z"
       }
     },
     "P12-T005": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T005/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
-      "run_id": "20261224T013428.096867Z",
+      "evidence_path": "evidence/P12/P12-T005/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "public_map_browser_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T005/manifest.json",
-        "run_id": "20261027T063754.630887Z"
+        "evidence_path": "evidence/P12/P12-T005/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
+        "run_id": "20261224T013428.096867Z"
       }
     },
     "P12-T027": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T027/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
-      "run_id": "20261224T013428.096867Z",
+      "evidence_path": "evidence/P12/P12-T027/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "public_map_browser_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T027/manifest.json",
-        "run_id": "20261027T063754.630887Z"
+        "evidence_path": "evidence/P12/P12-T027/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers.",
+        "run_id": "20261224T013428.096867Z"
       }
     },
     "P08-T001": {
@@ -42772,74 +42772,74 @@
     },
     "P08-T009": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T009/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T009/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_saved_area_fixture_browser_acceptance",
-        "evidence_path": "evidence/P08/scenarios/P08-T009/manifest.json",
-        "run_id": "20261027T070949.741095Z"
+        "evidence_path": "evidence/P08/P08-T009/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T010": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T010/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T010/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_saved_area_fixture_browser_acceptance",
-        "evidence_path": "evidence/P08/scenarios/P08-T010/manifest.json",
-        "run_id": "20261027T070949.741095Z"
+        "evidence_path": "evidence/P08/P08-T010/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T037": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T037/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T037/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_saved_area_fixture_browser_acceptance",
-        "evidence_path": "evidence/P08/scenarios/P08-T037/manifest.json",
-        "run_id": "20261027T070949.741095Z"
+        "evidence_path": "evidence/P08/P08-T037/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T038": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T038/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T038/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_saved_area_fixture_browser_acceptance",
-        "evidence_path": "evidence/P08/scenarios/P08-T038/manifest.json",
-        "run_id": "20261027T070949.741095Z"
+        "evidence_path": "evidence/P08/P08-T038/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T039": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T039/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T039/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_saved_area_fixture_browser_acceptance",
-        "evidence_path": "evidence/P08/scenarios/P08-T039/manifest.json",
-        "run_id": "20261027T070949.741095Z"
+        "evidence_path": "evidence/P08/P08-T039/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T040": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T040/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T040/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_saved_area_fixture_browser_acceptance",
-        "evidence_path": "evidence/P08/scenarios/P08-T040/manifest.json",
-        "run_id": "20261027T070949.741095Z"
+        "evidence_path": "evidence/P08/P08-T040/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T020": {
@@ -42856,38 +42856,38 @@
     },
     "P09-T018": {
       "status": "passed",
-      "evidence_path": "evidence/P09/P09-T018/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
-      "run_id": "20261223T234417.111042Z",
+      "evidence_path": "evidence/P09/P09-T018/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261228T110128.064019Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_native_routing_fixture_browser_acceptance",
-        "evidence_path": "evidence/P09/scenarios/P09-T018/manifest.json",
-        "run_id": "20261027T072009.407883Z"
+        "evidence_path": "evidence/P09/P09-T018/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+        "run_id": "20261223T234417.111042Z"
       }
     },
     "P09-T021": {
       "status": "passed",
-      "evidence_path": "evidence/P09/P09-T021/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
-      "run_id": "20261223T234417.111042Z",
+      "evidence_path": "evidence/P09/P09-T021/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261228T110128.064019Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_native_routing_fixture_browser_acceptance",
-        "evidence_path": "evidence/P09/scenarios/P09-T021/manifest.json",
-        "run_id": "20261027T072009.407883Z"
+        "evidence_path": "evidence/P09/P09-T021/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+        "run_id": "20261223T234417.111042Z"
       }
     },
     "P09-T022": {
       "status": "passed",
-      "evidence_path": "evidence/P09/P09-T022/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
-      "run_id": "20261223T234417.111042Z",
+      "evidence_path": "evidence/P09/P09-T022/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261228T110128.064019Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_native_routing_fixture_browser_acceptance",
-        "evidence_path": "evidence/P09/scenarios/P09-T022/manifest.json",
-        "run_id": "20261027T072009.407883Z"
+        "evidence_path": "evidence/P09/P09-T022/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+        "run_id": "20261223T234417.111042Z"
       }
     },
     "P09-T006": {
@@ -42946,14 +42946,14 @@
     },
     "P12-T031": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T031/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
-      "run_id": "20261223T234417.111042Z",
+      "evidence_path": "evidence/P12/P12-T031/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+      "run_id": "20261228T110128.064019Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "native_and_rendered_data_dependent_capability_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T031/manifest.json",
-        "run_id": "20261027T072009.407883Z"
+        "evidence_path": "evidence/P12/P12-T031/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers.",
+        "run_id": "20261223T234417.111042Z"
       }
     },
     "P10-T006": {
@@ -43042,26 +43042,26 @@
     },
     "P12-T024": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T024/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
-      "run_id": "20261224T011946.547918Z",
+      "evidence_path": "evidence/P12/P12-T024/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
+      "run_id": "20261228T083243.166443Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T024/manifest.json",
-        "run_id": "20261027T075638.447683Z"
+        "evidence_path": "evidence/P12/P12-T024/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
+        "run_id": "20261224T011946.547918Z"
       }
     },
     "P12-T028": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T028/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
-      "run_id": "20261224T011946.547918Z",
+      "evidence_path": "evidence/P12/P12-T028/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
+      "run_id": "20261228T083243.166443Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "rendered_keyboard_and_graphics_recovery_fixture_acceptance",
-        "evidence_path": "evidence/P12/scenarios/P12-T028/manifest.json",
-        "run_id": "20261027T075638.447683Z"
+        "evidence_path": "evidence/P12/P12-T028/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers.",
+        "run_id": "20261224T011946.547918Z"
       }
     },
     "P10-T009": {
@@ -43102,62 +43102,62 @@
     },
     "P06-T016": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T016/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (missing) in 5 browsers.",
-      "run_id": "20261223T232603.601380Z",
+      "evidence_path": "evidence/P06/P06-T016/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (missing) in 5 browsers.",
+      "run_id": "20261228T083145.231689Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "native_archive_and_independent_map_client_fixture_acceptance",
-        "evidence_path": "evidence/P06/scenarios/P06-T016/manifest.json",
-        "run_id": "20261027T075945.870167Z"
+        "evidence_path": "evidence/P06/P06-T016/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (missing) in 5 browsers.",
+        "run_id": "20261223T232603.601380Z"
       }
     },
     "P11-T013": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T013/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
-      "run_id": "20261224T001943.576789Z",
+      "evidence_path": "evidence/P11/P11-T013/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "live_native_search_and_route_browser_fixture_acceptance",
-        "evidence_path": "evidence/P11/scenarios/P11-T013/manifest.json",
-        "run_id": "20261027T080939.466661Z"
+        "evidence_path": "evidence/P11/P11-T013/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+        "run_id": "20261224T001943.576789Z"
       }
     },
     "P11-T019": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T019/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
-      "run_id": "20261224T001943.576789Z",
+      "evidence_path": "evidence/P11/P11-T019/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "live_native_search_and_route_browser_fixture_acceptance",
-        "evidence_path": "evidence/P11/scenarios/P11-T019/manifest.json",
-        "run_id": "20261027T080939.466661Z"
+        "evidence_path": "evidence/P11/P11-T019/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+        "run_id": "20261224T001943.576789Z"
       }
     },
     "P11-T020": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T020/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
-      "run_id": "20261224T001943.576789Z",
+      "evidence_path": "evidence/P11/P11-T020/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "live_native_search_and_route_browser_fixture_acceptance",
-        "evidence_path": "evidence/P11/scenarios/P11-T020/manifest.json",
-        "run_id": "20261027T080939.466661Z"
+        "evidence_path": "evidence/P11/P11-T020/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers.",
+        "run_id": "20261224T001943.576789Z"
       }
     },
     "P11-T021": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T021/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking, reverse and category) in 5 browsers.",
-      "run_id": "20261224T001943.576789Z",
+      "evidence_path": "evidence/P11/P11-T021/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking, reverse and category) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "live_native_search_and_route_browser_fixture_acceptance",
-        "evidence_path": "evidence/P11/scenarios/P11-T021/manifest.json",
-        "run_id": "20261027T080939.466661Z"
+        "evidence_path": "evidence/P11/P11-T021/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking, reverse and category) in 5 browsers.",
+        "run_id": "20261224T001943.576789Z"
       }
     },
     "P10-T037": {
@@ -43294,26 +43294,26 @@
     },
     "P09-T005": {
       "status": "passed",
-      "evidence_path": "evidence/P09/P09-T005/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
-      "run_id": "20261224T000530.973325Z",
+      "evidence_path": "evidence/P09/P09-T005/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
+      "run_id": "20261228T110128.064019Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
-        "evidence_path": "evidence/P09/scenarios/P09-T005/manifest.json",
-        "run_id": "20261027T085940.551232Z"
+        "evidence_path": "evidence/P09/P09-T005/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
+        "run_id": "20261224T000530.973325Z"
       }
     },
     "P09-T019": {
       "status": "passed",
-      "evidence_path": "evidence/P09/P09-T019/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
-      "run_id": "20261224T000530.973325Z",
+      "evidence_path": "evidence/P09/P09-T019/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
+      "run_id": "20261228T110128.064019Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "native_profile_and_rendered_saved_alternative_fixture_acceptance",
-        "evidence_path": "evidence/P09/scenarios/P09-T019/manifest.json",
-        "run_id": "20261027T085940.551232Z"
+        "evidence_path": "evidence/P09/P09-T019/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers.",
+        "run_id": "20261224T000530.973325Z"
       }
     },
     "P06-T011": {
@@ -43324,14 +43324,14 @@
     },
     "P06-T015": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T015/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 5 browsers.",
-      "run_id": "20261223T232603.601380Z",
+      "evidence_path": "evidence/P06/P06-T015/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (streets and dark render) in 5 browsers.",
+      "run_id": "20261228T083145.231689Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "current_synthetic_public_assets_and_native_domain_fixture_procedure",
-        "evidence_path": "evidence/P06/scenarios/P06-T015/manifest.json",
-        "run_id": "20261027T094059.917013Z"
+        "evidence_path": "evidence/P06/P06-T015/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 5 browsers.",
+        "run_id": "20261223T232603.601380Z"
       }
     },
     "P06-T006": {
@@ -43360,38 +43360,38 @@
     },
     "P06-T022": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T022/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
-      "run_id": "20261224T013428.096867Z",
+      "evidence_path": "evidence/P06/P06-T022/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
-        "evidence_path": "evidence/P06/scenarios/P06-T022/manifest.json",
-        "run_id": "20261027T095344.086738Z"
+        "evidence_path": "evidence/P06/P06-T022/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
+        "run_id": "20261224T013428.096867Z"
       }
     },
     "P06-T023": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T023/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
-      "run_id": "20261224T013428.096867Z",
+      "evidence_path": "evidence/P06/P06-T023/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "five_profile_public_map_control_and_coordinate_fixture_procedure",
-        "evidence_path": "evidence/P06/scenarios/P06-T023/manifest.json",
-        "run_id": "20261027T095344.086738Z"
+        "evidence_path": "evidence/P06/P06-T023/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers.",
+        "run_id": "20261224T013428.096867Z"
       }
     },
     "P06-T030": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"expired workspace\" at / in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261223T235857.360732Z",
+      "evidence_path": "evidence/P06/P06-T030/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"expired workspace\" at / in 5 browsers.",
+      "run_id": "20261228T110611.375938Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "five_profile_public_tile_filter_style_and_release_response_ordering",
-        "evidence_path": "evidence/P06/scenarios/P06-T030/manifest.json",
-        "run_id": "20261027T100214.445900Z"
+        "evidence_path": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"expired workspace\" at / in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261223T235857.360732Z"
       }
     },
     "P09-T003": {
@@ -43462,14 +43462,14 @@
     },
     "P12-T008": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T008/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers.",
-      "run_id": "20261223T233035.516233Z",
+      "evidence_path": "evidence/P12/P12-T008/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "current_supported_browser_negative_imagery_navigation_procedure",
-        "evidence_path": "evidence/P12/scenarios/P12-T008/manifest.json",
-        "run_id": "20261027T114324.409807Z"
+        "evidence_path": "evidence/P12/P12-T008/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers.",
+        "run_id": "20261223T233035.516233Z"
       }
     },
     "P14-T001": {
@@ -43516,14 +43516,14 @@
     },
     "P08-T008": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T008/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (drawn hole, save reload and canonical, live approximate preview) in 5 browsers; studio tests (explicit canonical import, invalid CRS, native desktop vertex drag) in 5 browsers.",
-      "run_id": "20261224T010529.372118Z",
+      "evidence_path": "evidence/P08/P08-T008/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (drawn hole, save reload and canonical, live approximate preview) in 5 browsers; studio tests (explicit canonical import, invalid CRS, native desktop vertex drag) in 5 browsers.",
+      "run_id": "20261228T082001.214140Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "current_native_and_rendered_canonical_area_geometry_roundtrip",
-        "evidence_path": "evidence/P08/scenarios/P08-T008/manifest.json",
-        "run_id": "20261027T120404.383779Z"
+        "evidence_path": "evidence/P08/P08-T008/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: saved tests (drawn hole, save reload and canonical, live approximate preview) in 5 browsers; studio tests (explicit canonical import, invalid CRS, native desktop vertex drag) in 5 browsers.",
+        "run_id": "20261224T010529.372118Z"
       }
     },
     "P08-T034": {
@@ -43558,14 +43558,14 @@
     },
     "P11-T017": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T017/rebuilt-page/manifest.json",
-      "scope": "On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles.",
-      "run_id": "20261224T085412Z",
+      "evidence_path": "evidence/P11/P11-T017/map-experience-page/manifest.json",
+      "scope": "On the live site, reading only: a café chosen on the map has the same source id, type, name and place among the places the map shows, in its detail and in the bytes of the map tile, from the pinned source; the answer holds only the asked group and says how many there are in all. Five browser profiles.",
+      "run_id": "20261228T111249Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Current regional source-backed public POI browser/native procedure, five supported profiles",
-        "evidence_path": "evidence/P11/scenarios/P11-T017/manifest.json",
-        "run_id": "20261027T124809.358077Z"
+        "evidence_path": "evidence/P11/P11-T017/rebuilt-page/manifest.json",
+        "scope": "On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles.",
+        "run_id": "20261224T085412Z"
       }
     },
     "P02-T022": {
@@ -43576,14 +43576,14 @@
     },
     "P11-T026": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T026/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (each location failure) in 5 browsers.",
-      "run_id": "20261223T235958.863352Z",
+      "evidence_path": "evidence/P11/P11-T026/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (each location failure) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Five supported profile public manual-discovery fallback procedure",
-        "evidence_path": "evidence/P11/scenarios/P11-T026/manifest.json",
-        "run_id": "20261027T125326.045346Z"
+        "evidence_path": "evidence/P11/P11-T026/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (each location failure) in 5 browsers.",
+        "run_id": "20261223T235958.863352Z"
       }
     },
     "P06-T032": {
@@ -43810,38 +43810,38 @@
     },
     "P10-T016": {
       "status": "passed",
-      "evidence_path": "evidence/P10/P10-T016/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
-      "run_id": "20261224T010426.564440Z",
+      "evidence_path": "evidence/P10/P10-T016/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+      "run_id": "20261228T082804.370863Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Actual native/rendered road P10-T016 procedure over explicitly scoped fixture.",
-        "evidence_path": "evidence/P10/scenarios/P10-T016/manifest.json",
-        "run_id": "20261027T151236.987026Z"
+        "evidence_path": "evidence/P10/P10-T016/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+        "run_id": "20261224T010426.564440Z"
       }
     },
     "P10-T018": {
       "status": "passed",
-      "evidence_path": "evidence/P10/P10-T018/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
-      "run_id": "20261224T010426.564440Z",
+      "evidence_path": "evidence/P10/P10-T018/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+      "run_id": "20261228T082804.370863Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Actual native/rendered road P10-T018 procedure over explicitly scoped fixture.",
-        "evidence_path": "evidence/P10/scenarios/P10-T018/manifest.json",
-        "run_id": "20261027T151236.987026Z"
+        "evidence_path": "evidence/P10/P10-T018/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+        "run_id": "20261224T010426.564440Z"
       }
     },
     "P10-T024": {
       "status": "passed",
-      "evidence_path": "evidence/P10/P10-T024/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
-      "run_id": "20261224T010426.564440Z",
+      "evidence_path": "evidence/P10/P10-T024/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+      "run_id": "20261228T082804.370863Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Actual native/rendered road P10-T024 procedure over explicitly scoped fixture.",
-        "evidence_path": "evidence/P10/scenarios/P10-T024/manifest.json",
-        "run_id": "20261027T151236.987026Z"
+        "evidence_path": "evidence/P10/P10-T024/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers.",
+        "run_id": "20261224T010426.564440Z"
       }
     },
     "P11-T024": {
@@ -43966,38 +43966,38 @@
     },
     "P13-T003": {
       "status": "passed",
-      "evidence_path": "evidence/P13/P13-T003/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 1 browser.",
-      "run_id": "20261223T232603.601380Z",
+      "evidence_path": "evidence/P13/P13-T003/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (streets and dark render) in 1 browser.",
+      "run_id": "20261228T083145.231689Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Native semantic asset-reference rejection and independent rendered compatible-bundle procedure.",
-        "evidence_path": "evidence/P13/scenarios/P13-T003/manifest.json",
-        "run_id": "20261027T193219.363460Z"
+        "evidence_path": "evidence/P13/P13-T003/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 1 browser.",
+        "run_id": "20261223T232603.601380Z"
       }
     },
     "P13-T013": {
       "status": "passed",
-      "evidence_path": "evidence/P13/P13-T013/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T000031.446574Z",
+      "evidence_path": "evidence/P13/P13-T013/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers.",
+      "run_id": "20261228T110544.017925Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Versioned old-browser map asset retention and explicit expiry/reload procedure.",
-        "evidence_path": "evidence/P13/scenarios/P13-T013/manifest.json",
-        "run_id": "20261027T193305.531809Z"
+        "evidence_path": "evidence/P13/P13-T013/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T000031.446574Z"
       }
     },
     "XC-T014": {
       "status": "passed",
-      "evidence_path": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T000031.446574Z",
+      "evidence_path": "evidence/XC/XC-T014/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers.",
+      "run_id": "20261228T110544.017925Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Cross-service browser retained style/schema/glyph/sprite procedure.",
-        "evidence_path": "evidence/P15/scenarios/XC-T014/manifest.json",
-        "run_id": "20261027T193305.531809Z"
+        "evidence_path": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T000031.446574Z"
       }
     },
     "P08-T014": {
@@ -44014,14 +44014,14 @@
     },
     "XC-T028": {
       "status": "passed",
-      "evidence_path": "evidence/XC/XC-T028/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: studio tests (unadmitted extension) in 5 browsers.",
-      "run_id": "20261224T011822.182933Z",
+      "evidence_path": "evidence/XC/XC-T028/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): studio tests (unadmitted extension) in 5 browsers.",
+      "run_id": "20261228T082421.279039Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Isolated accepted synthetic core map and actual native editor with arbitrary unadmitted file mounted read-only;10 rendered root/subpath desktop/mobile-profile journeys.",
-        "evidence_path": "evidence/P15/scenarios/XC-T028/manifest.json",
-        "run_id": "20261027T222221.686233Z"
+        "evidence_path": "evidence/XC/XC-T028/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: studio tests (unadmitted extension) in 5 browsers.",
+        "run_id": "20261224T011822.182933Z"
       }
     },
     "P10-T015": {
@@ -44044,14 +44044,14 @@
     },
     "P08-T031": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T031/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: publication tests (reviewed area publication) in 5 browsers.",
-      "run_id": "20261224T013301.135131Z",
+      "evidence_path": "evidence/P08/P08-T031/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): publication tests (reviewed area publication) in 5 browsers.",
+      "run_id": "20261228T082635.522407Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Explicit complete area publication, separately published/private metadata resources, distinct publisher/MFA/current grants, anonymous one-connection public representation, withdrawal, ten root/subpath rendered cells and actual restart.",
-        "evidence_path": "evidence/P08/scenarios/P08-T031/manifest.json",
-        "run_id": "20261028T023400.679312Z"
+        "evidence_path": "evidence/P08/P08-T031/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: publication tests (reviewed area publication) in 5 browsers.",
+        "run_id": "20261224T013301.135131Z"
       }
     },
     "P09-T020": {
@@ -44074,26 +44074,26 @@
     },
     "P06-T026": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T026/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/rebuilt-page/manifest.json).",
-      "run_id": "20261224T021349.426265Z",
+      "evidence_path": "evidence/P06/P06-T026/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T004\" in 5 browsers. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/map-experience-page/manifest.json).",
+      "run_id": "20261228T062658.795493Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Declared pinned fixture/browser procedure: Safe view link restores public view without private payload",
-        "evidence_path": "evidence/P06/scenarios/P06-T026/manifest.json",
-        "run_id": "maps-public-fixture-review-20261028T061208"
+        "evidence_path": "evidence/P06/P06-T026/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/rebuilt-page/manifest.json).",
+        "run_id": "20261224T021349.426265Z"
       }
     },
     "P06-T019": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T019/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public view link restores, public view link rejects) in 5 browsers.",
-      "run_id": "20261223T233035.516233Z",
+      "evidence_path": "evidence/P06/P06-T019/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (public view link restores, public view link rejects) in 5 browsers.",
+      "run_id": "20261228T081102.295702Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Declared pinned fixture/browser procedure: malformed public filter and injection values receive safe refusals, with current fixed A/B authority and independent minimal client prerequisites",
-        "evidence_path": "evidence/P06/scenarios/P06-T019/manifest.json",
-        "run_id": "filter-review-20261029T113101.377879Z"
+        "evidence_path": "evidence/P06/P06-T019/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public view link restores, public view link rejects) in 5 browsers.",
+        "run_id": "20261223T233035.516233Z"
       }
     },
     "P13-T026": {
@@ -44104,14 +44104,14 @@
     },
     "P06-T021": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T021/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers.",
-      "run_id": "20261223T234243.801424Z",
+      "evidence_path": "evidence/P06/P06-T021/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+      "run_id": "20261228T073837.582128Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original feature-inspector procedure in declared self-authored native MVT/source fixture and supported five-profile desktop/emulated-browser scope at root/subpath, with separate actual native discovery, two fixed Go overlay actors and independent MapLibre prerequisite.",
-        "evidence_path": "evidence/P06/scenarios/P06-T021/manifest.json",
-        "run_id": "20261029T223722.133080Z"
+        "evidence_path": "evidence/P06/P06-T021/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+        "run_id": "20261223T234243.801424Z"
       }
     },
     "P13-T023": {
@@ -44128,14 +44128,14 @@
     },
     "P13-T015": {
       "status": "passed",
-      "evidence_path": "evidence/P13/P13-T015/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T000150.515650Z",
+      "evidence_path": "evidence/P13/P13-T015/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"search release skew\" in 1 browser.",
+      "run_id": "20261228T080942.526444Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Original P13-T015 in an owned synthetic Maps release registry and Chromium desktop. Two source timestamps, real Martin tile bytes and Nominatim/PostGIS search and POI, durable allowed and refused publication, unchanged last-good serving and rendered moved/deleted feature behavior.",
-        "evidence_path": "evidence/P13/P13-T015/manifest.json",
-        "run_id": "20261114T032627.026449Z"
+        "evidence_path": "evidence/P13/P13-T015/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T000150.515650Z"
       }
     },
     "P13-T014": {
@@ -44170,26 +44170,26 @@
     },
     "P15-T018": {
       "status": "passed",
-      "evidence_path": "evidence/P15/P15-T018/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T025821.776606Z",
+      "evidence_path": "evidence/P15/P15-T018/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser.",
+      "run_id": "20261228T110659.798086Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete declared local dependency-outage procedure through the actual compiled host and rendered Chromium workspace: routing native pool stopped, native search process terminated, then both unavailable, with actual failed listener/process observations and fresh real restart/probes. Typed503distinguished from no-route/no-match, exact tile/postal bytes and visible road/PINcontrols preserved; valid route HTTP fails during graph outage and rendered native directions succeed while search is stopped. All3recoveries and exact two-case browser inventory pass. No rated/deployed/source/Java/whole-unit/production admission.",
-        "evidence_path": "evidence/P15/scenarios/P15-T018/manifest.json",
-        "run_id": "20261030T040914.109098Z"
+        "evidence_path": "evidence/P15/P15-T018/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T025821.776606Z"
       }
     },
     "P15-T019": {
       "status": "passed",
-      "evidence_path": "evidence/P15/P15-T019/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T025821.776606Z",
+      "evidence_path": "evidence/P15/P15-T019/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser.",
+      "run_id": "20261228T110659.798086Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete declared local archive-object corruption and rollback procedure: separate current/prior physical PMTiles roots, actual current byte corruption, compiled startup refusal with unchanged publication, rehearsed compatible registry/config rollback to prior while corrupt bytes persist, native graph/tiles/search/postal and rendered directions recover. All55actual acknowledged area/metadata/grant/history/user-table hashes remain unchanged; no user snapshot restore or down migration. Tiny synthetic sets and trusted native principals, no external object-store/deployed/Java/source/production admission.",
-        "evidence_path": "evidence/P15/scenarios/P15-T019/manifest.json",
-        "run_id": "20261030T040914.109098Z"
+        "evidence_path": "evidence/P15/P15-T019/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T025821.776606Z"
       }
     },
     "XC-T009": {
@@ -44206,14 +44206,14 @@
     },
     "P11-T025": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T000150.515650Z",
+      "evidence_path": "evidence/P11/P11-T025/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"search release skew\" in 1 browser.",
+      "run_id": "20261228T080942.526444Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete declared local permitted search/tiles skew procedure on two actual separately imported/sealed/restored native Nominatim/PostGIS indexes: immutable S1 changed/deleted source bytes, T2 archive independently bound to exact S2source SHA, explicit86400secondskew review bound by manifest hash and actual adapter compatibility. Real rendered S1 detail request spans active publication switch and retains original source/index/geometry/endpoint; fresh S2 client explicitly refuses changed-index and absent deleted identities, and ordinary fresh S2 search selects exact new source coordinates. Native read models, retained graph/tile adapters, real release pool, pin headers/credential stripping and graceful peer cleanup pass;1exactChromiumcase/112credentialfreepublicrequests/14CIgates. Synthetic source review is honest; no source/India/privateJava/production admission.",
-        "evidence_path": "evidence/P11/P11-T025/manifest.json",
-        "run_id": "20261030T061912.386118Z"
+        "evidence_path": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T000150.515650Z"
       }
     },
     "P14-T002": {
@@ -44266,14 +44266,14 @@
     },
     "P12-T007": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T007/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser.",
-      "run_id": "20261223T234347.084332Z",
+      "evidence_path": "evidence/P12/P12-T007/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): terrain tests (elevation renders, known DEM pixels) in 1 browser.",
+      "run_id": "20261228T082949.968909Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original declared local procedure: Complete decoder/rendered seams, known elevations, voids and native-overzoom original fixture assertions. Existing actual-TIFF engineering pixels remain non-admission evidence; no source admission or bridge deck precision claimed. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
-        "evidence_path": "evidence/P12/scenarios/P12-T007/manifest.json",
-        "run_id": "20261101T062328.772647Z"
+        "evidence_path": "evidence/P12/P12-T007/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser.",
+        "run_id": "20261223T234347.084332Z"
       }
     },
     "P13-T008": {
@@ -44320,38 +44320,38 @@
     },
     "XC-T015": {
       "status": "passed",
-      "evidence_path": "evidence/XC/XC-T015/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (country membership) in 5 browsers.",
-      "run_id": "20261223T235958.863352Z",
+      "evidence_path": "evidence/XC/XC-T015/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (country membership) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original declared local procedure: Native geocoder/country versus product-footprint disagreement, actual full-geometry post-filter and rendered endpoint selection; source/confidence/missing fields explicit. No admitted actual India or multilingual corpus claim. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
-        "evidence_path": "evidence/P15/scenarios/XC-T015/manifest.json",
-        "run_id": "20261101T062328.772647Z"
+        "evidence_path": "evidence/XC/XC-T015/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (country membership) in 5 browsers.",
+        "run_id": "20261223T235958.863352Z"
       }
     },
     "P11-T010": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T010/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state) in 5 browsers.",
-      "run_id": "20261223T235958.863352Z",
+      "evidence_path": "evidence/P11/P11-T010/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (same-name state) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
-        "evidence_path": "evidence/P11/scenarios/P11-T010/manifest.json",
-        "run_id": "20261101T073038.306428Z"
+        "evidence_path": "evidence/P11/P11-T010/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state) in 5 browsers.",
+        "run_id": "20261223T235958.863352Z"
       }
     },
     "P15-T006": {
       "status": "passed",
-      "evidence_path": "evidence/P15/P15-T006/rebuilt-page/manifest.json",
+      "evidence_path": "evidence/P15/P15-T006/map-experience-page/manifest.json",
       "scope": "Injection, stored script, path traversal, compression and server-side request tests for every enabled input on the reviewed list; attachments and URL fetching stay off.",
-      "run_id": "20261224T071541Z-security",
+      "run_id": "20261228c-security",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
-        "evidence_path": "evidence/P15/scenarios/P15-T006/manifest.json",
-        "run_id": "20261101T073038.306428Z"
+        "evidence_path": "evidence/P15/P15-T006/rebuilt-page/manifest.json",
+        "scope": "Injection, stored script, path traversal, compression and server-side request tests for every enabled input on the reviewed list; attachments and URL fetching stay off.",
+        "run_id": "20261224T071541Z-security"
       }
     },
     "P15-T017": {
@@ -44380,38 +44380,38 @@
     },
     "P14-T016": {
       "status": "passed",
-      "evidence_path": "evidence/P14/P14-T016/rebuilt-page/manifest.json",
+      "evidence_path": "evidence/P14/P14-T016/map-experience-page/manifest.json",
       "scope": "Repeated style change, route choice, editor opening and closing, remounting and recovery from a lost graphics context, with counts of listeners, sources, layers, requests and memory, at both addresses.",
-      "run_id": "20261224T071541Z-session",
+      "run_id": "20261228-session",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original bounded local cache/browser procedure using owned synthetic/native fixtures; not Java integration, actual India/source admission, physical VRAM/eight-hour soak, rated deployment or production acceptance.",
-        "evidence_path": "evidence/P14/scenarios/P14-T016/manifest.json",
-        "run_id": "20261101T084429.018310Z"
+        "evidence_path": "evidence/P14/P14-T016/rebuilt-page/manifest.json",
+        "scope": "Repeated style change, route choice, editor opening and closing, remounting and recovery from a lost graphics context, with counts of listeners, sources, layers, requests and memory, at both addresses.",
+        "run_id": "20261224T071541Z-session"
       }
     },
     "P12-T025": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T025/rebuilt-page/manifest.json",
+      "evidence_path": "evidence/P12/P12-T025/map-experience-page/manifest.json",
       "scope": "Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles.",
-      "run_id": "20261224T071541Z-browser",
+      "run_id": "20261228-browser",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete effective browser emulation procedure under amendment16: high-DPR desktop, Android and iPhone/WebKit profiles; touch pan/pinch/draw/edit, route/draft preservation across orientation/layout/style, independent CSS-pixel coordinate oracles and readable controls. Chromium native protocol gestures and explicitly labelled WebKit legacy TouchEvent input without state injection. Physical hardware/OS-native iPhone gesture/performance remains separate.",
-        "evidence_path": "evidence/P12/scenarios/P12-T025/manifest.json",
-        "run_id": "20261101T094107.391428Z"
+        "evidence_path": "evidence/P12/P12-T025/rebuilt-page/manifest.json",
+        "scope": "Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles.",
+        "run_id": "20261224T071541Z-browser"
       }
     },
     "P14-T014": {
       "status": "passed",
-      "evidence_path": "evidence/P14/P14-T014/rebuilt-page/manifest.json",
+      "evidence_path": "evidence/P14/P14-T014/map-experience-page/manifest.json",
       "scope": "Cold and warm first views, long tasks and network time under the adopted slow profile (10/2 Mbps, 80 ms, four times slower processor), with the neighbour, route and edit journeys, at both addresses.",
-      "run_id": "20261224T071541Z-browser",
+      "run_id": "20261228-browser",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Complete original local browser measurement/comparison procedure with exact10/2Mbps80ms4xCPUprofile,16cold/warm samples per hosting path, long tasks, trace and neighbour/saved-route/editor journeys. Numerical target misses are explicitly retained; this pass is measurement completeness, not achievement of latency objectives or rated capacity.",
-        "evidence_path": "evidence/P14/scenarios/P14-T014/manifest.json",
-        "run_id": "20261101T094107.391428Z"
+        "evidence_path": "evidence/P14/P14-T014/rebuilt-page/manifest.json",
+        "scope": "Cold and warm first views, long tasks and network time under the adopted slow profile (10/2 Mbps, 80 ms, four times slower processor), with the neighbour, route and edit journeys, at both addresses.",
+        "run_id": "20261224T071541Z-browser"
       }
     },
     "P15-T014": {
@@ -44452,26 +44452,26 @@
     },
     "P06-T017": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T017/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
-      "run_id": "20261223T234347.084332Z",
+      "evidence_path": "evidence/P06/P06-T017/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+      "run_id": "20261228T082949.968909Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Original bounded local terrain/imagery capability procedure with actual user-approved DSM, pinned fixture/actors/independent client and desktop/Android root/subpath rendering.",
-        "evidence_path": "evidence/P06/scenarios/P06-T017/manifest.json",
-        "run_id": "20261102T130429.659603Z"
+        "evidence_path": "evidence/P06/P06-T017/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+        "run_id": "20261223T234347.084332Z"
       }
     },
     "P12-T006": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T006/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
-      "run_id": "20261223T234347.084332Z",
+      "evidence_path": "evidence/P12/P12-T006/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+      "run_id": "20261228T082949.968909Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Original missing/withheld-to-accepted terrain fixture procedure using the exact bounded user-approved actual DSM and original-TIFF pixel references.",
-        "evidence_path": "evidence/P12/scenarios/P12-T006/manifest.json",
-        "run_id": "20261102T130429.659603Z"
+        "evidence_path": "evidence/P12/P12-T006/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+        "run_id": "20261223T234347.084332Z"
       }
     },
     "P12-T032": {
@@ -44482,26 +44482,26 @@
     },
     "P11-T001": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T001/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state, country membership, PIN and coordinate) in 5 browsers.",
-      "run_id": "20261223T235958.863352Z",
+      "evidence_path": "evidence/P11/P11-T001/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (same-name state, country membership, PIN and coordinate) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
-        "evidence_path": "evidence/P11/scenarios/P11-T001/manifest.json",
-        "run_id": "20261102T144042.512580Z"
+        "evidence_path": "evidence/P11/P11-T001/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state, country membership, PIN and coordinate) in 5 browsers.",
+        "run_id": "20261223T235958.863352Z"
       }
     },
     "P11-T004": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T004/rebuilt-page/manifest.json",
-      "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state, submit suggestions) in 5 browsers.",
-      "run_id": "20261224T001943.576789Z",
+      "evidence_path": "evidence/P11/P11-T004/map-experience-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (same-name state, submit suggestions) in 5 browsers.",
+      "run_id": "20261228T052959.284801Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "P11-T001 and P11-T004 complete original bounded local actual-source procedures using separately approved exact OSM/search use and four reviewed functional cases. Compiled Go source/date/identity/coverage, real candidate import/failed-import isolation and rendered source selection at both paths. General India/relevance/source/production gates remain separate.",
-        "evidence_path": "evidence/P11/scenarios/P11-T004/manifest.json",
-        "run_id": "20261102T144042.512580Z"
+        "evidence_path": "evidence/P11/P11-T004/rebuilt-page/manifest.json",
+        "scope": "Browser steps of the original procedure on the rebuilt page: search tests (same-name state, submit suggestions) in 5 browsers.",
+        "run_id": "20261224T001943.576789Z"
       }
     },
     "P01-T013": {
@@ -44544,62 +44544,50 @@
     },
     "P06-T027": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T027/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021001.226358Z",
+      "evidence_path": "evidence/P06/P06-T027/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T027\" in 5 browsers.",
+      "run_id": "20261228T062837.072869Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
-        "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json",
-        "evidence": [
-          "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json"
-        ],
-        "run_id": "20261107T055015.762119Z",
-        "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+        "evidence_path": "evidence/P06/P06-T027/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021001.226358Z"
       }
     },
     "P06-T028": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T028/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021001.226358Z",
+      "evidence_path": "evidence/P06/P06-T028/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T027\" in 5 browsers.",
+      "run_id": "20261228T062837.072869Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
-        "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json",
-        "evidence": [
-          "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json"
-        ],
-        "run_id": "20261107T055015.762119Z",
-        "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+        "evidence_path": "evidence/P06/P06-T028/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021001.226358Z"
       }
     },
     "P06-T029": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T029/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021001.226358Z",
+      "evidence_path": "evidence/P06/P06-T029/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T027\" in 5 browsers.",
+      "run_id": "20261228T062837.072869Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
-        "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json",
-        "evidence": [
-          "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json"
-        ],
-        "run_id": "20261107T055015.762119Z",
-        "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+        "evidence_path": "evidence/P06/P06-T029/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021001.226358Z"
       }
     },
     "P06-T013": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T013/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P06-T018\"; \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021001.226358Z",
+      "evidence_path": "evidence/P06/P06-T013/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\"; \"original P06-T027\" in 5 browsers.",
+      "run_id": "20261228T062837.072869Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "original_acceptance_procedure",
-        "evidence_path": "evidence/P06/scenarios/P06-T013/manifest.json",
-        "completed_at_utc": "2026-11-13T04:48:43.635769+00:00"
+        "evidence_path": "evidence/P06/P06-T013/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P06-T018\"; \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021001.226358Z"
       }
     },
     "P15-T004": {
@@ -44622,26 +44610,26 @@
     },
     "P11-T011": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T011/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P11-T011\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261223T230251.033590Z",
+      "evidence_path": "evidence/P11/P11-T011/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P11-T011\" in 1 browser.",
+      "run_id": "20261228T063456.125362Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
-        "evidence_path": "evidence/P11/P11-T011/manifest.json",
-        "run_id": "20261115T024622.945865Z"
+        "evidence_path": "evidence/P11/P11-T011/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P11-T011\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261223T230251.033590Z"
       }
     },
     "XC-T001": {
       "status": "passed",
-      "evidence_path": "evidence/XC/XC-T001/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original XC-T001\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261223T230251.033590Z",
+      "evidence_path": "evidence/XC/XC-T001/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original XC-T001\" in 1 browser.",
+      "run_id": "20261228T063535.164086Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
-        "evidence_path": "evidence/P15/scenarios/XC-T001/manifest.json",
-        "run_id": "20261115T024622.945865Z"
+        "evidence_path": "evidence/XC/XC-T001/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original XC-T001\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261223T230251.033590Z"
       }
     },
     "P13-T012": {
@@ -44652,26 +44640,26 @@
     },
     "XC-T022": {
       "status": "passed",
-      "evidence_path": "evidence/XC/XC-T022/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original XC-T022\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T023246.744732Z",
+      "evidence_path": "evidence/XC/XC-T022/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original XC-T022\" in 1 browser.",
+      "run_id": "20261228T063601.607649Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
-        "evidence_path": "evidence/P15/scenarios/XC-T022/manifest.json",
-        "run_id": "20261115T145413.123974Z"
+        "evidence_path": "evidence/XC/XC-T022/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original XC-T022\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T023246.744732Z"
       }
     },
     "P10-T025": {
       "status": "passed",
-      "evidence_path": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P10-T025\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T001400.863795Z",
+      "evidence_path": "evidence/P10/P10-T025/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P10-T025\" in 1 browser.",
+      "run_id": "20261228T075038.684669Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
-        "evidence_path": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
-        "run_id": "20261117T062742.665302Z"
+        "evidence_path": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P10-T025\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T001400.863795Z"
       }
     },
     "P05-T001": {
@@ -44806,18 +44794,14 @@
     },
     "P05-T004": {
       "status": "passed",
-      "evidence_path": "evidence/P05/P05-T004/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P05-T011\"; \"original P05-T004\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T020638.170279Z",
+      "evidence_path": "evidence/P05/P05-T004/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T011\"; \"original P05-T004\" in 1 browser.",
+      "run_id": "20261228T063644.450889Z",
       "previous_state": {
         "status": "out_of_date",
-        "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
-        "evidence_path": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
-        "run_id": "20261117T062427.933888Z",
-        "previous_receipt": {
-          "path": "evidence/P05/scenarios/P05-T004/p05-xc-nine/manifest.json",
-          "run_id": "20261117T055411.846992Z"
-        }
+        "evidence_path": "evidence/P05/P05-T004/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P05-T011\"; \"original P05-T004\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T020638.170279Z"
       }
     },
     "P05-T011": {
@@ -44866,38 +44850,38 @@
     },
     "P05-T024": {
       "status": "passed",
-      "evidence_path": "evidence/P05/P05-T024/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P05-T024\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T025302.022655Z",
+      "evidence_path": "evidence/P05/P05-T024/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T024\" in 1 browser.",
+      "run_id": "20261228T064709.051772Z",
       "previous_state": {
         "status": "out_of_date",
-        "evidence_path": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
-        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "run_id": "20261117T133034.447049Z"
+        "evidence_path": "evidence/P05/P05-T024/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P05-T024\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T025302.022655Z"
       }
     },
     "P05-T029": {
       "status": "passed",
-      "evidence_path": "evidence/P05/P05-T029/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T024422.130226Z",
+      "evidence_path": "evidence/P05/P05-T029/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T029\" in 1 browser.",
+      "run_id": "20261228T065735.217747Z",
       "previous_state": {
         "status": "out_of_date",
-        "evidence_path": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
-        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "run_id": "20261117T133034.447049Z"
+        "evidence_path": "evidence/P05/P05-T029/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T024422.130226Z"
       }
     },
     "P08-T036": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T036/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T024422.130226Z",
+      "evidence_path": "evidence/P08/P08-T036/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T029\" in 1 browser.",
+      "run_id": "20261228T065735.217747Z",
       "previous_state": {
         "status": "out_of_date",
-        "evidence_path": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
-        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "run_id": "20261117T133034.447049Z"
+        "evidence_path": "evidence/P08/P08-T036/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T024422.130226Z"
       }
     },
     "P08-T026": {
@@ -44914,26 +44898,26 @@
     },
     "P08-T032": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T032/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P08-T032\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T025302.022655Z",
+      "evidence_path": "evidence/P08/P08-T032/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P08-T032\" in 1 browser.",
+      "run_id": "20261228T071327.654825Z",
       "previous_state": {
         "status": "out_of_date",
-        "evidence_path": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
-        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "run_id": "20261117T133034.447049Z"
+        "evidence_path": "evidence/P08/P08-T032/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P08-T032\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T025302.022655Z"
       }
     },
     "P08-T033": {
       "status": "passed",
-      "evidence_path": "evidence/P08/P08-T033/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P08-T033\" in 1 browser, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T025302.022655Z",
+      "evidence_path": "evidence/P08/P08-T033/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P08-T033\" in 1 browser.",
+      "run_id": "20261228T071327.654825Z",
       "previous_state": {
         "status": "out_of_date",
-        "evidence_path": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
-        "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-        "run_id": "20261117T133034.447049Z"
+        "evidence_path": "evidence/P08/P08-T033/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P08-T033\" in 1 browser, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T025302.022655Z"
       }
     },
     "P05-T030": {
@@ -45310,50 +45294,75 @@
     },
     "P12-T029": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T029/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers, run on claude/signed-in-checks-e662c9, the workflow and compatibility suites on this branch.",
-      "run_id": "20261224T063958.057160Z",
+      "evidence_path": "evidence/P12/P12-T029/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers.",
+      "run_id": "20261228T083243.166443Z",
       "previous_state": {
         "status": "out_of_date",
-        "evidence_path": "evidence/P12/P12-T029/manifest.json",
-        "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
-        "run_id": "20261222T072503.107836Z"
+        "evidence_path": "evidence/P12/P12-T029/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers, run on claude/signed-in-checks-e662c9, the workflow and compatibility suites on this branch.",
+        "run_id": "20261224T063958.057160Z"
       }
     },
     "P06-T018": {
       "status": "passed",
-      "evidence_path": "evidence/P06/P06-T018/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T001228.711873Z",
-      "previous_state": {}
+      "evidence_path": "evidence/P06/P06-T018/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\" in 5 browsers.",
+      "run_id": "20261228T112251.985544Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "evidence_path": "evidence/P06/P06-T018/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T001228.711873Z"
+      }
     },
     "P12-T004": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T004/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021349.426265Z",
-      "previous_state": {}
+      "evidence_path": "evidence/P12/P12-T004/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T004\" in 5 browsers.",
+      "run_id": "20261228T062658.795493Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "evidence_path": "evidence/P12/P12-T004/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021349.426265Z"
+      }
     },
     "P12-T003": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T003/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P12-T003\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021502.198313Z",
-      "previous_state": {}
+      "evidence_path": "evidence/P12/P12-T003/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T003\" in 5 browsers.",
+      "run_id": "20261228T062552.594288Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "evidence_path": "evidence/P12/P12-T003/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P12-T003\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021502.198313Z"
+      }
     },
     "P11-T007": {
       "status": "passed",
-      "evidence_path": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P11-T007\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021120.236008Z",
-      "previous_state": {}
+      "evidence_path": "evidence/P11/P11-T007/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P11-T007\" in 5 browsers.",
+      "run_id": "20261228T073046.380732Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "evidence_path": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P11-T007\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021120.236008Z"
+      }
     },
     "P12-T002": {
       "status": "passed",
-      "evidence_path": "evidence/P12/P12-T002/rebuilt-page/manifest.json",
-      "scope": "Original procedure on the rebuilt page: \"original P12-T002\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
-      "run_id": "20261224T021621.044700Z",
-      "previous_state": {}
+      "evidence_path": "evidence/P12/P12-T002/map-experience-page/manifest.json",
+      "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T002\" in 5 browsers.",
+      "run_id": "20261228T062912.323569Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "evidence_path": "evidence/P12/P12-T002/rebuilt-page/manifest.json",
+        "scope": "Original procedure on the rebuilt page: \"original P12-T002\" in 5 browsers, run on claude/signed-in-checks-e662c9.",
+        "run_id": "20261224T021621.044700Z"
+      }
     },
     "XC-T020": {
       "status": "passed",

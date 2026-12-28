@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "XC-T014",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "chromium-desktop",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "firefox-desktop",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "webkit-desktop",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "chromium-desktop",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "firefox-desktop",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "webkit-desktop",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T110515.608015Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "chromium-desktop",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "firefox-desktop",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "webkit-desktop",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "retains old map",
+      "served_at": "/maps-service/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "chromium-desktop",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "firefox-desktop",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "webkit-desktop",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T110544.017925Z"
+    },
+    {
+      "test": "expiry offers",
+      "served_at": "/maps-service/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T110544.017925Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T063710.284809Z",
+      "browser": "chromium-desktop",
+      "test": "retains old map and all services across switch",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    },
+    {
+      "run": "20261228T063736.410164Z",
+      "browser": "chromium-desktop",
+      "test": "retains old map and all services across switch",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T110515.608015Z": [],
+    "20261228T110544.017925Z": []
+  },
+  "earlier_receipt": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

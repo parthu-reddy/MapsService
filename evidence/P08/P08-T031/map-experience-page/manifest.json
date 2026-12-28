@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "P08-T031",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): publication tests (reviewed area publication) in 5 browsers.",
+  "command": [
+    "python3 scripts/arearevisions/probe.py --browser"
+  ],
+  "started_at_utc": "2026-12-28T08:25:46.080000+00:00",
+  "finished_at_utc": "2026-12-28T08:27:36.023941+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "e3d28639e973aa05bfa9b84059e45fe44e91a2bade0cc3e3365e777b28ba4a47",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "6a4c2c1a28d6d01d4181576fb5153faee845ba35f8cd9db7c71d40e35008c4d1",
+    "tests/e2e/areapublication/publication.spec.ts": "744a235b1d38834355419577efbb5a49dbe4c2942c2f429ec7b8cc84d328246d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P08/P08-T031/map-experience-page/browser-steps.json",
+      "sha256": "2bf196838cbe4be4a002db34b719ab0e182b29731865de713f2ffa50a4c5ee26"
+    },
+    {
+      "path": "evidence/P08/P08-T031/map-experience-page/runs/publication-20261228T082534.248242Z.json",
+      "sha256": "9a3f1fbb3dd64a80312f4edb4ee540a071e662f56846731cf980bb16c4a916c8"
+    },
+    {
+      "path": "evidence/P08/P08-T031/map-experience-page/runs/publication-20261228T082635.522407Z.json",
+      "sha256": "a7cd7af65d3293044b83dfe4fa8fe2f2758090ed1f4f3cbba49bca44df1d0a06"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

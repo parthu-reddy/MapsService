@@ -567,9 +567,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P05-T011\"; \"original P05-T004\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P05/P05-T004/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T011\"; \"original P05-T004\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P05/P05-T004/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P05/P05-T004/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -1786,9 +1786,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P05-T024\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P05/P05-T024/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T024\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P05/P05-T024/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P05/P05-T024/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2099,9 +2099,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P05/P05-T029/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T029\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P05/P05-T029/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P05/P05-T029/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2363,9 +2363,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T018\"; \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T013/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\"; \"original P06-T027\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T013/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T013/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2437,8 +2437,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P06/P06-T017/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P06/P06-T017/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2460,7 +2460,7 @@
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
       },
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T017/manifest.json"
+      "out_of_date_receipt": "evidence/P06/P06-T017/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P06-T018",
@@ -2529,8 +2529,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T018/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T018/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2552,7 +2552,7 @@
         "current_identity_gateway_flag": true,
         "reason": "Two protected actors and ACL-filtered private features through the actual product require the agreed identity/session adapter."
       },
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T018/manifest.json"
+      "out_of_date_receipt": "evidence/P06/P06-T018/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P06-T019",
@@ -2623,9 +2623,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P06/P06-T019/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P06/P06-T019/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T019/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2698,9 +2698,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T018\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T020/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T020/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T020/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2766,10 +2766,10 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P06/P06-T021/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P06/P06-T021/map-experience-page/manifest.json",
       "review": "evidence/P06/inspector-acceptance/20261029T223722.133080Z/reviews/P06-T021.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T021/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2836,9 +2836,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/rebuilt-page/manifest.json). The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T026/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T004\" in 5 browsers. The rest is proven by P06-T019, passed on this branch (evidence/P06/P06-T019/map-experience-page/manifest.json). Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T026/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T026/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -2898,8 +2898,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T027/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T027\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T027/map-experience-page/manifest.json",
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -2921,7 +2921,7 @@
       },
       "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
       "acceptance_scope": "Complete original P06-T027 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance.",
-      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P06-T027.json"
+      "out_of_date_receipt": "evidence/P06/P06-T027/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P06-T028",
@@ -2977,8 +2977,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T028/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T027\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T028/map-experience-page/manifest.json",
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -3000,7 +3000,7 @@
       },
       "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
       "acceptance_scope": "Complete original P06-T028 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance.",
-      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P06-T028.json"
+      "out_of_date_receipt": "evidence/P06/P06-T028/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P06-T029",
@@ -3058,8 +3058,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P06-T027\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P06/P06-T029/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T027\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P06/P06-T029/map-experience-page/manifest.json",
       "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -3081,7 +3081,7 @@
       },
       "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
       "acceptance_scope": "Complete original P06-T029 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance.",
-      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P06-T029.json"
+      "out_of_date_receipt": "evidence/P06/P06-T029/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P06-T033",
@@ -3695,9 +3695,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: publication tests (reviewed area publication) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P08/P08-T031/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T031/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): publication tests (reviewed area publication) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P08/P08-T031/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T031/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -3769,9 +3769,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P08-T032\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P08/P08-T032/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P08-T032\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P08/P08-T032/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T032/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -3843,9 +3843,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P08-T033\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P08/P08-T033/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P08-T033\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P08/P08-T033/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T033/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -3923,9 +3923,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P05-T029\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P08/P08-T036/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T029\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P08/P08-T036/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T036/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -4645,9 +4645,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P10-T025\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P10-T025\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P10/P10-T025/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P10/P10-T025/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -4865,8 +4865,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (same-name state, country membership, PIN and coordinate) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P11/P11-T001/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (same-name state, country membership, PIN and coordinate) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P11/P11-T001/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -4896,7 +4896,7 @@
       "verified_review": "evidence/acceptance/local-search-source/20261102T144042.512580Z/reviews/P11-T001.json",
       "verified_report": "evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json",
       "current_decision": "Complete original bounded local actual-source acceptance; separately approved exact source use and four reviewed functional cases. Global India/relevance/production admission stays separate.",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T001/manifest.json"
+      "out_of_date_receipt": "evidence/P11/P11-T001/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P11-T004",
@@ -4971,8 +4971,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (same-name state, submit suggestions) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P11/P11-T004/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (same-name state, submit suggestions) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P11/P11-T004/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5002,7 +5002,7 @@
       "verified_review": "evidence/acceptance/local-search-source/20261102T144042.512580Z/reviews/P11-T004.json",
       "verified_report": "evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json",
       "current_decision": "Complete original bounded local actual-source acceptance; separately approved exact source use and four reviewed functional cases. Global India/relevance/production admission stays separate.",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T004/manifest.json"
+      "out_of_date_receipt": "evidence/P11/P11-T004/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P11-T005",
@@ -5148,8 +5148,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P11-T007\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P11-T007\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P11/P11-T007/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5194,7 +5194,7 @@
         ],
         "original_closed": false
       },
-      "out_of_date_receipt": "execution/maps-priority/pr-5-followup/P11-T007.json"
+      "out_of_date_receipt": "evidence/P11/P11-T007/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P11-T008",
@@ -5397,8 +5397,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (same-name state) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P11/P11-T010/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (same-name state) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P11/P11-T010/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5407,7 +5407,7 @@
         "java_implementation_owner": "other_agent",
         "no_acceptance_promotion": true
       },
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T010/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -5478,11 +5478,11 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P11-T011\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P11/P11-T011/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P11-T011\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P11/P11-T011/map-experience-page/manifest.json",
       "verified_report": "evidence/P11/P11-T011/search-authz-matrix.json",
       "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
-      "out_of_date_receipt": "evidence/P11/P11-T011/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T011/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -5627,9 +5627,9 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
-      "verified_receipt": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/P11-T025/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"search release skew\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
+      "verified_receipt": "evidence/P11/P11-T025/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -5722,8 +5722,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T002\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P12/P12-T002/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T002\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P12/P12-T002/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5806,7 +5806,7 @@
         ],
         "original_closed": false
       },
-      "out_of_date_receipt": "evidence/P12/P12-T002/manifest.json"
+      "out_of_date_receipt": "evidence/P12/P12-T002/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P12-T003",
@@ -5893,8 +5893,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T003\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P12/P12-T003/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T003\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P12/P12-T003/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5916,7 +5916,7 @@
         "current_identity_gateway_flag": true,
         "reason": "Complete filters include protected custom borders/edit workflows and their ACL."
       },
-      "out_of_date_receipt": "evidence/P12/P12-T003/manifest.json"
+      "out_of_date_receipt": "evidence/P12/P12-T003/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P12-T004",
@@ -5989,8 +5989,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T004\" in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/P12/P12-T004/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T004\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/P12/P12-T004/map-experience-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -6039,7 +6039,7 @@
         ],
         "original_closed": false
       },
-      "out_of_date_receipt": "evidence/P12/P12-T004/manifest.json"
+      "out_of_date_receipt": "evidence/P12/P12-T004/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P12-T006",
@@ -6110,8 +6110,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P12/P12-T006/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P12/P12-T006/map-experience-page/manifest.json",
       "non_java_nine_20261102": {
         "status": "unfinished",
         "review": "evidence/acceptance/non-java-nine/20261102T072249.346252Z/original-nine-review.json",
@@ -6130,7 +6130,7 @@
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
       },
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T006/manifest.json"
+      "out_of_date_receipt": "evidence/P12/P12-T006/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P12-T007",
@@ -6189,10 +6189,10 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/P12/P12-T007/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): terrain tests (elevation renders, known DEM pixels) in 1 browser. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/P12/P12-T007/map-experience-page/manifest.json",
       "remaining_original_assertions": [],
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T007/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -6279,10 +6279,10 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
-      "verified_receipt": "evidence/P12/P12-T025/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28, at 31ab037a6. Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
+      "verified_receipt": "evidence/P12/P12-T025/map-experience-page/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T025/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -6369,8 +6369,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers, run on claude/signed-in-checks-e662c9, the workflow and compatibility suites on this branch. Some runs used the rebuilt page before the two branches were merged; it differs from this one in map/camera.ts, map/postal.ts, map/useCamera.ts, map/useMapInstance.ts, search/SearchLevel.tsx, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images. The workflow and compatibility suites use fixed test accounts and stored answers of the search and PIN services.",
-      "verified_receipt": "evidence/P12/P12-T029/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P12-T003\"; \"original P12-T004\"; \"original P06-T018\"; \"original P06-T027\"; \"original P12-T002\"; \"real Java sign-in saves and reloads\"; \"real native directions save exact\"; \"original P11-T007\"; \"original P07-T034\"; \"original P15-T004 browser refuses\"; \"real sign-in and sign-out hold\"; \"original P15-T016\"; \"cold warm viewports\"; \"long session\"; \"public selection filters\"; \"PIN boundary and corner filter\"; \"selected public tile\"; \"private saved path\"; \"denied and late private path\"; \"hostile oversized duplicate\"; \"saved area restoration\"; \"restored search missing\"; \"restored search changed\"; \"restored search malformed\"; \"repeated saved route selection\"; \"keyboard public selection\"; \"high DPR viewport\"; \"location stale\"; \"location future\"; \"location inaccurate\"; \"location invalid\"; \"location clear\"; \"permission revocation\"; \"real graphics context loss\"; \"unsupported graphics\"; \"reduced motion forced colours\"; \"slow network keeps\"; \"dropped and stalled requests\"; \"controls, status regions\"; \"text meets contrast\"; \"Devanagari and Kannada\" in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images. The workflow and compatibility suites use fixed test accounts and stored answers of the search and PIN services.",
+      "verified_receipt": "evidence/P12/P12-T029/map-experience-page/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -6385,7 +6385,7 @@
         "current_identity_gateway_flag": true,
         "reason": "Original steps explicitly require full editor workflows, private overlays and the same ACL assertions."
       },
-      "out_of_date_receipt": "evidence/P12/P12-T029/manifest.json"
+      "out_of_date_receipt": "evidence/P12/P12-T029/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "P12-T030",
@@ -6927,9 +6927,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"search release skew\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
-      "verified_receipt": "evidence/P13/P13-T015/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P13/P13-T015/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"search release skew\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
+      "verified_receipt": "evidence/P13/P13-T015/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P13/P13-T015/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -8483,9 +8483,9 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Cold and warm first views, long tasks and network time under the adopted slow profile (10/2 Mbps, 80 ms, four times slower processor), with the neighbour, route and edit journeys, at both addresses. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them. This pass is for the complete measurement, as the original was, not for reaching every target. Targets missed: cold view at /: 3.63 s against 3 s; cold view at /maps-service/: 3.64 s against 3 s.",
-      "verified_receipt": "evidence/P14/P14-T014/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28, at 31ab037a6. Cold and warm first views, long tasks and network time under the adopted slow profile (10/2 Mbps, 80 ms, four times slower processor), with the neighbour, route and edit journeys, at both addresses. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them. This pass is for the complete measurement, as the original was, not for reaching every target. Targets missed: cold view at /: 3.49 s against 3 s; cold view at /maps-service/: 3.50 s against 3 s.",
+      "verified_receipt": "evidence/P14/P14-T014/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P14/P14-T014/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -8561,9 +8561,9 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Repeated style change, route choice, editor opening and closing, remounting and recovery from a lost graphics context, with counts of listeners, sources, layers, requests and memory, at both addresses. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
-      "verified_receipt": "evidence/P14/P14-T016/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28, at 31ab037a6. Repeated style change, route choice, editor opening and closing, remounting and recovery from a lost graphics context, with counts of listeners, sources, layers, requests and memory, at both addresses. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
+      "verified_receipt": "evidence/P14/P14-T016/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P14/P14-T016/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -9726,9 +9726,9 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24, at 95f080af1. Injection, stored script, path traversal, compression and server-side request tests for every enabled input on the reviewed list; attachments and URL fetching stay off. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
-      "verified_receipt": "evidence/P15/P15-T006/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28, at 31ab037a6. Injection, stored script, path traversal, compression and server-side request tests for every enabled input on the reviewed list; attachments and URL fetching stay off. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The reviewer read every raw file of the runs; review.json lists each with its hash. The reports are kept in Git, the larger raw files on the Mac that ran them.",
+      "verified_receipt": "evidence/P15/P15-T006/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P15/P15-T006/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -10622,9 +10622,9 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/useCamera.ts, search/SearchLevel.tsx, search/text-search.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
-      "verified_receipt": "evidence/P15/P15-T018/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P15/scenarios/P15-T018/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
+      "verified_receipt": "evidence/P15/P15-T018/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P15/P15-T018/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -10703,9 +10703,9 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/useCamera.ts, search/SearchLevel.tsx, search/text-search.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
-      "verified_receipt": "evidence/P15/P15-T019/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"live MVT search and native directions\"; \"actual graph and search stops\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone.",
+      "verified_receipt": "evidence/P15/P15-T019/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P15/P15-T019/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -11914,11 +11914,11 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original XC-T001\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/XC/XC-T001/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original XC-T001\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/XC/XC-T001/map-experience-page/manifest.json",
       "verified_report": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
       "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
-      "out_of_date_receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "out_of_date_receipt": "evidence/XC/XC-T001/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -12601,10 +12601,10 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (country membership) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/XC/XC-T015/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (country membership) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/XC/XC-T015/map-experience-page/manifest.json",
       "remaining_original_assertions": [],
-      "out_of_date_receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
+      "out_of_date_receipt": "evidence/XC/XC-T015/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -12995,8 +12995,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"original XC-T022\" in 1 browser, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
-      "verified_receipt": "evidence/XC/XC-T022/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original XC-T022\" in 1 browser. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices. The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images.",
+      "verified_receipt": "evidence/XC/XC-T022/map-experience-page/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -13065,7 +13065,7 @@
       },
       "verified_report": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
       "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md",
-      "out_of_date_receipt": "evidence/P15/scenarios/XC-T022/manifest.json"
+      "out_of_date_receipt": "evidence/XC/XC-T022/rebuilt-page/manifest.json"
     },
     {
       "scenario_id": "XC-T026",
@@ -13263,9 +13263,9 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: studio tests (unadmitted extension) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
-      "verified_receipt": "evidence/XC/XC-T028/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P15/scenarios/XC-T028/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): studio tests (unadmitted extension) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+      "verified_receipt": "evidence/XC/XC-T028/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/XC/XC-T028/rebuilt-page/manifest.json",
       "blocked_by": null,
       "next_action": null
     },
@@ -13309,9 +13309,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T015/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T015/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T015/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T015/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (streets and dark render) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13353,9 +13353,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T016/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T016/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: assets tests (missing) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T016/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T016/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (missing) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13397,9 +13397,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T022/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T022/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T022/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T022/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13438,9 +13438,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T023/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T023/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T023/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T023/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (inspector preserves, coordinate precision, superseded resource, late tile) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13478,9 +13478,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T024/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T024/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T024/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T024/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13519,9 +13519,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T025/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T025/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13564,9 +13564,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P06/scenarios/P06-T030/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"expired workspace\" at / in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+      "verified_receipt": "evidence/P06/P06-T030/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"expired workspace\" at / in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13609,9 +13609,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P07/P07-T004/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P07/scenarios/P07-T004/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: postal tests (malformed unknown, real point lookup) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P07/P07-T004/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P07/P07-T004/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (malformed unknown, real point lookup) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13657,9 +13657,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P07/P07-T027/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P07/scenarios/P07-T027/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: postal tests (search pages exact, map polygon clicks) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P07/P07-T027/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P07/P07-T027/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (search pages exact, map polygon clicks) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13700,9 +13700,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P07/P07-T028/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P07/scenarios/P07-T028/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: postal tests (late selection, changed release) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P07/P07-T028/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P07/P07-T028/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (late selection, changed release) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13745,9 +13745,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P07/P07-T029/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P07/scenarios/P07-T029/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P07/P07-T029/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P07/P07-T029/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13791,9 +13791,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T008/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T008/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (drawn hole, save reload and canonical, live approximate preview) in 5 browsers; studio tests (explicit canonical import, invalid CRS, native desktop vertex drag) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T008/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T008/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (drawn hole, save reload and canonical, live approximate preview) in 5 browsers; studio tests (explicit canonical import, invalid CRS, native desktop vertex drag) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13836,9 +13836,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T009/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T009/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T009/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T009/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13879,9 +13879,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T010/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T010/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T010/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T010/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13924,9 +13924,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T037/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T037/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T037/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T037/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -13969,9 +13969,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T038/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T038/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T038/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T038/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14015,9 +14015,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T039/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T039/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T039/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T039/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14063,9 +14063,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P08/P08-T040/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P08/scenarios/P08-T040/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P08/P08-T040/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P08/P08-T040/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): saved tests (save reload and canonical, two editor pages, lost committed, keyboard-only, declared 551, live approximate, targeted saved, canonical saved transfer, lost uncommitted) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14105,9 +14105,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P09/P09-T005/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P09/scenarios/P09-T005/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P09/P09-T005/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P09/P09-T005/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (second alternative survives, native alternatives switch) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14149,9 +14149,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P09/P09-T018/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P09/scenarios/P09-T018/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P09/P09-T018/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P09/P09-T018/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14193,9 +14193,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P09/P09-T019/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P09/scenarios/P09-T019/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: directions tests (second alternative survives, native alternatives switch) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P09/P09-T019/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P09/P09-T019/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (second alternative survives, native alternatives switch) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14236,9 +14236,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P09/P09-T021/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P09/scenarios/P09-T021/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P09/P09-T021/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P09/P09-T021/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14281,9 +14281,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P09/P09-T022/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P09/scenarios/P09-T022/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P09/P09-T022/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P09/P09-T022/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14325,9 +14325,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P10/P10-T016/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P10/scenarios/P10-T016/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P10/P10-T016/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P10/P10-T016/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14367,9 +14367,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P10/P10-T018/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P10/scenarios/P10-T018/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P10/P10-T018/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P10/P10-T018/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14414,9 +14414,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P10/P10-T024/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P10/scenarios/P10-T024/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: roads tests (single closed physical edge, keyboard controls) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P10/P10-T024/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P10/P10-T024/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): roads tests (single closed physical edge, keyboard controls) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14459,9 +14459,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P11/P11-T013/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T013/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P11/P11-T013/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T013/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14502,9 +14502,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P11/P11-T017/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T017/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. On the live site, reading only: a café chosen on the map has the same source id, type, name and place in the bounded category search, in its detail and in the bytes of the map tile, from the pinned source; the category answer never calls itself complete. Five browser profiles. The live page has no source-detail button on a place picked from the map, because its map and its search are separate releases. The detail is the one the place card reads for the same id. One café in Bengaluru. Emulated phones, not physical devices. Earlier run 20261224T084817Z failed: the live site answered the category search with 504 after 3.3 s, the first such search after a start; the index it needs was not read into memory. Fixed in 3720d8883, not shipped Earlier run 20261224T085009Z failed: the test looked for .pbf tile addresses, the live site serves .mvt Earlier run 20261224T085130Z failed: the Android profile asked about the part of the map above its sheet, where there is no café; the test now opens the link so that this part is around the same point",
+      "verified_receipt": "evidence/P11/P11-T017/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T017/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. On the live site, reading only: a café chosen on the map has the same source id, type, name and place among the places the map shows, in its detail and in the bytes of the map tile, from the pinned source; the answer holds only the asked group and says how many there are in all. Five browser profiles. The live page has no source-detail button on a place picked from the map, because its map and its search are separate releases. The detail is the one the place card reads for the same id. One café in Bengaluru. Emulated phones, not physical devices. Earlier run 20261228T110930Z failed: The test chose a café from the whole answer, which covers a margin around the view; the page rightly lists only what is on the screen beside the panel.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14544,9 +14544,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P11/P11-T019/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T019/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P11/P11-T019/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T019/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14587,9 +14587,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P11/P11-T020/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T020/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P11/P11-T020/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T020/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14629,9 +14629,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P11/P11-T021/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T021/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking, reverse and category) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P11/P11-T021/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T021/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (submit suggestions, stale success failure, cancel reaches, PIN and coordinate, map reverse picking, reverse and category) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14674,9 +14674,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P11/P11-T026/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P11/scenarios/P11-T026/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: search tests (each location failure) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P11/P11-T026/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P11/P11-T026/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): search tests (each location failure) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14722,9 +14722,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T001/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T001/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: map tests (public map renders, coordinate precision, public view link restores, public view link rejects) in 5 browsers; assets tests (streets and dark render) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T001/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T001/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (public map renders, coordinate precision, public view link restores, public view link rejects) in 5 browsers; assets tests (streets and dark render) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14765,9 +14765,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T005/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T005/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T005/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T005/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14807,9 +14807,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T008/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T008/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T008/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T008/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14855,9 +14855,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T024/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T024/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T024/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T024/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14897,9 +14897,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T026/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T026/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers; compatibility tests (location, permission revocation) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T026/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T026/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers; compatibility tests (location, permission revocation) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14941,9 +14941,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T027/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T027/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T027/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T027/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): map tests (coordinate precision, public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -14986,9 +14986,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T028/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T028/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Browser steps of the original procedure on the rebuilt page: compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T028/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T028/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): compatibility tests (keyboard public, real graphics, unsupported graphics) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -15030,9 +15030,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P12/P12-T031/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P12/scenarios/P12-T031/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T031/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P12/P12-T031/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): directions tests (three intermediate, late success and failure, cancel aborts, strict input truck) in 5 browsers. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -15078,9 +15078,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P13/P13-T003/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P13/scenarios/P13-T003/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 1 browser. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P13/P13-T003/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P13/P13-T003/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): assets tests (streets and dark render) in 1 browser. The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
       "blocked_by": null,
       "next_action": null
     },
@@ -15124,9 +15124,9 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/P13/P13-T013/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P13/scenarios/P13-T013/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+      "verified_receipt": "evidence/P13/P13-T013/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/P13/P13-T013/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
       "blocked_by": null,
       "next_action": null
     },
@@ -15174,14 +15174,14 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
-      "out_of_date_receipt": "evidence/P15/scenarios/XC-T014/manifest.json",
-      "decision": "Passed again on the rebuilt page, 2026-12-24. Original procedure on the rebuilt page: \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers, run on claude/signed-in-checks-e662c9. The runs used the rebuilt page of the signed-in branch; it differs from this branch's in map/camera.ts, map/postal.ts, map/useCamera.ts, shell/Shell.tsx. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+      "verified_receipt": "evidence/XC/XC-T014/map-experience-page/manifest.json",
+      "out_of_date_receipt": "evidence/XC/XC-T014/rebuilt-page/manifest.json",
+      "decision": "Passed again on the page of 28 December 2026 (MapExperience, with its three fixes), 2026-12-28. Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"retains old map\" at /; \"expiry offers\" at /; \"retains old map\" at /maps-service/; \"expiry offers\" at /maps-service/ in 5 browsers. Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
       "blocked_by": null,
       "next_action": null
     }
   ],
-  "updated_at_utc": "2026-12-25T02:14:46.192187+00:00",
+  "updated_at_utc": "2026-12-28T11:24:52.246160+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

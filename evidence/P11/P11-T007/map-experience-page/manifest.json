@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "P11-T007",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P11-T007\" in 5 browsers.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T072931.730067Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T073000.713120Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T073024.739570Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T072857.488570Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T073046.380732Z, selection {\"grep\": \"original\\\\ P11\\\\-T007\\\\ retains\\\\ permitted\\\\ ambiguity\\\\ through\\\\ real\\\\ coordinate\\\\ reverse\\\\ and\\\\ map\\\\-click\\\\ inputs$\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}"
+  ],
+  "started_at_utc": "2026-12-28T07:28:58.463000+00:00",
+  "finished_at_utc": "2026-12-28T07:31:06.672479+00:00",
+  "inputs_sha256": {
+    "evidence/P11/P11-T007/map-experience-page/inputs/5611577228f2-boundaries.spec.ts.snapshot": "5611577228f250bda87b7a05d5e77d6ab33e15cecd4536f24fc208dbe73088b4"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/browser-steps.json",
+      "sha256": "bad8ccab31af59e879dd426f8e16f5eb47f3b0edfc4c6dc8f3a055a3c175215a"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T072931.730067Z-report.json",
+      "sha256": "f820b86b2fe0be3aacba24c0715866b66cd2cbe2669e7a763b446a7086297866"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T072931.730067Z-playwright.json",
+      "sha256": "79ad461e63cadd865a5368b5b920008b4f51e47e888079c1302d43247cacb009"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T073000.713120Z-report.json",
+      "sha256": "9fcc5c4a8f9c7bf222b5ca73e2b576a56bab275bbd23694909a2009bea84b069"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T073000.713120Z-playwright.json",
+      "sha256": "00dc774f7a0a9d3538e421389c36010a607f608b08226e9433d51708acc31bca"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T073024.739570Z-report.json",
+      "sha256": "dc480ba200ad3be644e78f227f099297b88883b123cd8ecf3f3b569c41e56fa5"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T073024.739570Z-playwright.json",
+      "sha256": "6e67915ecb4922f73f20b7b63bf19f686ace2beea0fdbae370854acc202dd8f2"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T072857.488570Z-report.json",
+      "sha256": "eb567293072a8bdeae1fe0019be04e54c9e60c0f8893bdb4751778d766d72340"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T072857.488570Z-playwright.json",
+      "sha256": "2e519ad748dce6720eabe185fd9e0a0e885f54179938e32fab681d1b93e26c35"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T073046.380732Z-report.json",
+      "sha256": "4b68152609580e66db2e22d15e3fb1907342f14a5b7a225414c67790f8dfc5e7"
+    },
+    {
+      "path": "evidence/P11/P11-T007/map-experience-page/runs/session-20261228T073046.380732Z-playwright.json",
+      "sha256": "f460b438b6527affb6f52c4cf84b0893038566ab2f48b07dfae286d348c0f167"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

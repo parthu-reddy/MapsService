@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "P15-T019",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "live MVT search and native directions",
+      "browser": "chromium-desktop",
+      "run": "20261228T110659.798086Z"
+    },
+    {
+      "test": "actual graph and search stops",
+      "browser": "chromium-desktop",
+      "run": "20261228T110659.798086Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T075254.875521Z",
+      "browser": "chromium-desktop",
+      "test": "actual graph and search stops preserve rendered map and PIN with probed recovery",
+      "error": "Error: expect(locator).toHaveText(expected) failed"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T110659.798086Z": []
+  },
+  "earlier_receipt": "evidence/P15/P15-T019/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}

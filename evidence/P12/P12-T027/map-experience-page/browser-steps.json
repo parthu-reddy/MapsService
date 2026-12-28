@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "P12-T027",
+  "verdict": "passed",
+  "commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": {
+    "map": {
+      "chromium-desktop": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "public view link rejects extreme values with safe usable fallback",
+        "public view link rejects filter_highway values with safe usable fallback",
+        "public view link rejects filter_sql values with safe usable fallback",
+        "public view link rejects filter_state values with safe usable fallback",
+        "public view link rejects hybrid values with safe usable fallback",
+        "public view link rejects oversize values with safe usable fallback",
+        "public view link rejects satellite values with safe usable fallback",
+        "public view link rejects script values with safe usable fallback",
+        "public view link restores allowed state and rejects forged role and private payload"
+      ],
+      "firefox-desktop": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "public view link rejects extreme values with safe usable fallback",
+        "public view link rejects filter_highway values with safe usable fallback",
+        "public view link rejects filter_sql values with safe usable fallback",
+        "public view link rejects filter_state values with safe usable fallback",
+        "public view link rejects hybrid values with safe usable fallback",
+        "public view link rejects oversize values with safe usable fallback",
+        "public view link rejects satellite values with safe usable fallback",
+        "public view link rejects script values with safe usable fallback",
+        "public view link restores allowed state and rejects forged role and private payload"
+      ],
+      "webkit-desktop": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "public view link rejects extreme values with safe usable fallback",
+        "public view link rejects filter_highway values with safe usable fallback",
+        "public view link rejects filter_sql values with safe usable fallback",
+        "public view link rejects filter_state values with safe usable fallback",
+        "public view link rejects hybrid values with safe usable fallback",
+        "public view link rejects oversize values with safe usable fallback",
+        "public view link rejects satellite values with safe usable fallback",
+        "public view link rejects script values with safe usable fallback",
+        "public view link restores allowed state and rejects forged role and private payload"
+      ],
+      "chromium-android-emulated": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "public view link rejects extreme values with safe usable fallback",
+        "public view link rejects filter_highway values with safe usable fallback",
+        "public view link rejects filter_sql values with safe usable fallback",
+        "public view link rejects filter_state values with safe usable fallback",
+        "public view link rejects hybrid values with safe usable fallback",
+        "public view link rejects oversize values with safe usable fallback",
+        "public view link rejects satellite values with safe usable fallback",
+        "public view link rejects script values with safe usable fallback",
+        "public view link restores allowed state and rejects forged role and private payload"
+      ],
+      "webkit-ios-emulated": [
+        "coordinate precision, rejection, picking, z0 and z22 overzoom, scale and compass",
+        "public view link rejects extreme values with safe usable fallback",
+        "public view link rejects filter_highway values with safe usable fallback",
+        "public view link rejects filter_sql values with safe usable fallback",
+        "public view link rejects filter_state values with safe usable fallback",
+        "public view link rejects hybrid values with safe usable fallback",
+        "public view link rejects oversize values with safe usable fallback",
+        "public view link rejects satellite values with safe usable fallback",
+        "public view link rejects script values with safe usable fallback",
+        "public view link restores allowed state and rejects forged role and private payload"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P12/P12-T027/rebuilt-page/manifest.json",
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

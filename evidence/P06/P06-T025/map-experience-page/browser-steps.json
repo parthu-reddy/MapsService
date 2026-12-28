@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "P06-T025",
+  "verdict": "passed",
+  "commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": {
+    "map": {
+      "chromium-desktop": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "firefox-desktop": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "webkit-desktop": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "chromium-android-emulated": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ],
+      "webkit-ios-emulated": [
+        "location denied leaves ordinary browsing usable",
+        "location has no request before action, shows fresh granted mock and prevents location sharing",
+        "location insecure leaves ordinary browsing usable",
+        "location silent leaves ordinary browsing usable",
+        "location timeout leaves ordinary browsing usable",
+        "location unavailable leaves ordinary browsing usable",
+        "location unsupported leaves ordinary browsing usable"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

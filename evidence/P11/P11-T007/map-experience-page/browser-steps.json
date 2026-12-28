@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "id": "P11-T007",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "original P11-T007",
+      "browser": "chromium-desktop",
+      "run": "20261228T072931.730067Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "firefox-desktop",
+      "run": "20261228T073000.713120Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "webkit-desktop",
+      "run": "20261228T073024.739570Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T072857.488570Z"
+    },
+    {
+      "test": "original P11-T007",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T073046.380732Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T072204.042784Z",
+      "browser": "chromium-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "Error: Actual clicked longitude lies on the exact shared edge"
+    },
+    {
+      "run": "20261228T072548.327783Z",
+      "browser": "chromium-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "run": "20261228T072243.218331Z",
+      "browser": "firefox-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "Error: Actual clicked longitude lies on the exact shared edge"
+    },
+    {
+      "run": "20261228T072621.544028Z",
+      "browser": "firefox-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "run": "20261228T072313.134488Z",
+      "browser": "webkit-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "Error: Actual clicked longitude lies on the exact shared edge"
+    },
+    {
+      "run": "20261228T072649.755885Z",
+      "browser": "webkit-desktop",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "run": "20261228T062202.282870Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "run": "20261228T071754.339816Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "run": "20261228T072515.100943Z",
+      "browser": "chromium-android-emulated",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "run": "20261228T072337.991135Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "Error: expect(received).toBeLessThan(expected)"
+    },
+    {
+      "run": "20261228T072715.803976Z",
+      "browser": "webkit-ios-emulated",
+      "test": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+      "error": "TimeoutError: page.waitForResponse: Timeout 6000ms exceeded while waiting for event \"response\""
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T072931.730067Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T073000.713120Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T073024.739570Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T072857.488570Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ],
+    "20261228T073046.380732Z": [
+      ".tools/local-identity/discovery/candidate/manifest.json",
+      ".tools/local-identity/discovery/discovery.json",
+      ".tools/local-identity/private/areas-config.json",
+      ".tools/local-identity/private/java-adapter.json",
+      ".tools/local-identity/private/routing-config.json",
+      ".tools/local-identity/private/terrain/config.json",
+      ".tools/local-identity/private/terrain/manifest.json",
+      ".tools/local-identity/private/terrain/raster.f32",
+      ".tools/local-identity/public-maps/snapshot/basemap.mbtiles",
+      ".tools/local-identity/public-maps/snapshot/manifest.json",
+      ".tools/local-identity/routing-fixture/inputs/analysis-dem.json",
+      ".tools/local-identity/routing-fixture/inputs/directions.json",
+      ".tools/local-identity/routing-graph/manifest.json",
+      "tests/e2e/maps-live/metadata-revocation.spec.ts"
+    ]
+  },
+  "earlier_receipt": "evidence/P11/P11-T007/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

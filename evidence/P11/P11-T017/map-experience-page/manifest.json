@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "P11-T017",
+  "status": "passed",
+  "scope": "On the live site, reading only: a café chosen on the map has the same source id, type, name and place among the places the map shows, in its detail and in the bytes of the map tile, from the pinned source; the answer holds only the asked group and says how many there are in all. Five browser profiles.",
+  "command": [
+    "node",
+    "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/node_modules/@playwright/test/cli.js",
+    "test",
+    "--config",
+    "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/staging.config.ts",
+    "--project",
+    "chromium-desktop",
+    "--project",
+    "firefox-desktop",
+    "--project",
+    "webkit-desktop",
+    "--project",
+    "chromium-android-emulated",
+    "--project",
+    "webkit-ios-emulated",
+    "--grep",
+    "one source object"
+  ],
+  "started_at_utc": "2026-12-28T11:12:49.373000+00:00",
+  "finished_at_utc": "2026-12-28T11:13:42.218610+00:00",
+  "inputs_sha256": {
+    "scripts/e2e/staging.py": "8cbbbe27a2e29f07bbb46a08f83757240caa2af073d8e9c019275c04f3a6c835",
+    "tests/e2e/package-lock.json": "cf0c29f2ddc47b52a2541b741ea45d3ba5671de09aa8048487cb1bf5330a1351",
+    "tests/e2e/package.json": "e56a1908dd58c397a57104f9ddc751a04badcd64941481d12e56e37c05d93adc",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "tests/e2e/staging.config.ts": "be9419cd9586f658cad39c99255e8e684e95ddefc7f870483de56510a9a8c025",
+    "tests/e2e/staging/place.spec.ts": "8a763d7af8b0321295fe3b11119b2534211c707a1c6d234ee65319a52ff2de9b",
+    "tests/e2e/staging/route.spec.ts": "25be7a90993d3bab09f62e3b7faf67eaa8986193e7f3637d9df26c25ddd51807"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T017/map-experience-page/report.json",
+      "sha256": "8784ebf01805bc78039cad50dd0e5fdea477696b7137a88a8038e556d925c0a0"
+    },
+    {
+      "path": "evidence/P11/P11-T017/map-experience-page/playwright.json",
+      "sha256": "8a7147afccdbdb3bfed6f598d95970cfcf97187b39ad1acdf8928b4391d724cc"
+    },
+    {
+      "path": "evidence/P11/P11-T017/map-experience-page/earlier/20261228T110930Z-report.json",
+      "sha256": "fcf8ac469a59e35a02b9643f86afae0e8ebea9343dc155d4c063d244e48d2ad1"
+    },
+    {
+      "path": "evidence/P11/P11-T017/map-experience-page/earlier/20261228T110930Z-playwright.json",
+      "sha256": "037a18220547e83d1fd5b14d87d6cfd45519724198eaf82ca00b1037b83c0d82"
+    },
+    {
+      "path": "evidence/P11/P11-T017/map-experience-page/tile-poi-detail-link.json",
+      "sha256": "06de0d8ea87f3566f38b33a1e6ad9f6f98df7eea4f9b6899f43beef6afe5528c"
+    }
+  ],
+  "limitations": [
+    "The live page has no source-detail button on a place picked from the map, because its map and its search are separate releases. The detail is the one the place card reads for the same id.",
+    "One café in Bengaluru. Emulated phones, not physical devices.",
+    "Earlier run 20261228T110930Z failed: The test chose a café from the whole answer, which covers a margin around the view; the page rightly lists only what is on the screen beside the panel."
+  ]
+}

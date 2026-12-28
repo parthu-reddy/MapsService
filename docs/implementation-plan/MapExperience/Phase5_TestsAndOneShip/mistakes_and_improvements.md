@@ -32,3 +32,10 @@ The local part, 27 December 2026. The ship, the live journeys and the iPhone che
 - **The plan named four restarts; there were five.** `valhalla` restarts whenever the national files change, even if only the type-ahead index did.
 - **`"$S:refs/..."` in zsh is not a branch name:** `:r` cut the end off the commit, so the first push failed, and the comment went out before the commit. Write `${S}:refs/...`, and stop after a failed push.
 - **`mv` into the app's own folder hung** without a message. The older plan copy is in `.tools/superseded` of the main checkout instead.
+
+## The rerun of 28 December 2026
+
+- **The design shipped with three faults that its own journeys had not found** (CP-170 to CP-172). The older suites found them within a day. Run the suites a design touches before its ship, not after.
+- **Two first explanations were wrong** and were taken back: a "race in the test tool" was a real fault in WebKit, and a "sign-in time limit" was the test's own open sessions. Measure before naming a cause.
+- **A check was called complete that was not.** P06-T020 needs a switch; without it the journey passes and leaves the comparison out. Only the recorder noticed. Try the recorders before saying that everything has passed.
+- **Editing a test file makes earlier runs unusable for a review,** even those of other tests. Make all edits first, then run what counts.

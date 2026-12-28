@@ -1,6 +1,6 @@
 - [x] Journeys 1 and 2, local: 1 as the four `homes-*` visits of `staging_main_checks.mjs`, 2 as `saved-home` of `scripts/e2e/review_stack.py`
 - [x] The recorded checks whose journey changed are listed: [out-of-date.md](out-of-date.md)
-- [ ] Rerun the ones the user wants
+- [x] Rerun the ones the user wants: all 84, 28 December. Three faults of the page were found and fixed on the way (CP-170 to CP-172)
 - [x] Suites touched by phases 1 to 4, one browser at a time. Not run: `maps_session.py` opens a public tunnel to this Mac; `identity.py` builds the page for another sign-in than the one it starts, and
   stops at the sign-in button; `private_projections.py`, broken before this work
 - [x] Full CI once, on `1a543a85e`: 19 of 20 stages, then `api-types` after its package was put into the worktree (`ci.py --group web`)

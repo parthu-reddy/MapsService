@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P06-T030",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"expired workspace\" at / in 5 browsers.",
+  "command": [
+    "python3 scripts/releasepool/browser.py  # 20261228T110611.375938Z, selection {\"base\": \"/\", \"grep\": \"expired workspace\", \"kind\": \"selective\", \"projects\": [\"chromium-desktop\", \"firefox-desktop\", \"webkit-desktop\", \"chromium-android-emulated\", \"webkit-ios-emulated\"], \"workspace\": true}"
+  ],
+  "started_at_utc": "2026-12-28T11:06:16.737000+00:00",
+  "finished_at_utc": "2026-12-28T11:06:59.500278+00:00",
+  "inputs_sha256": {
+    "evidence/P06/P06-T030/map-experience-page/inputs/8156ab2c02b8-workspace.spec.ts.snapshot": "8156ab2c02b856f354c869fa921c895ace641c645387f47a2f31b4f71d490f67"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T030/map-experience-page/browser-steps.json",
+      "sha256": "18f10320434f53e5427d1c0dd20b94a2d0e1a496705664c7dd75f3c61dc256f3"
+    },
+    {
+      "path": "evidence/P06/P06-T030/map-experience-page/runs/pool-20261228T110611.375938Z-report.json",
+      "sha256": "a6c97105cc1b3d4e4b6943012f655a89c8b8ef67ca3d389b1cd55a56e3d0e969"
+    },
+    {
+      "path": "evidence/P06/P06-T030/map-experience-page/runs/pool-20261228T110611.375938Z-playwright.json",
+      "sha256": "b233658d27e36c363fa4de7aae849f9bc7d104f0aec4dc5b929cd32e0fc76284"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

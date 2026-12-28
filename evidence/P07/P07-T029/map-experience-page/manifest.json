@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P07-T029",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): postal tests (keyboard controls, malformed unknown, canonical selection survives) in 5 browsers.",
+  "command": [
+    "python3 scripts/postalexplorer/probe.py"
+  ],
+  "started_at_utc": "2026-12-28T07:42:09.243000+00:00",
+  "finished_at_utc": "2026-12-28T07:44:28.853455+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "e3d28639e973aa05bfa9b84059e45fe44e91a2bade0cc3e3365e777b28ba4a47",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "6a4c2c1a28d6d01d4181576fb5153faee845ba35f8cd9db7c71d40e35008c4d1",
+    "tests/e2e/postalexplorer/explorer.spec.ts": "4f63be66b275550c4af59a4643b6d11492f00e47ca85cc2c9d13aef28f95c533"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P07/P07-T029/map-experience-page/browser-steps.json",
+      "sha256": "828f4f74dba82b00f0a3513ff8c2176990b294fd0dae02bed07a03593f19f2a4"
+    },
+    {
+      "path": "evidence/P07/P07-T029/map-experience-page/runs/postal-20261228T074158.589291Z.json",
+      "sha256": "2db0829402ad3d93077cd4b179747afb4ecf25adedecf882c32bac2f2088ad32"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

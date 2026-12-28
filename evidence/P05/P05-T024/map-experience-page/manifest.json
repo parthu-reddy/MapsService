@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P05-T024",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P05-T024\" in 1 browser.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T064709.051772Z, selection {\"grep\": \"original P05-T024\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-28T06:47:10.180000+00:00",
+  "finished_at_utc": "2026-12-28T06:47:34.929793+00:00",
+  "inputs_sha256": {
+    "evidence/P05/P05-T024/map-experience-page/inputs/97b0b1e77acd-p05-authorization.spec.ts.snapshot": "97b0b1e77acdbdee0f800730ea358c347df8ac65a69b5df171052be4ea1bb559"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P05/P05-T024/map-experience-page/browser-steps.json",
+      "sha256": "8631f200745bad81a4e73a9beeded473697c301e89c01bd3880b4e1291570678"
+    },
+    {
+      "path": "evidence/P05/P05-T024/map-experience-page/runs/session-20261228T064709.051772Z-report.json",
+      "sha256": "84473233b729805d57202de4a874b82a4cbf68cd86799616cf653b6759496a0b"
+    },
+    {
+      "path": "evidence/P05/P05-T024/map-experience-page/runs/session-20261228T064709.051772Z-playwright.json",
+      "sha256": "6eb120e1cbde93a837ca5dfd0dc168b29d003ab8287e4982b4928009d503c5cb"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

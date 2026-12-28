@@ -1,0 +1,253 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original\\ P12\\-T002\\ selection\\ persists\\ across\\ style\\ changes\\ and\\ reload$"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 420000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "ignoreHTTPSErrors": true,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsService.nosync/.claude/worktrees/map-experience-f71c53/evidence/integration/java-identity/browser/20261228T071935.697367Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "selection.spec.ts",
+      "file": "selection.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "original P12-T002 selection persists across style changes and reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 260000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 100433,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T07:19:36.945Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "selection-style-roundtrip-observations",
+                      "contentType": "application/json",
+                      "body": "ewogICJzY2VuYXJpbyI6ICJQMTItVDAwMiIsCiAgInN0YWdlIjogImNvbXBsZXRlIiwKICAic3RlcHMiOiBbCiAgICB7CiAgICAgICJ2YXJpYW50IjogInBpbiIsCiAgICAgICJjb2RlIjogIjEyMzQ1NiIsCiAgICAgICJyZWxlYXNlIjogIjE5NWJhODUzLWEzYWYtNWYzMS05MzIyLThjYjZiNjQxYzIxZCIsCiAgICAgICJib3VuZGFyeSI6ICIxOTViYTg1My1hM2FmLTVmMzEtOTMyMi04Y2I2YjY0MWMyMWQiLAogICAgICAicmVsb2FkX3N0YXR1cyI6IDIwMAogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAicG9pIiwKICAgICAgImlkIjogIm9zbTpub2RlOjEwMSIsCiAgICAgICJyZWxlYXNlIjogIjJiYmE3NzFlLTQ1YmMtNWViMy04NjU1LTg5ODUxY2JkY2ZkNSIsCiAgICAgICJpbmRleCI6ICJzaGEyNTY6MjQwYjFjYWY3MThhYTJmMzBkMjgzZTJkMmM1Mzk1YmMwNDNkZGU3YTM3NGVlNGRkMGM5YjgyMWYwNWI4YzE5OCIsCiAgICAgICJyZWxvYWRfc3RhdHVzIjogMjAwCiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJjdXN0b21fYXJlYSIsCiAgICAgICJpZCI6ICJhNzk2Y2Y3Zi1mYTVhLThiOWYtOGQ3OS1hYTA5NDU3NjViYTIiLAogICAgICAicmV2aXNpb24iOiAxLAogICAgICAicmVsb2FkX3N0YXR1cyI6IDIwMCwKICAgICAgInVuZ3JhbnRlZF9zdGF0dXMiOiA0MDQKICAgIH0sCiAgICB7CiAgICAgICJ2YXJpYW50IjogInJvYWRfbWV0YWRhdGEiLAogICAgICAiaWQiOiAiNzFjOWVmYmItYzUwOC04ZmZlLWE4OTgtYWM4MzIyOWE3YTg1IiwKICAgICAgInJldmlzaW9uIjogMSwKICAgICAgImdyYXBoIjogInNoYTI1NjoyZTYxY2I2YTZkYzFkYWU2YTU5M2NiMjQ2NTlhNjVlMmUwNDQ4OTRlMjk0OTgwOTU4NWQ1NTcyOTNjNzBkNTE4IiwKICAgICAgIm1ldGFkYXRhX2lkIjogIjE4YTY3YTY4LTA1MjctODZjNi1hNzQ2LTZjNGJjYWNlY2I4YSIsCiAgICAgICJyZWxvYWRfc3RhdHVzIjogMjAwLAogICAgICAidW5ncmFudGVkX3N0YXR1cyI6IDQwNCwKICAgICAgIm1ldGFkYXRhX2RlbmlhbCI6IDQwNCwKICAgICAgImNsZWFyZWRfcGl4ZWxzIjogMAogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAic2F2ZWRfcm91dGUiLAogICAgICAiaWQiOiAiMTMxY2Q3NGYtMmI0ZS04NjQzLWFjNjktMzg0ODkxYmNjYWVmIiwKICAgICAgInJldmlzaW9uIjogMiwKICAgICAgInBhdGhfc2hhMjU2IjogIjVmYzUyMTI2MGZmOWU1YzA0NzI3ZGI4NTFhYmQyNDQ4N2Y4ZGEyNGZkZmMxNGRhNjc4MmE3MjJkMzAzYjg1NjEiLAogICAgICAicmVsb2FkX3N0YXR1cyI6IDIwMCwKICAgICAgInVuZ3JhbnRlZF9zdGF0dXMiOiA0MDQsCiAgICAgICJyZWNhbGN1bGF0aW9ucyI6IDAsCiAgICAgICJjbGVhcmVkX3BpeGVscyI6IDAKICAgIH0sCiAgICB7CiAgICAgICJzdGFnZSI6ICJyZXNvdXJjZV9hY2N1bXVsYXRpb24iLAogICAgICAiYmFzZWxpbmUiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgImxheWVycyI6IDIyLAogICAgICAgICJsaXN0ZW5lcnMiOiA1MwogICAgICB9LAogICAgICAiY3ljbGVzIjogWwogICAgICAgIHsKICAgICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgICAibGF5ZXJzIjogMjIsCiAgICAgICAgICAibGlzdGVuZXJzIjogNTMKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgICAibGF5ZXJzIjogMjIsCiAgICAgICAgICAibGlzdGVuZXJzIjogNTMKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgICAibGF5ZXJzIjogMjIsCiAgICAgICAgICAibGlzdGVuZXJzIjogNTMKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJkb20iOiB7CiAgICAgICAgIndvcmtlcnMiOiAxLAogICAgICAgICJrZXlkb3duIjogMSwKICAgICAgICAiYmxvYlVSTHMiOiAwLAogICAgICAgICJ3ZWJnbCI6IDEsCiAgICAgICAgImNhbnZhc2VzIjogMSwKICAgICAgICAiZ3B1IjogewogICAgICAgICAgIkJ1ZmZlciI6IDM1LAogICAgICAgICAgIlRleHR1cmUiOiAyNCwKICAgICAgICAgICJQcm9ncmFtIjogNAogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgIHsKICAgICAgInN0YWdlIjogInRlcnJhaW5fY3JlZGVudGlhbHMiLAogICAgICAicmVxdWVzdHMiOiA5MSwKICAgICAgIm5ldmVyX3N0YXJ0ZWQiOiAwCiAgICB9CiAgXSwKICAibWVhc3VyZW1lbnRzIjogWwogICAgewogICAgICAidmFyaWFudCI6ICJwaW4iLAogICAgICAidHJhbnNpdGlvbiI6ICJzdHJlZXRzIiwKICAgICAgInJlc291cmNlcyI6IHsKICAgICAgICAicm9sZSI6ICJ3b3Jrc3BhY2UiLAogICAgICAgICJzb3VyY2VzIjogNiwKICAgICAgICAibGF5ZXJzIjogMjAsCiAgICAgICAgImxpc3RlbmVycyI6IDU2CiAgICAgIH0KICAgIH0sCiAgICB7CiAgICAgICJ2YXJpYW50IjogInBpbiIsCiAgICAgICJ0cmFuc2l0aW9uIjogImRhcmsiLAogICAgICAicmVzb3VyY2VzIjogewogICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgInNvdXJjZXMiOiA0LAogICAgICAgICJsYXllcnMiOiAxNywKICAgICAgICAibGlzdGVuZXJzIjogNTYKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAicGluIiwKICAgICAgInRyYW5zaXRpb24iOiAidGVycmFpbiIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgImxheWVycyI6IDIwLAogICAgICAgICJsaXN0ZW5lcnMiOiA1NgogICAgICB9LAogICAgICAidGlsZV9yZXNwb25zZXMiOiAxNwogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAicGluIiwKICAgICAgInRyYW5zaXRpb24iOiAicmVsb2FkIiwKICAgICAgInJlc291cmNlcyI6IHsKICAgICAgICAicm9sZSI6ICJ3b3Jrc3BhY2UiLAogICAgICAgICJzb3VyY2VzIjogNiwKICAgICAgICAibGF5ZXJzIjogMjAsCiAgICAgICAgImxpc3RlbmVycyI6IDUwCiAgICAgIH0KICAgIH0sCiAgICB7CiAgICAgICJ2YXJpYW50IjogInBvaSIsCiAgICAgICJ0cmFuc2l0aW9uIjogInN0cmVldHMiLAogICAgICAicmVzb3VyY2VzIjogewogICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgInNvdXJjZXMiOiA1LAogICAgICAgICJsYXllcnMiOiAxOSwKICAgICAgICAibGlzdGVuZXJzIjogNDcKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAicG9pIiwKICAgICAgInRyYW5zaXRpb24iOiAiZGFyayIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDQsCiAgICAgICAgImxheWVycyI6IDE3LAogICAgICAgICJsaXN0ZW5lcnMiOiA0NwogICAgICB9CiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJwb2kiLAogICAgICAidHJhbnNpdGlvbiI6ICJ0ZXJyYWluIiwKICAgICAgInJlc291cmNlcyI6IHsKICAgICAgICAicm9sZSI6ICJ3b3Jrc3BhY2UiLAogICAgICAgICJzb3VyY2VzIjogNiwKICAgICAgICAibGF5ZXJzIjogMTksCiAgICAgICAgImxpc3RlbmVycyI6IDQ3CiAgICAgIH0sCiAgICAgICJ0aWxlX3Jlc3BvbnNlcyI6IDYKICAgIH0sCiAgICB7CiAgICAgICJ2YXJpYW50IjogInBvaSIsCiAgICAgICJ0cmFuc2l0aW9uIjogInJlbG9hZCIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDUsCiAgICAgICAgImxheWVycyI6IDE5LAogICAgICAgICJsaXN0ZW5lcnMiOiA0NwogICAgICB9CiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJjdXN0b21fYXJlYSIsCiAgICAgICJ0cmFuc2l0aW9uIjogInN0cmVldHMiLAogICAgICAicmVzb3VyY2VzIjogewogICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgInNvdXJjZXMiOiA3LAogICAgICAgICJsYXllcnMiOiAyMiwKICAgICAgICAibGlzdGVuZXJzIjogNTMKICAgICAgfSwKICAgICAgIm92ZXJsYXlfcGl4ZWxzIjogMTg4NAogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAiY3VzdG9tX2FyZWEiLAogICAgICAidHJhbnNpdGlvbiI6ICJkYXJrIiwKICAgICAgInJlc291cmNlcyI6IHsKICAgICAgICAicm9sZSI6ICJ3b3Jrc3BhY2UiLAogICAgICAgICJzb3VyY2VzIjogNCwKICAgICAgICAibGF5ZXJzIjogMTcsCiAgICAgICAgImxpc3RlbmVycyI6IDUzCiAgICAgIH0sCiAgICAgICJvdmVybGF5X3BpeGVscyI6IDE4ODQKICAgIH0sCiAgICB7CiAgICAgICJ2YXJpYW50IjogImN1c3RvbV9hcmVhIiwKICAgICAgInRyYW5zaXRpb24iOiAidGVycmFpbiIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDgsCiAgICAgICAgImxheWVycyI6IDIyLAogICAgICAgICJsaXN0ZW5lcnMiOiA1MwogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAxMTM5LAogICAgICAidGlsZV9yZXNwb25zZXMiOiA2CiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJjdXN0b21fYXJlYSIsCiAgICAgICJ0cmFuc2l0aW9uIjogInJlbG9hZCIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgImxheWVycyI6IDIyLAogICAgICAgICJsaXN0ZW5lcnMiOiA1MwogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAxODg0CiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJyb2FkX21ldGFkYXRhIiwKICAgICAgInRyYW5zaXRpb24iOiAic3RyZWV0cyIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDgsCiAgICAgICAgImxheWVycyI6IDIzLAogICAgICAgICJsaXN0ZW5lcnMiOiA1NgogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAxMzkyCiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJyb2FkX21ldGFkYXRhIiwKICAgICAgInRyYW5zaXRpb24iOiAiZGFyayIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDUsCiAgICAgICAgImxheWVycyI6IDE4LAogICAgICAgICJsaXN0ZW5lcnMiOiA1NgogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAxMzkyCiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJyb2FkX21ldGFkYXRhIiwKICAgICAgInRyYW5zaXRpb24iOiAidGVycmFpbiIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDksCiAgICAgICAgImxheWVycyI6IDIzLAogICAgICAgICJsaXN0ZW5lcnMiOiA1NgogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiA5MjQsCiAgICAgICJ0aWxlX3Jlc3BvbnNlcyI6IDUKICAgIH0sCiAgICB7CiAgICAgICJ2YXJpYW50IjogInJvYWRfbWV0YWRhdGEiLAogICAgICAidHJhbnNpdGlvbiI6ICJyZWxvYWQiLAogICAgICAicmVzb3VyY2VzIjogewogICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgInNvdXJjZXMiOiA3LAogICAgICAgICJsYXllcnMiOiAyMiwKICAgICAgICAibGlzdGVuZXJzIjogNTMKICAgICAgfSwKICAgICAgIm92ZXJsYXlfcGl4ZWxzIjogMTM5MgogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAic2F2ZWRfcm91dGUiLAogICAgICAidHJhbnNpdGlvbiI6ICJzdHJlZXRzIiwKICAgICAgInJlc291cmNlcyI6IHsKICAgICAgICAicm9sZSI6ICJ3b3Jrc3BhY2UiLAogICAgICAgICJzb3VyY2VzIjogMTAsCiAgICAgICAgImxheWVycyI6IDI5LAogICAgICAgICJsaXN0ZW5lcnMiOiA3MwogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAyNTc0CiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJzYXZlZF9yb3V0ZSIsCiAgICAgICJ0cmFuc2l0aW9uIjogImRhcmsiLAogICAgICAicmVzb3VyY2VzIjogewogICAgICAgICJyb2xlIjogIndvcmtzcGFjZSIsCiAgICAgICAgInNvdXJjZXMiOiA3LAogICAgICAgICJsYXllcnMiOiAyNCwKICAgICAgICAibGlzdGVuZXJzIjogNzMKICAgICAgfSwKICAgICAgIm92ZXJsYXlfcGl4ZWxzIjogMjUxMAogICAgfSwKICAgIHsKICAgICAgInZhcmlhbnQiOiAic2F2ZWRfcm91dGUiLAogICAgICAidHJhbnNpdGlvbiI6ICJ0ZXJyYWluIiwKICAgICAgInJlc291cmNlcyI6IHsKICAgICAgICAicm9sZSI6ICJ3b3Jrc3BhY2UiLAogICAgICAgICJzb3VyY2VzIjogMTEsCiAgICAgICAgImxheWVycyI6IDI5LAogICAgICAgICJsaXN0ZW5lcnMiOiA3MwogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAxNzAwLAogICAgICAidGlsZV9yZXNwb25zZXMiOiA1CiAgICB9LAogICAgewogICAgICAidmFyaWFudCI6ICJzYXZlZF9yb3V0ZSIsCiAgICAgICJ0cmFuc2l0aW9uIjogInJlbG9hZCIsCiAgICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICAgInJvbGUiOiAid29ya3NwYWNlIiwKICAgICAgICAic291cmNlcyI6IDcsCiAgICAgICAgImxheWVycyI6IDIyLAogICAgICAgICJsaXN0ZW5lcnMiOiA1MwogICAgICB9LAogICAgICAib3ZlcmxheV9waXhlbHMiOiAxNDA0CiAgICB9CiAgXSwKICAiZmFpbHVyZXMiOiBbXSwKICAib3B0aW9uYWxSZXNwb25zZXMiOiBbXQp9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3c1ccfa8f32b1efd3e53-562079d4cdbadf6976c8",
+          "file": "selection.spec.ts",
+          "line": 51,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-28T07:19:36.680Z",
+    "duration": 101268.264,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "XC-T001",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original XC-T001\" in 1 browser.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T063535.164086Z, selection {\"grep\": \"original XC-T001\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-28T06:35:36.238000+00:00",
+  "finished_at_utc": "2026-12-28T06:36:00.123283+00:00",
+  "inputs_sha256": {
+    "evidence/XC/XC-T001/map-experience-page/inputs/523292ec0625-revocation.spec.ts.snapshot": "523292ec0625ebedeece162b4d2476cd4e56631db53cef0e9e3bc6cedd7dc73c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/XC/XC-T001/map-experience-page/browser-steps.json",
+      "sha256": "0978eaa08257ea65a4d2745972c87ef3df75667f31024398390e6d48ffa72a65"
+    },
+    {
+      "path": "evidence/XC/XC-T001/map-experience-page/runs/session-20261228T063535.164086Z-report.json",
+      "sha256": "defca39201e2f05363cda891c7e92cc64df7384ab5477624f699fd22016d2601"
+    },
+    {
+      "path": "evidence/XC/XC-T001/map-experience-page/runs/session-20261228T063535.164086Z-playwright.json",
+      "sha256": "1f39202792645219cae427c0eb37d66621cd05223b83a111bcb705bfe337864e"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

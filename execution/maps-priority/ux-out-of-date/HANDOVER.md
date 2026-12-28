@@ -1,9 +1,31 @@
 # Handover: checks that went out of date with the rebuilt page
 
-State on 25 December 2026, 07:50 IST. The counts live in
+State on 28 December 2026, 17:00 IST. The counts live in
 [CURRENT-LEDGER.json](../pr-5-followup/CURRENT-LEDGER.json); update this file when a row below changes.
 
-**494 of 507 passed, 13 open** (407 passed when the night of 23 December began). Everything of this branch up to `663713457` is live, see "Shipped" below.
+**494 of 507 passed, 13 open**, after 84 of the passes were taken back and renewed on 28 December.
+
+## 28 December 2026: the 84 checks on the MapExperience page
+
+The page of 27 December made 84 recorded passes out of date ([list](../../../docs/implementation-plan/MapExperience/Phase5_TestsAndOneShip/out-of-date.md)). `outdate.py` takes such a list and marks them;
+the recorders below then renew each one from its own run. Receipts are in `evidence/<phase>/<check>/map-experience-page/`. The sections after this one describe 24 December and are kept as written.
+
+**Three faults of the page were found and fixed**, and every page suite then ran on the fixed page: a message covered the search bar on phones (CP-171), removed maps stayed in memory (CP-172), and a
+cancelled question could go on for ever in WebKit (CP-170).
+
+| Part | Runs | Recorder |
+|---|---|---|
+| Page suites, five browsers | `.tools/ux-queue/queue.txt`; `run_queue.py` holds every command | `rerun.py` |
+| Signed-in journeys | `evidence/integration/java-identity/browser/20261228T*`, own stack (`review_stack.py`, `maps_session.py --live-stack`), no public tunnel | `record_signed_in.py --from .` |
+| Release pool and composition | `evidence/P13/pool-browser`, `evidence/P13/release-composition-runs` | `record_signed_in.py --from .` |
+| Reviews | `evidence/P14/reviews/20261228-*`, `evidence/P15/reviews/20261228-*`, on the CI run `20261228T075512.230291Z` | `record_reviewed.py` |
+| Live site, reading only | `scripts/e2e/staging.py` | `record_live.py` |
+
+- P06-T020 needs `MAPS_REVIEW_FILTER_IDENTITY=1`: without it the journey passes and leaves out the filter and cache comparison. The recorder noticed.
+- First failures stay named in the receipts. Apart from the three faults they were tests of the page before (CP-175), sign-ins left open (CP-173) and a Mac without memory (CP-176).
+- One failure has no known cause: a tap on "Add stop" was lost once on the iPhone profile (`evidence/P09/directions-runs/20261228T024902.389433Z`). It has not come back.
+- The first view on a slow phone profile takes 3.5 s for three quarters of the visits against a target of 3 s (3.6 s on 24 December). Repeat visits: 0.8 s.
+- `security-surfaces.json` was read again for every listed file that had changed; the inputs of the places in view and the car drawing are on it now.
 
 ## How to carry on
 

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "P06-T030",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "chromium-desktop",
+      "run": "20261228T110611.375938Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "firefox-desktop",
+      "run": "20261228T110611.375938Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "webkit-desktop",
+      "run": "20261228T110611.375938Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "chromium-android-emulated",
+      "run": "20261228T110611.375938Z"
+    },
+    {
+      "test": "expired workspace",
+      "served_at": "/",
+      "browser": "webkit-ios-emulated",
+      "run": "20261228T110611.375938Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T064735.916922Z",
+      "browser": "chromium-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "TimeoutError: locator.textContent: Timeout 6000ms exceeded."
+    },
+    {
+      "run": "20261228T071631.531978Z",
+      "browser": "chromium-desktop",
+      "test": "expired workspace refuses old services until explicit reload recreates all state",
+      "error": "TimeoutError: locator.textContent: Timeout 6000ms exceeded."
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T110611.375938Z": []
+  },
+  "earlier_receipt": "evidence/P06/P06-T030/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices."
+  ]
+}

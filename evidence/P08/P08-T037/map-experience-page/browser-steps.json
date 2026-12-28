@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "P08-T037",
+  "verdict": "passed",
+  "commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": {
+    "saved": {
+      "chromium-desktop": [
+        "canonical saved transfer previews downloaded data and creates a separate private record",
+        "declared 551-position workload preserves holes parts and exact saved round-trip",
+        "keyboard-only import correction validation save export and modal exit",
+        "live approximate preview and saved WGS84 metrics at latitude 12.2",
+        "live approximate preview and saved WGS84 metrics at latitude 28.2",
+        "lost committed create response retries the same key once and retains newer local edits",
+        "lost uncommitted create leaves exact draft editable and retries once without phantom write",
+        "save reload and canonical export preserve exact metadata geometry and immediate map revisions",
+        "targeted saved multipart edit undo redo and reload retain untouched hole and component",
+        "two editor pages keep a stale draft for comparison and explicit reload"
+      ],
+      "firefox-desktop": [
+        "canonical saved transfer previews downloaded data and creates a separate private record",
+        "declared 551-position workload preserves holes parts and exact saved round-trip",
+        "keyboard-only import correction validation save export and modal exit",
+        "live approximate preview and saved WGS84 metrics at latitude 12.2",
+        "live approximate preview and saved WGS84 metrics at latitude 28.2",
+        "lost committed create response retries the same key once and retains newer local edits",
+        "lost uncommitted create leaves exact draft editable and retries once without phantom write",
+        "save reload and canonical export preserve exact metadata geometry and immediate map revisions",
+        "targeted saved multipart edit undo redo and reload retain untouched hole and component",
+        "two editor pages keep a stale draft for comparison and explicit reload"
+      ],
+      "webkit-desktop": [
+        "canonical saved transfer previews downloaded data and creates a separate private record",
+        "declared 551-position workload preserves holes parts and exact saved round-trip",
+        "keyboard-only import correction validation save export and modal exit",
+        "live approximate preview and saved WGS84 metrics at latitude 12.2",
+        "live approximate preview and saved WGS84 metrics at latitude 28.2",
+        "lost committed create response retries the same key once and retains newer local edits",
+        "lost uncommitted create leaves exact draft editable and retries once without phantom write",
+        "save reload and canonical export preserve exact metadata geometry and immediate map revisions",
+        "targeted saved multipart edit undo redo and reload retain untouched hole and component",
+        "two editor pages keep a stale draft for comparison and explicit reload"
+      ],
+      "chromium-android-emulated": [
+        "canonical saved transfer previews downloaded data and creates a separate private record",
+        "declared 551-position workload preserves holes parts and exact saved round-trip",
+        "keyboard-only import correction validation save export and modal exit",
+        "live approximate preview and saved WGS84 metrics at latitude 12.2",
+        "live approximate preview and saved WGS84 metrics at latitude 28.2",
+        "lost committed create response retries the same key once and retains newer local edits",
+        "lost uncommitted create leaves exact draft editable and retries once without phantom write",
+        "save reload and canonical export preserve exact metadata geometry and immediate map revisions",
+        "targeted saved multipart edit undo redo and reload retain untouched hole and component",
+        "two editor pages keep a stale draft for comparison and explicit reload"
+      ],
+      "webkit-ios-emulated": [
+        "canonical saved transfer previews downloaded data and creates a separate private record",
+        "declared 551-position workload preserves holes parts and exact saved round-trip",
+        "keyboard-only import correction validation save export and modal exit",
+        "live approximate preview and saved WGS84 metrics at latitude 12.2",
+        "live approximate preview and saved WGS84 metrics at latitude 28.2",
+        "lost committed create response retries the same key once and retains newer local edits",
+        "lost uncommitted create leaves exact draft editable and retries once without phantom write",
+        "save reload and canonical export preserve exact metadata geometry and immediate map revisions",
+        "targeted saved multipart edit undo redo and reload retain untouched hole and component",
+        "two editor pages keep a stale draft for comparison and explicit reload"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P08/P08-T037/rebuilt-page/manifest.json",
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

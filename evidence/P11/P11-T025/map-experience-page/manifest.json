@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P11-T025",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"search release skew\" in 1 browser.",
+  "command": [
+    "python3 scripts/releasecomposition/probe.py --workspace --search-skew  # 20261228T080942.526444Z, selection {\"automatic_retries\": 0, \"base\": \"/\", \"browser_executions\": 1, \"native\": \"Durable fixture publication and over-limit refusal with last-good map, search and POI serving\", \"ordinary_race\": [\"releasepool\", \"releasegraph\"], \"projects\": [\"chromium-desktop\"]}"
+  ],
+  "started_at_utc": "2026-12-28T08:10:41.950000+00:00",
+  "finished_at_utc": "2026-12-28T08:10:55.440343+00:00",
+  "inputs_sha256": {
+    "evidence/P11/P11-T025/map-experience-page/inputs/6d2fe983dc88-workspace-live.spec.ts.snapshot": "6d2fe983dc88140e435fcd790b0d6b9abd485d377f691e4f05cb0cedd4d63f03"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T025/map-experience-page/browser-steps.json",
+      "sha256": "e37dbe80e033e1eecc9553417bf712353181120dccf15f07a4ad066f5e123c0f"
+    },
+    {
+      "path": "evidence/P11/P11-T025/map-experience-page/runs/composition-20261228T080942.526444Z-report.json",
+      "sha256": "586cebcd022883765dd599a7d3894f82b9d06ea7bc67c2f96c2a8896757a2bb3"
+    },
+    {
+      "path": "evidence/P11/P11-T025/map-experience-page/runs/composition-20261228T080942.526444Z-playwright.json",
+      "sha256": "2d20d5744b7674d9fd59c08ba6f80232de245d3d69ca6e95b9ca0afdf11654ee"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}

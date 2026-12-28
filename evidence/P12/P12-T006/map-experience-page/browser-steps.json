@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "P12-T006",
+  "verdict": "passed",
+  "commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": {
+    "terrain": {
+      "chromium-desktop": [
+        "elevation renders derived content restores after style and withdraws without breaking streets",
+        "known DEM pixels adjoining tiles void refusal and native overzoom remain explicit"
+      ]
+    },
+    "map": {
+      "chromium-desktop": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "firefox-desktop": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "webkit-desktop": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "chromium-android-emulated": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "webkit-ios-emulated": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ]
+    }
+  },
+  "selective_retries": [],
+  "earlier_receipt": "evidence/P12/P12-T006/rebuilt-page/manifest.json",
+  "limitations": [
+    "The page steps ran again on the page of 28 December 2026 (MapExperience, with its three fixes). Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip."
+  ]
+}

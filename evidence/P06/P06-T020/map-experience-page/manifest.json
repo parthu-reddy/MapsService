@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "P06-T020",
+  "status": "passed",
+  "scope": "Original procedure on the page of 28 December 2026 (MapExperience, with its three fixes): \"original P06-T018\" in 5 browsers.",
+  "command": [
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T111945.790546Z, selection {\"grep\": \"original P06-T018\", \"live_stack\": true, \"projects\": [\"chromium-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T112033.418702Z, selection {\"grep\": \"original P06-T018\", \"live_stack\": true, \"projects\": [\"firefox-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T112115.757299Z, selection {\"grep\": \"original P06-T018\", \"live_stack\": true, \"projects\": [\"webkit-desktop\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T112153.355933Z, selection {\"grep\": \"original P06-T018\", \"live_stack\": true, \"projects\": [\"chromium-android-emulated\"]}",
+    "python3 scripts/e2e/maps_session.py --live-stack  # 20261228T112251.985544Z, selection {\"grep\": \"original P06-T018\", \"live_stack\": true, \"projects\": [\"webkit-ios-emulated\"]}"
+  ],
+  "started_at_utc": "2026-12-28T11:19:46.744000+00:00",
+  "finished_at_utc": "2026-12-28T11:23:39.309320+00:00",
+  "inputs_sha256": {
+    "evidence/P06/P06-T020/map-experience-page/inputs/7822adfd895c-overlays.spec.ts.snapshot": "7822adfd895c10005337c1462f15b15356c3779adad3169d71195d8a27daccb1"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/browser-steps.json",
+      "sha256": "41d7efcc8985a1caf9df3bd324dfa5985af547c34d1ea80d7136cc9589da9be2"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T111945.790546Z-report.json",
+      "sha256": "2a3b2f2a824806e939e2fdb445390ccc7cbaa3f5b0f6b75e437cae1005f141b7"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T111945.790546Z-playwright.json",
+      "sha256": "9476f036c06eec12a3debc77c165bd32b8c83cca0828e0ad8ba980d6548a66a8"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112033.418702Z-report.json",
+      "sha256": "c87e841d100fcd9443447dc7f70487e9ef144aa8c6f68f32603bb5115b2611bc"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112033.418702Z-playwright.json",
+      "sha256": "a069fd885cce395188338e824200dde3c5cb1d63cdf2bdcc66aa2bc59939b3b7"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112115.757299Z-report.json",
+      "sha256": "f40362a2e2638470ab9c0dd79ff464874ef4a7c7eb90c2eb4db97709de915bad"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112115.757299Z-playwright.json",
+      "sha256": "d1687a54421603ef3888017475ee09c8d636803e0152e07c20c22e2c95ec3d7e"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112153.355933Z-report.json",
+      "sha256": "3d062dc000cd9f3173a6649d64b17e93c793cd1adede49a6dec168d2ce9ff9f9"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112153.355933Z-playwright.json",
+      "sha256": "55b75d3c0898daa6208351d16486f34399006be3aa2477adb93e07151579ae1a"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112251.985544Z-report.json",
+      "sha256": "5af6f1f3fa104e9e793238017d38b645893e61695273547776e479300d84905a"
+    },
+    {
+      "path": "evidence/P06/P06-T020/map-experience-page/runs/session-20261228T112251.985544Z-playwright.json",
+      "sha256": "9a30bf620f9322847cbcf28311d85326f8b582daca971369dc692e58aab52c44"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The gateway, front door and search images of the signed-in stack are stand-ins built from what was on this Mac: this proves application behaviour, not the published images."
+  ]
+}

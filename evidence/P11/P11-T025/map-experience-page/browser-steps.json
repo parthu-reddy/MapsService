@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "P11-T025",
+  "verdict": "passed",
+  "recorded_at_commit": "31ab037a651bca42816f2d9b2fec8ffd97b6aebd",
+  "passed_tests": [
+    {
+      "test": "search release skew",
+      "browser": "chromium-desktop",
+      "run": "20261228T080942.526444Z"
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "20261228T075135.542046Z",
+      "browser": "chromium-desktop",
+      "test": "search release skew preserves selected source across actual publication and refuses changed or deleted stale detail",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    },
+    {
+      "run": "20261228T080554.171184Z",
+      "browser": "chromium-desktop",
+      "test": "search release skew preserves selected source across actual publication and refuses changed or deleted stale detail",
+      "error": "Error: expect(locator).toContainText(expected) failed"
+    }
+  ],
+  "inputs_that_differ_on_this_branch": {
+    "20261228T080942.526444Z": []
+  },
+  "earlier_receipt": "evidence/P11/P11-T025/rebuilt-page/manifest.json",
+  "limitations": [
+    "Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.",
+    "The current pinned Martin image and the graph of a sealed directions run stand in for the original ones, which are gone."
+  ]
+}
