@@ -20,6 +20,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/recoveryfence"
 	"mapsservice.local/maps/internal/roads"
 )
@@ -44,7 +45,7 @@ func backupBindingCatalogue(t *testing.T, graph, road string) *roads.Catalog {
 		geometry = [2]roads.Point{{77, 12.002}, {77.001, 12.002}}
 	}
 	catalog, err := roads.NewCatalog(roads.CatalogDocument{
-		Schema: 1, Graph: graph, Profile: bindingProfile, SourceSHA256: digest([]byte(graph)),
+		Schema: 1, Graph: graph, Profile: bindingProfile, SourceSHA256: digest.Hex([]byte(graph)),
 		Edges: []roads.Edge{{ID: bindingEdge, Segment: graph + "-segment", RoadID: road, Forward: true,
 			Carriageway: "east", Geometry: geometry, Nodes: [2]string{"a", "b"}}},
 	})
@@ -112,7 +113,7 @@ func applyBackupRoadBindingFixture(t *testing.T, ctx context.Context, admin *pgx
 		if err != nil || record.Revision != 2 {
 			t.Fatal("authored binding metadata publication failed")
 		}
-		proof := &backupRoadBinding{section.ResourceID, record.ResourceID, road.ResourceID, other.ResourceID, digest(selection.JSON())}
+		proof := &backupRoadBinding{section.ResourceID, record.ResourceID, road.ResourceID, other.ResourceID, digest.Hex(selection.JSON())}
 		verifyBackupRoadBinding(t, ctx, pool, proof, phase)
 		return proof
 	}
@@ -137,7 +138,7 @@ func verifyBackupRoadBinding(t *testing.T, ctx context.Context, pool *pgxpool.Po
 	other := backupBindingCatalogue(t, bindingGraphB, proof.UnrelatedRoad)
 	originalStore, otherStore := roads.NewStore(pool, original), roads.NewStore(pool, other)
 	historical, err := originalStore.ReadSection(ctx, owner, proof.Section, 1)
-	if err != nil || historical.Selection.Graph() != bindingGraphA || historical.Selection.State() != "matched" || digest(historical.Selection.JSON()) != proof.SelectionHash {
+	if err != nil || historical.Selection.Graph() != bindingGraphA || historical.Selection.State() != "matched" || digest.Hex(historical.Selection.JSON()) != proof.SelectionHash {
 		t.Fatal("original compatible binding bytes changed")
 	}
 	current, err := originalStore.ReadSection(ctx, owner, proof.Section, 0)

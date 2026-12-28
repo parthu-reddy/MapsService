@@ -8,13 +8,13 @@ package machinecredentials
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"regexp"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Bounds of one rotation. The old credential keeps working for at most
@@ -47,8 +47,6 @@ type Rotation struct {
 	OverlapEndsAt time.Time `json:"overlap_ends_at"`
 	RotatedOut    int64     `json:"rotated_out"`
 }
-
-func digest(token string) string { s := sha256.Sum256([]byte(token)); return hex.EncodeToString(s[:]) }
 
 func begin(ctx context.Context, db Beginner) (pgx.Tx, error) {
 	tx, err := db.Begin(ctx)
@@ -92,7 +90,7 @@ func Rotate(ctx context.Context, db Beginner, client string, lifetime, overlap t
 	if !active {
 		return "", Rotation{}, ErrInactive
 	}
-	out := Rotation{Client: client, TokenSHA256: digest(token)}
+	out := Rotation{Client: client, TokenSHA256: digest.Hex(token)}
 	if err = tx.QueryRow(ctx, `INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES($1,$2,'jobs:execute',clock_timestamp()+make_interval(secs=>$3::double precision)) RETURNING expires_at`, out.TokenSHA256, client, lifetime.Seconds()).Scan(&out.ExpiresAt); err != nil {
 		return "", Rotation{}, err
 	}

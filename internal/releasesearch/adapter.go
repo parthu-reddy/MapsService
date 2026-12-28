@@ -5,8 +5,6 @@ package releasesearch
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -15,6 +13,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releasepostal"
@@ -48,8 +47,6 @@ type Adapter struct {
 	postal  *releasepostal.Adapter
 }
 
-func digest(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
-
 // New verifies descriptor roots and actual decoded/native/database state. It
 // changes neither the registry nor manager. Caller maps are never retained.
 func New(parent context.Context, c Config) (*Adapter, error) {
@@ -76,13 +73,13 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 	}
 	indexRaw, _ := json.Marshal(index)
 	bindingRaw, _ := json.Marshal(binding)
-	a := &Adapter{refs: map[string]releases.Ref{}, store: c.Store, native: c.Native, index: index, binding: bindingRaw, hash: digest(raw)}
+	a := &Adapter{refs: map[string]releases.Ref{}, store: c.Store, native: c.Native, index: index, binding: bindingRaw, hash: digest.Hex(raw)}
 	for kind, payload := range map[string][]byte{"search": indexRaw, "poi": bindingRaw} {
 		descriptor := c.Descriptors[kind]
 		d, err := releases.DecodeArtifact(descriptor)
 		canonical, _ := json.Marshal(d)
 		ref := m.Components[kind]
-		if err != nil || d.Kind != kind || d.Release != ref.Release || digest(descriptor) != ref.SHA256 || digest(canonical) != ref.SHA256 || d.PayloadSHA256 != digest(payload) {
+		if err != nil || d.Kind != kind || d.Release != ref.Release || digest.Hex(descriptor) != ref.SHA256 || digest.Hex(canonical) != ref.SHA256 || d.PayloadSHA256 != digest.Hex(payload) {
 			return nil, fmt.Errorf("%w: %s descriptor binding", releasepool.ErrContext, kind)
 		}
 		for dependency, want := range d.Requires {

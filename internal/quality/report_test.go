@@ -2,19 +2,19 @@ package quality
 
 import (
 	"encoding/json"
-	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"testing"
 )
 
 func minimalReport() Report {
-	return Report{SchemaVersion: 1, Algorithm: Algorithm, Release: "00000000-0000-4000-8000-000000000001", ReviewRequired: true, Features: []Feature{{ID: "one", Quarantined: true, RepairReviewable: true, Canonical: Shape{EWKB: "00", SHA256: ingestion.Digest([]byte{0})}, Repair: &Shape{EWKB: "01", SHA256: ingestion.Digest([]byte{1}), Valid: true, Type: "MULTIPOLYGON"}}}}
+	return Report{SchemaVersion: 1, Algorithm: Algorithm, Release: "00000000-0000-4000-8000-000000000001", ReviewRequired: true, Features: []Feature{{ID: "one", Quarantined: true, RepairReviewable: true, Canonical: Shape{EWKB: "00", SHA256: digest.Hex([]byte{0})}, Repair: &Shape{EWKB: "01", SHA256: digest.Hex([]byte{1}), Valid: true, Type: "MULTIPOLYGON"}}}}
 }
 func TestReviewHashBindingAndCollapse(t *testing.T) {
 	r := minimalReport()
 	raw, _ := json.Marshal(r)
-	sha := ingestion.Digest(raw)
+	sha := digest.Hex(raw)
 	if _, e := Review(raw, sha, "decline", "operator", "split differs from source"); e != nil {
 		t.Fatal(e)
 	}
@@ -30,10 +30,10 @@ func TestReviewHashBindingAndCollapse(t *testing.T) {
 	r.Features[0].Repair.Type = "MULTILINESTRING"
 	r.Features[0].RepairReviewable = false
 	raw, _ = json.Marshal(r)
-	if _, e := Review(raw, ingestion.Digest(raw), "approve", "operator", "looked"); e == nil {
+	if _, e := Review(raw, digest.Hex(raw), "approve", "operator", "looked"); e == nil {
 		t.Fatal("collapsed repair approved")
 	}
-	if _, e := Review(raw, ingestion.Digest(raw), "decline", "operator", "collapsed"); e != nil {
+	if _, e := Review(raw, digest.Hex(raw), "decline", "operator", "collapsed"); e != nil {
 		t.Fatal(e)
 	}
 }

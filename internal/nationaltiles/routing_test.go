@@ -3,6 +3,7 @@ package nationaltiles
 import (
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,7 +17,7 @@ func routingPolicy(t *testing.T) (RoutingPolicy, []byte) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	return RoutingPolicy{Version: RoutingVersion, SourceSHA: strings.Repeat("a", 64), SourceBytes: 1, RecipeSHA: sum(raw), Image: ValhallaImage, MemoryBytes: 4 << 30, CPUs: 2, DiskBytes: 32 << 30, MaxFiles: 100000, ReserveBytes: 8 << 30, TimeoutSeconds: 5400, Development: true}, raw
+	return RoutingPolicy{Version: RoutingVersion, SourceSHA: strings.Repeat("a", 64), SourceBytes: 1, RecipeSHA: digest.Hex(raw), Image: ValhallaImage, MemoryBytes: 4 << 30, CPUs: 2, DiskBytes: 32 << 30, MaxFiles: 100000, ReserveBytes: 8 << 30, TimeoutSeconds: 5400, Development: true}, raw
 }
 
 func TestRoutingPolicyRecipeAndSeparateReviewNamespace(t *testing.T) {
@@ -50,13 +51,13 @@ func TestRoutingPolicyRecipeAndSeparateReviewNamespace(t *testing.T) {
 			bad = append([]byte(`{"mjolnir":{},`), bad[1:]...)
 		}
 		v := p
-		v.RecipeSHA = sum(bad)
+		v.RecipeSHA = digest.Hex(bad)
 		if ValidateRoutingRecipe(bad, v) == nil {
 			t.Fatal("unsafe recipe accepted", variant)
 		}
 	}
 	c := Config{Source: "PRIVATE-not-opened", Profile: "PRIVATE-not-opened", Output: "PRIVATE-not-created", Policy: document(p)}
-	c.PolicySHA = sum(c.Policy)
+	c.PolicySHA = digest.Hex(c.Policy)
 	a := approval(p.limits(), c.PolicySHA, time.Now().UTC())
 	c.Approval = document(a)
 	if _, e := RunRouting(context.Background(), c); e != ErrApproval {
@@ -97,7 +98,7 @@ func TestRoutingFixedNativeEnvelopeAndGraphManifest(t *testing.T) {
 		t.Fatal(e)
 	}
 	r := value.(*RoutingResult)
-	if len(r.Files) != 1 || r.Files[0].SHA != sum(data) || r.GraphBytes != int64(len(data)) || r.PolicySHA != c.PolicySHA || r.Activated || r.Production || r.Status != "native_graph_built_pending_route_qa" {
+	if len(r.Files) != 1 || r.Files[0].SHA != digest.Hex(data) || r.GraphBytes != int64(len(data)) || r.PolicySHA != c.PolicySHA || r.Activated || r.Production || r.Status != "native_graph_built_pending_route_qa" {
 		t.Fatal("graph manifest identity or scope lost", r)
 	}
 	os.WriteFile(filepath.Join(dir, "tiles/2/001/unexpected"), data, 0600)

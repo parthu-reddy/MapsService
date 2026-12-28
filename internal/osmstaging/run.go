@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const Version = "regional-osm-postgis-v1"
@@ -142,7 +143,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 	if p.Features > b.Rows || p.Bytes > b.InputBytes {
 		return result, fail("STAGING_QUOTA")
 	}
-	identity := ingestion.Digest([]byte(Version + "\n" + c.Release + "\n" + p.SHA + "\n" + ingestion.Digest(c.Budget)))
+	identity := digest.Hex([]byte(Version + "\n" + c.Release + "\n" + p.SHA + "\n" + digest.Hex(c.Budget)))
 	notify("connect", 0)
 	conn, err := c.Connect(ctx)
 	if err != nil {
@@ -172,7 +173,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 	if err = settings(ctx, tx); err != nil {
 		return result, err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO ingest.osm_regional_jobs(release_id,identity_sha256,projection_manifest,expected_features,input_bytes,max_storage_bytes,prefix_sha256) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`, c.Release, identity, string(p.Manifest), p.Features, p.Bytes, b.StorageBytes, ingestion.Digest(nil))
+	_, err = tx.Exec(ctx, `INSERT INTO ingest.osm_regional_jobs(release_id,identity_sha256,projection_manifest,expected_features,input_bytes,max_storage_bytes,prefix_sha256) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`, c.Release, identity, string(p.Manifest), p.Features, p.Bytes, b.StorageBytes, digest.Hex(""))
 	if err != nil {
 		return result, err
 	}

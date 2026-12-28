@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -63,7 +64,7 @@ func testNativeEnglish(t *testing.T, ctx context.Context, input *ingestion.OSM, 
 		})
 		srv.Close()
 	}
-	b, _ := json.MarshalIndent(map[string]any{"corpus_sha256": ingestion.Digest(raw), "source_sha256": x.source, "index_release": x.index, "policy": EnglishPolicy, "variants": variants}, "", "  ")
+	b, _ := json.MarshalIndent(map[string]any{"corpus_sha256": digest.Hex(raw), "source_sha256": x.source, "index_release": x.index, "policy": EnglishPolicy, "variants": variants}, "", "  ")
 	if e := os.WriteFile("/results/quality-observations.json", b, 0600); e != nil {
 		t.Fatal(e)
 	}

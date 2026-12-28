@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routing"
@@ -44,7 +45,7 @@ func fixture(t *testing.T) (Config, *atomic.Int32) {
 	requires := map[string][]string{"profiles": {}, "graph": {"map_source", "profiles", "coverage"}, "bindings": {"graph", "profiles", "metadata"}, "controls": {"graph", "profiles", "bindings"}}
 	descriptors := map[string][]byte{}
 	for _, kind := range []string{"profiles", "graph", "bindings", "controls"} {
-		a := releases.Artifact{Version: 1, Kind: kind, Release: m.Components[kind].Release, PayloadSHA256: digest(payloads[kind]), Requires: map[string]releases.Ref{}}
+		a := releases.Artifact{Version: 1, Kind: kind, Release: m.Components[kind].Release, PayloadSHA256: digest.Hex(payloads[kind]), Requires: map[string]releases.Ref{}}
 		for _, dependency := range requires[kind] {
 			a.Requires[dependency] = m.Components[dependency]
 		}
@@ -54,7 +55,7 @@ func fixture(t *testing.T) (Config, *atomic.Int32) {
 		}
 		descriptors[kind] = raw
 		ref := m.Components[kind]
-		ref.SHA256 = digest(raw)
+		ref.SHA256 = digest.Hex(raw)
 		m.Components[kind] = ref
 	}
 	var probes atomic.Int32
@@ -157,14 +158,14 @@ func TestAdapterRejectsReauthoredProfileAndLaterNativeProofDrift(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		artifact.PayloadSHA256 = digest(payloads[kind])
+		artifact.PayloadSHA256 = digest.Hex(payloads[kind])
 		for dependency := range artifact.Requires {
 			artifact.Requires[dependency] = c.Manifest.Components[dependency]
 		}
 		raw, _ := json.Marshal(artifact)
 		c.Descriptors[kind] = raw
 		ref := c.Manifest.Components[kind]
-		ref.SHA256 = digest(raw)
+		ref.SHA256 = digest.Hex(raw)
 		c.Manifest.Components[kind] = ref
 	}
 	if a, err := New(context.Background(), c); err == nil || a != nil {

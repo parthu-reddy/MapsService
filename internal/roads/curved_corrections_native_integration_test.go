@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type curvedCorrectionSeed struct {
@@ -130,7 +131,7 @@ func runNativeCurvedCorrections(t *testing.T, ctx context.Context, admin *pgx.Co
 	if e != nil {
 		t.Fatal(e)
 	}
-	seed, _ := json.Marshal(curvedCorrectionSeed{next, section.ResourceID, record.ResourceID, digest(original.JSON()), digest(head.Selection.JSON()), digest(current.Document.JSON())})
+	seed, _ := json.Marshal(curvedCorrectionSeed{next, section.ResourceID, record.ResourceID, digest.Hex(original.JSON()), digest.Hex(head.Selection.JSON()), digest.Hex(current.Document.JSON())})
 	exec(`INSERT INTO routing.engineering_fixtures(id,source_kind,label,revision,geom,private_value) VALUES('00000000-0000-4000-8000-000000000125','synthetic','native-curve-correction-restart',1,public.ST_GeomFromText('LINESTRING(77 12,77.001 12)',4326),$1::jsonb)`, string(seed))
 	runNativeCurvedCorrectionRecovery(t, ctx, pool, a)
 }
@@ -148,15 +149,15 @@ func runNativeCurvedCorrectionRecovery(t *testing.T, ctx context.Context, pool *
 	c := mustCatalog(t, seed.Catalog)
 	s := NewStore(pool, c)
 	source, e := s.ReadSection(ctx, a, seed.Section, 1)
-	if e != nil || digest(source.Selection.JSON()) != seed.SourceSHA256 {
+	if e != nil || digest.Hex(source.Selection.JSON()) != seed.SourceSHA256 {
 		t.Fatal("native source history changed", e)
 	}
 	target, e := s.ReadSection(ctx, a, seed.Section, 0)
-	if e != nil || target.Revision != 2 || digest(target.Selection.JSON()) != seed.TargetSHA256 {
+	if e != nil || target.Revision != 2 || digest.Hex(target.Selection.JSON()) != seed.TargetSHA256 {
 		t.Fatal("native reviewed curve changed", e)
 	}
 	record, e := (roadEditor{s}).GetRevision(ctx, a, seed.Record, 0)
-	if e != nil || digest(record.Document.JSON()) != seed.RecordSHA256 || !bytes.Contains(record.Document.JSON(), []byte(`0.123456789012345678901`)) {
+	if e != nil || digest.Hex(record.Document.JSON()) != seed.RecordSHA256 || !bytes.Contains(record.Document.JSON(), []byte(`0.123456789012345678901`)) {
 		t.Fatal("native corrected content changed", e)
 	}
 	edge := c.doc.Edges[0].ID

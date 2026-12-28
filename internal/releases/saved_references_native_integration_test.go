@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func savedReferencesFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, domain Store, rules RetentionRules) {
@@ -30,7 +31,7 @@ func savedReferencesFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	exec(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('urn:retention-owned','author','editor',true)`)
 	for _, g := range []string{"retention_graph_old", "retention_graph_new"} {
 		raw := []byte(`{"owned":"retention catalogue"}`)
-		exec(`INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,'retention_profile',$2,$3)`, g, digest(raw), raw)
+		exec(`INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,'retention_profile',$2,$3)`, g, digest.Hex(raw), raw)
 	}
 	route := "00000000-0000-4000-8000-000000009301"
 	tx, e := admin.Begin(ctx)
@@ -49,15 +50,15 @@ func savedReferencesFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	must(`INSERT INTO routing.saved_routes(id,current_revision) VALUES($1,2)`, route)
 	for revision, g := range []string{"retention_graph_old", "retention_graph_new"} {
 		raw, _ := json.Marshal(map[string]any{"schema_version": 1, "direction": map[string]string{"graph_release": g, "profile_release": "retention_profile"}})
-		must(`INSERT INTO routing.path_revisions(route_id,revision,canonical_document,document_sha256,graph_release,profile_release,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,'retention_profile','urn:retention-owned','author')`, route, revision+1, raw, digest(raw), g)
+		must(`INSERT INTO routing.path_revisions(route_id,revision,canonical_document,document_sha256,graph_release,profile_release,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,'retention_profile','urn:retention-owned','author')`, route, revision+1, raw, digest.Hex(raw), g)
 		must(`INSERT INTO routing.saved_route_revisions(route_id,revision,name,state,path_revision,author_issuer,author_subject) VALUES($1,$2,'PRIVATE-REFERENCE-CANARY','archived',$2,'urn:retention-owned','author')`, route, revision+1)
 	}
 	road, section := "00000000-0000-4000-8000-000000009302", "00000000-0000-4000-8000-000000009303"
 	must(`INSERT INTO routing.resource_authorities(id,kind,owner_issuer,owner_subject) VALUES($1,'road','urn:retention-owned','author'),($2,'road_section','urn:retention-owned','author')`, road, section)
 	must(`INSERT INTO routing.road_assets(id,label) VALUES($1,'Owned reference road')`, road)
 	must(`INSERT INTO routing.road_sections(id,road_id) VALUES($1,$2)`, section, road)
-	sectionRaw, _ := json.Marshal(map[string]any{"schema_version": 1, "graph_release": "retention_graph_old", "profile_release": "retention_profile", "catalog_sha256": digest([]byte(`{"owned":"retention catalogue"}`)), "state": "review_required", "selection": map[string]string{"road_id": road}})
-	must(`INSERT INTO routing.road_section_revisions(section_id,revision,road_id,graph_release,profile_release,catalog_sha256,binding_state,document,canonical_document,document_sha256,author_issuer,author_subject) VALUES($1,1,$2,'retention_graph_old','retention_profile',$3,'review_required',$4::jsonb,$5,$6,'urn:retention-owned','author')`, section, road, digest([]byte(`{"owned":"retention catalogue"}`)), string(sectionRaw), sectionRaw, digest(sectionRaw))
+	sectionRaw, _ := json.Marshal(map[string]any{"schema_version": 1, "graph_release": "retention_graph_old", "profile_release": "retention_profile", "catalog_sha256": digest.Hex([]byte(`{"owned":"retention catalogue"}`)), "state": "review_required", "selection": map[string]string{"road_id": road}})
+	must(`INSERT INTO routing.road_section_revisions(section_id,revision,road_id,graph_release,profile_release,catalog_sha256,binding_state,document,canonical_document,document_sha256,author_issuer,author_subject) VALUES($1,1,$2,'retention_graph_old','retention_profile',$3,'review_required',$4::jsonb,$5,$6,'urn:retention-owned','author')`, section, road, digest.Hex([]byte(`{"owned":"retention catalogue"}`)), string(sectionRaw), sectionRaw, digest.Hex(sectionRaw))
 	if e = tx.Commit(ctx); e != nil {
 		t.Fatal(e)
 	}

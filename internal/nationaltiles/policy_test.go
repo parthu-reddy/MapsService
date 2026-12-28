@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -29,8 +30,8 @@ func TestNationalPolicySeparateCapsAndExactReview(t *testing.T) {
 		t.Fatal(e)
 	}
 	now := time.Date(2026, 10, 28, 12, 0, 0, 0, time.UTC)
-	a := approval(p, sum(raw), now)
-	if _, e := DecodeApproval(document(a), sum(raw), p, now); e != nil {
+	a := approval(p, digest.Hex(raw), now)
+	if _, e := DecodeApproval(document(a), digest.Hex(raw), p, now); e != nil {
 		t.Fatal(e)
 	}
 	for _, mutate := range []func(*Policy){
@@ -58,7 +59,7 @@ func TestNationalPolicySeparateCapsAndExactReview(t *testing.T) {
 	} {
 		changed := a
 		mutate(&changed)
-		if _, e := DecodeApproval(document(changed), sum(raw), p, now); !errors.Is(e, ErrApproval) {
+		if _, e := DecodeApproval(document(changed), digest.Hex(raw), p, now); !errors.Is(e, ErrApproval) {
 			t.Fatal("unreviewed launch accepted", changed)
 		}
 	}
@@ -97,7 +98,7 @@ func TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources(t *testing.T)
 	}
 	p.SourceBytes = int64(len("actual fixture bytes"))
 	c.Policy = document(p)
-	c.PolicySHA = sum(c.Policy)
+	c.PolicySHA = digest.Hex(c.Policy)
 	c.Approval = document(approval(p, c.PolicySHA, time.Now().UTC()))
 	_, e := Run(context.Background(), c)
 	if SafeCode(e) != "INPUT_IDENTITY_CHANGED" {
@@ -110,9 +111,9 @@ func TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources(t *testing.T)
 			t.Fatal(e)
 		}
 	}
-	p.SourceSHA, p.ProfileSHA = sum([]byte("actual fixture bytes")), sum(profile)
+	p.SourceSHA, p.ProfileSHA = digest.Hex([]byte("actual fixture bytes")), digest.Hex(profile)
 	c.Policy = document(p)
-	c.PolicySHA = sum(c.Policy)
+	c.PolicySHA = digest.Hex(c.Policy)
 	c.Approval = document(approval(p, c.PolicySHA, time.Now().UTC()))
 	for water, code := range map[string]string{filepath.Join(dir, "water"): "INPUT_IDENTITY_CHANGED", "": "UNSAFE_INPUT"} {
 		c.Water = water
@@ -203,7 +204,7 @@ func TestRejectionLedgerIsBoundedExactAndNeverImplicit(t *testing.T) {
 		t.Fatal(e)
 	}
 	count, hash, e := geometryRejections(r, p)
-	if e != nil || count != 1 || hash != sum(valid) {
+	if e != nil || count != 1 || hash != digest.Hex(valid) {
 		t.Fatal("exact ledger", count, hash, e)
 	}
 	p.GeometryPolicy = "reject"
@@ -213,7 +214,7 @@ func TestRejectionLedgerIsBoundedExactAndNeverImplicit(t *testing.T) {
 	p.GeometryPolicy = "quarantine"
 	partial := []byte("{\"schema_version\":2,\"feature_ref\":\"osm:way:9002\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":[\"buildings\"],\"preserved_layers\":[\"boundaries\"]}\n")
 	r.WriteFile("geometry-rejections.ndjson", partial, 0600)
-	if count, hash, e := geometryRejections(r, p); e != nil || count != 1 || hash != sum(partial) {
+	if count, hash, e := geometryRejections(r, p); e != nil || count != 1 || hash != digest.Hex(partial) {
 		t.Fatal("explicit per-layer omission rejected", count, hash, e)
 	}
 	for _, change := range []struct{ before, after string }{

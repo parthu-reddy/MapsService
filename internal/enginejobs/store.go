@@ -18,6 +18,7 @@ import (
 	"syscall"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const Version = "valhalla-regional-job-v1"
@@ -274,7 +275,7 @@ func checkpoint(r *os.Root, s *State, status, phase, code string) error {
 	body, _ := json.Marshal(struct {
 		State State  `json:"state"`
 		SHA   string `json:"sha256"`
-	}{next, ingestion.Digest(raw)})
+	}{next, digest.Hex(raw)})
 	if len(body) > ingestion.ManifestLimit {
 		return fault("JOB_FILE_QUOTA")
 	}
@@ -317,7 +318,7 @@ func load(r *os.Root) (State, error) {
 			return s, fault("JOB_CHECKPOINT_CORRUPT")
 		}
 		b, _ := json.Marshal(envelope.State)
-		if ingestion.Digest(b) != envelope.SHA || envelope.State.Event != s.Event+1 || envelope.State.Event > 24 || envelope.State.Attempt < 1 || envelope.State.Attempt > 4 || (envelope.State.Version != Version && envelope.State.Version != TileVersion && envelope.State.Version != SearchVersion) {
+		if digest.Hex(b) != envelope.SHA || envelope.State.Event != s.Event+1 || envelope.State.Event > 24 || envelope.State.Attempt < 1 || envelope.State.Attempt > 4 || (envelope.State.Version != Version && envelope.State.Version != TileVersion && envelope.State.Version != SearchVersion) {
 			return s, fault("JOB_CHECKPOINT_CORRUPT")
 		}
 		s = envelope.State

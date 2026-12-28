@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type streamHash struct{ hash.Hash }
@@ -337,15 +338,15 @@ func Run(parent context.Context, c Config) (result Result, returned error) {
 	if e != nil {
 		return result, e
 	}
-	key := ingestion.Digest([]byte(p.Version + "\n" + c.Release + "\n" + in.ManifestSHA + "\n" + ingestion.Digest(c.Policy)))
-	if s.Event > 0 && (s.Version != p.Version || s.Key != key || s.Release != c.Release || s.Prepared != in.ManifestSHA || s.Source != in.SourceSHA || s.Policy != ingestion.Digest(c.Policy)) {
+	key := digest.Hex([]byte(p.Version + "\n" + c.Release + "\n" + in.ManifestSHA + "\n" + digest.Hex(c.Policy)))
+	if s.Event > 0 && (s.Version != p.Version || s.Key != key || s.Release != c.Release || s.Prepared != in.ManifestSHA || s.Source != in.SourceSHA || s.Policy != digest.Hex(c.Policy)) {
 		return result, fault("ENGINE_JOB_IDENTITY_CONFLICT")
 	}
 	if s.Event == 0 {
 		if c.Resume {
 			return result, fault("JOB_CHECKPOINT_CORRUPT")
 		}
-		s = State{Version: p.Version, Key: key, Release: c.Release, Prepared: in.ManifestSHA, Source: in.SourceSHA, Policy: ingestion.Digest(c.Policy)}
+		s = State{Version: p.Version, Key: key, Release: c.Release, Prepared: in.ManifestSHA, Source: in.SourceSHA, Policy: digest.Hex(c.Policy)}
 	}
 	attempt = s.Attempt
 	if e = withinBudget(ctx, r, p); e != nil {
@@ -468,7 +469,7 @@ func Run(parent context.Context, c Config) (result Result, returned error) {
 		Files     map[string]File   `json:"artifacts"`
 		Admitted  bool              `json:"production_admitted"`
 		Published bool              `json:"published"`
-	}{p.Version, c.Release, in.ManifestSHA, in.SourceSHA, ingestion.Digest(c.Policy), p.Image, p.Binaries, s.Attempt, s.Files, false, false}
+	}{p.Version, c.Release, in.ManifestSHA, in.SourceSHA, digest.Hex(c.Policy), p.Image, p.Binaries, s.Attempt, s.Files, false, false}
 	raw, _ := json.Marshal(manifest)
 	notify("completion")
 	if e = publish(r, "build.json", raw); e != nil {
@@ -482,7 +483,7 @@ func Run(parent context.Context, c Config) (result Result, returned error) {
 	if ctx.Err() != nil {
 		return result, ctx.Err()
 	}
-	return Result{Status: "built", Release: c.Release, Attempt: s.Attempt, ManifestSHA: ingestion.Digest(raw)}, nil
+	return Result{Status: "built", Release: c.Release, Attempt: s.Attempt, ManifestSHA: digest.Hex(raw)}, nil
 }
 
 func SafeCause(e error) (string, string) {

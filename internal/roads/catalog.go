@@ -4,11 +4,10 @@ package roads
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/digest"
 	"math"
 	"regexp"
 	"slices"
@@ -71,7 +70,6 @@ type Catalog struct {
 	edges map[string]Edge
 }
 
-func digest(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 func decimalID(s string) bool {
 	n, e := strconv.ParseUint(s, 10, 64)
 	return e == nil && n > 0 && strconv.FormatUint(n, 10) == s
@@ -136,7 +134,7 @@ func NewCatalog(d CatalogDocument) (*Catalog, error) {
 		c.edges[e.ID] = e
 	}
 	c.raw, _ = json.Marshal(d)
-	c.hash = digest(c.raw)
+	c.hash = digest.Hex(c.raw)
 	// Clone every caller-owned slice before retaining it.
 	if json.Unmarshal(c.raw, &c.doc) != nil {
 		return nil, ErrInput

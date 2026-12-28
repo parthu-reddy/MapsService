@@ -14,6 +14,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const PBFConversionVersion = "osm-pbf-preserve-v1"
@@ -89,7 +90,7 @@ func acquiredPBF(ctx context.Context, root *os.Root, manifest []byte) (Manifest,
 	if err != nil {
 		return m, nil, err
 	}
-	if Digest(b) != parent {
+	if digest.Hex(b) != parent {
 		return m, nil, issue(400, "HASH_MISMATCH", "parent_sha256")
 	}
 	if ctx.Err() != nil {

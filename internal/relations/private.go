@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postalgraph"
 )
 
@@ -28,7 +29,7 @@ func (a *Analyzer) analyzePrivate(parent context.Context, p access.Identity, sco
 	token := q.Cursor
 	q.Cursor = ""
 	raw, _ := json.Marshal(q)
-	page := Page{CRS: "EPSG:4326", Algorithm: postalgraph.Algorithm, Context: digest(append(append([]byte(scope), 0), raw...)), Results: []Result{}}
+	page := Page{CRS: "EPSG:4326", Algorithm: postalgraph.Algorithm, Context: digest.Hex(append(append([]byte(scope), 0), raw...)), Results: []Result{}}
 	refs := append([]AreaReference{selection.Target}, selection.Candidates...)
 	ids := make([]string, 0, len(refs))
 	for _, ref := range refs {

@@ -25,6 +25,7 @@ import (
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/jobs"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func nineWrite(t *testing.T, name string, value any) {
@@ -328,7 +329,7 @@ func runNinePerformance(t *testing.T, parent context.Context, admin *pgx.Conn, p
 			t.Fatal(e)
 		}
 		raw := []byte(`{"type":"FeatureCollection","features":[{"type":"Feature","id":"1","properties":{"name":"Owned stale source"},"geometry":{"type":"Point","coordinates":[77.6,12.97]}}]}`)
-		h := ingestion.Digest(raw)
+		h := digest.Hex(raw)
 		uri := "data/originals/sha256/" + h[:2] + "/" + h + "/original"
 		if e := os.MkdirAll(filepath.Dir(filepath.Join(source, uri)), 0700); e != nil {
 			t.Fatal(e)

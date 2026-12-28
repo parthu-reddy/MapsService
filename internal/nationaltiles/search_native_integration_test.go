@@ -15,6 +15,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	OSMPBF "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/searchindex"
 )
 
@@ -80,7 +81,7 @@ func TestNativeSearchRecipeAndSharedOwnedCleanup(t *testing.T) {
 			raw := document(r)
 			p.CPUs, p.MemoryBytes, p.DiskBytes, p.TimeoutSeconds = 1, 2<<30, 1<<30, 180
 			osm := nativeSearchPBF(t)
-			p.SourceSHA, p.SourceBytes, p.RecipeSHA = sum(osm), int64(len(osm)), sum(raw)
+			p.SourceSHA, p.SourceBytes, p.RecipeSHA = digest.Hex(osm), int64(len(osm)), digest.Hex(raw)
 			if variant == "quota" {
 				p.MaxFiles = 1
 			}
@@ -92,7 +93,7 @@ func TestNativeSearchRecipeAndSharedOwnedCleanup(t *testing.T) {
 				t.Fatal(e)
 			}
 			c := Config{Source: source, Profile: recipe, Output: filepath.Join(base, "search-"+variant), Policy: document(p)}
-			c.PolicySHA = sum(c.Policy)
+			c.PolicySHA = digest.Hex(c.Policy)
 			a := approval(p.limits(), c.PolicySHA, time.Now().UTC())
 			a.SourceUse = "inactive_local_search_development"
 			c.Approval = document(a)
@@ -180,7 +181,7 @@ func verifyTinyNativeSearch(t *testing.T, output, originalSystem string) {
 	info, e := os.Stat(filepath.Join(output, "index.dump"))
 	buildRaw, readErr := os.ReadFile(filepath.Join(output, "build.json"))
 	var build SearchResult
-	if e != nil || readErr != nil || json.Unmarshal(buildRaw, &build) != nil || info.Size() > searchindex.SnapshotLimit || build.Rows > 4 || build.SourceSHA != sum(nativeSearchPBF(t)) {
+	if e != nil || readErr != nil || json.Unmarshal(buildRaw, &build) != nil || info.Size() > searchindex.SnapshotLimit || build.Rows > 4 || build.SourceSHA != digest.Hex(nativeSearchPBF(t)) {
 		t.Fatal("tiny restore fixture required")
 	}
 	f, e := openFile(filepath.Join(output, "index.dump"), false)
@@ -196,7 +197,7 @@ func verifyTinyNativeSearch(t *testing.T, output, originalSystem string) {
 	if evidence == "" {
 		t.Fatal("new isolated restore evidence output required")
 	}
-	name := "maps-search-restore-" + sum([]byte(output))[:16]
+	name := "maps-search-restore-" + digest.Hex([]byte(output))[:16]
 	defer func() {
 		ctx, done := context.WithTimeout(context.Background(), 15*time.Second)
 		defer done()

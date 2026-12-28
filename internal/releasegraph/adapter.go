@@ -6,8 +6,6 @@ package releasegraph
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"math"
 	"net/http"
@@ -16,6 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -59,11 +58,6 @@ type Adapter struct {
 	hash     string
 	closed   atomic.Bool
 	ordinary *operationGate
-}
-
-func digest(raw []byte) string {
-	sum := sha256.Sum256(raw)
-	return hex.EncodeToString(sum[:])
 }
 
 func canonical(v any) []byte {
@@ -236,8 +230,8 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		canonicalDescriptor := canonical(descriptor)
 		ref := manifest.Components[kind]
 		if descriptor.Kind != kind || descriptor.Release != ref.Release ||
-			digest(c.Descriptors[kind]) != ref.SHA256 || !bytes.Equal(canonicalDescriptor, c.Descriptors[kind]) ||
-			descriptor.PayloadSHA256 != digest(payload) {
+			digest.Hex(c.Descriptors[kind]) != ref.SHA256 || !bytes.Equal(canonicalDescriptor, c.Descriptors[kind]) ||
+			descriptor.PayloadSHA256 != digest.Hex(payload) {
 			return nil, releasepool.ErrContext
 		}
 		for dependency, want := range descriptor.Requires {
@@ -249,7 +243,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 	}
 	// One bounded waiter may span brief scheduler jitter; native execution
 	// remains single-operation and parent/endpoint deadlines are unchanged.
-	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest(raw), ordinary: newOperationGate(500*time.Millisecond, 5)}
+	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest.Hex(raw), ordinary: newOperationGate(500*time.Millisecond, 5)}
 	if err := a.check(ctx); err != nil {
 		return nil, err
 	}

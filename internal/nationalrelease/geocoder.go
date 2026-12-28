@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -58,7 +59,7 @@ var (
 func validSearch(c SearchConfig) bool {
 	u, e := url.Parse(c.EngineURL)
 	return e == nil && u.Scheme == "http" && u.Host != "" && u.Path == "" && u.User == nil && u.RawQuery == "" &&
-		absolute(c.Manifest) && digest.MatchString(c.ManifestSHA)
+		absolute(c.Manifest) && digestPattern.MatchString(c.ManifestSHA)
 }
 
 // geocoder answers address, place and POI search from the national Nominatim engine in the browser's search page
@@ -72,13 +73,13 @@ type geocoder struct {
 
 func openGeocoder(ctx context.Context, c SearchConfig, sourceSHA string) (*geocoder, error) {
 	raw, e := os.ReadFile(c.Manifest)
-	if e != nil || len(raw) > 65536 || sum(raw) != c.ManifestSHA {
+	if e != nil || len(raw) > 65536 || digest.Hex(raw) != c.ManifestSHA {
 		return nil, ErrInvalid
 	}
 	var m SearchManifest
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()
-	if d.Decode(&m) != nil || m.Version != 1 || m.SourceSHA != sourceSHA || !digest.MatchString(m.RecipeSHA) || m.EngineVersion != EngineVersion || m.PlacexRows < 1 || m.SearchRows < 1 {
+	if d.Decode(&m) != nil || m.Version != 1 || m.SourceSHA != sourceSHA || !digestPattern.MatchString(m.RecipeSHA) || m.EngineVersion != EngineVersion || m.PlacexRows < 1 || m.SearchRows < 1 {
 		return nil, ErrInvalid
 	}
 	u, _ := url.Parse(c.EngineURL)

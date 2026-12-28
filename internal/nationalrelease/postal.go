@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/postalgeometry"
 )
@@ -74,7 +75,7 @@ func openPostal(ctx context.Context, c PostalConfig) (*postalService, error) {
 		return fail()
 	}
 	raw, e := os.ReadFile(c.Adjacency)
-	if e != nil || sum(raw) != c.AdjacencySHA {
+	if e != nil || digest.Hex(raw) != c.AdjacencySHA {
 		return fail()
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -114,8 +115,8 @@ func openPostal(ctx context.Context, c PostalConfig) (*postalService, error) {
 		}
 	}
 	p.info = info
-	h := sum([]byte(c.Geometry.IndexSHA + ":" + c.AdjacencySHA))
-	p.adjacent = uuidOf(sum([]byte("adjacency:" + c.AdjacencySHA)))
+	h := digest.Hex([]byte(c.Geometry.IndexSHA + ":" + c.AdjacencySHA))
+	p.adjacent = uuidOf(digest.Hex([]byte("adjacency:" + c.AdjacencySHA)))
 	p.release = postal.Release{ID: uuidOf(h), Country: "IN", Kind: "original_postal_boundaries", Directory: uuidOf(h), Boundary: uuidOf(g.Manifest.SourceSHA),
 		Coverage: uuidOf(g.Manifest.SourceSHA), DirectoryComplete: false, BoundaryComplete: true,
 		Sources: []postal.Source{{Role: "boundaries", ID: "kaggle-all-india-pincode-boundary-v1", SHA256: g.Manifest.SourceSHA}}}

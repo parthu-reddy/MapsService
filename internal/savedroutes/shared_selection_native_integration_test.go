@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -75,7 +76,7 @@ func sharedSelectionContract(t *testing.T, ctx context.Context, admin *pgx.Conn,
 	if _, err = writer.Exec(ctx, `SELECT * FROM platform.browser_identity_relays LIMIT 0`); err == nil {
 		t.Fatal("native publisher may read relays")
 	}
-	if _, err = admin.Exec(ctx, `UPDATE routing.direction_selections SET created_at=statement_timestamp()-interval '31 minutes',expires_at=statement_timestamp()-interval '1 minute' WHERE token_sha256=$1`, digest([]byte(token))); err != nil {
+	if _, err = admin.Exec(ctx, `UPDATE routing.direction_selections SET created_at=statement_timestamp()-interval '31 minutes',expires_at=statement_timestamp()-interval '1 minute' WHERE token_sha256=$1`, digest.Hex([]byte(token))); err != nil {
 		t.Fatal("expiry fixture")
 	}
 	if _, err = read.resolveContext(ctx, ref); !errors.Is(err, ErrSelection) {
@@ -100,8 +101,8 @@ func sharedSelectionContract(t *testing.T, ctx context.Context, admin *pgx.Conn,
 	large = append(large, bytes.Repeat([]byte(" "), stagedSetLimit-len(large)-1)...)
 	large = append(large, ']')
 	for i := 0; i < 6; i++ {
-		key := digest([]byte{byte(i)})
-		if _, err = admin.Exec(ctx, `INSERT INTO routing.direction_selections(token_sha256,canonical_paths,paths_sha256) VALUES($1,$2,$3)`, key, large, digest(large)); err != nil {
+		key := digest.Hex([]byte{byte(i)})
+		if _, err = admin.Exec(ctx, `INSERT INTO routing.direction_selections(token_sha256,canonical_paths,paths_sha256) VALUES($1,$2,$3)`, key, large, digest.Hex(large)); err != nil {
 			t.Fatal("byte capacity fixture")
 		}
 	}
@@ -113,7 +114,7 @@ func sharedSelectionContract(t *testing.T, ctx context.Context, admin *pgx.Conn,
 		t.Error("shared byte capacity escaped")
 	}
 	// Corrupt only this row under operator authority; private readers fail closed.
-	if _, err = admin.Exec(ctx, `UPDATE routing.direction_selections SET canonical_paths=$2,paths_sha256=$3 WHERE token_sha256=$1`, digest([]byte(token)), []byte("[]"), digest([]byte("[]"))); err != nil {
+	if _, err = admin.Exec(ctx, `UPDATE routing.direction_selections SET canonical_paths=$2,paths_sha256=$3 WHERE token_sha256=$1`, digest.Hex([]byte(token)), []byte("[]"), digest.Hex([]byte("[]"))); err != nil {
 		t.Fatal("corrupt row fixture")
 	}
 	if _, err = read.InspectContext(ctx, token, 0); !errors.Is(err, access.ErrUnavailable) {

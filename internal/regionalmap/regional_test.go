@@ -3,6 +3,7 @@ package regionalmap
 import (
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 	"net/http"
 	"net/http/httptest"
@@ -63,7 +64,7 @@ func TestRegionalConfigurationAndSourceIntegrity(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer file.Close()
-	row, _ := json.Marshal([]any{0, len(raw), hash(raw)})
+	row, _ := json.Marshal([]any{0, len(raw), digest.Hex(raw)})
 	var record []json.RawMessage
 	_ = json.Unmarshal(row, &record)
 	s := server{features: file, index: map[string][]json.RawMessage{"osm:node:9007199254740993": record}}

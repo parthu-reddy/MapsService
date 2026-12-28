@@ -16,6 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func TestNativeMartinPublicCatalogue(t *testing.T) {
@@ -67,7 +68,7 @@ func TestNativeMartinPublicCatalogue(t *testing.T) {
 		key := fmt.Sprintf("/%d/%d/%d", tile.Z, tile.X, tile.Y)
 		for _, source := range []string{"basemap", "packed"} {
 			b := get("/" + source + key)
-			if hash(b) != tile.SHA256 {
+			if digest.Hex(b) != tile.SHA256 {
 				t.Fatalf("native PMTiles/MBTiles XYZ mismatch %s%s", source, key)
 			}
 		}

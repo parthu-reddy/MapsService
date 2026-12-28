@@ -10,13 +10,14 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func fixture(t *testing.T) (*os.Root, *os.Root, []byte, []byte, []byte) {
 	t.Helper()
 	a := t.TempDir()
 	source := []byte(`<osm version="0.6"><node id="1" lat="12.97" lon="77.59"/><node id="2" lat="12.97" lon="77.61"/><way id="1"><nd ref="1"/><nd ref="2"/><tag k="highway" v="residential"/></way></osm>`)
-	hash := ingestion.Digest(source)
+	hash := digest.Hex(source)
 	uri := "data/originals/sha256/" + hash[:2] + "/" + hash + "/original"
 	if e := os.MkdirAll(filepath.Join(a, filepath.Dir(uri)), 0700); e != nil {
 		t.Fatal(e)

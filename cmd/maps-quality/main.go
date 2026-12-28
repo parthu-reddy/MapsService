@@ -14,6 +14,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/quality"
 )
 
@@ -151,7 +152,7 @@ func run(args []string, out io.Writer) int {
 	if err = quality.WriteImmutable(dest, name, raw); err != nil {
 		return fail(err)
 	}
-	_ = json.NewEncoder(out).Encode(map[string]any{"status": "recorded", "artifact": name, "sha256": ingestion.Digest(raw), "production_admitted": false})
+	_ = json.NewEncoder(out).Encode(map[string]any{"status": "recorded", "artifact": name, "sha256": digest.Hex(raw), "production_admitted": false})
 	return 0
 }
 func main() { os.Exit(run(os.Args[1:], os.Stdout)) }

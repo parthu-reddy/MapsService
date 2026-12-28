@@ -3,6 +3,7 @@ package releases
 import (
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,7 +15,7 @@ func TestNativeOwnershipRequiresExactCompleteUnambiguousCatalog(t *testing.T) {
 	binding := NativeBinding{strings.Repeat("a", 64), "sha256:" + strings.Repeat("b", 64), "sha256:" + strings.Repeat("c", 64)}
 	c := NativeOwnership{Version: 1, Directory: "/owned/generated-native", LeaseDirectory: "/owned/leases", GraphDirectories: map[string]string{binding.SetSHA256: "g1"}, Bindings: []NativeBinding{binding}, Files: []NativeOwnedFile{{Name: "g1/tiles/0/000/001.gph", SHA256: strings.Repeat("d", 64), Bytes: 7, Sets: []string{binding.SetSHA256}}}}
 	raw, _ := json.Marshal(c)
-	if _, err := validateNativeOwnership(raw, digest(raw)); err != nil {
+	if _, err := validateNativeOwnership(raw, digest.Hex(raw)); err != nil {
 		t.Fatal("valid explicit catalog", err)
 	}
 	for _, mutate := range []func(*NativeOwnership){func(c *NativeOwnership) { c.Directory = "/" }, func(c *NativeOwnership) { c.Files[0].Name = "../upload" }, func(c *NativeOwnership) { c.Files[0].Sets = []string{strings.Repeat("e", 64)} }, func(c *NativeOwnership) { c.Files = append(c.Files, c.Files[0]) }, func(c *NativeOwnership) { c.Files[0].Bytes = 0 }} {
@@ -22,12 +23,12 @@ func TestNativeOwnershipRequiresExactCompleteUnambiguousCatalog(t *testing.T) {
 		json.Unmarshal(raw, &bad)
 		mutate(&bad)
 		b, _ := json.Marshal(bad)
-		if _, err := validateNativeOwnership(b, digest(b)); err == nil {
+		if _, err := validateNativeOwnership(b, digest.Hex(b)); err == nil {
 			t.Fatal("unsafe catalog accepted")
 		}
 	}
 	duplicate := append([]byte(`{"version":2,`), raw[1:]...)
-	if _, err := validateNativeOwnership(duplicate, digest(duplicate)); err == nil {
+	if _, err := validateNativeOwnership(duplicate, digest.Hex(duplicate)); err == nil {
 		t.Fatal("ambiguous catalog admitted")
 	}
 	if _, err := validateNativeOwnership(raw, strings.Repeat("0", 64)); err == nil {

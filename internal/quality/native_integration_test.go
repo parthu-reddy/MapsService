@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func TestNativeQuality(t *testing.T) {
@@ -93,7 +94,7 @@ func TestNativeQuality(t *testing.T) {
 		args = append(args, extra...)
 		result := invoke(t, args, "")
 		raw, e := os.ReadFile("/fixtures/reports/" + result.Artifact)
-		if e != nil || ingestion.Digest(raw) != result.SHA256 {
+		if e != nil || digest.Hex(raw) != result.SHA256 {
 			t.Fatal("report artifact missing or wrong hash")
 		}
 		report, e := DecodeReport(raw, result.SHA256)
@@ -104,7 +105,7 @@ func TestNativeQuality(t *testing.T) {
 			t.Fatal("fixture/source gate confusion")
 		}
 		original, e := os.ReadFile("/fixtures/" + report.Source.OriginalURI)
-		if e != nil || ingestion.Digest(original) != report.Source.SHA256 {
+		if e != nil || digest.Hex(original) != report.Source.SHA256 {
 			t.Fatal("original changed")
 		}
 		return report, result
@@ -274,7 +275,7 @@ func TestNativeQuality(t *testing.T) {
 		// Test our own 32-feature boundary independently of the W01 1000 cap.
 		root := t.TempDir()
 		source := func(body []byte) string {
-			h := ingestion.Digest(body)
+			h := digest.Hex(body)
 			uri := "data/originals/sha256/" + h[:2] + "/" + h + "/original"
 			if e := os.MkdirAll(filepath.Dir(filepath.Join(root, uri)), 0700); e != nil {
 				t.Fatal(e)
@@ -327,7 +328,7 @@ func TestNativeQuality(t *testing.T) {
 	t.Run("LexicalSourceAndUnknownMetadata", func(t *testing.T) {
 		r, _ := inspect(t, "metadata")
 		f := r.Features[0]
-		if ingestion.Digest([]byte(f.OriginalGeometry)) != f.SourceGeometrySHA || !strings.Contains(f.OriginalGeometry, "\n") {
+		if digest.Hex([]byte(f.OriginalGeometry)) != f.SourceGeometrySHA || !strings.Contains(f.OriginalGeometry, "\n") {
 			t.Fatal("lexical geometry representation changed")
 		}
 		codes := map[string]bool{}
@@ -353,7 +354,7 @@ func TestNativeQuality(t *testing.T) {
 				t.Fatal("worker privilege exceeded")
 			}
 		}
-		t.Logf("serving_sha256=%s staging_objects=0 postal_batches=0 permission_denials=4", ingestion.Digest([]byte(serving)))
+		t.Logf("serving_sha256=%s staging_objects=0 postal_batches=0 permission_denials=4", digest.Hex([]byte(serving)))
 	})
 	for _, n := range []string{"memory.peak", "memory.max"} {
 		raw, e := os.ReadFile(filepath.Join("/sys/fs/cgroup", n))

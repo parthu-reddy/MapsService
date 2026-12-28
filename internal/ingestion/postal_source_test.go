@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -85,7 +86,7 @@ func TestPostalDerivativeParentPins(t *testing.T) {
 	defer root.Close()
 	write := func(body []byte) string {
 		t.Helper()
-		h := Digest(body)
+		h := digest.Hex(body)
 		p := filepath.Join(dir, "data/originals/sha256", h[:2], h, "original")
 		if err := os.MkdirAll(filepath.Dir(p), 0700); err != nil {
 			t.Fatal(err)

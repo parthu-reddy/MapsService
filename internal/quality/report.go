@@ -14,6 +14,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const FeatureLimit = 32 // At most 496 pair diagnostics, not a national QA budget.
@@ -157,7 +158,7 @@ func Inspect(ctx context.Context, conn *pgx.Conn, release string, object *ingest
 		if geom.Type != "Polygon" && geom.Type != "MultiPolygon" {
 			return nil, problem(422, "QUALITY_POLYGON_REQUIRED", fmt.Sprintf("features[%d]", i))
 		}
-		f := Feature{ID: props.ID, PIN: props.PIN, State: props.State, Stratum: props.Stratum, Ordinal: i, OriginalGeometry: string(src.Geometry), Properties: string(src.Properties), SourceGeometrySHA: ingestion.Digest(src.Geometry), Findings: []string{}}
+		f := Feature{ID: props.ID, PIN: props.PIN, State: props.State, Stratum: props.Stratum, Ordinal: i, OriginalGeometry: string(src.Geometry), Properties: string(src.Properties), SourceGeometrySHA: digest.Hex(src.Geometry), Findings: []string{}}
 		if !pin.MatchString(f.PIN) {
 			f.Findings = append(f.Findings, "POSTAL_CODE_INVALID")
 		}
@@ -247,7 +248,7 @@ func snapshot(ctx context.Context, tx pgx.Tx, ewkb string) (Shape, error) {
 	if e != nil {
 		return s, problem(422, "INVALID_GEOMETRY", "ewkb")
 	}
-	s.SHA256 = ingestion.Digest(raw)
+	s.SHA256 = digest.Hex(raw)
 	const query = `WITH g AS (SELECT public.ST_GeomFromEWKB(decode($1,'hex')) g), v AS (SELECT g, public.ST_IsValid(g) valid FROM g)
  SELECT public.GeometryType(g),valid,public.ST_IsEmpty(g),public.ST_IsValidReason(g),public.ST_NumGeometries(g),public.ST_NPoints(g),
  COALESCE((SELECT sum(public.ST_NumInteriorRings(d.geom)) FROM public.ST_Dump(public.ST_CollectionExtract(g,3)) d),0)::int,

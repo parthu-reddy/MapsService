@@ -3,12 +3,13 @@ package catalogue
 import (
 	"encoding/json"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/digest"
 	"strings"
 	"testing"
 )
 
 func fixtureBundle(release string) Bundle {
-	h := func(s string) string { return digest([]byte(s)) }
+	h := func(s string) string { return digest.Hex([]byte(s)) }
 	return Bundle{Version: 1, Sources: []Source{{"base", release, "2026-10-22", "Fixture Licence", "Synthetic engineering fixture", "public", true}}, Layers: []Layer{{"roads", "base", "transportation", "vector", 0, 14, [4]float64{77, 12, 78, 13}, h("schema")}}, Style: Style{h(release + "style"), []string{"base"}, h(release + "glyphs"), h(release + "sprite-json"), h(release + "sprite-png")}}
 }
 func clone(b Bundle) Bundle {
@@ -49,7 +50,7 @@ func TestBundleIndependentLimits(t *testing.T) {
 			s := fmt.Sprintf("source-%02d", n)
 			b.Sources = append(b.Sources, Source{s, "v-one", "2026-10-22", "Fixture", "Synthetic", "public", true})
 			b.Style.Sources = append(b.Style.Sources, s)
-			b.Layers = append(b.Layers, Layer{s, s, "roads", "vector", 0, 14, [4]float64{77, 12, 78, 13}, digest([]byte("schema"))})
+			b.Layers = append(b.Layers, Layer{s, s, "roads", "vector", 0, 14, [4]float64{77, 12, 78, 13}, digest.Hex([]byte("schema"))})
 		}
 		if (b.Validate() == nil) != (count <= 16) {
 			t.Fatal("source boundary", count)

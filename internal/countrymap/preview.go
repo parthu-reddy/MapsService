@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/mapassets"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 var ErrInvalid = errors.New("COUNTRY_PREVIEW_INVALID")
@@ -64,8 +65,6 @@ type Preview struct {
 	public           *url.URL
 	log              *slog.Logger
 }
-
-func sha(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 
 func openRegular(path string, limit int64) (*os.File, os.FileInfo, error) {
 	canonical, e := filepath.EvalSymlinks(path)
@@ -126,7 +125,7 @@ func Open(ctx context.Context, c Config, log *slog.Logger) (p *Preview, err erro
 	raw, e := io.ReadAll(io.LimitReader(f, (2<<20)+1))
 	f.Close()
 	var report qa
-	if e != nil || len(raw) > 2<<20 || sha(raw) != c.QASHA256 || json.Unmarshal(raw, &report) != nil || report.Status != "passed_native_archive_semantics" || !hashRE.MatchString(report.ArchiveSHA) || !hashRE.MatchString(report.SourceSHA) || !hashRE.MatchString(report.IndexSHA) || report.Tiles < 1 || report.Tiles > 2000000 || report.IndexBytes != report.Tiles*44 || report.IndexFormat != "zxy-be32-sha256-44-v1" || report.Production || report.Activated || report.Omitted < 0 || report.Omitted > 100000 || report.Omitted > 0 && !hashRE.MatchString(report.RejectionSHA) {
+	if e != nil || len(raw) > 2<<20 || digest.Hex(raw) != c.QASHA256 || json.Unmarshal(raw, &report) != nil || report.Status != "passed_native_archive_semantics" || !hashRE.MatchString(report.ArchiveSHA) || !hashRE.MatchString(report.SourceSHA) || !hashRE.MatchString(report.IndexSHA) || report.Tiles < 1 || report.Tiles > 2000000 || report.IndexBytes != report.Tiles*44 || report.IndexFormat != "zxy-be32-sha256-44-v1" || report.Production || report.Activated || report.Omitted < 0 || report.Omitted > 100000 || report.Omitted > 0 && !hashRE.MatchString(report.RejectionSHA) {
 		return nil, ErrInvalid
 	}
 	p = &Preview{c: c, qa: report, public: public, log: log, gate: make(chan struct{}, 4), pending: make(chan struct{}, 16), client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{Proxy: nil, DisableCompression: true, MaxConnsPerHost: 4, MaxResponseHeaderBytes: 8192, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}

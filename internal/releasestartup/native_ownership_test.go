@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/nativelease"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routinggraph"
 )
@@ -45,7 +46,7 @@ func ownershipConfigFixture(t *testing.T) (Config, string) {
 	executable := filepath.Join(private, "bin/valhalla_service")
 	put(executable, []byte("metadata placeholder only"))
 	source := []byte("owned source metadata placeholder")
-	sourceManifest, _ := json.Marshal(map[string]any{"sha256": digest(source), "bytes": len(source)})
+	sourceManifest, _ := json.Marshal(map[string]any{"sha256": digest.Hex(source), "bytes": len(source)})
 	sealed := []byte(`{"service_limits":{"status":{"allow_verbose":true}},"mjolnir":{"tile_dir":"/data/tiles","tile_extract":"","traffic_extract":"","concurrency":1,"id_table_size":1000},"httpd":{"service":{"listen":"tcp://*:8002","interrupt":"ipc:///tmp/interrupt","loopback":"ipc:///tmp/loopback","drain_seconds":28}},"loki":{"service":{"proxy":"ipc:///tmp/loki"}},"thor":{"service":{"proxy":"ipc:///tmp/thor"}},"odin":{"service":{"proxy":"ipc:///tmp/odin"}},"meili":{"service":{"proxy":"ipc:///tmp/meili"}}}`)
 	for name, raw := range map[string][]byte{"source.osm": source, "source-manifest.json": sourceManifest, "osm-config.json": []byte(`{}`), "profile.json": []byte(`{"version":"auto-smoke-v1","locations":[{"lon":1,"lat":1},{"lon":1.001,"lat":1}],"use_highways":0.5,"min_metres":100,"max_metres":200}`), "valhalla.json": sealed, "network.osm.pbf": []byte("metadata fixture"), "tiles/0/000/001.gph": []byte("metadata graph placeholder")} {
 		put(filepath.Join(graph, name), raw)
@@ -67,7 +68,7 @@ func ownershipConfigFixture(t *testing.T) (Config, string) {
 	runtime := strings.NewReplacer("/data/tiles", graph+"/tiles", "tcp://*:8002", "tcp://127.0.0.1:18002", "ipc:///tmp/", "ipc:///tmp/maps-managed-18002-").Replace(string(sealed))
 	runtimeFile := filepath.Join(cache, "runtime-a.json")
 	put(runtimeFile, []byte(runtime))
-	c.ManagedGraph = &ManagedGraphConfig{Version: 2, LeaseDirectory: filepath.Join(private, "leases"), ReleaseSetSHA256: strings.Repeat("a", 64), GraphRelease: manifest.Release, Executable: executable, ExecutableSHA256: digest([]byte("metadata placeholder only")), RuntimeFile: runtimeFile, RuntimeSHA256: digest([]byte(runtime))}
+	c.ManagedGraph = &ManagedGraphConfig{Version: 2, LeaseDirectory: filepath.Join(private, "leases"), ReleaseSetSHA256: strings.Repeat("a", 64), GraphRelease: manifest.Release, Executable: executable, ExecutableSHA256: digest.Hex([]byte("metadata placeholder only")), RuntimeFile: runtimeFile, RuntimeSHA256: digest.Hex([]byte(runtime))}
 	return c, cache
 }
 
@@ -84,7 +85,7 @@ func TestConfiguredOwnershipBindsSharedGraphRuntimeAndPrivateLeaseNamespace(t *t
 		t.Fatal(err)
 	}
 	raw = []byte(strings.ReplaceAll(string(raw), "18002", "18003"))
-	pin.RuntimeSHA256 = digest(raw)
+	pin.RuntimeSHA256 = digest.Hex(raw)
 	if os.WriteFile(pin.RuntimeFile, raw, 0600) != nil {
 		t.Fatal("retained runtime")
 	}
@@ -97,7 +98,7 @@ func TestConfiguredOwnershipBindsSharedGraphRuntimeAndPrivateLeaseNamespace(t *t
 	if json.Unmarshal(raw, &catalog) != nil {
 		t.Fatal("catalog decode")
 	}
-	if digest(raw) != hash || catalog.LeaseDirectory != c.ManagedGraph.LeaseDirectory || len(catalog.Bindings) != 2 || len(catalog.GraphDirectories) != 2 || len(catalog.RuntimeFiles) != 2 || len(catalog.Files) != 10 {
+	if digest.Hex(raw) != hash || catalog.LeaseDirectory != c.ManagedGraph.LeaseDirectory || len(catalog.Bindings) != 2 || len(catalog.GraphDirectories) != 2 || len(catalog.RuntimeFiles) != 2 || len(catalog.Files) != 10 {
 		t.Fatal("incomplete source/runtime/lease binding", len(catalog.Files))
 	}
 	for _, file := range catalog.Files {

@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/roads"
 )
 
@@ -31,8 +32,8 @@ func command(p access.Identity, op, key string) (string, string, error) {
 	}
 	i, a, _, _ := p.Authority()
 	b, _ := json.Marshal([]string{i, a, op, key})
-	h := hash(b)
-	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), hash([]byte(op + "\x00" + key)), nil
+	h := digest.Hex(b)
+	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), digest.Hex([]byte(op + "\x00" + key)), nil
 }
 func epoch(ctx context.Context, tx pgx.Tx, write bool) (int64, error) {
 	lock := " FOR SHARE"
@@ -70,7 +71,7 @@ func (s Store) selection(ctx context.Context, tx pgx.Tx, r Rule, p access.Identi
 	if e != nil {
 		return nil, access.ErrNotFound
 	}
-	if current != r.SectionRevision || g != r.Graph || pr != r.ProfileRelease || ch != s.compiler.catalog.Hash() || hash(raw) != h {
+	if current != r.SectionRevision || g != r.Graph || pr != r.ProfileRelease || ch != s.compiler.catalog.Hash() || digest.Hex(raw) != h {
 		return nil, ErrGraph
 	}
 	if p != nil {
@@ -126,7 +127,7 @@ func (s Store) insert(ctx context.Context, tx pgx.Tx, id string, revision int64,
 	if approverI != "" {
 		ai, aa, ph = approverI, approverA, payloadHash
 	}
-	_, e := tx.Exec(ctx, `INSERT INTO routing.control_revisions(control_id,revision,state,canonical_document,document_sha256,graph_release,profile_release,profile,valid_from,valid_until,author_issuer,author_subject,approver_issuer,approver_subject,catalog_sha256,compiled_sha256) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::timestamptz,$10::timestamptz,$11,$12,$13,$14,$15,$16)`, id, revision, state, raw, hash(raw), r.Graph, r.ProfileRelease, r.Profile, r.From, r.Until, authorI, authorA, ai, aa, s.compiler.catalog.Hash(), ph)
+	_, e := tx.Exec(ctx, `INSERT INTO routing.control_revisions(control_id,revision,state,canonical_document,document_sha256,graph_release,profile_release,profile,valid_from,valid_until,author_issuer,author_subject,approver_issuer,approver_subject,catalog_sha256,compiled_sha256) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::timestamptz,$10::timestamptz,$11,$12,$13,$14,$15,$16)`, id, revision, state, raw, digest.Hex(raw), r.Graph, r.ProfileRelease, r.Profile, r.From, r.Until, authorI, authorA, ai, aa, s.compiler.catalog.Hash(), ph)
 	return e
 }
 func (s Store) Propose(ctx context.Context, p access.Identity, key string, input Rule) (access.Receipt, error) {
@@ -166,7 +167,7 @@ func load(ctx context.Context, tx pgx.Tx, id string, revision int64) (Rule, []by
 		return Rule{}, nil, "", "", access.ErrNotFound
 	}
 	var r Rule
-	if hash(raw) != h || json.Unmarshal(raw, &r) != nil {
+	if digest.Hex(raw) != h || json.Unmarshal(raw, &r) != nil {
 		return r, nil, "", "", access.ErrUnavailable
 	}
 	return r, raw, i, a, nil
@@ -298,7 +299,7 @@ func (s Store) keyedDecision(ctx context.Context, p access.Identity, id, k strin
 				return e
 			}
 			b, _ := json.Marshal(one)
-			ph = hash(b)
+			ph = digest.Hex(b)
 			state = "approved"
 			approved = res.Revision
 		}
@@ -358,7 +359,7 @@ func (s Store) active(ctx context.Context, tx pgx.Tx, p, from, until, except str
 			return nil, ErrAuthority
 		}
 		var rule Rule
-		if hash(r.raw) != r.h || json.Unmarshal(r.raw, &rule) != nil {
+		if digest.Hex(r.raw) != r.h || json.Unmarshal(r.raw, &rule) != nil {
 			return nil, access.ErrUnavailable
 		}
 		spans, e := s.selection(ctx, tx, rule, nil, "")

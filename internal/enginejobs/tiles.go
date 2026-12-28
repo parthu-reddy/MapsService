@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func tileResources(ctx context.Context, path string, p Policy) error {
@@ -23,7 +24,7 @@ func tileResources(ctx context.Context, path string, p Policy) error {
 			return ctx.Err()
 		}
 		raw, e := readRegular(r, n, ingestion.ManifestLimit)
-		if e != nil || ingestion.Digest(raw) != p.Tile.Resources[n] {
+		if e != nil || digest.Hex(raw) != p.Tile.Resources[n] {
 			return fault("ENGINE_IDENTITY_MISMATCH")
 		}
 	}

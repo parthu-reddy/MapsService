@@ -29,6 +29,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/hop"
 )
 
@@ -241,7 +242,7 @@ func adapterFixture(t *testing.T) (*javaFixture, *JavaAdapter, *memoryRelays, st
 	csrf, _ := wireRandom()
 	now := time.Now().UTC()
 	state := RelayState{Generation: gen, Credential: "actor-a", CredentialExpires: f.exp, Subject: "11111111-1111-4111-8111-111111111111", SessionID: "22222222-2222-4222-8222-222222222222", CSRF: csrf, Created: now, Expires: now.Add(15 * time.Minute), LastActivity: now}
-	_ = store.Create(context.Background(), digest(value), state)
+	_ = store.Create(context.Background(), digest.Hex(value), state)
 	return f, a, store, value, state
 }
 func peerRequest(f *javaFixture, a *JavaAdapter, method, path, cookie string) *http.Request {
@@ -488,7 +489,7 @@ func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *t
 	if f.calls.Load() != 1 {
 		t.Fatal("duplicate Java validation", f.calls.Load())
 	}
-	current, _, _ := store.Load(context.Background(), digest(cookie))
+	current, _, _ := store.Load(context.Background(), digest.Hex(cookie))
 	if !current.LastActivity.Equal(original.LastActivity) {
 		t.Fatal("passive validation touched idle clock")
 	}
@@ -599,9 +600,9 @@ func TestJavaDecisionRenewsThroughAccessCurrent(t *testing.T) {
 	t.Run("a session that ended stays unauthenticated", func(t *testing.T) {
 		t.Parallel()
 		got := run(t, func(_ *javaFixture, store *memoryRelays, cookie string) {
-			row := store.rows[digest(cookie)]
+			row := store.rows[digest.Hex(cookie)]
 			row.PendingLogout = true
-			store.rows[digest(cookie)] = row
+			store.rows[digest.Hex(cookie)] = row
 		})
 		if got.errs[0] != nil || !errors.Is(got.errs[1], access.ErrUnauthenticated) || got.renewed != nil {
 			t.Fatalf("errs=%v, want the renewal refused as unauthenticated", got.errs)
@@ -630,7 +631,7 @@ func TestJavaAlternatingActorsNeverShareRequestAuthority(t *testing.T) {
 	stateB.Credential = "actor-b"
 	stateB.Subject = "33333333-3333-4333-8333-333333333333"
 	stateB.SessionID = "44444444-4444-4444-8444-444444444444"
-	if err := store.Create(context.Background(), digest(cookieB), stateB); err != nil {
+	if err := store.Create(context.Background(), digest.Hex(cookieB), stateB); err != nil {
 		t.Fatal(err)
 	}
 	handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -663,7 +664,7 @@ func TestJavaHeldActorDoesNotBlockOtherActorOrLogoutAndLateResultCannotRecreateR
 	f.held = make(chan struct{}, 1)
 	f.release = make(chan struct{})
 	state.Credential = "held"
-	store.rows[digest(cookie)] = state
+	store.rows[digest.Hex(cookie)] = state
 	result := make(chan error, 1)
 	go func() { _, err := a.Resolve(peerRequest(f, a, "GET", "/api/v1/resources", cookie)); result <- err }()
 	select {
@@ -676,7 +677,7 @@ func TestJavaHeldActorDoesNotBlockOtherActorOrLogoutAndLateResultCannotRecreateR
 	other.Credential = "actor-b"
 	other.Subject = "33333333-3333-4333-8333-333333333333"
 	other.SessionID = "44444444-4444-4444-8444-444444444444"
-	if err := store.Create(context.Background(), digest(otherCookie), other); err != nil {
+	if err := store.Create(context.Background(), digest.Hex(otherCookie), other); err != nil {
 		t.Fatal(err)
 	}
 	p, err := a.Resolve(peerRequest(f, a, "GET", "/api/v1/resources", otherCookie))
@@ -695,7 +696,7 @@ func TestJavaHeldActorDoesNotBlockOtherActorOrLogoutAndLateResultCannotRecreateR
 	if err = <-result; !errors.Is(err, access.ErrUnauthenticated) {
 		t.Fatal("late result became authority", err)
 	}
-	if final, ok, _ := store.Load(context.Background(), digest(cookie)); ok && !final.PendingLogout {
+	if final, ok, _ := store.Load(context.Background(), digest.Hex(cookie)); ok && !final.PendingLogout {
 		t.Fatal("late validation recreated active authority")
 	}
 }
@@ -734,7 +735,7 @@ func TestJavaConcurrentActivityDoesNotInvalidateBrowserCookie(t *testing.T) {
 	if result.Code != 200 {
 		t.Fatalf("activity status %d", result.Code)
 	}
-	current, exists, err := store.Load(context.Background(), digest(cookie))
+	current, exists, err := store.Load(context.Background(), digest.Hex(cookie))
 	if err != nil || !exists || current.PendingLogout {
 		t.Fatal("session should remain live")
 	}
@@ -758,7 +759,7 @@ func TestJavaConcurrentCredentialRefreshInvalidatesOnlyTheStaleDecision(t *testi
 			refreshed := state
 			refreshed.Credential = "actor-a-refreshed"
 			refreshed.Generation, _ = wireRandom()
-			if ok, err := store.Replace(context.Background(), digest(cookie), state.Generation, refreshed); err != nil || !ok {
+			if ok, err := store.Replace(context.Background(), digest.Hex(cookie), state.Generation, refreshed); err != nil || !ok {
 				t.Error("fixture refresh")
 			}
 		}
@@ -813,7 +814,7 @@ func TestJavaActivityLosingARaceReappliesToTheWinner(t *testing.T) {
 	if w := request(); w.Code != 200 {
 		t.Fatalf("a lost activity race failed the session: %d", w.Code)
 	}
-	current, _, _ := store.Load(context.Background(), digest(cookie))
+	current, _, _ := store.Load(context.Background(), digest.Hex(cookie))
 	if current.Generation == state.Generation || !current.LastActivity.After(state.LastActivity) {
 		t.Fatal("activity was not recorded after the race")
 	}
@@ -823,12 +824,12 @@ func TestJavaActivityLosingARaceReappliesToTheWinner(t *testing.T) {
 		pending := current
 		pending.PendingLogout = true
 		pending.Generation, _ = wireRandom()
-		_, _ = store.Replace(context.Background(), digest(cookie), current.Generation, pending)
+		_, _ = store.Replace(context.Background(), digest.Hex(cookie), current.Generation, pending)
 	}
 	if w := request(); w.Code != 401 {
 		t.Fatalf("activity after sign-out returned %d", w.Code)
 	}
-	if after, _, _ := store.Load(context.Background(), digest(cookie)); !after.PendingLogout {
+	if after, _, _ := store.Load(context.Background(), digest.Hex(cookie)); !after.PendingLogout {
 		t.Fatal("activity cleared pending sign-out")
 	}
 }
@@ -899,8 +900,8 @@ func TestJavaLoginRetiresTheReplacedRelayOnlyAfterCreatingTheNewOne(t *testing.T
 			delivered = c.Value
 		}
 	}
-	current, exists, _ := store.Load(context.Background(), digest(delivered))
-	old, _, _ := store.Load(context.Background(), digest(oldCookie))
+	current, exists, _ := store.Load(context.Background(), digest.Hex(delivered))
+	old, _, _ := store.Load(context.Background(), digest.Hex(oldCookie))
 	if !exists || current.PendingLogout || current.Credential != "actor-a" || !old.PendingLogout {
 		t.Fatal("login did not move the browser from the old relay to the new one")
 	}
@@ -915,7 +916,7 @@ func TestJavaLoginRetiresAfterAnActivityRaceOnTheReplacedRelay(t *testing.T) {
 	if w := postLogin(f, a, oldCookie); w.Code != 200 {
 		t.Fatalf("a lost race failed the login: %d", w.Code)
 	}
-	if old, _, _ := store.Load(context.Background(), digest(oldCookie)); !old.PendingLogout {
+	if old, _, _ := store.Load(context.Background(), digest.Hex(oldCookie)); !old.PendingLogout {
 		t.Fatal("replaced relay stayed active")
 	}
 }
@@ -970,7 +971,7 @@ func TestJavaLoginFailureAfterIssueKeepsOldSessionAndReleasesTheIssuedOne(t *tes
 			if probe.logouts.Load() != 1 || probe.revoked.Load() != "actor-a" {
 				t.Fatalf("issued session was not released: %d", probe.logouts.Load())
 			}
-			if old, exists, _ := store.Load(context.Background(), digest(oldCookie)); !exists || old.PendingLogout {
+			if old, exists, _ := store.Load(context.Background(), digest.Hex(oldCookie)); !exists || old.PendingLogout {
 				t.Fatal("failed login retired the current session")
 			}
 			if len(store.rows) != before {
@@ -998,7 +999,7 @@ func TestJavaLoginQueuesARevokeWhenTheIssuedSessionCannotBeReleasedNow(t *testin
 		t.Fatalf("revoke was not queued: %d %v", len(pending), err)
 	}
 	for id, queued := range pending {
-		if queued.Credential != "actor-a" || id == digest(oldCookie) {
+		if queued.Credential != "actor-a" || id == digest.Hex(oldCookie) {
 			t.Fatal("queued the wrong session")
 		}
 		// The reconciler reads rows through the real store: a row its strict open
@@ -1021,7 +1022,7 @@ func TestJavaLoginQueuesARevokeWhenTheIssuedSessionCannotBeReleasedNow(t *testin
 func TestJavaDeniedStatusCannotDeleteNewerLoginCookie(t *testing.T) {
 	f, a, store, cookie, state := adapterFixture(t)
 	state.PendingLogout = true
-	store.rows[digest(cookie)] = state
+	store.rows[digest.Hex(cookie)] = state
 	response := httptest.NewRecorder()
 	a.ServeHTTP(response, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
 	var view SessionView
@@ -1046,7 +1047,7 @@ func TestJavaLogoutDuringAuthorityOutageIsLocallyClosedAndPendingAcrossReplicas(
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"local_invalidated":true`) || !strings.Contains(w.Body.String(), `"upstream_revoked":false`) {
 		t.Fatal("false upstream acknowledgement", w.Code, w.Body.String())
 	}
-	state, ok, err := store.Load(context.Background(), digest(cookie))
+	state, ok, err := store.Load(context.Background(), digest.Hex(cookie))
 	if err != nil || !ok || !state.PendingLogout {
 		t.Fatal("local invalidation was not durable")
 	}
@@ -1081,7 +1082,7 @@ func TestJavaLogoutAcceptsUnknownLengthOnlyWhenEmpty(t *testing.T) {
 			if w.Code != test.want {
 				t.Fatalf("logout status %d, want %d", w.Code, test.want)
 			}
-			persisted, ok, err := store.Load(context.Background(), digest(cookie))
+			persisted, ok, err := store.Load(context.Background(), digest.Hex(cookie))
 			if err != nil || !ok || persisted.PendingLogout != (test.want == 200) {
 				t.Fatal("logout body admission changed local invalidation")
 			}

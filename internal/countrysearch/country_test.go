@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -32,7 +33,7 @@ func fixture(t *testing.T, mode *atomic.Int32) (Config, func()) {
 		if e = os.WriteFile(path, raw, 0600); e != nil {
 			t.Fatal(e)
 		}
-		return sum(raw)
+		return digest.Hex(raw)
 	}
 	recipe := map[string]any{"fixture": "synthetic model only"}
 	recipeSHA := put(filepath.Join(data, "search.json"), recipe)
@@ -45,10 +46,10 @@ func fixture(t *testing.T, mode *atomic.Int32) (Config, func()) {
 	restored := "9876543210123456789"
 	native := map[string]any{"source_sha256": source, "recipe_sha256": recipeSHA, "database_system_id": original, "placex_rows": 2, "pending_rows": 0, "frozen": true, "native_version": "5.3.2", "postgres_version_num": 160014}
 	nativeSHA := put(filepath.Join(data, "native-proof.json"), native)
-	build := map[string]any{"status": "native_index_built_pending_restore_and_search_qa", "source_sha256": source, "recipe_sha256": recipeSHA, "snapshot_sha256": sum(dump), "snapshot_bytes": len(dump), "native_proof_sha256": nativeSHA, "database_system_id": original, "placex_rows": 2, "activated": false, "production_admitted": false}
+	build := map[string]any{"status": "native_index_built_pending_restore_and_search_qa", "source_sha256": source, "recipe_sha256": recipeSHA, "snapshot_sha256": digest.Hex(dump), "snapshot_bytes": len(dump), "native_proof_sha256": nativeSHA, "database_system_id": original, "placex_rows": 2, "activated": false, "production_admitted": false}
 	buildSHA := put(filepath.Join(data, "build.json"), build)
 	qaPath := filepath.Join(dir, "qa.json")
-	qaSHA := put(qaPath, map[string]any{"status": "passed", "source_sha256": source, "snapshot_sha256": sum(dump), "database_system_id": restored, "build_sha256": buildSHA, "source_cases": 4, "production_ready": false, "scope": "synthetic model only; no native or India proof"})
+	qaSHA := put(qaPath, map[string]any{"status": "passed", "source_sha256": source, "snapshot_sha256": digest.Hex(dump), "database_system_id": restored, "build_sha256": buildSHA, "source_cases": 4, "production_ready": false, "scope": "synthetic model only; no native or India proof"})
 	marker := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/proof" || r.URL.ForceQuery || r.URL.RawQuery != "" || r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
 			t.Error("unsafe marker request")

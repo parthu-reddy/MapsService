@@ -4,11 +4,10 @@ package releases
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"regexp"
 	"sort"
 	"time"
@@ -66,8 +65,7 @@ type Manifest struct {
 	SkewEvidenceSHA256   string         `json:"skew_evidence_sha256"`
 }
 
-func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
-func validRef(r Ref) bool    { return token.MatchString(r.Release) && hashPattern.MatchString(r.SHA256) }
+func validRef(r Ref) bool { return token.MatchString(r.Release) && hashPattern.MatchString(r.SHA256) }
 
 // strict bounds token depth and rejects duplicate keys, unknown fields and
 // trailing values before typed decoding. No raw arbitrary object becomes policy.
@@ -190,7 +188,7 @@ func Compatible(m Manifest, resolved map[string]Artifact) error {
 			return ErrCompatibility
 		}
 		raw, e := json.Marshal(a)
-		if e != nil || digest(raw) != ref.SHA256 {
+		if e != nil || digest.Hex(raw) != ref.SHA256 {
 			return ErrCompatibility
 		}
 		if _, e = DecodeArtifact(raw); e != nil {

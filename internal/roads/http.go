@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -106,7 +107,7 @@ func (s Store) resolveInput(v selectionInput) (Selection, error) {
 	return s.catalog.Resolve(v.Selection)
 }
 func selectionWire(sel Selection) map[string]any {
-	return map[string]any{"document_json": string(sel.JSON()), "document_sha256": digest(sel.JSON())}
+	return map[string]any{"document_json": string(sel.JSON()), "document_sha256": digest.Hex(sel.JSON())}
 }
 func snapshotWire(v Snapshot) map[string]any {
 	out := selectionWire(v.Selection)

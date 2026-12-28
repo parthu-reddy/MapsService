@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/suggest"
@@ -45,7 +46,7 @@ func postalFixture(t *testing.T, contacts map[string][]Contact) (PostalConfig, s
 	if err = os.WriteFile(source, []byte(body), 0600); err != nil {
 		t.Fatal(err)
 	}
-	m, err := postalgeometry.Inspect(context.Background(), source, sum([]byte(body)))
+	m, err := postalgeometry.Inspect(context.Background(), source, digest.Hex([]byte(body)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,10 +62,10 @@ func postalFixture(t *testing.T, contacts map[string][]Contact) (PostalConfig, s
 			"560003": {{"560002", "POINT_CONTACT", 0}},
 		}
 	}
-	adjacency, _ := json.Marshal(Adjacency{Version: 1, Algorithm: AdjacencyAlgorithm, SourceSHA: m.SourceSHA, IndexSHA: sum(index), Contacts: contacts})
+	adjacency, _ := json.Marshal(Adjacency{Version: 1, Algorithm: AdjacencyAlgorithm, SourceSHA: m.SourceSHA, IndexSHA: digest.Hex(index), Contacts: contacts})
 	adjacencyPath := filepath.Join(root, "adjacency.json")
 	_ = os.WriteFile(adjacencyPath, adjacency, 0600)
-	return PostalConfig{Geometry: postalgeometry.Config{Source: source, Index: indexPath, IndexSHA: sum(index)}, Adjacency: adjacencyPath, AdjacencySHA: sum(adjacency)}, root
+	return PostalConfig{Geometry: postalgeometry.Config{Source: source, Index: indexPath, IndexSHA: digest.Hex(index)}, Adjacency: adjacencyPath, AdjacencySHA: digest.Hex(adjacency)}, root
 }
 
 func get(t *testing.T, h http.Handler, path string) (int, map[string]any) {
@@ -211,7 +212,7 @@ func geocoderFixture(t *testing.T, root string, answers map[string]string) Searc
 	manifest, _ := json.Marshal(SearchManifest{Version: 1, SourceSHA: strings.Repeat("c", 64), RecipeSHA: strings.Repeat("d", 64), EngineVersion: EngineVersion, PlacexRows: 10, SearchRows: 9, DatabaseBytes: 1})
 	path := filepath.Join(root, "search-manifest.json")
 	_ = os.WriteFile(path, manifest, 0600)
-	return SearchConfig{EngineURL: engine.URL, Manifest: path, ManifestSHA: sum(manifest)}
+	return SearchConfig{EngineURL: engine.URL, Manifest: path, ManifestSHA: digest.Hex(manifest)}
 }
 
 func readAnswers(t *testing.T) map[string]string {
@@ -574,7 +575,7 @@ func suggestIndex(t testing.TB, source string, rows []suggest.Row) suggest.Confi
 	if err != nil {
 		t.Fatal(err)
 	}
-	return suggest.Config{Directory: dir, ManifestSHA: sum(raw)}
+	return suggest.Config{Directory: dir, ManifestSHA: digest.Hex(raw)}
 }
 
 var canaryRows = []suggest.Row{{ID: "osm:node:7", Category: "place:suburb", Importance: 0.3, Lon: 77.123456, Lat: 12.987654,
@@ -991,13 +992,13 @@ func TestPINPointStaysOnItsOwnArea(t *testing.T) {
 		`{"type":"Feature","properties":{"Pincode":"560010"},"geometry":{"type":"MultiPolygon","coordinates":[[[[78,13],[78.1,13],[78.1,13.1],[78,13.1],[78,13]]],[[[79,14],[79.1,14],[79.1,14.1],[79,14.1],[79,14]]]]}}]}`
 	source := filepath.Join(root, "boundaries.geojson")
 	_ = os.WriteFile(source, []byte(body), 0600)
-	m, err := postalgeometry.Inspect(context.Background(), source, sum([]byte(body)))
+	m, err := postalgeometry.Inspect(context.Background(), source, digest.Hex([]byte(body)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	index, _ := json.Marshal(m)
 	_ = os.WriteFile(filepath.Join(root, "index.json"), index, 0600)
-	g, err := postalgeometry.Open(context.Background(), postalgeometry.Config{Source: source, Index: filepath.Join(root, "index.json"), IndexSHA: sum(index)})
+	g, err := postalgeometry.Open(context.Background(), postalgeometry.Config{Source: source, Index: filepath.Join(root, "index.json"), IndexSHA: digest.Hex(index)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1029,7 +1030,7 @@ func TestSuggestSourceAndIdentity(t *testing.T) {
 		t.Fatal("no index configured", x, err)
 	}
 	c := Config{OSMNotice: "osm", PostalNotice: "postal"}
-	if skewEvidence(c) != sum([]byte("osm\npostal")) {
+	if skewEvidence(c) != digest.Hex([]byte("osm\npostal")) {
 		t.Fatal("identity changed without an index")
 	}
 	without := skewEvidence(c)

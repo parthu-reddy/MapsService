@@ -16,6 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Run only via the owned disposable PostGIS harness. These are dependency
@@ -230,7 +231,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			t.Fatal(err)
 		}
 		sql := `CREATE TABLE spatial.failed_partial(value text); UPDATE spatial.engineering_fixtures SET revision=99; SELECT 1/0;`
-		failed := append(append([]migration{}, migrations...), migration{len(migrations) + 1, fmt.Sprintf("%04d_injected_failure.sql", len(migrations)+1), sql, digest([]byte(sql))})
+		failed := append(append([]migration{}, migrations...), migration{len(migrations) + 1, fmt.Sprintf("%04d_injected_failure.sql", len(migrations)+1), sql, digest.Hex([]byte(sql))})
 		if _, err = apply(ctx, migrator, failed); err == nil {
 			t.Fatal("intentional failure accepted")
 		}
@@ -374,7 +375,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 		}
 		migrations, _ := load(files)
 		sql := `CREATE TABLE spatial.cancelled_partial(value text); SELECT pg_sleep(10)`
-		slow := append(append([]migration{}, migrations...), migration{len(migrations) + 1, fmt.Sprintf("%04d_cancel.sql", len(migrations)+1), sql, digest([]byte(sql))})
+		slow := append(append([]migration{}, migrations...), migration{len(migrations) + 1, fmt.Sprintf("%04d_cancel.sql", len(migrations)+1), sql, digest.Hex([]byte(sql))})
 		short, stop = context.WithTimeout(ctx, 300*time.Millisecond)
 		_, err = apply(short, migrator, slow)
 		stop()

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 	"math"
 	"net/http"
@@ -85,11 +86,11 @@ func (s *server) feature(id string) (map[string]any, error) {
 	}
 	var offset, length int64
 	var want string
-	if json.Unmarshal(row[0], &offset) != nil || json.Unmarshal(row[1], &length) != nil || json.Unmarshal(row[2], &want) != nil || offset < 0 || length <= 0 || length > 1<<20 || !digest.MatchString(want) {
+	if json.Unmarshal(row[0], &offset) != nil || json.Unmarshal(row[1], &length) != nil || json.Unmarshal(row[2], &want) != nil || offset < 0 || length <= 0 || length > 1<<20 || !digestPattern.MatchString(want) {
 		return nil, ErrInvalid
 	}
 	raw := make([]byte, length)
-	if _, e := s.features.ReadAt(raw, offset); e != nil || hash(raw) != want {
+	if _, e := s.features.ReadAt(raw, offset); e != nil || digest.Hex(raw) != want {
 		return nil, ErrInvalid
 	}
 	var f map[string]any

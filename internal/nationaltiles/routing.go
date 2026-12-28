@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"io/fs"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"regexp"
 	"strconv"
@@ -35,7 +36,7 @@ type RoutingPolicy struct {
 
 func DecodeRoutingPolicy(raw []byte) (RoutingPolicy, error) {
 	var p RoutingPolicy
-	if decode(raw, &p) != nil || p.Version != RoutingVersion || !digest.MatchString(p.SourceSHA) || !digest.MatchString(p.RecipeSHA) || p.Image != ValhallaImage || p.SourceBytes < 1 || p.SourceBytes > 2<<30 || !p.Development || p.MemoryBytes < 512<<20 || p.MemoryBytes > 4<<30 || p.CPUs < 1 || p.CPUs > 2 || p.DiskBytes < 1<<20 || p.DiskBytes > 40<<30 || p.MaxFiles < 1 || p.MaxFiles > 100000 || p.ReserveBytes < 8<<30 || p.ReserveBytes > 32<<30 || p.TimeoutSeconds < 1 || p.TimeoutSeconds > 5400 {
+	if decode(raw, &p) != nil || p.Version != RoutingVersion || !digestPattern.MatchString(p.SourceSHA) || !digestPattern.MatchString(p.RecipeSHA) || p.Image != ValhallaImage || p.SourceBytes < 1 || p.SourceBytes > 2<<30 || !p.Development || p.MemoryBytes < 512<<20 || p.MemoryBytes > 4<<30 || p.CPUs < 1 || p.CPUs > 2 || p.DiskBytes < 1<<20 || p.DiskBytes > 40<<30 || p.MaxFiles < 1 || p.MaxFiles > 100000 || p.ReserveBytes < 8<<30 || p.ReserveBytes > 32<<30 || p.TimeoutSeconds < 1 || p.TimeoutSeconds > 5400 {
 		return p, ErrPolicy
 	}
 	if p.IsolateStages && p.CPUs != 1 {
@@ -81,7 +82,7 @@ func ValidateRoutingRecipe(raw []byte, p RoutingPolicy) error {
 	// size and identity are checked separately; unknown sections cannot authorize
 	// network/write mounts or raise the cgroup/resource supervisor limits.
 	var native map[string]any
-	if len(raw) < 1 || len(raw) > Limit || sum(raw) != p.RecipeSHA || decode(raw, &native) != nil || json.Unmarshal(raw, &c) != nil {
+	if len(raw) < 1 || len(raw) > Limit || digest.Hex(raw) != p.RecipeSHA || decode(raw, &native) != nil || json.Unmarshal(raw, &c) != nil {
 		return ErrPolicy
 	}
 	m := c.Mjolnir
@@ -173,7 +174,7 @@ func sealRouting(ctx context.Context, root *os.Root, p Policy, c Config, id stri
 		return nil, fault("EMPTY_GRAPH")
 	}
 	raw, _ := json.Marshal(result.Files)
-	result.GraphSHA = sum(raw)
+	result.GraphSHA = digest.Hex(raw)
 	f, e := root.Open("valhalla.json")
 	if e != nil {
 		return nil, fault("RECIPE_IDENTITY_CHANGED")
@@ -184,7 +185,7 @@ func sealRouting(ctx context.Context, root *os.Root, p Policy, c Config, id stri
 		return nil, fault("RECIPE_IDENTITY_CHANGED")
 	}
 	config, e := io.ReadAll(io.LimitReader(f, Limit+1))
-	if e != nil || len(config) > Limit || sum(config) != p.ProfileSHA {
+	if e != nil || len(config) > Limit || digest.Hex(config) != p.ProfileSHA {
 		return nil, fault("RECIPE_IDENTITY_CHANGED")
 	}
 	return result, nil
@@ -194,7 +195,7 @@ func sealRouting(ctx context.Context, root *os.Root, p Policy, c Config, id stri
 // serve a graph, certify road legality/coverage, or mutate an active release.
 func RunRouting(parent context.Context, c Config) (*RoutingResult, error) {
 	p, e := DecodeRoutingPolicy(c.Policy)
-	if e != nil || c.PolicySHA != sum(c.Policy) {
+	if e != nil || c.PolicySHA != digest.Hex(c.Policy) {
 		return nil, ErrPolicy
 	}
 	if _, e = decodeReview(c.Approval, c.PolicySHA, p.limits(), time.Now().UTC(), "inactive_local_routing_development"); e != nil {

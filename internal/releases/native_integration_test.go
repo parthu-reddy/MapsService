@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"strings"
 	"sync"
@@ -118,15 +119,15 @@ func TestNativeReleases(t *testing.T) {
 		for _, entry := range fixtureOrder {
 			k := entry.kind
 			artifact := as[k]
-			artifact.PayloadSHA256 = digest(ps[k])
+			artifact.PayloadSHA256 = digest.Hex(ps[k])
 			artifact.Requires = map[string]Ref{}
 			for _, dep := range entry.deps {
 				artifact.Requires[dep] = m.Components[dep]
 			}
 			raw, _ := json.Marshal(artifact)
-			m.Components[k] = Ref{Release: name, SHA256: digest(raw)}
+			m.Components[k] = Ref{Release: name, SHA256: digest.Hex(raw)}
 			as[k] = artifact
-			exec(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, m.Components[k].SHA256, raw, ps[k], artifact.PayloadSHA256, digest([]byte("independent registry review")))
+			exec(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, m.Components[k].SHA256, raw, ps[k], artifact.PayloadSHA256, digest.Hex([]byte("independent registry review")))
 		}
 		return m, as
 	}
@@ -140,7 +141,7 @@ func TestNativeReleases(t *testing.T) {
 	}
 	admit := func(r Receipt) Receipt {
 		t.Helper()
-		r, e := s.Review(ctx, p, next(), r.SHA256, r.CandidateRevision, true, digest([]byte("independent publisher QA")))
+		r, e := s.Review(ctx, p, next(), r.SHA256, r.CandidateRevision, true, digest.Hex([]byte("independent publisher QA")))
 		if e != nil {
 			t.Fatal("admit", e)
 		}
@@ -237,7 +238,7 @@ func TestNativeReleases(t *testing.T) {
 		rawManifest, _ := json.Marshal(m1)
 		_ = json.Unmarshal(rawManifest, &bad)
 		bad.Name = "missing"
-		bad.Components["graph"] = Ref{"missing", digest([]byte("missing"))}
+		bad.Components["graph"] = Ref{"missing", digest.Hex([]byte("missing"))}
 		if _, e := s.Prepare(ctx, a, next(), bad); !errors.Is(e, ErrGate) {
 			t.Fatal(e)
 		}
@@ -272,10 +273,10 @@ func TestNativeReleases(t *testing.T) {
 		if _, e := s.Switch(ctx, p, next(), r1.SHA256, current().Revision, false); !errors.Is(e, ErrGate) {
 			t.Fatal(e)
 		}
-		if _, e := s.Review(ctx, a, next(), r1.SHA256, 1, true, digest([]byte("qa"))); !errors.Is(e, access.ErrDenied) {
+		if _, e := s.Review(ctx, a, next(), r1.SHA256, 1, true, digest.Hex([]byte("qa"))); !errors.Is(e, access.ErrDenied) {
 			t.Fatal(e)
 		}
-		if _, e := s.Review(ctx, principal{p.subject, p.expires, false}, next(), r1.SHA256, 1, true, digest([]byte("qa"))); !errors.Is(e, access.ErrDenied) {
+		if _, e := s.Review(ctx, principal{p.subject, p.expires, false}, next(), r1.SHA256, 1, true, digest.Hex([]byte("qa"))); !errors.Is(e, access.ErrDenied) {
 			t.Fatal(e)
 		}
 		own, _ := register("publisher-own")
@@ -283,7 +284,7 @@ func TestNativeReleases(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if _, e = s.Review(ctx, p, next(), owned.SHA256, 1, true, digest([]byte("qa"))); !errors.Is(e, access.ErrDenied) {
+		if _, e = s.Review(ctx, p, next(), owned.SHA256, 1, true, digest.Hex([]byte("qa"))); !errors.Is(e, access.ErrDenied) {
 			t.Fatal("self approval", e)
 		}
 		r1 = admit(r1)
@@ -498,7 +499,7 @@ func TestNativeReleases(t *testing.T) {
 		if _, e := s.Switch(ctx, p, next(), r1.SHA256, before.Revision, true); e != nil {
 			t.Fatal(e)
 		}
-		r, e := s.Review(ctx, p, next(), r1.SHA256, 2, false, digest([]byte("withdrawal QA")))
+		r, e := s.Review(ctx, p, next(), r1.SHA256, 2, false, digest.Hex([]byte("withdrawal QA")))
 		if e != nil {
 			t.Fatal(e)
 		}

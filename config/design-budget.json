@@ -157,10 +157,6 @@
    "internal/routing rollbackCoverage"
   ],
   [
-   "internal/areas repairHash",
-   "internal/releasetiles digest"
-  ],
-  [
    "internal/areas validEscapes",
    "internal/metadata validEscapes"
   ],
@@ -224,10 +220,6 @@
   [
    "internal/releasegraph buffer.WriteHeader",
    "internal/releasesearch buffer.WriteHeader"
-  ],
-  [
-   "internal/releasegraph digest",
-   "internal/releasestartup digest"
   ],
   [
    "internal/roads decimalID",

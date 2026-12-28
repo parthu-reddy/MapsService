@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/catalogue"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 )
 
@@ -76,11 +77,11 @@ func (s Store) WithReviewed(ctx context.Context, p access.Identity, id string, c
 						action == "retain" && item.Kind == "saved_route" && item.State == "history_retained") {
 					return ErrState
 				}
-				decisions = append(decisions, decisionPin{item.ID, action, hash([]byte(reason)), item.State, result, generation})
+				decisions = append(decisions, decisionPin{item.ID, action, digest.Hex([]byte(reason)), item.State, result, generation})
 			}
 			proof := catalogueQueueProof(j)
 			decision, _ := json.Marshal([]any{"graph-upgrade-decisions-v1", proof, j.Revision, j.Generation, decisions})
-			reviewed = ReviewedProof{id, proof, hash(decision), j.Target}
+			reviewed = ReviewedProof{id, proof, digest.Hex(decision), j.Target}
 			return nil
 		})
 		if err != nil {

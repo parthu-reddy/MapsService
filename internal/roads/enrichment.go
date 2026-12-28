@@ -8,6 +8,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/inspection"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"strconv"
 	"time"
@@ -209,7 +210,7 @@ func (s Store) projectEnrichment(ctx context.Context, tx pgx.Tx, rs []access.Res
 		if e := rows.Scan(&id, &rev, &raw, &dh, &binding, &bh, &tmpl, &templateHash); e != nil {
 			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 		}
-		if digest(raw) != dh || digest(binding) != bh {
+		if digest.Hex(raw) != dh || digest.Hex(binding) != bh {
 			return templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
 		}
 		d, e := metadata.DecodeRecord(bytes.NewReader(raw))

@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/searchindex"
 )
 
@@ -99,7 +100,7 @@ func NewEnglishIndex(ctx context.Context, input *ingestion.OSM, root *os.Root) (
 	}
 	raw, err := json.Marshal(input.Public)
 	manifest, e := searchindex.Verify(ctx, root)
-	if err != nil || e != nil || ingestion.Digest(raw) != input.PreparedSHA || ingestion.Digest(input.XML) != input.Source.SHA256 || manifest.Files["source.osm"] != input.Source.SHA256 || manifest.Files["osm-config.json"] != input.ConfigSHA {
+	if err != nil || e != nil || digest.Hex(raw) != input.PreparedSHA || digest.Hex(input.XML) != input.Source.SHA256 || manifest.Files["source.osm"] != input.Source.SHA256 || manifest.Files["osm-config.json"] != input.ConfigSHA {
 		return nil, problem(409, "SOURCE_CONTEXT_MISMATCH")
 	}
 	x := &EnglishIndex{input.Source.SHA256, input.PreparedSHA, manifest.Release, map[string][]string{}, map[string][]englishTerm{}}

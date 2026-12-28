@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -52,7 +53,7 @@ func (s Store) CreateTemplate(ctx context.Context, p access.Identity, key string
 func insertRoadTemplate(ctx context.Context, tx pgx.Tx, p access.Identity, r access.Resource, t metadata.Template, retired bool) error {
 	started := time.Now()
 	i, a, _, _ := p.Authority()
-	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_template_revisions(template_id,revision,canonical_document,document_sha256,retired,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,$6,$7)`, r.ID, r.Revision, t.JSON(), digest(t.JSON()), retired, i, a); e != nil {
+	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_template_revisions(template_id,revision,canonical_document,document_sha256,retired,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,$6,$7)`, r.ID, r.Revision, t.JSON(), digest.Hex(t.JSON()), retired, i, a); e != nil {
 		return templateFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
 	}
 	if _, e := tx.Exec(ctx, `UPDATE routing.metadata_templates SET current_revision=$2 WHERE id=$1`, r.ID, r.Revision); e != nil {
@@ -93,7 +94,7 @@ func (s Store) ReviseTemplate(ctx context.Context, p access.Identity, id, key st
 func decodeRoadTemplate(ctx context.Context, raw []byte, hash string) (metadata.Template, error) {
 	started := time.Now()
 	t, e := metadata.DecodeTemplate(bytes.NewReader(raw))
-	if e != nil || digest(raw) != hash {
+	if e != nil || digest.Hex(raw) != hash {
 		return metadata.Template{}, templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
 	}
 	return t, nil

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"time"
 )
@@ -154,7 +155,7 @@ func loadSelection(ctx context.Context, tx pgx.Tx, section string, revision int6
 	if e := tx.QueryRow(ctx, `SELECT v.canonical_document,v.document_sha256,c.canonical_document,c.catalog_sha256 FROM routing.road_section_revisions v JOIN routing.road_graph_catalogs c ON (c.graph_release,c.profile_release,c.catalog_sha256)=(v.graph_release,v.profile_release,v.catalog_sha256) WHERE v.section_id=$1 AND v.revision=$2`, section, revision).Scan(&raw, &dh, &cat, &ch); e != nil {
 		return Selection{}, access.ErrNotFound
 	}
-	if digest(raw) != dh || digest(cat) != ch {
+	if digest.Hex(raw) != dh || digest.Hex(cat) != ch {
 		return Selection{}, access.ErrUnavailable
 	}
 	var doc CatalogDocument
@@ -279,7 +280,7 @@ func (s Store) CorrectMetadataBinding(ctx context.Context, p access.Identity, id
 			}
 			return roadMetadataFailure(ctx, httpapi.RoadMetadataRead, started, e)
 		}
-		if digest(raw) != hash {
+		if digest.Hex(raw) != hash {
 			return roadMetadataFailure(ctx, httpapi.RoadMetadataIntegrity, started, access.ErrUnavailable)
 		}
 		if target == previous {

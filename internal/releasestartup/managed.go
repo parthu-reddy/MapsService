@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/nativelease"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -83,11 +84,6 @@ func (c Config) validateManagedGraph() error {
 		}
 	}
 	return nil
-}
-
-func digest(raw []byte) string {
-	sum := sha256.Sum256(raw)
-	return hex.EncodeToString(sum[:])
 }
 
 func managedPort(c Config) int {
@@ -341,7 +337,7 @@ func startManagedGraph(ctx context.Context, c Config, setSHA string) (managed *m
 		runtimeFile = c.ManagedGraph.RuntimeFile
 		raw, e := ReadFile(runtimeFile, routinggraph.MetadataLimit)
 		sealed, se := routinggraph.Read(root, "valhalla.json", routinggraph.MetadataLimit)
-		if e != nil || se != nil || digest(raw) != c.ManagedGraph.RuntimeSHA256 || managedRuntime(c, sealed, raw) != nil {
+		if e != nil || se != nil || digest.Hex(raw) != c.ManagedGraph.RuntimeSHA256 || managedRuntime(c, sealed, raw) != nil {
 			return nil, ErrConfiguration
 		}
 		files = append(files, runtimeFile, c.ManagedGraph.Executable)
@@ -395,7 +391,7 @@ func startManagedGraph(ctx context.Context, c Config, setSHA string) (managed *m
 	if c.ManagedGraph.Version == 2 {
 		raw, e := ReadFile(runtimeFile, routinggraph.MetadataLimit)
 		executable, ee := ReadFile(c.ManagedGraph.Executable, 128<<20)
-		if e != nil || ee != nil || digest(raw) != c.ManagedGraph.RuntimeSHA256 || digest(executable) != c.ManagedGraph.ExecutableSHA256 {
+		if e != nil || ee != nil || digest.Hex(raw) != c.ManagedGraph.RuntimeSHA256 || digest.Hex(executable) != c.ManagedGraph.ExecutableSHA256 {
 			_ = store.Close()
 			return nil, ErrConfiguration
 		}

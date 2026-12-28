@@ -8,6 +8,7 @@ import (
 
 	"mapsservice.local/maps/internal/enginejobs"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // EnginePlan is installed by the trusted host for one candidate and exact
@@ -32,8 +33,8 @@ func (p EnginePlan) SHA256() (string, error) {
 			return "", ErrInput
 		}
 	}
-	raw, _ := json.Marshal([]any{"catalogue-native-plan-v1", p.BundleSHA256, p.SourceID, p.SourceRelease, p.PreparedSHA256, p.SourceSHA256, p.Config.Release, paths, digest(p.Config.Policy)})
-	return digest(raw), nil
+	raw, _ := json.Marshal([]any{"catalogue-native-plan-v1", p.BundleSHA256, p.SourceID, p.SourceRelease, p.PreparedSHA256, p.SourceSHA256, p.Config.Release, paths, digest.Hex(p.Config.Policy)})
+	return digest.Hex(raw), nil
 }
 
 // Executor uses the existing native runner, including its exact binary/recipe,
@@ -90,5 +91,5 @@ func (p EnginePlan) Execute(ctx context.Context, j Job, v Preview) (WorkOutput, 
 		return WorkOutput{}, ErrGate
 	}
 	raw, _ := json.Marshal([]any{"catalogue-native-output-v1", plan, j.ID, j.Generation, v.SHA256, result})
-	return WorkOutput{PlanSHA256: plan, EvidenceSHA256: digest(raw)}, nil
+	return WorkOutput{PlanSHA256: plan, EvidenceSHA256: digest.Hex(raw)}, nil
 }

@@ -20,6 +20,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/areas"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type fixtureIdentity struct {
@@ -516,7 +517,7 @@ func TestNativeMetadata(t *testing.T) {
 		if e != nil || !bytes.Equal(x.Document.JSON(), free.JSON()) {
 			t.Fatal("seed changed", e)
 		}
-		exec(`UPDATE spatial.engineering_fixtures SET private_value=jsonb_build_object('metadata_record',$1::text,'metadata_sha256',$2::text,'area_id',$3::text) WHERE id='00000000-0000-4000-8000-000000000101'`, first.ResourceID, hash(free.JSON()), area.ResourceID)
+		exec(`UPDATE spatial.engineering_fixtures SET private_value=jsonb_build_object('metadata_record',$1::text,'metadata_sha256',$2::text,'area_id',$3::text) WHERE id='00000000-0000-4000-8000-000000000101'`, first.ResourceID, digest.Hex(free.JSON()), area.ResourceID)
 		if pool.Stat().AcquiredConns() != 0 {
 			t.Fatal("connection leak")
 		}
@@ -549,7 +550,7 @@ func TestNativeMetadataRecovery(t *testing.T) {
 	s := SpatialStore{access.Store{DB: pool}}
 	p := fixtureIdentity{"A", time.Now().Add(time.Hour)}
 	x, e := s.ReadRecord(ctx, p, id)
-	if e != nil || hash(x.Document.JSON()) != want || x.Document.Subject().ID != area || !bytes.Contains(x.Document.JSON(), []byte("0.123456789012345678901")) {
+	if e != nil || digest.Hex(x.Document.JSON()) != want || x.Document.Subject().ID != area || !bytes.Contains(x.Document.JSON(), []byte("0.123456789012345678901")) {
 		t.Fatal("restart changed acknowledged snapshot", e)
 	}
 	var lifecycleID string

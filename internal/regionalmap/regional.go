@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -31,7 +32,7 @@ import (
 )
 
 var ErrInvalid = errors.New("REGIONAL_CONFIGURATION_INVALID")
-var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 const CoverageID = "301c12cf-d54b-4865-94d1-e2a1f6052070"
 const SearchID = "301c12cf-d54b-4865-a4d1-e2a1f6052071"
@@ -110,7 +111,6 @@ type server struct {
 	closed     bool
 }
 
-func hash(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 func read(root *os.Root, name string, limit int64) ([]byte, error) {
 	return routinggraph.Read(root, name, limit)
 }
@@ -123,7 +123,7 @@ func strict(raw []byte, out any) error {
 	return nil
 }
 func Valid(c Config) bool {
-	return path.IsAbs(c.Directory) && path.Clean(c.Directory) == c.Directory && digest.MatchString(c.ManifestSHA256) && localEndpoint(c.GraphURL) && localEndpoint(c.SearchURL) && c.GraphURL != c.SearchURL
+	return path.IsAbs(c.Directory) && path.Clean(c.Directory) == c.Directory && digestPattern.MatchString(c.ManifestSHA256) && localEndpoint(c.GraphURL) && localEndpoint(c.SearchURL) && c.GraphURL != c.SearchURL
 }
 func localEndpoint(raw string) bool {
 	u, e := url.Parse(raw)
@@ -187,7 +187,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}()
 	stage = "manifest"
 	s.raw, e = read(root, "manifest.json", 1<<20)
-	if e != nil || hash(s.raw) != c.ManifestSHA256 || strict(s.raw, &s.m) != nil || !validSourceDate(s.m.SourceEffectiveAt) || s.m.Version != 1 || s.m.Mode != "regional_development" || !digest.MatchString(s.m.SourceSHA) || len(s.m.Bounds) != 4 || len(s.m.Files) < 30 || len(s.m.Files) > 4096 || len(s.m.Canaries) != 3 || len(s.m.POIs) != 3 {
+	if e != nil || digest.Hex(s.raw) != c.ManifestSHA256 || strict(s.raw, &s.m) != nil || !validSourceDate(s.m.SourceEffectiveAt) || s.m.Version != 1 || s.m.Mode != "regional_development" || !digestPattern.MatchString(s.m.SourceSHA) || len(s.m.Bounds) != 4 || len(s.m.Files) < 30 || len(s.m.Files) > 4096 || len(s.m.Canaries) != 3 || len(s.m.POIs) != 3 {
 		return nil, ErrInvalid
 	}
 	b := s.m.Bounds
@@ -201,7 +201,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}
 	stage = "artifact_hashes"
 	for _, name := range []string{"source/source-access.json", "source/features.ndjson", "source/feature-index.json", "source/poi-index.json", "graph/valhalla.json", "search/index.dump", "search/source.osm.pbf", "postal/adapter.json", "postal/sample.geojson"} {
-		if !digest.MatchString(s.m.Files[name]) {
+		if !digestPattern.MatchString(s.m.Files[name]) {
 			return nil, ErrInvalid
 		}
 	}
@@ -266,7 +266,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	name := "bengaluru-local-development"
 	manifest := releases.Manifest{Version: 1, Name: name, Components: components, SkewEvidenceSHA256: c.ManifestSHA256}
 	canonical, _ := json.Marshal(manifest)
-	s.hash = hash(canonical)
+	s.hash = digest.Hex(canonical)
 	stage = "map_assets"
 	if e = s.loadTiles(); e != nil {
 		return nil, e
@@ -463,7 +463,7 @@ func (s *server) checkManifest(ctx context.Context) error {
 		return ctx.Err()
 	}
 	raw, e := read(s.root, "manifest.json", 1<<20)
-	if e != nil || hash(raw) != hash(s.raw) {
+	if e != nil || digest.Hex(raw) != digest.Hex(s.raw) {
 		return releasepool.ErrUnavailable
 	}
 	return nil
@@ -471,7 +471,7 @@ func (s *server) checkManifest(ctx context.Context) error {
 func (s *server) verifyFiles(ctx context.Context, prefix string) error {
 	var total int64
 	for n, want := range s.m.Files {
-		if !fs.ValidPath(n) || !digest.MatchString(want) {
+		if !fs.ValidPath(n) || !digestPattern.MatchString(want) {
 			return ErrInvalid
 		}
 		if prefix != "" && !strings.HasPrefix(n, prefix) && n != "source/source-access.json" {
@@ -518,7 +518,7 @@ func (s *server) componentHash(prefix string) string {
 		}
 	}
 	raw, _ := json.Marshal(selected)
-	return hash(raw)
+	return digest.Hex(raw)
 }
 func (s *server) inside(p routinggraph.Point) bool {
 	b := s.m.Bounds

@@ -4,8 +4,6 @@ package releasepostal
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -14,6 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -33,8 +32,6 @@ type Adapter struct {
 	closed  atomic.Bool
 }
 
-func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
-
 func New(ctx context.Context, c Config) (*Adapter, error) {
 	if c.Store == nil || c.Manifest.Validate() != nil || len(c.Descriptors) != 3 {
 		return nil, releasepool.ErrContext
@@ -49,7 +46,7 @@ func New(ctx context.Context, c Config) (*Adapter, error) {
 		d, err := releases.DecodeArtifact(c.Descriptors[kind])
 		canonical, _ := json.Marshal(d)
 		ref := c.Manifest.Components[kind]
-		if err != nil || d.Kind != kind || d.Release != ref.Release || digest(canonical) != ref.SHA256 || digest(c.Descriptors[kind]) != ref.SHA256 || d.PayloadSHA256 != digest(raw) {
+		if err != nil || d.Kind != kind || d.Release != ref.Release || digest.Hex(canonical) != ref.SHA256 || digest.Hex(c.Descriptors[kind]) != ref.SHA256 || d.PayloadSHA256 != digest.Hex(raw) {
 			return nil, releasepool.ErrContext
 		}
 		for k, want := range d.Requires {

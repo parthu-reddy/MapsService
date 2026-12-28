@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/searchindex"
@@ -85,7 +86,7 @@ func TestNativeDiscovery(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	sourceHash := ingestion.Digest(coverage)
+	sourceHash := digest.Hex(coverage)
 	must(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,$1,true,true)`, release)
 	for _, role := range []string{"directory", "boundaries", "coverage"} {
 		must(`INSERT INTO spatial.postal_sources VALUES($1,$2,$3,$4,NULL,NULL)`, release, role, "synthetic-discovery-"+role, sourceHash)

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -21,7 +22,7 @@ func TestSharedSelectionEnvelopeAndContextBoundary(t *testing.T) {
 	if err != nil {
 		t.Fatal("encode accepted native set")
 	}
-	got, err := decodeSelections(raw, digest(raw), 1)
+	got, err := decodeSelections(raw, digest.Hex(raw), 1)
 	c.Alternative = 1
 	want, _ := Select(other, o, c)
 	if err != nil || !bytes.Equal(got.JSON(), want.JSON()) {
@@ -34,11 +35,11 @@ func TestSharedSelectionEnvelopeAndContextBoundary(t *testing.T) {
 	_ = json.Unmarshal(raw, &paths)
 	paths[0], paths[1] = paths[1], paths[0]
 	wrong, _ := json.Marshal(paths)
-	if _, err = decodeSelections(wrong, digest(wrong), 0); !errors.Is(err, access.ErrUnavailable) {
+	if _, err = decodeSelections(wrong, digest.Hex(wrong), 0); !errors.Is(err, access.ErrUnavailable) {
 		t.Fatal("staged alternative position changed")
 	}
 	for _, bad := range [][]byte{[]byte(`[]`), []byte(`[{}]`), bytes.Repeat([]byte(" "), stagedSetLimit+1)} {
-		if _, err = decodeSelections(bad, digest(bad), 0); !errors.Is(err, access.ErrUnavailable) {
+		if _, err = decodeSelections(bad, digest.Hex(bad), 0); !errors.Is(err, access.ErrUnavailable) {
 			t.Fatal("invalid staged envelope accepted")
 		}
 	}

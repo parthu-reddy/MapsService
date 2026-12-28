@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/roads"
 )
 
@@ -220,7 +221,7 @@ func nativeEnginePolicies(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 	cases = append(cases, engineCase{"adjacent-before-boundary-pinned", leftAccepted.JSON(), points, true, false}, engineCase{"adjacent-at-boundary-offset", rightAccepted.JSON(), points, false, false})
 	withdraw(rightReceipt, "engine-adjacent-right-withdraw")
 	calculate("adjacent-at-boundary-withdrawn", "car", right.From, false, false, points)
-	adjacent, _ := json.Marshal(map[string]any{"boundary": boundary.Format(time.RFC3339Nano), "before": leftAccepted.Policy(), "at_boundary": rightAccepted.Policy(), "retained_before_sha256": hash(retainedLeft), "retained_after_sha256": hash(leftAccepted.JSON()), "clock": "Explicit trusted departure clock advances across frozen boundary; host wall clock unchanged", "left_withdrawn_before_new_acceptance": true})
+	adjacent, _ := json.Marshal(map[string]any{"boundary": boundary.Format(time.RFC3339Nano), "before": leftAccepted.Policy(), "at_boundary": rightAccepted.Policy(), "retained_before_sha256": digest.Hex(retainedLeft), "retained_after_sha256": digest.Hex(leftAccepted.JSON()), "clock": "Explicit trusted departure clock advances across frozen boundary; host wall clock unchanged", "left_withdrawn_before_new_acceptance": true})
 	if e = os.WriteFile(dir+"/adjacent-clock-boundaries.json", adjacent, 0600); e != nil {
 		t.Fatal(e)
 	}

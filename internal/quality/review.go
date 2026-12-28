@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"strings"
 	"time"
@@ -30,7 +31,7 @@ func DecodeReport(raw []byte, expected string) (*Report, error) {
 	if len(raw) > ReportLimit {
 		return nil, problem(413, "PAYLOAD_TOO_LARGE", "report")
 	}
-	if len(expected) != 64 || ingestion.Digest(raw) != expected {
+	if len(expected) != 64 || digest.Hex(raw) != expected {
 		return nil, problem(412, "REPORT_HASH_MISMATCH", "report")
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -54,7 +55,7 @@ func DecodeReport(raw []byte, expected string) (*Report, error) {
 				continue
 			}
 			ewkb, e := hex.DecodeString(s.EWKB)
-			if e != nil || ingestion.Digest(ewkb) != s.SHA256 {
+			if e != nil || digest.Hex(ewkb) != s.SHA256 {
 				return nil, problem(400, "INVALID_REPORT", "ewkb")
 			}
 		}

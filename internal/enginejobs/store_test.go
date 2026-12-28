@@ -4,14 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/searchindex"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"mapsservice.local/maps/internal/ingestion"
-	"mapsservice.local/maps/internal/searchindex"
 )
 
 func policy() Policy {
@@ -142,7 +141,7 @@ func TestSearchSeparateDatabaseBudgetResourcesAndOutput(t *testing.T) {
 	for n := range p.Search.Resources {
 		raw := []byte("pinned " + n)
 		_ = resources.WriteFile(n, raw, 0600)
-		p.Search.Resources[n] = ingestion.Digest(raw)
+		p.Search.Resources[n] = digest.Hex(raw)
 	}
 	if e := searchResources(context.Background(), resources.Name(), p); e != nil {
 		t.Fatal(e)
@@ -175,7 +174,7 @@ func TestTileRecipeResourcesSourceAndOutput(t *testing.T) {
 		if e := r.WriteFile(n, raw, 0600); e != nil {
 			t.Fatal(e)
 		}
-		p.Tile.Resources[n] = ingestion.Digest(raw)
+		p.Tile.Resources[n] = digest.Hex(raw)
 	}
 	if e := tileResources(context.Background(), r.Name(), p); e != nil {
 		t.Fatal(e)

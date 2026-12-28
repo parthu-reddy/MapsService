@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const MaxRetentionSets = 1024
@@ -235,7 +236,7 @@ func retentionInventoryTx(ctx context.Context, tx pgx.Tx, rules RetentionRules, 
 			return out, access.ErrUnavailable
 		}
 		m, e := Decode(raw)
-		if e != nil || digest(raw) != hash || set.Revision < 1 || len(sets) >= MaxRetentionSets {
+		if e != nil || digest.Hex(raw) != hash || set.Revision < 1 || len(sets) >= MaxRetentionSets {
 			rows.Close()
 			return out, access.ErrUnavailable
 		}
@@ -307,7 +308,7 @@ func retentionInventoryTx(ctx context.Context, tx pgx.Tx, rules RetentionRules, 
 			return out, access.ErrUnavailable
 		}
 		a, e := DecodeArtifact(raw)
-		if e != nil || digest(raw) != id || a.PayloadSHA256 != payload {
+		if e != nil || digest.Hex(raw) != id || a.PayloadSHA256 != payload {
 			artifacts.Close()
 			return out, ErrCompatibility
 		}

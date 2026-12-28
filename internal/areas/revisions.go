@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -145,7 +146,7 @@ func (s Repository) savePrepared(parent context.Context, p access.Identity, oper
 	}
 	requestBody := input.raw
 	if repairMatch != nil {
-		requestBody, _ = json.Marshal(struct{ Input, Preview string }{repairHash(input.raw), *repairMatch})
+		requestBody, _ = json.Marshal(struct{ Input, Preview string }{digest.Hex(input.raw), *repairMatch})
 	}
 	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Kind: "area", Expected: expected, Body: requestBody, RequirePrivateRead: s.requireReadableMutation}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		if r.Kind != "area" {

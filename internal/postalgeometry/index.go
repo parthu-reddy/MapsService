@@ -18,6 +18,7 @@ import (
 	"sort"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postal"
 )
 
@@ -27,7 +28,7 @@ const FeatureLimit = 5_000_000
 
 var ErrInvalid = errors.New("POSTAL_SOURCE_INVALID")
 var ErrUnavailable = errors.New("POSTAL_GEOMETRY_UNAVAILABLE")
-var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 type Row struct {
 	Code        string     `json:"postal_code"`
@@ -65,7 +66,6 @@ type Feature struct {
 	Geometry   json.RawMessage            `json:"geometry"`
 }
 
-func sum(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 func canonical(path string) (os.FileInfo, error) {
 	resolved, e := filepath.EvalSymlinks(path)
 	if e != nil || !filepath.IsAbs(path) || resolved != path {
@@ -166,7 +166,7 @@ func decodeFeature(raw []byte) (Feature, [4]float64, int, string, error) {
 func Inspect(ctx context.Context, path, want string) (Manifest, error) {
 	m := Manifest{Version: 1, Scope: "unadmitted_original_postal_feature_ranges", SourceSHA: want, Rows: []Row{}}
 	info, e := canonical(path)
-	if e != nil || info.Size() < 1 || info.Size() > SourceLimit || !digest.MatchString(want) {
+	if e != nil || info.Size() < 1 || info.Size() > SourceLimit || !digestPattern.MatchString(want) {
 		return m, ErrInvalid
 	}
 	m.SourceBytes = info.Size()
@@ -240,7 +240,7 @@ func Inspect(ctx context.Context, path, want string) (Manifest, error) {
 				var canonicalGeometry any
 				json.Unmarshal(f.Geometry, &canonicalGeometry)
 				encoded, _ := json.Marshal(canonicalGeometry)
-				m.Rows = append(m.Rows, Row{Code: code, Offset: dec.InputOffset() - int64(len(raw)), Bytes: len(raw), SHA: sum(raw), GeometrySHA: sum(encoded), Bounds: bounds, Vertices: vertices})
+				m.Rows = append(m.Rows, Row{Code: code, Offset: dec.InputOffset() - int64(len(raw)), Bytes: len(raw), SHA: digest.Hex(raw), GeometrySHA: digest.Hex(encoded), Bounds: bounds, Vertices: vertices})
 				m.Vertices += vertices
 				if m.Vertices > 5000000 {
 					return m, ErrInvalid
@@ -268,7 +268,7 @@ func Inspect(ctx context.Context, path, want string) (Manifest, error) {
 }
 
 func Valid(c Config) bool {
-	return filepath.IsAbs(c.Source) && filepath.Clean(c.Source) == c.Source && filepath.IsAbs(c.Index) && filepath.Clean(c.Index) == c.Index && c.Source != c.Index && digest.MatchString(c.IndexSHA)
+	return filepath.IsAbs(c.Source) && filepath.Clean(c.Source) == c.Source && filepath.IsAbs(c.Index) && filepath.Clean(c.Index) == c.Index && c.Source != c.Index && digestPattern.MatchString(c.IndexSHA)
 }
 func Open(ctx context.Context, c Config) (*Source, error) {
 	if !Valid(c) {
@@ -279,13 +279,13 @@ func Open(ctx context.Context, c Config) (*Source, error) {
 		return nil, ErrInvalid
 	}
 	raw, e := os.ReadFile(c.Index)
-	if e != nil || sum(raw) != c.IndexSHA || ingestion.ValidateSourceJSON(raw) != nil {
+	if e != nil || digest.Hex(raw) != c.IndexSHA || ingestion.ValidateSourceJSON(raw) != nil {
 		return nil, ErrInvalid
 	}
 	var m Manifest
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()
-	if d.Decode(&m) != nil || m.Version != 1 || m.Scope != "unadmitted_original_postal_feature_ranges" || m.Production || !digest.MatchString(m.SourceSHA) || m.SourceBytes < 1 || m.SourceBytes > SourceLimit || len(m.Rows) < 1 || len(m.Rows) > 25000 {
+	if d.Decode(&m) != nil || m.Version != 1 || m.Scope != "unadmitted_original_postal_feature_ranges" || m.Production || !digestPattern.MatchString(m.SourceSHA) || m.SourceBytes < 1 || m.SourceBytes > SourceLimit || len(m.Rows) < 1 || len(m.Rows) > 25000 {
 		return nil, ErrInvalid
 	}
 	info, e := canonical(c.Source)
@@ -304,7 +304,7 @@ func Open(ctx context.Context, c Config) (*Source, error) {
 	}
 	vertices := 0
 	for _, r := range m.Rows {
-		if !postal.ValidCode(r.Code) || !digest.MatchString(r.SHA) || !digest.MatchString(r.GeometrySHA) || r.Offset < 0 || r.Bytes < 1 || r.Bytes > FeatureLimit || r.Offset+int64(r.Bytes) > m.SourceBytes || r.Vertices < 4 || r.Vertices > 500000 {
+		if !postal.ValidCode(r.Code) || !digestPattern.MatchString(r.SHA) || !digestPattern.MatchString(r.GeometrySHA) || r.Offset < 0 || r.Bytes < 1 || r.Bytes > FeatureLimit || r.Offset+int64(r.Bytes) > m.SourceBytes || r.Vertices < 4 || r.Vertices > 500000 {
 			return fail()
 		}
 		if _, ok := s.rows[r.Code]; ok {
@@ -351,7 +351,7 @@ func (s *Source) Read(ctx context.Context, code string) (json.RawMessage, error)
 		return nil, ErrUnavailable
 	}
 	raw := make([]byte, row.Bytes)
-	if _, e := s.file.ReadAt(raw, row.Offset); e != nil || sum(raw) != row.SHA {
+	if _, e := s.file.ReadAt(raw, row.Offset); e != nil || digest.Hex(raw) != row.SHA {
 		return nil, ErrUnavailable
 	}
 	f, bounds, vertices, found, e := decodeFeature(raw)

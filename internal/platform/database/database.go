@@ -4,9 +4,7 @@ package database
 
 import (
 	"context"
-	"crypto/sha256"
 	"embed"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +14,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 //go:embed sql/bootstrap.sql sql/fixtures.sql sql/migrations/*.sql
@@ -38,8 +37,6 @@ type Result struct {
 	FixtureSHA256 string `json:"fixture_sha256,omitempty"`
 }
 
-func digest(raw []byte) string { sum := sha256.Sum256(raw); return hex.EncodeToString(sum[:]) }
-
 func load(source fs.FS) ([]migration, error) {
 	entries, err := fs.ReadDir(source, "sql/migrations")
 	if err != nil {
@@ -60,7 +57,7 @@ func load(source fs.FS) ([]migration, error) {
 		if err != nil || len(raw) == 0 {
 			return nil, errors.New("empty or unreadable migration")
 		}
-		out = append(out, migration{version, entry.Name(), string(raw), digest(raw)})
+		out = append(out, migration{version, entry.Name(), string(raw), digest.Hex(raw)})
 	}
 	if len(out) == 0 {
 		return nil, errors.New("no migrations")
@@ -237,7 +234,7 @@ func Fixtures(ctx context.Context, conn *pgx.Conn, synthetic bool) (Result, erro
 			return errors.New("existing fixture differs; preserved without overwrite")
 		}
 		result.Versions = count
-		result.FixtureSHA256 = digest([]byte(actual))
+		result.FixtureSHA256 = digest.Hex([]byte(actual))
 		return nil
 	})
 	if err != nil {

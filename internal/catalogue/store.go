@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Store has no implicit serving mount or filesystem resolver. The spatial
@@ -110,7 +111,7 @@ func commit(ctx context.Context, tx pgx.Tx, a actor) error {
 }
 func id(parts ...string) string {
 	b, _ := json.Marshal(parts)
-	h := digest(b)
+	h := digest.Hex(b)
 	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32])
 }
 func owned(ctx context.Context, tx pgx.Tx, a actor, candidate string, lock bool) (Preview, error) {
@@ -132,7 +133,7 @@ func owned(ctx context.Context, tx pgx.Tx, a actor, candidate string, lock bool)
 		return Preview{}, access.ErrNotFound
 	}
 	b, e := Decode(raw)
-	if e != nil || digest(raw) != out.SHA256 {
+	if e != nil || digest.Hex(raw) != out.SHA256 {
 		return Preview{}, access.ErrUnavailable
 	}
 	out.Bundle = b
@@ -166,10 +167,10 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		return Receipt{}, e
 	}
 	defer rollback(tx)
-	keyHash := digest([]byte(key))
+	keyHash := digest.Hex([]byte(key))
 	request, _ := json.Marshal(c)
-	requestHash := digest(request)
-	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,12204))`, digest([]byte(fmt.Sprintf("%q/%q/%s", a.issuer, a.subject, keyHash)))); e != nil {
+	requestHash := digest.Hex(request)
+	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,12204))`, digest.Hex([]byte(fmt.Sprintf("%q/%q/%s", a.issuer, a.subject, keyHash)))); e != nil {
 		return Receipt{}, access.ErrUnavailable
 	}
 	if c.Operation == "publish" || c.Operation == "revert" || c.Operation == "review" {
@@ -251,7 +252,7 @@ func (s Store) Create(ctx context.Context, p access.Identity, key string, b Bund
 		if count >= 128 || total >= 1024 {
 			return ErrQuota
 		}
-		_, e := tx.Exec(ctx, `INSERT INTO platform.layer_catalogue(id,owner_issuer,owner_subject,document,bundle_sha256) VALUES($1,$2,$3,$4,$5)`, candidate, a.issuer, a.subject, raw, digest(raw))
+		_, e := tx.Exec(ctx, `INSERT INTO platform.layer_catalogue(id,owner_issuer,owner_subject,document,bundle_sha256) VALUES($1,$2,$3,$4,$5)`, candidate, a.issuer, a.subject, raw, digest.Hex(raw))
 		r.CandidateRevision = 1
 		return e
 	})

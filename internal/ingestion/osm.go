@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // These limits apply to the bounded XML adapter, not to a national PBF build.
@@ -256,7 +257,7 @@ func validateOSM(ctx context.Context, m Manifest, raw, manifest, config []byte) 
 			}
 		}
 	}
-	result := &OSM{Source: m, ManifestSHA: Digest(manifest), ConfigSHA: Digest(config), XML: raw, Config: config, Manifest: manifest, Elements: len(elements), References: refs, Public: []OSMPublicFeature{}}
+	result := &OSM{Source: m, ManifestSHA: digest.Hex(manifest), ConfigSHA: digest.Hex(config), XML: raw, Config: config, Manifest: manifest, Elements: len(elements), References: refs, Public: []OSMPublicFeature{}}
 	for _, key := range keys {
 		if ctx.Err() != nil {
 			return nil, issue(408, "CANCELLED", "worker")
@@ -277,7 +278,7 @@ func validateOSM(ctx context.Context, m Manifest, raw, manifest, config []byte) 
 	// The exact original, config and version pin the build inputs; the stable
 	// feature projection is additionally hashed independent of release identity.
 	prepared, _ := json.Marshal(result.Public)
-	result.PreparedSHA = Digest(prepared)
+	result.PreparedSHA = digest.Hex(prepared)
 	return result, nil
 }
 
@@ -346,7 +347,7 @@ func WriteOSMBundle(root *os.Root, release string, input *OSM) (string, error) {
 	}
 	hashes := map[string]string{}
 	for n, raw := range files {
-		hashes[n] = Digest(raw)
+		hashes[n] = digest.Hex(raw)
 	}
 	manifest, _ := json.Marshal(map[string]any{"schema_version": 1, "release_id": release, "source": input.Source, "source_manifest_sha256": input.ManifestSHA, "config_sha256": input.ConfigSHA, "transform_version": OSMTransformVersion, "prepared_sha256": input.PreparedSHA, "elements": input.Elements, "references": input.References, "production_admitted": false, "input_roles": map[string]string{"graph": "source.osm", "basemap": "source.osm", "search": "features.geojson"}, "artifacts_sha256": hashes, "relation_geometry": "unavailable; original members retained in source.osm"})
 	if input.PBF != nil {
@@ -354,7 +355,7 @@ func WriteOSMBundle(root *os.Root, release string, input *OSM) (string, error) {
 		_ = json.Unmarshal(manifest, &value)
 		value["source_format"] = "osm-pbf"
 		value["conversion_version"] = PBFConversionVersion
-		value["decoded_sha256"] = Digest(input.XML)
+		value["decoded_sha256"] = digest.Hex(input.XML)
 		var sourceFields map[string]json.RawMessage
 		_ = json.Unmarshal(input.Manifest, &sourceFields)
 		value["source"] = sourceFields // Preserve original/derived locators and pending gates exactly.

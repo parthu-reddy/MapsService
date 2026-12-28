@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -26,7 +27,7 @@ func snapshotDir(t *testing.T, tile []byte, east float64) string {
 	}
 	schema, _ := json.Marshal(map[string]any{"common_required": map[string]string{"feature_ref": "string"}, "layers": layers})
 	tj, _ := json.Marshal(map[string]any{"minzoom": 0, "maxzoom": 14, "bounds": []float64{0, 0, east, 1}, "vector_layers": vector})
-	m, _ := json.Marshal(Manifest{Version: 1, Synthetic: true, ArchiveSHA256: hash(archive), MBTilesSHA256: hash(nil), SchemaSHA256: hash(schema), TileJSON: tj, Tiles: []Tile{{0, 0, 0, hash(tile)}}})
+	m, _ := json.Marshal(Manifest{Version: 1, Synthetic: true, ArchiveSHA256: digest.Hex(archive), MBTilesSHA256: digest.Hex(""), SchemaSHA256: digest.Hex(schema), TileJSON: tj, Tiles: []Tile{{0, 0, 0, digest.Hex(tile)}}})
 	for n, b := range map[string][]byte{"basemap.pmtiles": archive, "schema.json": schema, "manifest.json": m} {
 		if err := os.WriteFile(filepath.Join(dir, n), b, 0600); err != nil {
 			t.Fatal(err)

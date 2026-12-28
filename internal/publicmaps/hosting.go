@@ -6,14 +6,13 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"mapsservice.local/maps/internal/mapsource"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"math"
 	"net/http"
@@ -104,8 +103,7 @@ type Hosting struct {
 	failures               *tileFailures
 }
 
-func hash(b []byte) string              { d := sha256.Sum256(b); return hex.EncodeToString(d[:]) }
-func makeBlob(b []byte, ct string) blob { return blob{b, ct, `"` + hash(b) + `"`} }
+func makeBlob(b []byte, ct string) blob { return blob{b, ct, `"` + digest.Hex(b) + `"`} }
 
 func strict(raw []byte, target any) error {
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -197,12 +195,12 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 	if !national {
 		var err error
 		archive, err = readFile(dir, "basemap.pmtiles", maxArchive)
-		if err != nil || len(archive) < 127 || string(archive[:8]) != "PMTiles\x03" || hash(archive) != m.ArchiveSHA256 {
+		if err != nil || len(archive) < 127 || string(archive[:8]) != "PMTiles\x03" || digest.Hex(archive) != m.ArchiveSHA256 {
 			return "", nil, errors.New("archive integrity failed")
 		}
 	}
 	schema, err := readFile(dir, "schema.json", 64<<10)
-	if err != nil || hash(schema) != m.SchemaSHA256 || !json.Valid(schema) {
+	if err != nil || digest.Hex(schema) != m.SchemaSHA256 || !json.Valid(schema) {
 		return "", nil, errors.New("schema integrity failed")
 	}
 	var tj map[string]any
@@ -266,7 +264,7 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 	}
 	tilejson["bounds"] = metadata.Bounds
 	tilejson["vector_layers"] = metadata.Layers
-	revision := hash(raw)
+	revision := digest.Hex(raw)
 	urls := strings.TrimSuffix(publicURL, "/") + "/public/" + revision
 	tilejson["tiles"] = []string{urls + "/tiles/{z}/{x}/{y}.mvt"}
 	tjbytes, _ := json.Marshal(tilejson)
@@ -285,14 +283,14 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 		}
 		if national {
 			body, _, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile, "identity")
-			if err != nil || hash(body) != tile.SHA256 {
+			if err != nil || digest.Hex(body) != tile.SHA256 {
 				return "", nil, errors.New("Martin tile integrity failed")
 			}
 			s.tiles[key] = tileData{} // sampled, not held
 			continue
 		}
 		body, err := h.fetch(ctx, "/basemap/"+key)
-		if err != nil || hash(body) != tile.SHA256 {
+		if err != nil || digest.Hex(body) != tile.SHA256 {
 			return "", nil, errors.New("Martin tile integrity failed")
 		}
 		total += len(body)
@@ -601,7 +599,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		tiles = representations(data, mvt)
 		for _, item := range []*blob{&tiles.identity, &tiles.gzip} {
-			item.etag = `"` + hash([]byte(cacheKey+"\n"+item.etag)) + `"`
+			item.etag = `"` + digest.Hex([]byte(cacheKey+"\n"+item.etag)) + `"`
 		}
 	}
 	enc := "identity"

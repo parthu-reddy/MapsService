@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func generatedGCFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, s Store, current func() Snapshot, counts func() string) {
@@ -45,7 +46,7 @@ func generatedGCFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, s St
 	defer root.Close()
 	write := func(raw []byte, when time.Time) string {
 		t.Helper()
-		h := digest(raw)
+		h := digest.Hex(raw)
 		if e := os.WriteFile(filepath.Join(rootPath, h+".blob"), raw, 0600); e != nil {
 			t.Fatal(e)
 		}

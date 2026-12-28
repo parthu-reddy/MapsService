@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/enginejobs"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func nativeWorkerDispatch(t *testing.T, ctx context.Context, s Store, pool *pgxpool.Pool, a, p principal, next func() string, create func(string) Receipt) {
@@ -35,7 +36,7 @@ func nativeWorkerDispatch(t *testing.T, ctx context.Context, s Store, pool *pgxp
 	if e != nil {
 		t.Fatal(e)
 	}
-	work := Work{CandidateID: candidate.CandidateID, JobID: job.JobID, Generation: 1, BundleSHA256: v.SHA256, PlanSHA256: digest([]byte("owned-execution-plan"))}
+	work := Work{CandidateID: candidate.CandidateID, JobID: job.JobID, Generation: 1, BundleSHA256: v.SHA256, PlanSHA256: digest.Hex([]byte("owned-execution-plan"))}
 	var calls atomic.Int32
 	entered := make(chan struct{}, 1)
 	worker := Worker{Store: s, Locks: locks, Execute: func(ctx context.Context, j Job, v Preview) (WorkOutput, error) {
@@ -73,7 +74,7 @@ func nativeWorkerDispatch(t *testing.T, ctx context.Context, s Store, pool *pgxp
 		if j.Generation != 2 || v.SHA256 != work.BundleSHA256 {
 			t.Fatal("work pin changed")
 		}
-		return WorkOutput{PlanSHA256: work.PlanSHA256, EvidenceSHA256: digest([]byte("owned-sealed-output"))}, nil
+		return WorkOutput{PlanSHA256: work.PlanSHA256, EvidenceSHA256: digest.Hex([]byte("owned-sealed-output"))}, nil
 	}
 	first, e := worker.Dispatch(ctx, a, work)
 	if e != nil {
@@ -84,12 +85,12 @@ func nativeWorkerDispatch(t *testing.T, ctx context.Context, s Store, pool *pgxp
 		t.Fatal("completed redelivery", e, first, second)
 	}
 	changed := work
-	changed.PlanSHA256 = digest([]byte("other-recipe"))
+	changed.PlanSHA256 = digest.Hex([]byte("other-recipe"))
 	if _, e = worker.Dispatch(ctx, a, changed); !errors.Is(e, access.ErrIdempotencyConflict) {
 		t.Fatal("changed recipe replay accepted", e)
 	}
 	changed = work
-	changed.BundleSHA256 = digest([]byte("other-bundle"))
+	changed.BundleSHA256 = digest.Hex([]byte("other-bundle"))
 	if _, e = worker.Dispatch(ctx, a, changed); !errors.Is(e, ErrGate) {
 		t.Fatal("changed bundle accepted", e)
 	}
@@ -168,11 +169,11 @@ func nativeEngineDispatch(t *testing.T, ctx context.Context, s Store, pool *pgxp
 		t.Fatal("worker admitted/published candidate", e)
 	}
 	bad := plan
-	bad.SourceSHA256 = digest([]byte("other-source"))
+	bad.SourceSHA256 = digest.Hex([]byte("other-source"))
 	if _, e = bad.Execute(ctx, Job{ID: work.JobID, Kind: "build", Generation: 1}, v); !errors.Is(e, ErrGate) {
 		t.Fatal("source substitution", e)
 	}
-	t.Logf("actual native catalogue build/retry seal_sha256=%s plan_sha256=%s", digest(after), pin)
+	t.Logf("actual native catalogue build/retry seal_sha256=%s plan_sha256=%s", digest.Hex(after), pin)
 }
 
 func nativeEngineWorkerRecovery(t *testing.T, ctx context.Context, s Store, pool *pgxpool.Pool, a principal) {
@@ -220,5 +221,5 @@ func nativeEngineWorkerRecovery(t *testing.T, ctx context.Context, s Store, pool
 	if e != nil || string(seal) != string(current) {
 		t.Fatal("restart changed native seal")
 	}
-	t.Logf("actual native worker after database/process restart seal_sha256=%s", digest(current))
+	t.Logf("actual native worker after database/process restart seal_sha256=%s", digest.Hex(current))
 }

@@ -2,12 +2,11 @@ package areas
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"regexp"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const RepairAlgorithm = "postgis_makevalid_v1"
@@ -23,19 +22,14 @@ type RepairProvenance struct {
 	Reason        string `json:"reason"`
 }
 
-func repairHash(raw []byte) string {
-	h := sha256.Sum256(raw)
-	return hex.EncodeToString(h[:])
-}
-
 // The acceptance pins the complete canonical document and validation context,
 // including exact metadata lexemes, geometry, metrics and coverage/source policy.
 func repairPreviewHash(input string, document []byte, summary GeometrySummary) string {
 	raw, _ := json.Marshal(struct {
 		Input, Document, Algorithm string
 		Summary                    GeometrySummary
-	}{input, repairHash(document), RepairAlgorithm, summary})
-	return repairHash(raw)
+	}{input, digest.Hex(document), RepairAlgorithm, summary})
+	return digest.Hex(raw)
 }
 
 // AcceptRepair is a separate mutation from read-only preview and ordinary save.

@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"encoding/json"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -33,7 +34,7 @@ func compressible(t *testing.T) (*Server, []byte) {
 			t.Fatal(err)
 		}
 		f := m.Files[n]
-		f.SHA256 = hash(long)
+		f.SHA256 = digest.Hex(long)
 		m.Files[n] = f
 	}
 	raw, _ = json.Marshal(m)
@@ -112,7 +113,7 @@ func TestAssetGzipRepresentation(t *testing.T) {
 	}
 	// The release index lists the decoded bytes' hash, whatever representation it or its files travel in.
 	release := get("GET", "release.json", nil).Body.String()
-	if !strings.Contains(release, hash(long)) {
+	if !strings.Contains(release, digest.Hex(long)) {
 		t.Error("release.json must hash decoded bytes")
 	}
 }

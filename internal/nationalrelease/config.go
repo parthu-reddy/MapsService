@@ -19,7 +19,7 @@ import (
 )
 
 var ErrInvalid = errors.New("NATIONAL_RELEASE_CONFIGURATION_INVALID")
-var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 // PostalConfig pins the original boundary source, its byte-range index and the
 // exact-contact adjacency derived from them (scripts/deploy/national_services.py).
@@ -57,7 +57,7 @@ func Valid(c Config) bool {
 	notice := func(s string) bool { return len(s) >= 16 && len(s) <= 1024 && !strings.ContainsAny(s, "\r\n") }
 	_, assets := releasebootstrap.HTTPAssets(c.AssetsURL, c.BasemapRelease)
 	return e == nil && assets == nil && countryrouting.Valid(c.Routing) && postalgeometry.Valid(c.Postal.Geometry) && absolute(c.Postal.Adjacency) &&
-		digest.MatchString(c.Postal.AdjacencySHA) && validSearch(c.Search) && digest.MatchString(c.BasemapRelease) &&
-		(c.Suggest == nil && c.OvertureNotice == "" || c.Suggest != nil && notice(c.OvertureNotice) && absolute(c.Suggest.Directory) && digest.MatchString(c.Suggest.ManifestSHA)) &&
+		digestPattern.MatchString(c.Postal.AdjacencySHA) && validSearch(c.Search) && digestPattern.MatchString(c.BasemapRelease) &&
+		(c.Suggest == nil && c.OvertureNotice == "" || c.Suggest != nil && notice(c.OvertureNotice) && absolute(c.Suggest.Directory) && digestPattern.MatchString(c.Suggest.ManifestSHA)) &&
 		notice(c.OSMNotice) && notice(c.PostalNotice) && u.Host != ""
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Store is constructed only by a trusted host. Engineering accepts synthetic
@@ -98,7 +99,7 @@ func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) (err error) {
 			return access.ErrUnavailable
 		}
 		a, e := DecodeArtifact(raw)
-		if e != nil || digest(raw) != ref.SHA256 || a.PayloadSHA256 != payloadHash || len(payload) < 1 || len(payload) > MaxPayloadBytes || digest(payload) != payloadHash {
+		if e != nil || digest.Hex(raw) != ref.SHA256 || a.PayloadSHA256 != payloadHash || len(payload) < 1 || len(payload) > MaxPayloadBytes || digest.Hex(payload) != payloadHash {
 			return ErrCompatibility
 		}
 		if kind == "graph" {
@@ -152,7 +153,7 @@ func load(ctx context.Context, tx pgx.Tx, h string, lock bool) (candidate, error
 		return v, ErrNativeRetired
 	}
 	m, e := Decode(raw)
-	if e != nil || digest(raw) != h {
+	if e != nil || digest.Hex(raw) != h {
 		return candidate{}, access.ErrUnavailable
 	}
 	v.Manifest = m
@@ -195,8 +196,8 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		}
 	}
 	request, _ := json.Marshal(c)
-	requestHash := digest(request)
-	keyHash := digest([]byte(key))
+	requestHash := digest.Hex(request)
+	keyHash := digest.Hex([]byte(key))
 	var previousHash string
 	var previous []byte
 	e = tx.QueryRow(ctx, `SELECT request_sha256,receipt FROM platform.release_events WHERE actor_issuer=$1 AND actor_subject=$2 AND key_sha256=$3`, a.issuer, a.subject, keyHash).Scan(&previousHash, &previous)
@@ -221,7 +222,7 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		return Receipt{}, ErrQuota
 	}
 	eventSeed, _ := json.Marshal([]string{a.issuer, a.subject, key})
-	r := Receipt{EventID: digest(eventSeed), SHA256: c.SHA256, CandidateRevision: v.Revision, ActiveRevision: activeRevision}
+	r := Receipt{EventID: digest.Hex(eventSeed), SHA256: c.SHA256, CandidateRevision: v.Revision, ActiveRevision: activeRevision}
 	if e = work(ctx, tx, a, &r, v); e != nil {
 		return Receipt{}, e
 	}
@@ -245,7 +246,7 @@ func (s Store) Prepare(ctx context.Context, p access.Identity, key string, m Man
 		return Receipt{}, ErrInput
 	}
 	raw, _ := json.Marshal(m)
-	h := digest(raw)
+	h := digest.Hex(raw)
 	return s.mutate(ctx, p, key, command{Operation: "prepare", SHA256: h, Body: &m}, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, _ candidate) error {
 		if e := s.resolve(ctx, tx, m); e != nil {
 			return e

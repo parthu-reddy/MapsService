@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"net/http/httptest"
@@ -120,12 +121,12 @@ func TestJavaDiagnosticsCarryServerCorrelationAndExcludePrivateValues(t *testing
 func TestJavaReconcilerReportsFailureAndRecoveryWithoutClaimingRevocation(t *testing.T) {
 	f, a, store, cookie, state := adapterFixture(t)
 	state.PendingLogout = true
-	store.rows[digest(cookie)] = state
+	store.rows[digest.Hex(cookie)] = state
 	var sink bytes.Buffer
 	handler := httpapi.NewTelemetry("edge", &sink).Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { a.reconcile(r.Context()); w.WriteHeader(204) }))
 	f.unavailable.Store(true)
 	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "http://internal/", nil))
-	if store.rows[digest(cookie)].UpstreamRevoked {
+	if store.rows[digest.Hex(cookie)].UpstreamRevoked {
 		t.Fatal("failed revoke reported success")
 	}
 	if !hasIdentityRecord(identityRecords(t, sink.String()), "reconcile", "reconcile_logout", "dependency_unavailable") {
@@ -134,7 +135,7 @@ func TestJavaReconcilerReportsFailureAndRecoveryWithoutClaimingRevocation(t *tes
 	sink.Reset()
 	f.unavailable.Store(false)
 	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "http://internal/", nil))
-	if !store.rows[digest(cookie)].UpstreamRevoked || !hasIdentityRecord(identityRecords(t, sink.String()), "logout", "relay_confirm", "completed") {
+	if !store.rows[digest.Hex(cookie)].UpstreamRevoked || !hasIdentityRecord(identityRecords(t, sink.String()), "logout", "relay_confirm", "completed") {
 		t.Fatal("recovery confirmation missing")
 	}
 	sink.Reset()

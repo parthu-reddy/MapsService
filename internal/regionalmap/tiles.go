@@ -3,6 +3,7 @@ package regionalmap
 import (
 	"bytes"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"strconv"
 	"strings"
@@ -33,7 +34,7 @@ func (s *server) loadTiles() error {
 			raw = bytes.ReplaceAll(raw, []byte("{{ASSETS}}"), []byte(assets))
 			raw = bytes.ReplaceAll(raw, []byte("{{TILEJSON}}"), []byte(tilejson))
 			s.assets[name] = raw
-			s.assetFiles[name] = map[string]string{"sha256": hash(raw), "content_type": contentType(name)}
+			s.assetFiles[name] = map[string]string{"sha256": digest.Hex(raw), "content_type": contentType(name)}
 		}
 	}
 	if len(s.tiles) == 0 || len(s.assets) != 17 {

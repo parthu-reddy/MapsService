@@ -4,8 +4,6 @@ package catalogue
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -34,8 +32,6 @@ var (
 	keyPattern  = regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`)
 	uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 )
-
-func digest(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
 
 // Text fields are deliberately plain labels. Public URLs and attribution links
 // need a separately reviewed URL policy; raw provider diagnostics never fit here.

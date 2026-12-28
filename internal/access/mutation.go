@@ -2,8 +2,6 @@ package access
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"math/rand/v2"
@@ -11,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Mutation is a trusted adapter's complete operation. Body is the exact bounded
@@ -47,8 +46,6 @@ type mutation struct {
 
 var keyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`)
 
-func hash(v []byte) string { h := sha256.Sum256(v); return hex.EncodeToString(h[:]) }
-
 func (s Store) Mutate(ctx context.Context, p Identity, c Mutation, effect Effect) (Receipt, error) {
 	if !keyPattern.MatchString(c.Key) || !known(c.Action) || c.Action == "read" || c.Action == "history" || c.Action == "export" || len(c.Body) > 10000000 {
 		return Receipt{}, ErrDenied
@@ -71,7 +68,7 @@ func (s Store) Mutate(ctx context.Context, p Identity, c Mutation, effect Effect
 	if err != nil {
 		return Receipt{}, ErrDenied
 	}
-	m := &mutation{keyHash: hash([]byte(key)), requestHash: hash(raw), guard: c.Guard, requirePrivateRead: c.RequirePrivateRead}
+	m := &mutation{keyHash: digest.Hex([]byte(key)), requestHash: digest.Hex(raw), guard: c.Guard, requirePrivateRead: c.RequirePrivateRead}
 	if c.Action == "create" {
 		err = s.create(ctx, p, c.ID, c.Kind, effect, m)
 	} else {
@@ -91,7 +88,7 @@ func (m *mutation) lock(ctx context.Context, tx pgx.Tx, a actor) error {
 		return ErrUnauthenticated
 	}
 	raw, _ := json.Marshal([]string{a.issuer, a.subject})
-	m.actorHash = hash(raw)
+	m.actorHash = digest.Hex(raw)
 	// Same actor/key serializes even across resources and concurrent connections.
 	// Hash collisions can only serialize unrelated work, never alias receipts.
 	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,51204))`, m.actorHash+m.keyHash)

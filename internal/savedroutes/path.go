@@ -4,8 +4,6 @@ package savedroutes
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"math"
@@ -14,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routinggraph"
 )
@@ -32,8 +31,6 @@ var ErrArchived = errors.New("SAVED_ROUTE_ARCHIVED")
 var ErrPath = errors.New("PATH_REVISION_MISMATCH")
 var uuid = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var identifier = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
-
-func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 
 // Context pins the complete response and the user's explicit alternative.
 // Call Select with an accepted DirectionsCandidateHandler result, never with
@@ -65,7 +62,7 @@ type Path struct {
 }
 
 func (p Path) JSON() []byte   { return bytes.Clone(p.raw) }
-func (p Path) SHA256() string { return digest(p.raw) }
+func (p Path) SHA256() string { return digest.Hex(p.raw) }
 
 // Native returns an independent copy of the accepted calculation for trusted
 // post-calculation adapters. Mutating it cannot alter the durable/staged path.
@@ -108,7 +105,7 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 	original.ComputedAt = ""
 	original.CoverageValidated = false
 	identity, e := json.Marshal(original)
-	if e != nil || d.ID != "sha256:"+digest(identity) {
+	if e != nil || d.ID != "sha256:"+digest.Hex(identity) {
 		return Path{}, ErrInput
 	}
 	vertices := 0
@@ -202,7 +199,7 @@ func (p Path) WithRoadBinding(binding roads.Path) (Path, error) {
 }
 
 func roadBindingRevision(direction routinggraph.Direction) string {
-	return "sha256:" + digest([]byte(direction.ComputedAt))
+	return "sha256:" + digest.Hex([]byte(direction.ComputedAt))
 }
 
 func (p Path) withRoadBinding(binding *roadBindingDocument) (Path, error) {

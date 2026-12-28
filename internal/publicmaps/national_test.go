@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/mapsource"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // nationalDir writes the manifest an admitted national snapshot has: no PMTiles file, the MBTiles hash as the archive
@@ -29,7 +30,7 @@ func nationalDir(t *testing.T, mutate func(*Manifest), samples ...Tile) string {
 	}
 	schema, _ := json.Marshal(map[string]any{"common_required": map[string]string{"feature_ref": "string"}, "layers": layers})
 	tj, _ := json.Marshal(map[string]any{"minzoom": 0, "maxzoom": 14, "bounds": []float64{67, 5, 99, 38}, "vector_layers": vector})
-	m := Manifest{Version: 1, ProductionAdmitted: true, SourceSHA256: mapsource.OSMIndiaSHA256, ArchiveSHA256: hash([]byte("mbtiles")), MBTilesSHA256: hash([]byte("mbtiles")), SchemaSHA256: hash(schema), TileJSON: tj, Tiles: samples}
+	m := Manifest{Version: 1, ProductionAdmitted: true, SourceSHA256: mapsource.OSMIndiaSHA256, ArchiveSHA256: digest.Hex([]byte("mbtiles")), MBTilesSHA256: digest.Hex([]byte("mbtiles")), SchemaSHA256: digest.Hex(schema), TileJSON: tj, Tiles: samples}
 	if mutate != nil {
 		mutate(&m)
 	}
@@ -86,18 +87,18 @@ func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 		}
 	}))
 	defer up.Close()
-	sample := Tile{0, 0, 0, hash(sampled)}
+	sample := Tile{0, 0, 0, digest.Hex(sampled)}
 	c := func(dir string) Config {
 		return Config{Directory: dir, PublicURL: "https://maps.example/", MartinURL: up.URL}
 	}
 	t.Run("RefusedUnlessTheAdmittedSourceIsNamed", func(t *testing.T) {
 		for name, mutate := range map[string]func(*Manifest){
-			"other source":        func(m *Manifest) { m.SourceSHA256 = hash([]byte("other")) },
+			"other source":        func(m *Manifest) { m.SourceSHA256 = digest.Hex([]byte("other")) },
 			"no source":           func(m *Manifest) { m.SourceSHA256 = "" },
 			"not admitted":        func(m *Manifest) { m.ProductionAdmitted = false },
 			"synthetic admitted":  func(m *Manifest) { m.Synthetic = true },
 			"too many samples":    func(m *Manifest) { m.Tiles = make([]Tile, maxNationalSamples+1) },
-			"sample hash differs": func(m *Manifest) { m.Tiles = []Tile{{0, 0, 0, hash([]byte("x"))}} },
+			"sample hash differs": func(m *Manifest) { m.Tiles = []Tile{{0, 0, 0, digest.Hex([]byte("x"))}} },
 		} {
 			if _, err := New(context.Background(), c(nationalDir(t, mutate, sample))); err == nil {
 				t.Errorf("%s: accepted", name)
@@ -132,7 +133,7 @@ func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 		for i := 0; i < 2; i++ {
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, httptest.NewRequest("GET", url+"tiles/5/22/14.mvt", nil))
-			if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), other) || w.Header().Get("ETag") != `"`+hash(other)+`"` || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
+			if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), other) || w.Header().Get("ETag") != `"`+digest.Hex(other)+`"` || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
 				t.Fatalf("lazy tile: %d %v", w.Code, w.Header())
 			}
 		}
@@ -147,7 +148,7 @@ func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), otherGzip) || w.Header().Get("Content-Encoding") != "gzip" ||
-			w.Header().Get("ETag") != `"`+hash(otherGzip)+`"` || w.Header().Get("Content-Length") != strconv.Itoa(len(otherGzip)) ||
+			w.Header().Get("ETag") != `"`+digest.Hex(otherGzip)+`"` || w.Header().Get("Content-Length") != strconv.Itoa(len(otherGzip)) ||
 			w.Header().Get("Vary") != "Accept-Encoding" {
 			t.Fatalf("gzip tile: %d %v", w.Code, w.Header())
 		}
@@ -167,7 +168,7 @@ func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 			r.Header.Set("Accept-Encoding", enc)
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, r)
-			if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), other) || w.Header().Get("Content-Encoding") != "" || w.Header().Get("ETag") != `"`+hash(other)+`"` {
+			if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), other) || w.Header().Get("Content-Encoding") != "" || w.Header().Get("ETag") != `"`+digest.Hex(other)+`"` {
 				t.Fatalf("%q: %d %v", enc, w.Code, w.Header())
 			}
 		}

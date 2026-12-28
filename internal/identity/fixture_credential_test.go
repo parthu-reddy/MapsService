@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"regexp"
 	"sort"
@@ -54,7 +55,7 @@ func TestOwnedFixtureCredentialSubstitution(t *testing.T) {
 		t.Fatal("relay store unavailable")
 	}
 	defer adapter.Close()
-	id := digest(request.Cookie)
+	id := digest.Hex(request.Cookie)
 	current, ok, err := adapter.store.Load(ctx, id)
 	if err != nil || !ok || current.PendingLogout {
 		t.Fatal("live relay required")

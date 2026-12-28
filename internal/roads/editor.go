@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -125,7 +126,7 @@ func loadEditorRecord(ctx context.Context, tx pgx.Tx, id string, rev int64) (met
 		}
 		return out, templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 	}
-	if digest(raw) != hash {
+	if digest.Hex(raw) != hash {
 		return metadata.Snapshot{}, access.ErrUnavailable
 	}
 	out.Document, e = metadata.DecodeRecord(bytes.NewReader(raw))

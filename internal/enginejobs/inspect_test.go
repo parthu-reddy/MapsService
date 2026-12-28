@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io/fs"
-	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -52,9 +52,9 @@ func completedFixture(t *testing.T) (Config, string) {
 		t.Fatal(e)
 	}
 	prepared, source := strings.Repeat("a", 64), strings.Repeat("b", 64)
-	policySHA := ingestion.Digest(rawPolicy)
+	policySHA := digest.Hex(rawPolicy)
 	s := State{Version: p.Version, Release: release, Prepared: prepared, Source: source, Policy: policySHA, Attempt: 1, Files: files}
-	s.Key = ingestion.Digest([]byte(p.Version + "\n" + release + "\n" + prepared + "\n" + policySHA))
+	s.Key = digest.Hex([]byte(p.Version + "\n" + release + "\n" + prepared + "\n" + policySHA))
 	if e = checkpoint(j, &s, "succeeded", "built", ""); e != nil {
 		t.Fatal(e)
 	}
@@ -67,7 +67,7 @@ func completedFixture(t *testing.T) (Config, string) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	return Config{Output: resolved, Release: release, Policy: rawPolicy, Prepared: "/unavailable-do-not-read-source"}, ingestion.Digest(body)
+	return Config{Output: resolved, Release: release, Policy: rawPolicy, Prepared: "/unavailable-do-not-read-source"}, digest.Hex(body)
 }
 
 func TestCompletedInspectionExactManifestAndReadOnlyOutput(t *testing.T) {
@@ -175,7 +175,7 @@ func snapshotTree(t *testing.T, name string) map[string]string {
 			if e != nil {
 				return e
 			}
-			out[p] = ingestion.Digest(raw) + stat.ModTime().UTC().String()
+			out[p] = digest.Hex(raw) + stat.ModTime().UTC().String()
 		}
 		return nil
 	})

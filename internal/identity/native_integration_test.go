@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"net"
 	"net/http"
@@ -154,7 +155,7 @@ func (f *nativeFixture) view(t *testing.T, n *nativeBrowser) SessionView {
 func (f *nativeFixture) count() int { f.b.mu.Lock(); defer f.b.mu.Unlock(); return len(f.b.sessions) }
 func (f *nativeFixture) editPending(n *nativeBrowser, fn func(*transaction)) {
 	u, _ := url.Parse(n.auth)
-	key := digest(u.Query().Get("state"))
+	key := digest.Hex(u.Query().Get("state"))
 	f.b.mu.Lock()
 	defer f.b.mu.Unlock()
 	v := f.b.pending[key]
@@ -447,7 +448,7 @@ func TestNativeOIDC(t *testing.T) {
 			t.Fatal("old cookie")
 		}
 		b.mu.Lock()
-		oldKid := b.sessions[digest(oldCookie[0].Value)].kid
+		oldKid := b.sessions[digest.Hex(oldCookie[0].Value)].kid
 		b.mu.Unlock()
 		issuer, _ := url.Parse(c.Issuer)
 		adminOrigin := issuer.Scheme + "://" + issuer.Host
@@ -492,7 +493,7 @@ func TestNativeOIDC(t *testing.T) {
 		f.complete(t, fresh, 303)
 		newCookie := fresh.client.Jar.Cookies(uri)
 		b.mu.Lock()
-		newKid := b.sessions[digest(newCookie[0].Value)].kid
+		newKid := b.sessions[digest.Hex(newCookie[0].Value)].kid
 		b.mu.Unlock()
 		if newKid == oldKid || !f.view(t, old).Authenticated || !f.view(t, fresh).Authenticated {
 			t.Fatal("old/new rotation overlap")

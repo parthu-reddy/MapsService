@@ -23,6 +23,7 @@ import (
 	"mapsservice.local/maps/internal/areas"
 	"mapsservice.local/maps/internal/delivery"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/postal"
@@ -150,7 +151,7 @@ func TestNativeRelations(t *testing.T) {
 		if response.Header.Get("Cache-Control") != "no-store" {
 			t.Error("analysis cache policy")
 		}
-		measurements = append(measurements, map[string]any{"http_status": response.StatusCode, "request_sha256": digest(raw), "request_bytes": len(raw), "response": json.RawMessage(body)})
+		measurements = append(measurements, map[string]any{"http_status": response.StatusCode, "request_sha256": digest.Hex(raw), "request_bytes": len(raw), "response": json.RawMessage(body)})
 		if response.StatusCode != 200 {
 			var failure httpapi.ErrorEnvelope
 			if json.Unmarshal(body, &failure) != nil || failure.Error.RequestID == "" {
@@ -535,7 +536,7 @@ func TestNativeRelations(t *testing.T) {
 		if e == nil {
 			t.Fatal("SQL wrapper bound bypassed")
 		}
-		measurements = append(measurements, map[string]any{"official_answer_sha256": digest(beforeJSON), "official_cache_writes_unchanged": true, "canonical_ewkb_preserved": true, "unrelated_fixture_preserved": true})
+		measurements = append(measurements, map[string]any{"official_answer_sha256": digest.Hex(beforeJSON), "official_cache_writes_unchanged": true, "canonical_ewkb_preserved": true, "unrelated_fixture_preserved": true})
 	})
 	t.Run("TrustedActorAdmissionAndHTTPRouteStaysUnmounted", func(t *testing.T) {
 		_, e := analyzeHTTP(ctx, Actor{}, request())

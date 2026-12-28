@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const Version = "search-index-v1"
@@ -182,7 +183,7 @@ func config(raw []byte) (Config, error) {
 func identity(p Plan) string {
 	p.Release = ""
 	raw, _ := json.Marshal(p)
-	return "sha256:" + ingestion.Digest(raw)
+	return "sha256:" + digest.Hex(raw)
 }
 
 // Prepare accepts the existing P04 acquired-object/reference-completeness
@@ -224,7 +225,7 @@ func Prepare(ctx context.Context, acquired *os.Root, manifest, osmConfig, cfg []
 	names := []string{}
 	for n, b := range files {
 		names = append(names, n)
-		p.Files[n] = ingestion.Digest(b)
+		p.Files[n] = digest.Hex(b)
 	}
 	p.Release = identity(p)
 	sort.Strings(names)
@@ -256,7 +257,7 @@ func ReadPlan(ctx context.Context, root *os.Root) (Plan, Config, error) {
 			return p, Config{}, e
 		}
 		b, e := read(root, n, limit)
-		if e != nil || p.Files[n] != ingestion.Digest(b) {
+		if e != nil || p.Files[n] != digest.Hex(b) {
 			return p, Config{}, ErrInvalid
 		}
 	}
@@ -286,7 +287,7 @@ func Verify(ctx context.Context, root *os.Root) (Manifest, error) {
 		return m, ErrInvalid
 	}
 	raw, e = read(root, "index.dump", SnapshotLimit)
-	if e != nil || int64(len(raw)) != m.SnapshotBytes || ingestion.Digest(raw) != m.SnapshotSHA {
+	if e != nil || int64(len(raw)) != m.SnapshotBytes || digest.Hex(raw) != m.SnapshotSHA {
 		return m, ErrInvalid
 	}
 	return m, nil

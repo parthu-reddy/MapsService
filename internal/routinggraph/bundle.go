@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const Version = "routing-graph-v1"
@@ -277,7 +278,7 @@ func inventory(ctx context.Context, root *os.Root) (map[string]string, int64, er
 			return e
 		}
 		total += int64(len(raw))
-		files[name] = ingestion.Digest(raw)
+		files[name] = digest.Hex(raw)
 		if tilePattern.MatchString(name) {
 			if len(raw) == 0 {
 				return ErrInvalid
@@ -300,7 +301,7 @@ func inventory(ctx context.Context, root *os.Root) (map[string]string, int64, er
 func identity(m Manifest) string {
 	m.Release = ""
 	raw, _ := json.Marshal(m)
-	return "sha256:" + ingestion.Digest(raw)
+	return "sha256:" + digest.Hex(raw)
 }
 
 func inspect(ctx context.Context, root *os.Root) (Manifest, error) {

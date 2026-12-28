@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/searchindex"
 )
 
@@ -17,7 +18,7 @@ func searchPolicy(t *testing.T) (SearchPolicy, SearchRecipe, []byte) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	p := SearchPolicy{Version: SearchVersion, SourceSHA: strings.Repeat("a", 64), SourceBytes: 1, RecipeSHA: sum(raw), Image: searchindex.EngineImage, MemoryBytes: 4 << 30, CPUs: 2, DiskBytes: 32 << 30, MaxFiles: 100000, ReserveBytes: 8 << 30, TimeoutSeconds: 5400, Development: true}
+	p := SearchPolicy{Version: SearchVersion, SourceSHA: strings.Repeat("a", 64), SourceBytes: 1, RecipeSHA: digest.Hex(raw), Image: searchindex.EngineImage, MemoryBytes: 4 << 30, CPUs: 2, DiskBytes: 32 << 30, MaxFiles: 100000, ReserveBytes: 8 << 30, TimeoutSeconds: 5400, Development: true}
 	r, e := DecodeSearchRecipe(raw, p)
 	if e != nil {
 		t.Fatal(e)
@@ -42,13 +43,13 @@ func TestSearchPolicyRecipeAndIndependentApproval(t *testing.T) {
 		change(&bad)
 		raw := document(bad)
 		policy := p
-		policy.RecipeSHA = sum(raw)
+		policy.RecipeSHA = digest.Hex(raw)
 		if _, e := DecodeSearchRecipe(raw, policy); e == nil {
 			t.Fatal("unsafe search recipe accepted")
 		}
 	}
 	c := Config{Policy: document(p), Source: "PRIVATE-unopened", Profile: "PRIVATE-unopened", Output: "PRIVATE-uncreated"}
-	c.PolicySHA = sum(c.Policy)
+	c.PolicySHA = digest.Hex(c.Policy)
 	for _, use := range []string{"inactive_local_basemap_development", "inactive_local_routing_development"} {
 		a := approval(p.limits(), c.PolicySHA, time.Now().UTC())
 		a.SourceUse = use
@@ -68,14 +69,14 @@ func TestSearchReadOnlyPreflightInputIdentityAndNoClobber(t *testing.T) {
 		t.Fatal(e)
 	}
 	source := []byte("independent input bytes; not a native PBF fixture")
-	p.SourceBytes, p.SourceSHA = int64(len(source)), sum(source)
+	p.SourceBytes, p.SourceSHA = int64(len(source)), digest.Hex(source)
 	for _, name := range []string{"inputs", "outputs"} {
 		if e = os.Mkdir(filepath.Join(dir, name), 0700); e != nil {
 			t.Fatal(e)
 		}
 	}
 	c := Config{Source: filepath.Join(dir, "inputs/source.osm.pbf"), Profile: filepath.Join(dir, "inputs/search.json"), Output: filepath.Join(dir, "outputs/new-attempt"), Policy: document(p)}
-	c.PolicySHA = sum(c.Policy)
+	c.PolicySHA = digest.Hex(c.Policy)
 	if e = os.WriteFile(c.Source, source, 0600); e != nil {
 		t.Fatal(e)
 	}
@@ -161,7 +162,7 @@ func TestSearchSnapshotSealIdentityAndFailureGuards(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "native-proof.json"), document(proof), 0600)
 	os.WriteFile(filepath.Join(dir, "search.json"), recipe, 0600)
 	os.WriteFile(filepath.Join(dir, "index.dump"), snapshot, 0600)
-	os.WriteFile(filepath.Join(dir, "native-snapshot.sha256"), []byte(sum(snapshot)+"\n"), 0600)
+	os.WriteFile(filepath.Join(dir, "native-snapshot.sha256"), []byte(digest.Hex(snapshot)+"\n"), 0600)
 	os.WriteFile(filepath.Join(dir, "work-cleanup.json"), []byte(`{"owned_work_removed":true,"snapshot_retained":true}`), 0600)
 	c := Config{PolicySHA: strings.Repeat("b", 64)}
 	value, e := sealSearch(context.Background(), root, p.limits(), c, "run", time.Now(), 123)
@@ -169,7 +170,7 @@ func TestSearchSnapshotSealIdentityAndFailureGuards(t *testing.T) {
 		t.Fatal(e)
 	}
 	r := value.(*SearchResult)
-	if r.SnapshotSHA != sum(snapshot) || r.SnapshotBytes != int64(len(snapshot)) || r.Rows != 2 || r.Activated || r.Production || r.Status != "native_index_built_pending_restore_and_search_qa" {
+	if r.SnapshotSHA != digest.Hex(snapshot) || r.SnapshotBytes != int64(len(snapshot)) || r.Rows != 2 || r.Activated || r.Production || r.Status != "native_index_built_pending_restore_and_search_qa" {
 		t.Fatal("search provenance/scope lost", r)
 	}
 	for _, mutation := range []func(){func() { proof["pending_rows"] = 1 }, func() { proof["source_sha256"] = strings.Repeat("c", 64) }} {

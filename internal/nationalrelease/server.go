@@ -3,7 +3,6 @@ package nationalrelease
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -14,6 +13,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/countryrouting"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -24,8 +24,6 @@ import (
 const Base = "/api/v1/release/"
 
 var log = slog.New(slog.NewJSONHandler(os.Stderr, nil))
-
-func sum(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 
 func reply(w http.ResponseWriter, v any) {
 	w.Header().Set("Cache-Control", "no-store")
@@ -163,7 +161,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	manifest := releases.Manifest{Version: 1, Name: "india-national", Components: components, SkewEvidenceSHA256: skewEvidence(c)}
 	canonical, _ := json.Marshal(manifest)
-	s.hash = sum(canonical)
+	s.hash = digest.Hex(canonical)
 	check := s.postal.Check
 	manager, err := releasepool.New(registry{releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, check}, 24*time.Hour, 20*time.Second)
 	if err != nil {
@@ -262,7 +260,7 @@ func skewEvidence(c Config) string {
 	if c.Suggest != nil {
 		text += "\n" + c.Suggest.ManifestSHA + "\n" + c.OvertureNotice
 	}
-	return sum([]byte(text))
+	return digest.Hex([]byte(text))
 }
 
 // bootstrapConfig is what this set's startup document says beyond the context.

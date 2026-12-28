@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func ETag(id string, revision int64) string { return fmt.Sprintf(`"metadata:%s:%d"`, id, revision) }
@@ -198,7 +199,7 @@ func (s SpatialStore) keyed(ctx context.Context, p access.Identity, id, k string
 		}
 		i, a, _, _ := p.Authority()
 		rev, _ := strconv.ParseInt(d.subject.Revision, 10, 64)
-		if _, e = tx.Exec(ctx, `INSERT INTO spatial.metadata_record_revisions(object_id,revision,subject_id,subject_revision,document,canonical_document,document_sha256,template_id,template_revision,author_issuer,author_subject,lifecycle,reason) VALUES($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13)`, id, r.Revision, d.subject.ID, rev, string(d.raw), d.raw, hash(d.raw), templateID, templateRevision, i, a, lifecycle, reason); e != nil {
+		if _, e = tx.Exec(ctx, `INSERT INTO spatial.metadata_record_revisions(object_id,revision,subject_id,subject_revision,document,canonical_document,document_sha256,template_id,template_revision,author_issuer,author_subject,lifecycle,reason) VALUES($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13)`, id, r.Revision, d.subject.ID, rev, string(d.raw), d.raw, digest.Hex(d.raw), templateID, templateRevision, i, a, lifecycle, reason); e != nil {
 			return access.ErrUnavailable
 		}
 		if _, e = tx.Exec(ctx, `UPDATE spatial.metadata_objects SET current_revision=$2 WHERE id=$1`, id, r.Revision); e != nil {

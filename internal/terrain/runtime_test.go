@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"net/http/httptest"
@@ -32,7 +33,7 @@ func runtimeFixture(t *testing.T, synthetic bool) (string, []byte) {
 	if err := os.WriteFile(filepath.Join(directory, "manifest.json"), raw, 0600); err != nil {
 		t.Fatal(err)
 	}
-	config, _ := json.Marshal(RuntimeConfig{Version: 1, Mode: "synthetic", ManifestSHA: digestManifest(raw)})
+	config, _ := json.Marshal(RuntimeConfig{Version: 1, Mode: "synthetic", ManifestSHA: digest.Hex(raw)})
 	path := filepath.Join(directory, "config.json")
 	if err := os.WriteFile(path, config, 0600); err != nil {
 		t.Fatal(err)

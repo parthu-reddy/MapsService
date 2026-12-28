@@ -4,8 +4,6 @@ package routingcontrols
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -50,7 +48,6 @@ type Rule struct {
 	Factor          float64 `json:"factor,omitempty"`
 }
 
-func hash(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 func instant(s string) (time.Time, error) {
 	t, e := time.Parse(time.RFC3339Nano, s)
 	if e != nil || len(s) > 40 || t.Year() < 2000 || t.Year() > 2200 || t.Nanosecond()%1000 != 0 {

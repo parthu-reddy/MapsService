@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Postal is a bounded inactive domain candidate, never a serving release.
@@ -181,7 +182,7 @@ func StagePostal(ctx context.Context, conn *pgx.Conn, release string, p *Postal)
 		if role == "coverage" {
 			manifest = p.Coverage.Manifest
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO ingest.postal_sources VALUES($1,$2,$3,$4,$5,$6::jsonb)`, release, role, manifest.SourceID, manifest.SHA256, Digest(p.Manifests[role]), string(p.Manifests[role])); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO ingest.postal_sources VALUES($1,$2,$3,$4,$5,$6::jsonb)`, release, role, manifest.SourceID, manifest.SHA256, digest.Hex(p.Manifests[role]), string(p.Manifests[role])); err != nil {
 			return counts, issue(503, "STAGING_UNAVAILABLE", "provenance")
 		}
 	}

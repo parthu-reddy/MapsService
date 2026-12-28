@@ -5,8 +5,6 @@ package mapassets
 import (
 	"bytes"
 	"compress/gzip"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -19,6 +17,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/mapsource"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -61,7 +60,7 @@ type item struct {
 
 // newItem prepares a file's representations at load, so no request spends CPU compressing.
 func newItem(data []byte, mime string) item {
-	it := item{data: data, mime: mime, etag: `"` + hash(data) + `"`}
+	it := item{data: data, mime: mime, etag: `"` + digest.Hex(data) + `"`}
 	if len(data) <= 1024 || mime == "image/png" {
 		return it
 	}
@@ -70,7 +69,7 @@ func newItem(data []byte, mime string) item {
 	_, _ = w.Write(data)
 	_ = w.Close()
 	if out.Len() < len(data) {
-		it.zipped, it.zippedETag = out.Bytes(), `"`+hash(out.Bytes())+`"`
+		it.zipped, it.zippedETag = out.Bytes(), `"`+digest.Hex(out.Bytes())+`"`
 	}
 	return it
 }
@@ -80,7 +79,7 @@ type Server struct {
 	bundles        map[string]map[string]item
 }
 
-var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var digestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 var base = regexp.MustCompile(`^/(?:[A-Za-z0-9_-]+/)*$`)
 var name = regexp.MustCompile(`^(?:styles/(?:streets|dark)\.json|fonts/(?:NotoSans(?:Devanagari|Kannada|Tamil|Telugu|Malayalam|Bengali|Gujarati|Gurmukhi|Oriya)?-Regular\.ttf|OFL\.txt|font-lock\.json)|glyphs/[0-9]+-[0-9]+\.pbf|sprites/poi(?:@2x)?\.(?:png|json)|schema\.json|capabilities\.json|ATTRIBUTION\.txt)$`)
 
@@ -107,7 +106,6 @@ func RequiredAssets() []string {
 	return out
 }
 
-func hash(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 func decode(b []byte, v any) error {
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()
@@ -173,7 +171,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 		return "", nil, errors.New("invalid TileJSON URL")
 	}
 	parts := strings.Split(tile.Path, "/public/")
-	if len(parts) != 2 || !base.MatchString(parts[0]+"/") || len(strings.Split(parts[1], "/")) != 2 || !digest.MatchString(strings.Split(parts[1], "/")[0]) || !strings.HasSuffix(parts[1], "/basemap.json") {
+	if len(parts) != 2 || !base.MatchString(parts[0]+"/") || len(strings.Split(parts[1], "/")) != 2 || !digestPattern.MatchString(strings.Split(parts[1], "/")[0]) || !strings.HasSuffix(parts[1], "/basemap.json") {
 		return "", nil, errors.New("unversioned TileJSON")
 	}
 	dir, e := filepath.EvalSymlinks(c.Directory)
@@ -185,23 +183,23 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 		return "", nil, e
 	}
 	var m Manifest
-	if decode(raw, &m) != nil || m.Version != 1 || !digest.MatchString(m.SchemaSHA256) || len(m.Files) != len(fixedAssets)+len(GlyphRanges) {
+	if decode(raw, &m) != nil || m.Version != 1 || !digestPattern.MatchString(m.SchemaSHA256) || len(m.Files) != len(fixedAssets)+len(GlyphRanges) {
 		return "", nil, errors.New("invalid bounded assets manifest")
 	}
 	national, admitted := mapsource.Admit(m.Synthetic, m.ProductionAdmitted, m.SourceSHA256)
 	if !admitted {
 		return "", nil, errors.New("assets manifest not admitted")
 	}
-	revision := hash(append(append(append([]byte{}, raw...), []byte("\n"+c.TileJSON)...), []byte("\n"+publicURL)...))
+	revision := digest.Hex(append(append(append([]byte{}, raw...), []byte("\n"+c.TileJSON)...), []byte("\n"+publicURL)...))
 	assetURL := strings.TrimSuffix(publicURL, "/") + "/assets/" + revision
 	files := map[string]item{}
 	total := 0
 	for n, f := range m.Files {
-		if !name.MatchString(n) || !digest.MatchString(f.SHA256) {
+		if !name.MatchString(n) || !digestPattern.MatchString(f.SHA256) {
 			return "", nil, errors.New("invalid asset name/hash")
 		}
 		b, e := read(dir, n, 1<<20)
-		if e != nil || hash(b) != f.SHA256 {
+		if e != nil || digest.Hex(b) != f.SHA256 {
 			return "", nil, errors.New("asset integrity")
 		}
 		total += len(b)
@@ -225,7 +223,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 		}
 		files[n] = newItem(b, f.ContentType)
 	}
-	if s, ok := files["schema.json"]; !ok || hash(s.data) != m.SchemaSHA256 {
+	if s, ok := files["schema.json"]; !ok || digest.Hex(s.data) != m.SchemaSHA256 {
 		return "", nil, errors.New("schema integrity")
 	}
 	for _, n := range RequiredAssets() {
@@ -235,7 +233,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 	}
 	index := map[string]File{}
 	for n, b := range files {
-		index[n] = File{hash(b.data), b.mime}
+		index[n] = File{digest.Hex(b.data), b.mime}
 	}
 	release, _ := json.Marshal(map[string]any{"version": 1, "revision": revision, "asset_url": assetURL, "tilejson": c.TileJSON, "files": index, "synthetic": !national, "production_admitted": national})
 	files["release.json"] = newItem(release, "application/json")

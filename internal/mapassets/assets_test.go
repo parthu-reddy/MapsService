@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/mapsource"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func fixture(t *testing.T) (Config, *Server) {
@@ -58,7 +59,7 @@ func fixture(t *testing.T) (Config, *Server) {
 		if e := os.WriteFile(p, b, 0600); e != nil {
 			t.Fatal(e)
 		}
-		files[n] = File{hash(b), mime}
+		files[n] = File{digest.Hex(b), mime}
 	}
 	m := Manifest{Version: 1, Synthetic: true, SchemaSHA256: files["schema.json"].SHA256, Files: files}
 	b, _ := json.Marshal(m)
@@ -129,7 +130,7 @@ func TestAssetSnapshotBindingsAndCorruption(t *testing.T) {
 		var manifest Manifest
 		_ = json.Unmarshal(raw, &manifest)
 		entry := manifest.Files["styles/streets.json"]
-		entry.SHA256 = hash(changed)
+		entry.SHA256 = digest.Hex(changed)
 		manifest.Files["styles/streets.json"] = entry
 		raw, _ = json.Marshal(manifest)
 		if err := os.WriteFile(manifestPath, raw, 0600); err != nil {
@@ -227,7 +228,7 @@ func TestAssetDeclaredVendorSourceRejected(t *testing.T) {
 		t.Fatal(e)
 	}
 	f := m.Files["styles/streets.json"]
-	f.SHA256 = hash(b)
+	f.SHA256 = digest.Hex(b)
 	m.Files["styles/streets.json"] = f
 	raw, _ = json.Marshal(m)
 	if e = os.WriteFile(manifestPath, raw, 0600); e != nil {
