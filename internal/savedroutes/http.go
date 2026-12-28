@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"strconv"
 	"strings"
@@ -28,9 +29,14 @@ func ReadHandler(store SnapshotReader, resolve func(*http.Request) access.Identi
 		w.Header().Set("Vary", "Cookie, Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		started := time.Now()
 		fail := func(status int, code string) {
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]string{"code": code}})
+		}
+		unavailable := func(cause error) {
+			httpapi.ServerFault(r.Context(), httpapi.SavedRouteRead, started, 503, cause)
+			fail(503, "SAVED_ROUTE_UNAVAILABLE")
 		}
 		const prefix = "/api/v1/saved-routes/"
 		if !strings.HasPrefix(r.URL.Path, prefix) || r.URL.RawQuery != "" || r.URL.ForceQuery {
@@ -62,7 +68,7 @@ func ReadHandler(store SnapshotReader, resolve func(*http.Request) access.Identi
 			return
 		}
 		if resolve == nil || store == nil {
-			fail(503, "SAVED_ROUTE_UNAVAILABLE")
+			unavailable(errors.New("no store"))
 			return
 		}
 		identity := resolve(r)
@@ -77,18 +83,18 @@ func ReadHandler(store SnapshotReader, resolve func(*http.Request) access.Identi
 			if errors.Is(err, access.ErrNotFound) || errors.Is(err, access.ErrDenied) || errors.Is(err, access.ErrUnauthenticated) {
 				fail(404, "NOT_FOUND")
 			} else {
-				fail(503, "SAVED_ROUTE_UNAVAILABLE")
+				unavailable(err)
 			}
 			return
 		}
 		// An archived selection is retained in the domain but must not appear active.
 		if value.ID != id || !label(value.Name) || value.Revision < 1 || revision != 0 && value.Revision != revision || value.PathRevision < 1 || value.PathRevision > value.Revision || len(value.Annotations) > MaxAnnotations || (value.State != "active" && value.State != "archived") {
-			fail(503, "SAVED_ROUTE_UNAVAILABLE")
+			unavailable(errors.New("stored route is not consistent"))
 			return
 		}
 		path, err := restore(value.Path.JSON())
 		if err != nil {
-			fail(503, "SAVED_ROUTE_UNAVAILABLE")
+			unavailable(err)
 			return
 		}
 		notes := make([]map[string]any, 0, len(value.Annotations))

@@ -1,0 +1,112 @@
+[
+ {
+  "name": "budget-new-function-passes",
+  "file": "scripts/dev/design_budget.py",
+  "old": "if value > held.get(name, 0)]",
+  "new": "if value > held.get(name, 999)]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "-k",
+   "Compare",
+   "tests/foundation/test_design_budget.py"
+  ],
+  "expect": "test_a_new_or_grown_function_is_worse"
+ },
+ {
+  "name": "budget-new-copy-passes",
+  "file": "scripts/dev/design_budget.py",
+  "old": "if not any(members <= allowed for allowed in known)]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "-k",
+   "Compare",
+   "tests/foundation/test_design_budget.py"
+  ],
+  "expect": "test_a_new_or_grown_group_is_worse"
+ },
+ {
+  "name": "budget-gain-is-not-recorded",
+  "file": "scripts/dev/design_budget.py",
+  "old": "if now.get(name, 0) < value]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "-k",
+   "Compare",
+   "tests/foundation/test_design_budget.py"
+  ],
+  "expect": "test_a_simpler_or_removed_function_is_a_gain_to_record"
+ },
+ {
+  "name": "receipts-copy-counts-as-live",
+  "file": "scripts/testing/receipts_of.py",
+  "old": "return 'copy' if",
+  "new": "return 'live' if",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_receipts_of.py"
+  ],
+  "expect": "test_a_live_input_and_a_kept_copy_are_told_apart"
+ },
+ {
+  "name": "receipts-changed-input-still-current",
+  "file": "scripts/testing/receipts_of.py",
+  "old": "all(digest(name) == value for",
+  "new": "all(digest(name) for",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_receipts_of.py"
+  ],
+  "expect": "test_any_changed_or_missing_input_puts_a_receipt_out_of_date"
+ },
+ {
+  "name": "receipts-ledger-ignored",
+  "file": "scripts/testing/receipts_of.py",
+  "old": "if row[1] == named.get(check))",
+  "new": "if False)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_receipts_of.py"
+  ],
+  "expect": "test_the_receipt_of_the_ledger_counts_then_the_newest_passed_one"
+ },
+ {
+  "name": "coverage-drop-passes",
+  "file": "scripts/dev/coverage_floor.py",
+  "old": "SLACK = 1",
+  "new": "SLACK = 20",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_coverage_floor.py"
+  ],
+  "expect": "test_a_point_of_slack_and_no_more"
+ },
+ {
+  "name": "coverage-floor-may-be-lowered",
+  "file": "scripts/dev/coverage_floor.py",
+  "old": "max(floors.get(package, 0), math.floor(share))",
+  "new": "math.floor(share)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_coverage_floor.py"
+  ],
+  "expect": "test_record_raises_and_adds_but_never_lowers"
+ }
+]

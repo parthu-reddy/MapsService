@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
 
 	"net/http"
 	"strconv"
@@ -123,6 +124,7 @@ func Handler(s Store, resolve func(*http.Request) access.Identity) http.Handler 
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		started := time.Now()
 		fail := func(status int, code string) {
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
@@ -149,6 +151,7 @@ func Handler(s Store, resolve func(*http.Request) access.Identity) http.Handler 
 			case errors.Is(e, access.ErrIdempotencyConflict):
 				status, code = 409, "IDEMPOTENCY_CONFLICT"
 			}
+			httpapi.ServerFault(r.Context(), httpapi.RoadSelection, started, status, e)
 			fail(status, code)
 		}
 		if !strings.HasPrefix(r.URL.Path, "/api/v1/roads/") {

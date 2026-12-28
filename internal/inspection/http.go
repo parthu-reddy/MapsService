@@ -12,6 +12,7 @@ import (
 	"errors"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"net/url"
 	"strings"
@@ -64,9 +65,14 @@ func Handler(key []byte, resolve func(*http.Request) access.Identity, readers ma
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		started := time.Now()
 		fail := func(status int, code string) {
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
+		}
+		unavailable := func(cause error) {
+			httpapi.ServerFault(r.Context(), httpapi.InspectionRequest, started, 503, cause)
+			fail(503, "METADATA_UNAVAILABLE")
 		}
 		if r.Method != "GET" {
 			fail(405, "METHOD_NOT_ALLOWED")
@@ -118,13 +124,13 @@ func Handler(key []byte, resolve func(*http.Request) access.Identity, readers ma
 			case errors.Is(e, metadata.ErrEnrichmentComplex):
 				fail(422, "TOO_COMPLEX")
 			default:
-				fail(503, "METADATA_UNAVAILABLE")
+				unavailable(e)
 			}
 			return
 		}
 		if v.NextAfter != "" {
 			if !metadata.ValidAfter(v.NextAfter) {
-				fail(503, "METADATA_UNAVAILABLE")
+				unavailable(errors.New("invalid next cursor"))
 				return
 			}
 			c.After = v.NextAfter

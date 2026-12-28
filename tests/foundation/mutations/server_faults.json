@@ -1,0 +1,87 @@
+[
+ {
+  "name": "roads-failure-silent",
+  "file": "internal/roads/http.go",
+  "old": "\t\t\thttpapi.ServerFault(r.Context(), httpapi.RoadSelection, started, status, e)\n",
+  "new": "\t\t\t_ = started\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/platform/httpapi",
+   "-run",
+   "TestAFailureOfOurOwn|TestEveryStage"
+  ],
+  "expect": "--- FAIL: TestAFailureOfOurOwnIsLoggedWithItsCause/roads"
+ },
+ {
+  "name": "refusals-are-logged-as-faults",
+  "file": "internal/platform/httpapi/diagnostic.go",
+  "old": "\tif status >= 500 {",
+  "new": "\tif status >= 400 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/platform/httpapi",
+   "-run",
+   "TestAFailureOfOurOwn|TestEveryStage"
+  ],
+  "expect": "--- FAIL: TestAFailureOfOurOwnIsLoggedWithItsCause/saved_route_write"
+ },
+ {
+  "name": "saved-route-outage-looks-like-a-refusal",
+  "file": "internal/savedroutes/write_http.go",
+  "old": "\t\thttpapi.DependencyFailure(ctx, httpapi.SavedRouteWrite, started, err)\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/platform/httpapi",
+   "-run",
+   "TestAFailureOfOurOwn|TestEveryStage"
+  ],
+  "expect": "--- FAIL: TestAFailureOfOurOwnIsLoggedWithItsCause/saved_route_write"
+ },
+ {
+  "name": "stage-without-a-name",
+  "file": "internal/platform/httpapi/diagnostic.go",
+  "old": "\tSavedRouteRead:                {\"saved_route\", \"read\"},\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/platform/httpapi",
+   "-run",
+   "TestAFailureOfOurOwn|TestEveryStage"
+  ],
+  "expect": "--- FAIL: TestEveryStageHasAName"
+ },
+ {
+  "name": "expired-sign-in-logged-as-a-fault",
+  "file": "internal/savedroutes/write_http.go",
+  "old": "err != nil && !errors.Is(err, access.ErrUnauthenticated) && ",
+  "new": "err != nil && ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/platform/httpapi",
+   "-run",
+   "TestAFailureOfOurOwn|TestEveryStage"
+  ],
+  "expect": "--- FAIL: TestAFailureOfOurOwnIsLoggedWithItsCause/an_expired_sign-in"
+ }
+]

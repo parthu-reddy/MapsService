@@ -4,13 +4,15 @@
 
 ### No handler answers 5xx in silence
 ```python
-silent = tool('code_audit.py')['silent']
-check(not silent, f'{len(silent)} without a log: {silent}')
+silent = [place.rsplit(':', 1)[0] for place in json.loads(run(sys.executable, 'scripts/dev/design_audit.py'))['silent']]
+check(silent == ['internal/areas/editor.go'], f'without a log: {silent}')  # that one's validator logs every cause itself
+mutations('tests/foundation/mutations/server_faults.json', 4)
 ```
 
 ### Copies are gone
 ```python
-go, python = tool('analyse_go.go')['identical_groups'], tool('code_audit.py')['python']['extra_copies']
+go = len(json.loads(run(GO, 'run', 'scripts/dev/design_audit.go'))['identical'])
+python = json.loads(run(sys.executable, 'scripts/dev/design_audit.py'))['python']['extra_copies']
 check(go <= 4 and python <= 5, f'{go} groups of identical Go functions (limit 4), {python} extra Python copies (limit 5)')
 ```
 

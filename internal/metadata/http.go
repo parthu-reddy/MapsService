@@ -28,6 +28,7 @@ func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects st
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		started := time.Now()
 		fail := func(e error) {
 			status, code := 503, "METADATA_UNAVAILABLE"
 			var i *Issue
@@ -46,6 +47,7 @@ func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects st
 			case errors.Is(e, access.ErrIdempotencyConflict):
 				status, code = 409, "IDEMPOTENCY_CONFLICT"
 			}
+			httpapi.ServerFault(r.Context(), httpapi.RoadMetadataRequest, started, status, e)
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
 		}

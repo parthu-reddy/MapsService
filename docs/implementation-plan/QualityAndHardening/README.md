@@ -6,7 +6,7 @@ Written 28 December 2026 from an audit of `main` at `2c3823209` and the live sit
 
 | What was found | How checked | Phase |
 | --- | --- | --- |
-| The build left out **1,816 shapes** and only wrote them to a file. Nothing failed or warned. Among them are the state boundaries of **Maharashtra, Karnataka, Telangana and Arunachal Pradesh**. The cause is fixed in the source since 3 November (`803e6386b`), but the live tiles are of 28 October and were never rebuilt. | `tools/tile_audit.py` on the live archive; build receipts | 2 |
+| The build left out **1,816 shapes** and only wrote them to a file. Nothing failed or warned. Among them are the state boundaries of **Maharashtra, Karnataka, Telangana and Arunachal Pradesh**. The cause is fixed in the source since 3 November (`803e6386b`), but the live tiles are of 28 October and were never rebuilt. | `scripts/national/basemap_audit.py` on the live archive; build receipts | 2 |
 | When a stored tile cannot be read, the server answers 503 and **drops the cause without a log**. The gateway's per-client refusal (429) of a tile is not logged either. | `internal/publicmaps/hosting.go` lines 490 and 537; `MapsGatewayFilter.java` line 181 | 1 |
 | A tile answer with no bytes is passed on as "nothing here" and **cached for a year**. | `nationalTile` in `hosting.go` | 1 |
 | The page **never asks again** for a tile that failed. The hole stays, and one failed tile marks the whole map as "didn't load". | Read in `useMapInstance.ts` line 84 and MapLibre 6.15.0; not yet reproduced | 1 |
@@ -58,7 +58,7 @@ The lowest model that can do the work well. **Opus reviews every phase**: it rea
 | **Now** | **The HTTPS certificates of maps.labouffe.in end on 6 January 2027 and have not renewed.** The daily check has failed since 25 December. Look in Cloudflare under SSL/TLS, Edge Certificates. This does not wait for the plan. | Do it this week |
 | A | Rebuild the India tiles once on this Mac (90 GB free). National builds were put off on 19 December. Without it the four state boundaries, the sea and the smaller tiles do not arrive. | Yes |
 | B | Download OpenStreetMap's water polygons for the sea. Name, size and hash are shown before the download. | Yes |
-| C | Download `govulncheck`, `staticcheck` and `gitleaks`, and scan every week. Ships stay without a scan, as decided on 23 December. | Yes |
+| C | Download `govulncheck` and `staticcheck` (`gitleaks` is not needed: the project's own key scan covers it), and scan every week. Ships stay without a scan, as decided on 23 December. | Yes |
 | D | Phase 6 changes files that recorded acceptance checks were made with. Phase 4 lists which; choose what to run again. | Choose after phase 4 |
 | E | Each ship to the live site. | Asked each time |
 
@@ -76,8 +76,8 @@ The lowest model that can do the work well. **Opus reviews every phase**: it rea
 | Command | Says |
 | --- | --- |
 | `python3 docs/implementation-plan/QualityAndHardening/tools/validate.py 1` | Which checks of phase 1 pass (`--live` adds the live site) |
-| `python3 …/tools/tile_audit.py ARCHIVE` | Missing states, seams, sea, largest tiles, shapes left out (8 s) |
-| `go run …/tools/analyse_go.go` | Complexity and identical Go functions |
-| `python3 …/tools/code_audit.py` | Copies in live Python tools, silent Go handlers |
+| `python3 scripts/national/basemap_audit.py ARCHIVE` | Missing states, seams, sea, largest tiles, shapes left out (8 s) |
+| `python3 scripts/dev/design_budget.py` | Anything worse than `config/design-budget.json`: complexity, copies, silent Go handlers |
+| `python3 scripts/testing/receipts_of.py FILE…` | Which recorded checks name a file, and would be lost by a change |
 
-Phases 2 and 4 move the three audit tools to `scripts/` and make them gates.
+The audit tools of the first day moved to `scripts/` in phases 2 and 4 and are gates now.

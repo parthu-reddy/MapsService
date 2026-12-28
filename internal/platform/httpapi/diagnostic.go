@@ -82,22 +82,91 @@ const (
 	// PlaceRead and PlaceWrite are saved places: the private read and the command.
 	PlaceRead
 	PlaceWrite
+	// The rest are the handlers that answer for a whole feature: the cause of a 5xx they send.
+	CatalogueRequest
+	InspectionRequest
+	RoadMetadataRequest
+	RoadSelection
+	SavedRouteRead
+	SavedRouteWrite
 )
 
-var diagnosticStages = [...]string{"validation_configuration", "validation_context", "validation_begin", "validation_settings", "coverage_context", "coverage_inventory", "coverage_union", "geometry_topology", "geometry_measurement", "geometry_encoding", "geometry_round_trip", "geometry_repair", "authority_page_begin", "authority_page_subject", "authority_page_guard", "authority_page_query", "authority_page_scan", "authority_page_recheck", "authority_page_projection", "authority_page_commit", "routing_template_operation", "routing_template_authority", "routing_template_read", "routing_template_insert", "routing_template_head", "routing_template_integrity", "road_metadata_export", "road_metadata_import", "road_metadata_correction", "road_metadata_read", "road_metadata_review", "road_metadata_integrity", "routing_control_compile", "routing_analysis_match", "routing_analysis_isochrone"}
+// What each stage is called in the log. A new stage is one constant and one line here.
+var diagnosticStages = [...]struct{ operation, name string }{
+	ValidationConfiguration:       {"area_validation", "validation_configuration"},
+	ValidationContext:             {"area_validation", "validation_context"},
+	ValidationBegin:               {"area_validation", "validation_begin"},
+	ValidationSettings:            {"area_validation", "validation_settings"},
+	CoverageContext:               {"area_validation", "coverage_context"},
+	CoverageInventory:             {"area_validation", "coverage_inventory"},
+	CoverageUnion:                 {"area_validation", "coverage_union"},
+	GeometryTopology:              {"area_validation", "geometry_topology"},
+	GeometryMeasurement:           {"area_validation", "geometry_measurement"},
+	GeometryEncoding:              {"area_validation", "geometry_encoding"},
+	GeometryRoundTrip:             {"area_validation", "geometry_round_trip"},
+	GeometryRepair:                {"area_validation", "geometry_repair"},
+	AuthorityPageBegin:            {"authority_page", "authority_page_begin"},
+	AuthorityPageSubject:          {"authority_page", "authority_page_subject"},
+	AuthorityPageGuard:            {"authority_page", "authority_page_guard"},
+	AuthorityPageQuery:            {"authority_page", "authority_page_query"},
+	AuthorityPageScan:             {"authority_page", "authority_page_scan"},
+	AuthorityPageRecheck:          {"authority_page", "authority_page_recheck"},
+	AuthorityPageProjection:       {"authority_page", "authority_page_projection"},
+	AuthorityPageCommit:           {"authority_page", "authority_page_commit"},
+	RoutingTemplateOperation:      {"routing_template", "routing_template_operation"},
+	RoutingTemplateAuthority:      {"routing_template", "routing_template_authority"},
+	RoutingTemplateRead:           {"routing_template", "routing_template_read"},
+	RoutingTemplateInsert:         {"routing_template", "routing_template_insert"},
+	RoutingTemplateHead:           {"routing_template", "routing_template_head"},
+	RoutingTemplateIntegrity:      {"routing_template", "routing_template_integrity"},
+	RoadMetadataExport:            {"road_metadata", "road_metadata_export"},
+	RoadMetadataImport:            {"road_metadata", "road_metadata_import"},
+	RoadMetadataCorrection:        {"road_metadata", "road_metadata_correction"},
+	RoadMetadataRead:              {"road_metadata", "road_metadata_read"},
+	RoadMetadataReview:            {"road_metadata", "road_metadata_review"},
+	RoadMetadataIntegrity:         {"road_metadata", "road_metadata_integrity"},
+	RoutingControlCompile:         {"routing_control", "routing_control_compile"},
+	RoutingAnalysisMatch:          {"routing_analysis", "routing_analysis_match"},
+	RoutingAnalysisIsochrone:      {"routing_analysis", "routing_analysis_isochrone"},
+	SpatialRelationAnalysis:       {"spatial_relations", "spatial_relation_analysis"},
+	RoutingControlMutation:        {"routing_control", "routing_control_mutation"},
+	AreaRevisionWrite:             {"area_mutation", "area_revision_write"},
+	AreaRevisionRead:              {"area_read", "area_revision_read"},
+	AreaRepairConsentWrite:        {"area_mutation", "area_repair_consent_write"},
+	AreaPublicationWrite:          {"area_mutation", "area_publication_write"},
+	AreaPublicationProjectionRead: {"area_read", "area_publication_projection_read"},
+	RoutingAnalysisElevation:      {"routing_analysis", "routing_analysis_elevation"},
+	RoutingProfileGraph:           {"routing_profile", "native_readiness"},
+	RoutingProfileCoverage:        {"routing_profile", "coverage_readiness"},
+	HeavyOperationResolve:         {"heavy_admission", "principal_resolve"},
+	RoutingSelectionWrite:         {"saved_selection", "selection_write"},
+	RoutingNativeBinding:          {"saved_selection", "native_binding"},
+	DeliveryJobExecute:            {"resource_job", "execute"},
+	RoutingAnalysisMatrix:         {"routing_analysis", "routing_analysis_matrix"},
+	RoutingAnalysisOptimise:       {"routing_analysis", "routing_analysis_optimise"},
+	PublicTileFilter:              {"public_tile", "filter_protobuf"},
+	DeliveryJobList:               {"resource_job", "list"},
+	DeliveryJobListQuery:          {"resource_job", "list_query"},
+	DeliveryJobListRecheck:        {"resource_job", "list_recheck"},
+	DeliveryJobEnqueue:            {"resource_job", "enqueue"},
+	DeliveryGrantChange:           {"resource_grant", "change"},
+	AreaRequestBodyRead:           {"area_mutation", "request_body_read"},
+	RoutingUpstream:               {"heavy_admission", "routing_upstream"},
+	PlaceRead:                     {"place_read", "place_read"},
+	PlaceWrite:                    {"place_mutation", "place_write"},
+	CatalogueRequest:              {"catalogue", "request"},
+	InspectionRequest:             {"inspection", "request"},
+	RoadMetadataRequest:           {"road_metadata", "request"},
+	RoadSelection:                 {"road_selection", "request"},
+	SavedRouteRead:                {"saved_route", "read"},
+	SavedRouteWrite:               {"saved_route", "write"},
+}
 
 var nativeDiagnostics = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
-// DependencyFailure emits a bounded operator diagnostic without SQL, arguments,
-// raw error strings, geometry, metadata, identities or connection credentials.
-// HTTP calls share the server-generated correlation; native calls use stderr,
-// retained by the owning run. It neither alters responses nor retries work.
-func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.Time, err error) {
-	name := "unknown"
-	if int(stage) < len(diagnosticStages) {
-		name = diagnosticStages[stage]
-	}
-	kind, sqlstate := "dependency_unavailable", ""
+// failureKind names the cause from a closed list; the error's own text never leaves this function.
+func failureKind(err error) (kind, sqlstate string) {
+	kind = "dependency_unavailable"
 	var pg *pgconn.PgError
 	switch {
 	case errors.As(err, &pg) && pg != nil:
@@ -130,6 +199,26 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 	case err != nil:
 		kind = "dependency_error"
 	}
+	return kind, sqlstate
+}
+
+// ServerFault records the cause of an answer that is the server's own failure (5xx). A refusal (4xx) needs no record.
+func ServerFault(ctx context.Context, stage DiagnosticStage, started time.Time, status int, err error) {
+	if status >= 500 {
+		DependencyFailure(ctx, stage, started, err)
+	}
+}
+
+// DependencyFailure emits a bounded operator diagnostic without SQL, arguments,
+// raw error strings, geometry, metadata, identities or connection credentials.
+// HTTP calls share the server-generated correlation; native calls use stderr,
+// retained by the owning run. It neither alters responses nor retries work.
+func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.Time, err error) {
+	at := struct{ operation, name string }{"area_validation", "unknown"}
+	if int(stage) < len(diagnosticStages) {
+		at = diagnosticStages[stage]
+	}
+	kind, sqlstate := failureKind(err)
 	contextState := "active"
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		contextState = "deadline_exceeded"
@@ -144,106 +233,13 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 	if state, ok := ctx.Value(requestTelemetryKey{}).(*requestTelemetry); ok && state.owner != nil {
 		logger, service, id = state.owner.logger, state.owner.service, state.traceID
 	}
-	operation := "area_validation"
-	if stage >= AuthorityPageBegin && stage <= AuthorityPageCommit {
-		operation = "authority_page"
-	}
-	if stage >= RoutingTemplateOperation && stage <= RoutingTemplateIntegrity {
-		operation = "routing_template"
-	}
-	if stage >= RoadMetadataExport && stage <= RoadMetadataIntegrity {
-		operation = "road_metadata"
-	}
-	if stage == RoutingControlCompile {
-		operation = "routing_control"
-	}
-	if stage == RoutingAnalysisMatch || stage == RoutingAnalysisIsochrone || stage == RoutingAnalysisElevation || stage == RoutingAnalysisMatrix || stage == RoutingAnalysisOptimise {
-		operation = "routing_analysis"
-	}
-	if stage == RoutingAnalysisMatrix {
-		name = "routing_analysis_matrix"
-	}
-	if stage == RoutingAnalysisOptimise {
-		name = "routing_analysis_optimise"
-	}
-	if stage == RoutingAnalysisElevation {
-		name = "routing_analysis_elevation"
-	}
-	if stage == RoutingProfileGraph || stage == RoutingProfileCoverage {
-		operation, name = "routing_profile", "native_readiness"
-		if stage == RoutingProfileCoverage {
-			name = "coverage_readiness"
+	if id == "" {
+		var entropy [16]byte
+		if _, err := rand.Read(entropy[:]); err == nil {
+			id = hex.EncodeToString(entropy[:])
 		}
 	}
-	if stage == RoutingControlMutation {
-		operation, name = "routing_control", "routing_control_mutation"
-	}
-	if stage == RoutingSelectionWrite || stage == RoutingNativeBinding {
-		operation, name = "saved_selection", "selection_write"
-		if stage == RoutingNativeBinding {
-			name = "native_binding"
-		}
-	}
-	if stage == HeavyOperationResolve {
-		operation, name = "heavy_admission", "principal_resolve"
-	}
-	if stage == RoutingUpstream {
-		operation, name = "heavy_admission", "routing_upstream"
-	}
-	if stage == DeliveryJobExecute {
-		operation, name = "resource_job", "execute"
-	}
-	switch stage {
-	case DeliveryJobEnqueue:
-		operation, name = "resource_job", "enqueue"
-	case DeliveryGrantChange:
-		operation, name = "resource_grant", "change"
-	case DeliveryJobList:
-		operation, name = "resource_job", "list"
-	case DeliveryJobListQuery:
-		operation, name = "resource_job", "list_query"
-	case DeliveryJobListRecheck:
-		operation, name = "resource_job", "list_recheck"
-	}
-	if stage == SpatialRelationAnalysis {
-		operation, name = "spatial_relations", "spatial_relation_analysis"
-	}
-	if stage == AreaRevisionWrite {
-		operation, name = "area_mutation", "area_revision_write"
-	}
-	if stage == AreaRequestBodyRead {
-		operation, name = "area_mutation", "request_body_read"
-	}
-	if stage == PlaceRead {
-		operation, name = "place_read", "place_read"
-	}
-	if stage == PlaceWrite {
-		operation, name = "place_mutation", "place_write"
-	}
-	if stage == PublicTileFilter {
-		operation, name = "public_tile", "filter_protobuf"
-	}
-	if stage == AreaRevisionRead {
-		operation, name = "area_read", "area_revision_read"
-	}
-	if stage == AreaPublicationWrite {
-		operation, name = "area_mutation", "area_publication_write"
-	}
-	if stage == AreaPublicationProjectionRead {
-		operation, name = "area_read", "area_publication_projection_read"
-	}
-	if stage == AreaRepairConsentWrite {
-		operation, name = "area_mutation", "area_repair_consent_write"
-	}
-	if stage == DeliveryJobExecute || stage == DeliveryJobEnqueue || stage == AreaRepairConsentWrite || stage == AreaPublicationWrite || stage == AreaPublicationProjectionRead || stage == RoutingProfileGraph || stage == RoutingProfileCoverage || stage == HeavyOperationResolve || stage == RoutingUpstream {
-		if id == "" {
-			var entropy [16]byte
-			if _, err := rand.Read(entropy[:]); err == nil {
-				id = hex.EncodeToString(entropy[:])
-			}
-		}
-	}
-	logger.ErrorContext(ctx, "dependency_failed", "event", "dependency_failure", "service", service, "operation", operation, "stage", name, "error_kind", kind, "sqlstate", sqlstate, "context_state", contextState, "request_id", id, "trace_id", id, "duration_seconds", duration)
+	logger.ErrorContext(ctx, "dependency_failed", "event", "dependency_failure", "service", service, "operation", at.operation, "stage", at.name, "error_kind", kind, "sqlstate", sqlstate, "context_state", contextState, "request_id", id, "trace_id", id, "duration_seconds", duration)
 }
 
 // RequestDiagnostics exposes only the server-owned sink and generated correlation.

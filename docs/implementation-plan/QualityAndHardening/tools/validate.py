@@ -82,8 +82,8 @@ def live_tiles():
 
 
 def tool(name, *argv):
-    """One of this plan's audit tools, or its permanent place in the repository once phase 2 or 4 has moved it there."""
-    moved = {'tile_audit.py': 'scripts/national/basemap_audit.py', 'code_audit.py': 'scripts/dev/design_audit.py', 'analyse_go.go': 'scripts/dev/design_audit.go'}[name]
+    """One of this plan's audit tools, or its permanent place in the repository once phase 4 has moved it there."""
+    moved = {'code_audit.py': 'scripts/dev/design_audit.py', 'analyse_go.go': 'scripts/dev/design_audit.go'}[name]
     path = ROOT/moved if (ROOT/moved).is_file() else PLAN/'tools'/name
     return json.loads(run(*((GO, 'run') if name.endswith('.go') else (sys.executable,)), path, *argv))
 
@@ -92,7 +92,7 @@ def main(argv):
     phases = sorted(PLAN.glob(f'Phase{argv[0]}_*')) if argv else []
     if len(phases) != 1:
         sys.exit(__doc__)
-    blocks = re.findall(r'^### (.+?)\n(?:(?!^### ).*\n)*?```python\n(.*?)^```', (phases[0]/'validation.md').read_text(), re.M | re.S)
+    blocks = re.findall(r'^### (.+?)\n(?:(?!### )[^\n]*\n)*?```python\n(.*?)^```', (phases[0]/'validation.md').read_text(), re.M | re.S)
     tally = dict.fromkeys(('PASS', 'FAIL', 'NOT RUN'), 0)
     for name, code in blocks:
         compiled, why = compile(code, name, 'exec'), ''

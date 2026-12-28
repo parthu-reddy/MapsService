@@ -29,4 +29,37 @@ Liskov substitution: no fault was found; Go has no inheritance here.
 
 ## Recorded checks (decision D)
 
-Filled in by item 4.6: unit, files, checks recorded with them. The user chooses per unit: split and run those checks again, split and let them go out of date, or leave the unit. **Without an answer, a unit with current checks is not touched.**
+From `python3 scripts/testing/receipts_of.py FILE…`, 28 December 2026. Only **one** still current check would be lost by splitting these units: XC-T011, with
+`SavedHandler`. The others are out of date already, or hold a copy of the file and stay whole when it changes.
+
+| Unit (complexity) | File | Current checks a change would lose | Already out of date | Hold a copy |
+| --- | --- | --- | --- | --- |
+| `PreparePBFStream` (184) | `internal/ingestion/pbf_stream.go` | 0 | 47 | 0 |
+| `Config.validate` (136) | `internal/releasestartup/config.go` | 0 | 4 | 2 |
+| `ProjectPBFStream` (133) | `internal/ingestion/pbf_projection.go` | 0 | 47 | 0 |
+| `Start` (117) | `internal/releasestartup/start.go` | 0 | 4 | 2 |
+| `EditorHandler` (100) | `internal/metadata/http.go` | 0 | 5 | 49 |
+| `SavedHandler` (98) | `internal/areas/saved_http.go` | 1: XC-T011 | 4 | 21 |
+| `validateOSM` (92) | `internal/ingestion/osm.go` | 0 | 47 | 0 |
+| `Run` (91) | `internal/enginejobs/run.go` | 0 | 38 | 0 |
+| `InspectCompleted` (87) | `internal/enginejobs/inspect.go` | 0 | 38 | 0 |
+| `Start` (85) | `internal/regionalmap/regional.go` | 0 | 4 | 0 |
+| `directionsConfigured` (80) | `internal/routing/directions.go` | 0 | 4 | 39 |
+| `Handler` (80) | `internal/savedplaces/http.go` | 0 | 4 | 0 |
+| `Store.CollectNative` (75) | `internal/releases/native_gc.go` | 0 | 38 | 0 |
+| `Load` (74) | `internal/workdashboard/model.go` | 0 | 39 | 0 |
+| `Hosting.ServeHTTP` (73) | `internal/publicmaps/hosting.go` | 0 | 5 | 52 |
+| `InspectNativeFiles` (73) | `internal/releasestartup/inventory.go` | 0 | 38 | 0 |
+| `DependencyFailure` (72) | `internal/platform/httpapi/diagnostic.go` | 0 | 4 | 2 |
+| `run` (71) | `internal/jobs/run.go` | 0 | 39 | 0 |
+| `Run` (71) | `internal/osmstaging/run.go` | 0 | 40 | 0 |
+| `Select` (69) | `internal/savedroutes/path.go` | 0 | 5 | 41 |
+| `Lease.serveContract` (68) | `internal/releasepool/http.go` | 0 | 4 | 3 |
+| `build` (63) | `internal/postalgraph/build.go` | 0 | 6 | 35 |
+| `Hosting.load` (63) | `internal/publicmaps/hosting.go` | 0 | 5 | 52 |
+| `decodePBFPrimitive` (62) | `internal/ingestion/pbf.go` | 0 | 47 | 0 |
+| `runNative` (62) | `internal/nationaltiles/run.go` | 0 | 4 | 2 |
+| `Store.withNativeCollection` (62) | `internal/releases/native_retirement.go` | 0 | 38 | 0 |
+| `Store.CollectGenerated` (61) | `internal/releases/generated_gc.go` | 0 | 42 | 0 |
+
+For `SavedHandler`: the user chooses: split and run those checks again, split and let them go out of date, or leave the unit. **Without an answer, a unit with current checks is not touched.**

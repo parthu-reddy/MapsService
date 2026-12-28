@@ -18,12 +18,12 @@ SHARDS={'performance-node-1':('p14-t020-replay.test.mjs',),
         'performance-node-3':('p14-t005.test.mjs','p14-t006.test.mjs'),
         'performance-node-4':('p14-t004.test.mjs','p14-t007.test.mjs')}
 # Every stage, in the order a full run takes them.
-STAGES=('repository-guard','foundation','map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
-        'go-race','proxy-module','http-contract','api-types','web-build','contracts-check','maintenance','deploy',
+STAGES=('repository-guard','npm-audit','design-budget','foundation','map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
+        'go-race','coverage-floor','proxy-module','http-contract','api-types','web-build','contracts-check','maintenance','deploy',
         'performance',*SHARDS)
-# What --group runs; each stage is in exactly one. http-contract reads the observations go-race writes, so both are in go.
-GROUPS={'quick':('repository-guard','foundation','map-contracts','browser-scopes','contracts-check','maintenance','deploy'),
-        'go':('go-modules','go-vet','integration-compile','go-race','proxy-module','http-contract'),
+# What --group runs; each stage is in exactly one. http-contract and coverage-floor read what go-race writes, so all three are in go.
+GROUPS={'quick':('repository-guard','npm-audit','design-budget','foundation','map-contracts','browser-scopes','contracts-check','maintenance','deploy'),
+        'go':('go-modules','go-vet','integration-compile','go-race','coverage-floor','proxy-module','http-contract'),
         'web':('api-types','web-build'),
         'performance':('performance',),
         **{shard:(shard,) for shard in SHARDS}}
@@ -148,13 +148,16 @@ def main(argv=()):
  run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS=cores,GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p='+cores,MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
  version_commands={'go':[go,'version'],'node':['node','--version'],'npm':['npm','--version']}
  sequence={'repository-guard':['python3','scripts/dev/repository_guard.py'],
+           'npm-audit':['python3','scripts/security/npm_audit.py'],
+           'design-budget':['python3','scripts/dev/design_budget.py'],
            'foundation':['python3','scripts/dev/unittest_outcomes.py','--jobs=4','tests/foundation',str(run/'foundation-outcomes.json')],
            'map-contracts':timed_node(run,'map-contracts','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]),
            'browser-scopes':['node','--experimental-strip-types',*timed_node(run,'browser-scopes','--test','scripts/testing/browser_scopes.mjs')[1:]],
            'go-modules':[go,'mod','verify'],
            'go-vet':[go,'vet','./...'],
            'integration-compile':[go,'test','-tags','integration','-run','^$','./...'],
-           'go-race':[go,'test','-race','-count=1','-json','./...'],
+           'go-race':[go,'test','-race','-cover','-count=1','-json','./...'],
+           'coverage-floor':['python3','scripts/dev/coverage_floor.py',str(run/f"{selected.index('go-race') if 'go-race' in selected else 0}.stdout")],
            'proxy-module':[go,'-C','proxy','test','-race','-count=1','-timeout','120s','./...'],
            'http-contract':['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],
            'api-types':['npm','--prefix','apps/web','run','contract:generate'],

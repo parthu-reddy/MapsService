@@ -6505,3 +6505,29 @@ the unit only in the step that it skips when no container differs. A direct depl
   retry stayed a hole for good. Beyond zoom 14 each lost tile also has several copies. An independent review found both by running MapLibre's own tile code.
 - Prevention: when code depends on how a library keeps its state, test it against that library's own source, and use a stand-in only for the network and the clock.
 - Verified: `tests/map/tile-retry-maplibre.test.mjs`; four of its tests fail without the correction (`tests/foundation/mutations/tile_recovery.json`).
+
+## CP-178: Repairing lost map shapes also brings in what the loss had hidden
+
+- Observed 28 December 2026: state and country outlines that did not close were dropped from the India tiles. Drawing them again brought back
+  Maharashtra, and with it country lines along disputed borders and the provinces of neighbours, which the page would have listed as Indian states.
+  The first rule against it read `disputed=yes` and missed eight ways tagged `boundary=disputed`.
+- Prevention: after a repair, compare what was added with the live map, not only what was lost. List every way of tagging a thing in the source file before writing the rule.
+- Verified: the native variants `quarantine_disputed_boundary_relation`, `quarantine_disputed_tagged_boundary_relation` and `quarantine_foreign_boundary_relation` in `internal/nationaltiles`.
+
+## CP-179: A container made read-only breaks the tools that copy files into it
+
+- Observed 28 December 2026: the database container became read-only and the deploy tests passed. Four scripts for local stacks still used `docker cp` into it, which Docker refuses even for a folder in memory. A review found them.
+- Prevention: when a container loses a right, search all of `scripts/` for its users, not only the deploy tools. Send files through a program inside it (`put_in_database` in `scripts/dev/local_identity_stack.py`).
+- Verified: `tests/deploy/test_container_rights.py` reads every script; the helper was run against a read-only container.
+
+## CP-180: An upload that writes over the file in use leaves no way back
+
+- Observed 28 December 2026: the push of the India tiles wrote to the path that the tile server reads, so a broken upload or a bad build could not be undone.
+- Prevention: keep each version under its own hash, name it only after the hash was checked, make it read-only, and let the deploy choose the folder.
+- Verified: `tests/deploy/test_national.py` (`Push`) and the push mutations in `tests/foundation/mutations/basemap_audit.json`.
+
+## CP-181: A second reader of a configuration file breaks when its syntax changes
+
+- Observed 28 December 2026: `header Referrer-Policy` became `header ?Referrer-Policy` in the Caddyfile. The proxy tests passed, but the main checks read that file with their own pattern and would have refused to start after the ship.
+- Prevention: before changing the form of a line, search for its words in `scripts/` and `tests/`, and test each reader against the deployed file.
+- Verified: `tests/map/page-errors.test.mjs`, "the page headers are read from the proxy file that is deployed".

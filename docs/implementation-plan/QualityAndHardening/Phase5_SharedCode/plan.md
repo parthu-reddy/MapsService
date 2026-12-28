@@ -11,7 +11,7 @@ A rule that must be the same everywhere exists once. Every caller changes in the
 | --- | --- | --- | --- |
 | 1 | `internal/platform/digest`: hex SHA-256 of bytes, text, reader | About 30 private helpers | A test that calculates a hash itself to check the code keeps its own |
 | 2 | `httpapi.StrictObject`, with a size limit | About 14 strict JSON readers | They may differ: unknown fields, repeated keys, trailing data, numbers. **Write each one's rules in a table first.** A real difference stays, with its reason |
-| 3 | One error answer in `httpapi` that always records the cause of a 5xx | 10 silent `fail` helpers | Public answers stay byte for byte the same. `recordFailure` turns unlisted codes into `OTHER_ERROR`: list them |
+| 3 | One error answer in `httpapi` that always records the cause of a 5xx | 10 `fail` helpers without a log. Read one by one: **6 were silent**; three log just before they answer, and one only refuses | Done with `httpapi.ServerFault` and one table of log names in place of 70 branches. Public answers stay byte for byte the same |
 | 4 | `internal/platform/geodesy`: distance, earth radius 6371008.8 | Go copies of the distance formula | SQL and Valhalla have their own; not touched |
 | 5 | `internal/platform/command`: signal, exit code, error line | 8 identical `main` | Exit codes are read by operator scripts |
 | 6 | One load gate | `internal/publicmaps/admission.go` and `proxy/admission/admission.go` | Two Go modules, and the proxy image copies only `proxy/`. Compare behaviour first. **Share it only if the rules are equal and no image gets a larger build input**; else keep both and write why |

@@ -1,6 +1,7 @@
 package savedroutes
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -49,6 +50,15 @@ func (v scopeInput) scope() (Scope, bool) {
 	return Scope{v.Kind, start, end}, a && b
 }
 
+// active answers false for an outage too; that shows in the log alone.
+func (s Store) active(ctx context.Context, actor access.Identity, started time.Time) bool {
+	active, err := s.authority.Active(ctx, actor)
+	if err != nil && !errors.Is(err, access.ErrUnauthenticated) && !errors.Is(err, access.ErrDenied) {
+		httpapi.DependencyFailure(ctx, httpapi.SavedRouteWrite, started, err)
+	}
+	return err == nil && active
+}
+
 // Handler is opt-in trusted composition. Default product binaries do not mount
 // it until identity/private integration. Authority never comes from request data.
 func Handler(store Store, selections *Selections, resolve func(*http.Request) access.Identity) http.Handler {
@@ -63,6 +73,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("Vary", "Cookie, Authorization")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		started := time.Now()
 		fail := func(status int, code string) {
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]string{"code": code}})
@@ -92,6 +103,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			case errors.Is(err, ErrArchived):
 				status, code = 409, ErrArchived.Error()
 			}
+			httpapi.ServerFault(r.Context(), httpapi.SavedRouteWrite, started, status, err)
 			fail(status, code)
 		}
 		const prefix = "/api/v1/saved-routes"
@@ -112,7 +124,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			return
 		}
 		if resolve == nil {
-			fail(503, "SAVED_ROUTE_UNAVAILABLE")
+			failure(errors.New("no identity resolver"))
 			return
 		}
 		actor := resolve(r)
@@ -120,12 +132,12 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 		r, cancel := httpapi.ProcessingBudget(r, 5*time.Second)
 		defer cancel()
 		ctx := r.Context()
-		active, err := store.authority.Active(ctx, actor)
-		if err != nil || !active {
+		if !store.active(ctx, actor, started) {
 			failure(access.ErrUnauthenticated)
 			return
 		}
 		var receipt access.Receipt
+		var err error
 		var revision int64
 		if !create {
 			match := r.Header.Get("If-Match")

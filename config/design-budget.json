@@ -1,0 +1,466 @@
+{
+ "go_complexity": {
+  "cmd/maps-backup-object run": 38,
+  "cmd/maps-db run": 32,
+  "cmd/maps-discovery seed": 36,
+  "cmd/maps-graph openDirections": 38,
+  "cmd/maps-graph run": 50,
+  "cmd/maps-postal-geometry run": 42,
+  "internal/access Store.apply": 42,
+  "internal/access allowed": 33,
+  "internal/areapublication Handler": 44,
+  "internal/areas Decode": 49,
+  "internal/areas ReadHandler": 48,
+  "internal/areas RepairHandler": 34,
+  "internal/areas Repository.publication": 31,
+  "internal/areas SavedHandler": 98,
+  "internal/areas geometryFromEWKB": 41,
+  "internal/areas preflight": 35,
+  "internal/areas value": 32,
+  "internal/catalogue Bundle.Validate": 45,
+  "internal/catalogue Store.StepJob": 53,
+  "internal/catalogue Worker.Dispatch": 40,
+  "internal/countrymap Open": 40,
+  "internal/countrymap Preview.ServeHTTP": 42,
+  "internal/countryrouting Open": 59,
+  "internal/countrysearch Open": 40,
+  "internal/countrysearch geometry": 35,
+  "internal/delivery Handler.changeGrant": 33,
+  "internal/delivery Handler.page": 51,
+  "internal/delivery Handler.serveHTTP": 51,
+  "internal/discovery Handler": 35,
+  "internal/enginejobs InspectCompleted": 87,
+  "internal/enginejobs LoadPolicy": 41,
+  "internal/enginejobs Run": 91,
+  "internal/freshness Store.Read": 35,
+  "internal/identity Config.validate": 35,
+  "internal/identity JavaAdapter.login": 38,
+  "internal/identity JavaClient.call": 45,
+  "internal/identity JavaClient.validate": 37,
+  "internal/ingestion OpenRegionalProjection": 37,
+  "internal/ingestion PreparePBFStream": 184,
+  "internal/ingestion ProjectPBFStream": 133,
+  "internal/ingestion StagePostal": 37,
+  "internal/ingestion ValidatePostal": 33,
+  "internal/ingestion decodePBF": 32,
+  "internal/ingestion decodePBFPrimitive": 62,
+  "internal/ingestion parseFeatures": 39,
+  "internal/ingestion validateOSM": 92,
+  "internal/inspection Handler": 32,
+  "internal/jobs run": 71,
+  "internal/mapadmission handler.ServeHTTP": 36,
+  "internal/mapassets load": 39,
+  "internal/metadata DecodeRecord": 38,
+  "internal/metadata DecodeTemplate": 36,
+  "internal/metadata Document.Validate": 32,
+  "internal/metadata EditorHandler": 100,
+  "internal/metadata value": 32,
+  "internal/nationalrelease openPostal": 32,
+  "internal/nationaltiles DecodePolicy": 47,
+  "internal/nationaltiles geometryRejections": 34,
+  "internal/nationaltiles runNative": 62,
+  "internal/nationaltiles sealSearch": 44,
+  "internal/nativelease Store.lock": 33,
+  "internal/osmstaging Run": 71,
+  "internal/placeindex Open": 54,
+  "internal/platform/readiness Service": 31,
+  "internal/postal Handler": 39,
+  "internal/postalgeometry Inspect": 47,
+  "internal/postalgeometry Open": 43,
+  "internal/postalgeometry decodeFeature": 31,
+  "internal/postalgraph build": 63,
+  "internal/publicmaps Hosting.ServeHTTP": 73,
+  "internal/publicmaps Hosting.load": 63,
+  "internal/quality Inspect": 37,
+  "internal/regionalmap Start": 85,
+  "internal/regionalmap server.search": 37,
+  "internal/relations Analyzer.compute": 41,
+  "internal/relations Request.validate": 39,
+  "internal/relations geometry": 31,
+  "internal/releasegraph Adapter.Backend": 32,
+  "internal/releasegraph Adapter.checkWithID": 43,
+  "internal/releasepool Lease.serveContract": 68,
+  "internal/releasepool Manager.Acquire": 48,
+  "internal/releasepool Manager.Handler": 44,
+  "internal/releasepool Manager.retireEntry": 31,
+  "internal/releasepostal New": 32,
+  "internal/releases Store.CollectGenerated": 61,
+  "internal/releases Store.CollectNative": 75,
+  "internal/releases Store.withNativeCollection": 62,
+  "internal/releases retentionInventoryTx": 46,
+  "internal/releases validateNativeOwnership": 42,
+  "internal/releases verifyNativeGraphOwnership": 39,
+  "internal/releasesearch New": 46,
+  "internal/releasestartup BuildNativeOwnership": 47,
+  "internal/releasestartup Config.validate": 136,
+  "internal/releasestartup Config.validateManagedGraph": 33,
+  "internal/releasestartup InspectNativeFiles": 73,
+  "internal/releasestartup Start": 117,
+  "internal/releasestartup inventoryTargets": 37,
+  "internal/releasestartup startManagedGraph": 49,
+  "internal/releasetiles New": 49,
+  "internal/roads Catalog.Resolve": 40,
+  "internal/roads Handler": 44,
+  "internal/roads NewCatalog": 48,
+  "internal/routing CandidateHandler": 34,
+  "internal/routing CoveredCandidateHandler": 32,
+  "internal/routing ProfileCandidateHandler": 60,
+  "internal/routing analysisRequest.validate": 57,
+  "internal/routing analysisService.handle": 54,
+  "internal/routing directionsConfigured": 80,
+  "internal/routinganalysis Grid.Profile": 40,
+  "internal/routinganalysis Order": 32,
+  "internal/routingcontrols CandidateHandler": 48,
+  "internal/routingcontrols Rule.canonical": 35,
+  "internal/routinggraph Lease.InspectRoadCatalog": 31,
+  "internal/routinggraph Lease.ValidateProfileCorpus": 52,
+  "internal/routinggraph Lease.directionAccess": 36,
+  "internal/routinggraph Lease.inspectProfilePath": 46,
+  "internal/routinggraph ProfileGate.Isochrones": 43,
+  "internal/routinggraph ProfileGate.parseMatch": 49,
+  "internal/routinggraph decodeRoadInventory": 59,
+  "internal/routinggraph inventoryEligibility": 32,
+  "internal/routinggraph parseRoadPath": 35,
+  "internal/routinggraph parseRouteLimit": 46,
+  "internal/savedplaces Handler": 80,
+  "internal/savedroutes Handler": 54,
+  "internal/savedroutes ReadHandler": 31,
+  "internal/savedroutes Select": 69,
+  "internal/searchindex config": 38,
+  "internal/suggest Build": 38,
+  "internal/suggest builder.add": 31,
+  "internal/terrain HTTPServer.ServeHTTP": 43,
+  "internal/terrain NewHTTP": 54,
+  "internal/terrain OpenRaster": 40,
+  "internal/terrain Render": 33,
+  "internal/workdashboard Load": 74
+ },
+ "go_identical": [
+  [
+   "cmd/maps-engine-build main",
+   "cmd/maps-national-routing main",
+   "cmd/maps-national-search main",
+   "cmd/maps-national-tiles main",
+   "cmd/maps-osm-stage main",
+   "cmd/maps-osm-stream main",
+   "cmd/maps-suggest-build main",
+   "cmd/maps-terrain-tile main"
+  ],
+  [
+   "cmd/maps-ingest readConfig",
+   "cmd/maps-jobs readConfig"
+  ],
+  [
+   "internal/access rollback",
+   "internal/areas rollbackValidation",
+   "internal/osmstaging rollback",
+   "internal/routing rollbackCoverage"
+  ],
+  [
+   "internal/areas repairHash",
+   "internal/releasetiles digest"
+  ],
+  [
+   "internal/areas validEscapes",
+   "internal/metadata validEscapes"
+  ],
+  [
+   "internal/catalogue Store.begin",
+   "internal/releases Store.begin"
+  ],
+  [
+   "internal/catalogue commit",
+   "internal/releases commit"
+  ],
+  [
+   "internal/catalogue rollback",
+   "internal/releases rollback"
+  ],
+  [
+   "internal/metadata reasonOK",
+   "internal/roads validEditorReason"
+  ],
+  [
+   "internal/nationalrelease observed.cause",
+   "internal/regionalmap observed.cause"
+  ],
+  [
+   "internal/nationalrelease registry.Current",
+   "internal/regionalmap localRegistry.Current"
+  ],
+  [
+   "internal/nationalrelease registry.Lookup",
+   "internal/regionalmap localRegistry.Lookup"
+  ],
+  [
+   "internal/nationalrelease reply",
+   "internal/regionalmap reply"
+  ],
+  [
+   "internal/nationaltiles RoutingPolicy.limits",
+   "internal/nationaltiles SearchPolicy.limits"
+  ],
+  [
+   "internal/privateareas Load",
+   "internal/privaterouting Load",
+   "internal/releaseadmin Load"
+  ],
+  [
+   "internal/publicmaps latencies.add",
+   "proxy/admission latencies.add"
+  ],
+  [
+   "internal/publicmaps latencies.take",
+   "proxy/admission latencies.take"
+  ],
+  [
+   "internal/publicmaps raise",
+   "proxy/admission raise"
+  ],
+  [
+   "internal/releasebootstrap matches",
+   "internal/releasepool matchETag"
+  ],
+  [
+   "internal/releasegraph buffer.WriteHeader",
+   "internal/releasesearch buffer.WriteHeader"
+  ],
+  [
+   "internal/releasegraph digest",
+   "internal/releasestartup digest"
+  ],
+  [
+   "internal/roads decimalID",
+   "internal/savedroutes nativeID"
+  ],
+  [
+   "internal/roads roadMetadataFailure",
+   "internal/roads templateFailure"
+  ],
+  [
+   "internal/roads validPoint",
+   "internal/savedroutes point"
+  ]
+ ],
+ "python_copies": [
+  [
+   "scripts/deploy/area_coverage.py stamp",
+   "scripts/deploy/national_search.py stamp",
+   "scripts/deploy/national_services.py stamp",
+   "scripts/deploy/national_services_check.py stamp",
+   "scripts/deploy/stack.py stamp",
+   "scripts/performance/oracle_load.py stamp"
+  ],
+  [
+   "scripts/deploy/host_setup.py facts_from",
+   "scripts/deploy/inventory.py parse"
+  ],
+  [
+   "scripts/deploy/national_services_check.py metres",
+   "scripts/national/verify_workspace_routing.py metres"
+  ],
+  [
+   "scripts/deploy/preflight.py alive",
+   "scripts/testing/mutate.py alive"
+  ],
+  [
+   "scripts/deploy/remote.py __init__",
+   "scripts/performance/load_users_vm.py __init__"
+  ],
+  [
+   "scripts/dev/ci.py sha",
+   "scripts/dev/private_areas_contract.py sha",
+   "scripts/e2e/bengaluru_preview.py sha",
+   "scripts/e2e/identity.py sha",
+   "scripts/e2e/run.py sha",
+   "scripts/e2e/session_recovery.py sha",
+   "scripts/testing/maps93.py digest"
+  ],
+  [
+   "scripts/dev/lifecycle.py sha",
+   "scripts/e2e/foundation.py sha",
+   "scripts/e2e/private_projections.py sha",
+   "scripts/e2e/reconcile.py sha",
+   "scripts/e2e/staging.py sha",
+   "scripts/performance/benchmark_evidence.py digest",
+   "scripts/performance/probe.py sha",
+   "scripts/testing/build_core_acceptance_audit.py sha",
+   "scripts/testing/keep_default_build.py sha",
+   "scripts/testing/probe_live_private_overlays.py sha",
+   "scripts/testing/record_scenario_acceptance.py sha",
+   "scripts/testing/run.py sha"
+  ],
+  [
+   "scripts/dev/local_identity_stack.py free_port",
+   "scripts/performance/probe.py port"
+  ],
+  [
+   "scripts/dev/native_postgis.py sha",
+   "scripts/performance/verify_route_metadata.py sha",
+   "scripts/security/supply_chain.py sha",
+   "scripts/testing/rebuild_fixture_identity.py sha"
+  ],
+  [
+   "scripts/e2e/identity.py call",
+   "scripts/e2e/session_recovery.py call"
+  ],
+  [
+   "scripts/e2e/identity.py port",
+   "scripts/e2e/session_recovery.py port"
+  ],
+  [
+   "scripts/e2e/identity.py start",
+   "scripts/e2e/session_recovery.py start"
+  ],
+  [
+   "scripts/e2e/review_stack.py sha256",
+   "scripts/performance/oracle_load.py sha"
+  ],
+  [
+   "scripts/maintenance/auto_cleanup.py sha",
+   "scripts/national/compact_places.py sha",
+   "scripts/national/create_source_route_examples.py sha",
+   "scripts/national/preview.py sha",
+   "scripts/national/probe_places_workspace.py sha",
+   "scripts/national/verify_compact.py sha",
+   "scripts/testing/review_map_filter_errors.py sha"
+  ],
+  [
+   "scripts/national/access_index.py sha",
+   "scripts/national/refine_access_index.py sha",
+   "scripts/national/serve_routing.py sha",
+   "scripts/performance/review_client.py sha",
+   "scripts/testing/review_maps_nine.py sha"
+  ],
+  [
+   "scripts/national/probe_cache_integrity.py sha",
+   "scripts/national/probe_search.py sha",
+   "scripts/national/verify_routing.py sha"
+  ],
+  [
+   "scripts/performance/build_drill.py run",
+   "scripts/performance/stress_guard.py run"
+  ],
+  [
+   "scripts/performance/cache_drill.py write",
+   "scripts/performance/scale_drill.py write",
+   "scripts/performance/stress_guard.py write"
+  ],
+  [
+   "scripts/performance/probe.py now",
+   "scripts/performance/probe_benchmark.py now",
+   "scripts/testing/run.py now"
+  ],
+  [
+   "scripts/performance/tile_hops.py at_1x",
+   "scripts/performance/tile_latency.py at_1x"
+  ],
+  [
+   "scripts/testing/liquid_glass_plan.py main",
+   "scripts/testing/pipeline_plan.py main"
+  ],
+  [
+   "scripts/testing/review_failed_import.py path",
+   "scripts/testing/review_rated_build_isolation.py name"
+  ]
+ ],
+ "silent_5xx": {
+  "internal/areas/editor.go": 1
+ },
+ "go_coverage": {
+  "cmd/maps-backup-object": 79,
+  "cmd/maps-build-plan": 88,
+  "cmd/maps-country-preview": 9,
+  "cmd/maps-country-search-proof": 10,
+  "cmd/maps-db": 44,
+  "cmd/maps-edge": 36,
+  "cmd/maps-engine-build": 75,
+  "cmd/maps-graph": 18,
+  "cmd/maps-ingest": 24,
+  "cmd/maps-jobs": 48,
+  "cmd/maps-national-routing": 55,
+  "cmd/maps-national-search": 49,
+  "cmd/maps-national-tiles": 41,
+  "cmd/maps-osm-prepare": 29,
+  "cmd/maps-osm-stage": 32,
+  "cmd/maps-osm-stream": 55,
+  "cmd/maps-postal-geometry": 70,
+  "cmd/maps-postal-graph": 47,
+  "cmd/maps-postal-import": 32,
+  "cmd/maps-postal-source": 62,
+  "cmd/maps-quality": 23,
+  "cmd/maps-suggest-build": 91,
+  "cmd/maps-terrain-tile": 75,
+  "internal/access": 9,
+  "internal/areapublication": 43,
+  "internal/areas": 52,
+  "internal/backupobject": 88,
+  "internal/buildplan": 92,
+  "internal/buildwatch": 1,
+  "internal/canary": 85,
+  "internal/catalogue": 13,
+  "internal/countrymap": 62,
+  "internal/countryrouting": 40,
+  "internal/countrysearch": 79,
+  "internal/delivery": 2,
+  "internal/discovery": 45,
+  "internal/edge": 41,
+  "internal/enginejobs": 50,
+  "internal/freshness": 89,
+  "internal/graphupgrade": 6,
+  "internal/identity": 61,
+  "internal/ingestion": 73,
+  "internal/inspection": 79,
+  "internal/jobs": 57,
+  "internal/machinecredentials": 7,
+  "internal/mapadmission": 97,
+  "internal/mapassets": 89,
+  "internal/mapsource": 100,
+  "internal/metadata": 45,
+  "internal/nationalrelease": 69,
+  "internal/nationaltiles": 59,
+  "internal/nativelease": 78,
+  "internal/osmstaging": 13,
+  "internal/outbox": 21,
+  "internal/placeindex": 71,
+  "internal/platform/database": 29,
+  "internal/platform/hop": 83,
+  "internal/platform/httpapi": 75,
+  "internal/platform/readiness": 70,
+  "internal/platform/server": 45,
+  "internal/postal": 39,
+  "internal/postaldirectory": 80,
+  "internal/postalgeometry": 64,
+  "internal/postalgraph": 24,
+  "internal/privateareas": 23,
+  "internal/privaterouting": 18,
+  "internal/publicmaps": 90,
+  "internal/publicspatial": 13,
+  "internal/quality": 41,
+  "internal/recoveryfence": 94,
+  "internal/regionalmap": 20,
+  "internal/relations": 30,
+  "internal/releaseadmin": 17,
+  "internal/releasebootstrap": 93,
+  "internal/releasegraph": 87,
+  "internal/releasepool": 91,
+  "internal/releases": 19,
+  "internal/releasestartup": 48,
+  "internal/roadnative": 35,
+  "internal/roads": 19,
+  "internal/routeinspection": 20,
+  "internal/routing": 32,
+  "internal/routinganalysis": 92,
+  "internal/routingcontrols": 47,
+  "internal/routinggraph": 63,
+  "internal/savedplaces": 50,
+  "internal/savedroutes": 31,
+  "internal/searchindex": 46,
+  "internal/securityjournal": 87,
+  "internal/securityrecovery": 54,
+  "internal/suggest": 95,
+  "internal/terrain": 89,
+  "internal/workdashboard": 84,
+  "scripts/national/sourceincidence": 63
+ }
+}

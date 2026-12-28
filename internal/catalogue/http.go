@@ -3,10 +3,12 @@ package catalogue
 import (
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"mapsservice.local/maps/internal/access"
 )
@@ -22,6 +24,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	started := time.Now()
 	fail := func(e error) {
 		status, code := 503, "UNAVAILABLE"
 		switch {
@@ -36,6 +39,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(e, ErrQuota):
 			status, code = 429, "QUOTA_EXCEEDED"
 		}
+		httpapi.ServerFault(r.Context(), httpapi.CatalogueRequest, started, status, e)
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
 	}
