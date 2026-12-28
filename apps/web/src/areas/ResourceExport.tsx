@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope} from '../Session';
-import {boundedResponse} from './response';
+import {boundedResponse} from '../net/read-bounded';
 import {anySignal} from '../signals';
 type Job={id:string;state:'queued'|'complete'};
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;

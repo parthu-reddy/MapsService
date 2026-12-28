@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/geodesy"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -52,7 +54,7 @@ func (s *searchService) overturePlace(w http.ResponseWriter, id, lang string) {
 	}
 	page, _ := s.geocoder.page(nil, 1)
 	page.Features = []discovery.Feature{f}
-	reply(w, page)
+	httpapi.Reply(w, page)
 }
 
 // withIndex adds to the engine's answer the places of the index that it lacks: Overture places, and OpenStreetMap
@@ -101,7 +103,7 @@ func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text
 		name := suggest.Normalize(p.Label)
 		if !held || slices.ContainsFunc(page.Features, func(have discovery.Feature) bool {
 			at := item(have)
-			return have.Name != nil && (suggest.SameHome(at, p.Item) || suggest.Normalize(at.Label) == name && haversine(at.Point[0], at.Point[1], p.Point[0], p.Point[1]) <= samePlaceM)
+			return have.Name != nil && (suggest.SameHome(at, p.Item) || suggest.Normalize(at.Label) == name && geodesy.Metres([2]float64{at.Point[0], at.Point[1]}, [2]float64{p.Point[0], p.Point[1]}) <= samePlaceM)
 		}) {
 			continue
 		}

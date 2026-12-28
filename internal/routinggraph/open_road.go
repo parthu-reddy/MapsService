@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"math"
 	"strconv"
 )
@@ -61,7 +62,7 @@ func (l Lease) openRoads(ctx context.Context, points []Point, opt ProfileOptions
 			if edge.Lat == nil || edge.Lon == nil {
 				return nil, ErrResponse
 			}
-			away := segmentMetres([2]float64{p.Lon, p.Lat}, [2]float64{*edge.Lon, *edge.Lat})
+			away := geodesy.Metres([2]float64{p.Lon, p.Lat}, [2]float64{*edge.Lon, *edge.Lat})
 			if !finite(away) || away > OpenRoadReach || away >= nearest {
 				continue
 			}

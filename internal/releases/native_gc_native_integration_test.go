@@ -22,6 +22,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/nativelease"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -140,7 +141,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 			if err != nil {
 				t.Fatal("source bytes")
 			}
-			originalHashes[filepath.Join(source, name)] = digest(raw)
+			originalHashes[filepath.Join(source, name)] = digest.Hex(raw)
 			target := filepath.Join(destination, name)
 			if os.MkdirAll(filepath.Dir(target), 0700) != nil || os.WriteFile(target, raw, 0400) != nil {
 				t.Fatal("generated copy")
@@ -155,24 +156,24 @@ func TestNativePhysicalCollection(t *testing.T) {
 		manifests = append(manifests, graph)
 		m, artifacts, payloads := fixture(fmt.Sprintf("native-gc-set-%d", i), 86400)
 		payloads["graph"], _ = json.Marshal(map[string]any{"version": 1, "graph_release": graph.Release, "profile_release": "sha256:" + graph.ProfileSHA})
-		payloads["profiles"], _ = json.Marshal(map[string]any{"version": 1, "graph_release": graph.Release, "profile_gate": "sha256:" + digest([]byte("synthetic GC binding; not a new profile certificate"))})
+		payloads["profiles"], _ = json.Marshal(map[string]any{"version": 1, "graph_release": graph.Release, "profile_gate": "sha256:" + digest.Hex([]byte("synthetic GC binding; not a new profile certificate"))})
 		for _, entry := range fixtureOrder {
 			kind := entry.kind
 			a := artifacts[kind]
-			a.PayloadSHA256 = digest(payloads[kind])
+			a.PayloadSHA256 = digest.Hex(payloads[kind])
 			a.Requires = map[string]Ref{}
 			for _, dep := range entry.deps {
 				a.Requires[dep] = m.Components[dep]
 			}
 			raw, _ := json.Marshal(a)
-			m.Components[kind] = Ref{Release: a.Release, SHA256: digest(raw)}
-			execute(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, digest(raw), raw, payloads[kind], a.PayloadSHA256, digest([]byte("owned native GC engineering descriptor")))
+			m.Components[kind] = Ref{Release: a.Release, SHA256: digest.Hex(raw)}
+			execute(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, digest.Hex(raw), raw, payloads[kind], a.PayloadSHA256, digest.Hex([]byte("owned native GC engineering descriptor")))
 		}
 		prepared, err := store.Prepare(ctx, author, key(), m)
 		if err != nil {
 			t.Fatal("prepare", err)
 		}
-		reviewed, err := store.Review(ctx, publisher, key(), prepared.SHA256, prepared.CandidateRevision, true, digest([]byte("owned native GC review")))
+		reviewed, err := store.Review(ctx, publisher, key(), prepared.SHA256, prepared.CandidateRevision, true, digest.Hex([]byte("owned native GC review")))
 		if err != nil {
 			t.Fatal("review", err)
 		}
@@ -189,7 +190,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 		ownership.GraphDirectories[published.SHA256] = fmt.Sprintf("graph-%d", i)
 		for _, name := range names {
 			raw, _ := os.ReadFile(filepath.Join(destination, name))
-			ownership.Files = append(ownership.Files, NativeOwnedFile{Name: filepath.ToSlash(filepath.Join(fmt.Sprintf("graph-%d", i), name)), SHA256: digest(raw), Bytes: int64(len(raw)), Sets: []string{published.SHA256}})
+			ownership.Files = append(ownership.Files, NativeOwnedFile{Name: filepath.ToSlash(filepath.Join(fmt.Sprintf("graph-%d", i), name)), SHA256: digest.Hex(raw), Bytes: int64(len(raw)), Sets: []string{published.SHA256}})
 		}
 	}
 	// An explicit physical shared object survives collection of its expired owner.
@@ -197,16 +198,16 @@ func TestNativePhysicalCollection(t *testing.T) {
 	if os.WriteFile(filepath.Join(cache, "shared.style"), shared, 0400) != nil {
 		t.Fatal("shared fixture")
 	}
-	ownership.Files = append(ownership.Files, NativeOwnedFile{Name: "shared.style", SHA256: digest(shared), Bytes: int64(len(shared)), Sets: []string{receipts[0].SHA256, receipts[3].SHA256}})
+	ownership.Files = append(ownership.Files, NativeOwnedFile{Name: "shared.style", SHA256: digest.Hex(shared), Bytes: int64(len(shared)), Sets: []string{receipts[0].SHA256, receipts[3].SHA256}})
 	sourceCanary := filepath.Join(base, "ORIGINAL-UPLOAD-NOT-A-CACHE")
 	if os.WriteFile(sourceCanary, []byte("retain original input"), 0400) != nil {
 		t.Fatal("source canary")
 	}
-	originalHashes[sourceCanary] = digest([]byte("retain original input"))
+	originalHashes[sourceCanary] = digest.Hex([]byte("retain original input"))
 	// The second graph has an immutable catalogue reference, independently of the
 	// active/minimum prior/session windows. The third is minimum prior, fourth active.
 	rawCatalogue := []byte(`{"owned":"saved native graph catalogue"}`)
-	execute(`INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, manifests[1].Release, "sha256:"+manifests[1].ProfileSHA, digest(rawCatalogue), rawCatalogue)
+	execute(`INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, manifests[1].Release, "sha256:"+manifests[1].ProfileSHA, digest.Hex(rawCatalogue), rawCatalogue)
 	userBefore := scalar(`SELECT encode(sha256(convert_to((SELECT jsonb_agg(x ORDER BY x::text)::text FROM (SELECT row_to_json(a)::jsonb x FROM spatial.engineering_fixtures a UNION ALL SELECT row_to_json(b)::jsonb FROM routing.road_graph_catalogs b UNION ALL SELECT row_to_json(c)::jsonb FROM routing.engineering_fixtures c) t),'UTF8')),'hex')`)
 	manifestProjection := `SELECT encode(sha256(convert_to((SELECT jsonb_agg(x ORDER BY x::text)::text FROM (
  SELECT jsonb_build_object('artifact',sha256,'document_sha',encode(sha256(document),'hex'),'payload_sha',payload_sha256) x FROM platform.release_artifacts
@@ -246,7 +247,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 	if err != nil {
 		t.Fatal("policy decode")
 	}
-	policy := NativeGCPolicy{Document: policyDocument, Rules: rules, SHA256: digest(policyDocument), Capacity: NativeCapacity{MeasuredAt: measured, HostAvailableBytes: hostAvailable, ContainerAvailableBytes: 32 << 20, ReserveBytes: 1 << 20}, DryRun: true}
+	policy := NativeGCPolicy{Document: policyDocument, Rules: rules, SHA256: digest.Hex(policyDocument), Capacity: NativeCapacity{MeasuredAt: measured, HostAvailableBytes: hostAvailable, ContainerAvailableBytes: 32 << 20, ReserveBytes: 1 << 20}, DryRun: true}
 
 	executable, err := exec.LookPath("valhalla_service")
 	if err != nil {
@@ -320,7 +321,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 			t.Fatal("runtime copy")
 		}
 		ownership.RuntimeFiles = append(ownership.RuntimeFiles, runtimeName)
-		ownership.Files = append(ownership.Files, NativeOwnedFile{Name: runtimeName, SHA256: digest(runtimeRaw), Bytes: int64(len(runtimeRaw)), Sets: []string{receipts[i].SHA256}})
+		ownership.Files = append(ownership.Files, NativeOwnedFile{Name: runtimeName, SHA256: digest.Hex(runtimeRaw), Bytes: int64(len(runtimeRaw)), Sets: []string{receipts[i].SHA256}})
 		files := []string{runtimeFile, executable}
 		for _, file := range ownership.Files {
 			if strings.HasPrefix(file.Name, fmt.Sprintf("graph-%d/", i)) {
@@ -350,7 +351,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 		route(i)
 	}
 	catalog, _ := json.Marshal(ownership)
-	policy.OwnershipSHA256 = digest(catalog)
+	policy.OwnershipSHA256 = digest.Hex(catalog)
 	writeProof := func(name string, value any) {
 		t.Helper()
 		raw, _ := json.MarshalIndent(value, "", "  ")
@@ -410,7 +411,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 	}
 	invalidCatalog, _ := json.Marshal(reassigned)
 	badPolicy := policy
-	badPolicy.OwnershipSHA256 = digest(invalidCatalog)
+	badPolicy.OwnershipSHA256 = digest.Hex(invalidCatalog)
 	if _, e = store.CollectNative(ctx, invalidCatalog, badPolicy, leases, nil); !errors.Is(e, ErrCompatibility) {
 		t.Fatal("active bytes reassigned to expired set", e)
 	}
@@ -506,7 +507,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 	if _, err = store.Switch(ctx, publisher, key(), receipts[0].SHA256, current.Revision, true); !errors.Is(err, ErrNativeRetired) {
 		t.Fatal("retired publication revived", err)
 	}
-	_, err = admin.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, manifests[0].Release, "sha256:"+manifests[0].ProfileSHA, digest(rawCatalogue), rawCatalogue)
+	_, err = admin.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, manifests[0].Release, "sha256:"+manifests[0].ProfileSHA, digest.Hex(rawCatalogue), rawCatalogue)
 	if !nativeRefusalSQL(err) {
 		t.Fatal("new saved-reference catalogue resurrected collected graph")
 	}
@@ -547,7 +548,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 	}
 	for path, want := range originalHashes {
 		raw, err := os.ReadFile(path)
-		if err != nil || digest(raw) != want {
+		if err != nil || digest.Hex(raw) != want {
 			t.Fatal("original source/upload changed")
 		}
 	}
@@ -559,7 +560,7 @@ func TestNativePhysicalCollection(t *testing.T) {
 			}
 		} else {
 			raw, err := os.ReadFile(full)
-			if err != nil || digest(raw) != file.SHA256 {
+			if err != nil || digest.Hex(raw) != file.SHA256 {
 				t.Fatal("retained/shared/saved bytes changed", file.Name)
 			}
 		}
@@ -605,7 +606,7 @@ func TestNativePhysicalRetirementRecovery(t *testing.T) {
 		t.Fatal("restart permitted retired publication", err)
 	}
 	raw := []byte(`{"owned":"restart reference refusal"}`)
-	_, err = db.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, graph, profile, digest(raw), raw)
+	_, err = db.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, graph, profile, digest.Hex(raw), raw)
 	if !nativeRefusalSQL(err) {
 		t.Fatal("restart permitted retired native reference", err)
 	}

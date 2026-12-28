@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func fixture(t *testing.T) (*os.Root, []byte, []byte, []byte) {
@@ -19,7 +20,7 @@ func fixture(t *testing.T) (*os.Root, []byte, []byte, []byte) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	sha := ingestion.Digest(raw)
+	sha := digest.Hex(raw)
 	name := "data/originals/sha256/" + sha[:2] + "/" + sha + "/original"
 	if e = os.MkdirAll(filepath.Join(dir, filepath.Dir(name)), 0700); e != nil {
 		t.Fatal(e)
@@ -153,7 +154,7 @@ func TestTamperSymlinkAndSnapshotGuards(t *testing.T) {
 	if e = write(r, "index.dump", dump); e != nil {
 		t.Fatal(e)
 	}
-	manifest := Manifest{Plan: p, SnapshotSHA: ingestion.Digest(dump), SnapshotBytes: int64(len(dump)), SystemID: "123", EngineVersion: "5.3.2"}
+	manifest := Manifest{Plan: p, SnapshotSHA: digest.Hex(dump), SnapshotBytes: int64(len(dump)), SystemID: "123", EngineVersion: "5.3.2"}
 	raw, _ := json.Marshal(manifest)
 	if e = write(r, "manifest.json", raw); e != nil {
 		t.Fatal(e)

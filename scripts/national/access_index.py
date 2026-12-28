@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Stream exact original OSM way access policies into a fixed-width sorted index."""
 from pathlib import Path
-import os,sys,struct,json,time,datetime as dt,argparse,hashlib,resource,importlib.metadata
+import os,sys,struct,json,time,datetime as dt,argparse,resource,importlib.metadata
 os.environ['OSMIUM_POOL_THREADS']='1'
 import osmium
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path[:0]=[str(ROOT/'scripts/dev'),str(ROOT/'scripts/national')]
 from owned_process import install_cancellation
 
@@ -23,8 +25,6 @@ class Writer(osmium.SimpleHandler):
         if not self.last<w.id<2**64 or self.count>=40000000:raise ValueError('WAY_ORDER_OR_LIMIT')
         self.file.write(struct.pack('>QI',w.id,flags(w.tags)));self.last=w.id;self.count+=1
         if self.count%1000000==0:print(json.dumps({'operation':'source_way_access_index','stage':'ways','count':self.count}),flush=True)
-def sha(p):
-    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--source',type=Path,required=True);ap.add_argument('--source-sha256',required=True);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args();install_cancellation();start=time.monotonic();report={'status':'running','production_admitted':False,'operation':'source_way_access_index'}
     out=a.output.resolve();out.parent.mkdir(parents=True,exist_ok=True)

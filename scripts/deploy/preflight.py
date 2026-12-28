@@ -28,6 +28,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import alive
 sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/testing')]
 import clean_group  # noqa: E402  (puts scripts/dev on the path)
 import ci  # noqa: E402
@@ -70,16 +72,6 @@ def keep_pass(commit, seconds, elapsed):
 
 def copies_folder():
     return Path(tempfile.gettempdir()).resolve()/('maps-preflight-' + hashlib.sha256(str(ROOT).encode()).hexdigest()[:12])
-
-
-def alive(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        pass
-    return True
 
 
 def remove_stale(folder):

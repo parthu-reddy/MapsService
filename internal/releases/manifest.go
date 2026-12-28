@@ -3,16 +3,13 @@
 package releases
 
 import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"regexp"
 	"sort"
 	"time"
-	"unicode/utf8"
 )
 
 const MaxManifestBytes = 32768
@@ -66,62 +63,12 @@ type Manifest struct {
 	SkewEvidenceSHA256   string         `json:"skew_evidence_sha256"`
 }
 
-func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
-func validRef(r Ref) bool    { return token.MatchString(r.Release) && hashPattern.MatchString(r.SHA256) }
+func validRef(r Ref) bool { return token.MatchString(r.Release) && hashPattern.MatchString(r.SHA256) }
 
 // strict bounds token depth and rejects duplicate keys, unknown fields and
 // trailing values before typed decoding. No raw arbitrary object becomes policy.
 func strict(raw []byte, target any) error {
-	if len(raw) == 0 || len(raw) > MaxManifestBytes || !utf8.Valid(raw) {
-		return ErrInput
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var walk func(int) error
-	walk = func(depth int) error {
-		if depth > 8 {
-			return ErrInput
-		}
-		t, e := d.Token()
-		if e != nil {
-			return ErrInput
-		}
-		switch t {
-		case json.Delim('{'):
-			seen := map[string]bool{}
-			for d.More() {
-				k, e := d.Token()
-				s, ok := k.(string)
-				if e != nil || !ok || seen[s] {
-					return ErrInput
-				}
-				seen[s] = true
-				if walk(depth+1) != nil {
-					return ErrInput
-				}
-			}
-			_, e = d.Token()
-			return e
-		case json.Delim('['):
-			for d.More() {
-				if walk(depth+1) != nil {
-					return ErrInput
-				}
-			}
-			_, e = d.Token()
-			return e
-		}
-		return nil
-	}
-	if walk(0) != nil {
-		return ErrInput
-	}
-	if _, e := d.Token(); e != io.EOF {
-		return ErrInput
-	}
-	d = json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(target) != nil {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: MaxManifestBytes, Depth: 8}) != nil {
 		return ErrInput
 	}
 	return nil
@@ -190,7 +137,7 @@ func Compatible(m Manifest, resolved map[string]Artifact) error {
 			return ErrCompatibility
 		}
 		raw, e := json.Marshal(a)
-		if e != nil || digest(raw) != ref.SHA256 {
+		if e != nil || digest.Hex(raw) != ref.SHA256 {
 			return ErrCompatibility
 		}
 		if _, e = DecodeArtifact(raw); e != nil {

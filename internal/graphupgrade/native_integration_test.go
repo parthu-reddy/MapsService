@@ -20,6 +20,7 @@ import (
 	"mapsservice.local/maps/internal/catalogue"
 	"mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routingcontrols"
@@ -134,7 +135,7 @@ func TestNativeUpgrade(t *testing.T) {
 			if value, ok := native[v.k]; ok {
 				payload = value
 			}
-			art := releases.Artifact{Version: 1, Kind: v.k, Release: name, PayloadSHA256: hash(payload), Requires: map[string]releases.Ref{}}
+			art := releases.Artifact{Version: 1, Kind: v.k, Release: name, PayloadSHA256: digest.Hex(payload), Requires: map[string]releases.Ref{}}
 			for _, dep := range strings.Fields(v.deps) {
 				art.Requires[dep] = m.Components[dep]
 			}
@@ -142,9 +143,9 @@ func TestNativeUpgrade(t *testing.T) {
 				art.SourceTime = "2026-10-22T00:00:00Z"
 			}
 			raw, _ := json.Marshal(art)
-			h := hash(raw)
+			h := digest.Hex(raw)
 			m.Components[v.k] = releases.Ref{Release: name, SHA256: h}
-			exec(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, h, raw, payload, hash(payload), strings.Repeat("a", 64))
+			exec(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, h, raw, payload, digest.Hex(payload), strings.Repeat("a", 64))
 		}
 		r, e := rs.Prepare(ctx, a, key(), m)
 		if e != nil {
@@ -791,8 +792,8 @@ func TestNativeUpgrade(t *testing.T) {
 			t.Fatal(err)
 		}
 		exec(`CREATE TABLE routing.catalogue_bridge_recovery_seed(snapshot jsonb NOT NULL,sha256 text NOT NULL)`)
-		exec(`INSERT INTO routing.catalogue_bridge_recovery_seed VALUES($1::jsonb,$2)`, catalogueSnapshot, hash([]byte(catalogueSnapshot)))
-		t.Logf("catalogue_bridge_before_restart_sha256=%s", hash([]byte(catalogueSnapshot)))
+		exec(`INSERT INTO routing.catalogue_bridge_recovery_seed VALUES($1::jsonb,$2)`, catalogueSnapshot, digest.Hex([]byte(catalogueSnapshot)))
+		t.Logf("catalogue_bridge_before_restart_sha256=%s", digest.Hex([]byte(catalogueSnapshot)))
 		exec(`CREATE TABLE routing.upgrade_recovery_seed(id uuid PRIMARY KEY)`)
 		exec(`INSERT INTO routing.upgrade_recovery_seed VALUES($1)`, durable.ResourceID)
 		// The 32-job ceiling includes completed/cancelled records; no unbounded ledger.
@@ -818,7 +819,7 @@ func savedPath(t *testing.T, g string) savedroutes.Path {
 	d.Distance = 100
 	d.Duration = 10
 	raw, _ := json.Marshal(d)
-	d.ID = "sha256:" + hash(raw)
+	d.ID = "sha256:" + digest.Hex(raw)
 	d.ComputedAt = "2026-10-22T00:00:00Z"
 	d.CoverageValidated = true
 	p, e := savedroutes.Select(d, o, savedroutes.Context{SetID: "old-set", ProfileGate: "owned-gate", Coverage: "owned-coverage", CoverageSource: "owned-source"})
@@ -861,7 +862,7 @@ func TestNativeUpgradeRecovery(t *testing.T) {
 	if e = admin.QueryRow(ctx, `SELECT snapshot::text,sha256 FROM routing.catalogue_bridge_recovery_seed`).Scan(&expected, &expectedHash); e != nil {
 		t.Fatal(e)
 	}
-	if e = admin.QueryRow(ctx, catalogueRecoveryQuery).Scan(&current); e != nil || current != expected || hash([]byte(current)) != expectedHash {
+	if e = admin.QueryRow(ctx, catalogueRecoveryQuery).Scan(&current); e != nil || current != expected || digest.Hex([]byte(current)) != expectedHash {
 		t.Fatal("catalogue review/receipt/outbox restart mismatch", e)
 	}
 	t.Logf("catalogue_bridge_after_restart_sha256=%s", expectedHash)

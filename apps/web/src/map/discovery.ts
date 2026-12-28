@@ -1,3 +1,4 @@
+import {boundedBytes} from '../net/read-bounded';
 import type {ReleaseClient} from './release';
 import {overturePlace,publicPlaceID} from './model';
 import {COPY} from '../shell/copy';
@@ -73,19 +74,12 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
  const started=performance.now(),limit=new AbortController(),endLimit=onlineTimeout(()=>limit.abort(),10000),deadline=anySignal([signal,limit.signal]);
  let response:Response|undefined,stage='request',serviceMessage:string|undefined;
  const diagnostic=(cause:string)=>console.info(JSON.stringify({operation:'public_search',stage,cause,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
- let reader:ReadableStreamDefaultReader<Uint8Array>|undefined,complete=false;
- const abort=()=>{void reader?.cancel().catch(()=>{});};
  try{
   if(!['search','reverse','places','suggest'].includes(path)&&!(path.startsWith('features/')&&publicPlaceID(path.slice(9))))throw invalid();
   deadline.throwIfAborted();
   response=release?await release.fetch('search',path+(params.size?'?'+params:''),deadline):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/'+path+(params.size?'?'+params:''),{signal:deadline,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}}),deadline);
   stage='response';
-  reader=response.body?.getReader();if(!reader)throw invalid();
-  deadline.addEventListener('abort',abort,{once:true});deadline.throwIfAborted();
-  // Bound the stream before decoding; neither Content-Length nor EOF is trusted.
-  const chunks:Uint8Array[]=[];let bytes=0;
-  for(;;){const {value,done}=await reader.read();deadline.throwIfAborted();if(done){complete=true;break;}bytes+=value.length;if(bytes>1048576)throw invalid();chunks.push(value);}
-  const data=new Uint8Array(bytes);let offset=0;for(const b of chunks){data.set(b,offset);offset+=b.length;}
+  const data=await boundedBytes(response,1048576,invalid,deadline);
   stage='decode';
   let v;try{v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{throw invalid();}
   if(!response.ok){serviceMessage=messages[v?.error?.code]??COPY.search.failed;diagnostic('service_rejected');throw Error(serviceMessage);}
@@ -96,8 +90,7 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
   if(!serviceMessage)diagnostic('response_invalid');
   throw serviceMessage?Error(serviceMessage):invalid();
  }finally{
-  endLimit();deadline.removeEventListener('abort',abort);
-  if(reader){try{if(!complete)await reader.cancel().catch(()=>{});}finally{reader.releaseLock();}}
+  endLimit();
  }
 }
 

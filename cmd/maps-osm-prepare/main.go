@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"io"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/database"
 	"os"
 	"os/signal"
 	"syscall"
@@ -105,7 +106,7 @@ func runWithDiagnostics(args []string, out, diagnostics io.Writer) int {
 		return fail(err)
 	}
 	stage = "database"
-	dbcfg, err := readConfig(dsn, insecure)
+	dbcfg, err := database.ToolConfig(dsn, "maps-osm-prepare", insecure)
 	if err != nil {
 		return fail(err)
 	}

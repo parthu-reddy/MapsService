@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type transferContext struct {
@@ -40,7 +41,7 @@ func (s Store) ExportAnnotation(ctx context.Context, p access.Identity, route, i
 			return access.ErrNotFound
 		}
 		var a Annotation
-		if digest(raw) != hash || json.Unmarshal(raw, &a) != nil {
+		if digest.Hex(raw) != hash || json.Unmarshal(raw, &a) != nil {
 			return access.ErrUnavailable
 		}
 		if a.State != "active" || a.PathRevision != h.PathRevision {
@@ -80,5 +81,5 @@ func (s Store) ImportAnnotation(ctx context.Context, p access.Identity, input io
 	if dec.Decode(&c) != nil || len(c.PathSHA256) != 64 {
 		return access.Receipt{}, ErrInput
 	}
-	return s.putAnnotation(ctx, p, sub.ID, "", "transfer-"+digest([]byte(t.SourceKey())), expected, rev, c.Scope, t.Document(), c.PathSHA256)
+	return s.putAnnotation(ctx, p, sub.ID, "", "transfer-"+digest.Hex([]byte(t.SourceKey())), expected, rev, c.Scope, t.Document(), c.PathSHA256)
 }

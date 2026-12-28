@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/routinggraph"
 	"mapsservice.local/maps/internal/suggest"
 )
@@ -90,7 +91,7 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			issue(w, 404, "FEATURE_UNAVAILABLE")
 			return
 		}
-		reply(w, page)
+		httpapi.Reply(w, page)
 	case r.URL.Path == "/search":
 		s.search(w, r, limit)
 	case r.URL.Path == "/reverse":
@@ -105,7 +106,7 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return
 		}
-		reply(w, page)
+		httpapi.Reply(w, page)
 	default:
 		http.NotFound(w, r)
 	}
@@ -129,7 +130,7 @@ func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int
 			issue(w, 404, "UNKNOWN_POSTAL_CODE")
 			return
 		}
-		reply(w, map[string]any{"kind": "pin", "postal": code})
+		httpapi.Reply(w, map[string]any{"kind": "pin", "postal": code})
 	case "coordinate":
 		point := routinggraph.Point{Lon: p.Lon, Lat: p.Lat}
 		if !india(point.Lon, point.Lat) {
@@ -141,7 +142,7 @@ func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int
 			issue(w, 503, "POSTAL_UNAVAILABLE")
 			return
 		}
-		reply(w, map[string]any{"kind": "coordinate", "coordinate_scope": "country_development", "coordinate_release": s.geocoder.release, "location": point, "postal": at})
+		httpapi.Reply(w, map[string]any{"kind": "coordinate", "coordinate_scope": "country_development", "coordinate_release": s.geocoder.release, "location": point, "postal": at})
 	case "content":
 		issue(w, 503, "PRIVATE_SEARCH_UNAVAILABLE")
 	default:
@@ -156,6 +157,6 @@ func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return
 		}
-		reply(w, s.withIndex(r.Context(), page, p.Text, q.Get("lang"), bias, limit))
+		httpapi.Reply(w, s.withIndex(r.Context(), page, p.Text, q.Get("lang"), bias, limit))
 	}
 }

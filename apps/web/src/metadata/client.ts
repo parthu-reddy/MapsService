@@ -1,4 +1,4 @@
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 import {BYTES,fit,members,object} from '../json-members';
 export const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export type Field={type:string;label?:string;unit?:string;values?:string[];required?:boolean;nullable?:boolean};

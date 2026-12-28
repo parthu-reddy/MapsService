@@ -41,7 +41,7 @@ var featureID = regexp.MustCompile(`^osm:(node|way|relation):[1-9][0-9]{0,18}$`)
 func ValidFeatureID(id string) bool { return featureID.MatchString(id) }
 
 var releaseID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
-var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var digestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 func point(lon, lat float64) bool {
 	return !math.IsNaN(lon) && !math.IsNaN(lat) && !math.IsInf(lon, 0) && !math.IsInf(lat, 0) && lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90

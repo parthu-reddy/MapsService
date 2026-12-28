@@ -3,6 +3,7 @@ package nationaltiles
 import (
 	"context"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -35,7 +36,7 @@ type SearchPreflight struct {
 
 func searchPreflightInputs(ctx context.Context, c Config) (SearchPolicy, error) {
 	p, e := DecodeSearchPolicy(c.Policy)
-	if e != nil || c.PolicySHA != sum(c.Policy) {
+	if e != nil || c.PolicySHA != digest.Hex(c.Policy) {
 		return p, ErrPolicy
 	}
 	profile, e := openFile(c.Profile, false)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 )
 
@@ -55,7 +56,7 @@ func OpenRegionalProjection(ctx context.Context, prepared, projected *os.Root, r
 	if _, err = loadOSMConfig(config); err != nil {
 		return nil, err
 	}
-	if Digest(config) != m.Config {
+	if digest.Hex(config) != m.Config {
 		return nil, issue(409, "PROJECTION_MISMATCH", "config")
 	}
 	for _, name := range projectionNames {
@@ -87,5 +88,5 @@ func OpenRegionalProjection(ctx context.Context, prepared, projected *os.Root, r
 	if err != nil {
 		return nil, err
 	}
-	return &RegionalProjection{f, raw, Digest(raw), m.Artifacts["features.ndjson"].SHA, m.Features, m.Artifacts["features.ndjson"].Bytes, b}, nil
+	return &RegionalProjection{f, raw, digest.Hex(raw), m.Artifacts["features.ndjson"].SHA, m.Features, m.Artifacts["features.ndjson"].Bytes, b}, nil
 }

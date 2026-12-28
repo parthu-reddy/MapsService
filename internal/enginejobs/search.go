@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/searchindex"
 )
 
@@ -52,7 +53,7 @@ func searchResources(ctx context.Context, path string, p Policy) error {
 			return e
 		}
 		raw, e := readRegular(r, n, ingestion.ManifestLimit)
-		if e != nil || ingestion.Digest(raw) != p.Search.Resources[n] {
+		if e != nil || digest.Hex(raw) != p.Search.Resources[n] {
 			return fault("ENGINE_IDENTITY_MISMATCH")
 		}
 	}

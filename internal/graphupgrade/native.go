@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/roadnative"
 	"mapsservice.local/maps/internal/roads"
@@ -85,10 +86,10 @@ func decodeNative(input NativeCatalog) (nativePin, error) {
 	for kind, raw := range map[string][]byte{"graph": input.GraphDescriptor, "profiles": input.ProfileDescriptor} {
 		d, err := releases.DecodeArtifact(raw)
 		canonical, _ := json.Marshal(d)
-		if err != nil || !bytes.Equal(raw, canonical) || d.Kind != kind || d.PayloadSHA256 != hash(payloads[kind]) {
+		if err != nil || !bytes.Equal(raw, canonical) || d.Kind != kind || d.PayloadSHA256 != digest.Hex(payloads[kind]) {
 			return nativePin{}, releases.ErrCompatibility
 		}
-		refs[kind] = releases.Ref{Release: d.Release, SHA256: hash(raw)}
+		refs[kind] = releases.Ref{Release: d.Release, SHA256: digest.Hex(raw)}
 	}
 	var c roads.CatalogDocument
 	_ = json.Unmarshal(input.Bridge.Catalog().JSON(), &c)

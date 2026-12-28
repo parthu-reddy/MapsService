@@ -17,6 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/database"
 )
 
 func run(args []string, out io.Writer) int { return runWithLogs(args, out, os.Stderr) }
@@ -94,7 +95,7 @@ func runWithLogs(args []string, out, logs io.Writer) int {
 		return fail(err)
 	}
 	stage = "database_config"
-	config, err := readConfig(dsn, insecure)
+	config, err := database.ToolConfig(dsn, "maps-postal-import", insecure)
 	if err != nil {
 		return fail(err)
 	}

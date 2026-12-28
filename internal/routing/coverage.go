@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/pgtx"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -35,15 +36,10 @@ func coverageTx(ctx context.Context, db *pgxpool.Pool) (pgx.Tx, error) {
 		return nil, ErrCoverageUnavailable
 	}
 	if _, err = tx.Exec(ctx, `SET LOCAL ROLE maps_spatial; SET LOCAL search_path=pg_catalog; SET LOCAL statement_timeout='750ms'; SET LOCAL lock_timeout='250ms'`); err != nil {
-		rollbackCoverage(tx)
+		pgtx.Rollback(tx)
 		return nil, ErrCoverageUnavailable
 	}
 	return tx, nil
-}
-func rollbackCoverage(tx pgx.Tx) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	_ = tx.Rollback(ctx)
 }
 
 func NewCandidateCoverage(parent context.Context, db *pgxpool.Pool, release, graph string) (*Coverage, error) {
@@ -56,7 +52,7 @@ func NewCandidateCoverage(parent context.Context, db *pgxpool.Pool, release, gra
 	if err != nil {
 		return nil, err
 	}
-	defer rollbackCoverage(tx)
+	defer pgtx.Rollback(tx)
 	var kind, coverageRelease, sourceID, sourceSHA string
 	err = tx.QueryRow(ctx, `SELECT r.source_kind,r.coverage_release_id::text,s.source_id,s.source_sha256 FROM spatial.postal_releases r JOIN spatial.postal_sources s ON s.release_id=r.id AND s.role='coverage' WHERE r.id=$1`, release).Scan(&kind, &coverageRelease, &sourceID, &sourceSHA)
 	if err != nil || kind != "synthetic" || sourceID == "" || !releasePattern.MatchString("sha256:"+sourceSHA) {
@@ -102,7 +98,7 @@ func (c *Coverage) coversJSON(ctx context.Context, raw []byte) error {
 	if err != nil {
 		return err
 	}
-	defer rollbackCoverage(tx)
+	defer pgtx.Rollback(tx)
 	var covered bool
 	err = tx.QueryRow(ctx, `SELECT public.ST_Covers(public.ST_GeomFromEWKB($1),public.ST_SetSRID(public.ST_GeomFromGeoJSON($2::text),4326))`, c.ewkb, string(raw)).Scan(&covered)
 	if err != nil || ctx.Err() != nil {

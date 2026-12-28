@@ -41,7 +41,7 @@ func (s *Store) Binding(parent context.Context) (Binding, error) {
 // WithBinding pins a complete bounded model for explicitly configured serving.
 // Every read checks it inside the same snapshot used by the projection.
 func (s *Store) WithBinding(binding Binding) (*Store, error) {
-	if s == nil || binding.Version != 1 || binding.Release.ID != s.release || binding.Release.Index != s.index || binding.Rows < 0 || binding.Rows > 1000 || !digest.MatchString(binding.SHA256) {
+	if s == nil || binding.Version != 1 || binding.Release.ID != s.release || binding.Release.Index != s.index || binding.Rows < 0 || binding.Rows > 1000 || !digestPattern.MatchString(binding.SHA256) {
 		return nil, problem(503, "SEARCH_UNAVAILABLE")
 	}
 	copy := *s

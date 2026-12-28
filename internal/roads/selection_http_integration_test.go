@@ -21,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pgxpool.Pool, a, b fixtureIdentity, c *Catalog) {
@@ -113,7 +114,7 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 			forward := Edge{ID: "18446744073709551614", Segment: "authored-loop", RoadID: native.doc.Edges[0].RoadID, Forward: true, Carriageway: "authored", Geometry: [2]Point{shape[0], shape[0]}, Nodes: [2]string{"authored-seam", "authored-seam"}, Shape: shape}
 			reverse := forward
 			reverse.ID, reverse.Forward = "18446744073709551615", false
-			native = mustCatalog(t, CatalogDocument{Schema: 1, Graph: "self-authored-single-closed-edge-v1", Profile: "self-authored-loop-profile-v1", SourceSHA256: digest([]byte("self-authored single closed physical edge browser fixture")), Edges: []Edge{forward, reverse}})
+			native = mustCatalog(t, CatalogDocument{Schema: 1, Graph: "self-authored-single-closed-edge-v1", Profile: "self-authored-loop-profile-v1", SourceSHA256: digest.Hex([]byte("self-authored single closed physical edge browser fixture")), Edges: []Edge{forward, reverse}})
 			if _, err := admin.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, native.doc.Graph, native.doc.Profile, native.hash, native.raw); err != nil {
 				t.Fatal(err)
 			}

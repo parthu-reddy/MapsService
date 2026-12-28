@@ -3,13 +3,10 @@
 package buildplan
 
 import (
-	"bytes"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"io"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"math"
-	"unicode/utf8"
 )
 
 const MaxPlanBytes = 65536
@@ -57,12 +54,7 @@ type Assessment struct {
 
 func Decode(raw []byte) (Plan, error) {
 	var p Plan
-	if len(raw) == 0 || len(raw) > MaxPlanBytes || !utf8.Valid(raw) || uniqueJSON(raw) != nil {
-		return p, ErrPlan
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(&p) != nil || p.validate() != nil {
+	if strictjson.Decode(raw, &p, strictjson.Rules{Bytes: MaxPlanBytes, Depth: 8}) != nil || p.validate() != nil {
 		return Plan{}, ErrPlan
 	}
 	return p, nil
@@ -170,47 +162,3 @@ func Assess(p Plan, available int64) (Assessment, error) {
 }
 
 // Refuse duplicate keys before typed decoding, including nested stage objects.
-func uniqueJSON(raw []byte) error {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var value func(int) error
-	value = func(depth int) error {
-		if depth > 8 {
-			return ErrPlan
-		}
-		t, err := d.Token()
-		if err != nil {
-			return ErrPlan
-		}
-		delim, ok := t.(json.Delim)
-		if !ok {
-			return nil
-		}
-		seen := map[string]bool{}
-		if delim != '{' && delim != '[' {
-			return ErrPlan
-		}
-		for d.More() {
-			if delim == '{' {
-				t, e := d.Token()
-				key, ok := t.(string)
-				if e != nil || !ok || seen[key] {
-					return ErrPlan
-				}
-				seen[key] = true
-			}
-			if err := value(depth + 1); err != nil {
-				return err
-			}
-		}
-		_, err = d.Token()
-		return err
-	}
-	if err := value(0); err != nil {
-		return err
-	}
-	if _, err := d.Token(); err != io.EOF {
-		return ErrPlan
-	}
-	return nil
-}

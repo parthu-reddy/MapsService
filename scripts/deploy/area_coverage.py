@@ -28,13 +28,14 @@ Nothing secret is printed: psql runs over the database container's local socket 
 """
 import argparse
 import base64
-import datetime
 import hashlib
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import stamp
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import national_services  # noqa: E402
 import national_services_check  # noqa: E402
@@ -218,10 +219,6 @@ def manifest(rows, report, cells_sha256, build, image, source_sha256):
         union=dict(points=int(report['union_points']), polygons=int(report['union_polygons'])),
         proofs=proofs, build_seconds=int(report.get('seconds', 0)), versions=dict(postgis=report.get('postgis'),
                                                                                     geos=report.get('geos')))
-
-
-def stamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 
 
 def receipt(kind, payload):

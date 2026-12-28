@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Verify or restore the exact native ARM64 PostGIS image for local fixtures."""
 from pathlib import Path
-import argparse,datetime as dt,hashlib,json,os,sys,time
+import argparse,datetime as dt,json,os,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 sys.path.insert(0,str(ROOT/'scripts/implementation'))
 from owned_process import run as owned_run
 from fixture_diagnostics import stage_event
 
-def sha(path):
-    with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--restore',action='store_true');parser.add_argument('--check-archive',action='store_true');args=parser.parse_args()
     rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P02/postgis-native-status'/rid;out.mkdir(parents=True)

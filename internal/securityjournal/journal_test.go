@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 var key = bytes.Repeat([]byte{7}, 32)
@@ -376,7 +377,7 @@ func grown(t *testing.T, changes int) (string, *Writer) {
 		// The line as it is written, without encoding it a second time.
 		lines.Write(bytes.Replace(body, []byte(`"mac":""`), []byte(`"mac":"`+line.MAC+`"`), 1))
 		lines.WriteByte('\n')
-		w.own.at, w.own.previous = Position{line.Sequence, line.MAC}, digest(body)
+		w.own.at, w.own.previous = Position{line.Sequence, line.MAC}, digest.Hex(body)
 	}
 	if _, err := w.own.file.Write(lines.Bytes()); err != nil {
 		t.Fatal(err)

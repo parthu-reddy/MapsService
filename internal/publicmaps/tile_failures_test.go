@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -27,7 +28,7 @@ func TestTileFailureRecordsItsCause(t *testing.T) {
 		martinServes(w, r, sampled, sampledGzip)
 	}))
 	defer up.Close()
-	h, err := New(context.Background(), Config{Directory: nationalDir(t, nil, Tile{0, 0, 0, hash(sampled)}), PublicURL: "https://maps.example/", MartinURL: up.URL})
+	h, err := New(context.Background(), Config{Directory: nationalDir(t, nil, Tile{0, 0, 0, digest.Hex(sampled)}), PublicURL: "https://maps.example/", MartinURL: up.URL})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +186,7 @@ func TestEmptyTileAnswerIsAFailure(t *testing.T) {
 		}
 	}))
 	defer up.Close()
-	h, err := New(context.Background(), Config{Directory: nationalDir(t, nil, Tile{0, 0, 0, hash(sampled)}), PublicURL: "https://maps.example/", MartinURL: up.URL, LiveFixtures: true})
+	h, err := New(context.Background(), Config{Directory: nationalDir(t, nil, Tile{0, 0, 0, digest.Hex(sampled)}), PublicURL: "https://maps.example/", MartinURL: up.URL, LiveFixtures: true})
 	if err != nil {
 		t.Fatal(err)
 	}

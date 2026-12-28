@@ -20,6 +20,7 @@ import (
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/searchindex"
@@ -167,13 +168,13 @@ func config(t *testing.T, ctx context.Context, pool *pgxpool.Pool, root *os.Root
 	if e != nil {
 		t.Fatal(e)
 	}
-	c := Config{Store: s, Native: discovery.Native{Root: root, Expected: index.Release}, Descriptors: map[string][]byte{}, Manifest: releases.Manifest{Version: 1, Name: name, Components: map[string]releases.Ref{}, SkewEvidenceSHA256: digest([]byte("explicit synthetic coverage skew review"))}}
+	c := Config{Store: s, Native: discovery.Native{Root: root, Expected: index.Release}, Descriptors: map[string][]byte{}, Manifest: releases.Manifest{Version: 1, Name: name, Components: map[string]releases.Ref{}, SkewEvidenceSHA256: digest.Hex([]byte("explicit synthetic coverage skew review"))}}
 	for _, k := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
-		c.Manifest.Components[k] = releases.Ref{Release: name + "_" + k, SHA256: digest([]byte(name + "_" + k))}
+		c.Manifest.Components[k] = releases.Ref{Release: name + "_" + k, SHA256: digest.Hex([]byte(name + "_" + k))}
 	}
 	for k, payload := range map[string]any{"search": index, "poi": binding} {
 		raw, _ := json.Marshal(payload)
-		a := releases.Artifact{Version: 1, Kind: k, Release: name + "_" + k, PayloadSHA256: digest(raw), Requires: map[string]releases.Ref{"search_source": c.Manifest.Components["search_source"], "coverage": c.Manifest.Components["coverage"]}}
+		a := releases.Artifact{Version: 1, Kind: k, Release: name + "_" + k, PayloadSHA256: digest.Hex(raw), Requires: map[string]releases.Ref{"search_source": c.Manifest.Components["search_source"], "coverage": c.Manifest.Components["coverage"]}}
 		setDescriptor(&c, k, a)
 	}
 	return c
@@ -181,7 +182,7 @@ func config(t *testing.T, ctx context.Context, pool *pgxpool.Pool, root *os.Root
 func setDescriptor(c *Config, k string, a releases.Artifact) {
 	raw, _ := json.Marshal(a)
 	c.Descriptors[k] = raw
-	c.Manifest.Components[k] = releases.Ref{Release: a.Release, SHA256: digest(raw)}
+	c.Manifest.Components[k] = releases.Ref{Release: a.Release, SHA256: digest.Hex(raw)}
 }
 func copyConfig(c Config) Config {
 	raw, _ := json.Marshal(spec{c.Manifest, c.Descriptors, ""})
@@ -267,7 +268,7 @@ func TestNativeReleaseSearch(t *testing.T) {
 				case "unknown_field":
 					c.Descriptors["search"] = bytes.Replace(c.Descriptors["search"], []byte(`"version":1`), []byte(`"version":1,"private":true`), 1)
 					ref := c.Manifest.Components["search"]
-					ref.SHA256 = digest(c.Descriptors["search"])
+					ref.SHA256 = digest.Hex(c.Descriptors["search"])
 					c.Manifest.Components["search"] = ref
 				case "wrong_read_model":
 					c.Store = green.Store
@@ -333,14 +334,14 @@ func TestNativeReleaseSearch(t *testing.T) {
 					if page(t, out).Release.ID != blueID {
 						t.Fatal(out.Body.String())
 					}
-					rec.Bodies[blueID+"|"+suffix] = digest(out.Body.Bytes())
+					rec.Bodies[blueID+"|"+suffix] = digest.Hex(out.Body.Bytes())
 				}
 				request(t, h, "GET", prefix(b)+"/reverse?lon=77.6&lat=12.98", 422)
 				request(t, h, "GET", prefix(b)+"/features/osm:node:101", 422)
 				for _, a := range []*Adapter{a, b} {
 					out := request(t, h, "GET", prefix(a)+"/features/osm:node:102", 200)
 					id := page(t, out).Release.ID
-					rec.Bodies[id+"|/features/osm:node:102"] = digest(out.Body.Bytes())
+					rec.Bodies[id+"|/features/osm:node:102"] = digest.Hex(out.Body.Bytes())
 				}
 				pois := "/pois?category=amenity:cafe&bbox=77.59,12.97,77.62,12.99&limit=1"
 				cursor := page(t, request(t, h, "GET", prefix(a)+pois, 200)).Next
@@ -359,8 +360,8 @@ func TestNativeReleaseSearch(t *testing.T) {
 				if head.Body.Len() != 0 {
 					t.Fatal("HEAD body")
 				}
-				rec.Bodies[blueID+"|"+query] = digest(old.Body.Bytes())
-				rec.Bodies[greenID+"|"+query] = digest(new.Body.Bytes())
+				rec.Bodies[blueID+"|"+query] = digest.Hex(old.Body.Bytes())
+				rec.Bodies[greenID+"|"+query] = digest.Hex(new.Body.Bytes())
 				c := copyConfig(blue)
 				frozen, e := New(ctx, c)
 				if e != nil {
@@ -546,7 +547,7 @@ func TestNativeReleaseSearchRecovery(t *testing.T) {
 				continue
 			}
 			out := request(t, a.Backend().Handler, "GET", parts[1], 200)
-			if digest(out.Body.Bytes()) != hash {
+			if digest.Hex(out.Body.Bytes()) != hash {
 				t.Fatal("bytes changed after restart", key)
 			}
 		}

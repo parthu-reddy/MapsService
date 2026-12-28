@@ -16,6 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, s Store, a, p principal, next func() string, current func() Snapshot, counts func() string) {
@@ -36,7 +37,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 		if e != nil {
 			t.Fatal(e)
 		}
-		r, e = s.Review(ctx, p, next(), r.SHA256, r.CandidateRevision, true, digest([]byte("review complete retention fixture")))
+		r, e = s.Review(ctx, p, next(), r.SHA256, r.CandidateRevision, true, digest.Hex([]byte("review complete retention fixture")))
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -122,7 +123,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 	if e != nil {
 		t.Fatal(e)
 	}
-	policySHA := digest(policyBytes)
+	policySHA := digest.Hex(policyBytes)
 	cliArgs := []string{"--dsn-file", "/secrets/spatial_dsn", "--local-insecure", "--synthetic", "--retention-policy", "/retention-policy.json", "--policy-sha256", policySHA, "retention"}
 	invoke := func(args []string) ([]byte, []byte, error) {
 		command := osexec.CommandContext(ctx, "/maps-db", args...)
@@ -172,7 +173,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 		t.Fatal(e)
 	}
 	savedReferencesFixture(t, ctx, admin, s, rules)
-	nativeArgs := append(append([]string{}, cliArgs[:len(cliArgs)-1]...), "--native-config", configFile, "--native-config-sha256", digest(configRaw), "--storage-reserve-bytes", "1048576", "retention")
+	nativeArgs := append(append([]string{}, cliArgs[:len(cliArgs)-1]...), "--native-config", configFile, "--native-config-sha256", digest.Hex(configRaw), "--storage-reserve-bytes", "1048576", "retention")
 	deniedNativeOut, _, deniedNativeErr := invoke(nativeArgs)
 	if deniedNativeErr == nil || !bytes.Contains(deniedNativeOut, []byte("RETENTION_INSPECTION_REFUSED")) {
 		t.Fatal("domain CLI gained native private-reference inventory")
@@ -200,7 +201,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 			} `json:"storage"`
 		} `json:"native_files"`
 	}
-	if e != nil || len(nativeErr) != 0 || json.Unmarshal(nativeOut, &physical) != nil || physical.NativeConfigSHA256 != digest(configRaw) || len(physical.NativeFiles.Files) != 5 || physical.NativeFiles.Bytes != expectedBytes || physical.NativeFiles.DeletionAuthorized || len(physical.NativeFiles.Storage) != 1 || !physical.NativeFiles.Storage[0].Satisfied || physical.NativeFiles.Storage[0].Reserve != 1<<20 {
+	if e != nil || len(nativeErr) != 0 || json.Unmarshal(nativeOut, &physical) != nil || physical.NativeConfigSHA256 != digest.Hex(configRaw) || len(physical.NativeFiles.Files) != 5 || physical.NativeFiles.Bytes != expectedBytes || physical.NativeFiles.DeletionAuthorized || len(physical.NativeFiles.Storage) != 1 || !physical.NativeFiles.Storage[0].Satisfied || physical.NativeFiles.Storage[0].Reserve != 1<<20 {
 		t.Fatal("operator native file inventory", e, string(nativeErr))
 	}
 	for _, file := range physical.NativeFiles.Files {
@@ -209,7 +210,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 		if filepath.Base(file.Path) == "corpus.json" {
 			expectedReferences = 14
 		}
-		if !ok || file.Path != filepath.Join(nativeRoot, filepath.Base(file.Path)) || file.SHA256 != digest([]byte(raw)) || file.Bytes != int64(len(raw)) || len(file.References) != expectedReferences {
+		if !ok || file.Path != filepath.Join(nativeRoot, filepath.Base(file.Path)) || file.SHA256 != digest.Hex([]byte(raw)) || file.Bytes != int64(len(raw)) || len(file.References) != expectedReferences {
 			t.Fatal("independent native file/reference oracle", file)
 		}
 	}
@@ -221,7 +222,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 		for i := range args {
 			if args[i] == flag {
 				if flag == "--native-config-sha256" {
-					args[i+1] = digest([]byte("wrong config"))
+					args[i+1] = digest.Hex([]byte("wrong config"))
 				} else {
 					args[i+1] = "4611686018427387904"
 				}
@@ -248,7 +249,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 	for _, invalid := range []string{"policy_hash", "missing_acknowledgement"} {
 		args := append([]string{}, cliArgs...)
 		if invalid == "policy_hash" {
-			args[len(args)-2] = digest([]byte("wrong policy"))
+			args[len(args)-2] = digest.Hex([]byte("wrong policy"))
 		} else {
 			args = append(args[:3], args[4:]...)
 		}

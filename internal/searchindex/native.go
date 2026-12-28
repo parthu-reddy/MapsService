@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type Proof struct {
@@ -253,7 +253,7 @@ func Seal(parent context.Context, root *os.Root) (Manifest, error) {
 	if e != nil {
 		return Manifest{}, e
 	}
-	m := Manifest{Plan: p, SnapshotSHA: ingestion.Digest(raw), SnapshotBytes: int64(len(raw)), SystemID: proof.SystemID, EngineVersion: proof.Engine}
+	m := Manifest{Plan: p, SnapshotSHA: digest.Hex(raw), SnapshotBytes: int64(len(raw)), SystemID: proof.SystemID, EngineVersion: proof.Engine}
 	raw, _ = json.MarshalIndent(m, "", "  ")
 	if e = write(root, "manifest.json", append(raw, '\n')); e != nil {
 		return Manifest{}, e

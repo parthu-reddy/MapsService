@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strconv"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // SpatialStore is the unmounted area-domain adapter. Routing owns its future
@@ -18,7 +18,6 @@ import (
 // locked actor/resource transaction with existing authority, audit and retries.
 type SpatialStore struct{ Authority access.Store }
 
-func hash(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 func command(p access.Identity, operation, key string) (string, string, error) {
 	if !keyPattern.MatchString(key) {
 		return "", "", issue(400, "MALFORMED_REQUEST")
@@ -31,7 +30,7 @@ func command(p access.Identity, operation, key string) (string, string, error) {
 	h := sha256.Sum256(raw)
 	h[6] = (h[6] & 15) | 0x80
 	h[8] = (h[8] & 63) | 0x80
-	return fmt.Sprintf("%x-%x-%x-%x-%x", h[:4], h[4:6], h[6:8], h[8:10], h[10:16]), hash([]byte(operation + "\x00" + key)), nil
+	return fmt.Sprintf("%x-%x-%x-%x-%x", h[:4], h[4:6], h[6:8], h[8:10], h[10:16]), digest.Hex([]byte(operation + "\x00" + key)), nil
 }
 
 func (s SpatialStore) CreateTemplate(ctx context.Context, p access.Identity, key string, t Template) (access.Receipt, error) {
@@ -53,7 +52,7 @@ func (s SpatialStore) CreateTemplate(ctx context.Context, p access.Identity, key
 
 func insertTemplate(ctx context.Context, tx pgx.Tx, p access.Identity, r access.Resource, t Template, retired bool) error {
 	i, a, _, _ := p.Authority()
-	_, e := tx.Exec(ctx, `INSERT INTO spatial.metadata_template_revisions(object_id,revision,document,canonical_document,document_sha256,author_issuer,author_subject,retired) VALUES($1,$2,$3::jsonb,$4,$5,$6,$7,$8)`, r.ID, r.Revision, string(t.raw), t.raw, hash(t.raw), i, a, retired)
+	_, e := tx.Exec(ctx, `INSERT INTO spatial.metadata_template_revisions(object_id,revision,document,canonical_document,document_sha256,author_issuer,author_subject,retired) VALUES($1,$2,$3::jsonb,$4,$5,$6,$7,$8)`, r.ID, r.Revision, string(t.raw), t.raw, digest.Hex(t.raw), i, a, retired)
 	if e != nil {
 		return access.ErrUnavailable
 	}
@@ -193,7 +192,7 @@ func (s SpatialStore) createAreaRecord(ctx context.Context, p access.Identity, k
 			return access.ErrUnavailable
 		}
 		i, a, _, _ := p.Authority()
-		_, e := tx.Exec(ctx, `INSERT INTO spatial.metadata_record_revisions(object_id,revision,subject_id,subject_revision,document,canonical_document,document_sha256,template_id,template_revision,author_issuer,author_subject) VALUES($1,1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10)`, r.ID, areaID, rev, string(d.raw), d.raw, hash(d.raw), templateID, templateRev, i, a)
+		_, e := tx.Exec(ctx, `INSERT INTO spatial.metadata_record_revisions(object_id,revision,subject_id,subject_revision,document,canonical_document,document_sha256,template_id,template_revision,author_issuer,author_subject) VALUES($1,1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10)`, r.ID, areaID, rev, string(d.raw), d.raw, digest.Hex(d.raw), templateID, templateRev, i, a)
 		if e != nil {
 			return access.ErrUnavailable
 		}

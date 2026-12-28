@@ -17,6 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // These consumers are frozen test-only SQL contracts, not past product builds.
@@ -285,7 +286,7 @@ func TestNativeRollingUpgrade(t *testing.T) {
 		raw, e := upgradeFiles.ReadFile("upgrade_fixture/" + name + ".sql")
 		must(e)
 		v := len(catalogue) + 1
-		catalogue = append(catalogue, migration{v, fmt.Sprintf("%04d_upgrade_%s.sql", v, name), string(raw), digest(raw)})
+		catalogue = append(catalogue, migration{v, fmt.Sprintf("%04d_upgrade_%s.sql", v, name), string(raw), digest.Hex(raw)})
 		return catalogue
 	}
 	appendPhase("prepare")
@@ -326,7 +327,7 @@ func TestNativeRollingUpgrade(t *testing.T) {
 		raw, e := upgradeFiles.ReadFile("upgrade_fixture/contract.sql")
 		must(e)
 		v := len(catalogue) + 1
-		candidate := append(append([]migration{}, catalogue...), migration{v, fmt.Sprintf("%04d_upgrade_contract.sql", v), string(raw), digest(raw)})
+		candidate := append(append([]migration{}, catalogue...), migration{v, fmt.Sprintf("%04d_upgrade_contract.sql", v), string(raw), digest.Hex(raw)})
 		deadline := time.Now().Add(2 * time.Second)
 		for {
 			_, e = apply(ctx, mig, candidate)

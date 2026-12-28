@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {registerHooks} from 'node:module';
 import './response-capture.test.mjs';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/roads/')&&s==='../areas/response'?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/roads/client.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/roads/')&&['../net/read-bounded','../earth'].includes(s)?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/roads/client.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
 const {fraction,clipped,selection,catalog,snapshot,roadPage,clickedFraction,request,Failure}=await import('../../apps/web/src/roads/client.ts');
 const id='12345678-1234-4123-8123-123456789abc',e={edge_id:'18446744073709551615',segment_id:'a',road_id:id,forward:true,carriageway:'north',level:0,node_ids:['a','b'],geometry:[[0,0],[1,1]],shape:[[0,0],[0,1],[1,1]]},c={road_id:id,graph_release:'graph',profile_release:'profile',catalog_sha256:'a'.repeat(64),edges:[e]};
 test('exact decimal percentages reject malformed and out of range tokens',()=>{for(const [input,want]of [['0',0],['0.0001',1],['12.3403',123403],['99.9999',999999],['100',1000000]])assert.equal(fraction(input),want);for(const value of ['-1','1e1','NaN','0.00001','100.0001','01',' 2'])assert.throws(()=>fraction(value));});

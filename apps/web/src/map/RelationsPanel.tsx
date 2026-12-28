@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope,useSession} from '../Session';
 import {areaRequest,savedPage,savedSnapshot,type SavedArea} from '../areas/saved';
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 import {checkAnalysis,type Analysis,type Pair} from './relations';
 import {anySignal} from '../signals';
 class AnalysisFailure extends Error{}

@@ -3,6 +3,7 @@ package releases
 import (
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/digest"
 	"strings"
 	"testing"
 )
@@ -23,12 +24,12 @@ var fixtureOrder = []struct {
 }
 
 func fixture(name string, skew int64) (Manifest, map[string]Artifact, map[string][]byte) {
-	m := Manifest{1, name, map[string]Ref{}, skew, digest([]byte("explicit-reviewed-skew-policy"))}
+	m := Manifest{1, name, map[string]Ref{}, skew, digest.Hex([]byte("explicit-reviewed-skew-policy"))}
 	as := map[string]Artifact{}
 	payloads := map[string][]byte{}
 	for _, entry := range fixtureOrder {
 		b := []byte("owned synthetic payload " + name + " " + entry.kind)
-		a := Artifact{Version: 1, Kind: entry.kind, Release: name, PayloadSHA256: digest(b), Requires: map[string]Ref{}}
+		a := Artifact{Version: 1, Kind: entry.kind, Release: name, PayloadSHA256: digest.Hex(b), Requires: map[string]Ref{}}
 		for _, dep := range entry.deps {
 			a.Requires[dep] = m.Components[dep]
 		}
@@ -39,7 +40,7 @@ func fixture(name string, skew int64) (Manifest, map[string]Artifact, map[string
 			a.SourceTime = "2026-10-22T00:00:00Z"
 		}
 		raw, _ := json.Marshal(a)
-		m.Components[entry.kind] = Ref{name, digest(raw)}
+		m.Components[entry.kind] = Ref{name, digest.Hex(raw)}
 		as[entry.kind] = a
 		payloads[entry.kind] = b
 	}
@@ -86,7 +87,7 @@ func TestAllMandatoryEdgesUseExactDescriptor(t *testing.T) {
 			t.Run(entry.kind+"-"+dep, func(t *testing.T) {
 				m, as, _ := fixture("release-a", 86400)
 				r := m.Components[dep]
-				r.SHA256 = digest([]byte("other-version"))
+				r.SHA256 = digest.Hex([]byte("other-version"))
 				m.Components[dep] = r
 				if !errors.Is(Compatible(m, as), ErrCompatibility) {
 					t.Fatal("mixed version accepted")

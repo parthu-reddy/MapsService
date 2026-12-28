@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 import {fit,members} from '../json-members';
 import {uuid} from './client';
 import {usePrivateScope} from '../Session';

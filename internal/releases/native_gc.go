@@ -19,6 +19,7 @@ import (
 
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/nativelease"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const NativeCacheMarkerName = ".maps-generated-native-cache"
@@ -70,7 +71,7 @@ type NativeGCResult struct {
 
 func validateNativeOwnership(raw []byte, pin string) (NativeOwnership, error) {
 	var c NativeOwnership
-	if digest(raw) != pin || strict(raw, &c) != nil || c.Version != 1 || !filepath.IsAbs(c.Directory) || filepath.Clean(c.Directory) != c.Directory || c.Directory == "/" || len(c.Files) < 1 || len(c.Files) > MaxNativeGCFiles || len(c.Bindings) < 1 || len(c.Bindings) > 4 {
+	if digest.Hex(raw) != pin || strict(raw, &c) != nil || c.Version != 1 || !filepath.IsAbs(c.Directory) || filepath.Clean(c.Directory) != c.Directory || c.Directory == "/" || len(c.Files) < 1 || len(c.Files) > MaxNativeGCFiles || len(c.Bindings) < 1 || len(c.Bindings) > 4 {
 		return c, ErrInput
 	}
 	owners := map[string]bool{}
@@ -236,7 +237,7 @@ func (s Store) CollectNative(parent context.Context, ownershipRaw []byte, policy
 		return result, ErrInput
 	}
 	_, selectedRules, policyErr := DecodeRetentionPolicy(policy.Document)
-	if policyErr != nil || digest(policy.Document) != policy.SHA256 || selectedRules != policy.Rules {
+	if policyErr != nil || digest.Hex(policy.Document) != policy.SHA256 || selectedRules != policy.Rules {
 		return result, ErrInput
 	}
 	c, err := validateNativeOwnership(ownershipRaw, policy.OwnershipSHA256)

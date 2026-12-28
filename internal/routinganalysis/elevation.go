@@ -8,6 +8,7 @@ import (
 	"errors"
 	"math"
 
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"mapsservice.local/maps/internal/terrain"
 )
 
@@ -109,12 +110,6 @@ func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 func valid(p Position) bool {
 	return finite(p[0]) && finite(p[1]) && math.Abs(p[0]) <= 180 && math.Abs(p[1]) <= 90
 }
-func distance(a, b Position) float64 {
-	const rad = math.Pi / 180
-	x, y := (b[1]-a[1])*rad, (b[0]-a[0])*rad
-	h := math.Sin(x/2)*math.Sin(x/2) + math.Cos(a[1]*rad)*math.Cos(b[1]*rad)*math.Sin(y/2)*math.Sin(y/2)
-	return 2 * 6371008.8 * math.Asin(math.Sqrt(math.Min(1, math.Max(0, h))))
-}
 
 // Great-circle interpolation handles longitude wrap without inventing a long
 // chord across the world. Precision describes sampling, not surveyed road grade.
@@ -126,7 +121,7 @@ func interpolate(a, b Position, t float64) Position {
 		return b
 	}
 	const rad = math.Pi / 180
-	d := distance(a, b) / 6371008.8
+	d := geodesy.Metres(a, b) / geodesy.EarthRadius
 	x, y := math.Sin((1-t)*d)/math.Sin(d), math.Sin(t*d)/math.Sin(d)
 	ax, ay, az := math.Cos(a[1]*rad)*math.Cos(a[0]*rad), math.Cos(a[1]*rad)*math.Sin(a[0]*rad), math.Sin(a[1]*rad)
 	bx, by, bz := math.Cos(b[1]*rad)*math.Cos(b[0]*rad), math.Cos(b[1]*rad)*math.Sin(b[0]*rad), math.Sin(b[1]*rad)
@@ -150,7 +145,7 @@ func (q ElevationRequest) lengths() ([]float64, error) {
 			return nil, ErrInput
 		}
 		if i > 0 {
-			lengths[i] = lengths[i-1] + distance(q.Geometry[i-1], p)
+			lengths[i] = lengths[i-1] + geodesy.Metres(q.Geometry[i-1], p)
 		}
 		if lengths[i] > ElevationLengthLimit {
 			return nil, ErrInput

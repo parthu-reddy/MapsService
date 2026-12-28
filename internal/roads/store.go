@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Store is deliberately unmounted. The routing capability role owns every
@@ -30,8 +31,8 @@ func command(p access.Identity, operation, key string) (string, string, error) {
 	}
 	i, a, _, _ := p.Authority()
 	raw, _ := json.Marshal([]string{i, a, operation, key})
-	h := digest(raw)
-	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), digest([]byte(operation + "\x00" + key)), nil
+	h := digest.Hex(raw)
+	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), digest.Hex([]byte(operation + "\x00" + key)), nil
 }
 
 func (s Store) CreateRoad(ctx context.Context, p access.Identity, key, label string) (access.Receipt, error) {
@@ -93,7 +94,7 @@ func (s Store) insert(ctx context.Context, tx pgx.Tx, p access.Identity, r acces
 		return e
 	}
 	i, a, _, _ := p.Authority()
-	_, e := tx.Exec(ctx, `INSERT INTO routing.road_section_revisions(section_id,revision,road_id,graph_release,profile_release,catalog_sha256,binding_state,document,canonical_document,document_sha256,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12)`, r.ID, r.Revision, sel.RoadID(), sel.doc.Graph, sel.doc.Profile, sel.doc.CatalogSHA256, sel.State(), string(sel.raw), sel.raw, digest(sel.raw), i, a)
+	_, e := tx.Exec(ctx, `INSERT INTO routing.road_section_revisions(section_id,revision,road_id,graph_release,profile_release,catalog_sha256,binding_state,document,canonical_document,document_sha256,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12)`, r.ID, r.Revision, sel.RoadID(), sel.doc.Graph, sel.doc.Profile, sel.doc.CatalogSHA256, sel.State(), string(sel.raw), sel.raw, digest.Hex(sel.raw), i, a)
 	if e != nil {
 		return access.ErrUnavailable
 	}
@@ -178,7 +179,7 @@ func (s Store) ReadSection(ctx context.Context, p access.Identity, id string, re
 		if e := related(ctx, tx, p, road, "read"); e != nil {
 			return e
 		}
-		if digest(raw) != dh || digest(catalog) != ch {
+		if digest.Hex(raw) != dh || digest.Hex(catalog) != ch {
 			return access.ErrUnavailable
 		}
 		var cd CatalogDocument

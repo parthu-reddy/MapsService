@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -44,7 +45,7 @@ func verifyNativeGraphOwnership(ctx context.Context, root *os.Root, c NativeOwne
 		if err != nil {
 			return nil, ErrCompatibility
 		}
-		expected := map[string]string{"manifest.json": digest(manifest)}
+		expected := map[string]string{"manifest.json": digest.Hex(manifest)}
 		for name, h := range graph.Files {
 			expected[name] = h
 		}

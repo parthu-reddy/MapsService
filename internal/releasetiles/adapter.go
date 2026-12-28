@@ -5,8 +5,6 @@ package releasetiles
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -19,6 +17,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/mapassets"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/publicmaps"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -46,11 +45,6 @@ type Adapter struct {
 	handler                      http.Handler
 	base, tileJSON, assets, hash string
 	closed                       atomic.Bool
-}
-
-func digest(raw []byte) string {
-	h := sha256.Sum256(raw)
-	return hex.EncodeToString(h[:])
 }
 
 // read follows the same no-symlink/regular-file discipline as the owning asset
@@ -95,7 +89,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 	if err != nil {
 		return nil, releasepool.ErrContext
 	}
-	hash := digest(raw)
+	hash := digest.Hex(raw)
 	u, err := url.Parse(c.PublicURL)
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.RawPath != "" || !strings.HasSuffix(u.Path, "/") {
 		return nil, releasepool.ErrContext
@@ -119,7 +113,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		return nil, err
 	}
 	assetSchema, err := read(c.AssetsDirectory, "schema.json", 64<<10)
-	if err != nil || digest(assetSchema) != digest(schema) {
+	if err != nil || digest.Hex(assetSchema) != digest.Hex(schema) {
 		return nil, releasepool.ErrContext
 	}
 	// The pool buffers at most 2 MiB. Reject an archive it cannot project even
@@ -134,7 +128,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		a, err := releases.DecodeArtifact(descriptor)
 		canonical, _ := json.Marshal(a)
 		ref := m.Components[kind]
-		if err != nil || a.Kind != kind || a.Release != ref.Release || digest(descriptor) != ref.SHA256 || digest(canonical) != ref.SHA256 || a.PayloadSHA256 != digest(payloads[kind]) {
+		if err != nil || a.Kind != kind || a.Release != ref.Release || digest.Hex(descriptor) != ref.SHA256 || digest.Hex(canonical) != ref.SHA256 || a.PayloadSHA256 != digest.Hex(payloads[kind]) {
 			return nil, fmt.Errorf("%w: %s descriptor binding", releasepool.ErrContext, kind)
 		}
 		for dependency, want := range a.Requires {
@@ -160,7 +154,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		want      []byte
 	}{{c.MapDirectory, "manifest.json", mapRaw}, {c.MapDirectory, "schema.json", schema}, {c.AssetsDirectory, "manifest.json", assetRaw}, {c.AssetsDirectory, "schema.json", assetSchema}} {
 		check, err := read(item.dir, item.name, 256<<10)
-		if err != nil || digest(check) != digest(item.want) || ctx.Err() != nil {
+		if err != nil || digest.Hex(check) != digest.Hex(item.want) || ctx.Err() != nil {
 			return nil, releasepool.ErrContext
 		}
 	}

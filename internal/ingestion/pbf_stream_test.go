@@ -10,6 +10,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const streamRelease = "00000000-0000-4000-8000-000000000440"
@@ -112,7 +113,7 @@ func TestPBFStreamDiskReferencesAndDurableResume(t *testing.T) {
 	}
 	for name, sha := range build.Artifacts {
 		raw, e := out.ReadFile(streamRelease + "/" + name)
-		if e != nil || Digest(raw) != sha {
+		if e != nil || digest.Hex(raw) != sha {
 			t.Fatal("artifact hash", name)
 		}
 	}

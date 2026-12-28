@@ -23,6 +23,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -502,7 +503,7 @@ func (a *JavaAdapter) resolveOnce(r *http.Request, state *javaRequestState) {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
 		defer cancel()
-		state.id = digest(cookie)
+		state.id = digest.Hex(cookie)
 		current, principal, err := a.currentRelay(ctx, state.id, &stage)
 		if err != nil {
 			state.err = err
@@ -818,7 +819,7 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 	}
 	state := RelayState{Generation: generation, Credential: credential, CredentialExpires: decision.credentialExpiry,
 		Subject: decision.subject, SessionID: decision.sessionID, CSRF: csrf, Created: now, Expires: expiry, LastActivity: now}
-	if err := a.store.Create(r.Context(), digest(cookie), state); err != nil {
+	if err := a.store.Create(r.Context(), digest.Hex(cookie), state); err != nil {
 		a.abandonLogin(w, r, started, "relay_create", credential, err)
 		a.fail(w, err)
 		return
@@ -827,7 +828,7 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 	// leaves the browser's current session exactly as it was.
 	if err := a.retireReplacedRelay(r.Context(), oldCookie); err != nil {
 		cleanup, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), javaAbandonLimit)
-		_ = a.store.Remove(cleanup, digest(cookie), generation)
+		_ = a.store.Remove(cleanup, digest.Hex(cookie), generation)
 		cancel()
 		a.abandonLogin(w, r, started, "retire_replaced_relay", credential, err)
 		a.fail(w, access.ErrUnavailable)
@@ -854,7 +855,7 @@ func (a *JavaAdapter) retireReplacedRelay(ctx context.Context, cookie string) er
 	if cookie == "" {
 		return nil
 	}
-	id := digest(cookie)
+	id := digest.Hex(cookie)
 	for attempt := 0; attempt < 2; attempt++ {
 		old, exists, err := a.store.Load(ctx, id)
 		if err != nil {
@@ -907,7 +908,7 @@ func (a *JavaAdapter) queueRevoke(ctx context.Context, credential string) error 
 	}
 	now := a.now()
 	expiry := now.Add(15 * time.Minute)
-	return a.store.Create(ctx, digest(key), RelayState{Generation: generation, Credential: credential, CredentialExpires: expiry,
+	return a.store.Create(ctx, digest.Hex(key), RelayState{Generation: generation, Credential: credential, CredentialExpires: expiry,
 		Subject: abandonedRelayIdentity, SessionID: abandonedRelayIdentity, CSRF: csrf, Created: now, Expires: expiry, LastActivity: now, PendingLogout: true})
 }
 
@@ -935,7 +936,7 @@ func (a *JavaAdapter) localRelay(r *http.Request) (string, RelayState, error) {
 	if err != nil || value == "" {
 		return "", RelayState{}, access.ErrUnauthenticated
 	}
-	id := digest(value)
+	id := digest.Hex(value)
 	state, ok, err := a.store.Load(r.Context(), id)
 	if err != nil {
 		return "", RelayState{}, access.ErrUnavailable
@@ -976,14 +977,14 @@ func (a *JavaAdapter) logoutRelay(r *http.Request) (string, RelayState, string, 
 	if err != nil || value == "" {
 		return "", RelayState{}, "", access.ErrUnauthenticated
 	}
-	state, ok, err := a.store.Load(r.Context(), digest(value))
+	state, ok, err := a.store.Load(r.Context(), digest.Hex(value))
 	if err != nil {
 		return "", RelayState{}, "", access.ErrUnavailable
 	}
 	if !ok {
 		return "", RelayState{}, "", access.ErrUnauthenticated
 	}
-	return digest(value), state, value, nil
+	return digest.Hex(value), state, value, nil
 }
 func (a *JavaAdapter) confirmLogout(ctx context.Context, id string, state RelayState) (err error) {
 	started := time.Now()

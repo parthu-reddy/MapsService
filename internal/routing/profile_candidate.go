@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/pgtx"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -157,7 +158,7 @@ func ProfileCandidateHandler(pool *routinggraph.Pool, coverage *Coverage, profil
 			httpapi.DependencyFailure(ctx, httpapi.RoutingProfileCoverage, started, e)
 			return false
 		}
-		defer rollbackCoverage(tx)
+		defer pgtx.Rollback(tx)
 		var valid bool
 		e = tx.QueryRow(ctx, `SELECT public.ST_IsValid(public.ST_GeomFromEWKB($1))`, coverage.ewkb).Scan(&valid)
 		if e != nil || !valid {

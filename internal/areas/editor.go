@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 const ExportFormat = "maps-area-v1"
@@ -50,7 +51,7 @@ func DecodeImport(r io.Reader) (Document, error) {
 	if len(raw) > RequestBytes {
 		return Document{}, issue(413, "PAYLOAD_TOO_LARGE")
 	}
-	if err != nil || !utf8.Valid(raw) || !validEscapes(raw) {
+	if err != nil || !utf8.Valid(raw) || !httpapi.ValidEscapes(raw) {
 		return Document{}, issue(400, "MALFORMED_REQUEST")
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -120,7 +121,7 @@ func (v *Validator) repairPreview(parent context.Context, d Document) (EditorRes
 		if e != nil {
 			return e
 		}
-		defer rollbackValidation(tx)
+		defer pgtx.Rollback(tx)
 		var kind string
 		var size int
 		e = tx.QueryRow(ctx, `WITH g AS (SELECT public.ST_MakeValid(public.ST_SetSRID(public.ST_GeomFromGeoJSON($1::text),4326)) g) SELECT public.GeometryType(g),public.ST_NPoints(g),public.ST_AsEWKB(g,'NDR') FROM g`, string(input.raw)).Scan(&kind, &size, &candidate)

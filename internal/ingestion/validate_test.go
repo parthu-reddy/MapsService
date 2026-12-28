@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,7 +18,7 @@ const point = `{"type":"FeatureCollection","features":[{"type":"Feature","proper
 func fixture(t *testing.T, raw []byte, crs string) (*os.Root, []byte) {
 	t.Helper()
 	path := t.TempDir()
-	h := Digest(raw)
+	h := digest.Hex(raw)
 	uri := "data/originals/sha256/" + h[:2] + "/" + h + "/original"
 	if err := os.MkdirAll(filepath.Dir(filepath.Join(path, uri)), 0700); err != nil {
 		t.Fatal(err)

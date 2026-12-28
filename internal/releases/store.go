@@ -10,6 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Store is constructed only by a trusted host. Engineering accepts synthetic
@@ -98,7 +100,7 @@ func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) (err error) {
 			return access.ErrUnavailable
 		}
 		a, e := DecodeArtifact(raw)
-		if e != nil || digest(raw) != ref.SHA256 || a.PayloadSHA256 != payloadHash || len(payload) < 1 || len(payload) > MaxPayloadBytes || digest(payload) != payloadHash {
+		if e != nil || digest.Hex(raw) != ref.SHA256 || a.PayloadSHA256 != payloadHash || len(payload) < 1 || len(payload) > MaxPayloadBytes || digest.Hex(payload) != payloadHash {
 			return ErrCompatibility
 		}
 		if kind == "graph" {
@@ -152,7 +154,7 @@ func load(ctx context.Context, tx pgx.Tx, h string, lock bool) (candidate, error
 		return v, ErrNativeRetired
 	}
 	m, e := Decode(raw)
-	if e != nil || digest(raw) != h {
+	if e != nil || digest.Hex(raw) != h {
 		return candidate{}, access.ErrUnavailable
 	}
 	v.Manifest = m
@@ -168,17 +170,17 @@ func precondition(want, have int64) error {
 	return nil
 }
 
-func (s Store) mutate(ctx context.Context, p access.Identity, key string, c command, publisher bool, work func(context.Context, pgx.Tx, actor, *Receipt, candidate) error) (Receipt, error) {
+func (s Store) mutate(ctx context.Context, p access.Identity, key string, c command, publisher bool, work func(context.Context, pgx.Tx, access.Staff, *Receipt, candidate) error) (Receipt, error) {
 	if !keyPattern.MatchString(key) || !hashPattern.MatchString(c.SHA256) {
 		return Receipt{}, ErrInput
 	}
 	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
 	defer cancel()
-	tx, a, e := s.begin(ctx, p, publisher)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, publisher)
 	if e != nil {
 		return Receipt{}, e
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	// One singleton order for prepare/review/publish and durable retry accounting.
 	var activeRevision int64
 	if e = tx.QueryRow(ctx, `SELECT revision FROM platform.release_active WHERE singleton FOR UPDATE`).Scan(&activeRevision); e != nil {
@@ -190,16 +192,16 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		if e != nil {
 			return Receipt{}, e
 		}
-		if a.role != "publisher" && (a.issuer != v.OwnerIssuer || a.subject != v.OwnerSubject) {
+		if a.Role != "publisher" && (a.Issuer != v.OwnerIssuer || a.Subject != v.OwnerSubject) {
 			return Receipt{}, access.ErrNotFound
 		}
 	}
 	request, _ := json.Marshal(c)
-	requestHash := digest(request)
-	keyHash := digest([]byte(key))
+	requestHash := digest.Hex(request)
+	keyHash := digest.Hex([]byte(key))
 	var previousHash string
 	var previous []byte
-	e = tx.QueryRow(ctx, `SELECT request_sha256,receipt FROM platform.release_events WHERE actor_issuer=$1 AND actor_subject=$2 AND key_sha256=$3`, a.issuer, a.subject, keyHash).Scan(&previousHash, &previous)
+	e = tx.QueryRow(ctx, `SELECT request_sha256,receipt FROM platform.release_events WHERE actor_issuer=$1 AND actor_subject=$2 AND key_sha256=$3`, a.Issuer, a.Subject, keyHash).Scan(&previousHash, &previous)
 	if e == nil {
 		if requestHash != previousHash {
 			return Receipt{}, access.ErrIdempotencyConflict
@@ -208,7 +210,7 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		if json.Unmarshal(previous, &r) != nil {
 			return Receipt{}, access.ErrUnavailable
 		}
-		return r, commit(ctx, tx, a)
+		return r, a.Commit(ctx, tx)
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return Receipt{}, access.ErrUnavailable
@@ -220,20 +222,20 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 	if count >= 8192 {
 		return Receipt{}, ErrQuota
 	}
-	eventSeed, _ := json.Marshal([]string{a.issuer, a.subject, key})
-	r := Receipt{EventID: digest(eventSeed), SHA256: c.SHA256, CandidateRevision: v.Revision, ActiveRevision: activeRevision}
+	eventSeed, _ := json.Marshal([]string{a.Issuer, a.Subject, key})
+	r := Receipt{EventID: digest.Hex(eventSeed), SHA256: c.SHA256, CandidateRevision: v.Revision, ActiveRevision: activeRevision}
 	if e = work(ctx, tx, a, &r, v); e != nil {
 		return Receipt{}, e
 	}
 	raw, _ := json.Marshal(r)
-	_, e = tx.Exec(ctx, `INSERT INTO platform.release_events(id,actor_issuer,actor_subject,key_sha256,request_sha256,operation,release_sha256,receipt) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, r.EventID, a.issuer, a.subject, keyHash, requestHash, c.Operation, c.SHA256, raw)
+	_, e = tx.Exec(ctx, `INSERT INTO platform.release_events(id,actor_issuer,actor_subject,key_sha256,request_sha256,operation,release_sha256,receipt) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, r.EventID, a.Issuer, a.Subject, keyHash, requestHash, c.Operation, c.SHA256, raw)
 	if e == nil {
 		_, e = tx.Exec(ctx, `INSERT INTO platform.release_outbox(event_id) VALUES($1)`, r.EventID)
 	}
 	if e != nil {
 		return Receipt{}, access.ErrUnavailable
 	}
-	if e = commit(ctx, tx, a); e != nil {
+	if e = a.Commit(ctx, tx); e != nil {
 		return Receipt{}, e
 	}
 	return r, nil
@@ -245,13 +247,13 @@ func (s Store) Prepare(ctx context.Context, p access.Identity, key string, m Man
 		return Receipt{}, ErrInput
 	}
 	raw, _ := json.Marshal(m)
-	h := digest(raw)
-	return s.mutate(ctx, p, key, command{Operation: "prepare", SHA256: h, Body: &m}, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, _ candidate) error {
+	h := digest.Hex(raw)
+	return s.mutate(ctx, p, key, command{Operation: "prepare", SHA256: h, Body: &m}, false, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, _ candidate) error {
 		if e := s.resolve(ctx, tx, m); e != nil {
 			return e
 		}
 		var count, total int
-		if e := tx.QueryRow(ctx, `SELECT count(*) FILTER(WHERE owner_issuer=$1 AND owner_subject=$2),count(*) FROM platform.release_sets`, a.issuer, a.subject).Scan(&count, &total); e != nil {
+		if e := tx.QueryRow(ctx, `SELECT count(*) FILTER(WHERE owner_issuer=$1 AND owner_subject=$2),count(*) FROM platform.release_sets`, a.Issuer, a.Subject).Scan(&count, &total); e != nil {
 			return access.ErrUnavailable
 		}
 		if count >= 128 || total >= 1024 {
@@ -264,7 +266,7 @@ func (s Store) Prepare(ctx context.Context, p access.Identity, key string, m Man
 		if exists {
 			return access.ErrConflict
 		}
-		if _, e := tx.Exec(ctx, `INSERT INTO platform.release_sets(sha256,document,owner_issuer,owner_subject) VALUES($1,$2,$3,$4)`, h, raw, a.issuer, a.subject); e != nil {
+		if _, e := tx.Exec(ctx, `INSERT INTO platform.release_sets(sha256,document,owner_issuer,owner_subject) VALUES($1,$2,$3,$4)`, h, raw, a.Issuer, a.Subject); e != nil {
 			return access.ErrUnavailable
 		}
 		r.CandidateRevision = 1
@@ -282,11 +284,11 @@ func (s Store) Review(ctx context.Context, p access.Identity, key, h string, exp
 	if admit {
 		op = "admit"
 	}
-	return s.mutate(ctx, p, key, command{Operation: op, SHA256: h, Expected: expected, Evidence: evidence}, true, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v candidate) error {
+	return s.mutate(ctx, p, key, command{Operation: op, SHA256: h, Expected: expected, Evidence: evidence}, true, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v candidate) error {
 		if e := precondition(expected, v.Revision); e != nil {
 			return e
 		}
-		if a.issuer == v.OwnerIssuer && a.subject == v.OwnerSubject {
+		if a.Issuer == v.OwnerIssuer && a.Subject == v.OwnerSubject {
 			return access.ErrDenied
 		}
 		state := "rejected"
@@ -323,7 +325,7 @@ func (s Store) Switch(ctx context.Context, p access.Identity, key, h string, exp
 	if revert {
 		op = "revert"
 	}
-	return s.mutate(ctx, p, key, command{Operation: op, SHA256: h, Expected: expected}, true, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v candidate) error {
+	return s.mutate(ctx, p, key, command{Operation: op, SHA256: h, Expected: expected}, true, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v candidate) error {
 		if e := precondition(expected, r.ActiveRevision); e != nil {
 			return e
 		}
@@ -359,7 +361,7 @@ func (s Store) Current(ctx context.Context) (Snapshot, error) {
 	if e != nil {
 		return Snapshot{}, access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL synchronous_commit=off`); e != nil {
 		return Snapshot{}, access.ErrUnavailable
 	}

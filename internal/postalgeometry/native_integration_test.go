@@ -5,6 +5,7 @@ package postalgeometry
 import (
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"testing"
 	"time"
@@ -22,7 +23,7 @@ func TestSelectedOriginalPostalRanges(t *testing.T) {
 		t.Fatal("unsafe fixture configuration")
 	}
 	raw, e := os.ReadFile(configFile)
-	if e != nil || sum(raw) != os.Getenv("MAPS_POSTAL_RANGE_CONFIG_SHA") {
+	if e != nil || digest.Hex(raw) != os.Getenv("MAPS_POSTAL_RANGE_CONFIG_SHA") {
 		t.Fatal("fixture configuration changed")
 	}
 	var c Config
@@ -45,7 +46,7 @@ func TestSelectedOriginalPostalRanges(t *testing.T) {
 		t.Fatal("unsafe prior source oracle")
 	}
 	raw, e = os.ReadFile(priorFile)
-	if e != nil || sum(raw) != os.Getenv("MAPS_POSTAL_RANGE_ORACLE_SHA") {
+	if e != nil || digest.Hex(raw) != os.Getenv("MAPS_POSTAL_RANGE_ORACLE_SHA") {
 		t.Fatal("source oracle changed")
 	}
 	var rows []struct {
@@ -69,7 +70,7 @@ func TestSelectedOriginalPostalRanges(t *testing.T) {
 			t.Fatal(code, "invalid geometry")
 		}
 		encoded, _ := json.Marshal(canonicalGeometry)
-		if sum(encoded) != expected[code] {
+		if digest.Hex(encoded) != expected[code] {
 			t.Fatal(code, "original geometry changed")
 		}
 		t.Log(code, "original unsimplified geometry hash and runtime range passed")

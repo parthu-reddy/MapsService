@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Annotations inherit the route ACL. Every mutation locks the route's current
@@ -29,8 +30,8 @@ func command(p access.Identity, op, key string) (string, string, error) {
 	}
 	i, a, _, _ := p.Authority()
 	raw, _ := json.Marshal([]string{i, a, "savedroutes:" + op, key})
-	h := digest(raw)
-	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), digest([]byte("savedroutes:" + op + "\x00" + key)), nil
+	h := digest.Hex(raw)
+	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), digest.Hex([]byte("savedroutes:" + op + "\x00" + key)), nil
 }
 func label(n string) bool {
 	return utf8.ValidString(n) && len(n) <= 256 && strings.TrimSpace(n) != "" && !strings.ContainsRune(n, 0)
@@ -272,7 +273,7 @@ func (s Store) putAnnotation(ctx context.Context, p access.Identity, route, id, 
 		if e != nil {
 			return e
 		}
-		_, e = tx.Exec(ctx, `INSERT INTO routing.annotations(route_id,id,revision,path_revision,route_revision,canonical_document,document_sha256) VALUES($1,$2,$3,$4,$5,$6,$7)`, route, id, prior+1, pathRevision, r.Revision, raw, digest(raw))
+		_, e = tx.Exec(ctx, `INSERT INTO routing.annotations(route_id,id,revision,path_revision,route_revision,canonical_document,document_sha256) VALUES($1,$2,$3,$4,$5,$6,$7)`, route, id, prior+1, pathRevision, r.Revision, raw, digest.Hex(raw))
 		if e != nil {
 			return access.ErrUnavailable
 		}
@@ -303,7 +304,7 @@ func (s Store) RemoveAnnotation(ctx context.Context, p access.Identity, route, i
 		a.Revision = revision + 1
 		a.State = "removed"
 		raw, _ = json.Marshal(a)
-		_, e := tx.Exec(ctx, `INSERT INTO routing.annotations(route_id,id,revision,path_revision,route_revision,canonical_document,document_sha256) VALUES($1,$2,$3,$4,$5,$6,$7)`, route, id, a.Revision, pathRevision, r.Revision, raw, digest(raw))
+		_, e := tx.Exec(ctx, `INSERT INTO routing.annotations(route_id,id,revision,path_revision,route_revision,canonical_document,document_sha256) VALUES($1,$2,$3,$4,$5,$6,$7)`, route, id, a.Revision, pathRevision, r.Revision, raw, digest.Hex(raw))
 		if e != nil {
 			return access.ErrUnavailable
 		}
@@ -350,7 +351,7 @@ func (s Store) Read(ctx context.Context, p access.Identity, id string, revision 
 			var raw []byte
 			var hash, aid string
 			var arev int64
-			if rows.Scan(&raw, &hash, &aid, &arev) != nil || digest(raw) != hash {
+			if rows.Scan(&raw, &hash, &aid, &arev) != nil || digest.Hex(raw) != hash {
 				return access.ErrUnavailable
 			}
 			var a Annotation

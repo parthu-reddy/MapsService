@@ -20,7 +20,6 @@ evidence/deploy/oracle-staging/national/.
 """
 import argparse
 import collections
-import datetime
 import hashlib
 import json
 import math
@@ -32,6 +31,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import stamp
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 sys.path.insert(0, str(ROOT/'scripts/national'))
 import stack_build  # noqa: E402
@@ -50,10 +51,6 @@ ADJACENCY_ALGORITHM = 'exact-shared-segment-v1'  # internal/nationalrelease Adja
 
 class Refused(Exception):
     pass
-
-
-def stamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 
 
 def sha256_file(path, cache=None, chunk=1 << 24):

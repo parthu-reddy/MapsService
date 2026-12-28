@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/jobs"
+	"mapsservice.local/maps/internal/platform/database"
 )
 
 func run(args []string, out io.Writer) int {
@@ -69,7 +70,7 @@ func run(args []string, out io.Writer) int {
 	case "cleanup":
 		state, err = jobs.Cleanup(c.Workspace, c.Owner, c.Release)
 	case "run":
-		config, e := readConfig(dsnFile, insecure)
+		config, e := database.ToolConfig(dsnFile, "maps-jobs", insecure)
 		if e != nil {
 			return reply(e)
 		}

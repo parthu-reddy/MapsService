@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Run two bounded original diagnostic procedures without Java or a capacity claim."""
 from pathlib import Path
-import argparse, datetime as dt, hashlib, json, os, secrets, shutil, signal, socket, subprocess, sys, time, urllib.request
+import argparse, json, os, secrets, shutil, signal, subprocess, sys, time, urllib.request
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import free_port as port, now, sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0,str(ROOT/'scripts/publicmaps'))
@@ -10,11 +12,6 @@ from pack import pack
 sys.path.insert(0,str(ROOT/'scripts/testing'))
 from browser_inventory import verify
 from go_closure import project_inputs
-
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
-def now():return dt.datetime.now(dt.timezone.utc).isoformat()
-def port():
-    with socket.socket() as sock:sock.bind(('127.0.0.1',0));return sock.getsockname()[1]
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--archive-report',type=Path,default=Path('evidence/P06/archive-runs/20261027T075945.870167Z/build-a/report.json'));parser.add_argument('--reuse-prerequisites',type=Path);args=parser.parse_args()

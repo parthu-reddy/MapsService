@@ -3,14 +3,13 @@ package releasestartup
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routing"
 	"mapsservice.local/maps/internal/routingcontrols"
@@ -34,12 +33,10 @@ type LegalityDocument struct {
 	Legality  map[string]routingcontrols.Legality `json:"legality"`
 }
 
-func controlDigest(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
-
 func openControls(ctx context.Context, c ControlsConfig, root *os.Root, graph string) (controlHost, error) {
 	failed := func() (controlHost, error) { return controlHost{}, ErrConfiguration }
 	raw, e := ReadFile(c.CatalogueFile, 1<<20)
-	if e != nil || controlDigest(raw) != c.CatalogueSHA256 {
+	if e != nil || digest.Hex(raw) != c.CatalogueSHA256 {
 		return failed()
 	}
 	var doc roads.CatalogDocument
@@ -55,7 +52,7 @@ func openControls(ctx context.Context, c ControlsConfig, root *os.Root, graph st
 		return failed()
 	}
 	raw, e = ReadFile(c.LegalityFile, 1<<20)
-	if e != nil || controlDigest(raw) != c.LegalitySHA256 {
+	if e != nil || digest.Hex(raw) != c.LegalitySHA256 {
 		return failed()
 	}
 	var evidence LegalityDocument

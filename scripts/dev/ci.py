@@ -4,11 +4,12 @@
 usage: ci.py [--group NAME]    one named group of stages; with no option every stage, as a developer runs it
 """
 from pathlib import Path
-import argparse,datetime,hashlib,json,os,shutil,subprocess,sys,time,re
+import argparse,datetime,json,os,shutil,subprocess,sys,time,re
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run,install_cancellation
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 # Only fixed stage identifiers and numeric outcomes reach hosted artifacts. Raw
 # subprocess text remains local: tests may exercise private request values.
 # The Node performance suite in four shards, each a stage of its own, balanced on the seconds recorded on 22 Dec 2026

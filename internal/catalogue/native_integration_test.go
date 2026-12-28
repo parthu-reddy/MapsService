@@ -22,6 +22,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/areas"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type principal struct {
@@ -128,7 +129,7 @@ func TestNativeCatalogue(t *testing.T) {
 		}
 		return v
 	}
-	decision := Decision{true, true, true, true, digest([]byte("independent-fixture-review")), "healthy"}
+	decision := Decision{true, true, true, true, digest.Hex([]byte("independent-fixture-review")), "healthy"}
 	admit := func(r Receipt) Receipt {
 		t.Helper()
 		v := preview(r.CandidateID)
@@ -439,7 +440,7 @@ func TestNativeCatalogue(t *testing.T) {
 			t.Fatal("pending job admission")
 		}
 		for n := 0; n < 128; n++ {
-			refs = append(refs, ReviewRef{id("review", fmt.Sprint(n)), digest([]byte(fmt.Sprint(n)))})
+			refs = append(refs, ReviewRef{id("review", fmt.Sprint(n)), digest.Hex([]byte(fmt.Sprint(n)))})
 		}
 		k := next()
 		step := Step{Action: "complete", Generation: 2, Progress: 100, ResultSHA256: v.SHA256, Reviews: refs}
@@ -491,7 +492,7 @@ func TestNativeCatalogue(t *testing.T) {
 		}
 	})
 	t.Run("RebindingVerifierFailsClosedAndPinsProof", func(t *testing.T) {
-		decisionHash := digest([]byte("catalogue-review-decision"))
+		decisionHash := digest.Hex([]byte("catalogue-review-decision"))
 		if _, e = s.ResolveReview(ctx, p, next(), job.CandidateID, job.JobID, refs[0], decisionHash); !errors.Is(e, ErrGate) {
 			t.Fatal(e)
 		}
@@ -505,7 +506,7 @@ func TestNativeCatalogue(t *testing.T) {
 			return nil
 		}
 		forged := refs[0]
-		forged.ProofSHA256 = digest([]byte("forged"))
+		forged.ProofSHA256 = digest.Hex([]byte("forged"))
 		if _, e = verified.ResolveReview(ctx, p, next(), job.CandidateID, job.JobID, forged, decisionHash); !errors.Is(e, ErrState) || called {
 			t.Fatal("forged verifier context", e)
 		}

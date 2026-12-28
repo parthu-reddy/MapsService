@@ -40,7 +40,7 @@ def main():
                   scope='Unmounted read-only whole-geometry topology/canonical orientation/full coverage/geodesic metric validation, plus W01 draft regressions. Independent GeographicLib oracles, synthetic coverage, native arm64 Go and emulated amd64 PostGIS. No saved validated revisions, HTTP/editor/product identity, actual India coverage, source admission or production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal/platform/database','internal/areas','internal/access'] for p in (ROOT/folder).rglob('*') if p.is_file()]
     inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json']
     inputs += [ROOT/'tests/fixtures/areas/geometry.json',ROOT/'scripts/areageometry/fixtures.py',ROOT/'experiments/P02/topology/requirements-oracle.lock']

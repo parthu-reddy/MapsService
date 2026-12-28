@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/metadata/')&&['../areas/response','../json-members'].includes(s)?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/metadata/client.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/metadata/')&&['../net/read-bounded','../json-members'].includes(s)?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/metadata/client.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
 const {members,object}=await import('../../apps/web/src/json-members.ts');
 const {setField,document,snapshot,page,request,Failure}=await import('../../apps/web/src/metadata/client.ts');
 const id='12345678-1234-4123-8123-123456789abc';

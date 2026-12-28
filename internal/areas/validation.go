@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 const validationPolicy = "area-v1:2d-wgs84:ogc-valid:explicit-closure:ccw-shells:cw-holes:whole-covers:no-buffer:no-repair"
@@ -92,16 +93,10 @@ func validationTx(ctx context.Context, db *pgxpool.Pool) (pgx.Tx, error) {
 		return nil, validationUnavailable(ctx, httpapi.ValidationBegin, started, err)
 	}
 	if _, err = tx.Exec(ctx, `SET LOCAL ROLE maps_spatial; SET LOCAL search_path=pg_catalog; SET LOCAL statement_timeout='750ms'; SET LOCAL lock_timeout='250ms'`); err != nil {
-		rollbackValidation(tx)
+		pgtx.Rollback(tx)
 		return nil, validationUnavailable(ctx, httpapi.ValidationSettings, started, err)
 	}
 	return tx, nil
-}
-
-func rollbackValidation(tx pgx.Tx) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	_ = tx.Rollback(ctx)
 }
 
 // NewCandidateValidator freezes the coverage cell identities and source context
@@ -122,7 +117,7 @@ func NewCandidateValidator(parent context.Context, db *pgxpool.Pool, release, ki
 	if err != nil {
 		return nil, issue(503, "COVERAGE_UNAVAILABLE")
 	}
-	defer rollbackValidation(tx)
+	defer pgtx.Rollback(tx)
 	var found, coverageRelease, sourceID, sourceSHA string
 	err = tx.QueryRow(ctx, `SELECT r.source_kind,r.coverage_release_id::text,s.source_id,s.source_sha256 FROM spatial.postal_releases r JOIN spatial.postal_sources s ON s.release_id=r.id AND s.role='coverage' WHERE r.id=$1 AND r.country_iso='IN'`, release).Scan(&found, &coverageRelease, &sourceID, &sourceSHA)
 	if err != nil || found != kind || !coverageUUID.MatchString(coverageRelease) || sourceID == "" || len(sourceID) > 256 || !coverageSHA.MatchString(sourceSHA) {
@@ -211,7 +206,7 @@ func (v *Validator) Validate(parent context.Context, d Document) (Validation, er
 	if err != nil {
 		return Validation{}, err
 	}
-	defer rollbackValidation(tx)
+	defer pgtx.Rollback(tx)
 	var isValid bool
 	var reason string
 	var location []byte

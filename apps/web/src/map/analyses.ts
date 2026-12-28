@@ -1,5 +1,5 @@
 import type {DirectionSet,RouteRequest} from './directions';
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 export type RouteSelection={set:DirectionSet;alternative:number;request?:RouteRequest};
 export type AnalysisKind='matrix'|'optimise'|'isochrones'|'match'|'elevation';
 export const ANALYSES:AnalysisKind[]=['matrix','optimise','isochrones','match','elevation'];

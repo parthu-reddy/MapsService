@@ -11,6 +11,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -194,7 +195,7 @@ func (c Config) serve(w http.ResponseWriter, r *http.Request) {
 	completed := func(status int) {
 		log.InfoContext(r.Context(), "release_bootstrap_completed", "operation", "release_bootstrap", "stage", "complete", "request_id", id, "duration_seconds", time.Since(started).Seconds(), "status", status)
 	}
-	if matches(r.Header.Get("If-None-Match"), etag) {
+	if httpapi.MatchesETag(r.Header.Get("If-None-Match"), etag) {
 		w.WriteHeader(http.StatusNotModified)
 		completed(http.StatusNotModified)
 		return
@@ -225,16 +226,6 @@ func refuse(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
-}
-
-func matches(raw, etag string) bool {
-	for _, v := range strings.Split(raw, ",") {
-		v = strings.TrimSpace(v)
-		if v == "*" || strings.TrimPrefix(v, "W/") == etag {
-			return true
-		}
-	}
-	return false
 }
 
 // HTTPAssets reads one immutable release.json from the assets service at origin and keeps it once it has been read.

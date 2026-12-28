@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/pgtx"
 	"mapsservice.local/maps/internal/routinganalysis"
 	"mapsservice.local/maps/internal/routingcontrols"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -98,7 +99,7 @@ func (s *analysisService) capabilities(w http.ResponseWriter, r *http.Request) {
 					if e == nil {
 						var valid bool
 						e = tx.QueryRow(ctx, `SELECT public.ST_IsValid(public.ST_GeomFromEWKB($1))`, s.coverage.ewkb).Scan(&valid)
-						rollbackCoverage(tx)
+						pgtx.Rollback(tx)
 						if e == nil && !valid {
 							e = ErrCoverageUnavailable
 						}
@@ -399,7 +400,7 @@ func (s *analysisService) validateContours(ctx context.Context, features []json.
 		var valid, covered bool
 		var vertices int
 		e = tx.QueryRow(ctx, `WITH g AS (SELECT public.ST_SetSRID(public.ST_GeomFromGeoJSON($1::text),4326) v) SELECT coalesce(public.ST_IsValid(v) AND NOT public.ST_IsEmpty(v) AND public.ST_GeometryType(v) IN ('ST_Polygon','ST_MultiPolygon') AND public.ST_SRID(v)=4326,false),public.ST_NPoints(v),public.ST_Covers(public.ST_GeomFromEWKB($2),v) FROM g`, string(feature.Geometry), s.coverage.ewkb).Scan(&valid, &vertices, &covered)
-		rollbackCoverage(tx)
+		pgtx.Rollback(tx)
 		if e != nil {
 			return ErrCoverageUnavailable
 		}

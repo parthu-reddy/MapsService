@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run pinned isolated browser E2E; retain first failures and owned cleanup."""
 from pathlib import Path
-import argparse,datetime,hashlib,json,os,secrets,signal,subprocess,time,urllib.request
+import argparse,datetime,json,os,secrets,signal,subprocess,time,urllib.request,sys
 ROOT=Path(__file__).resolve().parents[2]
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']);ap.add_argument('--grep',help='Selective run: Playwright title regex; never described as a fresh full suite');ap.add_argument('--suite',choices=['all','editor','map'],default='all');a=ap.parse_args()
  rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P02/e2e'/rid;run.mkdir(parents=True);runtime=ROOT/'.tools/e2e'/rid;runtime.mkdir(parents=True);pkg=ROOT/'tests/e2e';commands=[];errors=[];children=[];owned=[];label='mapsservice.e2e.run='+rid;prefix='maps-e2e-'+secrets.token_hex(5)

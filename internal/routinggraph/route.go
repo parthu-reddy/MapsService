@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"math"
 	"net/http"
 	"time"
@@ -262,10 +263,7 @@ func parseRouteLimit(ctx context.Context, raw []byte, requested []Point, vertexL
 	return out, nil
 }
 func nearMetres(p [2]float64, q Point, limit float64) bool {
-	const rad = math.Pi / 180
-	a, b := (p[1]-q.Lat)*rad, (p[0]-q.Lon)*rad
-	h := math.Sin(a/2)*math.Sin(a/2) + math.Cos(p[1]*rad)*math.Cos(q.Lat*rad)*math.Sin(b/2)*math.Sin(b/2)
-	return h >= 0 && h <= 1 && 2*6371008.8*math.Asin(math.Sqrt(h)) <= limit
+	return geodesy.Metres(p, [2]float64{q.Lon, q.Lat}) <= limit
 }
 func routeShape(s string) ([][2]float64, error) { return routeShapeLimit(s, RouteVertexLimit) }
 func routeShapeLimit(s string, vertexLimit int) ([][2]float64, error) {

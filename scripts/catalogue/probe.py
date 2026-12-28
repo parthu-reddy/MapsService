@@ -45,7 +45,7 @@ def main():
                   scope='Unmounted platform catalogue, immutable bundles, current fixed-principal publisher review, atomic release/revert, bounded job/cancellation/generation and rebinding review state. Actual capped native PostGIS, TLS read/preview handler and database/process restart. No rendered publisher UI, session integration, real source/India/admission, road verifier/worker orchestration, public asset deployment or production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal/platform/database','internal/catalogue','internal/access'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
     inputs += [p for folder in ['internal/enginejobs','internal/ingestion','internal/nativeosm','internal/searchindex'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in {'.go','.proto'}]
     inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/catalogue/check-schema.mjs',ROOT/'contracts/schemas/layer-bundle.schema.json',ROOT/'contracts/openapi/catalogue-candidate-v1.json',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json']

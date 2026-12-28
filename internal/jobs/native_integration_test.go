@@ -23,6 +23,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type cliReply struct {
@@ -109,7 +110,7 @@ func TestNativeJobs(t *testing.T) {
 		if r.StatusCode != 200 || string(b) != baseline {
 			t.Fatal("live serving A changed")
 		}
-		t.Logf("live_serving status=200 sha256=%s", ingestion.Digest(b))
+		t.Logf("live_serving status=200 sha256=%s", digest.Hex(b))
 	}
 	workspace := "/state/jobs"
 	if err := Init(workspace, "fixture"); err != nil {
@@ -233,7 +234,7 @@ func TestNativeJobs(t *testing.T) {
 					all = append(all, raw...)
 				}
 			}
-			return ingestion.Digest(all)
+			return digest.Hex(all)
 		}
 		otherID := release()
 		other := startChild(otherID, "parsed")
@@ -286,7 +287,7 @@ func TestNativeJobs(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if ingestion.Digest(body) != m["sha256"] {
+			if digest.Hex(body) != m["sha256"] {
 				t.Fatal("immutable source hash")
 			}
 			return m, body
@@ -643,7 +644,7 @@ func TestNativeJobs(t *testing.T) {
 				t.Fatal(e)
 			}
 			body, e := os.ReadFile(filepath.Join("/fixtures", m.OriginalURI))
-			if e != nil || ingestion.Digest(body) != m.SHA256 {
+			if e != nil || digest.Hex(body) != m.SHA256 {
 				t.Fatal("source changed")
 			}
 			t.Logf("source=%s original_sha256=%s", name, m.SHA256)

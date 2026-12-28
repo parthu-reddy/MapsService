@@ -3,6 +3,7 @@ package releases
 import (
 	"context"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 	"time"
 )
 
@@ -30,7 +31,7 @@ func (s Store) AcquireSnapshot(parent context.Context, hash string, window time.
 	if err != nil {
 		return ReadContext{}, access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	observation.stage(1)
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL synchronous_commit=off`); err != nil {
 		return ReadContext{}, access.ErrUnavailable

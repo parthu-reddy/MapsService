@@ -3,12 +3,9 @@
 package catalogue
 
 import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"math"
 	"regexp"
 	"strings"
@@ -34,8 +31,6 @@ var (
 	keyPattern  = regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`)
 	uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 )
-
-func digest(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
 
 // Text fields are deliberately plain labels. Public URLs and attribution links
 // need a separately reviewed URL policy; raw provider diagnostics never fit here.
@@ -101,85 +96,10 @@ type Bundle struct {
 // typed bundle. Duplicate fields cannot acquire different reviewer semantics.
 func Decode(raw []byte) (Bundle, error) {
 	var b Bundle
-	if len(raw) > MaxBundleBytes || !utf8.Valid(raw) {
-		return b, ErrInput
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var walk func() error
-	walk = func() error {
-		t, e := d.Token()
-		if e != nil {
-			return ErrInput
-		}
-		switch t {
-		case json.Delim('{'):
-			seen := map[string]bool{}
-			for d.More() {
-				k, e := d.Token()
-				s, ok := k.(string)
-				if e != nil || !ok || seen[s] {
-					return ErrInput
-				}
-				seen[s] = true
-				if e = walk(); e != nil {
-					return e
-				}
-			}
-			_, e = d.Token()
-			return e
-		case json.Delim('['):
-			for d.More() {
-				if e := walk(); e != nil {
-					return e
-				}
-			}
-			_, e = d.Token()
-			return e
-		}
-		return nil
-	}
-	// Encoding length bounds allocations; a separate token depth ceiling avoids
-	// adversarial nesting even though the final typed shape is shallow.
-	if depth(raw) > 8 || walk() != nil {
-		return b, ErrInput
-	}
-	if _, e := d.Token(); e != io.EOF {
-		return b, ErrInput
-	}
-	d = json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(&b) != nil || b.Validate() != nil {
+	if strictjson.Decode(raw, &b, strictjson.Rules{Bytes: MaxBundleBytes, Depth: 8}) != nil || b.Validate() != nil {
 		return Bundle{}, ErrInput
 	}
 	return b, nil
-}
-func depth(raw []byte) int {
-	d, max := 0, 0
-	quoted, escaped := false, false
-	for _, c := range raw {
-		if quoted {
-			if escaped {
-				escaped = false
-			} else if c == '\\' {
-				escaped = true
-			} else if c == '"' {
-				quoted = false
-			}
-			continue
-		}
-		if c == '"' {
-			quoted = true
-		} else if c == '{' || c == '[' {
-			d++
-			if d > max {
-				max = d
-			}
-		} else if c == '}' || c == ']' {
-			d--
-		}
-	}
-	return max
 }
 func (b Bundle) Validate() error {
 	if b.Version != 1 || len(b.Sources) < 1 || len(b.Sources) > MaxSources || len(b.Layers) < 1 || len(b.Layers) > MaxLayers {

@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -64,7 +65,7 @@ func encodeBoundSelections(routes []routinggraph.Direction, options routinggraph
 	return raw, nil
 }
 func decodeSelections(raw []byte, hash string, alternative int) (Path, error) {
-	if len(raw) > stagedSetLimit || digest(raw) != hash || alternative < 0 || alternative > 2 {
+	if len(raw) > stagedSetLimit || digest.Hex(raw) != hash || alternative < 0 || alternative > 2 {
 		return Path{}, access.ErrUnavailable
 	}
 	var paths []json.RawMessage
@@ -161,7 +162,7 @@ func (s *Selections) PublishBoundContext(parent context.Context, routes []routin
 		}
 	}
 	stage = "publish"
-	if _, err = tx.Exec(ctx, `INSERT INTO routing.direction_selections(token_sha256,canonical_paths,paths_sha256) VALUES($1,$2,$3)`, digest([]byte(token)), raw, digest(raw)); err != nil {
+	if _, err = tx.Exec(ctx, `INSERT INTO routing.direction_selections(token_sha256,canonical_paths,paths_sha256) VALUES($1,$2,$3)`, digest.Hex([]byte(token)), raw, digest.Hex(raw)); err != nil {
 		return "", access.ErrUnavailable
 	}
 	if err = tx.Commit(ctx); err != nil {
@@ -198,7 +199,7 @@ func (s *Selections) InspectContext(parent context.Context, token string, altern
 	defer cancel()
 	var raw []byte
 	var hash string
-	err = s.shared.db.QueryRow(ctx, `SELECT canonical_paths,paths_sha256 FROM routing.direction_selections WHERE token_sha256=$1 AND expires_at>clock_timestamp()`, digest([]byte(token))).Scan(&raw, &hash)
+	err = s.shared.db.QueryRow(ctx, `SELECT canonical_paths,paths_sha256 FROM routing.direction_selections WHERE token_sha256=$1 AND expires_at>clock_timestamp()`, digest.Hex([]byte(token))).Scan(&raw, &hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Path{}, ErrSelection
 	}

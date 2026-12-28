@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/areas"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Separate from physical PITR: this fixture calls the existing repository while
@@ -120,7 +121,7 @@ func TestNativeFailoverRetryAndVerify(t *testing.T) {
 			if admin.QueryRow(ctx, `SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb)::text FROM `+pgx.Identifier{parts[0], parts[1]}.Sanitize()+` t WHERE `+predicate, pendingID).Scan(&content) != nil {
 				t.Fatal("prior visible state comparison")
 			}
-			hash = digest([]byte(content))
+			hash = digest.Hex([]byte(content))
 		}
 		normalized[name] = hash
 		if hash != want {

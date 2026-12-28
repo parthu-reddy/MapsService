@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Check retained hostile tile/metadata query errors without rerunning browsers."""
 from pathlib import Path
-import argparse,hashlib,json
+import argparse,json,sys
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 QUERIES={'role=admin','highways=primary%27%3BDROP%20TABLE','state=unknown','pois=true'}
-
-def sha(path):
-    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--report',type=Path,action='append',required=True);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args()

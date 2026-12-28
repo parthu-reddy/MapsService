@@ -2,6 +2,7 @@ package ingestion
 
 import (
 	"context"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"testing"
 )
@@ -25,7 +26,7 @@ func TestRegionalNativeBuildConsumerReadOnlyClosure(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if got.Release != streamRelease || got.SourceSHA != Digest(source) || got.Elements != 5 || got.Bytes != int64(len(source)) {
+	if got.Release != streamRelease || got.SourceSHA != digest.Hex(source) || got.Elements != 5 || got.Bytes != int64(len(source)) {
 		t.Fatalf("%+v", got)
 	}
 	if _, e = got.File.Write([]byte("no write")); e == nil {

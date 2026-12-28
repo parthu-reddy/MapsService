@@ -3,7 +3,6 @@ package terrain
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"log/slog"
 	"net/http"
@@ -12,6 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/runtimefile"
 )
@@ -51,7 +51,7 @@ func ConfiguredRuntime(ctx context.Context, path, origin string) (handler http.H
 	if e != nil || u.Scheme != "https" || u.Host == "" || u.Path != "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return nil, close, ErrInput
 	}
-	configHash := digestManifest(raw)
+	configHash := digest.Hex(raw)
 	stage = "source"
 	directory := filepath.Dir(path)
 	root, err := os.OpenRoot(directory)
@@ -83,11 +83,11 @@ func ConfiguredRuntime(ctx context.Context, path, origin string) (handler http.H
 			return ctx.Err()
 		}
 		configRaw, configErr := runtimefile.Read(path, 4096, false)
-		if configErr != nil || digestManifest(configRaw) != configHash {
+		if configErr != nil || digest.Hex(configRaw) != configHash {
 			return ErrUnavailable
 		}
 		raw, err := runtimefile.Read(manifestPath, 65536, false)
-		if err != nil || digestManifest(raw) != config.ManifestSHA || raster.Metadata().Release != "sha256:"+config.ManifestSHA {
+		if err != nil || digest.Hex(raw) != config.ManifestSHA || raster.Metadata().Release != "sha256:"+config.ManifestSHA {
 			return ErrUnavailable
 		}
 		return nil
@@ -95,5 +95,3 @@ func ConfiguredRuntime(ctx context.Context, path, origin string) (handler http.H
 	handler, err = NewHTTP(raster, HTTPConfig{PublicURL: origin + "/terrain/", Bounds: bounds, SampleBounds: &sampleBounds, MinZoom: 12, Check: current})
 	return handler, close, err
 }
-
-func digestManifest(raw []byte) string { sum := sha256.Sum256(raw); return hex.EncodeToString(sum[:]) }

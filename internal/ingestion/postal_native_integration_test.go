@@ -17,6 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func TestNativePostalImport(t *testing.T) {
@@ -91,7 +92,7 @@ func TestNativePostalImport(t *testing.T) {
 			if b, ok := overrides[role]; ok {
 				body = b
 			}
-			sha := Digest(body)
+			sha := digest.Hex(body)
 			uri := "data/originals/sha256/" + sha[:2] + "/" + sha + "/original"
 			_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, uri)), 0700)
 			_ = os.WriteFile(filepath.Join(dir, uri), body, 0400)
@@ -103,7 +104,7 @@ func TestNativePostalImport(t *testing.T) {
 			manifest, _ := json.Marshal(m)
 			_ = os.WriteFile(filepath.Join(dir, role+".json"), manifest, 0400)
 			args = append(args, "--"+role+"-manifest", role+".json")
-			t.Logf("role=%s source_sha256=%s manifest_sha256=%s", role, sha, Digest(manifest))
+			t.Logf("role=%s source_sha256=%s manifest_sha256=%s", role, sha, digest.Hex(manifest))
 		}
 		release := fmt.Sprintf("00000000-0000-4000-8000-%012d", next)
 		next++
@@ -135,7 +136,7 @@ func TestNativePostalImport(t *testing.T) {
 		if e = admin.QueryRow(ctx, baselineQuery).Scan(&actual); e != nil || actual != baseline {
 			t.Fatal("serving rows changed")
 		}
-		t.Logf("release=%s command_result=%s serving_sha256=%s", release, output, Digest([]byte(actual)))
+		t.Logf("release=%s command_result=%s serving_sha256=%s", release, output, digest.Hex([]byte(actual)))
 		return release, r
 	}
 	var accepted string
@@ -237,7 +238,7 @@ func TestNativePostalImport(t *testing.T) {
 			if e != nil || got != c.want {
 				t.Fatalf("whole coverage got=%v err=%v", got, e)
 			}
-			t.Logf("geometry_sha256=%s expected=%v actual=%v", Digest([]byte(c.geometry)), c.want, got)
+			t.Logf("geometry_sha256=%s expected=%v actual=%v", digest.Hex([]byte(c.geometry)), c.want, got)
 		}
 	})
 	t.Run("P04T016CoveragePointSemanticsAndPurpose", func(t *testing.T) {
@@ -325,11 +326,11 @@ func TestNativePostalImport(t *testing.T) {
 				t.Fatal(e)
 			}
 			var match bool
-			err = admin.QueryRow(ctx, `SELECT manifest=$3::jsonb AND manifest_sha256=$4 FROM ingest.postal_sources WHERE release_id=$1 AND role=$2`, release, role, string(raw), Digest(raw)).Scan(&match)
+			err = admin.QueryRow(ctx, `SELECT manifest=$3::jsonb AND manifest_sha256=$4 FROM ingest.postal_sources WHERE release_id=$1 AND role=$2`, release, role, string(raw), digest.Hex(raw)).Scan(&match)
 			if err != nil || !match {
 				t.Fatal("full P01 provenance lost")
 			}
-			t.Logf("role=%s actual_P01_manifest_sha256=%s", role, Digest(raw))
+			t.Logf("role=%s actual_P01_manifest_sha256=%s", role, digest.Hex(raw))
 		}
 	})
 
@@ -352,7 +353,7 @@ func TestNativePostalImport(t *testing.T) {
 		if final != baseline {
 			t.Fatal("serving sentinel changed")
 		}
-		t.Logf("six actual permission denials; serving_sha256=%s; zero admitted candidates", Digest([]byte(final)))
+		t.Logf("six actual permission denials; serving_sha256=%s; zero admitted candidates", digest.Hex([]byte(final)))
 	})
 	if candidateRaw, readErr := os.ReadFile("/fixtures/source-candidate.json"); readErr == nil {
 		t.Run("SelectedActualSourceCandidate", func(t *testing.T) {

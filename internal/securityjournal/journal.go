@@ -38,6 +38,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 var (
@@ -95,8 +96,6 @@ func mac(key, body []byte) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-func digest(raw []byte) string { s := sha256.Sum256(raw); return hex.EncodeToString(s[:]) }
-
 // ReadKey loads the 32-byte HMAC key from a private regular file.
 func ReadKey(path string) ([]byte, error) {
 	info, err := os.Stat(path)
@@ -133,7 +132,7 @@ func (c *chain) append(line Line) error {
 	if c.file.Sync() != nil {
 		return ErrUnavailable
 	}
-	c.at, c.previous = Position{line.Sequence, line.MAC}, digest(body)
+	c.at, c.previous = Position{line.Sequence, line.MAC}, digest.Hex(body)
 	return nil
 }
 
@@ -254,7 +253,7 @@ func verify(raw, key []byte, instance string) ([]Line, error) {
 			first != (line.Kind == "genesis") || !line.wellFormed() {
 			return nil, ErrIntegrity
 		}
-		previous = digest(body)
+		previous = digest.Hex(body)
 		lines = append(lines, line)
 	}
 	if scanner.Err() != nil {
@@ -313,7 +312,7 @@ func (b *book) survey() (History, error) {
 		if found[name], err = verify(raw, b.key, name); err != nil {
 			return History{}, err
 		}
-		h.Files[name] = digest(raw)
+		h.Files[name] = digest.Hex(raw)
 		if len(found[name]) > 0 {
 			h.Entries = append(h.Entries, found[name][1:]...)
 		}

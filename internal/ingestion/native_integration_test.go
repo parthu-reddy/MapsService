@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -111,7 +112,7 @@ func TestNativeIngestion(t *testing.T) {
 		if err := admin.QueryRow(ctx, query).Scan(&actual); err != nil || actual != baseline {
 			t.Fatal("serving data changed")
 		}
-		t.Logf("release=%s format=%s compression=%s source_sha256=%s bytes=%d stages=%v outcome=%s serving_sha256=%s", release, format, compression, manifest.SHA256, len(payload), reply.Observation.Stages, reply.Status, Digest([]byte(actual)))
+		t.Logf("release=%s format=%s compression=%s source_sha256=%s bytes=%d stages=%v outcome=%s serving_sha256=%s", release, format, compression, manifest.SHA256, len(payload), reply.Observation.Stages, reply.Status, digest.Hex([]byte(actual)))
 		return release
 	}
 	t.Run("P04T001HashBeforeParser", func(t *testing.T) {

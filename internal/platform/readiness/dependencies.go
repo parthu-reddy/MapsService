@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/platform/database"
 )
 
 // Database uses authenticated queries, not open-port or pg_isready success.
@@ -24,15 +25,8 @@ func Database(dsn string, allowInsecure bool) (func(context.Context) error, func
 	if err != nil || dsn == "" {
 		return nil, nil, ErrUnavailable
 	}
-	if !allowInsecure {
-		if config.ConnConfig.TLSConfig == nil || config.ConnConfig.TLSConfig.InsecureSkipVerify || config.ConnConfig.TLSConfig.ServerName == "" {
-			return nil, nil, ErrUnavailable
-		}
-		for _, fallback := range config.ConnConfig.Fallbacks {
-			if fallback.TLSConfig == nil || fallback.TLSConfig.InsecureSkipVerify || fallback.TLSConfig.ServerName == "" {
-				return nil, nil, ErrUnavailable
-			}
-		}
+	if !allowInsecure && !database.VerifiedTLS(config.ConnConfig) {
+		return nil, nil, ErrUnavailable
 	}
 	config.MaxConns, config.MinConns = 2, 0
 	config.ConnConfig.ConnectTimeout = time.Second

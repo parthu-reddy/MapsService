@@ -17,6 +17,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const PBFProjectionVersion = "osm-public-disk-v1"
@@ -84,7 +85,7 @@ func verifyProjectionInput(ctx context.Context, root *os.Root) (preparedProjecti
 	if e != nil {
 		return p, b, "", 0, e
 	}
-	if p.BudgetSHA != Digest(budget) || p.Artifacts["budget.json"] != p.BudgetSHA || p.Artifacts["source-manifest.json"] != p.ManifestSHA || p.Elements > b.Elements || p.References > b.References {
+	if p.BudgetSHA != digest.Hex(budget) || p.Artifacts["budget.json"] != p.BudgetSHA || p.Artifacts["source-manifest.json"] != p.ManifestSHA || p.Elements > b.Elements || p.References > b.References {
 		return p, b, "", 0, issue(409, "PREPARATION_MISMATCH", "input")
 	}
 	disk := int64(streamReserve)
@@ -116,7 +117,7 @@ func verifyProjectionInput(ctx context.Context, root *os.Root) (preparedProjecti
 	if sizes["node.ids"]+sizes["way.ids"]+sizes["relation.ids"] != p.Elements*8 || sizes["references.bin"] != p.References*9 || disk > b.DiskBytes {
 		return p, b, "", 0, issue(409, "PREPARATION_MISMATCH", "counts")
 	}
-	return p, b, Digest(raw), disk, nil
+	return p, b, digest.Hex(raw), disk, nil
 }
 
 // projectionBlock reuses the owning decoder with the same regional wire/block
@@ -178,7 +179,7 @@ func projectionCheckpoint(root *os.Root, s *projectionState, spools map[string]*
 	env, _ := json.Marshal(struct {
 		State json.RawMessage `json:"state"`
 		SHA   string          `json:"sha256"`
-	}{raw, Digest(raw)})
+	}{raw, digest.Hex(raw)})
 	return streamAtomic(root, "checkpoint.json", env)
 }
 
@@ -228,7 +229,7 @@ func ProjectPBFStream(ctx context.Context, prepared, output *os.Root, config []b
 	if e != nil || (relative != ".." && !strings.HasPrefix(relative, ".."+string(os.PathSeparator))) {
 		return nil, issue(409, "ARTIFACT_CONFLICT", "output_root")
 	}
-	key := Digest([]byte(PBFProjectionVersion + ":" + release + ":" + pin + ":" + Digest(config)))
+	key := digest.Hex([]byte(PBFProjectionVersion + ":" + release + ":" + pin + ":" + digest.Hex(config)))
 	if !resume {
 		if e = output.Mkdir(release, 0700); e != nil {
 			return nil, issue(409, "ARTIFACT_CONFLICT", "bundle")
@@ -296,7 +297,7 @@ func ProjectPBFStream(ctx context.Context, prepared, output *os.Root, config []b
 			State json.RawMessage `json:"state"`
 			SHA   string          `json:"sha256"`
 		}
-		if strict(raw) != nil || json.Unmarshal(raw, &env) != nil || Digest(env.State) != env.SHA || json.Unmarshal(env.State, &s) != nil || s.Key != key || len(s.Files) != 2 || (s.Phase != "coordinates" && s.Phase != "features") || s.Offset < 0 || s.Offset > int64Size(prepared, "source.osm.pbf") || s.Phase == "features" && s.Nodes*8 != int64Size(prepared, "node.ids") || s.Expanded < 0 || s.Expanded > b.ExpandedBytes || s.Blocks < 0 || s.Nodes < 0 || s.Nodes > p.Elements || s.Features < 0 || s.Features > p.Elements {
+		if strict(raw) != nil || json.Unmarshal(raw, &env) != nil || digest.Hex(env.State) != env.SHA || json.Unmarshal(env.State, &s) != nil || s.Key != key || len(s.Files) != 2 || (s.Phase != "coordinates" && s.Phase != "features") || s.Offset < 0 || s.Offset > int64Size(prepared, "source.osm.pbf") || s.Phase == "features" && s.Nodes*8 != int64Size(prepared, "node.ids") || s.Expanded < 0 || s.Expanded > b.ExpandedBytes || s.Blocks < 0 || s.Nodes < 0 || s.Nodes > p.Elements || s.Features < 0 || s.Features > p.Elements {
 			return nil, issue(409, "CHECKPOINT_MISMATCH", "checkpoint")
 		}
 		raw, e = projectionRead(root, "config.json")
@@ -528,7 +529,7 @@ func ProjectPBFStream(ctx context.Context, prepared, output *os.Root, config []b
 	if pin != after {
 		return nil, issue(409, "PREPARATION_MISMATCH", "input")
 	}
-	final, _ := json.Marshal(map[string]any{"schema_version": 1, "projection_version": PBFProjectionVersion, "release_id": release, "prepared_manifest_sha256": pin, "source_manifest_sha256": p.ManifestSHA, "source_sha256": p.Artifacts["source.osm.pbf"], "config_sha256": Digest(config), "budget_sha256": p.BudgetSHA, "nodes": s.Nodes, "features": s.Features, "feature_order": "entity_type_then_numeric_id", "production_admitted": false, "database_staged": false, "geometry_policy": OSMTransformVersion, "artifacts": s.Files})
+	final, _ := json.Marshal(map[string]any{"schema_version": 1, "projection_version": PBFProjectionVersion, "release_id": release, "prepared_manifest_sha256": pin, "source_manifest_sha256": p.ManifestSHA, "source_sha256": p.Artifacts["source.osm.pbf"], "config_sha256": digest.Hex(config), "budget_sha256": p.BudgetSHA, "nodes": s.Nodes, "features": s.Features, "feature_order": "entity_type_then_numeric_id", "production_admitted": false, "database_staged": false, "geometry_policy": OSMTransformVersion, "artifacts": s.Files})
 	if notify != nil {
 		notify("publish", s.Blocks)
 	}

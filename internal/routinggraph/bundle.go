@@ -2,7 +2,6 @@
 package routinggraph
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,6 +14,8 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 const Version = "routing-graph-v1"
@@ -72,57 +73,11 @@ func decode(raw []byte, value any) error {
 	return decodeLimit(raw, value, MetadataLimit)
 }
 
-func decodeLimit(raw []byte, value any, limit int) error {
-	if len(raw) > limit {
+func decodeLimit(raw []byte, target any, limit int) error {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: limit, Depth: 32}) != nil {
 		return ErrInvalid
 	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(value) != nil || d.Decode(new(any)) != io.EOF {
-		return ErrInvalid
-	}
-	// Reject duplicate keys too; ordinary encoding/json otherwise keeps the last.
-	d = json.NewDecoder(bytes.NewReader(raw))
-	var scan func(int) error
-	scan = func(depth int) error {
-		if depth > 32 {
-			return ErrInvalid
-		}
-		t, e := d.Token()
-		if e != nil {
-			return e
-		}
-		if t == json.Delim('{') {
-			keys := map[string]bool{}
-			for d.More() {
-				k, e := d.Token()
-				if e != nil {
-					return e
-				}
-				s, ok := k.(string)
-				if !ok || keys[s] {
-					return ErrInvalid
-				}
-				keys[s] = true
-				if e = scan(depth + 1); e != nil {
-					return e
-				}
-			}
-			_, e = d.Token()
-			return e
-		}
-		if t == json.Delim('[') {
-			for d.More() {
-				if e = scan(depth + 1); e != nil {
-					return e
-				}
-			}
-			_, e = d.Token()
-			return e
-		}
-		return nil
-	}
-	return scan(0)
+	return nil
 }
 
 func profile(raw []byte) (Profile, error) {
@@ -277,7 +232,7 @@ func inventory(ctx context.Context, root *os.Root) (map[string]string, int64, er
 			return e
 		}
 		total += int64(len(raw))
-		files[name] = ingestion.Digest(raw)
+		files[name] = digest.Hex(raw)
 		if tilePattern.MatchString(name) {
 			if len(raw) == 0 {
 				return ErrInvalid
@@ -300,7 +255,7 @@ func inventory(ctx context.Context, root *os.Root) (map[string]string, int64, er
 func identity(m Manifest) string {
 	m.Release = ""
 	raw, _ := json.Marshal(m)
-	return "sha256:" + ingestion.Digest(raw)
+	return "sha256:" + digest.Hex(raw)
 }
 
 func inspect(ctx context.Context, root *os.Root) (Manifest, error) {

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"math"
 	"os"
 	"strconv"
@@ -82,7 +83,7 @@ func AdaptPostalSource(ctx context.Context, directory io.Reader, sample []byte) 
 			Geometry   json.RawMessage `json:"geometry"`
 		}{"Feature", props, f.Geometry})
 		features = append(features, mapped)
-		out.Features = append(out.Features, PostalFeature{n + 1, id, Digest(raw)})
+		out.Features = append(out.Features, PostalFeature{n + 1, id, digest.Hex(raw)})
 		pins[pin] = true
 	}
 	out.Boundaries, _ = json.Marshal(map[string]any{"type": "FeatureCollection", "features": features})

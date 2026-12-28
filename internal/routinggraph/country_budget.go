@@ -2,6 +2,7 @@ package routinggraph
 
 import (
 	"context"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"math"
 	"time"
 )
@@ -42,14 +43,9 @@ func (l Lease) directionsTimeout(points []Point) time.Duration {
 // straightMetres is the length of the straight line through the stops.
 func straightMetres(points []Point) (metres float64) {
 	for i := 1; i < len(points); i++ {
-		metres += segmentMetres([2]float64{points[i-1].Lon, points[i-1].Lat}, [2]float64{points[i].Lon, points[i].Lat})
+		metres += geodesy.Metres([2]float64{points[i-1].Lon, points[i-1].Lat}, [2]float64{points[i].Lon, points[i].Lat})
 	}
 	return metres
-}
-func segmentMetres(a, b [2]float64) float64 {
-	const r = math.Pi / 180
-	v := math.Pow(math.Sin((b[1]-a[1])*r/2), 2) + math.Cos(a[1]*r)*math.Cos(b[1]*r)*math.Pow(math.Sin((b[0]-a[0])*r/2), 2)
-	return 12742008.8 * math.Asin(math.Sqrt(min(1, v)))
 }
 
 // Native trace limits are independent of route length. Check continuous chunks
@@ -93,7 +89,7 @@ func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt Profile
 		return nil
 	}
 	for i := 1; i < len(points); i++ {
-		metres += segmentMetres(points[i-1], points[i])
+		metres += geodesy.Metres(points[i-1], points[i])
 		if metres >= 100000 || i-start >= 2000 {
 			if e := appendChunk(i); e != nil {
 				return nil, e
@@ -113,5 +109,5 @@ func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt Profile
 // Splitting a pinned polyline can round its interpolated endpoint once more in
 // Valhalla. Permit one 1e-6 degree quantum only at chunk ends, never interiors.
 func sameBoundaryQuantum(a, b [2]float64) bool {
-	return math.Abs(a[0]-b[0]) <= 1.00001e-6 && math.Abs(a[1]-b[1]) <= 1.00001e-6 && segmentMetres(a, b) <= .16
+	return math.Abs(a[0]-b[0]) <= 1.00001e-6 && math.Abs(a[1]-b[1]) <= 1.00001e-6 && geodesy.Metres(a, b) <= .16
 }

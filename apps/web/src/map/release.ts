@@ -1,3 +1,4 @@
+import {boundedBytes} from '../net/read-bounded';
 import {sendOnline} from '../online';
 import {anySignal} from '../signals';
 /** Public release pinning only. A renderer must be recreated on explicit reload.
@@ -141,10 +142,6 @@ export class ReleaseClient {
 
 
 export async function publicJSON(response:Response, limit=65536):Promise<any>{
- const reader=response.body?.getReader();if(!reader)throw new ReleaseError('INVALID_RELEASE_CONTEXT');
- const chunks:Uint8Array[]=[];let size=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw new ReleaseError('INVALID_RELEASE_CONTEXT');chunks.push(value);}}
- finally{await reader.cancel();reader.releaseLock();}
- const bytes=new Uint8Array(size);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length;}
+ const bytes=await boundedBytes(response,limit,()=>new ReleaseError('INVALID_RELEASE_CONTEXT'));
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new ReleaseError('INVALID_RELEASE_CONTEXT');}
 }

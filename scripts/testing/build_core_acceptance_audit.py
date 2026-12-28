@@ -4,8 +4,9 @@ from pathlib import Path
 from collections import Counter,defaultdict
 import argparse,datetime as dt,hashlib,json,re,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def read(path):return json.loads(path.read_text())
 def tokens(text):
  text=re.sub(r'([a-z])([A-Z])',r'\1 \2',text).lower()

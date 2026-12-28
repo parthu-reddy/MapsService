@@ -16,6 +16,7 @@ import (
 
 	"mapsservice.local/maps/internal/countrysearch"
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"mapsservice.local/maps/internal/postal"
 )
 
@@ -373,12 +374,7 @@ func (s *scored) label(languages []string) (string, error) {
 	return string(found), nil
 }
 
-func distanceKM(a, b [2]float64) float64 {
-	const radians, radius = math.Pi / 180, 6371.0
-	sinLat, sinLon := math.Sin((b[1]-a[1])*radians/2), math.Sin((b[0]-a[0])*radians/2)
-	h := sinLat*sinLat + math.Cos(a[1]*radians)*math.Cos(b[1]*radians)*sinLon*sinLon
-	return 2 * radius * math.Asin(math.Sqrt(min(h, 1)))
-}
+func distanceKM(a, b [2]float64) float64 { return geodesy.Metres(a, b) / 1000 }
 
 // matches scores every row a prefix finds, or the best of them where a table answers.
 func (v view) matches(ctx context.Context, prefix []byte, bias *[2]float64) ([]scored, error) {

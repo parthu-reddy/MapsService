@@ -13,6 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // GeneratedCacheMarker identifies an explicitly disposable payload cache. This
@@ -73,7 +75,7 @@ func (s Store) CollectGenerated(parent context.Context, root *os.Root, policy GC
 	if e != nil {
 		return result, access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	// Registry insertion/admission changes cannot race the complete reference
 	// snapshot and file effects. Publication of an existing descriptor remains
 	// safe because every registered payload is protected, regardless of state.
@@ -112,7 +114,7 @@ func (s Store) CollectGenerated(parent context.Context, root *os.Root, policy GC
 			return result, ErrQuota
 		}
 		a, decodeErr := DecodeArtifact(raw)
-		if decodeErr != nil || digest(raw) != hash || a.PayloadSHA256 != payload {
+		if decodeErr != nil || digest.Hex(raw) != hash || a.PayloadSHA256 != payload {
 			rows.Close()
 			cause = "reference_integrity"
 			return result, ErrCompatibility
@@ -170,7 +172,7 @@ func (s Store) CollectGenerated(parent context.Context, root *os.Root, policy GC
 		opened, statErr := f.Stat()
 		raw, readErr := io.ReadAll(io.LimitReader(f, MaxPayloadBytes+1))
 		f.Close()
-		if statErr != nil || !os.SameFile(info, opened) || readErr != nil || int64(len(raw)) != info.Size() || digest(raw) != hash {
+		if statErr != nil || !os.SameFile(info, opened) || readErr != nil || int64(len(raw)) != info.Size() || digest.Hex(raw) != hash {
 			cause = "payload_integrity"
 			return result, ErrCompatibility
 		}

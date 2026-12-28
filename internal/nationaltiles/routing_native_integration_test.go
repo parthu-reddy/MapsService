@@ -5,6 +5,7 @@ package nationaltiles
 import (
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -30,7 +31,7 @@ func TestNativeRoutingRecipeAndSharedOwnedCleanup(t *testing.T) {
 			if e := os.WriteFile(source, osm, 0600); e != nil {
 				t.Fatal(e)
 			}
-			p.SourceSHA, p.SourceBytes = sum(osm), int64(len(osm))
+			p.SourceSHA, p.SourceBytes = digest.Hex(osm), int64(len(osm))
 			p.MemoryBytes, p.DiskBytes, p.TimeoutSeconds = 1<<30, 1<<30, 90
 			p.CPUs = 1
 			p.IsolateStages = variant == "split_success"
@@ -40,14 +41,14 @@ func TestNativeRoutingRecipeAndSharedOwnedCleanup(t *testing.T) {
 			m["concurrency"] = 1
 			m["id_table_size"] = 1000000
 			raw = document(recipe)
-			p.RecipeSHA = sum(raw)
+			p.RecipeSHA = digest.Hex(raw)
 			profile := filepath.Join(base, "routing-"+variant+".json")
 			os.WriteFile(profile, raw, 0600)
 			if variant == "quota" {
 				p.MaxFiles = 1
 			}
 			c := Config{Source: source, Profile: profile, Output: filepath.Join(base, "routing-"+variant), Policy: document(p)}
-			c.PolicySHA = sum(c.Policy)
+			c.PolicySHA = digest.Hex(c.Policy)
 			a := approval(p.limits(), c.PolicySHA, time.Now().UTC())
 			a.SourceUse = "inactive_local_routing_development"
 			c.Approval = document(a)
@@ -88,7 +89,7 @@ func TestNativeRoutingRecipeAndSharedOwnedCleanup(t *testing.T) {
 				}
 				for _, f := range result.Files {
 					b, e := os.ReadFile(filepath.Join(c.Output, f.Path))
-					if e != nil || sum(b) != f.SHA || int64(len(b)) != f.Bytes {
+					if e != nil || digest.Hex(b) != f.SHA || int64(len(b)) != f.Bytes {
 						t.Fatal("actual native graph bytes changed")
 					}
 				}

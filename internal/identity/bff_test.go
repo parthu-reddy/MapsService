@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/go-jose/go-jose/v4"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 type fixture struct {
@@ -207,7 +208,7 @@ func TestSessionExpiryLogoutAndPolicyFailure(t *testing.T) {
 	f := newFixture(t)
 	b := f.b
 	id := random()
-	b.sessions[digest(id)] = session{subject: "viewer", kid: "old", csrf: "csrf-proof", created: f.now, expires: f.now.Add(SessionTTL), lastRead: f.now}
+	b.sessions[digest.Hex(id)] = session{subject: "viewer", kid: "old", csrf: "csrf-proof", created: f.now, expires: f.now.Add(SessionTTL), lastRead: f.now}
 	cookies := []*http.Cookie{{Name: sessionCookie, Value: id}}
 	w := perform(b, "GET", "/api/v1/auth/session", cookies, nil)
 	if !strings.Contains(w.Body.String(), `"authenticated":true`) {
@@ -227,7 +228,7 @@ func TestSessionExpiryLogoutAndPolicyFailure(t *testing.T) {
 		t.Fatal("logout replay")
 	}
 	for _, delta := range []time.Duration{IdleTTL - 1, IdleTTL, SessionTTL} {
-		b.sessions[digest(id)] = session{subject: "viewer", kid: "old", created: f.now, expires: f.now.Add(SessionTTL), lastRead: f.now}
+		b.sessions[digest.Hex(id)] = session{subject: "viewer", kid: "old", created: f.now, expires: f.now.Add(SessionTTL), lastRead: f.now}
 		start := f.now
 		f.now = f.now.Add(delta)
 		_, ok, _ := b.current(httptest.NewRequest("GET", "https://maps.invalid", nil))

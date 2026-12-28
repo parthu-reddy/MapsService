@@ -3,6 +3,7 @@ package postalgeometry
 import (
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,7 +23,7 @@ func fixture(t *testing.T, body string) (string, string) {
 	if e = os.WriteFile(path, []byte(body), 0600); e != nil {
 		t.Fatal(e)
 	}
-	return path, sum([]byte(body))
+	return path, digest.Hex([]byte(body))
 }
 func collection(body string) string {
 	return `{"type":"FeatureCollection","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[ ` + body + ` ]}`
@@ -32,7 +33,7 @@ func seal(t *testing.T, path string, m Manifest) Config {
 	raw, _ := json.Marshal(m)
 	index := filepath.Join(filepath.Dir(path), "index.json")
 	os.WriteFile(index, raw, 0600)
-	return Config{Source: path, Index: index, IndexSHA: sum(raw)}
+	return Config{Source: path, Index: index, IndexSHA: digest.Hex(raw)}
 }
 func TestOriginalRangesPrecisionHolesPartsAndIndependentByteReads(t *testing.T) {
 	ctx := context.Background()
@@ -48,7 +49,7 @@ func TestOriginalRangesPrecisionHolesPartsAndIndependentByteReads(t *testing.T) 
 		if row.Code == "999999" {
 			expected = second
 		}
-		if string(raw) != expected || sum(raw) != row.SHA {
+		if string(raw) != expected || digest.Hex(raw) != row.SHA {
 			t.Fatal("byte range changed source", row)
 		}
 	}

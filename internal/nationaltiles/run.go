@@ -10,6 +10,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"mapsservice.local/maps/internal/platform/digest"
 	"math"
 	"os"
 	"os/exec"
@@ -68,8 +69,6 @@ func SafeCode(err error) string {
 	}
 	return "DEPENDENCY_UNAVAILABLE"
 }
-
-func sum(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 
 func openFile(path string, directory bool) (*os.File, error) {
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
@@ -338,7 +337,7 @@ func within(ctx context.Context, root *os.Root, dir *os.File, p Policy) error {
 // attempt. Retry uses a new path; interrupted native stages are not resumed.
 func Run(parent context.Context, c Config) (result *Result, err error) {
 	p, err := DecodePolicy(c.Policy)
-	if err != nil || c.PolicySHA != sum(c.Policy) {
+	if err != nil || c.PolicySHA != digest.Hex(c.Policy) {
 		return nil, ErrPolicy
 	}
 	if _, err := DecodeApproval(c.Approval, c.PolicySHA, p, time.Now().UTC()); err != nil {
@@ -474,7 +473,7 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 			_ = write("failure.json", map[string]any{"run_id": id, "code": SafeCode(err), "elapsed_seconds": time.Since(started).Seconds(), "source_sha256": p.SourceSHA, "policy_sha256": c.PolicySHA, "activated": false})
 		}
 	}()
-	if err := write("pins.json", map[string]any{"run_id": id, "source_sha256": p.SourceSHA, "water_sha256": p.WaterSHA, "profile_sha256": p.ProfileSHA, "policy_sha256": c.PolicySHA, "approval_sha256": sum(c.Approval), "engine_image": p.Image}); err != nil {
+	if err := write("pins.json", map[string]any{"run_id": id, "source_sha256": p.SourceSHA, "water_sha256": p.WaterSHA, "profile_sha256": p.ProfileSHA, "policy_sha256": c.PolicySHA, "approval_sha256": digest.Hex(c.Approval), "engine_image": p.Image}); err != nil {
 		return nil, err
 	}
 	logfile, err := root.OpenFile("native.log", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
@@ -616,10 +615,10 @@ func sealBasemap(ctx context.Context, root *os.Root, p Policy, c Config, id stri
 	if p.SplitEncode {
 		cache, e := root.ReadFile("prepare-cache.sha256")
 		verified, ve := root.ReadFile("encode-cache-verified.txt")
-		if e != nil || ve != nil || len(cache) < 1 || len(cache) > 1000000 || string(verified) != sum(cache) {
+		if e != nil || ve != nil || len(cache) < 1 || len(cache) > 1000000 || string(verified) != digest.Hex(cache) {
 			return nil, fault("PREPARED_CACHE_IDENTITY_INVALID")
 		}
-		result.CacheSHA = sum(cache)
+		result.CacheSHA = digest.Hex(cache)
 	}
 	return result, nil
 }

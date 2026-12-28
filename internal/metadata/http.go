@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -261,7 +262,7 @@ func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects st
 	})
 }
 func snapshotWire(id string, s Snapshot, private bool) map[string]any {
-	out := map[string]any{"id": id, "revision": s.Revision, "etag": ETag(id, s.Revision), "lifecycle": s.Lifecycle, "document_json": string(s.Document.JSON()), "document_sha256": hash(s.Document.JSON())}
+	out := map[string]any{"id": id, "revision": s.Revision, "etag": ETag(id, s.Revision), "lifecycle": s.Lifecycle, "document_json": string(s.Document.JSON()), "document_sha256": digest.Hex(s.Document.JSON())}
 	if s.Template != nil {
 		out["template_json"] = string(s.Template.JSON())
 	}

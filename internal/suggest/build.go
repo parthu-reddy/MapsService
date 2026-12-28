@@ -28,8 +28,8 @@ import (
 )
 
 var (
-	digest  = regexp.MustCompile(`^[a-f0-9]{64}$`)
-	nameTag = regexp.MustCompile(`^name:([a-z]{2,3}(?:-[A-Za-z0-9]+)*)$`)
+	digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
+	nameTag       = regexp.MustCompile(`^name:([a-z]{2,3}(?:-[A-Za-z0-9]+)*)$`)
 )
 
 // pending is a row before duplicates are collapsed; its variable parts live in
@@ -584,7 +584,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 	if ctx.Err() != nil {
 		return Manifest{}, ctx.Err()
 	}
-	if info, e := os.Stat(out); e != nil || !info.IsDir() || !digest.MatchString(id.Source) || id.Overture != "" && !digest.MatchString(id.Overture) || rows == nil {
+	if info, e := os.Stat(out); e != nil || !info.IsDir() || !digestPattern.MatchString(id.Source) || id.Overture != "" && !digestPattern.MatchString(id.Overture) || rows == nil {
 		return Manifest{}, ErrInvalid
 	}
 	limit := o.ScanLimit

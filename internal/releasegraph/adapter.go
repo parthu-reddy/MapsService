@@ -6,8 +6,6 @@ package releasegraph
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"math"
 	"net/http"
@@ -16,6 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -59,11 +58,6 @@ type Adapter struct {
 	hash     string
 	closed   atomic.Bool
 	ordinary *operationGate
-}
-
-func digest(raw []byte) string {
-	sum := sha256.Sum256(raw)
-	return hex.EncodeToString(sum[:])
 }
 
 func canonical(v any) []byte {
@@ -168,13 +162,13 @@ func (a *Adapter) checkWithID(ctx context.Context, id string) error {
 		return fail("native_identity", "native_context_mismatch")
 	}
 	request := httptest.NewRequest(http.MethodGet, "http://release.invalid/api/v1/routes/capabilities", nil).WithContext(ctx)
-	response := &buffer{header: make(http.Header), limit: 64 << 10}
+	response := &releasepool.Buffer{Limit: 64 << 10}
 	a.handler.ServeHTTP(response, request)
-	if response.status != http.StatusOK || response.overflow {
+	if response.Status != http.StatusOK || response.Overflow {
 		return fail("capabilities", "capabilities_unavailable")
 	}
 	var got capabilities
-	if json.Unmarshal(response.body.Bytes(), &got) != nil || got.Scope != "inactive_synthetic_validated_profiles" ||
+	if json.Unmarshal(response.Body.Bytes(), &got) != nil || got.Scope != "inactive_synthetic_validated_profiles" ||
 		got.GraphRelease != a.context.GraphRelease ||
 		got.CoverageSnapshot != a.context.CoverageSnapshot || got.ProfileGate != a.context.ProfileGate ||
 		got.ProductionAdmitted || got.AccessPolicy != "source_guarded_private_denial_destination_endpoints_only" ||
@@ -236,8 +230,8 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		canonicalDescriptor := canonical(descriptor)
 		ref := manifest.Components[kind]
 		if descriptor.Kind != kind || descriptor.Release != ref.Release ||
-			digest(c.Descriptors[kind]) != ref.SHA256 || !bytes.Equal(canonicalDescriptor, c.Descriptors[kind]) ||
-			descriptor.PayloadSHA256 != digest(payload) {
+			digest.Hex(c.Descriptors[kind]) != ref.SHA256 || !bytes.Equal(canonicalDescriptor, c.Descriptors[kind]) ||
+			descriptor.PayloadSHA256 != digest.Hex(payload) {
 			return nil, releasepool.ErrContext
 		}
 		for dependency, want := range descriptor.Requires {
@@ -249,7 +243,7 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 	}
 	// One bounded waiter may span brief scheduler jitter; native execution
 	// remains single-operation and parent/endpoint deadlines are unchanged.
-	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest(raw), ordinary: newOperationGate(500*time.Millisecond, 5)}
+	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest.Hex(raw), ordinary: newOperationGate(500*time.Millisecond, 5)}
 	if err := a.check(ctx); err != nil {
 		return nil, err
 	}
@@ -322,13 +316,13 @@ func (a *Adapter) Backend() releasepool.Backend {
 		}
 		// Let the owner validate once. Retain every byte until successful data
 		// passes the full live proof; an outage must not mask grammar errors.
-		out := &buffer{header: make(http.Header), limit: releasepool.MaxResponseBytes}
+		out := &releasepool.Buffer{Limit: releasepool.MaxResponseBytes}
 		handler.ServeHTTP(out, req)
-		if out.overflow || out.status >= 300 && out.status < 400 {
+		if out.Overflow || out.Status >= 300 && out.Status < 400 {
 			unavailable("projection", "response_rejected")
 			return
 		}
-		if out.status == 0 || out.status >= 200 && out.status < 300 {
+		if out.Status == 0 || out.Status >= 200 && out.Status < 300 {
 			if analysis && a.checkAnalysis(r.Context()) != nil {
 				unavailable("analysis_capabilities", "analysis_context_unavailable")
 				return
@@ -349,16 +343,16 @@ func (a *Adapter) Backend() releasepool.Backend {
 			return
 		}
 		for _, name := range []string{"Content-Type", "Allow"} {
-			if value := out.header.Get(name); value != "" {
+			if value := out.Header().Get(name); value != "" {
 				w.Header().Set(name, value)
 			}
 		}
-		status := out.status
+		status := out.Status
 		if status == 0 {
 			status = http.StatusOK
 		}
 		w.WriteHeader(status)
-		_, _ = w.Write(out.body.Bytes())
+		_, _ = w.Write(out.Body.Bytes())
 	}), Close: func() { a.closed.Store(true) }}
 }
 
@@ -366,26 +360,3 @@ func (a *Adapter) Release() string { return a.hash }
 
 // The owner and the outer coordinator have their own budgets; this buffer also
 // bounds direct adapter calls and refuses all bytes after an oversized write.
-type buffer struct {
-	header        http.Header
-	body          bytes.Buffer
-	status, limit int
-	overflow      bool
-}
-
-func (b *buffer) Header() http.Header { return b.header }
-func (b *buffer) WriteHeader(status int) {
-	if b.status == 0 && status >= 200 {
-		b.status = status
-	}
-}
-func (b *buffer) Write(raw []byte) (int, error) {
-	if b.overflow || len(raw) > b.limit-b.body.Len() {
-		b.overflow = true
-		return 0, releasepool.ErrUnavailable
-	}
-	if b.status == 0 {
-		b.status = http.StatusOK
-	}
-	return b.body.Write(raw)
-}

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"strconv"
 	"strings"
@@ -165,7 +166,7 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		etag := `"` + hex.EncodeToString(etagBytes[:]) + `"`
 		w.Header().Set("ETag", etag)
 		w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
-		if matchETag(r.Header.Get("If-None-Match"), etag) {
+		if httpapi.MatchesETag(r.Header.Get("If-None-Match"), etag) {
 			w.WriteHeader(304)
 			return
 		}
@@ -241,16 +242,6 @@ func validRange(values []string, size int) bool {
 	}
 	end, err := strconv.ParseInt(parts[1], 10, 64)
 	return err == nil && end >= start
-}
-
-func matchETag(raw, etag string) bool {
-	for _, v := range strings.Split(raw, ",") {
-		v = strings.TrimSpace(v)
-		if v == "*" || strings.TrimPrefix(v, "W/") == etag {
-			return true
-		}
-	}
-	return false
 }
 
 func fail(w http.ResponseWriter, err error) {

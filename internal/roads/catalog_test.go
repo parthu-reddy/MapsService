@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"math"
 	"reflect"
 	"strings"
@@ -312,7 +313,7 @@ func TestRoadInputBoundaryAndAnchorPolicy(t *testing.T) {
 	for _, metres := range []float64{0, 1.99, 2.01} {
 		r := request(c, Span{bigEdge, 0, 1000000})
 		// Independent meridional spherical-distance oracle in declared metres.
-		r.Anchors[0][1] += metres / 6371008.8 * 180 / math.Pi
+		r.Anchors[0][1] += metres / geodesy.EarthRadius * 180 / math.Pi
 		s := resolve(t, c, r)
 		if (s.State() == "matched") != (metres < 2) {
 			t.Fatal("anchor policy", metres, s.State())

@@ -9,6 +9,7 @@ import (
 	"io"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"strconv"
 	"time"
@@ -52,7 +53,7 @@ func (s Store) ExportMetadata(ctx context.Context, p access.Identity, id, source
 		if e := sectionPermission(ctx, tx, p, sid, "export"); e != nil {
 			return e
 		}
-		if digest(raw) != hash {
+		if digest.Hex(raw) != hash {
 			return roadMetadataFailure(ctx, httpapi.RoadMetadataIntegrity, started, access.ErrUnavailable)
 		}
 		sel, e := loadSelection(ctx, tx, sid, sr)
@@ -112,7 +113,7 @@ func (s Store) ImportMetadata(ctx context.Context, p access.Identity, input io.R
 	if !bytes.Equal(a, b) || sel.State() != "matched" {
 		return access.Receipt{}, ErrReview
 	}
-	id, k, e := command(p, "roads:metadata-import:v1", "import-"+digest([]byte(t.SourceKey())))
+	id, k, e := command(p, "roads:metadata-import:v1", "import-"+digest.Hex([]byte(t.SourceKey())))
 	if e != nil {
 		return access.Receipt{}, e
 	}

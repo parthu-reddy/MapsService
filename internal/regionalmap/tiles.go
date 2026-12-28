@@ -3,6 +3,8 @@ package regionalmap
 import (
 	"bytes"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
 	"strconv"
 	"strings"
@@ -33,7 +35,7 @@ func (s *server) loadTiles() error {
 			raw = bytes.ReplaceAll(raw, []byte("{{ASSETS}}"), []byte(assets))
 			raw = bytes.ReplaceAll(raw, []byte("{{TILEJSON}}"), []byte(tilejson))
 			s.assets[name] = raw
-			s.assetFiles[name] = map[string]string{"sha256": hash(raw), "content_type": contentType(name)}
+			s.assetFiles[name] = map[string]string{"sha256": digest.Hex(raw), "content_type": contentType(name)}
 		}
 	}
 	if len(s.tiles) == 0 || len(s.assets) != 17 {
@@ -70,11 +72,11 @@ func (s *server) tile(w http.ResponseWriter, r *http.Request) {
 	prefix := "/assets/" + revision + "/"
 	pub := "/public/" + s.m.SourceSHA + "/"
 	if r.URL.Path == "/map.json" {
-		reply(w, map[string]any{"version": 1, "bounds": append([]float64(nil), s.m.Bounds...), "assets": base + "assets/" + revision + "/release.json", "tilejson": base + "public/" + s.m.SourceSHA + "/basemap.json"})
+		httpapi.Reply(w, map[string]any{"version": 1, "bounds": append([]float64(nil), s.m.Bounds...), "assets": base + "assets/" + revision + "/release.json", "tilejson": base + "public/" + s.m.SourceSHA + "/basemap.json"})
 		return
 	}
 	if r.URL.Path == pub+"basemap.json" {
-		reply(w, map[string]any{"tilejson": "3.0.0", "name": "Bengaluru regional development map", "tiles": []string{base + "public/" + s.m.SourceSHA + "/{z}/{x}/{y}.pbf"}, "minzoom": 8, "maxzoom": 14, "bounds": s.m.Bounds, "promoteId": "feature_ref", "attribution": "© OpenStreetMap contributors · ODbL · Local development region"})
+		httpapi.Reply(w, map[string]any{"tilejson": "3.0.0", "name": "Bengaluru regional development map", "tiles": []string{base + "public/" + s.m.SourceSHA + "/{z}/{x}/{y}.pbf"}, "minzoom": 8, "maxzoom": 14, "bounds": s.m.Bounds, "promoteId": "feature_ref", "attribution": "© OpenStreetMap contributors · ODbL · Local development region"})
 		return
 	}
 	var data []byte

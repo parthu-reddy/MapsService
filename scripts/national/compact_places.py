@@ -13,6 +13,8 @@ os.environ['OSMIUM_POOL_THREADS'] = '1'
 import osmium
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0, str(ROOT/'scripts/dev'))
 from owned_process import install_cancellation
 
@@ -22,10 +24,6 @@ POLICY = {'version': 1, 'role': 'named_settlement_source_points_only',
           'record_limit': 1500000, 'output_limit_bytes': 256 << 20,
           'deadline_seconds': 180, 'reserve_bytes': 8 << 30,
           'production_admitted': False}
-
-def sha(path):
-    with path.open('rb') as f:
-        return hashlib.file_digest(f, 'sha256').hexdigest()
 
 def encoded(row):
     return (json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(',', ':'))+'\n').encode()

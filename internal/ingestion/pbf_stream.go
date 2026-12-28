@@ -17,6 +17,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const PBFStreamVersion = "osm-pbf-disk-v1"
@@ -249,7 +250,7 @@ func streamCheckpoint(root *os.Root, state *streamState, spools map[string]*stre
 	envelope, _ := json.Marshal(struct {
 		State json.RawMessage `json:"state"`
 		SHA   string          `json:"sha256"`
-	}{raw, Digest(raw)})
+	}{raw, digest.Hex(raw)})
 	return streamAtomic(root, "checkpoint.json", envelope)
 }
 
@@ -272,7 +273,7 @@ func PreparePBFStream(ctx context.Context, acquisition, output *os.Root, manifes
 		return nil, err
 	}
 	defer input.Close()
-	key := Digest([]byte(PBFStreamVersion + ":" + release + ":" + Digest(manifest) + ":" + Digest(budgetRaw)))
+	key := digest.Hex([]byte(PBFStreamVersion + ":" + release + ":" + digest.Hex(manifest) + ":" + digest.Hex(budgetRaw)))
 	if !resume {
 		if err = output.Mkdir(release, 0700); err != nil {
 			return nil, issue(409, "ARTIFACT_CONFLICT", "bundle")
@@ -389,10 +390,10 @@ func PreparePBFStream(ctx context.Context, acquisition, output *os.Root, manifes
 			State json.RawMessage `json:"state"`
 			SHA   string          `json:"sha256"`
 		}
-		if strict(raw) != nil || json.Unmarshal(raw, &env) != nil || Digest(env.State) != env.SHA || json.Unmarshal(env.State, &state) != nil || state.Key != key || len(state.Files) != len(streamNames) || state.Offset < 0 || state.Offset > source.Bytes || state.Blocks < 0 || state.Elements < 0 || state.Elements > budget.Elements || state.References < 0 || state.References > budget.References || state.Expanded < 0 || state.Expanded > budget.ExpandedBytes || state.LastKind < 0 || state.LastKind > 3 || state.LastID < 0 {
+		if strict(raw) != nil || json.Unmarshal(raw, &env) != nil || digest.Hex(env.State) != env.SHA || json.Unmarshal(env.State, &state) != nil || state.Key != key || len(state.Files) != len(streamNames) || state.Offset < 0 || state.Offset > source.Bytes || state.Blocks < 0 || state.Elements < 0 || state.Elements > budget.Elements || state.References < 0 || state.References > budget.References || state.Expanded < 0 || state.Expanded > budget.ExpandedBytes || state.LastKind < 0 || state.LastKind > 3 || state.LastID < 0 {
 			return nil, issue(409, "CHECKPOINT_MISMATCH", "checkpoint")
 		}
-		for name, expected := range map[string]string{"source-manifest.json": Digest(manifest), "budget.json": Digest(budgetRaw), "source.osm.pbf": source.SHA256} {
+		for name, expected := range map[string]string{"source-manifest.json": digest.Hex(manifest), "budget.json": digest.Hex(budgetRaw), "source.osm.pbf": source.SHA256} {
 			f, e := regularStreamFile(root, name, os.O_RDONLY)
 			if e != nil {
 				return nil, e
@@ -712,11 +713,11 @@ func PreparePBFStream(ctx context.Context, acquisition, output *os.Root, manifes
 	if n != source.Bytes || sha != source.SHA256 {
 		return nil, issue(400, "HASH_MISMATCH", "snapshot")
 	}
-	artifacts := map[string]string{"source.osm.pbf": source.SHA256, "source-manifest.json": Digest(manifest), "budget.json": Digest(budgetRaw)}
+	artifacts := map[string]string{"source.osm.pbf": source.SHA256, "source-manifest.json": digest.Hex(manifest), "budget.json": digest.Hex(budgetRaw)}
 	for name, f := range state.Files {
 		artifacts[name] = f.SHA
 	}
-	final, _ := json.Marshal(map[string]any{"schema_version": 1, "release_id": release, "preparation_version": PBFStreamVersion, "source_manifest_sha256": Digest(manifest), "source": json.RawMessage(manifest), "budget_sha256": Digest(budgetRaw), "production_admitted": false, "reference_complete": true, "elements": state.Elements, "references": state.References, "input_roles": map[string]string{"graph": "source.osm.pbf", "basemap": "source.osm.pbf", "native_search_import": "source.osm.pbf"}, "artifacts_sha256": artifacts, "owned_feature_projection": "not_generated", "engine_compatibility": "not_verified"})
+	final, _ := json.Marshal(map[string]any{"schema_version": 1, "release_id": release, "preparation_version": PBFStreamVersion, "source_manifest_sha256": digest.Hex(manifest), "source": json.RawMessage(manifest), "budget_sha256": digest.Hex(budgetRaw), "production_admitted": false, "reference_complete": true, "elements": state.Elements, "references": state.References, "input_roles": map[string]string{"graph": "source.osm.pbf", "basemap": "source.osm.pbf", "native_search_import": "source.osm.pbf"}, "artifacts_sha256": artifacts, "owned_feature_projection": "not_generated", "engine_compatibility": "not_verified"})
 	if f, e := regularStreamFile(root, "build-inputs.json", os.O_RDONLY); e == nil {
 		old, e := bounded(f, ManifestLimit)
 		f.Close()

@@ -3,7 +3,6 @@
 from pathlib import Path
 import argparse
 import copy
-import datetime as dt
 import hashlib
 import json
 import os
@@ -14,13 +13,11 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import now
 sys.path[:0] = [str(ROOT / 'scripts/dev'), str(Path(__file__).parent)]
 from owned_process import install_cancellation, run as owned_run
 from benchmark_evidence import evaluate, digest
-
-
-def now():
-    return dt.datetime.now(dt.timezone.utc).isoformat()
 
 
 def main():

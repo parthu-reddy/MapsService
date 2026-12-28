@@ -6,10 +6,9 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"io"
+	"mapsservice.local/maps/internal/platform/digest"
 	"math"
 	"os"
 	"regexp"
@@ -32,7 +31,6 @@ type Issue struct {
 
 func (i *Issue) Error() string                   { return i.Code + ":" + i.Field }
 func issue(status int, code, field string) error { return &Issue{status, code, field} }
-func Digest(raw []byte) string                   { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 
 type Manifest struct {
 	SchemaVersion int    `json:"schema_version"`
@@ -185,7 +183,7 @@ func acquired(ctx context.Context, root *os.Root, manifest []byte, observed *Obs
 	if err != nil {
 		return m, nil, err
 	}
-	if int64(len(raw)) != m.Bytes || Digest(raw) != m.SHA256 {
+	if int64(len(raw)) != m.Bytes || digest.Hex(raw) != m.SHA256 {
 		return m, nil, issue(400, "HASH_MISMATCH", "sha256")
 	}
 	observed.Stages = append(observed.Stages, "hash_verified")
@@ -240,7 +238,7 @@ func Validate(ctx context.Context, root *os.Root, manifest []byte, format, compr
 		return nil, err
 	}
 	observed.Stages = append(observed.Stages, "parsed")
-	return &Object{m, Digest(manifest), srid, features, observed.AcquiredBytes, len(raw)}, nil
+	return &Object{m, digest.Hex(manifest), srid, features, observed.AcquiredBytes, len(raw)}, nil
 }
 
 func parseFeatures(ctx context.Context, raw []byte, srid int) ([]Feature, error) {

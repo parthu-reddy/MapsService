@@ -3,7 +3,6 @@ package nationalrelease
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -14,6 +13,8 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/countryrouting"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -25,38 +26,11 @@ const Base = "/api/v1/release/"
 
 var log = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
-func sum(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
-
-func reply(w http.ResponseWriter, v any) {
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(v)
-}
 func issue(w http.ResponseWriter, status int, code string) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]string{"code": code, "message": "The request could not be completed."}})
-}
-
-// registry is the one immutable set this process serves. Its readiness check is
-// the same one-file identity check every backend probe runs.
-type registry struct {
-	snapshot releases.Snapshot
-	check    func(context.Context) error
-}
-
-func (r registry) Current(ctx context.Context) (releases.Snapshot, error) {
-	if e := r.check(ctx); e != nil {
-		return releases.Snapshot{}, e
-	}
-	return r.snapshot, nil
-}
-func (r registry) Lookup(ctx context.Context, h string) (releases.Snapshot, error) {
-	if h != r.snapshot.SHA256 {
-		return releases.Snapshot{}, releasepool.ErrUnavailable
-	}
-	return r.Current(ctx)
 }
 
 type Host struct {
@@ -163,9 +137,9 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	manifest := releases.Manifest{Version: 1, Name: "india-national", Components: components, SkewEvidenceSHA256: skewEvidence(c)}
 	canonical, _ := json.Marshal(manifest)
-	s.hash = sum(canonical)
+	s.hash = digest.Hex(canonical)
 	check := s.postal.Check
-	manager, err := releasepool.New(registry{releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, check}, 24*time.Hour, 20*time.Second)
+	manager, err := releasepool.New(releasepool.Single{Snapshot: releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, Check: check}, 24*time.Hour, 20*time.Second)
 	if err != nil {
 		return nil, err
 	}
@@ -226,7 +200,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 			issue(w, 405, "METHOD_NOT_ALLOWED")
 			return
 		}
-		reply(w, map[string]any{"release": s.hash, "services": s.status(r.Context())})
+		httpapi.Reply(w, map[string]any{"release": s.hash, "services": s.status(r.Context())})
 	})
 	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
 		for _, ok := range s.status(r.Context()) {
@@ -249,7 +223,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		mux.ServeHTTP(rw, r)
 		if rw.status >= 400 {
 			log.Warn("national_request_failed", "operation", "national_release", "stage", operation(r.URL.Path), "request_id", request,
-				"duration_seconds", time.Since(started).Seconds(), "error_kind", rw.cause(), "status", rw.status)
+				"duration_seconds", time.Since(started).Seconds(), "error_kind", httpapi.StatusCause(rw.code, rw.status), "status", rw.status)
 		}
 	})
 	log.Info("national_startup_ready", "operation", "national_startup", "stage", "ready", "run_id", run, "release", s.hash, "duration_seconds", time.Since(at).Seconds())
@@ -262,7 +236,7 @@ func skewEvidence(c Config) string {
 	if c.Suggest != nil {
 		text += "\n" + c.Suggest.ManifestSHA + "\n" + c.OvertureNotice
 	}
-	return sum([]byte(text))
+	return digest.Hex([]byte(text))
 }
 
 // bootstrapConfig is what this set's startup document says beyond the context.
@@ -310,18 +284,6 @@ func (w *observed) Write(p []byte) (int, error) {
 		}
 	}
 	return w.ResponseWriter.Write(p)
-}
-func (w *observed) cause() string {
-	if w.code != "" {
-		return w.code
-	}
-	if w.status == 429 {
-		return "capacity_busy"
-	}
-	if w.status >= 500 {
-		return "dependency_unavailable"
-	}
-	return "request_rejected"
 }
 func operation(p string) string {
 	for _, k := range []string{"graph", "search", "postal", "tiles"} {

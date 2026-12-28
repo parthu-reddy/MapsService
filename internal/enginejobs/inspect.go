@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // CompletedManifest is the existing builder's sealed output format. Inspection
@@ -115,7 +116,7 @@ func InspectCompleted(parent context.Context, c Config, expected string) (out Co
 		return out, fault("ENGINE_OUTPUT_CORRUPT")
 	}
 	raw, e := readRegular(r, "build.json", ingestion.ManifestLimit)
-	if e != nil || ingestion.Digest(raw) != expected {
+	if e != nil || digest.Hex(raw) != expected {
 		return out, fault("ENGINE_OUTPUT_CORRUPT")
 	}
 	var m CompletedManifest
@@ -128,8 +129,8 @@ func InspectCompleted(parent context.Context, c Config, expected string) (out Co
 			return out, fault("ENGINE_OUTPUT_CORRUPT")
 		}
 	}
-	key := ingestion.Digest([]byte(p.Version + "\n" + c.Release + "\n" + s.Prepared + "\n" + ingestion.Digest(c.Policy)))
-	if s.Version != p.Version || m.Version != p.Version || s.Release != c.Release || m.Release != c.Release || s.Key != key || m.Policy != s.Policy || m.Policy != ingestion.Digest(c.Policy) || m.Prepared != s.Prepared || m.Source != s.Source || !digestPattern.MatchString(m.Prepared) || !digestPattern.MatchString(m.Source) || m.Attempt != s.Attempt || m.Attempt < 1 || m.Attempt > p.Attempts || m.Image != p.Image || !reflect.DeepEqual(m.Binaries, p.Binaries) || m.Admitted || m.Published || !sameTree(m.Files, s.Files) {
+	key := digest.Hex([]byte(p.Version + "\n" + c.Release + "\n" + s.Prepared + "\n" + digest.Hex(c.Policy)))
+	if s.Version != p.Version || m.Version != p.Version || s.Release != c.Release || m.Release != c.Release || s.Key != key || m.Policy != s.Policy || m.Policy != digest.Hex(c.Policy) || m.Prepared != s.Prepared || m.Source != s.Source || !digestPattern.MatchString(m.Prepared) || !digestPattern.MatchString(m.Source) || m.Attempt != s.Attempt || m.Attempt < 1 || m.Attempt > p.Attempts || m.Image != p.Image || !reflect.DeepEqual(m.Binaries, p.Binaries) || m.Admitted || m.Published || !sameTree(m.Files, s.Files) {
 		return out, fault("ENGINE_JOB_IDENTITY_CONFLICT")
 	}
 	a, e := r.OpenRoot(fmt.Sprintf("attempt-%03d", s.Attempt))

@@ -1,8 +1,9 @@
+import {EARTH_RADIUS_M} from '../earth';
 import type {Polygon,MultiPolygon} from 'geojson';
 
 // Mean-radius spherical estimate for responsive draft feedback only. Canonical
 // saved measurements come from the server WGS84 geography calculation.
-const RADIUS_M=6371008.8,DEGREES=Math.PI/180,POSITIONS=25000;
+const DEGREES=Math.PI/180,POSITIONS=25000;
 export function approximateAreaM2(geometry:Polygon|MultiPolygon):number|null {
  const parts=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:null;
  if(!parts?.length)return null;
@@ -20,7 +21,7 @@ export function approximateAreaM2(geometry:Polygon|MultiPolygon):number|null {
     if(a.length!==2||b.length!==2||![...a,...b].every(Number.isFinite)||Math.abs(a[0])>180||Math.abs(b[0])>180||Math.abs(a[1])>90||Math.abs(b[1])>90||Math.abs(b[0]-a[0])>180)return null;
     integral+=(b[0]-a[0])*DEGREES*(Math.sin(a[1]*DEGREES)+Math.sin(b[1]*DEGREES));
    }
-   part+=(index?-1:1)*Math.abs(integral)*RADIUS_M*RADIUS_M/2;
+   part+=(index?-1:1)*Math.abs(integral)*EARTH_RADIUS_M*EARTH_RADIUS_M/2;
   }
   if(!Number.isFinite(part)||part<=0)return null;
   total+=part;

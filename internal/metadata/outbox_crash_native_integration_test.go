@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // The independently durable subscriber is an isolated test database projection,
@@ -41,7 +42,7 @@ func applyFixtureProjection(ctx context.Context, s SpatialStore, target *pgx.Con
 		return err
 	}
 	_, err = target.Exec(ctx, `INSERT INTO fixture_outbox.projections(resource_id,revision,epoch,visible,document_sha256,effects)
-VALUES($1,$2,$3,$4,$5,1) ON CONFLICT(resource_id) DO UPDATE SET revision=EXCLUDED.revision,epoch=EXCLUDED.epoch,visible=EXCLUDED.visible,document_sha256=EXCLUDED.document_sha256,effects=fixture_outbox.projections.effects+1 WHERE fixture_outbox.projections.epoch<EXCLUDED.epoch`, id, current.Revision, epoch, public, hash(current.Document.JSON()))
+VALUES($1,$2,$3,$4,$5,1) ON CONFLICT(resource_id) DO UPDATE SET revision=EXCLUDED.revision,epoch=EXCLUDED.epoch,visible=EXCLUDED.visible,document_sha256=EXCLUDED.document_sha256,effects=fixture_outbox.projections.effects+1 WHERE fixture_outbox.projections.epoch<EXCLUDED.epoch`, id, current.Revision, epoch, public, digest.Hex(current.Document.JSON()))
 	return err
 }
 

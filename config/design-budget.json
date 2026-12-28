@@ -131,71 +131,11 @@
   "internal/suggest builder.add": 31,
   "internal/terrain HTTPServer.ServeHTTP": 43,
   "internal/terrain NewHTTP": 54,
-  "internal/terrain OpenRaster": 40,
+  "internal/terrain OpenRaster": 36,
   "internal/terrain Render": 33,
   "internal/workdashboard Load": 74
  },
  "go_identical": [
-  [
-   "cmd/maps-engine-build main",
-   "cmd/maps-national-routing main",
-   "cmd/maps-national-search main",
-   "cmd/maps-national-tiles main",
-   "cmd/maps-osm-stage main",
-   "cmd/maps-osm-stream main",
-   "cmd/maps-suggest-build main",
-   "cmd/maps-terrain-tile main"
-  ],
-  [
-   "cmd/maps-ingest readConfig",
-   "cmd/maps-jobs readConfig"
-  ],
-  [
-   "internal/access rollback",
-   "internal/areas rollbackValidation",
-   "internal/osmstaging rollback",
-   "internal/routing rollbackCoverage"
-  ],
-  [
-   "internal/areas repairHash",
-   "internal/releasetiles digest"
-  ],
-  [
-   "internal/areas validEscapes",
-   "internal/metadata validEscapes"
-  ],
-  [
-   "internal/catalogue Store.begin",
-   "internal/releases Store.begin"
-  ],
-  [
-   "internal/catalogue commit",
-   "internal/releases commit"
-  ],
-  [
-   "internal/catalogue rollback",
-   "internal/releases rollback"
-  ],
-  [
-   "internal/metadata reasonOK",
-   "internal/roads validEditorReason"
-  ],
-  [
-   "internal/nationalrelease observed.cause",
-   "internal/regionalmap observed.cause"
-  ],
-  [
-   "internal/nationalrelease registry.Current",
-   "internal/regionalmap localRegistry.Current"
-  ],
-  [
-   "internal/nationalrelease registry.Lookup",
-   "internal/regionalmap localRegistry.Lookup"
-  ],
-  [
-   "internal/nationalrelease reply",
-   "internal/regionalmap reply"
-  ],
   [
    "internal/nationaltiles RoutingPolicy.limits",
    "internal/nationaltiles SearchPolicy.limits"
@@ -216,126 +156,28 @@
   [
    "internal/publicmaps raise",
    "proxy/admission raise"
-  ],
-  [
-   "internal/releasebootstrap matches",
-   "internal/releasepool matchETag"
-  ],
-  [
-   "internal/releasegraph buffer.WriteHeader",
-   "internal/releasesearch buffer.WriteHeader"
-  ],
-  [
-   "internal/releasegraph digest",
-   "internal/releasestartup digest"
-  ],
-  [
-   "internal/roads decimalID",
-   "internal/savedroutes nativeID"
-  ],
-  [
-   "internal/roads roadMetadataFailure",
-   "internal/roads templateFailure"
-  ],
-  [
-   "internal/roads validPoint",
-   "internal/savedroutes point"
   ]
  ],
  "python_copies": [
   [
-   "scripts/deploy/area_coverage.py stamp",
-   "scripts/deploy/national_search.py stamp",
-   "scripts/deploy/national_services.py stamp",
-   "scripts/deploy/national_services_check.py stamp",
-   "scripts/deploy/stack.py stamp",
-   "scripts/performance/oracle_load.py stamp"
-  ],
-  [
-   "scripts/deploy/host_setup.py facts_from",
-   "scripts/deploy/inventory.py parse"
-  ],
-  [
    "scripts/deploy/national_services_check.py metres",
    "scripts/national/verify_workspace_routing.py metres"
-  ],
-  [
-   "scripts/deploy/preflight.py alive",
-   "scripts/testing/mutate.py alive"
   ],
   [
    "scripts/deploy/remote.py __init__",
    "scripts/performance/load_users_vm.py __init__"
   ],
   [
-   "scripts/dev/ci.py sha",
-   "scripts/dev/private_areas_contract.py sha",
-   "scripts/e2e/bengaluru_preview.py sha",
-   "scripts/e2e/identity.py sha",
-   "scripts/e2e/run.py sha",
-   "scripts/e2e/session_recovery.py sha",
-   "scripts/testing/maps93.py digest"
-  ],
-  [
-   "scripts/dev/lifecycle.py sha",
-   "scripts/e2e/foundation.py sha",
-   "scripts/e2e/private_projections.py sha",
-   "scripts/e2e/reconcile.py sha",
-   "scripts/e2e/staging.py sha",
-   "scripts/performance/benchmark_evidence.py digest",
-   "scripts/performance/probe.py sha",
-   "scripts/testing/build_core_acceptance_audit.py sha",
-   "scripts/testing/keep_default_build.py sha",
-   "scripts/testing/probe_live_private_overlays.py sha",
-   "scripts/testing/record_scenario_acceptance.py sha",
-   "scripts/testing/run.py sha"
-  ],
-  [
-   "scripts/dev/local_identity_stack.py free_port",
-   "scripts/performance/probe.py port"
-  ],
-  [
-   "scripts/dev/native_postgis.py sha",
-   "scripts/performance/verify_route_metadata.py sha",
-   "scripts/security/supply_chain.py sha",
-   "scripts/testing/rebuild_fixture_identity.py sha"
-  ],
-  [
    "scripts/e2e/identity.py call",
    "scripts/e2e/session_recovery.py call"
-  ],
-  [
-   "scripts/e2e/identity.py port",
-   "scripts/e2e/session_recovery.py port"
   ],
   [
    "scripts/e2e/identity.py start",
    "scripts/e2e/session_recovery.py start"
   ],
   [
-   "scripts/e2e/review_stack.py sha256",
-   "scripts/performance/oracle_load.py sha"
-  ],
-  [
-   "scripts/maintenance/auto_cleanup.py sha",
-   "scripts/national/compact_places.py sha",
-   "scripts/national/create_source_route_examples.py sha",
-   "scripts/national/preview.py sha",
-   "scripts/national/probe_places_workspace.py sha",
-   "scripts/national/verify_compact.py sha",
-   "scripts/testing/review_map_filter_errors.py sha"
-  ],
-  [
-   "scripts/national/access_index.py sha",
-   "scripts/national/refine_access_index.py sha",
-   "scripts/national/serve_routing.py sha",
-   "scripts/performance/review_client.py sha",
-   "scripts/testing/review_maps_nine.py sha"
-  ],
-  [
-   "scripts/national/probe_cache_integrity.py sha",
-   "scripts/national/probe_search.py sha",
-   "scripts/national/verify_routing.py sha"
+   "scripts/e2e/staging.py sha",
+   "scripts/performance/benchmark_evidence.py digest"
   ],
   [
    "scripts/performance/build_drill.py run",
@@ -345,11 +187,6 @@
    "scripts/performance/cache_drill.py write",
    "scripts/performance/scale_drill.py write",
    "scripts/performance/stress_guard.py write"
-  ],
-  [
-   "scripts/performance/probe.py now",
-   "scripts/performance/probe_benchmark.py now",
-   "scripts/testing/run.py now"
   ],
   [
    "scripts/performance/tile_hops.py at_1x",

@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"math"
 	"math/big"
 	"strconv"
@@ -52,7 +53,7 @@ func Decode(r io.Reader) (Document, error) {
 	if len(raw) > RequestBytes {
 		return Document{}, issue(413, "PAYLOAD_TOO_LARGE")
 	}
-	if !utf8.Valid(raw) || !validEscapes(raw) {
+	if !utf8.Valid(raw) || !httpapi.ValidEscapes(raw) {
 		return Document{}, issue(400, "MALFORMED_REQUEST")
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -261,43 +262,4 @@ func value(d *json.Decoder, depth int) (any, error) {
 		}
 	}
 	return t, nil
-}
-
-// encoding/json replaces lone UTF-16 surrogate escapes with U+FFFD. Reject
-// them instead of silently altering the user's original strings or keys.
-func validEscapes(raw []byte) bool {
-	for i := 0; i < len(raw); i++ {
-		if raw[i] != '\\' {
-			continue
-		}
-		i++
-		if i >= len(raw) {
-			return false
-		}
-		if raw[i] != 'u' {
-			continue
-		}
-		if i+4 >= len(raw) {
-			return false
-		}
-		n, e := strconv.ParseUint(string(raw[i+1:i+5]), 16, 16)
-		if e != nil {
-			return false
-		}
-		i += 4
-		if n >= 0xdc00 && n <= 0xdfff {
-			return false
-		}
-		if n >= 0xd800 && n <= 0xdbff {
-			if i+6 >= len(raw) || raw[i+1] != '\\' || raw[i+2] != 'u' {
-				return false
-			}
-			low, e := strconv.ParseUint(string(raw[i+3:i+7]), 16, 16)
-			if e != nil || low < 0xdc00 || low > 0xdfff {
-				return false
-			}
-			i += 6
-		}
-	}
-	return true
 }

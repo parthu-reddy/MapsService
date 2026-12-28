@@ -56,7 +56,7 @@ def main():
     if args.workflows:report['scope']='Current private area and saved-route stores over actual PostGIS with fixed principals; browser public search/postal transport replays retained native captures. No fresh native public calculation, authenticated product, source/India/device/production or full original acceptance.'
     results=run/'results';results.mkdir()
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal/platform/database','internal/areas','internal/access','internal/metadata','internal/inspection','internal/platform/httpapi'] for p in (ROOT/folder).rglob('*') if p.is_file()]
     inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json']
     inputs += [ROOT/'tests/fixtures/areas/geometry.json',ROOT/'scripts/areageometry/fixtures.py',ROOT/'experiments/P02/topology/requirements-oracle.lock']

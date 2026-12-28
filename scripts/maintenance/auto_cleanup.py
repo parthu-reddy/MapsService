@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Low-space maintenance coordinator; delegate deletion only to verified policies."""
 from pathlib import Path
-import argparse,datetime as dt,fcntl,hashlib,json,os,shutil,sys,time
+import argparse,datetime as dt,fcntl,json,os,shutil,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path[:0]=[str(ROOT/'scripts/maintenance'),str(ROOT/'scripts/dev')]
 import cleanup
 from owned_process import run as owned_run,install_cancellation
 
 class MaintenanceDeferred(Exception):
  pass
-
-def sha(path):
- with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
 def proposal(root,receipt):
  if receipt.get('status')!='passed' or receipt.get('apply') is not False:

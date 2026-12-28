@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 var ErrNativeRetired = errors.New("NATIVE_RELEASE_RETIRED")
@@ -43,7 +44,7 @@ func (s Store) withNativeCollection(parent context.Context, rules RetentionRules
 	if err != nil {
 		return access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s';SET LOCAL statement_timeout='4s';SET LOCAL idle_in_transaction_session_timeout='8s'`); err != nil {
 		return access.ErrUnavailable
 	}

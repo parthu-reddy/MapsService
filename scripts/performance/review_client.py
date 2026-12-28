@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Review actual affected browser A/B measurements and refuse stale final evidence."""
 from pathlib import Path
-import argparse,datetime as dt,hashlib,json,sys,time
+import argparse,datetime as dt,json,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(Path(__file__).parent))
 from client_evidence import evaluate,digest
 
-def sha(p):
- with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--report',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args();parent=a.report.resolve();parent.relative_to(ROOT/'evidence/P06/independent-runs');out=a.output.resolve();out.relative_to(ROOT/'evidence');out.mkdir(parents=True,exist_ok=False);start=time.monotonic();errors=[];inputs={};artifacts=[]
  def ref(p):return dict(path=str(p.relative_to(ROOT)),sha256=sha(p))

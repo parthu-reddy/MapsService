@@ -7,6 +7,7 @@ import (
 
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/catalogue"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // RebindingPlan connects a catalogue job to the owning actual graph queue.
@@ -28,7 +29,7 @@ func (p RebindingPlan) SHA256() (string, error) {
 		return "", ErrInput
 	}
 	raw, _ := json.Marshal([]any{"catalogue-rebinding-plan-v1", p.BundleSHA256, p.QueueID, p.Plan, p.Upgrade.Target.Hash(), p.Upgrade.SourceProfile, p.Upgrade.TargetProfile})
-	return hash(raw), nil
+	return digest.Hex(raw), nil
 }
 
 func (p RebindingPlan) Execute(ctx context.Context, job catalogue.Job, view catalogue.Preview) (catalogue.WorkOutput, error) {
@@ -81,7 +82,7 @@ func (p RebindingPlan) Execute(ctx context.Context, job catalogue.Job, view cata
 	}
 	proof := catalogueQueueProof(j)
 	raw, _ := json.Marshal([]any{"catalogue-rebinding-output-v1", plan, job.ID, job.Generation, j.ID, proof})
-	return catalogue.WorkOutput{PlanSHA256: plan, EvidenceSHA256: hash(raw), Reviews: []catalogue.ReviewRef{{ID: j.ID, ProofSHA256: proof}}}, nil
+	return catalogue.WorkOutput{PlanSHA256: plan, EvidenceSHA256: digest.Hex(raw), Reviews: []catalogue.ReviewRef{{ID: j.ID, ProofSHA256: proof}}}, nil
 }
 
 // Keep the review identity identical before/after explicit queue decisions.
@@ -96,5 +97,5 @@ func catalogueQueueProof(j Job) string {
 		pins = append(pins, sourcePin{item.ID, item.Kind, item.SourceSHA256, item.SourceRevision})
 	}
 	raw, _ := json.Marshal([]any{"graph-upgrade-proof-v1", j.ID, j.Source, j.Target, j.Catalog, pins})
-	return hash(raw)
+	return digest.Hex(raw)
 }

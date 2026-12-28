@@ -5,7 +5,6 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"sort"
@@ -16,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/postalgraph"
 )
@@ -58,7 +58,6 @@ type cursor struct {
 	Expires int64  `json:"expires"`
 }
 
-func digest(raw []byte) string { v := sha256.Sum256(raw); return hex.EncodeToString(v[:]) }
 func (a *Analyzer) seal(c cursor) string {
 	raw, _ := json.Marshal(c)
 	mac := hmac.New(sha256.New, a.key)
@@ -113,9 +112,9 @@ func (a *Analyzer) AnalyzeIdentity(parent context.Context, principal access.Iden
 	}
 	scope, _ := json.Marshal([]string{issuer, subject})
 	if q.Private != nil {
-		return a.analyzePrivate(parent, principal, digest(scope), q)
+		return a.analyzePrivate(parent, principal, digest.Hex(scope), q)
 	}
-	return a.analyze(parent, Actor{ID: digest(scope), Approved: true}, q, func(ctx context.Context, tx pgx.Tx) error {
+	return a.analyze(parent, Actor{ID: digest.Hex(scope), Approved: true}, q, func(ctx context.Context, tx pgx.Tx) error {
 		var active, approved bool
 		err := tx.QueryRow(ctx, `SELECT active,approved FROM spatial.actor_authorities WHERE issuer=$1 AND subject=$2 FOR SHARE`, issuer, subject).Scan(&active, &approved)
 		if errors.Is(err, pgx.ErrNoRows) || err == nil && (!active || !approved) {
@@ -178,7 +177,7 @@ func (a *Analyzer) analyze(parent context.Context, actor Actor, q Request, autho
 	token := q.Cursor
 	q.Cursor = ""
 	body, _ := json.Marshal(q)
-	page.Context = digest(append(append([]byte(actor.ID), 0), body...))
+	page.Context = digest.Hex(append(append([]byte(actor.ID), 0), body...))
 	// The original cursor is not part of the request identity.
 	// Validation is repeated on every page, including source metadata/geometry.
 	// Keep the token outside the canonical request used above.
@@ -312,7 +311,7 @@ func (a *Analyzer) compute(ctx context.Context, tx pgx.Tx, q Request, page Page,
 		Shapes  []Shape
 		Release *postal.Release
 	}{page.Context, q.Target, shapes, page.Release})
-	page.Context = digest(contextBytes)
+	page.Context = digest.Hex(contextBytes)
 	offset := 0
 	if token != "" {
 		offset, err = a.open(token, page.Context)

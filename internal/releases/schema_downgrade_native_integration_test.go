@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // The runner compiles two actual maps-release/maps-db applications. The
@@ -56,7 +57,7 @@ func TestNativeSchemaDowngrade(t *testing.T) {
 		if err := admin.QueryRow(ctx, `SELECT jsonb_build_object('active',(SELECT to_jsonb(a) FROM platform.release_active a),'events',(SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM platform.release_events e),'ledger',(SELECT jsonb_agg(to_jsonb(v) ORDER BY v.version) FROM maps_migrations.versions v))::text`).Scan(&value); err != nil {
 			t.Fatal(err)
 		}
-		return digest([]byte(value))
+		return digest.Hex([]byte(value))
 	}
 	before := snapshot()
 	dir := t.TempDir()
@@ -130,7 +131,7 @@ func TestNativeSchemaDowngrade(t *testing.T) {
 	if before != snapshot() || string(users) != string(afterUsers) {
 		t.Fatal("downgrade/recovery checks changed acknowledged content, grants, history or publication")
 	}
-	proof := map[string]any{"status": "passed", "users_sha256": digest(users), "user_tables": len(rollbackUserTables(t, ctx, admin)), "publication_ledger_sha256": before, "baseline_schema_refused": true, "baseline_reader_negative_control": true, "compatible_candidate_publication_read": true, "compatible_candidate_schema_check": true, "listeners_absent": true, "no_down_migration": true, "scope": "Compiled baseline/candidate startup and operator checks; candidate reaches missing-descriptor boundary after actual publication read. Full native serving recovery is a separate configured-startup fixture."}
+	proof := map[string]any{"status": "passed", "users_sha256": digest.Hex(users), "user_tables": len(rollbackUserTables(t, ctx, admin)), "publication_ledger_sha256": before, "baseline_schema_refused": true, "baseline_reader_negative_control": true, "compatible_candidate_publication_read": true, "compatible_candidate_schema_check": true, "listeners_absent": true, "no_down_migration": true, "scope": "Compiled baseline/candidate startup and operator checks; candidate reaches missing-descriptor boundary after actual publication read. Full native serving recovery is a separate configured-startup fixture."}
 	raw, _ = json.MarshalIndent(proof, "", "  ")
 	if err := os.WriteFile("/proof/schema-downgrade.json", raw, 0600); err != nil {
 		t.Fatal(err)

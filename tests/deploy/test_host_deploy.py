@@ -176,7 +176,7 @@ class TargetGuards(unittest.TestCase):
 
 class Inventory(unittest.TestCase):
     def test_parse_and_needs(self):
-        facts = inventory.parse('arch=aarch64\ncpus=4\nmem_kib=24000000\nroot_avail_kib=45000000\n'
+        facts = inventory.files.facts('arch=aarch64\ncpus=4\nmem_kib=24000000\nroot_avail_kib=45000000\n'
                                 'sudo_noninteractive=yes\nssh_password_auth=no\nnoise line\n')
         self.assertEqual(inventory.check(facts), [])
         self.assertEqual(inventory.check({**facts, 'arch': 'x86_64', 'cpus': 'x'}), ['arch', 'cpus>=4'])

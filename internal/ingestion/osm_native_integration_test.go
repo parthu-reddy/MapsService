@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func TestNativeOSM(t *testing.T) {
@@ -130,7 +131,7 @@ func TestNativeOSM(t *testing.T) {
 		}
 		for path, hash := range manifest.Artifacts {
 			raw, err := os.ReadFile("/fixtures/bundles/" + r.Bundle + "/" + path)
-			if err != nil || Digest(raw) != hash {
+			if err != nil || digest.Hex(raw) != hash {
 				t.Fatal("bundle hash mismatch")
 			}
 		}
@@ -263,7 +264,7 @@ func TestNativeOSM(t *testing.T) {
 			t.Fatal("PBF lineage roles changed")
 		}
 		decoded, _ := os.ReadFile("/fixtures/bundles/" + r.Bundle + "/source.osm")
-		if bundle.Artifacts["source.osm.pbf"] != Digest(original) || bundle.DecodedSHA != Digest(decoded) {
+		if bundle.Artifacts["source.osm.pbf"] != digest.Hex(original) || bundle.DecodedSHA != digest.Hex(decoded) {
 			t.Fatal("original/derivative lineage changed")
 		}
 		for _, test := range []struct{ name, code string }{{"pbf-missing-node", "OSM_MISSING_REFERENCE"}, {"pbf-corrupt", "MALFORMED_OSM_PBF"}, {"pbf-invalid-area", "INVALID_GEOMETRY"}, {"pbf-bad-hash", "HASH_MISMATCH"}} {

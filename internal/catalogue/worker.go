@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Work is a trusted host binding, never a public job/metadata command. PlanSHA256
@@ -37,11 +38,11 @@ type Worker struct {
 var workerLog = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
 func (s Store) workerJob(ctx context.Context, p access.Identity, w Work) (Job, Preview, error) {
-	tx, a, e := s.begin(ctx, p, false)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, false)
 	if e != nil {
 		return Job{}, Preview{}, e
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	v, e := owned(ctx, tx, a, w.CandidateID, false)
 	if e != nil {
 		return Job{}, Preview{}, e
@@ -56,13 +57,13 @@ func (s Store) workerJob(ctx context.Context, p access.Identity, w Work) (Job, P
 	if e != nil {
 		return Job{}, Preview{}, access.ErrNotFound
 	}
-	if issuer != a.issuer || subject != a.subject || !time.Now().Before(expiry) {
+	if issuer != a.Issuer || subject != a.Subject || !time.Now().Before(expiry) {
 		return Job{}, Preview{}, access.ErrDenied
 	}
 	if j.Generation != w.Generation || (j.State != "queued" && j.State != "running" && j.State != "complete") {
 		return Job{}, Preview{}, ErrState
 	}
-	return j, v, commit(ctx, tx, a)
+	return j, v, a.Commit(ctx, tx)
 }
 
 // Dispatch keeps one distributed session lock until the synchronous executor and

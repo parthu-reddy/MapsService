@@ -40,7 +40,7 @@ def main():
                   scope='Unmounted shared metadata and optional template contracts plus spatial-owned area record persistence. Fixed native principals/current actor and resource controls; synthetic validated area, pinned native arm64 Go/emulated amd64 PostGIS. Bounded unmounted HTTP adapter and native lifecycle evidence; no browser/product identity/routing binding/source/India/production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal/platform/database','internal/metadata','internal/areas','internal/access','internal/platform/httpapi'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
     inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json',ROOT/'contracts/schemas/metadata-record.schema.json',ROOT/'contracts/schemas/metadata-template.schema.json',ROOT/'scripts/implementation/check_metadata_schema.mjs',ROOT/'scripts/dev/owned_process.py']
     inputs += [ROOT/'tests/fixtures/areas/geometry.json',ROOT/'scripts/areageometry/fixtures.py',ROOT/'experiments/P02/topology/requirements-oracle.lock']

@@ -1,0 +1,366 @@
+[
+ {
+  "name": "digest-of-something-else",
+  "file": "internal/platform/digest/digest.go",
+  "old": "hex.EncodeToString(sum[:])",
+  "new": "hex.EncodeToString(sum[1:])",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/digest"
+  ],
+  "expect": "--- FAIL: TestHexIsThePublishedSHA256"
+ },
+ {
+  "name": "distance-forgets-the-latitude",
+  "file": "internal/platform/geodesy/geodesy.go",
+  "old": "math.Cos(a[1]*radians)*math.Cos(b[1]*radians)*math.Sin(y/2)",
+  "new": "math.Sin(y/2)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/geodesy"
+  ],
+  "expect": "--- FAIL: TestMetres"
+ },
+ {
+  "name": "any-latitude-is-valid",
+  "file": "internal/platform/geodesy/geodesy.go",
+  "old": "math.Abs(p[1]) <= 90",
+  "new": "math.Abs(p[1]) <= 180",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/geodesy"
+  ],
+  "expect": "--- FAIL: TestValid"
+ },
+ {
+  "name": "tool-loses-its-exit-code",
+  "file": "internal/platform/command/command.go",
+  "old": "os.Exit(code)",
+  "new": "os.Exit(min(code, 1))",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/command"
+  ],
+  "expect": "--- FAIL: TestTheExitCodeAndBothStreamsReachTheCaller"
+ },
+ {
+  "name": "tool-ignores-a-termination",
+  "file": "internal/platform/command/command.go",
+  "old": "os.Interrupt, syscall.SIGTERM",
+  "new": "os.Interrupt, syscall.SIGHUP",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/command"
+  ],
+  "expect": "--- FAIL: TestATerminationEndsTheToolByItsOwnHand"
+ },
+ {
+  "name": "publisher-without-second-factor",
+  "file": "internal/access/staff.go",
+  "old": " || a.Role == \"publisher\" && !mfa",
+  "new": " || a.Role == \"publisher\" && !mfa && false",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/access"
+  ],
+  "expect": "--- FAIL: TestBeginStaffLetsInApprovedStaffOnly/publisher_without_a_second_factor"
+ },
+ {
+  "name": "editor-may-publish",
+  "file": "internal/access/staff.go",
+  "old": " || publisher && a.Role != \"publisher\"",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/access"
+  ],
+  "expect": "--- FAIL: TestBeginStaffLetsInApprovedStaffOnly/editor_doing_a_publisher"
+ },
+ {
+  "name": "unapproved-staff",
+  "file": "internal/access/staff.go",
+  "old": "!active || !approved",
+  "new": "!active",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/access"
+  ],
+  "expect": "--- FAIL: TestBeginStaffLetsInApprovedStaffOnly/not_approved"
+ },
+ {
+  "name": "commit-after-sign-out",
+  "file": "internal/access/staff.go",
+  "old": "if _, err := Current(ctx, a.Identity); err != nil {",
+  "new": "if _, err := Current(ctx, a.Identity); false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/access"
+  ],
+  "expect": "--- FAIL: TestStaffCommitsOnlyWhileSignedIn"
+ },
+ {
+  "name": "unverified-second-address",
+  "file": "internal/platform/database/tool.go",
+  "old": "fallback.TLSConfig == nil || fallback.TLSConfig.InsecureSkipVerify || ",
+  "new": "fallback.TLSConfig != nil && ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/database"
+  ],
+  "expect": "--- FAIL: TestVerifiedTLSLooksAtEveryAddress"
+ },
+ {
+  "name": "target-from-the-environment",
+  "file": "internal/platform/database/tool.go",
+  "old": "target.Hostname() == \"\" || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/database"
+  ],
+  "expect": "--- FAIL: TestPrivateDSNAdmission"
+ },
+ {
+  "name": "answer-with-a-hole",
+  "file": "internal/releasepool/single.go",
+  "old": "b.Overflow || len(raw)",
+  "new": "len(raw)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasepool"
+  ],
+  "expect": "--- FAIL: TestBufferKeepsOneWholeAnswerWithinItsLimit"
+ },
+ {
+  "name": "any-set-is-found",
+  "file": "internal/releasepool/single.go",
+  "old": "if hash != r.Snapshot.SHA256 {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasepool"
+  ],
+  "expect": "--- FAIL: TestSingleServesItsOwnSetWhileItIsReadable"
+ },
+ {
+  "name": "json-key-twice",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || keys[key] {",
+  "new": " {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-any-depth",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || depth > r.Depth",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-null-allowed",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || token == nil && r.NoNull",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-second-value",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "err != io.EOF {",
+  "new": "err == nil && io.EOF == nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-not-utf8",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": " || !utf8.Valid(raw)",
+  "new": " || !utf8.Valid(nil)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-any-length",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "len(raw) > rules.Bytes",
+  "new": "false",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "json-unknown-field",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "\td.DisallowUnknownFields()\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "page-reader-no-limit",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "if((bytes+=value.length)>limit)",
+  "new": "bytes+=value.length;if(false)",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 response bytes are bounded while streaming"
+ },
+ {
+  "name": "page-reader-cut-answer-is-whole",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "await reader.read();signal?.throwIfAborted();",
+  "new": "await reader.read();",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 bytes are joined in order"
+ },
+ {
+  "name": "page-reader-left-open",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "if(!complete)cancel();",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 response bytes are bounded while streaming"
+ },
+ {
+  "name": "page-reader-stays-locked",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "reader.releaseLock();",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 response bytes are bounded while streaming"
+ },
+ {
+  "name": "file-hash-of-its-first-part",
+  "file": "scripts/lib/files.py",
+  "old": "hashlib.file_digest(stream, 'sha256')",
+  "new": "hashlib.sha256(stream.read(1 << 20))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_a_file_has"
+ },
+ {
+  "name": "stamp-in-local-time",
+  "file": "scripts/lib/files.py",
+  "old": "datetime.datetime.now(datetime.timezone.utc).strftime",
+  "new": "datetime.datetime.now().strftime",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_times_are_utc"
+ },
+ {
+  "name": "another-users-process-is-dead",
+  "file": "scripts/lib/files.py",
+  "old": "        pass\n",
+  "new": "        return False\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_only_a_process"
+ },
+ {
+  "name": "facts-from-noise",
+  "file": "scripts/lib/files.py",
+  "old": " if sep}",
+  "new": "}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_facts_keep"
+ }
+]

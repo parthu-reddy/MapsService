@@ -13,6 +13,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func pbfFrame(t *testing.T, kind string, m proto.Message, compressed bool) []byte {
@@ -147,7 +148,7 @@ func TestPBFSourceBudgetsCancellationAndBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if input.Source.Synthetic || input.Source.SHA256 != Digest(raw) || !bytes.Equal(input.PBF, raw) || !bytes.Equal(input.Manifest, m) {
+	if input.Source.Synthetic || input.Source.SHA256 != digest.Hex(raw) || !bytes.Equal(input.PBF, raw) || !bytes.Equal(input.Manifest, m) {
 		t.Fatal("source identity changed")
 	}
 	output, _ := os.OpenRoot(t.TempDir())
@@ -168,12 +169,12 @@ func TestPBFSourceBudgetsCancellationAndBundle(t *testing.T) {
 		Roles        map[string]string `json:"input_roles"`
 	}
 	value, _ := output.ReadFile(id + "/build-inputs.json")
-	if json.Unmarshal(value, &bundle) != nil || bundle.SourceFormat != "osm-pbf" || bundle.Admitted || bundle.DecodedSHA != Digest(input.XML) || bundle.Roles["basemap"] != "source.osm.pbf" {
+	if json.Unmarshal(value, &bundle) != nil || bundle.SourceFormat != "osm-pbf" || bundle.Admitted || bundle.DecodedSHA != digest.Hex(input.XML) || bundle.Roles["basemap"] != "source.osm.pbf" {
 		t.Fatal("lineage/admission lost")
 	}
 	for name, hash := range bundle.Artifacts {
 		b, e := output.ReadFile(id + "/" + name)
-		if e != nil || Digest(b) != hash {
+		if e != nil || digest.Hex(b) != hash {
 			t.Fatal("artifact hash", name)
 		}
 	}
@@ -197,7 +198,7 @@ func TestPBFSourceBudgetsCancellationAndBundle(t *testing.T) {
 		t.Fatal("unbound derivative accepted", err)
 	}
 	parent := []byte("retained parent source, never admission")
-	parentSHA := Digest(parent)
+	parentSHA := digest.Hex(parent)
 	fields["parent_sha256"] = parentSHA
 	derived, _ = json.Marshal(fields)
 	if _, err = ValidateOSMPBF(context.Background(), r, derived, c); err == nil || err.(*Issue).Code != "PBF_PARENT_UNAVAILABLE" {

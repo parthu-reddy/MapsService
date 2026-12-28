@@ -3,6 +3,7 @@ package access
 import (
 	"context"
 	"encoding/json"
+	"mapsservice.local/maps/internal/platform/digest"
 	"sync/atomic"
 )
 
@@ -75,7 +76,7 @@ func (s Store) Applied(ctx context.Context, issuer, subject, key string) (bool, 
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
 	var ok bool
-	if err := tx.QueryRow(ctx, s.sql(`SELECT EXISTS(SELECT FROM spatial.mutation_receipts WHERE actor_hash=$1 AND key_hash=$2)`), hash(raw), hash([]byte(key))).Scan(&ok); err != nil {
+	if err := tx.QueryRow(ctx, s.sql(`SELECT EXISTS(SELECT FROM spatial.mutation_receipts WHERE actor_hash=$1 AND key_hash=$2)`), digest.Hex(raw), digest.Hex([]byte(key))).Scan(&ok); err != nil {
 		return false, ErrUnavailable
 	}
 	return ok, nil

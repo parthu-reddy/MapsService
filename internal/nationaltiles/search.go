@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/searchindex"
 )
 
@@ -50,7 +51,7 @@ func (p SearchPolicy) limits() Policy {
 
 func DecodeSearchPolicy(raw []byte) (SearchPolicy, error) {
 	var p SearchPolicy
-	if decode(raw, &p) != nil || p.Version != SearchVersion || !digest.MatchString(p.SourceSHA) || !digest.MatchString(p.RecipeSHA) || p.Image != searchindex.EngineImage || p.SourceBytes < 1 || p.SourceBytes > 2<<30 || !p.Development || p.MemoryBytes < 2<<30 || p.MemoryBytes > 4<<30 || p.CPUs < 1 || p.CPUs > 2 || p.DiskBytes < 1<<20 || p.DiskBytes > 40<<30 || p.MaxFiles < 1 || p.MaxFiles > 100000 || p.ReserveBytes < 8<<30 || p.ReserveBytes > 32<<30 || p.TimeoutSeconds < 1 || p.TimeoutSeconds > 5400 {
+	if decode(raw, &p) != nil || p.Version != SearchVersion || !digestPattern.MatchString(p.SourceSHA) || !digestPattern.MatchString(p.RecipeSHA) || p.Image != searchindex.EngineImage || p.SourceBytes < 1 || p.SourceBytes > 2<<30 || !p.Development || p.MemoryBytes < 2<<30 || p.MemoryBytes > 4<<30 || p.CPUs < 1 || p.CPUs > 2 || p.DiskBytes < 1<<20 || p.DiskBytes > 40<<30 || p.MaxFiles < 1 || p.MaxFiles > 100000 || p.ReserveBytes < 8<<30 || p.ReserveBytes > 32<<30 || p.TimeoutSeconds < 1 || p.TimeoutSeconds > 5400 {
 		return p, ErrPolicy
 	}
 	return p, nil
@@ -58,7 +59,7 @@ func DecodeSearchPolicy(raw []byte) (SearchPolicy, error) {
 
 func DecodeSearchRecipe(raw []byte, p SearchPolicy) (SearchRecipe, error) {
 	var r SearchRecipe
-	if decode(raw, &r) != nil || sum(raw) != p.RecipeSHA || r.Version != SearchVersion || r.Threads != p.CPUs || r.OutputGroup != 20 || r.CacheMiB < 16 || r.CacheMiB > 256 || r.SharedMiB < 64 || r.SharedMiB > 256 || r.MaintenanceMiB < 64 || r.MaintenanceMiB > 128 || r.WorkMiB != 8 {
+	if decode(raw, &r) != nil || digest.Hex(raw) != p.RecipeSHA || r.Version != SearchVersion || r.Threads != p.CPUs || r.OutputGroup != 20 || r.CacheMiB < 16 || r.CacheMiB > 256 || r.SharedMiB < 64 || r.SharedMiB > 256 || r.MaintenanceMiB < 64 || r.MaintenanceMiB > 128 || r.WorkMiB != 8 {
 		return r, ErrPolicy
 	}
 	return r, nil
@@ -144,7 +145,7 @@ func sealSearch(ctx context.Context, root *os.Root, p Policy, c Config, id strin
 		return nil, fault("SEARCH_PROOF_INVALID")
 	}
 	recipe, e := read("search.json")
-	if e != nil || sum(recipe) != p.ProfileSHA {
+	if e != nil || digest.Hex(recipe) != p.ProfileSHA {
 		return nil, fault("RECIPE_IDENTITY_CHANGED")
 	}
 	info, e := root.Lstat("index.dump")
@@ -170,9 +171,9 @@ func sealSearch(ctx context.Context, root *os.Root, p Policy, c Config, id strin
 	if statErr != nil || !os.SameFile(info, after) || !info.ModTime().Equal(after.ModTime()) || n != info.Size() || after.Size() != n {
 		return nil, fault("SEARCH_SNAPSHOT_IDENTITY_CHANGED")
 	}
-	digest := hex.EncodeToString(h.Sum(nil))
+	snapshot := hex.EncodeToString(h.Sum(nil))
 	nativeHash, e := read("native-snapshot.sha256")
-	if e != nil || strings.TrimSpace(string(nativeHash)) != digest {
+	if e != nil || strings.TrimSpace(string(nativeHash)) != snapshot {
 		return nil, fault("SEARCH_SNAPSHOT_IDENTITY_CHANGED")
 	}
 	cleanup, e := read("work-cleanup.json")
@@ -186,7 +187,7 @@ func sealSearch(ctx context.Context, root *os.Root, p Policy, c Config, id strin
 	if _, e := root.Lstat("work"); !os.IsNotExist(e) {
 		return nil, fault("OWNED_CLEANUP_FAILED")
 	}
-	return &SearchResult{Status: "native_index_built_pending_restore_and_search_qa", RunID: id, SourceSHA: p.SourceSHA, RecipeSHA: p.ProfileSHA, PolicySHA: c.PolicySHA, SnapshotSHA: digest, SnapshotBytes: n, NativeProofSHA: sum(raw), SystemID: proof.SystemID, Rows: proof.Rows, MemoryPeakBytes: peak, ElapsedSeconds: int64(time.Since(started).Seconds())}, nil
+	return &SearchResult{Status: "native_index_built_pending_restore_and_search_qa", RunID: id, SourceSHA: p.SourceSHA, RecipeSHA: p.ProfileSHA, PolicySHA: c.PolicySHA, SnapshotSHA: snapshot, SnapshotBytes: n, NativeProofSHA: digest.Hex(raw), SystemID: proof.SystemID, Rows: proof.Rows, MemoryPeakBytes: peak, ElapsedSeconds: int64(time.Since(started).Seconds())}, nil
 }
 
 // RunSearch never mounts a serving database. Retained physical PG files are
@@ -194,7 +195,7 @@ func sealSearch(ctx context.Context, root *os.Root, p Policy, c Config, id strin
 // source/relevance/privacy/coverage QA and a separate serving decision.
 func RunSearch(parent context.Context, c Config) (*SearchResult, error) {
 	p, e := DecodeSearchPolicy(c.Policy)
-	if e != nil || c.PolicySHA != sum(c.Policy) {
+	if e != nil || c.PolicySHA != digest.Hex(c.Policy) {
 		return nil, ErrPolicy
 	}
 	if _, e := decodeReview(c.Approval, c.PolicySHA, p.limits(), time.Now().UTC(), "inactive_local_search_development"); e != nil {

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -34,7 +35,7 @@ func TestPublicSnapshotGuards(t *testing.T) {
 		}
 	}
 	tj, _ := json.Marshal(map[string]any{"minzoom": 0, "maxzoom": 14, "bounds": []float64{0, 0, 1, 1}, "vector_layers": vectorLayers})
-	m := Manifest{Version: 1, Synthetic: true, ArchiveSHA256: hash(archive), MBTilesSHA256: hash(nil), SchemaSHA256: hash(schema), TileJSON: tj, Tiles: []Tile{{0, 0, 0, hash(tile)}}}
+	m := Manifest{Version: 1, Synthetic: true, ArchiveSHA256: digest.Hex(archive), MBTilesSHA256: digest.Hex(""), SchemaSHA256: digest.Hex(schema), TileJSON: tj, Tiles: []Tile{{0, 0, 0, digest.Hex(tile)}}}
 	raw, _ := json.Marshal(m)
 	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), raw, 0600); err != nil {
 		t.Fatal(err)

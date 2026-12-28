@@ -3,9 +3,7 @@
 package releasestartup
 
 import (
-	"bytes"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -13,10 +11,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"unicode/utf8"
 
 	"mapsservice.local/maps/internal/countrymap"
 	"mapsservice.local/maps/internal/nationalrelease"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/regionalmap"
 	"mapsservice.local/maps/internal/releasepool"
 )
@@ -27,33 +25,33 @@ type Config struct {
 	DatabasePoolConnections int `json:"database_pool_connections,omitempty"`
 	// Up to three complete previous bundles; private host fields must match the
 	// current host. Nested retention and browser-supplied bundle selection refuse.
-	Retained             map[string]Config   `json:"retained,omitempty"`
-	Regional             *regionalmap.Config `json:"regional,omitempty"`
-	Country              *countrymap.Config  `json:"country,omitempty"`
+	Retained map[string]Config   `json:"retained,omitempty"`
+	Regional *regionalmap.Config `json:"regional,omitempty"`
+	Country  *countrymap.Config  `json:"country,omitempty"`
 	// National is the production mode's whole input: the admitted all-India
 	// routing graph, postal boundaries and named places. Caddy serves the web.
-	National *nationalrelease.Config `json:"national,omitempty"`
-	Version              int                 `json:"version"`
-	Mode                 string              `json:"mode"`
-	Listen               string              `json:"listen"`
-	PublicURL            string              `json:"public_url"`
-	WebDirectory         string              `json:"web_directory"`
-	DatabaseFile         string              `json:"database_file"`
-	CursorKeyFile        string              `json:"cursor_key_file"`
-	DescriptorsDirectory string              `json:"descriptors_directory"`
-	GraphDirectory       string              `json:"graph_directory"`
-	GraphEngineURL       string              `json:"graph_engine_url"`
-	ProfileCorpusFile    string              `json:"profile_corpus_file"`
-	CoverageRelease      string              `json:"coverage_release"`
-	PostalRelease        string              `json:"postal_release"`
-	MapDirectory         string              `json:"map_directory"`
-	AssetsDirectory      string              `json:"assets_directory"`
-	MartinURL            string              `json:"martin_url"`
-	SearchDirectory      string              `json:"search_directory"`
-	DiscoveryRelease     string              `json:"discovery_release"`
-	Analysis             *AnalysisConfig     `json:"analysis,omitempty"`
-	Controls             *ControlsConfig     `json:"controls,omitempty"`
-	ManagedGraph         *ManagedGraphConfig `json:"managed_graph,omitempty"`
+	National             *nationalrelease.Config `json:"national,omitempty"`
+	Version              int                     `json:"version"`
+	Mode                 string                  `json:"mode"`
+	Listen               string                  `json:"listen"`
+	PublicURL            string                  `json:"public_url"`
+	WebDirectory         string                  `json:"web_directory"`
+	DatabaseFile         string                  `json:"database_file"`
+	CursorKeyFile        string                  `json:"cursor_key_file"`
+	DescriptorsDirectory string                  `json:"descriptors_directory"`
+	GraphDirectory       string                  `json:"graph_directory"`
+	GraphEngineURL       string                  `json:"graph_engine_url"`
+	ProfileCorpusFile    string                  `json:"profile_corpus_file"`
+	CoverageRelease      string                  `json:"coverage_release"`
+	PostalRelease        string                  `json:"postal_release"`
+	MapDirectory         string                  `json:"map_directory"`
+	AssetsDirectory      string                  `json:"assets_directory"`
+	MartinURL            string                  `json:"martin_url"`
+	SearchDirectory      string                  `json:"search_directory"`
+	DiscoveryRelease     string                  `json:"discovery_release"`
+	Analysis             *AnalysisConfig         `json:"analysis,omitempty"`
+	Controls             *ControlsConfig         `json:"controls,omitempty"`
+	ManagedGraph         *ManagedGraphConfig     `json:"managed_graph,omitempty"`
 }
 
 type ControlsConfig struct {
@@ -107,50 +105,7 @@ func Load(name string) (Config, error) {
 
 func decode(raw []byte) (Config, error) {
 	c := Config{}
-	if len(raw) == 0 || len(raw) > 32<<10 || !utf8.Valid(raw) {
-		return c, ErrConfiguration
-	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var unique func(int) error
-	unique = func(depth int) error {
-		if depth > 6 {
-			return ErrConfiguration
-		}
-		tok, e := d.Token()
-		if e != nil {
-			return ErrConfiguration
-		}
-		if tok == json.Delim('{') {
-			seen := map[string]bool{}
-			for d.More() {
-				k, e := d.Token()
-				key, ok := k.(string)
-				if e != nil || !ok || seen[key] {
-					return ErrConfiguration
-				}
-				seen[key] = true
-				if unique(depth+1) != nil {
-					return ErrConfiguration
-				}
-			}
-			_, e = d.Token()
-			return e
-		}
-		if tok == json.Delim('[') {
-			return ErrConfiguration
-		}
-		return nil
-	}
-	if unique(0) != nil {
-		return c, ErrConfiguration
-	}
-	if _, err := d.Token(); err != io.EOF {
-		return c, ErrConfiguration
-	}
-	d = json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(&c) != nil || c.validate() != nil {
+	if strictjson.Decode(raw, &c, strictjson.Rules{Bytes: 32 << 10, Depth: 6}) != nil || c.validate() != nil {
 		return Config{}, ErrConfiguration
 	}
 	return c, nil

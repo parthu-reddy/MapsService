@@ -105,10 +105,9 @@ var expiryBindings = map[string]string{
 	"access/access.go Current":      "the renewal",
 	"access/access.go current":      "the renewal of a transaction actor",
 	"access/access.go begin":        "after Current",
-	"releases/authority.go begin":   "after Current; commit renews",
-	"catalogue/store.go begin":      "after Current; also the catalogue job lifetime",
 	"delivery/jobs.go enqueue":      "the delivery job lifetime",
 	"graphupgrade/store.go Enqueue": "the delegated_until job lifetime",
+	"access/staff.go BeginStaff":    "the shared transaction of editors and publishers; Current has renewed the decision just before",
 }
 
 // actorExpiryChecks may compare a transaction actor's stored expiry: current
@@ -204,7 +203,7 @@ func TestDecisionExpiryIsCheckedOnlyThroughCurrent(t *testing.T) {
 					// A transaction actor's stored decision expiry compared with the clock.
 					if call, ok := n.(*ast.CallExpr); ok && len(call.Args) == 1 {
 						if fun, ok := call.Fun.(*ast.SelectorExpr); ok && (fun.Sel.Name == "Before" || fun.Sel.Name == "After") {
-							if arg, ok := call.Args[0].(*ast.SelectorExpr); ok && arg.Sel.Name == "expires" {
+							if arg, ok := call.Args[0].(*ast.SelectorExpr); ok && strings.EqualFold(arg.Sel.Name, "expires") {
 								if x, ok := arg.X.(*ast.Ident); ok && x.Name == "a" {
 									if _, ok := actorExpiryChecks[key]; !ok {
 										violations = append(violations, key+" (actor expiry)")

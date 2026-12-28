@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Retention returns the remaining public session window from the durable
@@ -24,7 +25,7 @@ func (s Store) Retention(parent context.Context, hash string, window time.Durati
 	if err != nil {
 		return 0, access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL synchronous_commit=off`); err != nil {
 		return 0, access.ErrUnavailable
 	}
@@ -52,7 +53,7 @@ func (s Store) WhileRetirable(parent context.Context, hash string, window time.D
 	if err != nil {
 		return access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'`); err != nil {
 		return access.ErrUnavailable
 	}

@@ -1,13 +1,10 @@
 package database
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	_ "embed"
 	"encoding/hex"
-	"encoding/json"
-	"io"
 	"log/slog"
 	"os"
 	"regexp"
@@ -15,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 // This is part of the compiled application, never runtime/operator/caller JSON.
@@ -49,9 +47,7 @@ var schemaDiagnostics = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
 func parseWindow(raw []byte, installed []migration) (schemaWindow, []migration, error) {
 	var w schemaWindow
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if len(raw) > 16384 || d.Decode(&w) != nil || d.Decode(new(any)) != io.EOF || w.Version != 1 || len(installed) == 0 || len(installed) > 4096 || len(w.Future) > 16 || len(w.Contracts) > 16 {
+	if strictjson.Decode(raw, &w, strictjson.Rules{Bytes: 16384, Depth: 8}) != nil || w.Version != 1 || len(installed) == 0 || len(installed) > 4096 || len(w.Future) > 16 || len(w.Contracts) > 16 {
 		return w, nil, ErrSchemaCompatibility
 	}
 	if w.Minimum == 0 {

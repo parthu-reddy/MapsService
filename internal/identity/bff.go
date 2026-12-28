@@ -3,10 +3,8 @@ package identity
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -19,6 +17,7 @@ import (
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -107,7 +106,7 @@ func random() string {
 	}
 	return base64.RawURLEncoding.EncodeToString(bytes[:])
 }
-func digest(s string) string { v := sha256.Sum256([]byte(s)); return hex.EncodeToString(v[:]) }
+
 func equal(a, b string) bool {
 	return a != "" && b != "" && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
@@ -189,14 +188,14 @@ func (b *BFF) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	state, binding, nonce := random(), random(), random()
-	t := transaction{digest(binding), digest(cookie(r, sessionCookie)), oauth2.GenerateVerifier(), nonce, b.now().Add(LoginTTL)}
+	t := transaction{digest.Hex(binding), digest.Hex(cookie(r, sessionCookie)), oauth2.GenerateVerifier(), nonce, b.now().Add(LoginTTL)}
 	b.mu.Lock()
 	b.prune()
 	// A stale cookie (idle/absolute expiry, disable or process restart) is not
 	// an authenticated session binding. Clear it before starting a fresh login.
 	// A live binding still must survive unchanged through the callback.
 	if _, live := b.sessions[t.oldSession]; !live {
-		t.oldSession = digest("")
+		t.oldSession = digest.Hex("")
 		b.cookie(w, sessionCookie, "", -1)
 	}
 	if len(b.pending) >= maxPending {
@@ -205,13 +204,13 @@ func (b *BFF) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A new deliberate login replaces that browser's outstanding transaction.
-	prior := digest(cookie(r, loginCookie))
+	prior := digest.Hex(cookie(r, loginCookie))
 	for key, value := range b.pending {
 		if value.binding == prior {
 			delete(b.pending, key)
 		}
 	}
-	b.pending[digest(state)] = t
+	b.pending[digest.Hex(state)] = t
 	b.mu.Unlock()
 	b.cookie(w, loginCookie, binding, int(LoginTTL.Seconds()))
 	location := b.oauth.AuthCodeURL(state, oauth2.S256ChallengeOption(t.verifier), oidc.Nonce(nonce), oauth2.SetAuthURLParam("prompt", "login"), oauth2.SetAuthURLParam("response_mode", "query"))
@@ -241,17 +240,17 @@ func (b *BFF) callback(w http.ResponseWriter, r *http.Request) {
 	}
 	b.mu.Lock()
 	b.prune()
-	t, ok := b.pending[digest(state)]
+	t, ok := b.pending[digest.Hex(state)]
 	// A callback from another browser cannot destroy the legitimate transaction.
-	if !ok || !equal(t.binding, digest(cookie(r, loginCookie))) {
+	if !ok || !equal(t.binding, digest.Hex(cookie(r, loginCookie))) {
 		b.mu.Unlock()
 		deny(w, 401)
 		return
 	}
-	delete(b.pending, digest(state))
+	delete(b.pending, digest.Hex(state))
 	b.mu.Unlock()
 	b.cookie(w, loginCookie, "", -1)
-	if q.Get("error") != "" || q.Get("code") == "" || q.Get("iss") != "" && q.Get("iss") != b.config.Issuer || !equal(t.oldSession, digest(cookie(r, sessionCookie))) {
+	if q.Get("error") != "" || q.Get("code") == "" || q.Get("iss") != "" && q.Get("iss") != b.config.Issuer || !equal(t.oldSession, digest.Hex(cookie(r, sessionCookie))) {
 		deny(w, 401)
 		return
 	}
@@ -272,9 +271,9 @@ func (b *BFF) callback(w http.ResponseWriter, r *http.Request) {
 	defer b.mu.Unlock()
 	b.prune()
 	// Serialise final subject/session comparison, rotation and duplicate commits.
-	oldID := digest(cookie(r, sessionCookie))
+	oldID := digest.Hex(cookie(r, sessionCookie))
 	old, exists := b.sessions[oldID]
-	if t.oldSession != digest("") && !exists {
+	if t.oldSession != digest.Hex("") && !exists {
 		deny(w, 401)
 		return
 	}
@@ -288,7 +287,7 @@ func (b *BFF) callback(w http.ResponseWriter, r *http.Request) {
 	}
 	delete(b.sessions, oldID)
 	id := random()
-	b.sessions[digest(id)] = s
+	b.sessions[digest.Hex(id)] = s
 	b.cookie(w, sessionCookie, id, int(s.expires.Sub(b.now()).Seconds()))
 	http.Redirect(w, r, b.config.PublicOrigin+b.config.BasePath, http.StatusSeeOther)
 }
@@ -362,7 +361,7 @@ func (b *BFF) current(r *http.Request) (session, bool, error) {
 	if err != nil {
 		return session{}, false, err
 	}
-	id := digest(cookie(r, sessionCookie))
+	id := digest.Hex(cookie(r, sessionCookie))
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.prune()
@@ -432,7 +431,7 @@ func (b *BFF) logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	b.mu.Lock()
-	delete(b.sessions, digest(cookie(r, sessionCookie)))
+	delete(b.sessions, digest.Hex(cookie(r, sessionCookie)))
 	b.mu.Unlock()
 	b.cookie(w, sessionCookie, "", -1)
 	b.cookie(w, loginCookie, "", -1)

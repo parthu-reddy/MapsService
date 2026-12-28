@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,7 +14,7 @@ import (
 func osmFixture(t *testing.T, raw string) (*os.Root, []byte, []byte) {
 	t.Helper()
 	dir := t.TempDir()
-	sha := Digest([]byte(raw))
+	sha := digest.Hex([]byte(raw))
 	uri := "data/originals/sha256/" + sha[:2] + "/" + sha + "/original"
 	if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, uri)), 0o700); err != nil {
 		t.Fatal(err)

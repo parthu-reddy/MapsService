@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/roadnative"
 	"mapsservice.local/maps/internal/roads"
@@ -154,7 +155,7 @@ func runEngineUpgrade(t *testing.T, ctx context.Context, admin *pgx.Conn, routin
 				route.ID = ""
 				route.ComputedAt = ""
 				actualDirection = routinggraph.Direction{ProfileRoute: route, EdgeWalks: [][]routinggraph.ProfileEdge{walk}}
-				actualDirection.ID = "sha256:" + hash(nativeJSON(actualDirection))
+				actualDirection.ID = "sha256:" + digest.Hex(nativeJSON(actualDirection))
 				actualDirection.ComputedAt = "2026-10-25T00:00:00Z"
 				actualDirection.CoverageValidated = true
 			}
@@ -431,7 +432,7 @@ func recoverEngineUpgrade(t *testing.T, ctx context.Context, admin *pgx.Conn, ro
 	calculated.ID = ""
 	calculated.ComputedAt = ""
 	direction := routinggraph.Direction{ProfileRoute: calculated, EdgeWalks: [][]routinggraph.ProfileEdge{walk}}
-	direction.ID = "sha256:" + hash(nativeJSON(direction))
+	direction.ID = "sha256:" + digest.Hex(nativeJSON(direction))
 	direction.ComputedAt = time.Now().UTC().Format(time.RFC3339Nano)
 	direction.CoverageValidated = true
 	newPath, err := savedroutes.Select(direction, options, savedroutes.Context{SetID: "native-target-engineering-set", ProfileGate: "synthetic-coverage-fixture", Coverage: "synthetic-coverage", CoverageSource: "synthetic-source"})

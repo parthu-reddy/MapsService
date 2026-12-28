@@ -7,19 +7,17 @@ legality/coverage corpus or proof of current legal access.
 """
 from pathlib import Path
 import argparse
+import sys
 import datetime as dt
-import hashlib
 import json
 import time
 from geographiclib.geodesic import Geodesic
 import geographiclib
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 SOURCE_REPORT=ROOT/'evidence/P04/national-routing/20261029T003143.088100Z/indexed-source-samples/native-id-filter-first/report.json'
-
-
-def sha(path):
-    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
 
 def main():

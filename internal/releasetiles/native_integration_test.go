@@ -21,6 +21,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/publicmaps"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -106,9 +107,9 @@ func fixture(t *testing.T, base, name string) Config {
 	if name == "green" {
 		c.AssetsDirectory = os.Getenv("MAPS_RELEASE_TILES_GREEN_ASSETS")
 	}
-	c.Manifest = releases.Manifest{Version: 1, Name: name, Components: map[string]releases.Ref{}, SkewEvidenceSHA256: digest([]byte("explicit tiny fixture review"))}
+	c.Manifest = releases.Manifest{Version: 1, Name: name, Components: map[string]releases.Ref{}, SkewEvidenceSHA256: digest.Hex([]byte("explicit tiny fixture review"))}
 	for _, kind := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
-		c.Manifest.Components[kind] = releases.Ref{Release: name + "_" + kind, SHA256: digest([]byte(name + "_" + kind))}
+		c.Manifest.Components[kind] = releases.Ref{Release: name + "_" + kind, SHA256: digest.Hex([]byte(name + "_" + kind))}
 	}
 	rebind(t, &c)
 	return c
@@ -125,14 +126,14 @@ func rebind(t *testing.T, c *Config) {
 		if !ok {
 			payload = assets
 		}
-		a := releases.Artifact{Version: 1, Kind: kind, Release: c.Manifest.Components[kind].Release, PayloadSHA256: digest(payload), Requires: map[string]releases.Ref{}}
+		a := releases.Artifact{Version: 1, Kind: kind, Release: c.Manifest.Components[kind].Release, PayloadSHA256: digest.Hex(payload), Requires: map[string]releases.Ref{}}
 		for _, dep := range deps[kind] {
 			a.Requires[dep] = c.Manifest.Components[dep]
 		}
 		raw, _ := json.Marshal(a)
 		c.Descriptors[kind] = raw
 		ref := c.Manifest.Components[kind]
-		ref.SHA256 = digest(raw)
+		ref.SHA256 = digest.Hex(raw)
 		c.Manifest.Components[kind] = ref
 	}
 }
@@ -368,7 +369,7 @@ func TestNativeReleaseTileBindingFaults(t *testing.T) {
 				}
 				c.Descriptors["style"], _ = json.Marshal(a)
 				ref := c.Manifest.Components["style"]
-				ref.SHA256 = digest(c.Descriptors["style"])
+				ref.SHA256 = digest.Hex(c.Descriptors["style"])
 				c.Manifest.Components["style"] = ref
 			case "missing":
 				delete(c.Descriptors, "tiles")
@@ -380,8 +381,8 @@ func TestNativeReleaseTileBindingFaults(t *testing.T) {
 				mustWrite(t, filepath.Join(c.AssetsDirectory, "schema.json"), schema)
 				var manifest map[string]any
 				_ = json.Unmarshal(mustRead(t, filepath.Join(c.AssetsDirectory, "manifest.json")), &manifest)
-				manifest["schema_sha256"] = digest(schema)
-				manifest["files"].(map[string]any)["schema.json"].(map[string]any)["sha256"] = digest(schema)
+				manifest["schema_sha256"] = digest.Hex(schema)
+				manifest["files"].(map[string]any)["schema.json"].(map[string]any)["sha256"] = digest.Hex(schema)
 				raw, _ := json.Marshal(manifest)
 				mustWrite(t, filepath.Join(c.AssetsDirectory, "manifest.json"), raw)
 				rebind(t, &c) // all descriptor payloads stay valid; schema agreement is the target
@@ -443,7 +444,7 @@ func TestNativeReleaseTileImmutabilityCloseAndArchiveBudget(t *testing.T) {
 			mustWrite(t, filepath.Join(c.MapDirectory, "basemap.pmtiles"), archive)
 			var m publicmaps.Manifest
 			_ = json.Unmarshal(mustRead(t, filepath.Join(c.MapDirectory, "manifest.json")), &m)
-			m.ArchiveSHA256 = digest(archive)
+			m.ArchiveSHA256 = digest.Hex(archive)
 			raw, _ := json.Marshal(m)
 			mustWrite(t, filepath.Join(c.MapDirectory, "manifest.json"), raw)
 			rebind(t, &c)

@@ -25,11 +25,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releasepool"
 )
 
 var ErrUnavailable = errors.New("COUNTRY_SEARCH_UNAVAILABLE")
-var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 var objectID = regexp.MustCompile(`^[1-9][0-9]{0,18}$`)
 
 const ReleaseID = "ac4a79b5-4db8-44b1-a8fe-61ba04b5f176"
@@ -63,7 +64,7 @@ func ReadMarker(ctx context.Context, q interface {
 }) (Marker, error) {
 	var m Marker
 	e := q.QueryRow(ctx, `SELECT r.source_sha256,r.recipe_sha256,c.system_identifier::text,current_user,current_setting('transaction_read_only')='on',(SELECT rolsuper FROM pg_roles WHERE rolname=current_user) FROM maps_country_search_release r CROSS JOIN pg_control_system() c WHERE r.singleton`).Scan(&m.Source, &m.Recipe, &m.System, &m.User, &m.ReadOnly, &m.Superuser)
-	if e != nil || !readOnlyRole(m) || !digest.MatchString(m.Source) || !digest.MatchString(m.Recipe) || !systemID.MatchString(m.System) {
+	if e != nil || !readOnlyRole(m) || !digestPattern.MatchString(m.Source) || !digestPattern.MatchString(m.Recipe) || !systemID.MatchString(m.System) {
 		return Marker{}, ErrUnavailable
 	}
 	return m, nil
@@ -91,12 +92,12 @@ func local(raw string) bool {
 	return e == nil && port > 0 && port <= 65535 && u.Scheme == "http" && u.Hostname() == "127.0.0.1" && u.Path == "" && u.RawPath == "" && u.RawQuery == "" && !u.ForceQuery && u.Fragment == "" && u.User == nil
 }
 func Valid(c Config) bool {
-	return filepath.IsAbs(c.Directory) && filepath.Clean(c.Directory) == c.Directory && filepath.IsAbs(c.QAFile) && filepath.Clean(c.QAFile) == c.QAFile && digest.MatchString(c.BuildSHA) && digest.MatchString(c.QASHA) && local(c.EngineURL) && local(c.ProofURL) && c.EngineURL != c.ProofURL
+	return filepath.IsAbs(c.Directory) && filepath.Clean(c.Directory) == c.Directory && filepath.IsAbs(c.QAFile) && filepath.Clean(c.QAFile) == c.QAFile && digestPattern.MatchString(c.BuildSHA) && digestPattern.MatchString(c.QASHA) && local(c.EngineURL) && local(c.ProofURL) && c.EngineURL != c.ProofURL
 }
-func sum(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
+
 func (a *Adapter) pin(ctx context.Context, name, want string, limit int64) ([]byte, error) {
 	resolved, e := filepath.EvalSymlinks(name)
-	if e != nil || resolved != name || !digest.MatchString(want) {
+	if e != nil || resolved != name || !digestPattern.MatchString(want) {
 		return nil, ErrUnavailable
 	}
 	f, e := os.Open(name)
@@ -175,7 +176,7 @@ func Open(ctx context.Context, c Config) (a *Adapter, err error) {
 		Activated  bool   `json:"activated"`
 		Production bool   `json:"production_admitted"`
 	}
-	if json.Unmarshal(raw, &build) != nil || build.Status != "native_index_built_pending_restore_and_search_qa" || build.Activated || build.Production || !digest.MatchString(build.Source) || !digest.MatchString(build.Recipe) || !digest.MatchString(build.Snapshot) || build.Bytes < 5 || build.Bytes > 32<<30 || build.Rows < 1 {
+	if json.Unmarshal(raw, &build) != nil || build.Status != "native_index_built_pending_restore_and_search_qa" || build.Activated || build.Production || !digestPattern.MatchString(build.Source) || !digestPattern.MatchString(build.Recipe) || !digestPattern.MatchString(build.Snapshot) || build.Bytes < 5 || build.Bytes > 32<<30 || build.Rows < 1 {
 		return a, ErrUnavailable
 	}
 	if _, e = a.pin(ctx, filepath.Join(c.Directory, "index.dump"), build.Snapshot, 32<<30); e != nil {
@@ -221,7 +222,7 @@ func Open(ctx context.Context, c Config) (a *Adapter, err error) {
 		return a, ErrUnavailable
 	}
 	a.SourceSHA, a.SnapshotSHA, a.recipe, a.system = build.Source, build.Snapshot, build.Recipe, qa.System
-	a.Hash = sum([]byte("country-search-native-geometry-v1:" + c.BuildSHA + ":" + c.QASHA))
+	a.Hash = digest.Hex([]byte("country-search-native-geometry-v1:" + c.BuildSHA + ":" + c.QASHA))
 	if e = a.Check(ctx); e != nil {
 		return a, e
 	}

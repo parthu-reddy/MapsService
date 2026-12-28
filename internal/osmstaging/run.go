@@ -4,7 +4,6 @@ package osmstaging
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -18,6 +17,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
+	"mapsservice.local/maps/internal/platform/strictjson"
 )
 
 const Version = "regional-osm-postgis-v1"
@@ -38,32 +40,7 @@ func fail(code string) error {
 }
 func LoadBudget(raw []byte) (Budget, error) {
 	var b Budget
-	// Flat policy fields must be unique; encoding/json otherwise accepts a
-	// duplicated key with a later value, obscuring the exact reviewed budget.
-	keys := json.NewDecoder(bytes.NewReader(raw))
-	first, e := keys.Token()
-	if e != nil || first != json.Delim('{') {
-		return b, fail("INVALID_STAGING_BUDGET")
-	}
-	seen := map[string]bool{}
-	for keys.More() {
-		key, e := keys.Token()
-		if e != nil {
-			return b, fail("INVALID_STAGING_BUDGET")
-		}
-		name, ok := key.(string)
-		if !ok || seen[name] {
-			return b, fail("INVALID_STAGING_BUDGET")
-		}
-		seen[name] = true
-		var value json.RawMessage
-		if keys.Decode(&value) != nil {
-			return b, fail("INVALID_STAGING_BUDGET")
-		}
-	}
-	d := json.NewDecoder(io.LimitReader(bytes.NewReader(raw), ingestion.ManifestLimit+1))
-	d.DisallowUnknownFields()
-	if len(raw) > ingestion.ManifestLimit || d.Decode(&b) != nil || d.Decode(new(any)) != io.EOF || b.Version != Version || b.Rows < 1 || b.Rows > 2000000 || b.InputBytes < 1 || b.InputBytes > 512<<20 || b.StorageBytes < 1 || b.StorageBytes > 2<<30 || b.TimeoutSeconds < 1 || b.TimeoutSeconds > 300 {
+	if strictjson.Decode(raw, &b, strictjson.Rules{Bytes: ingestion.ManifestLimit, Depth: 1}) != nil || b.Version != Version || b.Rows < 1 || b.Rows > 2000000 || b.InputBytes < 1 || b.InputBytes > 512<<20 || b.StorageBytes < 1 || b.StorageBytes > 2<<30 || b.TimeoutSeconds < 1 || b.TimeoutSeconds > 300 {
 		return b, fail("INVALID_STAGING_BUDGET")
 	}
 	return b, nil
@@ -91,11 +68,6 @@ type Config struct {
 	Notify  func(stage string, committed int64)
 }
 
-func rollback(tx pgx.Tx) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	_ = tx.Rollback(ctx)
-}
 func settings(ctx context.Context, tx pgx.Tx) error {
 	_, e := tx.Exec(ctx, `SET LOCAL ROLE maps_ingest; SET LOCAL search_path=pg_catalog; SET LOCAL statement_timeout='10s'; SET LOCAL lock_timeout='2s'; SET LOCAL idle_in_transaction_session_timeout='15s'`)
 	return e
@@ -142,7 +114,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 	if p.Features > b.Rows || p.Bytes > b.InputBytes {
 		return result, fail("STAGING_QUOTA")
 	}
-	identity := ingestion.Digest([]byte(Version + "\n" + c.Release + "\n" + p.SHA + "\n" + ingestion.Digest(c.Budget)))
+	identity := digest.Hex([]byte(Version + "\n" + c.Release + "\n" + p.SHA + "\n" + digest.Hex(c.Budget)))
 	notify("connect", 0)
 	conn, err := c.Connect(ctx)
 	if err != nil {
@@ -168,11 +140,11 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 	if err != nil {
 		return result, err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if err = settings(ctx, tx); err != nil {
 		return result, err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO ingest.osm_regional_jobs(release_id,identity_sha256,projection_manifest,expected_features,input_bytes,max_storage_bytes,prefix_sha256) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`, c.Release, identity, string(p.Manifest), p.Features, p.Bytes, b.StorageBytes, ingestion.Digest(nil))
+	_, err = tx.Exec(ctx, `INSERT INTO ingest.osm_regional_jobs(release_id,identity_sha256,projection_manifest,expected_features,input_bytes,max_storage_bytes,prefix_sha256) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`, c.Release, identity, string(p.Manifest), p.Features, p.Bytes, b.StorageBytes, digest.Hex(""))
 	if err != nil {
 		return result, err
 	}
@@ -250,7 +222,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 		if e != nil {
 			return e
 		}
-		defer rollback(tx)
+		defer pgtx.Rollback(tx)
 		if e = settings(ctx, tx); e != nil {
 			return e
 		}
@@ -347,7 +319,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 		if e != nil {
 			return result, e
 		}
-		defer rollback(tx)
+		defer pgtx.Rollback(tx)
 		if e = settings(ctx, tx); e != nil {
 			return result, e
 		}

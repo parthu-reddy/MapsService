@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routingcontrols"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -163,7 +164,7 @@ func beforeUpgrade(t *testing.T, ctx context.Context, routing access.Beginner, c
 	if err = controlledRoute(ctx, leases[0], points, c.g1Accepted); err != nil {
 		t.Fatal("G1 controlled route", err)
 	}
-	c.proof["g1"] = map[string]any{"graph": c.documents[0].Graph, "control": c.control, "approved_revision": c.approved, "section_revision": 1, "factor_spans": c.g1Spans, "g2_edge_change": c.changed, "compiled_policy_sha256": hash(c.g1Accepted.JSON()), "controlled_route": "ok"}
+	c.proof["g1"] = map[string]any{"graph": c.documents[0].Graph, "control": c.control, "approved_revision": c.approved, "section_revision": 1, "factor_spans": c.g1Spans, "g2_edge_change": c.changed, "compiled_policy_sha256": digest.Hex(c.g1Accepted.JSON()), "controlled_route": "ok"}
 	return c
 }
 
@@ -259,7 +260,7 @@ func (c *controlUpgrade) afterUpgrade(t *testing.T, routing access.Beginner, sto
 	if err = controlledRoute(ctx, c.leases[1], c.points, g2Accepted); err != nil {
 		t.Fatal("G2 controlled route", err)
 	}
-	c.proof["g2"] = map[string]any{"graph": c.documents[1].Graph, "approved_revision": r.Revision, "section_revision": sectionRevision, "factor_spans": g2Spans, "section_spans": target2Spans, "compiled_policy_sha256": hash(g2Accepted.JSON()), "controlled_route": "ok"}
+	c.proof["g2"] = map[string]any{"graph": c.documents[1].Graph, "approved_revision": r.Revision, "section_revision": sectionRevision, "factor_spans": g2Spans, "section_spans": target2Spans, "compiled_policy_sha256": digest.Hex(g2Accepted.JSON()), "controlled_route": "ok"}
 	c.proof["upgrade"] = map[string]any{"job": job.ResourceID, "decision": "quarantine", "accept_refused": true, "availability": "target_reapproval_required",
 		"g2_compile_with_g1_approval": "CONTROL_GRAPH_INCOMPATIBLE", "g1_compile_after_section_upgrade": "CONTROL_GRAPH_INCOMPATIBLE",
 		"g1_policy_on_g2_engine": "stale", "g2_rule_on_g1_section_revision": "CONTROL_GRAPH_INCOMPATIBLE", "author_approval": "refused", "between_revision_and_approval": "explicit author draft; no approved revision is compiled", "bare_g1_ids_reused": false}

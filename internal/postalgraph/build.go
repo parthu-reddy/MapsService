@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 const Algorithm = "postal-exact-wgs84-v1"
@@ -53,7 +54,6 @@ type Report struct {
 	SourceAcceptanceSHA256 string `json:"source_acceptance_sha256,omitempty"`
 }
 
-func digest(v []byte) string { h := sha256.Sum256(v); return hex.EncodeToString(h[:]) }
 func budget(codes, vertices, pairs int) error {
 	if codes > CodeLimit || vertices > VertexLimit || pairs > PairLimit {
 		return Issue("TOO_COMPLEX")
@@ -134,7 +134,7 @@ func build(parent context.Context, conn *pgx.Conn, release string, acceptance *S
 			return r, Issue("SOURCE_ACCEPTANCE_MISMATCH")
 		}
 		encoded, _ := json.Marshal(acceptance)
-		r.SourceAcceptanceSHA256 = digest(encoded)
+		r.SourceAcceptanceSHA256 = digest.Hex(encoded)
 	}
 	if err = tx.QueryRow(ctx, `SELECT count(*),coalesce(sum(public.ST_NPoints(canonical)),0) FROM spatial.postal_boundaries WHERE release_id=$1`, release).Scan(&r.Codes, &r.Vertices); err != nil {
 		return r, err
@@ -243,7 +243,7 @@ func build(parent context.Context, conn *pgx.Conn, release string, acceptance *S
 	}
 	// Full precision, sorted stable values form the immutable result identity.
 	identity, _ := json.Marshal(r)
-	r.ResultSHA256 = digest(identity)
+	r.ResultSHA256 = digest.Hex(identity)
 	r.Adjacency = fmt.Sprintf("%s-%s-8%s-%s-%s", r.ResultSHA256[:8], r.ResultSHA256[8:12], r.ResultSHA256[13:16], "8"+r.ResultSHA256[17:20], r.ResultSHA256[20:32])
 	raw, _ := json.Marshal(r)
 	var previous []byte

@@ -1,7 +1,6 @@
 package nationalrelease
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,6 +18,8 @@ import (
 	"unicode/utf8"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -58,7 +59,7 @@ var (
 func validSearch(c SearchConfig) bool {
 	u, e := url.Parse(c.EngineURL)
 	return e == nil && u.Scheme == "http" && u.Host != "" && u.Path == "" && u.User == nil && u.RawQuery == "" &&
-		absolute(c.Manifest) && digest.MatchString(c.ManifestSHA)
+		absolute(c.Manifest) && digestPattern.MatchString(c.ManifestSHA)
 }
 
 // geocoder answers address, place and POI search from the national Nominatim engine in the browser's search page
@@ -72,13 +73,11 @@ type geocoder struct {
 
 func openGeocoder(ctx context.Context, c SearchConfig, sourceSHA string) (*geocoder, error) {
 	raw, e := os.ReadFile(c.Manifest)
-	if e != nil || len(raw) > 65536 || sum(raw) != c.ManifestSHA {
+	if e != nil || len(raw) > 65536 || digest.Hex(raw) != c.ManifestSHA {
 		return nil, ErrInvalid
 	}
 	var m SearchManifest
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(&m) != nil || m.Version != 1 || m.SourceSHA != sourceSHA || !digest.MatchString(m.RecipeSHA) || m.EngineVersion != EngineVersion || m.PlacexRows < 1 || m.SearchRows < 1 {
+	if strictjson.Decode(raw, &m, strictjson.Rules{Bytes: 65536, Depth: 8}) != nil || m.Version != 1 || m.SourceSHA != sourceSHA || !digestPattern.MatchString(m.RecipeSHA) || m.EngineVersion != EngineVersion || m.PlacexRows < 1 || m.SearchRows < 1 {
 		return nil, ErrInvalid
 	}
 	u, _ := url.Parse(c.EngineURL)
@@ -291,14 +290,6 @@ func details(tags map[string]any) map[string]string {
 		}
 	}
 	return out
-}
-
-func haversine(lon1, lat1, lon2, lat2 float64) float64 {
-	const r = 6371008.8
-	p1, p2 := lat1*math.Pi/180, lat2*math.Pi/180
-	dp, dl := p2-p1, (lon2-lon1)*math.Pi/180
-	a := math.Sin(dp/2)*math.Sin(dp/2) + math.Cos(p1)*math.Cos(p2)*math.Sin(dl/2)*math.Sin(dl/2)
-	return 2 * r * math.Asin(math.Min(1, math.Sqrt(a)))
 }
 
 func language(lang string) string {

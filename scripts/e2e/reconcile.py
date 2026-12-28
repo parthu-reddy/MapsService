@@ -7,19 +7,17 @@ match. Recovered historical source must match its original recorded SHA-256.
 """
 from pathlib import Path
 import argparse
+import sys
 import datetime
-import hashlib
 import json
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 HOLE = 'P02-T004 draw a targeted new hole, undo redo and reload exact component identities'
 PROJECTS = {'chromium-desktop', 'firefox-desktop', 'webkit-desktop',
             'chromium-android-emulated', 'webkit-ios-emulated'}
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def cells(suites):

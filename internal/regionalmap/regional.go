@@ -3,7 +3,6 @@
 package regionalmap
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -24,6 +23,9 @@ import (
 	"strings"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
@@ -31,7 +33,7 @@ import (
 )
 
 var ErrInvalid = errors.New("REGIONAL_CONFIGURATION_INVALID")
-var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 const CoverageID = "301c12cf-d54b-4865-94d1-e2a1f6052070"
 const SearchID = "301c12cf-d54b-4865-a4d1-e2a1f6052071"
@@ -70,24 +72,6 @@ func validSourceDate(value *time.Time) bool {
 
 func (h *Host) Close() { h.close() }
 
-type localRegistry struct {
-	snapshot releases.Snapshot
-	check    func(context.Context) error
-}
-
-func (r localRegistry) Current(ctx context.Context) (releases.Snapshot, error) {
-	if e := r.check(ctx); e != nil {
-		return releases.Snapshot{}, e
-	}
-	return r.snapshot, nil
-}
-func (r localRegistry) Lookup(ctx context.Context, h string) (releases.Snapshot, error) {
-	if h != r.snapshot.SHA256 {
-		return releases.Snapshot{}, releasepool.ErrUnavailable
-	}
-	return r.Current(ctx)
-}
-
 type server struct {
 	root               *os.Root
 	m                  Manifest
@@ -110,20 +94,17 @@ type server struct {
 	closed     bool
 }
 
-func hash(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 func read(root *os.Root, name string, limit int64) ([]byte, error) {
 	return routinggraph.Read(root, name, limit)
 }
-func strict(raw []byte, out any) error {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	if d.Decode(out) != nil || d.Decode(new(any)) != io.EOF {
+func strict(raw []byte, target any) error {
+	if strictjson.Decode(raw, target, strictjson.Rules{Bytes: len(raw), Depth: 32}) != nil {
 		return ErrInvalid
 	}
 	return nil
 }
 func Valid(c Config) bool {
-	return path.IsAbs(c.Directory) && path.Clean(c.Directory) == c.Directory && digest.MatchString(c.ManifestSHA256) && localEndpoint(c.GraphURL) && localEndpoint(c.SearchURL) && c.GraphURL != c.SearchURL
+	return path.IsAbs(c.Directory) && path.Clean(c.Directory) == c.Directory && digestPattern.MatchString(c.ManifestSHA256) && localEndpoint(c.GraphURL) && localEndpoint(c.SearchURL) && c.GraphURL != c.SearchURL
 }
 func localEndpoint(raw string) bool {
 	u, e := url.Parse(raw)
@@ -187,7 +168,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}()
 	stage = "manifest"
 	s.raw, e = read(root, "manifest.json", 1<<20)
-	if e != nil || hash(s.raw) != c.ManifestSHA256 || strict(s.raw, &s.m) != nil || !validSourceDate(s.m.SourceEffectiveAt) || s.m.Version != 1 || s.m.Mode != "regional_development" || !digest.MatchString(s.m.SourceSHA) || len(s.m.Bounds) != 4 || len(s.m.Files) < 30 || len(s.m.Files) > 4096 || len(s.m.Canaries) != 3 || len(s.m.POIs) != 3 {
+	if e != nil || digest.Hex(s.raw) != c.ManifestSHA256 || strict(s.raw, &s.m) != nil || !validSourceDate(s.m.SourceEffectiveAt) || s.m.Version != 1 || s.m.Mode != "regional_development" || !digestPattern.MatchString(s.m.SourceSHA) || len(s.m.Bounds) != 4 || len(s.m.Files) < 30 || len(s.m.Files) > 4096 || len(s.m.Canaries) != 3 || len(s.m.POIs) != 3 {
 		return nil, ErrInvalid
 	}
 	b := s.m.Bounds
@@ -201,7 +182,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}
 	stage = "artifact_hashes"
 	for _, name := range []string{"source/source-access.json", "source/features.ndjson", "source/feature-index.json", "source/poi-index.json", "graph/valhalla.json", "search/index.dump", "search/source.osm.pbf", "postal/adapter.json", "postal/sample.geojson"} {
-		if !digest.MatchString(s.m.Files[name]) {
+		if !digestPattern.MatchString(s.m.Files[name]) {
 			return nil, ErrInvalid
 		}
 	}
@@ -266,7 +247,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	name := "bengaluru-local-development"
 	manifest := releases.Manifest{Version: 1, Name: name, Components: components, SkewEvidenceSHA256: c.ManifestSHA256}
 	canonical, _ := json.Marshal(manifest)
-	s.hash = hash(canonical)
+	s.hash = digest.Hex(canonical)
 	stage = "map_assets"
 	if e = s.loadTiles(); e != nil {
 		return nil, e
@@ -275,7 +256,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	if e = s.searchReady(ctx); e != nil {
 		return nil, e
 	}
-	registry := localRegistry{releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, s.checkManifest}
+	registry := releasepool.Single{Snapshot: releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, Check: s.checkManifest}
 	manager, e := releasepool.New(registry, 24*time.Hour, 20*time.Second)
 	if e != nil {
 		return nil, e
@@ -332,7 +313,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 			issue(w, 400, "MALFORMED_REQUEST")
 			return
 		}
-		reply(w, map[string]any{"version": 1, "country_url": nil})
+		httpapi.Reply(w, map[string]any{"version": 1, "country_url": nil})
 	})
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -379,7 +360,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 		rw := &observed{ResponseWriter: w, status: 200}
 		mux.ServeHTTP(rw, r)
 		if rw.status >= 400 {
-			log.Error("regional_request_failed", "operation", "regional_map", "stage", operation(r.URL.Path), "request_id", w.Header().Get("X-Request-ID"), "duration_seconds", time.Since(at).Seconds(), "error_kind", rw.cause(), "status", rw.status)
+			log.Error("regional_request_failed", "operation", "regional_map", "stage", operation(r.URL.Path), "request_id", w.Header().Get("X-Request-ID"), "duration_seconds", time.Since(at).Seconds(), "error_kind", httpapi.StatusCause(rw.code, rw.status), "status", rw.status)
 		}
 	})
 	log.Info("regional_startup_ready", "operation", "regional_startup", "stage", "ready", "run_id", c.ManifestSHA256, "duration_seconds", time.Since(at).Seconds(), "production_admitted", false)
@@ -423,18 +404,6 @@ func (w *observed) Write(p []byte) (int, error) {
 	}
 	return w.ResponseWriter.Write(p)
 }
-func (w *observed) cause() string {
-	if w.code != "" {
-		return w.code
-	}
-	if w.status == 429 {
-		return "capacity_busy"
-	}
-	if w.status >= 500 {
-		return "dependency_unavailable"
-	}
-	return "request_rejected"
-}
 func (w *observed) WriteHeader(code int) { w.status = code; w.ResponseWriter.WriteHeader(code) }
 func operation(p string) string {
 	for _, k := range []string{"graph", "search", "postal", "tiles"} {
@@ -463,7 +432,7 @@ func (s *server) checkManifest(ctx context.Context) error {
 		return ctx.Err()
 	}
 	raw, e := read(s.root, "manifest.json", 1<<20)
-	if e != nil || hash(raw) != hash(s.raw) {
+	if e != nil || digest.Hex(raw) != digest.Hex(s.raw) {
 		return releasepool.ErrUnavailable
 	}
 	return nil
@@ -471,7 +440,7 @@ func (s *server) checkManifest(ctx context.Context) error {
 func (s *server) verifyFiles(ctx context.Context, prefix string) error {
 	var total int64
 	for n, want := range s.m.Files {
-		if !fs.ValidPath(n) || !digest.MatchString(want) {
+		if !fs.ValidPath(n) || !digestPattern.MatchString(want) {
 			return ErrInvalid
 		}
 		if prefix != "" && !strings.HasPrefix(n, prefix) && n != "source/source-access.json" {
@@ -518,16 +487,11 @@ func (s *server) componentHash(prefix string) string {
 		}
 	}
 	raw, _ := json.Marshal(selected)
-	return hash(raw)
+	return digest.Hex(raw)
 }
 func (s *server) inside(p routinggraph.Point) bool {
 	b := s.m.Bounds
 	return !math.IsNaN(p.Lon) && !math.IsNaN(p.Lat) && !math.IsInf(p.Lon, 0) && !math.IsInf(p.Lat, 0) && p.Lon >= b[0] && p.Lon <= b[2] && p.Lat >= b[1] && p.Lat <= b[3]
-}
-func reply(w http.ResponseWriter, v any) {
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(v)
 }
 func issue(w http.ResponseWriter, status int, code string) {
 	w.Header().Set("Cache-Control", "no-store")

@@ -10,17 +10,12 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
 var _ metadata.TemplateEditor = Store{}
 
-// This domain capability is exposed only by the opt-in MetadataHandler. Routing never
-// resolves a template through spatial tables or accepts client-supplied schema.
-func templateFailure(ctx context.Context, stage httpapi.DiagnosticStage, started time.Time, cause error) error {
-	httpapi.DependencyFailure(ctx, stage, started, cause)
-	return access.ErrUnavailable
-}
 func templateOperation(ctx context.Context, started time.Time, err *error) {
 	if errors.Is(*err, access.ErrUnavailable) || ctx.Err() != nil {
 		cause := *err
@@ -44,7 +39,7 @@ func (s Store) CreateTemplate(ctx context.Context, p access.Identity, key string
 	return s.authority.Mutate(ctx, p, access.Mutation{Key: k, Action: "create", ID: id, Kind: "metadata", Body: t.JSON()}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		started := time.Now()
 		if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_templates(id) VALUES($1)`, r.ID); e != nil {
-			return templateFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
+			return roadMetadataFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
 		}
 		return insertRoadTemplate(ctx, tx, p, r, t, false)
 	})
@@ -52,11 +47,11 @@ func (s Store) CreateTemplate(ctx context.Context, p access.Identity, key string
 func insertRoadTemplate(ctx context.Context, tx pgx.Tx, p access.Identity, r access.Resource, t metadata.Template, retired bool) error {
 	started := time.Now()
 	i, a, _, _ := p.Authority()
-	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_template_revisions(template_id,revision,canonical_document,document_sha256,retired,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,$6,$7)`, r.ID, r.Revision, t.JSON(), digest(t.JSON()), retired, i, a); e != nil {
-		return templateFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
+	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_template_revisions(template_id,revision,canonical_document,document_sha256,retired,author_issuer,author_subject) VALUES($1,$2,$3,$4,$5,$6,$7)`, r.ID, r.Revision, t.JSON(), digest.Hex(t.JSON()), retired, i, a); e != nil {
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
 	}
 	if _, e := tx.Exec(ctx, `UPDATE routing.metadata_templates SET current_revision=$2 WHERE id=$1`, r.ID, r.Revision); e != nil {
-		return templateFailure(ctx, httpapi.RoutingTemplateHead, started, e)
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateHead, started, e)
 	}
 	return nil
 }
@@ -81,7 +76,7 @@ func (s Store) ReviseTemplate(ctx context.Context, p access.Identity, id, key st
 			if errors.Is(e, pgx.ErrNoRows) {
 				return access.ErrNotFound
 			}
-			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+			return roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 		}
 		if wasRetired {
 			return &metadata.Issue{Status: 422, Code: "TEMPLATE_RETIRED"}
@@ -93,8 +88,8 @@ func (s Store) ReviseTemplate(ctx context.Context, p access.Identity, id, key st
 func decodeRoadTemplate(ctx context.Context, raw []byte, hash string) (metadata.Template, error) {
 	started := time.Now()
 	t, e := metadata.DecodeTemplate(bytes.NewReader(raw))
-	if e != nil || digest(raw) != hash {
-		return metadata.Template{}, templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
+	if e != nil || digest.Hex(raw) != hash {
+		return metadata.Template{}, roadMetadataFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
 	}
 	return t, nil
 }
@@ -111,7 +106,7 @@ func (s Store) ReadTemplate(ctx context.Context, p access.Identity, id string, r
 			if errors.Is(e, pgx.ErrNoRows) {
 				return access.ErrNotFound
 			}
-			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+			return roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 		}
 		var e error
 		out, e = decodeRoadTemplate(ctx, raw, hash)
@@ -165,12 +160,12 @@ func validateRoadTemplate(ctx context.Context, tx pgx.Tx, p access.Identity, d m
 		if errors.Is(e, pgx.ErrNoRows) {
 			return access.ErrNotFound
 		}
-		return templateFailure(ctx, httpapi.RoutingTemplateAuthority, started, e)
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateAuthority, started, e)
 	}
 	if oi != i || oa != a {
 		var ok bool
 		if e := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM routing.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3 AND 'read'=ANY(permissions))`, id, i, a).Scan(&ok); e != nil {
-			return templateFailure(ctx, httpapi.RoutingTemplateAuthority, started, e)
+			return roadMetadataFailure(ctx, httpapi.RoutingTemplateAuthority, started, e)
 		}
 		if !ok {
 			return access.ErrNotFound
@@ -183,7 +178,7 @@ func validateRoadTemplate(ctx context.Context, tx pgx.Tx, p access.Identity, d m
 		if errors.Is(e, pgx.ErrNoRows) {
 			return access.ErrNotFound
 		}
-		return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 	}
 	if retired {
 		return &metadata.Issue{Status: 422, Code: "TEMPLATE_RETIRED"}

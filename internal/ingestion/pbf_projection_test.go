@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func projectionFixture(t *testing.T, mutate func([]*pb.PrimitiveBlock)) (*os.Root, *os.Root, []byte, []byte, []byte) {
@@ -133,7 +134,7 @@ func TestPBFProjectionGeometryPolicyAndResume(t *testing.T) {
 			Artifacts map[string]streamFile `json:"artifacts"`
 		}
 		_ = json.Unmarshal(before, &final)
-		if final.Artifacts[n].SHA != Digest(raw) || final.Artifacts[n].Bytes != int64(len(raw)) {
+		if final.Artifacts[n].SHA != digest.Hex(raw) || final.Artifacts[n].Bytes != int64(len(raw)) {
 			t.Fatal("final artifact closure")
 		}
 	}

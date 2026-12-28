@@ -1,4 +1,5 @@
-import {boundedResponse} from '../areas/response';
+import {EARTH_RADIUS_M} from '../earth';
+import {boundedResponse} from '../net/read-bounded';
 export type Point=[number,number];
 export type Edge={edge_id:string;segment_id:string;road_id:string;forward:boolean;carriageway:string;level:number;geometry:[Point,Point];shape?:Point[];node_ids:[string,string]};
 export type Catalog={road_id:string;graph_release:string;profile_release:string;catalog_sha256:string;edges:Edge[]};
@@ -24,7 +25,7 @@ export function catalog(v:any):Catalog{if(!uuid.test(v?.road_id)||!identifier.te
 export function roadPage(v:any):{items:{id:string;label:string}[];next_after?:string}{if(!Array.isArray(v?.items)||v.items.length>20||v.items.some((r:any)=>!uuid.test(r.id)||typeof r.label!=='string'||new TextEncoder().encode(r.label).length>256)||new Set(v.items.map((r:any)=>r.id)).size!==v.items.length||v.next_after!==undefined&&!uuid.test(v.next_after))throw Error('Road list is invalid.');return v;}
 export function fraction(text:string){if(!/^(?:0|[1-9][0-9]?|100)(?:\.[0-9]{1,4})?$/.test(text))throw Error('Use a percentage from 0 to 100 with up to four decimal places.');const [a,b='']=text.split('.');const n=Number(a)*10000+Number(b.padEnd(4,'0'));if(n>1000000)throw Error('Percentage exceeds 100.');return n;}
 export function percent(n:number){return String(n/10000);}
-function distance(a:Point,b:Point){const rad=Math.PI/180,x=(b[1]-a[1])*rad,y=(b[0]-a[0])*rad,h=Math.sin(x/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(y/2)**2;return 6371008.8*2*Math.asin(Math.sqrt(Math.min(1,h)));}
+function distance(a:Point,b:Point){const rad=Math.PI/180,x=(b[1]-a[1])*rad,y=(b[0]-a[0])*rad,h=Math.sin(x/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(y/2)**2;return EARTH_RADIUS_M*2*Math.asin(Math.sqrt(Math.min(1,h)));}
 // The caller has already selected this exact graph edge. This projects only
 // onto its shape; it never selects or associates a nearby road or another level.
 export function clickedFraction(e:Edge,p:Point):number{

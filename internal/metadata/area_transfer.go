@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"io"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func areaTransferContext(ctx context.Context, tx pgx.Tx, sub Subject, current bool) ([]byte, error) {
@@ -56,5 +57,5 @@ func (s SpatialStore) ImportAreaRecord(ctx context.Context, p access.Identity, i
 	if t.Document().Subject().Kind != "custom_area" {
 		return access.Receipt{}, issue(422, "WRONG_SUBJECT_DOMAIN")
 	}
-	return s.createAreaRecord(ctx, p, "transfer-"+hash([]byte(t.SourceKey())), t.Document(), &t)
+	return s.createAreaRecord(ctx, p, "transfer-"+digest.Hex([]byte(t.SourceKey())), t.Document(), &t)
 }

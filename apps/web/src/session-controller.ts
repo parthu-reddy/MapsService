@@ -1,5 +1,5 @@
 import type {components} from './api-schema';
-import {boundedResponse} from './areas/response';
+import {boundedResponse} from './net/read-bounded';
 import {mapsIdentity,sessionEndpoint,localIntent,hasSignOutIntent,persistSignOutIntent,listenSignOutIntent} from './auth-lifecycle';
 import {validateScopes} from './scopes';
 import {signInDevice} from './signin-device';

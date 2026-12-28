@@ -145,7 +145,7 @@ class ReleaseBinding(unittest.TestCase):
         self.assertEqual(revision, expected)
         self.assertEqual(url, f'{ORIGIN}/assets/{expected}/release.json')
         go = (ROOT/'internal/mapassets/assets.go').read_text()
-        self.assertIn('revision := hash(append(append(append([]byte{}, raw...), []byte("\\n"+c.TileJSON)...), []byte("\\n"+publicURL)...))', go)
+        self.assertIn('revision := digest.Hex(append(append(append([]byte{}, raw...), []byte("\\n"+c.TileJSON)...), []byte("\\n"+publicURL)...))', go)
 
     def test_prepared_documents_bind_the_origin_and_pass_the_web_check(self):
         with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as runtime:

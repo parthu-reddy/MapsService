@@ -79,6 +79,7 @@ class Repository(unittest.TestCase):
         self.write('guarded.py', "x = 'GOOD'\n")
         self.write('.gitignore', 'ignored/\nnode_modules/\n.tools/\n')
         self.write('scripts/testing/mutate.py', MUTATE.read_text())
+        self.write('scripts/lib/files.py', (MUTATE.parents[1] / 'lib/files.py').read_text())
         git(self.root, 'init', '--quiet')
         self.commit()
         for patch in (unittest.mock.patch.object(mutate, 'ROOT', self.root),

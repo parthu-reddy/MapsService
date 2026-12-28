@@ -15,11 +15,10 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"os/signal"
 	"path/filepath"
-	"syscall"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/command"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -121,8 +120,4 @@ func run(ctx context.Context, args []string, out, logs io.Writer) int {
 	return 0
 }
 
-func main() {
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
-	os.Exit(run(ctx, os.Args[1:], os.Stdout, os.Stderr))
-}
+func main() { command.Main(run) }

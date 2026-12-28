@@ -3,6 +3,7 @@ package regionalmap
 import (
 	"encoding/json"
 	"errors"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/routinggraph"
 	"math/big"
@@ -200,7 +201,7 @@ func (s *server) postalHandler(w http.ResponseWriter, r *http.Request) {
 			issue(w, 400, "MALFORMED_REQUEST")
 			return
 		}
-		reply(w, s.atPoint(routinggraph.Point{Lon: x, Lat: y}))
+		httpapi.Reply(w, s.atPoint(routinggraph.Point{Lon: x, Lat: y}))
 		return
 	}
 	if len(parts) < 1 || len(parts) > 2 {
@@ -217,7 +218,7 @@ func (s *server) postalHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(parts) == 1 {
-		reply(w, code)
+		httpapi.Reply(w, code)
 		return
 	}
 	if r.URL.Query().Get("release_id") != code.Release.ID {
@@ -231,7 +232,7 @@ func (s *server) postalHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		geometry := s.postal[parts[0]].Geometry
-		reply(w, map[string]any{"type": "Feature", "id": "IN:" + parts[0], "properties": map[string]string{"country_iso": "IN", "postal_code": parts[0], "boundary_release_id": code.Release.Boundary}, "geometry": geometry})
+		httpapi.Reply(w, map[string]any{"type": "Feature", "id": "IN:" + parts[0], "properties": map[string]string{"country_iso": "IN", "postal_code": parts[0], "boundary_release_id": code.Release.Boundary}, "geometry": geometry})
 	case "neighbors":
 		issue(w, 422, "INCOMPLETE_DATASET")
 	default:

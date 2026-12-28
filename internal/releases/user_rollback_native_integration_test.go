@@ -17,6 +17,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/areas"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 	"mapsservice.local/maps/internal/savedroutes"
 )
@@ -71,11 +72,11 @@ func TestNativeReleaseUserRollback(t *testing.T) {
 		m, as, payloads := fixture(name, 86400)
 		for kind, a := range as {
 			raw, _ := json.Marshal(a)
-			execute(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, m.Components[kind].SHA256, raw, payloads[kind], a.PayloadSHA256, digest([]byte("independent upgrade review")))
+			execute(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, m.Components[kind].SHA256, raw, payloads[kind], a.PayloadSHA256, digest.Hex([]byte("independent upgrade review")))
 		}
 		r, e := store.Prepare(ctx, author, key(), m)
 		must(e)
-		r, e = store.Review(ctx, publisher, key(), r.SHA256, r.CandidateRevision, true, digest([]byte("reviewed upgrade fixture")))
+		r, e = store.Review(ctx, publisher, key(), r.SHA256, r.CandidateRevision, true, digest.Hex([]byte("reviewed upgrade fixture")))
 		must(e)
 		return r
 	}
@@ -119,7 +120,7 @@ func TestNativeReleaseUserRollback(t *testing.T) {
 	d.Distance = 100
 	d.Duration = 10
 	raw, _ := json.Marshal(d)
-	d.ID = "sha256:" + digest(raw)
+	d.ID = "sha256:" + digest.Hex(raw)
 	d.ComputedAt = "2026-10-22T00:00:00Z"
 	d.CoverageValidated = true
 	path, e := savedroutes.Select(d, options, savedroutes.Context{SetID: "upgrade-set", ProfileGate: "upgrade-gate", Coverage: "upgrade-coverage", CoverageSource: "upgrade-source"})
@@ -200,7 +201,7 @@ func rollbackUserTables(t *testing.T, ctx context.Context, admin *pgx.Conn) map[
 		var content string
 		sql := `SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb)::text FROM ` + pgx.Identifier{n[0], n[1]}.Sanitize() + ` t`
 		must(admin.QueryRow(ctx, sql).Scan(&content))
-		out[n[0]+"."+n[1]] = digest([]byte(content))
+		out[n[0]+"."+n[1]] = digest.Hex([]byte(content))
 	}
 	return out
 }

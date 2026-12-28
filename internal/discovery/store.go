@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/searchindex"
 )
 
@@ -66,7 +67,7 @@ type Store struct {
 }
 
 func New(pool *pgxpool.Pool, release, index string, key []byte) (*Store, error) {
-	if pool == nil || !releaseID.MatchString(release) || len(index) != 71 || index[:7] != "sha256:" || !digest.MatchString(index[7:]) || len(key) != 32 {
+	if pool == nil || !releaseID.MatchString(release) || len(index) != 71 || index[:7] != "sha256:" || !digestPattern.MatchString(index[7:]) || len(key) != 32 {
 		return nil, problem(503, "SEARCH_UNAVAILABLE")
 	}
 	b, e := aes.NewCipher(key)
@@ -88,7 +89,7 @@ func BuildCandidate(parent context.Context, conn *pgx.Conn, release, coverage st
 		return problem(400, "INVALID_SEARCH_CANDIDATE")
 	}
 	projectionBytes, err := json.Marshal(input.Public)
-	if err != nil || ingestion.Digest(projectionBytes) != input.PreparedSHA || ingestion.Digest(input.XML) != input.Source.SHA256 {
+	if err != nil || digest.Hex(projectionBytes) != input.PreparedSHA || digest.Hex(input.XML) != input.Source.SHA256 {
 		return problem(409, "SOURCE_CONTEXT_MISMATCH")
 	}
 	m, e := searchindex.Verify(parent, indexRoot)

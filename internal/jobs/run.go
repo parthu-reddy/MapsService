@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 // Version pins the job adapter/config independently of data and release IDs.
@@ -28,7 +29,7 @@ type Config struct {
 
 func (c Config) configSHA() string {
 	raw, _ := json.Marshal([]string{Version, c.Format, c.Compression})
-	return ingestion.Digest(raw)
+	return digest.Hex(raw)
 }
 
 func persist(r *os.Root, s *State, status, reason string) error {
@@ -101,7 +102,7 @@ func source(c Config) ([]byte, *os.Root, ingestion.Manifest, error) {
 		return nil, nil, m, fault(400, "INVALID_MANIFEST")
 	}
 	body, err := readRegular(r, m.OriginalURI, ingestion.AcquiredLimit)
-	if err != nil || int64(len(body)) != m.Bytes || ingestion.Digest(body) != m.SHA256 {
+	if err != nil || int64(len(body)) != m.Bytes || digest.Hex(body) != m.SHA256 {
 		r.Close()
 		return nil, nil, m, fault(400, "HASH_MISMATCH")
 	}
@@ -147,7 +148,7 @@ func run(ctx context.Context, c Config, observeCheckpoint func(string)) (state S
 		return state, err
 	}
 	defer input.Close()
-	id := ingestion.Digest([]byte(c.Release + "\n" + ingestion.Digest(raw) + "\n" + m.SHA256 + "\n" + c.configSHA()))
+	id := digest.Hex([]byte(c.Release + "\n" + digest.Hex(raw) + "\n" + m.SHA256 + "\n" + c.configSHA()))
 	if state.Event > 0 && (state.ID != id || state.Owner != c.Owner || state.ScratchLimit != c.ScratchBytes) {
 		return state, fault(409, "JOB_IDENTITY_CONFLICT")
 	}
@@ -176,7 +177,7 @@ func run(ctx context.Context, c Config, observeCheckpoint func(string)) (state S
 	}
 	defer unlock(slot)
 	if state.Event == 0 {
-		state = State{Version: 1, ID: id, Release: c.Release, Owner: c.Owner, ManifestSHA: ingestion.Digest(raw), SourceSHA: m.SHA256, ConfigSHA: c.configSHA(), ScratchLimit: c.ScratchBytes}
+		state = State{Version: 1, ID: id, Release: c.Release, Owner: c.Owner, ManifestSHA: digest.Hex(raw), SourceSHA: m.SHA256, ConfigSHA: c.configSHA(), ScratchLimit: c.ScratchBytes}
 	}
 	// A previous process may have died during a write or with its diagnostic
 	// reserve allocated. Reclaim only these unaccepted, fixed scratch names.
@@ -284,7 +285,7 @@ func run(ctx context.Context, c Config, observeCheckpoint func(string)) (state S
 			return state, err
 		}
 		state.TotalWritten += int64(len(body))
-		state.ParsedSHA = ingestion.Digest(body)
+		state.ParsedSHA = digest.Hex(body)
 		if err = checkpoint("parsed"); err != nil {
 			return state, err
 		}
@@ -294,7 +295,7 @@ func run(ctx context.Context, c Config, observeCheckpoint func(string)) (state S
 		}
 	}
 	body, err := readRegular(r, "parsed.json", MaxScratch)
-	if err != nil || ingestion.Digest(body) != state.ParsedSHA || json.Unmarshal(body, &object) != nil || object.ManifestSHA != state.ManifestSHA || object.Manifest.SHA256 != state.SourceSHA {
+	if err != nil || digest.Hex(body) != state.ParsedSHA || json.Unmarshal(body, &object) != nil || object.ManifestSHA != state.ManifestSHA || object.Manifest.SHA256 != state.SourceSHA {
 		return state, fault(409, "CHECKPOINT_CORRUPT")
 	}
 	if err = ctx.Err(); err != nil {
@@ -370,7 +371,7 @@ func stage(ctx context.Context, conn *pgx.Conn, release string, object *ingestio
 	if err != nil {
 		return "", err
 	}
-	return ingestion.Digest([]byte(projection)), nil
+	return digest.Hex([]byte(projection)), nil
 }
 
 func Inspect(workspace, owner, release string) (State, error) {

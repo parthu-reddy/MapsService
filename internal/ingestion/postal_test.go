@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/digest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -29,7 +30,7 @@ func TestPostalDirectoryContracts(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			sha := Digest(body)
+			sha := digest.Hex(body)
 			uri := "data/originals/sha256/" + sha[:2] + "/" + sha + "/original"
 			path := filepath.Join(dir, uri)
 			_ = os.MkdirAll(filepath.Dir(path), 0700)

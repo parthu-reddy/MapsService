@@ -4,8 +4,6 @@ package graphupgrade
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +14,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/roads"
 )
@@ -79,7 +78,6 @@ type Decision struct {
 	Candidate *roads.Request
 }
 
-func hash(b []byte) string { v := sha256.Sum256(b); return hex.EncodeToString(v[:]) }
 func command(p access.Identity, op, key string) (string, string, error) {
 	if !keyPattern.MatchString(key) {
 		return "", "", ErrInput
@@ -89,8 +87,8 @@ func command(p access.Identity, op, key string) (string, string, error) {
 	}
 	i, a, _, _ := p.Authority()
 	raw, _ := json.Marshal([]string{i, a, op, key})
-	h := hash(raw)
-	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), hash([]byte(op + "\x00" + key)), nil
+	h := digest.Hex(raw)
+	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32]), digest.Hex([]byte(op + "\x00" + key)), nil
 }
 func validate(p Plan) error {
 	if len(p.Items) < 1 || len(p.Items) > MaxItems {
@@ -158,7 +156,7 @@ func source(ctx context.Context, tx pgx.Tx, p access.Identity, ref Ref, permissi
 	default:
 		return out, "", "", ErrInput
 	}
-	if e != nil || hash(raw) != h {
+	if e != nil || digest.Hex(raw) != h {
 		return out, "", "", access.ErrUnavailable
 	}
 	out.SourceSHA256 = h

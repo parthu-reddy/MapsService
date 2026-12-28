@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Refine only conditional-tag way policies from the same pinned original PBF."""
 from pathlib import Path
-import os,sys,struct,json,time,datetime as dt,argparse,hashlib,resource,importlib.metadata,shutil
+import os,sys,struct,json,time,datetime as dt,argparse,resource,importlib.metadata,shutil
 os.environ['OSMIUM_POOL_THREADS']='1'
 import osmium
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'scripts/dev'))
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 from owned_process import install_cancellation
 KEYS=[['vehicle','motor_vehicle','motorcar'],['vehicle','motor_vehicle','hgv'],['vehicle','bicycle'],['foot']]
 def mode_flags(tags):
@@ -25,8 +27,6 @@ class Ways(osmium.SimpleHandler):
   if w.id not in self.rows:raise ValueError('NATIVE_ID_MISMATCH')
   tags=dict(w.tags);self.rows[w.id][1]=mode_flags(tags);self.seen.add(w.id)
   if len(self.excerpts)<12:self.excerpts.append({'id':str(w.id),'tags':tags,'flags':self.rows[w.id][1]})
-def sha(p):
- with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--source',required=True,type=Path);ap.add_argument('--prior',required=True,type=Path);ap.add_argument('--output',required=True,type=Path);a=ap.parse_args();install_cancellation();start=time.monotonic();report={'status':'running','scope':'Mode-relevant conditional access only, not a source/road-law admission'};out=a.output.resolve();out.parent.mkdir(parents=True,exist_ok=True)
  try:

@@ -5,11 +5,12 @@ No browser, OTP or user journey runs here. Uses a separate database/login/volume
 actual verified TLS and the production UID. Never prints credentials or SQL.
 """
 from pathlib import Path
-import argparse,base64,datetime as dt,hashlib,importlib.util,json,os,re,secrets,shutil,subprocess,sys,time
+import argparse,base64,datetime as dt,importlib.util,json,os,re,secrets,shutil,subprocess,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 spec=importlib.util.spec_from_file_location('owned_maps_stack',ROOT/'scripts/dev/local_identity_stack.py')
 stack=importlib.util.module_from_spec(spec);spec.loader.exec_module(stack)
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--output',required=True,type=Path);ap.add_argument('--mutate-role-guard',action='store_true');ap.add_argument('--mutate-installer',choices=['stale','partial']);ap.add_argument('--mutate-edge-mount',action='store_true');ap.add_argument('--installer-domain',choices=['areas','routing'],default='areas');a=ap.parse_args()
  a.output.mkdir(parents=True,exist_ok=False)

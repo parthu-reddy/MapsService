@@ -49,6 +49,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True  # the cache of the import below would be copied along with the checkout
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import alive
 # A mutant of the same size written in the same second as the file it replaces looks unchanged to Python's bytecode cache,
 # so the old code runs and the mutant survives (P14-T020, 20 Dec 2026). Commands here never write that cache.
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
@@ -83,16 +86,6 @@ def git(where, *args):
     if proc.returncode:
         raise SystemExit(f'mutate: git {args[0]} failed: {os.fsdecode(proc.stderr).strip()}')
     return os.fsdecode(proc.stdout)
-
-
-def alive(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        pass
-    return True
 
 
 class Stopped(Exception):

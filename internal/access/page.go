@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/pgtx"
 	"time"
 )
 
@@ -28,7 +29,7 @@ func (s Store) PageWhere(ctx context.Context, p Identity, after string, limit in
 	if err != nil {
 		return err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if err = s.pageWhere(ctx, tx, a, after, limit, predicate, args, effect); err != nil {
 		return err
 	}
@@ -57,7 +58,7 @@ func (s Store) PageWhereFor(ctx context.Context, p Identity, id, after string, l
 	if err != nil {
 		return err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	stage = httpapi.AuthorityPageSubject
 	r, err := s.authorize(ctx, tx, a, "read", id, false)
 	if err != nil {

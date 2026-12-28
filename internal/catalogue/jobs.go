@@ -7,6 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 type ReviewRef struct {
@@ -35,7 +36,7 @@ func (s Store) Enqueue(ctx context.Context, p access.Identity, key, candidate, k
 	if kind != "build" && kind != "rebinding" {
 		return Receipt{}, ErrInput
 	}
-	return s.mutate(ctx, p, key, command{"enqueue", candidate, expected, kind}, false, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v Preview) error {
+	return s.mutate(ctx, p, key, command{"enqueue", candidate, expected, kind}, false, false, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v Preview) error {
 		if e := precondition(expected, v.Revision); e != nil {
 			return e
 		}
@@ -52,8 +53,8 @@ func (s Store) Enqueue(ctx context.Context, p access.Identity, key, candidate, k
 		if n >= MaxJobs || history >= 32 {
 			return ErrQuota
 		}
-		jid := id(a.issuer, a.subject, "job", key)
-		_, e := tx.Exec(ctx, `INSERT INTO platform.catalogue_jobs(id,candidate_id,owner_issuer,owner_subject,identity_expires,kind) VALUES($1,$2,$3,$4,$5,$6)`, jid, candidate, a.issuer, a.subject, a.expires, kind)
+		jid := id(a.Issuer, a.Subject, "job", key)
+		_, e := tx.Exec(ctx, `INSERT INTO platform.catalogue_jobs(id,candidate_id,owner_issuer,owner_subject,identity_expires,kind) VALUES($1,$2,$3,$4,$5,$6)`, jid, candidate, a.Issuer, a.Subject, a.Expires, kind)
 		if e != nil {
 			return access.ErrUnavailable
 		}
@@ -103,7 +104,7 @@ func (s Store) StepJob(ctx context.Context, p access.Identity, key, candidate, j
 		JobID string
 		Step  Step
 	}{jid, step}
-	return s.mutate(ctx, p, key, command{"job-" + step.Action, candidate, 0, body}, false, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v Preview) error {
+	return s.mutate(ctx, p, key, command{"job-" + step.Action, candidate, 0, body}, false, false, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v Preview) error {
 		j := Job{}
 		var oi, os string
 		var expires time.Time
@@ -114,7 +115,7 @@ func (s Store) StepJob(ctx context.Context, p access.Identity, key, candidate, j
 		if j.Generation != step.Generation {
 			return ErrState
 		}
-		if step.Action != "cancel" && (a.issuer != oi || a.subject != os || !time.Now().Before(expires)) {
+		if step.Action != "cancel" && (a.Issuer != oi || a.Subject != os || !time.Now().Before(expires)) {
 			return access.ErrDenied
 		}
 		state := j.State
@@ -189,7 +190,7 @@ func (s Store) ResolveReview(ctx context.Context, p access.Identity, key, candid
 		Ref      ReviewRef
 		Decision string
 	}{jid, ref, decision}
-	return s.mutate(ctx, p, key, command{"resolve-review", candidate, 0, body}, true, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v Preview) error {
+	return s.mutate(ctx, p, key, command{"resolve-review", candidate, 0, body}, true, false, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v Preview) error {
 		var state, proof string
 		e := tx.QueryRow(ctx, `SELECT r.state,r.proof_sha256 FROM platform.catalogue_reviews r JOIN platform.catalogue_jobs j ON j.id=r.job_id WHERE r.job_id=$1 AND r.review_id=$2 AND j.candidate_id=$3 FOR UPDATE OF r`, jid, ref.ID, candidate).Scan(&state, &proof)
 		if e != nil {
@@ -235,11 +236,11 @@ func (s Store) ReviewQueue(ctx context.Context, p access.Identity, after string,
 	}
 	ctx, c := context.WithTimeout(ctx, 6*time.Second)
 	defer c()
-	tx, a, e := s.begin(ctx, p, true)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, true)
 	if e != nil {
 		return nil, e
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	rows, e := tx.Query(ctx, `SELECT r.job_id::text,j.candidate_id::text,r.review_id::text,r.proof_sha256,r.state FROM platform.catalogue_reviews r JOIN platform.catalogue_jobs j ON j.id=r.job_id WHERE r.state='review_required' AND ($1='' OR (r.job_id::text,r.review_id::text)>($1,$2)) ORDER BY r.job_id,r.review_id LIMIT $3`, cursor[0], cursor[1], limit)
 	if e != nil {
 		return nil, access.ErrUnavailable
@@ -258,7 +259,7 @@ func (s Store) ReviewQueue(ctx context.Context, p access.Identity, after string,
 	if e != nil {
 		return nil, access.ErrUnavailable
 	}
-	return out, commit(ctx, tx, a)
+	return out, a.Commit(ctx, tx)
 }
 func (s Store) Jobs(ctx context.Context, p access.Identity, candidate string) ([]Job, error) {
 	if !uuidPattern.MatchString(candidate) {
@@ -266,11 +267,11 @@ func (s Store) Jobs(ctx context.Context, p access.Identity, candidate string) ([
 	}
 	ctx, c := context.WithTimeout(ctx, 6*time.Second)
 	defer c()
-	tx, a, e := s.begin(ctx, p, false)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, false)
 	if e != nil {
 		return nil, e
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, e = owned(ctx, tx, a, candidate, false); e != nil {
 		return nil, e
 	}
@@ -295,5 +296,5 @@ func (s Store) Jobs(ctx context.Context, p access.Identity, candidate string) ([
 	if len(out) > 32 {
 		return nil, ErrQuota
 	}
-	return out, commit(ctx, tx, a)
+	return out, a.Commit(ctx, tx)
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded isolated browser checks of the immutable local city preview."""
 import argparse
+import sys
 import datetime
 import hashlib
 import json
@@ -11,10 +12,8 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def sha(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 
 
 def main():

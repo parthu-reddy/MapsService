@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func wantCode(t *testing.T, err error, want string) {
@@ -138,7 +139,7 @@ func TestAcquisitionPauseResumeAndConfigConflict(t *testing.T) {
 	w := workspace(t)
 	source := t.TempDir()
 	body := []byte(`{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[1,2]}}]}`)
-	sha := ingestion.Digest(body)
+	sha := digest.Hex(body)
 	original := "data/originals/sha256/" + sha[:2] + "/" + sha + "/original"
 	m := ingestion.Manifest{SchemaVersion: 1, SourceID: "job-fixture", RecordKind: "original", SHA256: sha, Bytes: int64(len(body)), OriginalURI: original, CRS: "EPSG:4326", Synthetic: true, Acquisition: "acquired", Availability: "passed"}
 	// Use a complete P01-shaped record; its original lexical bytes are pinned.

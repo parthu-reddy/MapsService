@@ -18,6 +18,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func nativePBF(t *testing.T, invalid, relation bool, boundary ...string) []byte {
@@ -178,8 +179,8 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 				t.Fatal(e)
 			}
 			p := policy()
-			p.WaterSHA, p.WaterBytes = sum(sea), int64(len(sea))
-			p.SourceSHA, p.SourceBytes, p.ProfileSHA = sum(raw), int64(len(raw)), sum(profileRaw)
+			p.WaterSHA, p.WaterBytes = digest.Hex(sea), int64(len(sea))
+			p.SourceSHA, p.SourceBytes, p.ProfileSHA = digest.Hex(raw), int64(len(raw)), digest.Hex(profileRaw)
 			p.MemoryBytes, p.HeapMiB, p.CPUs, p.TimeoutSeconds, p.DiskBytes, p.ArchiveBytes = 2<<30, 768, 1, 120, 1<<30, 8<<20
 			p.Bounds = []float64{77.59, 12.96, 77.61, 12.98}
 			if variant == "quota" {
@@ -190,7 +191,7 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 				p.GeometryPolicy = "quarantine"
 			}
 			c := Config{Source: source, Water: water, Profile: profile, Output: filepath.Join(base, variant), Policy: document(p)}
-			c.PolicySHA = sum(c.Policy)
+			c.PolicySHA = digest.Hex(c.Policy)
 			c.Approval = document(approval(p, c.PolicySHA, time.Now().UTC()))
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
@@ -312,7 +313,7 @@ print({(z, t["feature_ref"], t["admin_level"], t["name"]) for z, x, y in a.archi
 				t.Fatal("owned container remains", err)
 			}
 			unchanged, _ := os.ReadFile(source)
-			if sum(unchanged) != p.SourceSHA {
+			if digest.Hex(unchanged) != p.SourceSHA {
 				t.Fatal("native job modified source")
 			}
 		})

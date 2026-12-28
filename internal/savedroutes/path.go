@@ -4,16 +4,15 @@ package savedroutes
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"math"
 	"regexp"
 	"slices"
-	"strconv"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routinggraph"
 )
@@ -32,8 +31,6 @@ var ErrArchived = errors.New("SAVED_ROUTE_ARCHIVED")
 var ErrPath = errors.New("PATH_REVISION_MISMATCH")
 var uuid = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var identifier = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
-
-func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 
 // Context pins the complete response and the user's explicit alternative.
 // Call Select with an accepted DirectionsCandidateHandler result, never with
@@ -65,7 +62,7 @@ type Path struct {
 }
 
 func (p Path) JSON() []byte   { return bytes.Clone(p.raw) }
-func (p Path) SHA256() string { return digest(p.raw) }
+func (p Path) SHA256() string { return digest.Hex(p.raw) }
 
 // Native returns an independent copy of the accepted calculation for trusted
 // post-calculation adapters. Mutating it cannot alter the durable/staged path.
@@ -75,14 +72,7 @@ func (p Path) Native() (routinggraph.Direction, routinggraph.ProfileOptions) {
 	return doc.Direction, doc.Options
 }
 
-func point(p [2]float64) bool {
-	return !math.IsNaN(p[0]) && !math.IsNaN(p[1]) && !math.IsInf(p[0], 0) && !math.IsInf(p[1], 0) && math.Abs(p[0]) <= 180 && math.Abs(p[1]) <= 90
-}
 func metric(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) && v >= 0 }
-func nativeID(s string) bool {
-	n, e := strconv.ParseUint(s, 10, 64)
-	return e == nil && n > 0 && strconv.FormatUint(n, 10) == s
-}
 
 func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) (Path, error) {
 	if !identifier.MatchString(c.SetID) || c.Alternative < 0 || c.Alternative > 2 || !identifier.MatchString(c.ProfileGate) || !identifier.MatchString(c.Coverage) || !identifier.MatchString(c.CoverageSource) || !identifier.MatchString(d.GraphRelease) || !identifier.MatchString(d.ID) || !d.DetailsValid() || !d.CoverageValidated || d.ProductionAdmitted || d.ETAModel != "static_model" {
@@ -98,7 +88,7 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 		return Path{}, ErrInput
 	}
 	for i, p := range d.Requested {
-		if !point([2]float64{p.Lon, p.Lat}) || i > 0 && p == d.Requested[i-1] {
+		if !geodesy.Valid([2]float64{p.Lon, p.Lat}) || i > 0 && p == d.Requested[i-1] {
 			return Path{}, ErrInput
 		}
 	}
@@ -108,7 +98,7 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 	original.ComputedAt = ""
 	original.CoverageValidated = false
 	identity, e := json.Marshal(original)
-	if e != nil || d.ID != "sha256:"+digest(identity) {
+	if e != nil || d.ID != "sha256:"+digest.Hex(identity) {
 		return Path{}, ErrInput
 	}
 	vertices := 0
@@ -123,7 +113,7 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 			return Path{}, ErrInput
 		}
 		for _, p := range l.Geometry {
-			if !point(p) {
+			if !geodesy.Valid(p) {
 				return Path{}, ErrInput
 			}
 		}
@@ -135,7 +125,7 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 		snapped = append(snapped, l.Geometry[len(l.Geometry)-1])
 		end := 0
 		for _, edge := range d.EdgeWalks[i] {
-			if !nativeID(edge.ID) || !nativeID(edge.Way) || edge.Begin != end || edge.End <= edge.Begin || edge.End >= len(l.Geometry) {
+			if !roads.DecimalID(edge.ID) || !roads.DecimalID(edge.Way) || edge.Begin != end || edge.End <= edge.Begin || edge.End >= len(l.Geometry) {
 				return Path{}, ErrInput
 			}
 			end = edge.End
@@ -202,7 +192,7 @@ func (p Path) WithRoadBinding(binding roads.Path) (Path, error) {
 }
 
 func roadBindingRevision(direction routinggraph.Direction) string {
-	return "sha256:" + digest([]byte(direction.ComputedAt))
+	return "sha256:" + digest.Hex([]byte(direction.ComputedAt))
 }
 
 func (p Path) withRoadBinding(binding *roadBindingDocument) (Path, error) {

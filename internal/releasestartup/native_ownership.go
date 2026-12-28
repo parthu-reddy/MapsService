@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routinggraph"
 )
@@ -86,7 +87,7 @@ func BuildNativeOwnership(ctx context.Context, c Config, directory string) ([]by
 		}
 		sealed, e2 := routinggraph.Read(recipeRoot, "valhalla.json", routinggraph.MetadataLimit)
 		recipeRoot.Close()
-		if e != nil || e2 != nil || digest(runtime) != v.ManagedGraph.RuntimeSHA256 || managedRuntime(v, sealed, runtime) != nil {
+		if e != nil || e2 != nil || digest.Hex(runtime) != v.ManagedGraph.RuntimeSHA256 || managedRuntime(v, sealed, runtime) != nil {
 			return nil, "", ErrConfiguration
 		}
 		ownership.Bindings = append(ownership.Bindings, releases.NativeBinding{SetSHA256: hash, GraphRelease: graph.Release, ProfileRelease: "sha256:" + graph.ProfileSHA})
@@ -137,5 +138,5 @@ func BuildNativeOwnership(ctx context.Context, c Config, directory string) ([]by
 	if err != nil {
 		return nil, "", ErrConfiguration
 	}
-	return raw, digest(raw), nil
+	return raw, digest.Hex(raw), nil
 }

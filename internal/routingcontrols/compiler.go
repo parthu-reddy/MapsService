@@ -7,6 +7,7 @@ import (
 	"sort"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/roads"
 )
 
@@ -52,7 +53,7 @@ func NewCompiler(c *roads.Catalog, s Support, legal map[string]Legality) (*Compi
 		Support  Support
 		Legality map[string]Legality
 	}{c.Hash(), s, out.legal})
-	out.fingerprint = hash(evidence)
+	out.fingerprint = digest.Hex(evidence)
 	return out, nil
 }
 
@@ -99,7 +100,7 @@ func (a Accepted) Policy() Policy   { var p Policy; _ = json.Unmarshal(a.raw, &p
 // RouteCacheKey binds every route input (including visibility and waypoints)
 // plus this exact accepted policy. Callers cannot cache on epoch alone.
 func (a Accepted) RouteCacheKey(canonicalRequest []byte) string {
-	return hash(append([]byte(a.key+"\x00"), canonicalRequest...))
+	return digest.Hex(append([]byte(a.key+"\x00"), canonicalRequest...))
 }
 
 type selected struct {
@@ -224,7 +225,7 @@ func pin(c *Compiler, rows []selected, p string, epoch int64, departure time.Tim
 		refs = append(refs, r.ref)
 	}
 	b, _ := json.Marshal(payload)
-	policy := Policy{Graph: c.doc.Graph, ProfileRelease: c.doc.Profile, CompilerHash: c.fingerprint, CatalogHash: c.catalog.Hash(), Profile: p, Epoch: epoch, Departure: departure.UTC().Format(time.RFC3339Nano), TemporalSemantics: "approval_at_acceptance;validity_at_departure;no_per_edge_time", Revisions: refs, Payload: payload, PayloadHash: hash(b)}
+	policy := Policy{Graph: c.doc.Graph, ProfileRelease: c.doc.Profile, CompilerHash: c.fingerprint, CatalogHash: c.catalog.Hash(), Profile: p, Epoch: epoch, Departure: departure.UTC().Format(time.RFC3339Nano), TemporalSemantics: "approval_at_acceptance;validity_at_departure;no_per_edge_time", Revisions: refs, Payload: payload, PayloadHash: digest.Hex(b)}
 	b, _ = json.Marshal(policy)
-	return Accepted{b, hash(b)}
+	return Accepted{b, digest.Hex(b)}
 }

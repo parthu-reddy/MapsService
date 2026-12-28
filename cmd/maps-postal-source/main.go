@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/digest"
 )
 
 func run(args []string, out, logs io.Writer) int {
@@ -42,7 +43,7 @@ func run(args []string, out, logs io.Writer) int {
 	defer stop()
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	read := func(path, digest string, limit int64) ([]byte, error) {
+	read := func(path, expected string, limit int64) ([]byte, error) {
 		file, err := os.Open(path)
 		if err != nil {
 			return nil, errors.New("SOURCE_UNAVAILABLE")
@@ -53,7 +54,7 @@ func run(args []string, out, logs io.Writer) int {
 			return nil, errors.New("SOURCE_LIMIT")
 		}
 		raw, err := io.ReadAll(io.LimitReader(file, limit+1))
-		if err != nil || int64(len(raw)) > limit || ingestion.Digest(raw) != digest {
+		if err != nil || int64(len(raw)) > limit || digest.Hex(raw) != expected {
 			return nil, errors.New("SOURCE_HASH_MISMATCH")
 		}
 		return raw, nil

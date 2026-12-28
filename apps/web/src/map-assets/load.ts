@@ -1,3 +1,4 @@
+import {boundedBytes} from '../net/read-bounded';
 import {anySignal} from '../signals';
 /** Every file a map asset release must list, and nothing else: internal/mapassets RequiredAssets() (21 fixed files and
  * one PBF per pinned glyph range). TestBrowserRequiredAssetsMatch keeps the two lists equal. */
@@ -57,14 +58,7 @@ export const REQUIRED_ASSETS: readonly string[] = [
   "glyphs/65280-65535.pbf",
 ];
 export type AssetRelease = {version: number; revision: string; asset_url: string; tilejson: string; files: Record<string,{sha256:string;content_type:string}>};
-async function bounded(response: Response): Promise<ArrayBuffer> {
-  if (!response.body) throw Error('Map asset response has no body.');
-  const reader=response.body.getReader(),chunks:Uint8Array[]=[];let length=0;
-  try {
-    for (;;) {const {value,done}=await reader.read();if(done)break;length+=value.length;if(length>1048576)throw Error('Map asset exceeds the bounded release limit.');chunks.push(value);}
-  } finally {await reader.cancel();reader.releaseLock();}
-  const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return bytes.buffer;
-}
+const bounded=async(response:Response,signal:AbortSignal)=>(await boundedBytes(response,1048576,why=>Error(why==='long'?'Map asset exceeds the bounded release limit.':'Map asset response has no body.'),signal)).buffer;
 type Read=(url:string, signal:AbortSignal)=>Promise<Response>;
 const digest=/^[a-f0-9]{64}$/;
 /** Accept a release.json only for the URL it is published at, and only when it names exactly the required files: no
@@ -82,7 +76,7 @@ export async function readRelease(releaseURL: string, signal: AbortSignal, read?
   const deadline=anySignal([signal,AbortSignal.timeout(20000)]);
   const index=await (read?read(releaseURL,deadline):fetch(releaseURL,{signal:deadline,credentials:'omit',redirect:'error'}));
   if (!index.ok) throw Error('Map asset index unavailable. Restore local resources and retry.');
-  return checkRelease(JSON.parse(new TextDecoder().decode(await bounded(index))),releaseURL);
+  return checkRelease(JSON.parse(new TextDecoder().decode(await bounded(index,deadline))),releaseURL);
 }
 type Request={url:string;type?:string};
 /** One line per client startup stage (docs/development/TELEMETRY.md). `error_kind` is null when the stage succeeded. */
@@ -136,7 +130,7 @@ export class VerifiedAssets {
         const response=await (this.#read?this.#read(url,deadline):fetch(url,{signal:deadline,credentials:'omit',cache,redirect:'error'}));
         if (!response.ok) throw Error('Map asset unavailable: '+name+'. Restore local resources and retry.');
         stage='bounded_body';
-        const body=await bounded(response);
+        const body=await bounded(response,deadline);
         stage='integrity';
         const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',body))].map(b=>b.toString(16).padStart(2,'0')).join('');
         signal.throwIfAborted();

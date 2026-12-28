@@ -7,9 +7,9 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"io"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"math"
 	"os"
 	"path/filepath"
@@ -210,7 +210,7 @@ func (c contextReader) Read(p []byte) (int, error) {
 // returns it still open with what it looked like.
 func pin(ctx context.Context, name, want string, limit int64, keep io.Writer) (*os.File, os.FileInfo, error) {
 	resolved, e := filepath.EvalSymlinks(name)
-	if e != nil || resolved != name || !digest.MatchString(want) {
+	if e != nil || resolved != name || !digestPattern.MatchString(want) {
 		return nil, nil, ErrUnavailable
 	}
 	f, e := os.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
@@ -296,9 +296,7 @@ func Open(ctx context.Context, c Config) (*Index, error) {
 	}
 	f.Close()
 	x.pins = append(x.pins, filePin{manifest, info})
-	decoder := json.NewDecoder(&raw)
-	decoder.DisallowUnknownFields()
-	if decoder.Decode(&x.manifest) != nil || decoder.Decode(new(any)) != io.EOF {
+	if strictjson.Decode(raw.Bytes(), &x.manifest, strictjson.Rules{Bytes: manifestLimit, Depth: 8}) != nil {
 		return nil, ErrUnavailable
 	}
 	m := x.manifest

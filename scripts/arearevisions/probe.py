@@ -47,7 +47,7 @@ def main():
                   scope='Unmounted canonical validated save/replacement/history/archive/restore/export and covers-point domain methods; trusted fixed principals, synthetic coverage, native arm64 Go/emulated amd64 PostGIS. W01/W02 regressions and actual database/process restart. Reviewed complete area publication, private/public record isolation and current anonymous projection, plus optional rendered fixed-publisher root/subpath journey. Narrow unmounted adapters tested; no rendered authenticated journey, identity/private overlay, source/India, devices or production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
+    inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',*(ROOT/'internal/platform').rglob('*.go')]
     inputs += [p for folder in ['internal/platform/database','internal/areas','internal/access','internal/areapublication'] for p in (ROOT/folder).rglob('*') if p.is_file()]
     inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json',ROOT/'contracts/openapi/area-publication-candidate-v1.json']
     inputs += [ROOT/'tests/fixtures/areas/geometry.json',ROOT/'scripts/areageometry/fixtures.py',ROOT/'experiments/P02/topology/requirements-oracle.lock']

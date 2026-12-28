@@ -3,9 +3,9 @@
 package identity
 
 import (
-	"encoding/json"
 	"errors"
 	"io"
+	"mapsservice.local/maps/internal/platform/strictjson"
 	"net"
 	"net/url"
 	"os"
@@ -37,12 +37,8 @@ func readJSON(path string, value any) error {
 		return errors.New("identity configuration unavailable")
 	}
 	defer f.Close()
-	d := json.NewDecoder(io.LimitReader(f, 65537))
-	d.DisallowUnknownFields()
-	if err = d.Decode(value); err != nil {
-		return errors.New("invalid identity configuration")
-	}
-	if d.Decode(new(any)) != io.EOF {
+	raw, err := io.ReadAll(io.LimitReader(f, 65537))
+	if err != nil || strictjson.Decode(raw, value, strictjson.Rules{Bytes: 65536, Depth: 32}) != nil {
 		return errors.New("invalid identity configuration")
 	}
 	return nil

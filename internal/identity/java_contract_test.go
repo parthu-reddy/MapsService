@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/digest"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -121,7 +122,7 @@ func runNativeJavaRelayLifecycle(t *testing.T, client JavaClientConfig, dsn, del
 	if cookie == nil || !cookie.HttpOnly || !cookie.Secure {
 		t.Fatal("opaque session cookie")
 	}
-	original, ok, err := adapter.store.Load(context.Background(), digest(cookie.Value))
+	original, ok, err := adapter.store.Load(context.Background(), digest.Hex(cookie.Value))
 	if err != nil || !ok {
 		t.Fatal("persisted relay")
 	}
@@ -129,7 +130,7 @@ func runNativeJavaRelayLifecycle(t *testing.T, client JavaClientConfig, dsn, del
 	if json.Unmarshal(w.Body.Bytes(), &view) != nil || !view.Authenticated || view.Subject != original.Subject || view.CSRF == "" {
 		t.Fatal("actual Java current session projection")
 	}
-	after, ok, err := adapter.store.Load(context.Background(), digest(cookie.Value))
+	after, ok, err := adapter.store.Load(context.Background(), digest.Hex(cookie.Value))
 	if err != nil || !ok || !after.LastActivity.Equal(original.LastActivity) || after.Generation != original.Generation {
 		t.Fatal("passive relay activity changed")
 	}
@@ -141,12 +142,12 @@ func runNativeJavaRelayLifecycle(t *testing.T, client JavaClientConfig, dsn, del
 	defer replica.Close()
 	call(replica, "GET", "session", "", "", 200)
 	call(replica, "POST", "refresh", "", view.CSRF, 200)
-	refreshed, ok, err := replica.store.Load(context.Background(), digest(cookie.Value))
+	refreshed, ok, err := replica.store.Load(context.Background(), digest.Hex(cookie.Value))
 	if err != nil || !ok || refreshed.Subject != original.Subject || refreshed.SessionID != original.SessionID || !refreshed.Expires.Equal(original.Expires) {
 		t.Fatal("refresh changed actor/session/absolute lifetime")
 	}
 	call(adapter, "POST", "logout", "", view.CSRF, 200)
-	receipt, ok, err := replica.store.Load(context.Background(), digest(cookie.Value))
+	receipt, ok, err := replica.store.Load(context.Background(), digest.Hex(cookie.Value))
 	if err != nil || !ok || !receipt.PendingLogout || !receipt.UpstreamRevoked || receipt.Credential != "" {
 		t.Fatal("persistent upstream logout receipt")
 	}
@@ -159,7 +160,7 @@ func runNativeJavaRelayLifecycle(t *testing.T, client JavaClientConfig, dsn, del
 	}
 	// Ciphertext contains no issued bearer bytes.
 	var sealed []byte
-	if adapter.pool.QueryRow(context.Background(), `SELECT sealed FROM platform.browser_identity_relays WHERE lookup_hash=$1`, digest(cookie.Value)).Scan(&sealed) != nil || bytes.Contains(sealed, []byte(refreshed.Credential)) {
+	if adapter.pool.QueryRow(context.Background(), `SELECT sealed FROM platform.browser_identity_relays WHERE lookup_hash=$1`, digest.Hex(cookie.Value)).Scan(&sealed) != nil || bytes.Contains(sealed, []byte(refreshed.Credential)) {
 		t.Fatal("opaque encrypted persistence")
 	}
 }

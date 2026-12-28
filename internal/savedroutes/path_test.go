@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -17,7 +18,7 @@ func signed(d routinggraph.Direction) routinggraph.Direction {
 	d.ComputedAt = ""
 	d.CoverageValidated = false
 	raw, _ := json.Marshal(d)
-	d.ID = "sha256:" + digest(raw)
+	d.ID = "sha256:" + digest.Hex(raw)
 	d.ComputedAt = "2026-10-21T00:00:00Z"
 	d.CoverageValidated = true
 	return d

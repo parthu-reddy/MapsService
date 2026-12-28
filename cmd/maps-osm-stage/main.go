@@ -9,13 +9,13 @@ import (
 	"flag"
 	"io"
 	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/osmstaging"
+	"mapsservice.local/maps/internal/platform/command"
+	"mapsservice.local/maps/internal/platform/database"
 )
 
 func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
@@ -70,7 +70,7 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 	}
 	defer q.Close()
 	stage = "configuration"
-	config, err := readConfig(dsn, insecure)
+	config, err := database.ToolConfig(dsn, "maps-osm-stage", insecure)
 	if err != nil {
 		return fail(err)
 	}
@@ -81,8 +81,5 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 	_ = json.NewEncoder(out).Encode(map[string]any{"run_id": runID, "result": result})
 	return 0
 }
-func main() {
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
-	os.Exit(run(ctx, os.Args[1:], os.Stdout, os.Stderr))
-}
+
+func main() { command.Main(run) }

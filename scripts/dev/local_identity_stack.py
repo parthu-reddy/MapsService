@@ -18,7 +18,6 @@ import os
 import re
 import secrets
 import shutil
-import socket
 import ssl
 import subprocess
 import sys
@@ -34,6 +33,8 @@ import pins  # noqa: E402
 import stack_build  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import free_port
 RUNTIME = ROOT/'.tools/local-identity'
 PRIVATE = RUNTIME/'private'
 STATE = RUNTIME/'state.json'
@@ -66,12 +67,6 @@ def run(*argv, cwd=ROOT, env=None, input=None, timeout=TOOL_TIMEOUT, capture=Tru
 
 def step(message):
     print(f'[{time.strftime("%H:%M:%S")}] {message}', flush=True)
-
-
-def free_port():
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 0))
-        return sock.getsockname()[1]
 
 
 def workspace(explicit):
