@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Mutation is a trusted adapter's complete operation. Body is the exact bounded
@@ -198,7 +199,7 @@ func (s Store) dispatchOne(ctx context.Context, policy DispatchPolicy, sink Sink
 	if err != nil {
 		return 0, "", err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	r := Receipt{}
 	var attempts int
 	err = tx.QueryRow(ctx, s.sql(`SELECT event_id::text,resource_id::text,revision,epoch,attempts FROM spatial.mutation_outbox WHERE delivered_at IS NULL AND dead_lettered_at IS NULL AND next_attempt_at<=clock_timestamp() AND NOT event_id=ANY($1::uuid[]) ORDER BY next_attempt_at,recorded_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED`), attempted).Scan(&r.EventID, &r.ResourceID, &r.Revision, &r.Epoch, &attempts)

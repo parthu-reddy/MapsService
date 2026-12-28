@@ -1,6 +1,9 @@
 package access
 
-import "context"
+import (
+	"context"
+	"mapsservice.local/maps/internal/platform/pgtx"
+)
 
 // Active supplies the BFF's current-account check when wiring a domain adapter.
 // An unavailable authority is never interpreted as anonymous permission.
@@ -10,7 +13,7 @@ func (s Store) Active(ctx context.Context, p Identity) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if err = commit(ctx, tx, a); err != nil {
 		return false, err
 	}

@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 const MaxRetentionSets = 1024
@@ -106,7 +107,7 @@ func (s Store) inspectRetention(parent context.Context, rules RetentionRules, sa
 	if err != nil {
 		return access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s';SET LOCAL statement_timeout='4s';SET LOCAL idle_in_transaction_session_timeout='8s'`); err != nil {
 		return access.ErrUnavailable
 	}

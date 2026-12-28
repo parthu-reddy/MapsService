@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"io"
 	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/database"
 	"os"
 	"os/signal"
 	"syscall"
@@ -75,7 +76,7 @@ func run(args []string, out io.Writer) int {
 	if err != nil {
 		return reply(err)
 	}
-	config, err := readConfig(dsnFile, insecure)
+	config, err := database.ToolConfig(dsnFile, "maps-ingest", insecure)
 	if err != nil {
 		return reply(err)
 	}

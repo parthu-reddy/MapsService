@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 const Version = "regional-osm-postgis-v1"
@@ -92,11 +93,6 @@ type Config struct {
 	Notify  func(stage string, committed int64)
 }
 
-func rollback(tx pgx.Tx) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	_ = tx.Rollback(ctx)
-}
 func settings(ctx context.Context, tx pgx.Tx) error {
 	_, e := tx.Exec(ctx, `SET LOCAL ROLE maps_ingest; SET LOCAL search_path=pg_catalog; SET LOCAL statement_timeout='10s'; SET LOCAL lock_timeout='2s'; SET LOCAL idle_in_transaction_session_timeout='15s'`)
 	return e
@@ -169,7 +165,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 	if err != nil {
 		return result, err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if err = settings(ctx, tx); err != nil {
 		return result, err
 	}
@@ -251,7 +247,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 		if e != nil {
 			return e
 		}
-		defer rollback(tx)
+		defer pgtx.Rollback(tx)
 		if e = settings(ctx, tx); e != nil {
 			return e
 		}
@@ -348,7 +344,7 @@ func Run(ctx context.Context, c Config) (result Result, returned error) {
 		if e != nil {
 			return result, e
 		}
-		defer rollback(tx)
+		defer pgtx.Rollback(tx)
 		if e = settings(ctx, tx); e != nil {
 			return result, e
 		}

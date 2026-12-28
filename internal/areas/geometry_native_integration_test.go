@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 func TestNativeAreaGeometry(t *testing.T) {
@@ -271,10 +272,10 @@ func TestNativeAreaGeometry(t *testing.T) {
 		_, e = tx.Exec(ctx, `SELECT pg_sleep(2)`)
 		var pg *pgconn.PgError
 		if !errors.As(e, &pg) || pg.Code != "57014" || time.Since(start) > 1600*time.Millisecond {
-			rollbackValidation(tx)
+			pgtx.Rollback(tx)
 			t.Fatal("native statement timeout not enforced", e)
 		}
-		rollbackValidation(tx)
+		pgtx.Rollback(tx)
 		lock, e := admin.Begin(ctx)
 		if e != nil {
 			t.Fatal(e)
@@ -487,14 +488,14 @@ func TestNativeAreaGeometry(t *testing.T) {
 		}
 		var readOnly, role string
 		if e = tx.QueryRow(ctx, `SELECT current_setting('transaction_read_only'),current_user`).Scan(&readOnly, &role); e != nil || readOnly != "on" || role != "maps_spatial" {
-			rollbackValidation(tx)
+			pgtx.Rollback(tx)
 			t.Fatal("SQL role/read-only", e)
 		}
 		if _, e = tx.Exec(ctx, `UPDATE spatial.area_records SET current_revision=current_revision`); e == nil {
-			rollbackValidation(tx)
+			pgtx.Rollback(tx)
 			t.Fatal("validator transaction permitted write")
 		}
-		rollbackValidation(tx)
+		pgtx.Rollback(tx)
 		after := scalar(`SELECT (SELECT count(*) FROM spatial.area_records)||'|'||(SELECT count(*) FROM spatial.area_revisions)||'|'||(SELECT count(*) FROM spatial.permission_events)||'|'||(SELECT count(*) FROM spatial.mutation_outbox)`)
 		if after != before {
 			t.Fatal("validation mutated prior area/audit state")

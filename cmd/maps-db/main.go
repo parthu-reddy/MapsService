@@ -11,10 +11,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"net/url"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 
@@ -22,40 +20,6 @@ import (
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/releasestartup"
 )
-
-func readConfig(path string, insecure bool) (*pgx.ConnConfig, error) {
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, fmt.Errorf("private DSN file unavailable")
-	}
-	defer file.Close()
-	raw, err := io.ReadAll(io.LimitReader(file, 8193))
-	if err != nil || len(raw) > 8192 {
-		return nil, fmt.Errorf("private DSN file exceeds limit")
-	}
-	dsn := strings.TrimSuffix(string(raw), "\n")
-	target, err := url.Parse(dsn)
-	if err != nil || (target.Scheme != "postgres" && target.Scheme != "postgresql") || target.Hostname() == "" || target.User == nil || target.User.Username() == "" || target.Path == "" || target.Path == "/" || target.Fragment != "" {
-		return nil, fmt.Errorf("explicit database URL required")
-	}
-	config, err := pgx.ParseConfig(dsn)
-	if err != nil {
-		return nil, fmt.Errorf("invalid private DSN")
-	}
-	if !insecure {
-		if config.TLSConfig == nil || config.TLSConfig.InsecureSkipVerify || config.TLSConfig.ServerName == "" {
-			return nil, fmt.Errorf("verified database TLS required")
-		}
-		for _, fallback := range config.Fallbacks {
-			if fallback.TLSConfig == nil || fallback.TLSConfig.InsecureSkipVerify || fallback.TLSConfig.ServerName == "" {
-				return nil, fmt.Errorf("unverified database fallback rejected")
-			}
-		}
-	}
-	config.ConnectTimeout = 3 * time.Second
-	config.RuntimeParams["application_name"] = "maps-db"
-	return config, nil
-}
 
 func run() int {
 	flags := flag.NewFlagSet("maps-db", flag.ContinueOnError)
@@ -94,7 +58,7 @@ func run() int {
 	if action == "fixtures" && !synthetic {
 		return fail()
 	}
-	config, err := readConfig(dsnFile, insecure)
+	config, err := database.ToolConfig(dsnFile, "maps-db", insecure)
 	if err != nil {
 		return fail()
 	}
@@ -169,7 +133,7 @@ func runRetention(dsn string, insecure, synthetic bool, path, expected, nativePa
 		native = &nativeInspection{config: c, sha: nativeSHA, reserve: reserve}
 	}
 	stage = "database_configuration"
-	config, err := readConfig(dsn, insecure)
+	config, err := database.ToolConfig(dsn, "maps-db", insecure)
 	if err != nil {
 		return fail()
 	}

@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Store has no implicit serving mount or filesystem resolver. The spatial
@@ -17,11 +18,6 @@ import (
 type Store struct {
 	DB              access.Beginner
 	VerifyRebinding func(context.Context, ReviewRef, string) error
-}
-type actor struct {
-	issuer, subject, role string
-	expires               time.Time
-	identity              access.Identity
 }
 type Receipt struct {
 	EventID           string `json:"event_id"`
@@ -57,64 +53,12 @@ type Public struct {
 	Health         string  `json:"health"`
 }
 
-func rollback(tx pgx.Tx) {
-	ctx, c := context.WithTimeout(context.Background(), time.Second)
-	defer c()
-	_ = tx.Rollback(ctx)
-}
-func (s Store) begin(ctx context.Context, p access.Identity, publisher bool) (pgx.Tx, actor, error) {
-	a := actor{}
-	if p == nil {
-		return nil, a, access.ErrUnauthenticated
-	}
-	p, err := access.Current(ctx, p)
-	if err != nil {
-		return nil, a, err
-	}
-	var mfa bool
-	a.issuer, a.subject, mfa, a.expires = p.Authority()
-	a.identity = p
-	if a.issuer == "" || a.subject == "" {
-		return nil, a, access.ErrUnauthenticated
-	}
-	tx, e := s.DB.Begin(ctx)
-	if e != nil {
-		return nil, a, access.ErrUnavailable
-	}
-	fail := func() (pgx.Tx, actor, error) { rollback(tx); return nil, a, access.ErrDenied }
-	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL idle_in_transaction_session_timeout='8s'`); e != nil {
-		rollback(tx)
-		return nil, a, access.ErrUnavailable
-	}
-	var active, approved bool
-	e = tx.QueryRow(ctx, `SELECT role,active,approved FROM spatial.actor_authorities WHERE issuer=$1 AND subject=$2 FOR SHARE`, a.issuer, a.subject).Scan(&a.role, &active, &approved)
-	if errors.Is(e, pgx.ErrNoRows) {
-		return fail()
-	}
-	if e != nil {
-		rollback(tx)
-		return nil, a, access.ErrUnavailable
-	}
-	if !active || !approved || (a.role != "editor" && a.role != "publisher") || a.role == "publisher" && !mfa || publisher && a.role != "publisher" {
-		return fail()
-	}
-	return tx, a, nil
-}
-func commit(ctx context.Context, tx pgx.Tx, a actor) error {
-	if _, err := access.Current(ctx, a.identity); err != nil {
-		return err
-	}
-	if tx.Commit(ctx) != nil {
-		return access.ErrUnavailable
-	}
-	return nil
-}
 func id(parts ...string) string {
 	b, _ := json.Marshal(parts)
 	h := digest.Hex(b)
 	return fmt.Sprintf("%s-%s-8%s-a%s-%s", h[:8], h[8:12], h[13:16], h[17:20], h[20:32])
 }
-func owned(ctx context.Context, tx pgx.Tx, a actor, candidate string, lock bool) (Preview, error) {
+func owned(ctx context.Context, tx pgx.Tx, a access.Staff, candidate string, lock bool) (Preview, error) {
 	var out Preview
 	var raw, review []byte
 	var oi, os string
@@ -129,7 +73,7 @@ func owned(ctx context.Context, tx pgx.Tx, a actor, candidate string, lock bool)
 	if e != nil {
 		return out, access.ErrUnavailable
 	}
-	if a.role != "publisher" && (oi != a.issuer || os != a.subject) {
+	if a.Role != "publisher" && (oi != a.Issuer || os != a.Subject) {
 		return Preview{}, access.ErrNotFound
 	}
 	b, e := Decode(raw)
@@ -156,21 +100,21 @@ type command struct {
 	Body          any
 }
 
-func (s Store) mutate(ctx context.Context, p access.Identity, key string, c command, publisher, create bool, work func(context.Context, pgx.Tx, actor, *Receipt, Preview) error) (Receipt, error) {
+func (s Store) mutate(ctx context.Context, p access.Identity, key string, c command, publisher, create bool, work func(context.Context, pgx.Tx, access.Staff, *Receipt, Preview) error) (Receipt, error) {
 	if !keyPattern.MatchString(key) || !uuidPattern.MatchString(c.ID) {
 		return Receipt{}, ErrInput
 	}
 	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
 	defer cancel()
-	tx, a, e := s.begin(ctx, p, publisher)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, publisher)
 	if e != nil {
 		return Receipt{}, e
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	keyHash := digest.Hex([]byte(key))
 	request, _ := json.Marshal(c)
 	requestHash := digest.Hex(request)
-	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,12204))`, digest.Hex([]byte(fmt.Sprintf("%q/%q/%s", a.issuer, a.subject, keyHash)))); e != nil {
+	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,12204))`, digest.Hex([]byte(fmt.Sprintf("%q/%q/%s", a.Issuer, a.Subject, keyHash)))); e != nil {
 		return Receipt{}, access.ErrUnavailable
 	}
 	if c.Operation == "publish" || c.Operation == "revert" || c.Operation == "review" {
@@ -187,7 +131,7 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 	}
 	var previousHash string
 	var previous []byte
-	e = tx.QueryRow(ctx, `SELECT request_sha256,receipt FROM platform.catalogue_events WHERE actor_issuer=$1 AND actor_subject=$2 AND key_sha256=$3`, a.issuer, a.subject, keyHash).Scan(&previousHash, &previous)
+	e = tx.QueryRow(ctx, `SELECT request_sha256,receipt FROM platform.catalogue_events WHERE actor_issuer=$1 AND actor_subject=$2 AND key_sha256=$3`, a.Issuer, a.Subject, keyHash).Scan(&previousHash, &previous)
 	if e == nil {
 		if previousHash != requestHash {
 			return Receipt{}, access.ErrIdempotencyConflict
@@ -196,12 +140,12 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		if json.Unmarshal(previous, &r) != nil {
 			return Receipt{}, access.ErrUnavailable
 		}
-		return r, commit(ctx, tx, a)
+		return r, a.Commit(ctx, tx)
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return Receipt{}, access.ErrUnavailable
 	}
-	r := Receipt{EventID: id(a.issuer, a.subject, key), CandidateID: c.ID, CandidateRevision: before.Revision}
+	r := Receipt{EventID: id(a.Issuer, a.Subject, key), CandidateID: c.ID, CandidateRevision: before.Revision}
 	if e = work(ctx, tx, a, &r, before); e != nil {
 		return Receipt{}, e
 	}
@@ -210,14 +154,14 @@ func (s Store) mutate(ctx context.Context, p access.Identity, key string, c comm
 		return Receipt{}, access.ErrUnavailable
 	}
 	raw, _ := json.Marshal(r)
-	_, e = tx.Exec(ctx, `INSERT INTO platform.catalogue_events(id,actor_issuer,actor_subject,key_sha256,request_sha256,operation,candidate_id,bundle_sha256,receipt) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, r.EventID, a.issuer, a.subject, keyHash, requestHash, c.Operation, c.ID, bundleHash, raw)
+	_, e = tx.Exec(ctx, `INSERT INTO platform.catalogue_events(id,actor_issuer,actor_subject,key_sha256,request_sha256,operation,candidate_id,bundle_sha256,receipt) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, r.EventID, a.Issuer, a.Subject, keyHash, requestHash, c.Operation, c.ID, bundleHash, raw)
 	if e == nil {
 		_, e = tx.Exec(ctx, `INSERT INTO platform.catalogue_outbox(event_id) VALUES($1)`, r.EventID)
 	}
 	if e != nil {
 		return Receipt{}, access.ErrUnavailable
 	}
-	if e = commit(ctx, tx, a); e != nil {
+	if e = a.Commit(ctx, tx); e != nil {
 		return Receipt{}, e
 	}
 	return r, nil
@@ -241,18 +185,18 @@ func (s Store) Create(ctx context.Context, p access.Identity, key string, b Bund
 	}
 	i, u, _, _ := p.Authority()
 	candidate := id(i, u, "candidate", key)
-	return s.mutate(ctx, p, key, command{"create", candidate, 0, b}, false, true, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, _ Preview) error {
+	return s.mutate(ctx, p, key, command{"create", candidate, 0, b}, false, true, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, _ Preview) error {
 		if _, e := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(12204128)`); e != nil {
 			return access.ErrUnavailable
 		}
 		var count, total int
-		if e := tx.QueryRow(ctx, `SELECT count(*) FILTER(WHERE owner_issuer=$1 AND owner_subject=$2),count(*) FROM platform.layer_catalogue`, a.issuer, a.subject).Scan(&count, &total); e != nil {
+		if e := tx.QueryRow(ctx, `SELECT count(*) FILTER(WHERE owner_issuer=$1 AND owner_subject=$2),count(*) FROM platform.layer_catalogue`, a.Issuer, a.Subject).Scan(&count, &total); e != nil {
 			return access.ErrUnavailable
 		}
 		if count >= 128 || total >= 1024 {
 			return ErrQuota
 		}
-		_, e := tx.Exec(ctx, `INSERT INTO platform.layer_catalogue(id,owner_issuer,owner_subject,document,bundle_sha256) VALUES($1,$2,$3,$4,$5)`, candidate, a.issuer, a.subject, raw, digest.Hex(raw))
+		_, e := tx.Exec(ctx, `INSERT INTO platform.layer_catalogue(id,owner_issuer,owner_subject,document,bundle_sha256) VALUES($1,$2,$3,$4,$5)`, candidate, a.Issuer, a.Subject, raw, digest.Hex(raw))
 		r.CandidateRevision = 1
 		return e
 	})
@@ -263,16 +207,16 @@ func (s Store) Preview(ctx context.Context, p access.Identity, candidate string)
 	}
 	ctx, c := context.WithTimeout(ctx, 6*time.Second)
 	defer c()
-	tx, a, e := s.begin(ctx, p, false)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, false)
 	if e != nil {
 		return Preview{}, e
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	v, e := owned(ctx, tx, a, candidate, false)
 	if e != nil {
 		return Preview{}, e
 	}
-	if e = commit(ctx, tx, a); e != nil {
+	if e = a.Commit(ctx, tx); e != nil {
 		return Preview{}, e
 	}
 	return v, nil
@@ -285,12 +229,12 @@ func (s Store) Review(ctx context.Context, p access.Identity, key, candidate str
 	if !hashPattern.MatchString(d.EvidenceSHA256) || (d.Health != "healthy" && d.Health != "degraded" && d.Health != "unavailable" && d.Health != "unknown") {
 		return Receipt{}, ErrInput
 	}
-	return s.mutate(ctx, p, key, command{"review", candidate, expected, d}, true, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v Preview) error {
+	return s.mutate(ctx, p, key, command{"review", candidate, expected, d}, true, false, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v Preview) error {
 		if e := precondition(expected, v.Revision); e != nil {
 			return e
 		}
 		var author bool
-		if e := tx.QueryRow(ctx, `SELECT owner_issuer=$2 AND owner_subject=$3 FROM platform.layer_catalogue WHERE id=$1`, candidate, a.issuer, a.subject).Scan(&author); e != nil {
+		if e := tx.QueryRow(ctx, `SELECT owner_issuer=$2 AND owner_subject=$3 FROM platform.layer_catalogue WHERE id=$1`, candidate, a.Issuer, a.Subject).Scan(&author); e != nil {
 			return access.ErrUnavailable
 		}
 		if author {
@@ -327,7 +271,7 @@ func (s Store) Switch(ctx context.Context, p access.Identity, key, candidate str
 	}
 	// All switches lock the singleton row before candidate
 	// locking, matching public read lock order.
-	return s.mutate(ctx, p, key, command{op, candidate, expected, nil}, true, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v Preview) error {
+	return s.mutate(ctx, p, key, command{op, candidate, expected, nil}, true, false, func(ctx context.Context, tx pgx.Tx, a access.Staff, r *Receipt, v Preview) error {
 		var revision int64
 		if e := tx.QueryRow(ctx, `SELECT revision FROM platform.catalogue_active WHERE singleton FOR UPDATE`).Scan(&revision); e != nil {
 			return access.ErrUnavailable
@@ -360,7 +304,7 @@ func (s Store) Public(ctx context.Context) (Public, error) {
 	if e != nil {
 		return out, access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'`); e != nil {
 		return out, access.ErrUnavailable
 	}
@@ -369,7 +313,7 @@ func (s Store) Public(ctx context.Context) (Public, error) {
 		return out, access.ErrUnavailable
 	}
 	if candidate != nil {
-		v, e := owned(ctx, tx, actor{role: "publisher"}, *candidate, false)
+		v, e := owned(ctx, tx, access.Staff{Role: "publisher"}, *candidate, false)
 		if e != nil {
 			return Public{}, e
 		}
@@ -393,12 +337,12 @@ func (s Store) Candidates(ctx context.Context, p access.Identity, after string, 
 	}
 	ctx, c := context.WithTimeout(ctx, 6*time.Second)
 	defer c()
-	tx, a, e := s.begin(ctx, p, false)
+	tx, a, e := access.BeginStaff(ctx, s.DB, p, false)
 	if e != nil {
 		return nil, e
 	}
-	defer rollback(tx)
-	rows, e := tx.Query(ctx, `SELECT id::text FROM platform.layer_catalogue WHERE ($1='publisher' OR (owner_issuer=$2 AND owner_subject=$3)) AND ($4='' OR id::text>$4) ORDER BY id LIMIT $5`, a.role, a.issuer, a.subject, after, limit)
+	defer pgtx.Rollback(tx)
+	rows, e := tx.Query(ctx, `SELECT id::text FROM platform.layer_catalogue WHERE ($1='publisher' OR (owner_issuer=$2 AND owner_subject=$3)) AND ($4='' OR id::text>$4) ORDER BY id LIMIT $5`, a.Role, a.Issuer, a.Subject, after, limit)
 	if e != nil {
 		return nil, access.ErrUnavailable
 	}
@@ -424,7 +368,7 @@ func (s Store) Candidates(ctx context.Context, p access.Identity, after string, 
 		}
 		out = append(out, v)
 	}
-	return out, commit(ctx, tx, a)
+	return out, a.Commit(ctx, tx)
 }
 
 func eligible(v Preview) bool {

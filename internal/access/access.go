@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 var (
@@ -197,7 +198,7 @@ func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 		return nil, a, ErrUnavailable
 	}
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='5s'; SET LOCAL idle_in_transaction_session_timeout='10s'`); err != nil {
-		rollback(tx)
+		pgtx.Rollback(tx)
 		return nil, a, ErrUnavailable
 	}
 	if a.subject != "" {
@@ -205,7 +206,7 @@ func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 		if errors.Is(err, pgx.ErrNoRows) {
 			a.active = false
 		} else if err != nil {
-			rollback(tx)
+			pgtx.Rollback(tx)
 			return nil, a, ErrUnavailable
 		} else {
 			a.registered = true
@@ -213,7 +214,7 @@ func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 	}
 	// The actor row lock can wait past the decision, and allowed runs next.
 	if a, err = current(ctx, a); err != nil {
-		rollback(tx)
+		pgtx.Rollback(tx)
 		return nil, a, err
 	}
 	return tx, a, nil
@@ -233,11 +234,6 @@ func (s Store) register(ctx context.Context, tx pgx.Tx, a actor) (actor, error) 
 	a.registered = true
 	// Waiting for a concurrent save can outlast the decision.
 	return current(ctx, a)
-}
-func rollback(tx pgx.Tx) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	_ = tx.Rollback(ctx)
 }
 func commit(ctx context.Context, tx pgx.Tx, a actor) error {
 	if _, err := current(ctx, a); err != nil {
@@ -285,7 +281,7 @@ func (s Store) create(ctx context.Context, p Identity, id, kind string, effect E
 	if err != nil {
 		return err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if kind == PlaceKind && a.subject != "" && !a.registered {
 		if a, err = s.register(ctx, tx, a); err != nil {
 			return err
@@ -371,7 +367,7 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 	if err != nil {
 		return err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if a.subject == "" && action != "read" && action != "export" && action != "history" {
 		return ErrUnauthenticated
 	}

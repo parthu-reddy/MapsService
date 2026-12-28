@@ -6,9 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
@@ -51,9 +49,6 @@ func editorError(e error) error {
 	}
 	return e
 }
-func validEditorReason(reason string) bool {
-	return strings.TrimSpace(reason) != "" && len(reason) <= 1024 && utf8.ValidString(reason) && !strings.ContainsRune(reason, 0)
-}
 
 // Hold the current section and durable road authority, head and catalogue locks
 // through the operation's transaction. Historical or quarantined bindings are
@@ -93,21 +88,21 @@ func (s roadEditor) CreateRecord(c context.Context, p access.Identity, k string,
 }
 func (s roadEditor) ReplaceRecord(c context.Context, p access.Identity, id, k string, rev int64, d metadata.Document, reason string) (r access.Receipt, e error) {
 	defer func() { e = editorError(e) }()
-	if !validEditorReason(reason) {
+	if !access.ValidReason(reason) {
 		return r, ErrInput
 	}
 	return s.putMetadata(c, p, id, k, rev, d, reason, true)
 }
 func (s roadEditor) Publish(c context.Context, p access.Identity, id, k string, rev int64, reason string) (r access.Receipt, e error) {
 	defer func() { e = editorError(e) }()
-	if !validEditorReason(reason) {
+	if !access.ValidReason(reason) {
 		return r, ErrInput
 	}
 	return s.publishMetadata(c, p, id, k, rev, true, reason, true)
 }
 func (s roadEditor) Withdraw(c context.Context, p access.Identity, id, k string, rev int64, reason string) (r access.Receipt, e error) {
 	defer func() { e = editorError(e) }()
-	if !validEditorReason(reason) {
+	if !access.ValidReason(reason) {
 		return r, ErrInput
 	}
 	return s.publishMetadata(c, p, id, k, rev, false, reason, true)
@@ -124,7 +119,7 @@ func loadEditorRecord(ctx context.Context, tx pgx.Tx, id string, rev int64) (met
 		if errors.Is(e, pgx.ErrNoRows) {
 			return out, access.ErrNotFound
 		}
-		return out, templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+		return out, roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 	}
 	if digest.Hex(raw) != hash {
 		return metadata.Snapshot{}, access.ErrUnavailable

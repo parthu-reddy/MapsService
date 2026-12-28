@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // GeneratedCacheMarker identifies an explicitly disposable payload cache. This
@@ -74,7 +75,7 @@ func (s Store) CollectGenerated(parent context.Context, root *os.Root, policy GC
 	if e != nil {
 		return result, access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	// Registry insertion/admission changes cannot race the complete reference
 	// snapshot and file effects. Publication of an existing descriptor remains
 	// safe because every registered payload is protected, regardless of state.

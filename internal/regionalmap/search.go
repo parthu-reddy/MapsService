@@ -7,8 +7,8 @@ import (
 	"io"
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"mapsservice.local/maps/internal/routinggraph"
-	"math"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -271,11 +271,7 @@ func (s *server) pois(w http.ResponseWriter, r *http.Request, p routinggraph.Poi
 		distance float64
 	}{}
 	for _, f := range pois {
-		lat1, lat2 := p.Lat*math.Pi/180, f.Lat*math.Pi/180
-		dy := (f.Lat - p.Lat) * math.Pi / 180
-		dx := (f.Lon - p.Lon) * math.Pi / 180
-		h := math.Sin(dy/2)*math.Sin(dy/2) + math.Cos(lat1)*math.Cos(lat2)*math.Sin(dx/2)*math.Sin(dx/2)
-		distance := 2 * 6371008.8 * math.Asin(math.Sqrt(h))
+		distance := geodesy.Metres([2]float64{p.Lon, p.Lat}, [2]float64{f.Lon, f.Lat})
 		if f.Category == category && distance <= radius {
 			candidates = append(candidates, struct {
 				id       string

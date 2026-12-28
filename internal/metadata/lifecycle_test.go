@@ -35,11 +35,11 @@ func TestMetadataEffectiveBoundaryAndExactTags(t *testing.T) {
 		}
 	}
 	for _, r := range []string{"", " ", strings.Repeat("x", 1025), "x\x00y", string([]byte{255})} {
-		if reasonOK(r) {
+		if access.ValidReason(r) {
 			t.Fatal("invalid reason")
 		}
 	}
-	if !reasonOK("Corrected inspection date ಕನ್ನಡ") {
+	if !access.ValidReason("Corrected inspection date ಕನ್ನಡ") {
 		t.Fatal("valid reason")
 	}
 }

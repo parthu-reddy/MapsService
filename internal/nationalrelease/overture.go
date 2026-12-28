@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -101,7 +102,7 @@ func (s *searchService) withIndex(ctx context.Context, page discovery.Page, text
 		name := suggest.Normalize(p.Label)
 		if !held || slices.ContainsFunc(page.Features, func(have discovery.Feature) bool {
 			at := item(have)
-			return have.Name != nil && (suggest.SameHome(at, p.Item) || suggest.Normalize(at.Label) == name && haversine(at.Point[0], at.Point[1], p.Point[0], p.Point[1]) <= samePlaceM)
+			return have.Name != nil && (suggest.SameHome(at, p.Item) || suggest.Normalize(at.Label) == name && geodesy.Metres([2]float64{at.Point[0], at.Point[1]}, [2]float64{p.Point[0], p.Point[1]}) <= samePlaceM)
 		}) {
 			continue
 		}

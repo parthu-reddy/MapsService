@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"math"
 	"regexp"
 	"slices"
@@ -70,12 +71,9 @@ type Catalog struct {
 	edges map[string]Edge
 }
 
-func decimalID(s string) bool {
+func DecimalID(s string) bool {
 	n, e := strconv.ParseUint(s, 10, 64)
 	return e == nil && n > 0 && strconv.FormatUint(n, 10) == s
-}
-func validPoint(p Point) bool {
-	return !math.IsNaN(p[0]) && !math.IsNaN(p[1]) && !math.IsInf(p[0], 0) && !math.IsInf(p[1], 0) && math.Abs(p[0]) <= 180 && math.Abs(p[1]) <= 90
 }
 
 func NewCatalog(d CatalogDocument) (*Catalog, error) {
@@ -90,7 +88,7 @@ func NewCatalog(d CatalogDocument) (*Catalog, error) {
 	directions := map[string]bool{}
 	vertices := 0
 	for _, e := range d.Edges {
-		if !decimalID(e.ID) || !id.MatchString(e.Nodes[0]) || !id.MatchString(e.Nodes[1]) || !id.MatchString(e.Segment) || !uuid.MatchString(e.RoadID) || !id.MatchString(e.Carriageway) || e.Level < -10 || e.Level > 10 || (e.OSMWay != "" && !decimalID(e.OSMWay)) || !validPoint(e.Geometry[0]) || !validPoint(e.Geometry[1]) {
+		if !DecimalID(e.ID) || !id.MatchString(e.Nodes[0]) || !id.MatchString(e.Nodes[1]) || !id.MatchString(e.Segment) || !uuid.MatchString(e.RoadID) || !id.MatchString(e.Carriageway) || e.Level < -10 || e.Level > 10 || (e.OSMWay != "" && !DecimalID(e.OSMWay)) || !geodesy.Valid(e.Geometry[0]) || !geodesy.Valid(e.Geometry[1]) {
 			return nil, ErrInput
 		}
 		vertices += max(2, len(e.Shape))
@@ -102,7 +100,7 @@ func NewCatalog(d CatalogDocument) (*Catalog, error) {
 				return nil, ErrInput
 			}
 			for i, p := range e.Shape {
-				if !validPoint(p) || i > 0 && (p == e.Shape[i-1] || math.Abs(p[0]-e.Shape[i-1][0]) > 180) {
+				if !geodesy.Valid(p) || i > 0 && (p == e.Shape[i-1] || math.Abs(p[0]-e.Shape[i-1][0]) > 180) {
 					return nil, ErrInput
 				}
 			}
@@ -205,12 +203,12 @@ func pointAt(e Edge, fraction int) Point {
 		}
 		total := 0.0
 		for i := 1; i < len(e.Shape); i++ {
-			total += distance(e.Shape[i-1], e.Shape[i])
+			total += geodesy.Metres(e.Shape[i-1], e.Shape[i])
 		}
 		remaining := f * total
 		for i := 1; i < len(e.Shape); i++ {
 			a, b := e.Shape[i-1], e.Shape[i]
-			n := distance(a, b)
+			n := geodesy.Metres(a, b)
 			if remaining <= n || i == len(e.Shape)-1 {
 				k := remaining / n
 				return Point{a[0] + k*(b[0]-a[0]), a[1] + k*(b[1]-a[1])}
@@ -236,13 +234,6 @@ func continuous(a Edge, af int, b Edge, bf int) bool {
 	}
 	return a.Nodes[ai] == b.Nodes[bi] && a.Geometry[ai] == b.Geometry[bi]
 }
-func distance(a, b Point) float64 {
-	const rad = math.Pi / 180
-	x := (b[1] - a[1]) * rad
-	y := (b[0] - a[0]) * rad
-	h := math.Sin(x/2)*math.Sin(x/2) + math.Cos(a[1]*rad)*math.Cos(b[1]*rad)*math.Sin(y/2)*math.Sin(y/2)
-	return 6371008.8 * 2 * math.Asin(math.Sqrt(math.Min(1, h)))
-}
 func spanValid(s Span, e Edge, point bool) bool {
 	if s.From < 0 || s.To < 0 || s.From > FractionScale || s.To > FractionScale {
 		return false
@@ -260,7 +251,7 @@ func (c *Catalog) Resolve(r Request) (Selection, error) {
 	if len(r.Spans) > MaxSpans {
 		return Selection{}, ErrComplex
 	}
-	if !uuid.MatchString(r.RoadID) || len(r.Spans) == 0 || !validPoint(r.Anchors[0]) || !validPoint(r.Anchors[1]) || (r.Direction != "selected" && r.Direction != "both") || (r.Method != "selected_edges" && r.Method != "noisy_trace") || r.Confidence < 0 || r.Confidence > 1000 {
+	if !uuid.MatchString(r.RoadID) || len(r.Spans) == 0 || !geodesy.Valid(r.Anchors[0]) || !geodesy.Valid(r.Anchors[1]) || (r.Direction != "selected" && r.Direction != "both") || (r.Method != "selected_edges" && r.Method != "noisy_trace") || r.Confidence < 0 || r.Confidence > 1000 {
 		return Selection{}, ErrInput
 	}
 	if r.Scope != "point" && r.Scope != "interval" && r.Scope != "section" && r.Scope != "whole_road" {
@@ -303,7 +294,7 @@ func (c *Catalog) Resolve(r Request) (Selection, error) {
 		d.State = "review_required"
 		d.Reason = "NOISY_OR_AMBIGUOUS_MATCH"
 	}
-	if distance(r.Anchors[0], pointAt(first.Edge, first.From)) > AnchorToleranceMetres || distance(r.Anchors[1], pointAt(last.Edge, last.To)) > AnchorToleranceMetres {
+	if geodesy.Metres(r.Anchors[0], pointAt(first.Edge, first.From)) > AnchorToleranceMetres || geodesy.Metres(r.Anchors[1], pointAt(last.Edge, last.To)) > AnchorToleranceMetres {
 		d.State = "review_required"
 		d.Reason = "ANCHOR_MISMATCH"
 	}

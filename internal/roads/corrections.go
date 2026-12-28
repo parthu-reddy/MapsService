@@ -15,6 +15,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/geodesy"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"time"
 )
@@ -28,7 +29,7 @@ func reviewedMapping(old, proposed Selection) bool {
 		return false
 	}
 	for i := range 2 {
-		if distance(old.doc.Request.Anchors[i], proposed.doc.Request.Anchors[i]) > AnchorToleranceMetres {
+		if geodesy.Metres(old.doc.Request.Anchors[i], proposed.doc.Request.Anchors[i]) > AnchorToleranceMetres {
 			return false
 		}
 	}
@@ -62,13 +63,13 @@ func reviewTrace(s Selection) []reviewSegment {
 		}
 		total := 0.0
 		for i := 1; i < len(shape); i++ {
-			total += distance(shape[i-1], shape[i])
+			total += geodesy.Metres(shape[i-1], shape[i])
 		}
 		lo, hi := float64(min(b.From, b.To))/FractionScale*total, float64(max(b.From, b.To))/FractionScale*total
 		points := []Point{pointAt(b.Edge, min(b.From, b.To))}
 		at := 0.0
 		for i := 1; i < len(shape)-1; i++ {
-			at += distance(shape[i-1], shape[i])
+			at += geodesy.Metres(shape[i-1], shape[i])
 			if at > lo && at < hi {
 				points = append(points, shape[i])
 			}
@@ -89,7 +90,7 @@ func reviewTrace(s Selection) []reviewSegment {
 // high latitudes: uncertain near misses require review, never wider admission.
 // Each source segment must be continuously covered, not merely its vertices.
 func reviewSegmentCovered(source reviewSegment, targets []reviewSegment) bool {
-	const radius = AnchorToleranceMetres * 180 / (math.Pi * 6371008.8)
+	const radius = AnchorToleranceMetres * 180 / (math.Pi * geodesy.EarthRadius)
 	dx, dy := source.b[0]-source.a[0], source.b[1]-source.a[1]
 	n := dx*dx + dy*dy
 	intervals := [][2]float64{}

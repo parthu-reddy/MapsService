@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // InspectExport applies the current authenticated actor and export permission
@@ -30,7 +31,7 @@ func (s Store) InspectExports(ctx context.Context, p Identity, inspect func(cont
 	if err != nil {
 		return err
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if a.subject == "" || a.issuer == "" {
 		return ErrUnauthenticated
 	}

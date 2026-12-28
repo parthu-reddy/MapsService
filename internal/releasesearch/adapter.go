@@ -134,27 +134,27 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		req.Method = "GET"
 		// The owning handler caps output, but this buffer independently refuses
 		// over-budget writes and retains bytes until current binding is checked.
-		out := &buffer{header: make(http.Header)}
+		out := &releasepool.Buffer{Limit: discovery.ResponseBytes}
 		public.ServeHTTP(out, req)
 		// A complete native probe gates every successful result. Invalid
 		// grammar and other unsuccessful public responses carry no data, so
 		// preserve the owning handler's status without probing Nominatim again.
 		check := a.model
-		if out.status == 0 || out.status == http.StatusOK {
+		if out.Status == 0 || out.Status == http.StatusOK {
 			check = a.probe
 		}
-		if out.overflow || check(r.Context()) != nil {
+		if out.Overflow || check(r.Context()) != nil {
 			unavailable(w, "SEARCH_UNAVAILABLE")
 			return
 		}
-		w.Header().Set("Content-Type", out.header.Get("Content-Type"))
-		status := out.status
+		w.Header().Set("Content-Type", out.Header().Get("Content-Type"))
+		status := out.Status
 		if status == 0 {
 			status = http.StatusOK
 		}
 		w.WriteHeader(status)
 		if r.Method != "HEAD" {
-			_, _ = w.Write(out.body.Bytes())
+			_, _ = w.Write(out.Body.Bytes())
 		}
 	})
 	return a, nil
@@ -203,27 +203,3 @@ func (a *Adapter) Backend() releasepool.Backend {
 }
 
 func (a *Adapter) Release() string { return a.hash }
-
-type buffer struct {
-	header   http.Header
-	body     bytes.Buffer
-	status   int
-	overflow bool
-}
-
-func (b *buffer) Header() http.Header { return b.header }
-func (b *buffer) WriteHeader(status int) {
-	if b.status == 0 && status >= 200 {
-		b.status = status
-	}
-}
-func (b *buffer) Write(raw []byte) (int, error) {
-	if b.body.Len()+len(raw) > discovery.ResponseBytes {
-		b.overflow = true
-		return 0, releasepool.ErrUnavailable
-	}
-	if b.status == 0 {
-		b.status = http.StatusOK
-	}
-	return b.body.Write(raw)
-}

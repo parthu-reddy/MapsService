@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
@@ -56,10 +55,6 @@ func (d Document) Effective(at time.Time) bool {
 		}
 	}
 	return true
-}
-
-func reasonOK(reason string) bool {
-	return strings.TrimSpace(reason) != "" && len(reason) <= 1024 && utf8.ValidString(reason) && !strings.ContainsRune(reason, 0)
 }
 
 func (s SpatialStore) validateArea(ctx context.Context, tx pgx.Tx, p access.Identity, d Document, permission string) error {
@@ -130,7 +125,7 @@ func (s SpatialStore) change(ctx context.Context, p access.Identity, id, key str
 	if _, e := pgxUUID(id); e != nil {
 		return access.Receipt{}, e
 	}
-	if !reasonOK(reason) {
+	if !access.ValidReason(reason) {
 		return access.Receipt{}, issue(422, "INVALID_CHANGE_REASON")
 	}
 	_, k, e := command(p, "metadata:record-"+action+":v1", key)
@@ -149,7 +144,7 @@ func (s SpatialStore) ReplayWithdraw(ctx context.Context, p access.Identity, c a
 	if c.Action != "withdraw" || json.Unmarshal(c.Body, &body) != nil || len(body) != 2 || string(body[0]) != "null" || json.Unmarshal(body[1], &reason) != nil {
 		return access.Receipt{}, access.ErrDenied
 	}
-	if _, e := pgxUUID(c.ID); e != nil || !reasonOK(reason) {
+	if _, e := pgxUUID(c.ID); e != nil || !access.ValidReason(reason) {
 		return access.Receipt{}, access.ErrDenied
 	}
 	return s.keyed(ctx, p, c.ID, c.Key, c.Expected, "withdraw", Document{}, reason)

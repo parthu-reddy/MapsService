@@ -25,17 +25,14 @@ func SpatialPoolConfig(raw []byte) (*pgxpool.Config, error) {
 	if err != nil {
 		return nil, errSpatialPool
 	}
-	transport := cfg.ConnConfig.TLSConfig
-	if transport == nil || transport.InsecureSkipVerify || transport.ServerName == "" {
+	if !VerifiedTLS(cfg.ConnConfig) {
 		return nil, errSpatialPool
 	}
+	transport := cfg.ConnConfig.TLSConfig
 	if transport.MinVersion < tls.VersionTLS12 {
 		transport.MinVersion = tls.VersionTLS12
 	}
 	for _, fallback := range cfg.ConnConfig.Fallbacks {
-		if fallback.TLSConfig == nil || fallback.TLSConfig.InsecureSkipVerify || fallback.TLSConfig.ServerName == "" {
-			return nil, errSpatialPool
-		}
 		if fallback.TLSConfig.MinVersion < tls.VersionTLS12 {
 			fallback.TLSConfig.MinVersion = tls.VersionTLS12
 		}

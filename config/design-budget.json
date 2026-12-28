@@ -137,56 +137,8 @@
  },
  "go_identical": [
   [
-   "cmd/maps-engine-build main",
-   "cmd/maps-national-routing main",
-   "cmd/maps-national-search main",
-   "cmd/maps-national-tiles main",
-   "cmd/maps-osm-stage main",
-   "cmd/maps-osm-stream main",
-   "cmd/maps-suggest-build main",
-   "cmd/maps-terrain-tile main"
-  ],
-  [
-   "cmd/maps-ingest readConfig",
-   "cmd/maps-jobs readConfig"
-  ],
-  [
-   "internal/access rollback",
-   "internal/areas rollbackValidation",
-   "internal/osmstaging rollback",
-   "internal/routing rollbackCoverage"
-  ],
-  [
-   "internal/areas validEscapes",
-   "internal/metadata validEscapes"
-  ],
-  [
-   "internal/catalogue Store.begin",
-   "internal/releases Store.begin"
-  ],
-  [
-   "internal/catalogue commit",
-   "internal/releases commit"
-  ],
-  [
-   "internal/catalogue rollback",
-   "internal/releases rollback"
-  ],
-  [
-   "internal/metadata reasonOK",
-   "internal/roads validEditorReason"
-  ],
-  [
    "internal/nationalrelease observed.cause",
    "internal/regionalmap observed.cause"
-  ],
-  [
-   "internal/nationalrelease registry.Current",
-   "internal/regionalmap localRegistry.Current"
-  ],
-  [
-   "internal/nationalrelease registry.Lookup",
-   "internal/regionalmap localRegistry.Lookup"
   ],
   [
    "internal/nationalrelease reply",
@@ -212,26 +164,6 @@
   [
    "internal/publicmaps raise",
    "proxy/admission raise"
-  ],
-  [
-   "internal/releasebootstrap matches",
-   "internal/releasepool matchETag"
-  ],
-  [
-   "internal/releasegraph buffer.WriteHeader",
-   "internal/releasesearch buffer.WriteHeader"
-  ],
-  [
-   "internal/roads decimalID",
-   "internal/savedroutes nativeID"
-  ],
-  [
-   "internal/roads roadMetadataFailure",
-   "internal/roads templateFailure"
-  ],
-  [
-   "internal/roads validPoint",
-   "internal/savedroutes point"
   ]
  ],
  "python_copies": [

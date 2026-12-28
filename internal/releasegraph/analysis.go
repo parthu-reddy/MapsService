@@ -16,7 +16,7 @@ func (a *Adapter) checkAnalysis(ctx context.Context) error {
 		return releasepool.ErrUnavailable
 	}
 	req := httptest.NewRequest(http.MethodGet, "http://release.invalid/api/v1/routes/analyses/capabilities", nil).WithContext(ctx)
-	out := &buffer{header: make(http.Header), limit: 64 << 10}
+	out := &releasepool.Buffer{Limit: 64 << 10}
 	a.analysis.ServeHTTP(out, req)
 	var caps struct {
 		Graph      string `json:"graph_release"`
@@ -33,7 +33,7 @@ func (a *Adapter) checkAnalysis(ctx context.Context) error {
 			Compiler  string `json:"compiler_sha256"`
 		} `json:"typed_controls"`
 	}
-	if out.status != http.StatusOK || out.overflow || json.Unmarshal(out.body.Bytes(), &caps) != nil || caps.Graph != a.context.GraphRelease || caps.Gate != a.context.ProfileGate || caps.Coverage != a.context.CoverageSnapshot || caps.Scope != "inactive_owned_synthetic_analyses" || caps.Production || a.closed.Load() || ctx.Err() != nil {
+	if out.Status != http.StatusOK || out.Overflow || json.Unmarshal(out.Body.Bytes(), &caps) != nil || caps.Graph != a.context.GraphRelease || caps.Gate != a.context.ProfileGate || caps.Coverage != a.context.CoverageSnapshot || caps.Scope != "inactive_owned_synthetic_analyses" || caps.Production || a.closed.Load() || ctx.Err() != nil {
 		return releasepool.ErrUnavailable
 	}
 	if a.context.ControlCatalogue != "" {

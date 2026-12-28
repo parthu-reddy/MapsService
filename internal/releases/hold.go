@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Fence pins an admitted candidate's review generation, not its active pointer.
@@ -33,7 +34,7 @@ func (s Store) Hold(parent context.Context, pins []Fence, fn func(context.Contex
 	if e != nil {
 		return access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL idle_in_transaction_session_timeout='8s'`); e != nil {
 		return access.ErrUnavailable
 	}

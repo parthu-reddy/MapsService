@@ -197,7 +197,7 @@ func (s Store) projectEnrichment(ctx context.Context, tx pgx.Tx, rs []access.Res
 	started := time.Now()
 	rows, e := tx.Query(ctx, `SELECT v.record_id::text,v.revision,v.canonical_document,v.document_sha256,b.canonical_document,b.document_sha256,t.canonical_document,t.document_sha256 FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) JOIN routing.road_sections s ON s.id=v.section_id AND s.current_revision=v.section_revision JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) LEFT JOIN routing.metadata_template_revisions t ON (t.template_id,t.revision)=(v.template_id,v.template_revision) WHERE o.id=ANY($1::uuid[]) AND b.binding_state='matched' ORDER BY o.id FOR SHARE OF s`, ids)
 	if e != nil {
-		return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 	}
 	defer rows.Close()
 	scanned := ""
@@ -208,10 +208,10 @@ func (s Store) projectEnrichment(ctx context.Context, tx pgx.Tx, rs []access.Res
 		var tmpl []byte
 		var templateHash *string
 		if e := rows.Scan(&id, &rev, &raw, &dh, &binding, &bh, &tmpl, &templateHash); e != nil {
-			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+			return roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 		}
 		if digest.Hex(raw) != dh || digest.Hex(binding) != bh {
-			return templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
+			return roadMetadataFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
 		}
 		d, e := metadata.DecodeRecord(bytes.NewReader(raw))
 		if e != nil {
@@ -258,7 +258,7 @@ func (s Store) projectEnrichment(ctx context.Context, tx pgx.Tx, rs []access.Res
 		scanned = id
 	}
 	if rows.Err() != nil {
-		return templateFailure(ctx, httpapi.RoutingTemplateRead, started, rows.Err())
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateRead, started, rows.Err())
 	}
 	if len(rs) == metadata.EnrichmentLimit+1 {
 		if scanned == "" {

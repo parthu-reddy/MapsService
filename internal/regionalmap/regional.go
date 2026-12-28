@@ -71,24 +71,6 @@ func validSourceDate(value *time.Time) bool {
 
 func (h *Host) Close() { h.close() }
 
-type localRegistry struct {
-	snapshot releases.Snapshot
-	check    func(context.Context) error
-}
-
-func (r localRegistry) Current(ctx context.Context) (releases.Snapshot, error) {
-	if e := r.check(ctx); e != nil {
-		return releases.Snapshot{}, e
-	}
-	return r.snapshot, nil
-}
-func (r localRegistry) Lookup(ctx context.Context, h string) (releases.Snapshot, error) {
-	if h != r.snapshot.SHA256 {
-		return releases.Snapshot{}, releasepool.ErrUnavailable
-	}
-	return r.Current(ctx)
-}
-
 type server struct {
 	root               *os.Root
 	m                  Manifest
@@ -275,7 +257,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	if e = s.searchReady(ctx); e != nil {
 		return nil, e
 	}
-	registry := localRegistry{releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, s.checkManifest}
+	registry := releasepool.Single{Snapshot: releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, Check: s.checkManifest}
 	manager, e := releasepool.New(registry, 24*time.Hour, 20*time.Second)
 	if e != nil {
 		return nil, e

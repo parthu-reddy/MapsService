@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/releasestartup"
 )
@@ -123,7 +124,7 @@ func TestRetentionActualOperatorPrivateInputsBeforeDatabase(t *testing.T) {
 	if err := os.WriteFile(dsn, []byte(text), 0600); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := readConfig(dsn, true)
+	cfg, err := database.ToolConfig(dsn, "maps-db", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +154,7 @@ func TestRetentionActualOperatorPrivateInputsBeforeDatabase(t *testing.T) {
 	if err := os.WriteFile(serviceDSN, []byte(text+"&service=owned&servicefile="+url.QueryEscape(service)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	serviceConfig, err := readConfig(serviceDSN, true)
+	serviceConfig, err := database.ToolConfig(serviceDSN, "maps-db", true)
 	if err != nil {
 		t.Fatal("owned service fixture", err)
 	}

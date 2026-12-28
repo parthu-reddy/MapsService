@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Runs after TestNativeReleases in the same owned disposable database. The
@@ -56,12 +57,12 @@ func TestNativeReleaseLookup(t *testing.T) {
 			t.Fatal("serving read forced WAL durability", observed.modes)
 		}
 	}
-	tx, actor, err := s.begin(ctx, principal{"publisher", time.Now().Add(time.Hour), true}, true)
+	tx, actor, err := access.BeginStaff(ctx, s.DB, principal{"publisher", time.Now().Add(time.Hour), true}, true)
 	if err != nil {
 		t.Fatal("normal publisher begin", err)
 	}
-	defer rollback(tx)
-	if err = commit(ctx, tx, actor); err != nil || observed.modes[3] != "on" {
+	defer pgtx.Rollback(tx)
+	if err = actor.Commit(ctx, tx); err != nil || observed.modes[3] != "on" {
 		t.Fatal("read setting changed publisher durability", err, observed.modes)
 	}
 	var inherited string

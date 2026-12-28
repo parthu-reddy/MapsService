@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // Shares the existing tiny journal and exact clock restoration. One extra
@@ -141,7 +142,7 @@ func retirementGuardFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 		t.Fatal("post-disconnect lock probe")
 	}
 	_, err = tx.Exec(ctx, `SELECT revision FROM platform.release_active WHERE singleton FOR UPDATE NOWAIT`)
-	rollback(tx)
+	pgtx.Rollback(tx)
 	if err != nil {
 		t.Fatal("terminated connection lock remained")
 	}

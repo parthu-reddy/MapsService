@@ -130,10 +130,10 @@ func insertMetadata(ctx context.Context, tx pgx.Tx, p access.Identity, r access.
 		templateID, templateRevision = id, rev
 	}
 	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_revisions(record_id,revision,section_id,section_revision,canonical_document,document_sha256,lifecycle,author_issuer,author_subject,reason,template_id,template_revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, r.ID, r.Revision, section, rev, raw, digest.Hex(raw), state, i, a, reason, templateID, templateRevision); e != nil {
-		return templateFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
 	}
 	if _, e := tx.Exec(ctx, `UPDATE routing.metadata_records SET current_revision=$2 WHERE id=$1`, r.ID, r.Revision); e != nil {
-		return templateFailure(ctx, httpapi.RoutingTemplateHead, started, e)
+		return roadMetadataFailure(ctx, httpapi.RoutingTemplateHead, started, e)
 	}
 	return nil
 }

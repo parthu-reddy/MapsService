@@ -37,26 +37,6 @@ func issue(w http.ResponseWriter, status int, code string) {
 	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]string{"code": code, "message": "The request could not be completed."}})
 }
 
-// registry is the one immutable set this process serves. Its readiness check is
-// the same one-file identity check every backend probe runs.
-type registry struct {
-	snapshot releases.Snapshot
-	check    func(context.Context) error
-}
-
-func (r registry) Current(ctx context.Context) (releases.Snapshot, error) {
-	if e := r.check(ctx); e != nil {
-		return releases.Snapshot{}, e
-	}
-	return r.snapshot, nil
-}
-func (r registry) Lookup(ctx context.Context, h string) (releases.Snapshot, error) {
-	if h != r.snapshot.SHA256 {
-		return releases.Snapshot{}, releasepool.ErrUnavailable
-	}
-	return r.Current(ctx)
-}
-
 type Host struct {
 	http.Handler
 	Release string
@@ -163,7 +143,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	canonical, _ := json.Marshal(manifest)
 	s.hash = digest.Hex(canonical)
 	check := s.postal.Check
-	manager, err := releasepool.New(registry{releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, check}, 24*time.Hour, 20*time.Second)
+	manager, err := releasepool.New(releasepool.Single{Snapshot: releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, Check: check}, 24*time.Hour, 20*time.Second)
 	if err != nil {
 		return nil, err
 	}

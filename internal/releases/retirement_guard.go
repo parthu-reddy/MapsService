@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 // MaxRetirementDuration bounds operator drain independently of public requests.
@@ -64,7 +65,7 @@ func (s Store) WhileRetirableGuard(parent context.Context, hash string, window t
 	if err != nil {
 		return access.ErrUnavailable
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	if _, err = tx.Exec(preflight, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL idle_in_transaction_session_timeout='45s'`); err != nil {
 		return access.ErrUnavailable
 	}

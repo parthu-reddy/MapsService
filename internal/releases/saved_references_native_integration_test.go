@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/digest"
+	"mapsservice.local/maps/internal/platform/pgtx"
 )
 
 func savedReferencesFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, domain Store, rules RetentionRules) {
@@ -38,7 +39,7 @@ func savedReferencesFixture(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer rollback(tx)
+	defer pgtx.Rollback(tx)
 	must := func(sql string, args ...any) {
 		t.Helper()
 		if _, e := tx.Exec(ctx, sql, args...); e != nil {
