@@ -1,6 +1,6 @@
 # Phase 1 checklist
 
-Built 28 December 2026, uncommitted in MapsService and in the ApiGateway clone. Not live yet.
+Live since 28 December 2026, 19:23 IST: MapsService `f99ab958d` with pins `fbd23734a`, ApiGateway `58e8169` ([PR #16](https://github.com/parthu-reddy/ApiGateway/pull/16), open for Java review).
 
 | | Item | Model |
 | --- | --- | --- |
@@ -14,6 +14,6 @@ Built 28 December 2026, uncommitted in MapsService and in the ApiGateway clone. 
 | [x] 1.8 | `tests/foundation/mutations/tile_recovery.json`: 19 defects, all killed | Sonnet, Opus |
 | [x] 1.9 | 1.1 repeated on a local build of the new page: the hole closes after about a second; a tile that stays lost gives the message; Retry brings it; no tile at all gives "didn't load" after a few seconds | Opus |
 | [x] 1.10 | `validate.py 1` passes; diff read in three rounds: three faults, then one more, then none left | Opus review |
-| [ ] 1.11 | User's yes; ApiGateway commit, PR and comment; ship; `validate.py 1 --live`; `mistakes_and_improvements.md` | Haiku |
+| [x] 1.11 | User's yes; ApiGateway commit, PR and comment; ship; `validate.py 1 --live` passes; main checks pass; 1.1 repeated on the live page: the tile comes back after about a second; `mistakes_and_improvements.md` | Opus: done in the running session |
 
-Not covered: the acceptance checks recorded with the changed files (`receipts_of.py` comes in phase 4), Safari and Firefox, and a real outage of the tile server.
+Not covered: the acceptance checks recorded with the changed files (`receipts_of.py` comes in phase 4), a lost tile in Safari and Firefox (Firefox passed the main checks), and a real outage of the tile server.
