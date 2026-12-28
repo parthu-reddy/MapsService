@@ -1,5 +1,7 @@
 """National services check (scripts/deploy/national_services_check.py): route latency evaluation, the probe that runs on
 the VM, and memory limits read from the compose file."""
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -31,11 +33,58 @@ class RouteLatency(unittest.TestCase):
         self.assertEqual(summary['statuses'], {'200': 120})
         self.assertEqual(summary['changed_answers'], 0)
 
-    def test_the_frozen_p13_route_budget_is_used(self):
+    def test_the_frozen_p13_time_limits_are_used(self):
         policy = json.loads((ROOT/'evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json').read_text())
         self.assertEqual((check.LATENCY['p95_ms'], check.LATENCY['p99_ms']),
                          (policy['absolute_p95_ms']['route'], policy['absolute_p99_ms']['route']))
-        self.assertEqual(check.LATENCY['rate'], policy['route_rps'])
+
+    def run_probe(self, answer_s=0.05, **changed):
+        """The probe's own code on a clock of its own, against the gateway's rule for directions (MapsGatewayFilter.Allowance)."""
+        clock, interval, due = [100.0], 60 / check.GATEWAY_DIRECTIONS['per_minute'], [0.0]
+
+        class Gateway:
+            def __init__(self, host, timeout):
+                pass
+
+            def request(self, *_):
+                due[0] = max(due[0], clock[0])
+                admitted = due[0] - clock[0] - (check.GATEWAY_DIRECTIONS['burst'] - 1) * interval <= 1e-9
+                due[0] += interval if admitted else 0
+                self.status = 200 if admitted else 429
+                clock[0] += answer_s
+
+            def getresponse(self):
+                return self
+
+            def read(self):
+                return b'{"routes": [{"id": "r"}]}'
+
+            def close(self):
+                pass
+
+        class Now:
+            def __init__(self, target, args):
+                self.start = lambda: target(*args)
+
+            def join(self):
+                pass
+        printed, code = io.StringIO(), check.LATENCY_PROBE.removeprefix(check.origin_probe.CLIENT)
+        self.assertNotEqual(code, check.LATENCY_PROBE)
+        spec = dict(path='/directions', budget={**check.LATENCY, **changed}, cases=[dict(name='a', body={})])
+        with mock.patch('time.perf_counter', lambda: clock[0]), mock.patch('threading.Thread', Now), \
+                mock.patch('time.sleep', lambda s: clock.__setitem__(0, clock[0] + s)), contextlib.redirect_stdout(printed):
+            exec(code, dict(json=json, spec=spec, host='maps.example', Loopback=Gateway))
+        return check.evaluate_latency(json.loads(printed.getvalue().split('=', 1)[1])), clock[0] - 100
+
+    def test_the_whole_run_stays_inside_the_gateways_budget_for_one_client(self):
+        for answer_s in (0, 0.05, 0.25):
+            (ok, summary), seconds = self.run_probe(answer_s)
+            self.assertEqual((ok, summary['statuses']), (True, {'200': 120}))
+            self.assertLess(seconds, 90)
+        # The gateway of this test does refuse: at the 5 routes/s of before, most of the run is over the budget.
+        (ok, summary), _ = self.run_probe(rate=5.0)
+        self.assertFalse(ok)
+        self.assertGreater(summary['statuses']['429'], 30)
 
     def test_slow_tail_fails_at_p95_and_at_p99(self):
         slow = samples()
