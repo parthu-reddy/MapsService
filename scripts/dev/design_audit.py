@@ -24,6 +24,11 @@ def files(*paths):
     return [path for path in listed if os.path.isfile(path)]  # a file deleted in the working tree is still listed
 
 
+def parts(function):
+    """How large a function is. Not the length of its dump: Python 3.14 and 3.15 write the same function at different lengths."""
+    return sum(not isinstance(node, ast.expr_context) for part in (function.args, *function.body) for node in ast.walk(part))
+
+
 def duplicates():
     bodies = collections.defaultdict(list)
     for path in files(*LIVE):
@@ -31,7 +36,7 @@ def duplicates():
             for node in ast.walk(ast.parse(Path(path).read_text())):
                 if isinstance(node, ast.FunctionDef):
                     text = ast.dump(node.args) + ''.join(map(ast.dump, node.body))
-                    if len(text) > 200:
+                    if parts(node) > 10:
                         bodies[text].append(f'{path} {node.name}')
     return sorted(sorted(v) for v in bodies.values() if len(v) > 1)
 

@@ -121,6 +121,9 @@ def safe_node_failures(output):
   line=re.search(re.escape(head[1])+r':(\d+):\d+',block.split('\n',1)[-1])
   failures.append({'package':head[1],'test':'line '+head[2],'failed_at':'line '+line[1] if line else ''})
  return failures
+def budget_findings(output):
+ # design_budget.py prints names from the source and numbers; a traceback or any other line stays in the kept log.
+ return [line.strip()[:300] for line in output.splitlines() if re.match(r'  (go_complexity|go_identical|python_copies|silent_5xx): ',line)][:40]
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
@@ -205,6 +208,7 @@ def main(argv=()):
   if stage in NODE_STAGES and code:
    commands[-1]['failed_tests']=safe_node_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':stage,'failed_tests':commands[-1]['failed_tests']}),flush=True)
+  if stage=='design-budget' and code:print(json.dumps({'operation':'foundation_ci','stage':stage,'findings':budget_findings(out)}),flush=True)
   if stage=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)

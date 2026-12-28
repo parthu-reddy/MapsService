@@ -104,6 +104,8 @@ def hosted_commands(copy, logs):
 def prepare(copy, logs):
     """({check: (argv, environment)}, {check that cannot start: error_kind})."""
     env = {k: v for k, v in os.environ.items() if k != 'PYTHONPATH' and not k.startswith('MAPS_')}
+    # The clean copy has no .tools, so a check that runs Go gets this checkout's pinned one, as the hosted runner installs it.
+    env['PATH'] = os.pathsep.join([str(ROOT/'.tools/go'/f"{ci.VERSIONS['go']}-darwin-arm64"/'go/bin'), env.get('PATH', os.defpath)])
     env.update(GOTOOLCHAIN='local', GOTELEMETRY='off', MAPS_DEPLOY_TARGET=str(logs/'no-deploy-target.json'),
                MAPS_HTTP_EVIDENCE=str(logs/'http-observations.jsonl'))
     commands, unstarted = {}, {}

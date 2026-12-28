@@ -55,6 +55,12 @@ class HostedDiagnosticsTest(unittest.TestCase):
         self.assertEqual(ci.safe_node_failures(''),[])
         self.assertTrue(set(ci.NODE_STAGES)<=set(ci.STAGES))
 
+    def test_a_broken_design_budget_names_what_broke_it_and_nothing_else(self):
+        # publish-images run 52392616718 said only that design-budget failed.
+        output='Worse than config/design-budget.json:\n  python_copies: a.py one, b.py two have the same body: move it\nPRIVATE line\n  PRIVATE: x\n'
+        self.assertEqual(ci.budget_findings(output),['python_copies: a.py one, b.py two have the same body: move it'])
+        self.assertIn("'findings':budget_findings(out)",(Path(__file__).resolve().parents[2]/'scripts/dev/ci.py').read_text())
+
     def test_public_summary_never_serializes_private_command_or_raw_logs(self):
         private='PRIVATE-driver-argument'
         row={'stage':'go-vet','argv':[private],'stdout':private,'stderr':private,'exit_code':1,'timed_out':False,'timeout_seconds':120,'elapsed_seconds':.1}

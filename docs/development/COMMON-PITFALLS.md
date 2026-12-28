@@ -6531,3 +6531,9 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 28 December 2026: `header Referrer-Policy` became `header ?Referrer-Policy` in the Caddyfile. The proxy tests passed, but the main checks read that file with their own pattern and would have refused to start after the ship.
 - Prevention: before changing the form of a line, search for its words in `scripts/` and `tests/`, and test each reader against the deployed file.
 - Verified: `tests/map/page-errors.test.mjs`, "the page headers are read from the proxy file that is deployed".
+
+## CP-182: A gate that passes here can fail on the hosted runner when it depends on the tools of the machine
+
+- Observed 29 December 2026: the design budget passed on the Mac and failed in publish-images run 52392616718. It used the length of `ast.dump` as the size of a function, and Python 3.14 writes 58 copies over the limit where 3.15 writes 54. The local check before a ship also failed first, because its clean copy has no `.tools` and one test needs Go.
+- Prevention: measure what the source contains, not how one version prints it, and run a new gate with a second version of its tool before the first ship. A hosted gate names what broke it.
+- Verified: `scripts/dev/design_budget.py` gives the same counts on Python 3.14 and 3.15; `tests/foundation/test_design_budget.py`, `tests/foundation/test_ci_diagnostics.py` and `tests/deploy/test_preflight.py`, each seen failing with its fault put back.

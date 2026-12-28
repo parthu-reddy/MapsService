@@ -1,4 +1,5 @@
 """The design budget may only fall: what counts as worse, what counts as a gain, and that the counts are right."""
+import ast
 import contextlib
 import importlib.util
 import io
@@ -97,6 +98,13 @@ class Audit(unittest.TestCase):
         found = json.loads(done.stdout)
         self.assertEqual(found['complex'], {f'{source} T.Large': 31})
         self.assertEqual(found['identical'], [[f'{source} One', f'{source} Two']])
+
+    def test_the_size_of_a_python_function_is_the_same_in_every_python_version(self):
+        # Python 3.14 found 58 copies where 3.15 found 54, because the limit was the length of ast.dump.
+        for source, size in (('def f(a): return a', 4), ('def f(*, a=1):\n    x = [a]\n    return x.y', 10)):
+            node = ast.parse(source).body[0]
+            with self.subTest(source=source), mock.patch.object(audit.ast, 'dump', side_effect=AssertionError('the dump is not a size')):
+                self.assertEqual(audit.parts(node), size)
 
     def test_python_copies_and_silent_go_handlers(self):
         body = 'def {}(a):\n    total = 0\n    for item in a:\n        total += item * 2 + len(str(item))\n    return total\n'

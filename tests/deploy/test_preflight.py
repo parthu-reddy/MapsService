@@ -155,6 +155,14 @@ class Checks(Scratch):
         out = self.stops_a_ship({'tests/foundation/test_made.py': test_file('self.fail()')})
         self.assertIn('foundation (check_failed) test_made.Made.test_made', out)
 
+    def test_a_check_finds_the_pinned_go_of_the_checkout_first(self):
+        tool = self.repo/'.tools/go'/f"{preflight.ci.VERSIONS['go']}-darwin-arm64"/'go/bin/go'
+        tool.parent.mkdir(parents=True)
+        tool.write_text('')
+        tool.chmod(0o755)
+        sha = self.commit({'tests/foundation/test_made.py': test_file(f"import shutil\nself.assertEqual(shutil.which('go'), {str(tool)!r})")})
+        self.assertIs(self.preflight(sha)[0], True)
+
     def test_a_test_that_reads_an_ignored_file_stops_a_ship(self):
         self.repo.mkdir()
         (self.repo/'ignored.json').write_text('{}')
