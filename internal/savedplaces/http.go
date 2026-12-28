@@ -7,6 +7,7 @@ import (
 	"errors"
 	"mime"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -36,11 +37,9 @@ func Handler(repo Repository, resolve func(*http.Request) access.Identity) http.
 		r, cancel := httpapi.ProcessingBudget(r, 3*time.Second)
 		defer cancel()
 		read := r.Method == http.MethodGet
-		stage := httpapi.PlaceRead
 		if read {
 			httpapi.Observe(r, httpapi.PlaceReadOperation)
 		} else {
-			stage = httpapi.PlaceWrite
 			httpapi.Observe(r, httpapi.PlaceMutation)
 		}
 		w.Header().Set("Cache-Control", "private, no-store")
@@ -53,220 +52,274 @@ func Handler(repo Repository, resolve func(*http.Request) access.Identity) http.
 		defer r.Body.Close()
 		stop := context.AfterFunc(r.Context(), func() { _ = r.Body.Close() })
 		defer stop()
-		started := time.Now()
 
-		if r.URL.Path != collection && !strings.HasPrefix(r.URL.Path, collection+"/") || r.URL.RawPath != "" || strings.Contains(r.URL.EscapedPath(), "%") {
+		id, action, ok := route(r)
+		if !ok {
 			httpapi.NotFound(w, r)
 			return
 		}
-		id, action := "", "collection"
-		if path := strings.TrimPrefix(r.URL.Path, collection); path != "" {
-			parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
-			if len(parts) > 2 || !idPattern.MatchString(parts[0]) {
-				httpapi.NotFound(w, r)
-				return
-			}
-			id, action = parts[0], "item"
-			if len(parts) == 2 {
-				if parts[1] != "archive" && parts[1] != "restore" {
-					httpapi.NotFound(w, r)
-					return
-				}
-				action = parts[1]
-			}
-		}
-		methods := []string{"POST"}
-		switch action {
-		case "collection":
-			methods = []string{"GET", "POST"}
-		case "item":
-			methods = []string{"GET", "PUT"}
-		}
-		accepted := false
-		for _, method := range methods {
-			accepted = accepted || r.Method == method
-		}
-		if !accepted {
+		if methods := allowedMethods(action); !slices.Contains(methods, r.Method) {
 			w.Header().Set("Allow", strings.Join(methods, ", "))
 			httpapi.Fail(w, r, 405, "METHOD_NOT_ALLOWED", "Use a declared saved places method.")
 			return
 		}
-
-		refuse := func(status int, code string) {
-			httpapi.Fail(w, r, status, code, "The saved places request could not be completed.")
-		}
-		fail := func(err error) {
-			status, code := 503, "PLACES_UNAVAILABLE"
-			switch {
-			case errors.Is(err, ErrInput):
-				status, code = 400, "MALFORMED_REQUEST"
-			case errors.Is(err, ErrKindTaken):
-				status, code = 409, "PLACE_KIND_TAKEN"
-			case errors.Is(err, ErrLimit):
-				status, code = 409, "PLACE_LIMIT"
-			case errors.Is(err, ErrActive):
-				status, code = 409, "PLACE_ACTIVE"
-			case errors.Is(err, access.ErrIdempotencyConflict):
-				status, code = 409, "IDEMPOTENCY_CONFLICT"
-			case errors.Is(err, access.ErrStale):
-				status, code = 412, "STALE_REVISION"
-			case errors.Is(err, access.ErrPreconditionRequired):
-				status, code = 428, "PRECONDITION_REQUIRED"
-			case errors.Is(err, access.ErrUnauthenticated):
-				status, code = 401, "AUTHENTICATION_REQUIRED"
-			// An ID never says whether it was refused or does not exist.
-			case errors.Is(err, access.ErrNotFound), errors.Is(err, access.ErrDenied) && id != "":
-				status, code = 404, "NOT_FOUND"
-			case errors.Is(err, access.ErrDenied):
-				status, code = 403, "DENIED"
-			// The contract's code list is closed; the status tells these apart.
-			case errors.Is(err, context.DeadlineExceeded), errors.Is(r.Context().Err(), context.DeadlineExceeded):
-				status = 504
-			case errors.Is(err, context.Canceled), errors.Is(r.Context().Err(), context.Canceled):
-				status = 499
-			}
-			if status >= 500 || status == 499 {
-				httpapi.DependencyFailure(r.Context(), stage, started, err)
-			}
-			refuse(status, code)
-		}
-
-		var allowed []string
+		x := exchanged{w: w, r: r, repo: repo, id: id, action: action, started: time.Now()}
+		var paging []string
 		if action == "collection" && read {
-			allowed = []string{"after", "limit"}
+			paging = []string{"after", "limit"}
 		}
-		if httpapi.RejectQuery(w, r, allowed...) {
+		if httpapi.RejectQuery(w, r, paging...) {
 			return
 		}
-		if read && (r.ContentLength > 0 || len(r.TransferEncoding) > 0) {
-			fail(ErrInput)
-			return
+		after, limit, err := page(r, read)
+		if err == nil {
+			x.caller, err = currentCaller(r, resolve)
 		}
-		limit, after := MaxPage, r.URL.Query().Get("after")
-		if raw := r.URL.Query().Get("limit"); r.URL.Query().Has("limit") {
-			n, err := strconv.Atoi(raw)
-			if err != nil || n < 1 || n > MaxPage || strconv.Itoa(n) != raw {
-				fail(ErrInput)
-				return
-			}
-			limit = n
+		if err == nil && repo == nil {
+			err = access.ErrUnavailable
 		}
-		if r.URL.Query().Has("after") && !idPattern.MatchString(after) {
-			fail(ErrInput)
-			return
-		}
-
-		var principal access.Identity
-		if resolve != nil {
-			principal = resolve(r)
-		}
-		if principal == nil {
-			fail(access.ErrUnauthenticated)
-			return
-		}
-		principal, err := access.Current(r.Context(), principal)
-		if err != nil {
-			fail(err)
-			return
-		}
-		if issuer, subject, _, _ := principal.Authority(); issuer == "" || subject == "" {
-			fail(access.ErrUnauthenticated)
-			return
-		}
-		if repo == nil {
-			fail(access.ErrUnavailable)
-			return
-		}
-
-		if read {
-			var value any
-			var cache string
-			if id == "" {
-				value, cache, err = repo.List(r.Context(), principal, after, limit)
-			} else {
-				var place Place
-				place, cache, err = repo.Read(r.Context(), principal, id)
-				if err == nil {
-					w.Header().Set("ETag", `"place:`+id+`:`+strconv.FormatInt(place.Revision, 10)+`"`)
-				}
-				value = place
-			}
-			if err != nil {
-				fail(err)
-				return
-			}
-			w.Header().Set("X-Maps-Cache-Key", cache)
-			httpapi.JSON(w, 200, value)
-			return
-		}
-
-		media, parameters, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" || parameters["charset"] != "" && !strings.EqualFold(parameters["charset"], "utf-8") || !httpapi.ContentCodingSupported(r) {
-			refuse(415, "UNSUPPORTED_MEDIA_TYPE")
-			return
-		}
-		if r.ContentLength > httpapi.ObjectBytes {
-			refuse(413, "PAYLOAD_TOO_LARGE")
-			return
-		}
-		key := r.Header.Get("Idempotency-Key")
-		if len(r.Header.Values("If-Match")) > 1 || len(r.Header.Values("Idempotency-Key")) != 1 || !keyPattern.MatchString(key) {
-			fail(ErrInput)
-			return
-		}
-		var expected int64
-		if id != "" {
-			tag := r.Header.Get("If-Match")
-			if tag == "" {
-				fail(access.ErrPreconditionRequired)
-				return
-			}
-			if expected, err = parseTag(id, tag); err != nil {
-				fail(err)
-				return
-			}
-		}
-		raw, err := httpapi.ReadBounded(w, r, httpapi.ObjectBytes)
-		if err != nil {
-			var large *http.MaxBytesError
-			switch {
-			case errors.As(err, &large):
-				refuse(413, "PAYLOAD_TOO_LARGE")
-			case r.Context().Err() != nil:
-				fail(r.Context().Err())
-			default:
-				fail(ErrInput)
-			}
-			return
-		}
-		var receipt access.Receipt
-		if action == "archive" || action == "restore" {
-			var empty struct{}
-			if !object(raw) || httpapi.StrictObject(raw, &empty) != nil {
-				fail(ErrInput)
-				return
-			}
-			if action == "archive" {
-				receipt, err = repo.Archive(r.Context(), principal, id, key, expected)
-			} else {
-				receipt, err = repo.Restore(r.Context(), principal, id, key, expected)
-			}
-		} else {
-			var in Input
-			if in, err = decode(raw); err == nil {
-				if id == "" {
-					receipt, err = repo.Create(r.Context(), principal, key, in)
-				} else {
-					receipt, err = repo.Replace(r.Context(), principal, id, key, expected, in)
-				}
-			}
+		if err == nil && read {
+			err = x.read(after, limit)
+		} else if err == nil {
+			err = x.write()
 		}
 		if err != nil {
-			fail(err)
-			return
+			x.fail(err)
 		}
-		httpapi.JSON(w, 200, receipt)
 	})
+}
+
+// route names the place and what is asked of it: the collection, one item, or one of its two transitions.
+func route(r *http.Request) (id, action string, ok bool) {
+	path, ok := strings.CutPrefix(r.URL.Path, collection)
+	if !ok || path != "" && path[0] != '/' || r.URL.RawPath != "" || strings.Contains(r.URL.EscapedPath(), "%") {
+		return "", "", false
+	}
+	if path == "" {
+		return "", "collection", true
+	}
+	id, action, more := strings.Cut(path[1:], "/")
+	if !more {
+		action = "item"
+	}
+	return id, action, idPattern.MatchString(id) && (!more || action == "archive" || action == "restore")
+}
+
+func allowedMethods(action string) []string {
+	switch action {
+	case "collection":
+		return []string{"GET", "POST"}
+	case "item":
+		return []string{"GET", "PUT"}
+	}
+	return []string{"POST"}
+}
+
+// page reads the bounded list position. A read carries no body.
+func page(r *http.Request, read bool) (after string, limit int, err error) {
+	if read && (r.ContentLength > 0 || len(r.TransferEncoding) > 0) {
+		return "", 0, ErrInput
+	}
+	query := r.URL.Query()
+	limit, after = MaxPage, query.Get("after")
+	if raw := query.Get("limit"); query.Has("limit") {
+		limit, err = strconv.Atoi(raw)
+		if err != nil || limit < 1 || limit > MaxPage || strconv.Itoa(limit) != raw {
+			return "", 0, ErrInput
+		}
+	}
+	if query.Has("after") && !idPattern.MatchString(after) {
+		return "", 0, ErrInput
+	}
+	return after, limit, nil
+}
+
+// currentCaller is the current identity, rechecked, with a subject.
+func currentCaller(r *http.Request, resolve func(*http.Request) access.Identity) (access.Identity, error) {
+	var principal access.Identity
+	if resolve != nil {
+		principal = resolve(r)
+	}
+	if principal == nil {
+		return nil, access.ErrUnauthenticated
+	}
+	principal, err := access.Current(r.Context(), principal)
+	if err != nil {
+		return nil, err
+	}
+	if issuer, subject, _, _ := principal.Authority(); issuer == "" || subject == "" {
+		return nil, access.ErrUnauthenticated
+	}
+	return principal, nil
+}
+
+// exchanged is one admitted request and where its answer goes.
+type exchanged struct {
+	w          http.ResponseWriter
+	r          *http.Request
+	repo       Repository
+	caller     access.Identity
+	id, action string
+	started    time.Time
+}
+
+func (x exchanged) refuse(status int, code string) {
+	httpapi.Fail(x.w, x.r, status, code, "The saved places request could not be completed.")
+}
+
+func (x exchanged) fail(err error) {
+	status, code := x.refusal(err)
+	if status >= 500 || status == 499 {
+		stage := httpapi.PlaceWrite
+		if x.r.Method == http.MethodGet {
+			stage = httpapi.PlaceRead
+		}
+		httpapi.DependencyFailure(x.r.Context(), stage, x.started, err)
+	}
+	x.refuse(status, code)
+}
+
+func (x exchanged) refusal(err error) (int, string) {
+	const unavailable = "PLACES_UNAVAILABLE"
+	switch {
+	case errors.Is(err, errMedia):
+		return 415, "UNSUPPORTED_MEDIA_TYPE"
+	case errors.Is(err, errLarge):
+		return 413, "PAYLOAD_TOO_LARGE"
+	case errors.Is(err, ErrInput):
+		return 400, "MALFORMED_REQUEST"
+	case errors.Is(err, ErrKindTaken):
+		return 409, "PLACE_KIND_TAKEN"
+	case errors.Is(err, ErrLimit):
+		return 409, "PLACE_LIMIT"
+	case errors.Is(err, ErrActive):
+		return 409, "PLACE_ACTIVE"
+	case errors.Is(err, access.ErrIdempotencyConflict):
+		return 409, "IDEMPOTENCY_CONFLICT"
+	case errors.Is(err, access.ErrStale):
+		return 412, "STALE_REVISION"
+	case errors.Is(err, access.ErrPreconditionRequired):
+		return 428, "PRECONDITION_REQUIRED"
+	case errors.Is(err, access.ErrUnauthenticated):
+		return 401, "AUTHENTICATION_REQUIRED"
+	// An ID never says whether it was refused or does not exist.
+	case errors.Is(err, access.ErrNotFound), errors.Is(err, access.ErrDenied) && x.id != "":
+		return 404, "NOT_FOUND"
+	case errors.Is(err, access.ErrDenied):
+		return 403, "DENIED"
+	// The contract's code list is closed; the status tells these apart.
+	case errors.Is(err, context.DeadlineExceeded), errors.Is(x.r.Context().Err(), context.DeadlineExceeded):
+		return 504, unavailable
+	case errors.Is(err, context.Canceled), errors.Is(x.r.Context().Err(), context.Canceled):
+		return 499, unavailable
+	}
+	return 503, unavailable
+}
+
+func (x exchanged) read(after string, limit int) error {
+	if x.id == "" {
+		places, cache, err := x.repo.List(x.r.Context(), x.caller, after, limit)
+		if err != nil {
+			return err
+		}
+		x.found(cache, places)
+		return nil
+	}
+	place, cache, err := x.repo.Read(x.r.Context(), x.caller, x.id)
+	if err != nil {
+		return err
+	}
+	x.w.Header().Set("ETag", `"place:`+x.id+`:`+strconv.FormatInt(place.Revision, 10)+`"`)
+	x.found(cache, place)
+	return nil
+}
+
+func (x exchanged) found(cache string, value any) {
+	x.w.Header().Set("X-Maps-Cache-Key", cache)
+	httpapi.JSON(x.w, 200, value)
+}
+
+var (
+	errMedia = errors.New("saved places: media type")
+	errLarge = errors.New("saved places: body size")
+)
+
+func (x exchanged) write() error {
+	key, expected, err := x.conditions()
+	if err != nil {
+		return err
+	}
+	raw, err := x.body()
+	if err != nil {
+		return err
+	}
+	receipt, err := x.command(raw, key, expected)
+	if err != nil {
+		return err
+	}
+	httpapi.JSON(x.w, 200, receipt)
+	return nil
+}
+
+// conditions checks all that the headers say, before the body is read: its type and size, the retry key, the revision.
+func (x exchanged) conditions() (key string, expected int64, err error) {
+	header := x.r.Header
+	media, parameters, err := mime.ParseMediaType(header.Get("Content-Type"))
+	if err != nil || media != "application/json" || parameters["charset"] != "" && !strings.EqualFold(parameters["charset"], "utf-8") || !httpapi.ContentCodingSupported(x.r) {
+		return "", 0, errMedia
+	}
+	if x.r.ContentLength > httpapi.ObjectBytes {
+		return "", 0, errLarge
+	}
+	key = header.Get("Idempotency-Key")
+	if len(header.Values("If-Match")) > 1 || len(header.Values("Idempotency-Key")) != 1 || !keyPattern.MatchString(key) {
+		return "", 0, ErrInput
+	}
+	if x.id == "" {
+		return key, 0, nil
+	}
+	tag := header.Get("If-Match")
+	if tag == "" {
+		return "", 0, access.ErrPreconditionRequired
+	}
+	expected, err = parseTag(x.id, tag)
+	return key, expected, err
+}
+
+func (x exchanged) body() ([]byte, error) {
+	raw, err := httpapi.ReadBounded(x.w, x.r, httpapi.ObjectBytes)
+	var large *http.MaxBytesError
+	switch {
+	case err == nil:
+		return raw, nil
+	case errors.As(err, &large):
+		return nil, errLarge
+	case x.r.Context().Err() != nil:
+		return nil, x.r.Context().Err()
+	}
+	return nil, ErrInput
+}
+
+func (x exchanged) command(raw []byte, key string, expected int64) (access.Receipt, error) {
+	ctx := x.r.Context()
+	if x.action == "archive" || x.action == "restore" {
+		var empty struct{}
+		if !object(raw) || httpapi.StrictObject(raw, &empty) != nil {
+			return access.Receipt{}, ErrInput
+		}
+		if x.action == "archive" {
+			return x.repo.Archive(ctx, x.caller, x.id, key, expected)
+		}
+		return x.repo.Restore(ctx, x.caller, x.id, key, expected)
+	}
+	in, err := decode(raw)
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	if x.id == "" {
+		return x.repo.Create(ctx, x.caller, key, in)
+	}
+	return x.repo.Replace(ctx, x.caller, x.id, key, expected, in)
 }
 
 // parseTag accepts only the canonical strong tag of this place.

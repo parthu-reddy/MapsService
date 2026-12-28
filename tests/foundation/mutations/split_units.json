@@ -1,0 +1,227 @@
+[
+ {
+  "name": "metadata-says-what-is-denied",
+  "file": "internal/metadata/http.go",
+  "old": "case errors.Is(err, access.ErrNotFound), errors.Is(err, access.ErrDenied):",
+  "new": "case errors.Is(err, access.ErrDenied):\n\t\tstatus, code = 403, \"DENIED\"\n\tcase errors.Is(err, access.ErrNotFound):",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-public-read-shows-the-author",
+  "file": "internal/metadata/http.go",
+  "old": "snapshotWire(c.id, snapshot, false)",
+  "new": "snapshotWire(c.id, snapshot, true)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-change-without-its-revision",
+  "file": "internal/metadata/http.go",
+  "old": "\tif err != nil {\n\t\treturn access.Receipt{}, err\n\t}\n\tif replace {",
+  "new": "\tif err != nil && !replace {\n\t\treturn access.Receipt{}, err\n\t}\n\tif replace {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-retire-only-revises",
+  "file": "internal/metadata/http.go",
+  "old": "h.revise(c, key, expected, true)",
+  "new": "h.revise(c, key, expected, false)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-withdraw-publishes",
+  "file": "internal/metadata/http.go",
+  "old": "h.transition(c, h.records.Withdraw,",
+  "new": "h.transition(c, h.records.Publish,",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-query-values-are-ignored",
+  "file": "internal/metadata/http.go",
+  "old": "if key != name && c.query.Get(key) != \"\"",
+  "new": "if key != name && c.query.Get(key) == \"x\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-two-reasons-are-taken",
+  "file": "internal/metadata/http.go",
+  "old": "[]string{\"X-Change-Reason\", \"If-Match\",",
+  "new": "[]string{\"If-Match\",",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "metadata-refusal-is-sent-twice",
+  "file": "internal/metadata/http.go",
+  "old": "\tif err == errAnswered {\n\t\treturn\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/metadata"
+  ],
+  "expect": "--- FAIL: TestEditorHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-refusal-tells-that-the-place-exists",
+  "file": "internal/savedplaces/http.go",
+  "old": "errors.Is(err, access.ErrDenied) && x.id != \"\"",
+  "new": "errors.Is(err, access.ErrDenied) && x.id == \"none\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-body-before-the-revision",
+  "file": "internal/savedplaces/http.go",
+  "old": "\tkey, expected, err := x.conditions()\n\tif err != nil {\n\t\treturn err\n\t}\n\traw, err := x.body()\n\tif err != nil {\n\t\treturn err\n\t}",
+  "new": "\traw, err := x.body()\n\tif err != nil {\n\t\treturn err\n\t}\n\tkey, expected, err := x.conditions()\n\tif err != nil {\n\t\treturn err\n\t}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-restore-archives",
+  "file": "internal/savedplaces/http.go",
+  "old": "return x.repo.Restore(",
+  "new": "return x.repo.Archive(",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-page-has-no-limit",
+  "file": "internal/savedplaces/http.go",
+  "old": "limit < 1 || limit > MaxPage",
+  "new": "limit < 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-store-failure-is-not-logged",
+  "file": "internal/savedplaces/http.go",
+  "old": "if status >= 500 || status == 499 {",
+  "new": "if status == 499 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-query-after-the-caller",
+  "file": "internal/savedplaces/http.go",
+  "old": "if action == \"collection\" && read {\n\t\t\tpaging",
+  "new": "if action == \"collection\" {\n\t\t\tpaging",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "places-anyone-may-call",
+  "file": "internal/savedplaces/http.go",
+  "old": "if issuer, subject, _, _ := principal.Authority(); issuer == \"\" || subject == \"\" {",
+  "new": "if issuer, _, _, _ := principal.Authority(); issuer == \"\" {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/savedplaces"
+  ],
+  "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ }
+]
