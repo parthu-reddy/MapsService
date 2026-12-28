@@ -63,7 +63,98 @@
  ],
  "changes": [
   {
-   "name": "Ask for the tile description beside the style, near location, desktop Chromium (tried by changing the live page inside the browser, before the code was written)",
+   "name": "Ask for the tile description beside the style, shipped page with the change switched off and on, near location, desktop Chromium",
+   "before": [
+    2333,
+    1490,
+    1581,
+    1699,
+    1583,
+    1597,
+    1600,
+    1690,
+    1623,
+    1468
+   ],
+   "after": [
+    1522,
+    1890,
+    1477,
+    1520,
+    1679,
+    1374,
+    1410,
+    1480,
+    1409,
+    1846
+   ],
+   "kept": true
+  },
+  {
+   "name": "Ask for the tile description beside the style, shipped page with the change switched off and on, far location, desktop Chromium",
+   "before": [
+    5044,
+    4709,
+    4826,
+    4681,
+    4731,
+    5628,
+    4773,
+    4580,
+    4692,
+    4824
+   ],
+   "after": [
+    4149,
+    4015,
+    5500,
+    5255,
+    5702,
+    4291,
+    4329,
+    4238,
+    4279,
+    4162
+   ],
+   "kept": true
+  },
+  {
+   "name": "Ask for the tile description beside the style, shipped page with the change switched off and on, near location, emulated iPhone 13 (WebKit)",
+   "before": [
+    1202,
+    1198,
+    1149,
+    1259,
+    1467,
+    1207,
+    1245,
+    1219,
+    1224,
+    1173
+   ],
+   "after": [
+    1463,
+    1093,
+    1046,
+    1376,
+    1004,
+    998,
+    1100,
+    1038,
+    1105,
+    1126
+   ],
+   "kept": true
+  }
+ ],
+ "notes": {
+  "tried and not kept": [
+   "A connection hint in the page: no difference in 5 pairs near and 5 far with background networking on",
+   "Beside asking for description and style as soon as the start answer came (5 runs each): a small script that asks for the start answer before the page code comes, 1311 against 1312 near and 4044 against 4334 far (7 %)",
+   "In the same runs, a preload of the start answer, sent with cookies: slower, 1464 against 1312 near and 4443 against 4334 far"
+  ],
+  "not measured": "A real phone. Safari's engine asked for the description twice in all ten loads (0.9 KB) and was still faster",
+  "trial before the code was written, near": {
    "before": [
     1606,
     1459,
@@ -88,11 +179,9 @@
     1430,
     1240
    ],
-   "kept": true
-  }
- ],
- "notes": {
-  "the same change from the far location": {
+   "result": "Median 1593 to 1433, 10.0 %"
+  },
+  "the same trial from the far location": {
    "before": [
     5015,
     4646,
@@ -119,11 +208,6 @@
    ],
    "result": "Median 4698 to 4253, 9.5 % better, just under the 10 % rule; better in 10 of 10 pairs. Near, the median goes from 1593 to 1433, 10.0 %, better in 9 of 10 pairs"
   },
-  "tried and not kept": [
-   "A connection hint in the page: no difference in 5 pairs near and 5 far with background networking on",
-   "Beside asking for description and style as soon as the start answer came (5 runs each): a small script that asks for the start answer before the page code comes, 1311 against 1312 near and 4044 against 4334 far (7 %)",
-   "In the same runs, a preload of the start answer, sent with cookies: slower, 1464 against 1312 near and 4443 against 4334 far"
-  ],
-  "not measured": "The change on an iPhone. Safari asks a second time while the first answer is still on its way, so it may gain little there"
+  "open decision": "On the shipped code the gain is 6 % near, 10 % (9.8) from the far location and 10 % (9.6) on the emulated iPhone: better in all three, but under the 10 % rule. It is live; whether it stays is for the user to decide, so validate.py 7 reports it"
  }
 }
