@@ -39,6 +39,17 @@ test('a refusal by the security policy of the page is an error, other console li
  for(const text of [refused,'WebGL warning','Content-Security-Policy: blocked'])page.emit('console',{text:()=>text});
  assert.deepEqual(watch.errors,[refused,'Content-Security-Policy: blocked']);
 });
+test('only the statistics script that Cloudflare adds is counted apart, in the words of each browser',()=>{
+ const beacon='https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c43',page=fake(),watch=watchPageErrors(page),say=text=>page.emit('console',{text:()=>text});
+ const words=[at=>`Loading the script '${at}' violates the following Content Security Policy directive: "script-src 'self'".`,
+  at=>`Refused to load ${at} because it does not appear in the script-src directive of the Content Security Policy.`,
+  at=>`[JavaScript Error: "Content-Security-Policy: The page’s settings blocked a script (script-src-elem) at ${at} from being executed"]`];
+ for(const word of words)say(word(beacon));
+ assert.deepEqual([watch.errors,watch.edge],[[],3]);
+ const others=['https://static.cloudflareinsights.com/other.js','https://evil.example/beacon.min.js/v1','https://evil.example/?https://static.cloudflareinsights.com/beacon.min.js/v1'];
+ for(const at of others)for(const word of words)say(word(at));
+ assert.deepEqual([watch.errors.length,watch.edge],[9,3]);
+});
 test('a refused style in WebKit is told apart by the event of the page',async()=>{
  const page=fake(),watch=watchPageErrors(page),line=text=>page.emit('console',{text:()=>text});
  const refused=(directive,on='',from='')=>{line('Refused to apply a stylesheet because of the Content Security Policy.');line('page-policy '+JSON.stringify({directive,blocked:'inline',on,from}));};

@@ -164,7 +164,7 @@ async function visit(name,type,options,start,checks){
   results.push({name,label,passed:!error,seconds:(Date.now()-at)/1000,note,error});
   console.log(`${error?'FAIL':'pass'} ${name} ${label} ${((Date.now()-at)/1000).toFixed(1)}s ${error??note}`);
  };
- try{await checks(page,check,state);broken=false;await check('no-page-errors',async()=>{if(watch.errors.length)throw Error(watch.errors.join(' | '));return watch.cut?`${watch.cut} requests cut by loading again`:'';});}finally{await browser.close();}
+ try{await checks(page,check,state);broken=false;await check('no-page-errors',async()=>{if(watch.errors.length)throw Error(watch.errors.join(' | '));return [watch.cut&&`${watch.cut} requests cut by loading again`,watch.edge&&`Cloudflare's statistics script refused ${watch.edge} times`].filter(Boolean).join(', ');});}finally{await browser.close();}
 }
 const button=(p,name)=>p.getByRole('button',{name,exact:true});
 const seen=(locator,ms)=>locator.first().waitFor({state:'visible',timeout:ms});
