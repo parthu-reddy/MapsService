@@ -3,7 +3,7 @@
 | | Item | Model |
 | --- | --- | --- |
 | [ ] 7.1 | Questions 1 to 4 answered with numbers in `measured.json` | Opus; Haiku runs |
-| [ ] 7.2 | Benchmarks for five request paths; allocation limits as tests | Sonnet |
+| [x] 7.2 | Benchmarks for five request paths; allocation limits as tests | Sonnet |
 | [ ] 7.3 | At most three changes chosen, each with cause and expected gain | Opus |
 | [ ] 7.4 | Each made and measured; kept or taken back | Sonnet |
 | [ ] 7.5 | Load run on the Oracle server before and after | Haiku |
@@ -11,6 +11,20 @@
 | [ ] 7.7 | Ship after the user's yes; `mistakes_and_improvements.md` | Haiku |
 
 Started 29 December 2026. Questions 1 to 3 are answered in `measured.json`; question 4 (profile under load on the Oracle
-server) and the benchmarks are open, so the phase is open. One change is made: the page asks for the tile description
+server) is open, so the phase is open. One change is made: the page asks for the tile description
 beside the style (`askForTiles` in `apps/web/src/map/map-release.ts`; six planted faults in
 `tests/foundation/mutations/map_start.json`, all caught).
+
+Benchmarks and memory limits (`speed_test.go` in each package; every limit was seen to fail with more memory taken,
+`tests/foundation/mutations/request_memory.json`). This server's own work per request on this Mac, without the engine or
+the network, 29 December 2026:
+
+| Path | Time | Allocations | Limit |
+| --- | --- | --- | --- |
+| Admission of a request | 1.8 µs | 30 | 35 |
+| Tile | 5 µs | 87 | 100 |
+| Strict JSON, twenty stops | 16 to 22 µs | 391 | 450 |
+| Search answer, ten places | 26 µs | 307 | 380 |
+| Suggestion | 50 µs | 309 | 360 |
+
+A visitor waits hundreds of milliseconds, so none of these is worth making faster now.

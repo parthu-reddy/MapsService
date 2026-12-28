@@ -1,0 +1,77 @@
+[
+ {
+  "name": "more-memory-per-strictjson",
+  "file": "internal/platform/strictjson/strictjson.go",
+  "old": "\tif len(raw) == 0 || len(raw) > rules.Bytes || !utf8.Valid(raw) {\n",
+  "new": "\tfor i := range 200 {\n\t\twaste := make([]byte, i+64)\n\t\t_ = waste\n\t}\n\tif len(raw) == 0 || len(raw) > rules.Bytes || !utf8.Valid(raw) {\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestDecodeKeepsItsAllocations",
+   "./internal/platform/strictjson"
+  ],
+  "expect": "TestDecodeKeepsItsAllocations"
+ },
+ {
+  "name": "more-memory-per-admission",
+  "file": "internal/mapadmission/admission.go",
+  "old": "func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n",
+  "new": "func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n\tfor i := range 200 {\n\t\twaste := make([]byte, i+64)\n\t\t_ = waste\n\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestAdmissionKeepsItsAllocations",
+   "./internal/mapadmission"
+  ],
+  "expect": "TestAdmissionKeepsItsAllocations"
+ },
+ {
+  "name": "more-memory-per-suggest",
+  "file": "internal/suggest/query.go",
+  "old": "func (x *Index) Suggest(ctx context.Context, q Query, pins PINLookup) ([]Item, error) {\n",
+  "new": "func (x *Index) Suggest(ctx context.Context, q Query, pins PINLookup) ([]Item, error) {\n\tfor i := range 200 {\n\t\twaste := make([]byte, i+64)\n\t\t_ = waste\n\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestSuggestKeepsItsAllocations",
+   "./internal/suggest"
+  ],
+  "expect": "TestSuggestKeepsItsAllocations"
+ },
+ {
+  "name": "more-memory-per-tile",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n",
+  "new": "func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n\tfor i := range 200 {\n\t\twaste := make([]byte, i+64)\n\t\t_ = waste\n\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestTileKeepsItsAllocations",
+   "./internal/publicmaps"
+  ],
+  "expect": "TestTileKeepsItsAllocations"
+ },
+ {
+  "name": "more-memory-per-search",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "func (g *geocoder) Search(ctx context.Context, q, lang string, limit int) (discovery.Page, error) {\n",
+  "new": "func (g *geocoder) Search(ctx context.Context, q, lang string, limit int) (discovery.Page, error) {\n\tfor i := range 200 {\n\t\twaste := make([]byte, i+64)\n\t\t_ = waste\n\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestSearchAnswerKeepsItsAllocations",
+   "./internal/nationalrelease"
+  ],
+  "expect": "TestSearchAnswerKeepsItsAllocations"
+ }
+]
