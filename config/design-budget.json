@@ -68,7 +68,6 @@
   "internal/postalgeometry Open": 43,
   "internal/postalgeometry decodeFeature": 31,
   "internal/postalgraph build": 63,
-  "internal/publicmaps Hosting.ServeHTTP": 73,
   "internal/publicmaps Hosting.load": 63,
   "internal/quality Inspect": 37,
   "internal/regionalmap Start": 85,

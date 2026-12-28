@@ -223,5 +223,140 @@
    "./internal/savedplaces"
   ],
   "expect": "--- FAIL: TestHandlerAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-failed-read-is-empty",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\tif err != nil {\n\t\t\tfail(w, 503)\n\t\t\treturn\n\t\t}\n\t}\n\tw.Header()",
+  "new": "\t\tif err != nil {\n\t\t\tat.empty = true\n\t\t}\n\t}\n\tw.Header()",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-method-before-address",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\tif !known && !live {\n\t\treturn target{}, 404\n\t}\n\tif r.Method != \"GET\" && r.Method != \"HEAD\" && r.Method != \"OPTIONS\" {\n\t\treturn target{}, 405\n\t}",
+  "new": "\tif r.Method != \"GET\" && r.Method != \"HEAD\" && r.Method != \"OPTIONS\" {\n\t\treturn target{}, 405\n\t}\n\tif !known && !live {\n\t\treturn target{}, 404\n\t}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-live-is-kept-for-a-year",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\tcase at.live:\n\t\tw.Header().Set(\"Cache-Control\", \"no-store\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-filtered-shares-the-tag",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "at.cacheKey+\"\\n\"+item.etag",
+  "new": "item.etag",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-gzip-although-refused",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if httpapi.EncodingQuality(accepted, \"gzip\") > 0 {",
+  "new": "if true {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-no-vary",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\tw.Header().Set(\"Vary\", \"Accept-Encoding\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-range-past-the-end",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if err != nil || start >= size {",
+  "new": "if err != nil {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-two-ranges",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if ranges := r.Header.Values(\"Range\"); len(ranges) > 1 ||",
+  "new": "if ranges := r.Header.Values(\"Range\");",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "tiles-query-on-a-live-tile",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if query != \"\" || !ok",
+  "new": "if !ok",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AsRecorded",
+   "./internal/publicmaps"
+  ],
+  "expect": "--- FAIL: TestHostingAnswersAsRecorded"
  }
 ]

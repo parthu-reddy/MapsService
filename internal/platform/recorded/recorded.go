@@ -14,7 +14,10 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
+	"unicode/utf8"
 
+	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -52,7 +55,15 @@ func Answer(h http.Handler, r *http.Request, calls *[]string) (line string) {
 			}
 		}
 	}
-	return line + " " + changing.ReplaceAllString(strings.TrimSpace(w.Body.String()), `"request_id":"-"`)
+	return line + " " + body(w.Body.Bytes())
+}
+
+// body is a text as it is, and the length and hash of anything else, such as a tile.
+func body(raw []byte) string {
+	if text := strings.TrimSpace(string(raw)); utf8.ValidString(text) && !strings.ContainsFunc(text, unicode.IsControl) {
+		return changing.ReplaceAllString(text, `"request_id":"-"`)
+	}
+	return fmt.Sprintf("%d bytes %s", len(raw), digest.Hex(raw))
 }
 
 // Compare fails on the first lines that differ from testdata/NAME. MAPS_RECORD_ANSWERS=1 writes the file instead, for a

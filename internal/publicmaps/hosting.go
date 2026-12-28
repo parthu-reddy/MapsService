@@ -414,240 +414,249 @@ func fail(w http.ResponseWriter, status int) {
 	_, _ = w.Write([]byte(http.StatusText(status) + "\n"))
 }
 
+// target is what a public address names, before anything is read.
+type target struct {
+	blob              // the PMTiles archive: one identity body, served in ranges
+	tiles    tileData // a body with a compressed copy
+	archive  bool
+	live     bool // a tile of the synthetic fixtures, never cached
+	upstream bool // the tile server has the body: read it under admission
+	empty    bool // a valid address that holds nothing
+	key      string
+	layers   string // the layers that a filtered tile keeps
+	cacheKey string
+	fixture  string // the revision of a live tile
+}
+
 func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	prefix := h.base + "/public/"
-	if r.URL.RawPath != "" || len(r.URL.Path) > 256 || !strings.HasPrefix(r.URL.Path, prefix) {
-		fail(w, 404)
+	at, refused := h.target(r)
+	switch refused {
+	case 0:
+	case 400:
+		fail(w, 400)
 		return
-	}
-	path := strings.TrimPrefix(r.URL.Path, prefix)
-	revision, name, _ := strings.Cut(path, "/")
-	s, immutable := h.snapshots[revision]
-	live := h.live && strings.HasPrefix(path, "live/fixtures/")
-	if !immutable && !live {
-		fail(w, 404)
-		return
-	}
-	if r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
+	case 405:
 		w.Header().Set("Allow", "GET, HEAD, OPTIONS")
 		fail(w, 405)
 		return
+	default:
+		fail(w, 404)
+		return
 	}
-	var b blob
-	var tiles tileData
-	var gzipAllowed, archive, empty bool
-	var cacheKey, layers string
-	if immutable {
-		if item, ok := s.static[name]; ok {
-			if r.URL.RawQuery != "" {
-				fail(w, 404)
-				return
+	if at.upstream && r.Method != "OPTIONS" {
+		id := r.Header.Get("X-Request-ID")
+		arrived := h.times.arrived()
+		release, cause := h.tiles.enter(r.Context(), id)
+		if release == nil {
+			if cause != causeCancelled {
+				tileBusy(w, id)
 			}
-			archive = name == "basemap.pmtiles"
-			if archive {
-				b = item.identity
-			} else {
-				tiles, gzipAllowed = item, true
-			}
-		} else {
-			parts := strings.Split(name, "/")
-			if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
-				fail(w, 404)
-				return
-			}
-			switch parts[0] {
-			case "tiles":
-				if r.URL.RawQuery != "" {
-					fail(w, 404)
-					return
-				}
-			case "filtered":
-				var err error
-				layers, err = parseAllowedLayers(r.URL.RawQuery)
-				if err != nil {
-					fail(w, 400)
-					return
-				}
-			default:
-				fail(w, 404)
-				return
-			}
-			key, ok := address(parts[1], parts[2], strings.TrimSuffix(parts[3], ".mvt"))
-			if !ok {
-				fail(w, 404)
-				return
-			}
-			if s.national {
-				if r.Method != "OPTIONS" {
-					arrived := h.times.arrived()
-					release, refused := h.tiles.enter(r.Context(), r.Header.Get("X-Request-ID"))
-					if release == nil {
-						if refused != causeCancelled {
-							tileBusy(w, r.Header.Get("X-Request-ID"))
-						}
-						return
-					}
-					defer release()
-					defer h.times.answered(arrived)
-					decode := layers != "" || httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
-					var err error
-					started := h.failures.now()
-					tiles, empty, err = h.nationalTile(r.Context(), key, decode)
-					h.failures.observe(r.Context(), err, started, r.Header.Get("X-Request-ID"))
-					if err != nil {
-						fail(w, 503)
-						return
-					}
-				}
-			} else {
-				// The manifest lists every tile of the archive, so an address it lacks holds nothing: an empty tile, as on the national path.
-				tiles, ok = s.tiles[key]
-				empty = !ok
-			}
-			gzipAllowed = true
-			if layers != "" {
-				cacheKey = revision + ":" + key + ":" + layers
-			}
-		}
-	} else {
-		if r.URL.RawQuery != "" {
-			fail(w, 404)
 			return
 		}
-		parts := strings.Split(strings.TrimPrefix(path, "live/fixtures/"), "/")
-		if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
-			fail(w, 404)
+		// The place is held until the answer is written.
+		defer release()
+		defer h.times.answered(arrived)
+		started := h.failures.now()
+		err := h.read(r, &at)
+		h.failures.observe(r.Context(), err, started, id)
+		if err != nil {
+			fail(w, 503)
 			return
-		}
-		rev, err := strconv.ParseInt(parts[0], 10, 32)
-		if err != nil || rev < 1 || strconv.FormatInt(rev, 10) != parts[0] {
-			fail(w, 404)
-			return
-		}
-		key, ok := address(parts[1], parts[2], strings.TrimSuffix(parts[3], ".mvt"))
-		if !ok {
-			fail(w, 404)
-			return
-		}
-		if r.Method != "OPTIONS" {
-			arrived := h.times.arrived()
-			release, refused := h.tiles.enter(r.Context(), r.Header.Get("X-Request-ID"))
-			if release == nil {
-				if refused != causeCancelled {
-					tileBusy(w, r.Header.Get("X-Request-ID"))
-				}
-				return
-			}
-			defer release()
-			defer h.times.answered(arrived)
-			started := h.failures.now()
-			body, err := h.fetch(r.Context(), "/public_fixture/"+key+"?revision="+parts[0])
-			h.failures.observe(r.Context(), err, started, r.Header.Get("X-Request-ID"))
-			if err != nil {
-				fail(w, 503)
-				return
-			}
-			b = makeBlob(body, "application/vnd.mapbox-vector-tile")
 		}
 	}
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	exposed := "ETag, Content-Range, Accept-Ranges, Content-Encoding"
-	if cacheKey != "" {
+	if at.cacheKey != "" {
 		exposed += ", X-Maps-Cache-Key"
 	}
 	w.Header().Set("Access-Control-Expose-Headers", exposed)
-	if r.Method == "OPTIONS" {
-		method := r.Header.Get("Access-Control-Request-Method")
-		if method != "GET" && method != "HEAD" {
-			fail(w, 405)
+	switch {
+	case r.Method == "OPTIONS":
+		preflight(w, r)
+	case at.empty:
+		w.Header().Set("Cache-Control", immutable)
+		w.WriteHeader(204)
+	default:
+		at.answer(w, r)
+	}
+}
+
+const immutable = "public, max-age=31536000, immutable, no-transform"
+
+// target reads the address, or gives the status that refuses it. An unknown address is refused before its method.
+func (h *Hosting) target(r *http.Request) (target, int) {
+	path, ok := strings.CutPrefix(r.URL.Path, h.base+"/public/")
+	if !ok || r.URL.RawPath != "" || len(r.URL.Path) > 256 {
+		return target{}, 404
+	}
+	revision, name, _ := strings.Cut(path, "/")
+	s, known := h.snapshots[revision]
+	fixture, live := strings.CutPrefix(path, "live/fixtures/")
+	live = live && h.live
+	if !known && !live {
+		return target{}, 404
+	}
+	if r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
+		return target{}, 405
+	}
+	if !known {
+		return liveTarget(fixture, r.URL.RawQuery)
+	}
+	if item, ok := s.static[name]; ok {
+		if r.URL.RawQuery != "" {
+			return target{}, 404
+		}
+		if name == "basemap.pmtiles" {
+			return target{blob: item.identity, archive: true}, 0
+		}
+		return target{tiles: item}, 0
+	}
+	return s.tileTarget(revision, name, r.URL.RawQuery)
+}
+
+// tileAddress splits FIRST/Z/X/Y.mvt.
+func tileAddress(name string) (first, key string, ok bool) {
+	parts := strings.Split(name, "/")
+	if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
+		return "", "", false
+	}
+	key, ok = address(parts[1], parts[2], strings.TrimSuffix(parts[3], ".mvt"))
+	return parts[0], key, ok
+}
+
+func liveTarget(name, query string) (target, int) {
+	fixture, key, ok := tileAddress(name)
+	revision, err := strconv.ParseInt(fixture, 10, 32)
+	if query != "" || !ok || err != nil || revision < 1 || strconv.FormatInt(revision, 10) != fixture {
+		return target{}, 404
+	}
+	return target{live: true, upstream: true, key: key, fixture: fixture}, 0
+}
+
+func (s *snapshot) tileTarget(revision, name, query string) (target, int) {
+	kind, _, _ := strings.Cut(name, "/")
+	if strings.Count(name, "/") != 3 || !strings.HasSuffix(name, ".mvt") {
+		return target{}, 404
+	}
+	at := target{}
+	switch kind {
+	case "tiles":
+		if query != "" {
+			return target{}, 404
+		}
+	case "filtered":
+		var err error
+		if at.layers, err = parseAllowedLayers(query); err != nil {
+			return target{}, 400
+		}
+	default:
+		return target{}, 404
+	}
+	var ok bool
+	if _, at.key, ok = tileAddress(name); !ok {
+		return target{}, 404
+	}
+	if at.layers != "" {
+		at.cacheKey = revision + ":" + at.key + ":" + at.layers
+	}
+	if s.national {
+		at.upstream = true
+		return at, 0
+	}
+	// The manifest lists every tile of the archive, so an address it lacks holds nothing: an empty tile, as on the national path.
+	at.tiles, ok = s.tiles[at.key]
+	at.empty = !ok
+	return at, 0
+}
+
+// read brings the body from the tile server.
+func (h *Hosting) read(r *http.Request, at *target) (err error) {
+	if at.live {
+		var raw []byte
+		raw, err = h.fetch(r.Context(), "/public_fixture/"+at.key+"?revision="+at.fixture)
+		at.blob = makeBlob(raw, mvt)
+		return err
+	}
+	decode := at.layers != "" || httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
+	at.tiles, at.empty, err = h.nationalTile(r.Context(), at.key, decode)
+	return err
+}
+
+func preflight(w http.ResponseWriter, r *http.Request) {
+	method := r.Header.Get("Access-Control-Request-Method")
+	if method != "GET" && method != "HEAD" {
+		fail(w, 405)
+		return
+	}
+	for _, s := range strings.Split(r.Header.Get("Access-Control-Request-Headers"), ",") {
+		switch strings.ToLower(strings.TrimSpace(s)) {
+		case "", "range", "if-none-match", "if-range":
+		default:
+			fail(w, 403)
 			return
 		}
-		for _, s := range strings.Split(r.Header.Get("Access-Control-Request-Headers"), ",") {
-			switch strings.ToLower(strings.TrimSpace(s)) {
-			case "", "range", "if-none-match", "if-range":
-			default:
-				fail(w, 403)
-				return
-			}
-		}
-		w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Range, If-None-Match, If-Range")
-		w.Header().Set("Cache-Control", "no-store")
-		w.WriteHeader(204)
-		return
 	}
-	if empty {
-		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
-		w.WriteHeader(204)
-		return
+	w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Range, If-None-Match, If-Range")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(204)
+}
+
+// filter keeps the named layers. The tag of a filtered tile also names the snapshot and the layers.
+func (at *target) filter() error {
+	data, err := filterMVT(at.tiles.identity.data, at.layers)
+	if err != nil {
+		return err
 	}
-	if layers != "" {
+	at.tiles = representations(data, mvt)
+	for _, item := range []*blob{&at.tiles.identity, &at.tiles.gzip} {
+		item.etag = `"` + digest.Hex([]byte(at.cacheKey+"\n"+item.etag)) + `"`
+	}
+	return nil
+}
+
+func (at *target) answer(w http.ResponseWriter, r *http.Request) {
+	if at.layers != "" {
 		started := time.Now()
-		data, err := filterMVT(tiles.identity.data, layers)
-		if err != nil {
+		if err := at.filter(); err != nil {
 			httpapi.DependencyFailure(r.Context(), httpapi.PublicTileFilter, started, err)
 			fail(w, 500)
 			return
 		}
-		tiles = representations(data, mvt)
-		for _, item := range []*blob{&tiles.identity, &tiles.gzip} {
-			item.etag = `"` + digest.Hex([]byte(cacheKey+"\n"+item.etag)) + `"`
-		}
 	}
-	enc := "identity"
-	if gzipAllowed {
-		b = tiles.identity
+	accepted, encoding, b := r.Header.Get("Accept-Encoding"), "identity", at.blob
+	if !at.archive && !at.live {
+		b = at.tiles.identity
 		w.Header().Set("Vary", "Accept-Encoding")
-		if httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
-			enc = "gzip"
-			b = tiles.gzip
-			w.Header().Set("Content-Encoding", "gzip")
+		if httpapi.EncodingQuality(accepted, "gzip") > 0 {
+			encoding, b = "gzip", at.tiles.gzip
 		}
 	}
-	if httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), enc) <= 0 {
-		w.Header().Del("Content-Encoding")
+	if httpapi.EncodingQuality(accepted, encoding) <= 0 {
 		fail(w, 406)
 		return
 	}
+	if encoding == "gzip" {
+		w.Header().Set("Content-Encoding", "gzip")
+	}
 	w.Header().Set("Content-Type", b.contentType)
-	if live {
+	switch {
+	case at.live:
 		w.Header().Set("Cache-Control", "no-store")
-	} else if cacheKey != "" {
-		w.Header().Set("X-Maps-Cache-Key", cacheKey)
+	case at.cacheKey != "":
+		w.Header().Set("X-Maps-Cache-Key", at.cacheKey)
 		w.Header().Set("Cache-Control", "public, max-age=86400, no-transform")
-	} else {
-		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
+	default:
+		w.Header().Set("Cache-Control", immutable)
 	}
 	w.Header().Set("ETag", b.etag)
 	if httpapi.MatchETag(r.Header.Get("If-None-Match"), b.etag) {
 		w.WriteHeader(304)
 		return
 	}
-	if archive {
-		// Adopt one range only; malformed, unsatisfiable and multipart ranges
-		// return 416. Never transparently encode archive bytes.
-		ranges := r.Header.Values("Range")
-		value := r.Header.Get("Range")
-		invalid := value != "" && (!rangePattern.MatchString(value) || strings.TrimPrefix(value, "bytes=") == "-0")
-		if strings.HasPrefix(value, "bytes=-") {
-			n, e := strconv.ParseInt(strings.TrimPrefix(value, "bytes=-"), 10, 64)
-			invalid = invalid || e != nil || n <= 0
-		} else if strings.HasPrefix(value, "bytes=") && rangePattern.MatchString(value) {
-			parts := strings.Split(strings.TrimPrefix(value, "bytes="), "-")
-			start, e := strconv.ParseInt(parts[0], 10, 64)
-			invalid = invalid || e != nil || start >= int64(len(b.data))
-			if parts[1] != "" {
-				end, e := strconv.ParseInt(parts[1], 10, 64)
-				invalid = invalid || e != nil || end < start
-			}
-		}
-		if len(ranges) > 1 || invalid {
-			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", len(b.data)))
-			fail(w, 416)
-			return
-		}
-		http.ServeContent(w, r, "basemap.pmtiles", time.Time{}, bytes.NewReader(b.data))
+	if at.archive {
+		serveRange(w, r, b.data)
 		return
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(len(b.data)))
@@ -655,4 +664,34 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "HEAD" {
 		_, _ = w.Write(b.data)
 	}
+}
+
+// serveRange gives the archive or one range of it, never encoded. Malformed, unsatisfiable and multipart ranges get 416.
+func serveRange(w http.ResponseWriter, r *http.Request, data []byte) {
+	if ranges := r.Header.Values("Range"); len(ranges) > 1 || len(ranges) == 1 && ranges[0] != "" && !oneRange(ranges[0], int64(len(data))) {
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", len(data)))
+		fail(w, 416)
+		return
+	}
+	http.ServeContent(w, r, "basemap.pmtiles", time.Time{}, bytes.NewReader(data))
+}
+
+func oneRange(value string, size int64) bool {
+	if !rangePattern.MatchString(value) {
+		return false
+	}
+	first, last, _ := strings.Cut(strings.TrimPrefix(value, "bytes="), "-")
+	if first == "" {
+		n, err := strconv.ParseInt(last, 10, 64)
+		return err == nil && n > 0
+	}
+	start, err := strconv.ParseInt(first, 10, 64)
+	if err != nil || start >= size {
+		return false
+	}
+	if last == "" {
+		return true
+	}
+	end, err := strconv.ParseInt(last, 10, 64)
+	return err == nil && end >= start
 }
