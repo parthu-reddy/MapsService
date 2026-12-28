@@ -5,4 +5,4 @@
 - [x] Filter state, link, "N homes here", "Show all", "Look wider"
 - [x] Delete `pois` and its callers: the national one; the regional service keeps its own
 - [x] `mistakes_and_improvements.md`
-- [ ] Not measured: 95 of 100 answers under 150 ms on the server, and 55 frames a second with 200 places. Both need the server or a quiet graphics run; the reads take at most 3.8 ms for the widest box on this Mac
+- [x] Both limits hold, measured on 28 December (phase 5 checklist): 95 of 100 answers within 57 ms on the server (limit 150), and 60 frames a second with 200 places on a desktop (limit 55). The reads take at most 3.8 ms for the widest box on this Mac

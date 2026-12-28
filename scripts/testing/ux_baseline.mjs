@@ -41,7 +41,7 @@ export const PROJECTS={
 const DESKTOP='chromium-desktop';
 /** The test project draws with SwiftShader, on the CPU, which says nothing about a user's frame rate. Gestures therefore
  * run in the same browser build with its default graphics, and a software renderer fails them. */
-const GRAPHICS={channel:'chromium',chromiumSandbox:true,args:[]};
+export const GRAPHICS={channel:'chromium',chromiumSandbox:true,args:[]};
 export const softwareRenderer=name=>/swiftshader|llvmpipe|software|unavailable/i.test(name);
 /** Page loads run with default graphics too: in a new profile SwiftShader blocks the page for up to 2 s while WebGL starts.
  * The phase 1 baseline loaded the page with SwiftShader. */
@@ -62,8 +62,8 @@ export const INTERACTIONS=[
   {id:'directions_bengaluru_south',kind:'directions',stops:[['77.6226','12.9346'],['77.623','12.9172']]},
   {id:'directions_delhi_bengaluru',kind:'directions',stops:[['77.21561026','28.62951652'],['77.5857517','12.9235041']]},
 ];
-const READY='Streets map ready.';
-const COMPARABILITY='Timings and frame figures are comparable only between runs on the same machine, WebGL renderer, browser builds and network path.';
+export const READY='Streets map ready.';
+export const COMPARABILITY='Timings and frame figures are comparable only between runs on the same machine, WebGL renderer, browser builds and network path.';
 const LOAD_REASON='The page logged no map_load line, so the map load event was not observed.';
 const LIMITS={ready:45000,outcome:30000,action:6000,navigation:45000};
 
@@ -205,7 +205,7 @@ export function plan(o){
 }
 
 // ---- functions evaluated inside the page
-function watchReady(expected){
+export function watchReady(expected){
   // The page's structured map_load line (docs/development/TELEMETRY.md) is the only sign of MapLibre's load event.
   const info=console.info;
   console.info=function(...args){
@@ -243,8 +243,8 @@ async function until(page,read,timeout,arg){
   }
 }
 const statusText=(page,name)=>page.evaluate(n=>document.querySelector(`[role="status"][aria-label="${n}"]`)?.textContent??null,name).catch(()=>null);
-async function open(page,origin){
-  await page.goto(origin+'/',{waitUntil:'load',timeout:LIMITS.navigation});
+export async function open(page,origin,path='/'){
+  await page.goto(origin+path,{waitUntil:'load',timeout:LIMITS.navigation});
   const ready=await until(page,()=>window.__uxReadyAt,LIMITS.ready);
   if(ready===null)throw Error('map not ready: '+(await statusText(page,'Map status')??'no "Map status" on the page'));
   return ready;
@@ -285,10 +285,10 @@ async function load(context,page,origin,engine){
 }
 const skippedLoad=reason=>({ok:false,message:reason,client_error_responses:0,first_tile_request_ms:null,navigation:null,map_ready_ms:null,maplibre_load_ms:null,maplibre_load_reason:LOAD_REASON,requests:[]});
 const skippedGesture=message=>({ok:false,message,duration_ms:0,frames:0,fps:0,median_frame_ms:0,p95_frame_ms:0});
-const mapSettled=page=>until(page,expected=>document.querySelector('[role="status"][aria-label="Map status"]')?.textContent===expected,10000,READY);
-const answer=(response,origin)=>{const url=new URL(response.url());return {path:url.pathname,same_origin:url.origin===origin,status:response.status()};};
+export const mapSettled=page=>until(page,expected=>document.querySelector('[role="status"][aria-label="Map status"]')?.textContent===expected,10000,READY);
+export const answer=(response,origin)=>{const url=new URL(response.url());return {path:url.pathname,same_origin:url.origin===origin,status:response.status()};};
 /** Collects the site's answers while `work` runs, including requests the map worker makes. */
-async function during(context,origin,work){
+export async function during(context,origin,work){
   const seen=[],note=response=>seen.push(answer(response,origin));
   context.on('response',note);
   try{return [await work(),seen];}finally{context.off('response',note);}
@@ -340,12 +340,12 @@ async function accessibility(page,source){
   }catch(e){return {ok:false,message:sanitize(e.message),violations:[]};}
 }
 // Each gesture starts at the map centre; `reach` keeps the pointer inside the map on the narrowest viewport.
-const GESTURES={
+export const GESTURES={
   async pan(page,x,y,part,reach){if(part===0){await page.mouse.move(x,y);await page.mouse.down();}else if(part===1)await page.mouse.up();else await page.mouse.move(x+reach*part,y+reach/2*Math.sin(part*Math.PI*4));},
   async zoom(page,x,y,part){if(part===0)await page.mouse.move(x,y);else if(part<1)await page.mouse.wheel(0,part<2/3?-30:30);},
   async rotate(page,x,y,part,reach){if(part===0){await page.mouse.move(x,y);await page.mouse.down({button:'right'});}else if(part===1)await page.mouse.up({button:'right'});else await page.mouse.move(x+reach*part,y);},
 };
-async function gesture(page,name,raw){
+export async function gesture(page,name,raw){
   try{
     const box=await page.getByLabel('Interactive public map',{exact:true}).boundingBox();
     const x=box.x+box.width/2,y=box.y+box.height/2,reach=Math.min(box.width,box.height)*.35,view=()=>page.evaluate(()=>document.querySelector('[aria-label="Map view"]')?.textContent??null);
@@ -362,9 +362,9 @@ async function gesture(page,name,raw){
     return {ok:!!moved,message:moved?'measured':'the map view did not change',...frameStats(frames)};
   }catch(e){return skippedGesture(sanitize(e.message));}
 }
-const renderer=page=>page.evaluate(()=>{const gl=document.createElement('canvas').getContext('webgl2');if(!gl)return 'WebGL unavailable';const info=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));});
+export const renderer=page=>page.evaluate(()=>{const gl=document.createElement('canvas').getContext('webgl2');if(!gl)return 'WebGL unavailable';const info=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));});
 
-function toolkit(){
+export function toolkit(){
   process.env.PLAYWRIGHT_BROWSERS_PATH??=join(ROOT,'.tools/playwright-browsers');
   const need=createRequire(join(ROOT,'tests/e2e/package.json'));
   const pinned=JSON.parse(readFileSync(join(ROOT,'tests/e2e/package.json'),'utf8')).devDependencies;
@@ -469,13 +469,13 @@ async function collect({origin,browsers,samples,interactions},{opened,log}){
   }
   return result;
 }
-function provenance(measured){
+export function provenance(measured){
   const git=(...args)=>execFileSync('git',args,{cwd:ROOT,encoding:'utf8'}).trim();
   return {git_commit:git('rev-parse','HEAD'),git_dirty:git('status','--porcelain')!=='',generated_at_utc:new Date().toISOString(),
     machine:{platform:process.platform,arch:process.arch,cpu_model:os.cpus()[0]?.model??'unknown',cpu_count:os.cpus().length,memory_bytes:os.totalmem()},
     node_version:process.version,playwright_version:measured.playwright_version,axe_version:measured.axe_version,axe_injection:'page.evaluate(source)'};
 }
-async function bounded(seconds,work){
+export async function bounded(seconds,work){
   const opened=new Set();let timer;
   const running=work(opened);running.catch(()=>{});
   try{return await Promise.race([running,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(`time limit of ${seconds} s reached`)),seconds*1000);})]);}
