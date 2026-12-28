@@ -358,5 +358,70 @@
    "./internal/publicmaps"
   ],
   "expect": "--- FAIL: TestHostingAnswersAsRecorded"
+ },
+ {
+  "name": "startup-production-takes-more",
+  "file": "internal/releasestartup/config.go",
+  "old": " || !c.uses(Config{National: c.National})",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEachModeRefusesTheFieldsItDoesNotUse"
+ },
+ {
+  "name": "startup-regional-takes-more",
+  "file": "internal/releasestartup/config.go",
+  "old": "Country: c.Country, PublicURL: c.PublicURL, WebDirectory: c.WebDirectory})",
+  "new": "Country: c.Country, PublicURL: c.PublicURL, WebDirectory: c.WebDirectory, SearchDirectory: c.SearchDirectory})",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestEachModeRefusesTheFieldsItDoesNotUse"
+ },
+ {
+  "name": "startup-earlier-bundle-of-another-host",
+  "file": "internal/releasestartup/config.go",
+  "old": "!lowerSHA256(hash) || !sameHost ||",
+  "new": "!lowerSHA256(hash) || !sameHost && false ||",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
+ },
+ {
+  "name": "startup-workers-share-an-address",
+  "file": "internal/releasestartup/config.go",
+  "old": "if seen[endpoint] {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
+ },
+ {
+  "name": "startup-regional-listens-to-all",
+  "file": "internal/releasestartup/config.go",
+  "old": "host != \"127.0.0.1\" ||",
+  "new": "host == \"\" ||",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestRegionalModeIsLocalAndDisjoint"
  }
 ]

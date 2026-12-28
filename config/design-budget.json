@@ -90,7 +90,6 @@
   "internal/releases verifyNativeGraphOwnership": 39,
   "internal/releasesearch New": 46,
   "internal/releasestartup BuildNativeOwnership": 47,
-  "internal/releasestartup Config.validate": 136,
   "internal/releasestartup Config.validateManagedGraph": 33,
   "internal/releasestartup InspectNativeFiles": 73,
   "internal/releasestartup Start": 117,

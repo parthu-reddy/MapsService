@@ -3,13 +3,13 @@
 package releasestartup
 
 import (
-	"encoding/hex"
 	"errors"
 	"io"
 	"net"
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 
 	"mapsservice.local/maps/internal/countrymap"
@@ -118,108 +118,155 @@ func (c Config) databaseConnections() int32 {
 	return int32(c.DatabasePoolConnections)
 }
 
+// modes says what each mode needs. A mode refuses every field that it does not use, so a new mode is one entry and its check.
+var modes = map[string]func(Config) error{
+	"production":           Config.validateProduction,
+	"regional_development": Config.validateRegional,
+	"engineering":          Config.validateEngineering,
+}
+
 func (c Config) validate() error {
-	if c.DatabasePoolConnections < 0 || c.DatabasePoolConnections > 8 || (c.Regional != nil || c.Country != nil) && c.DatabasePoolConnections != 0 {
+	check, known := modes[c.Mode]
+	if !known || c.Version != 1 {
 		return ErrConfiguration
 	}
+	return check(c)
+}
+
+// uses holds when c has no field but those of allowed, which copies the ones its mode reads.
+func (c Config) uses(allowed Config) bool {
+	allowed.Version, allowed.Mode, allowed.Listen = c.Version, c.Mode, c.Listen
+	return reflect.DeepEqual(c, allowed)
+}
+
+// validateProduction admits the national set and nothing else.
+func (c Config) validateProduction() error {
+	host, port, err := net.SplitHostPort(c.Listen)
+	if err != nil || net.ParseIP(host) == nil || port == "" || port == "0" {
+		return ErrConfiguration
+	}
+	if c.National == nil || !nationalrelease.Valid(*c.National) || !c.uses(Config{National: c.National}) {
+		return ErrConfiguration
+	}
+	return nil
+}
+
+// validateRegional admits one local map, with the country map on the same address.
+func (c Config) validateRegional() error {
+	if c.Regional == nil || !regionalmap.Valid(*c.Regional) || !c.uses(Config{Regional: c.Regional, Country: c.Country, PublicURL: c.PublicURL, WebDirectory: c.WebDirectory}) {
+		return ErrConfiguration
+	}
+	host, port, err := net.SplitHostPort(c.Listen)
+	if err != nil || host != "127.0.0.1" || port == "" || port == "0" || !cleanPath(c.WebDirectory) {
+		return ErrConfiguration
+	}
+	u, err := url.Parse(c.PublicURL)
+	if err != nil || !regionalmap.ValidPublicURL(c.PublicURL) || u.Scheme == "http" && u.Host != c.Listen || !servablePath(u) {
+		return ErrConfiguration
+	}
+	if c.Country != nil && (u.Scheme != "http" || c.Country.PublicURL != "http://"+c.Listen+"/") {
+		return ErrConfiguration
+	}
+	return nil
+}
+
+func (c Config) validateEngineering() error {
+	if c.National != nil || c.Regional != nil || c.Country != nil || c.DatabasePoolConnections < 0 || c.DatabasePoolConnections > 8 {
+		return ErrConfiguration
+	}
+	for _, check := range []func(Config) error{Config.validateRetained, Config.validateManagedTopology, Config.validateAddresses, Config.validateInputs, Config.validateAnalysis, Config.validateControls} {
+		if check(c) != nil {
+			return ErrConfiguration
+		}
+	}
+	if c.ManagedGraph != nil {
+		return c.validateManagedGraph()
+	}
+	return nil
+}
+
+// validateRetained admits earlier bundles of this same host, without any of their own.
+func (c Config) validateRetained() error {
 	if len(c.Retained) >= releasepool.MaxSets {
 		return ErrConfiguration
 	}
 	for hash, previous := range c.Retained {
-		decoded, err := hex.DecodeString(hash)
-		if err != nil || len(decoded) != 32 || strings.ToLower(hash) != hash || previous.Retained != nil || previous.Mode != "engineering" || previous.DatabaseFile != c.DatabaseFile || previous.databaseConnections() != c.databaseConnections() || previous.CursorKeyFile != c.CursorKeyFile || previous.PublicURL != c.PublicURL || previous.Listen != c.Listen || previous.WebDirectory != c.WebDirectory || previous.validate() != nil {
+		sameHost := previous.DatabaseFile == c.DatabaseFile && previous.databaseConnections() == c.databaseConnections() && previous.CursorKeyFile == c.CursorKeyFile &&
+			previous.PublicURL == c.PublicURL && previous.Listen == c.Listen && previous.WebDirectory == c.WebDirectory
+		if !lowerSHA256(hash) || !sameHost || previous.Retained != nil || previous.Mode != "engineering" || previous.Version != 1 || previous.validateEngineering() != nil {
 			return ErrConfiguration
 		}
 	}
-	if c.validateManagedTopology() != nil {
-		return ErrConfiguration
-	}
-	if c.Mode == "production" {
-		host, port, e := net.SplitHostPort(c.Listen)
-		if c.Version != 1 || c.National == nil || !nationalrelease.Valid(*c.National) || e != nil || net.ParseIP(host) == nil || port == "" || port == "0" {
-			return ErrConfiguration
-		}
-		if c.Retained != nil || c.Regional != nil || c.Country != nil || c.PublicURL != "" || c.WebDirectory != "" || c.DatabaseFile != "" || c.CursorKeyFile != "" || c.DescriptorsDirectory != "" || c.GraphDirectory != "" || c.ProfileCorpusFile != "" || c.MapDirectory != "" || c.AssetsDirectory != "" || c.SearchDirectory != "" || c.GraphEngineURL != "" || c.MartinURL != "" || c.CoverageRelease != "" || c.PostalRelease != "" || c.DiscoveryRelease != "" || c.Analysis != nil || c.Controls != nil || c.ManagedGraph != nil || c.DatabasePoolConnections != 0 {
-			return ErrConfiguration
-		}
-		return nil
-	}
-	if c.National != nil {
-		return ErrConfiguration
-	}
-	if c.Mode == "regional_development" {
-		u, e := url.Parse(c.PublicURL)
-		host, port, e2 := net.SplitHostPort(c.Listen)
-		if c.Version != 1 || c.Regional == nil || !regionalmap.Valid(*c.Regional) || e != nil || e2 != nil || host != "127.0.0.1" || port == "" || port == "0" || !regionalmap.ValidPublicURL(c.PublicURL) || u.Scheme == "http" && u.Host != c.Listen || !filepath.IsAbs(c.WebDirectory) || filepath.Clean(c.WebDirectory) != c.WebDirectory {
-			return ErrConfiguration
-		}
-		if _, e := (&releasepool.Manager{}).Handler(u.Path); e != nil {
-			return ErrConfiguration
-		}
-		if c.Country != nil && (u.Scheme != "http" || u.Host != c.Listen || c.Country.PublicURL != "http://"+c.Listen+"/") {
-			return ErrConfiguration
-		}
-		if c.Retained != nil || c.DatabaseFile != "" || c.CursorKeyFile != "" || c.DescriptorsDirectory != "" || c.GraphDirectory != "" || c.ProfileCorpusFile != "" || c.MapDirectory != "" || c.AssetsDirectory != "" || c.SearchDirectory != "" || c.GraphEngineURL != "" || c.MartinURL != "" || c.CoverageRelease != "" || c.PostalRelease != "" || c.DiscoveryRelease != "" || c.Analysis != nil || c.Controls != nil || c.ManagedGraph != nil {
-			return ErrConfiguration
-		}
-		return nil
-	}
-	if c.Regional != nil || c.Country != nil {
-		return ErrConfiguration
-	}
-	if c.Version != 1 || c.Mode != "engineering" {
-		return ErrConfiguration
-	}
-	if c.ManagedGraph != nil && c.validateManagedGraph() != nil {
-		return ErrConfiguration
-	}
+	return nil
+}
+
+func (c Config) validateAddresses() error {
 	host, port, err := net.SplitHostPort(c.Listen)
 	if err != nil || host == "" || port == "" || port == "0" {
 		return ErrConfiguration
 	}
 	u, err := url.Parse(c.PublicURL)
-	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.RawPath != "" || !strings.HasSuffix(u.Path, "/") {
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.RawPath != "" || !strings.HasSuffix(u.Path, "/") || !servablePath(u) {
 		return ErrConfiguration
 	}
-	if u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "localhost" || net.ParseIP(u.Hostname()).IsLoopback())) {
+	local := u.Hostname() == "localhost" || net.ParseIP(u.Hostname()).IsLoopback()
+	if u.Scheme != "https" && !(u.Scheme == "http" && local) {
 		return ErrConfiguration
 	}
-	if _, err := (&releasepool.Manager{}).Handler(u.Path); err != nil {
-		return ErrConfiguration
-	}
-	for _, p := range []string{c.WebDirectory, c.DatabaseFile, c.CursorKeyFile, c.DescriptorsDirectory, c.GraphDirectory, c.ProfileCorpusFile, c.MapDirectory, c.AssetsDirectory, c.SearchDirectory} {
-		if !filepath.IsAbs(p) || filepath.Clean(p) != p {
+	return nil
+}
+
+func (c Config) validateInputs() error {
+	for _, path := range []string{c.WebDirectory, c.DatabaseFile, c.CursorKeyFile, c.DescriptorsDirectory, c.GraphDirectory, c.ProfileCorpusFile, c.MapDirectory, c.AssetsDirectory, c.SearchDirectory} {
+		if !cleanPath(path) {
 			return ErrConfiguration
 		}
 	}
 	if c.CoverageRelease == "" || c.PostalRelease == "" || c.DiscoveryRelease == "" {
 		return ErrConfiguration
 	}
-	if c.Analysis != nil {
-		seen := map[string]bool{}
-		for _, raw := range []string{c.GraphEngineURL, c.Analysis.MatrixURL, c.Analysis.IsochroneURL, c.Analysis.MatchURL, c.Analysis.OptimiseURL} {
-			v, e := url.Parse(raw)
-			if e != nil || v.Scheme != "http" || v.Host == "" || v.User != nil || v.RawQuery != "" || v.ForceQuery || v.Fragment != "" || v.RawPath != "" || (v.Path != "" && v.Path != "/") {
-				return ErrConfiguration
-			}
-			endpoint := strings.ToLower(v.Host)
-			if seen[endpoint] {
-				return ErrConfiguration
-			}
-			seen[endpoint] = true
-		}
+	return nil
+}
+
+// validateAnalysis wants a plain HTTP address of its own for every worker.
+func (c Config) validateAnalysis() error {
+	if c.Analysis == nil {
+		return nil
 	}
-	if c.Controls != nil {
-		for _, p := range []string{c.Controls.DatabaseFile, c.Controls.CatalogueFile, c.Controls.LegalityFile} {
-			if !filepath.IsAbs(p) || filepath.Clean(p) != p {
-				return ErrConfiguration
-			}
+	seen := map[string]bool{}
+	for _, raw := range []string{c.GraphEngineURL, c.Analysis.MatrixURL, c.Analysis.IsochroneURL, c.Analysis.MatchURL, c.Analysis.OptimiseURL} {
+		v, err := url.Parse(raw)
+		if err != nil || v.Scheme != "http" || v.Host == "" || v.User != nil || v.RawQuery != "" || v.ForceQuery || v.Fragment != "" || v.RawPath != "" || (v.Path != "" && v.Path != "/") {
+			return ErrConfiguration
 		}
-		for _, h := range []string{c.Controls.CatalogueSHA256, c.Controls.LegalitySHA256} {
-			if len(h) != 64 || strings.Trim(h, "0123456789abcdef") != "" {
-				return ErrConfiguration
-			}
+		endpoint := strings.ToLower(v.Host)
+		if seen[endpoint] {
+			return ErrConfiguration
 		}
+		seen[endpoint] = true
 	}
 	return nil
+}
+
+func (c Config) validateControls() error {
+	if c.Controls == nil {
+		return nil
+	}
+	if !cleanPath(c.Controls.DatabaseFile) || !cleanPath(c.Controls.CatalogueFile) || !cleanPath(c.Controls.LegalityFile) ||
+		!lowerSHA256(c.Controls.CatalogueSHA256) || !lowerSHA256(c.Controls.LegalitySHA256) {
+		return ErrConfiguration
+	}
+	return nil
+}
+
+func cleanPath(path string) bool { return filepath.IsAbs(path) && filepath.Clean(path) == path }
+
+func lowerSHA256(hash string) bool {
+	return len(hash) == 64 && strings.Trim(hash, "0123456789abcdef") == ""
+}
+
+// servablePath says whether the release pool can mount the public address.
+func servablePath(u *url.URL) bool {
+	_, err := (&releasepool.Manager{}).Handler(u.Path)
+	return err == nil
 }
