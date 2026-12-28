@@ -191,6 +191,18 @@ func TestPathPinsIntegrityAndMalformedInputs(t *testing.T) {
 			*d = signed(*d)
 		},
 		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.Legs[0].Maneuvers[0].Instruction = "Changed after the calculation"
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.EdgeWalks[0][0].End = 1
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, o *routinggraph.ProfileOptions, _ *Context) {
+			o.ExcludeFerries, d.UsesFerry = true, true
+			d.ProfileRelease, _ = o.Release(d.GraphRelease)
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
 			d.Distance += 100
 			*d = signed(*d)
 		},
@@ -304,6 +316,11 @@ func TestOrderedRepeatedWaypointsAndLimits(t *testing.T) {
 	d, o, c := fixtureDirection(0, 17)
 	if _, e := Select(d, o, c); e == nil {
 		t.Fatal("17 stops")
+	}
+	d, o, c = fixtureDirection(0, 4)
+	d.Legs[1].Geometry[0][1] += .001
+	if _, e := Select(signed(d), o, c); !errors.Is(e, ErrInput) {
+		t.Fatal("a leg starts away from where the one before it ended", e)
 	}
 	d, o, c = fixtureDirection(0, 4)
 	c.Alternative = 1

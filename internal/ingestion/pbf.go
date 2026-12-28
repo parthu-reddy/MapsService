@@ -198,151 +198,189 @@ func decodePBFPrimitive(ctx context.Context, data []byte, maxElements, maxString
 	if (proto.UnmarshalOptions{RecursionLimit: DepthLimit}).Unmarshal(data, block) != nil || block.Stringtable == nil || block.GetGranularity() <= 0 {
 		return malformedPBF()
 	}
-	table := block.Stringtable.S
-	if len(table) == 0 || len(table) > maxStrings || len(table[0]) != 0 {
+	b := pbfBlock{PrimitiveBlock: block, table: block.Stringtable.S, maxElements: maxElements, emit: emit}
+	if len(b.table) == 0 || len(b.table) > maxStrings || len(b.table[0]) != 0 {
 		return malformedPBF()
 	}
-	for _, s := range table {
+	for _, s := range b.table {
 		if !utf8.ValidString(s) || len(s) > 4096 {
 			return issue(400, "INVALID_OSM_TAG", "pbf.string_table")
 		}
 	}
 	for _, group := range block.Primitivegroup {
-		if group == nil || len(group.Changesets) != 0 {
-			return malformedPBF()
-		}
-		for _, node := range group.Nodes {
-			lat, lon, err := pbfCoordinates(block, node.GetLat(), node.GetLon())
-			if err != nil {
-				return err
-			}
-			tags, err := pbfTags(table, node.Keys, node.Vals)
-			if err != nil {
-				return err
-			}
-			el := OSMElement{XMLName: xml.Name{Local: "node"}, ID: node.GetId(), Lat: &lat, Lon: &lon, Tags: tags, Visible: pbfVisible(node.Info)}
-			if err = emit(el); err != nil {
-				return err
-			}
-		}
-		if d := group.Dense; d != nil {
-			if len(d.Id) != len(d.Lat) || len(d.Id) != len(d.Lon) || len(d.Id) > maxElements {
-				return malformedPBF()
-			}
-			if i := d.Denseinfo; i != nil {
-				for _, n := range []int{len(i.Version), len(i.Timestamp), len(i.Changeset), len(i.Uid), len(i.UserSid), len(i.Visible)} {
-					if n != 0 && n != len(d.Id) {
-						return malformedPBF()
-					}
-				}
-			}
-			var id, lat, lon int64
-			pos := 0
-			for i := range d.Id {
-				var ok bool
-				if id, ok = pbfAdd(id, d.Id[i]); !ok {
-					return malformedPBF()
-				}
-				if lat, ok = pbfAdd(lat, d.Lat[i]); !ok {
-					return malformedPBF()
-				}
-				if lon, ok = pbfAdd(lon, d.Lon[i]); !ok {
-					return malformedPBF()
-				}
-				a, b, err := pbfCoordinates(block, lat, lon)
-				if err != nil {
-					return err
-				}
-				tags := []OSMTag{}
-				if len(d.KeysVals) > 0 {
-					terminated := false
-					for pos < len(d.KeysVals) {
-						k := d.KeysVals[pos]
-						pos++
-						if k == 0 {
-							terminated = true
-							break
-						}
-						if pos >= len(d.KeysVals) || k < 0 || d.KeysVals[pos] < 0 {
-							return malformedPBF()
-						}
-						pair, err := pbfTags(table, []uint32{uint32(k)}, []uint32{uint32(d.KeysVals[pos])})
-						if err != nil {
-							return err
-						}
-						pos++
-						tags = append(tags, pair...)
-					}
-					if !terminated {
-						return malformedPBF()
-					}
-				}
-				visible := ""
-				if d.Denseinfo != nil && len(d.Denseinfo.Visible) > 0 && !d.Denseinfo.Visible[i] {
-					visible = "false"
-				}
-				if err = emit(OSMElement{XMLName: xml.Name{Local: "node"}, ID: id, Lat: &a, Lon: &b, Tags: tags, Visible: visible}); err != nil {
-					return err
-				}
-			}
-			if pos != len(d.KeysVals) {
-				return malformedPBF()
-			}
-		}
-		for _, way := range group.Ways {
-			if len(way.ProtoReflect().GetUnknown()) != 0 {
-				return issue(422, "PBF_FEATURE_DISABLED", "pbf.way_extensions")
-			}
-			tags, err := pbfTags(table, way.Keys, way.Vals)
-			if err != nil {
-				return err
-			}
-			el := OSMElement{XMLName: xml.Name{Local: "way"}, ID: way.GetId(), Tags: tags, Visible: pbfVisible(way.Info)}
-			var ref int64
-			if len(way.Refs) > OSMReferenceLimit {
-				return issue(422, "TOO_COMPLEX", "pbf.references")
-			}
-			for _, delta := range way.Refs {
-				var ok bool
-				if ref, ok = pbfAdd(ref, delta); !ok {
-					return malformedPBF()
-				}
-				el.Nodes = append(el.Nodes, OSMRef{Ref: ref})
-			}
-			if err = emit(el); err != nil {
-				return err
-			}
-		}
-		for _, rel := range group.Relations {
-			if len(rel.Memids) != len(rel.RolesSid) || len(rel.Memids) != len(rel.Types) {
-				return malformedPBF()
-			}
-			if len(rel.Memids) > OSMReferenceLimit {
-				return issue(422, "TOO_COMPLEX", "pbf.references")
-			}
-			tags, err := pbfTags(table, rel.Keys, rel.Vals)
-			if err != nil {
-				return err
-			}
-			el := OSMElement{XMLName: xml.Name{Local: "relation"}, ID: rel.GetId(), Tags: tags, Visible: pbfVisible(rel.Info)}
-			var ref int64
-			for i, delta := range rel.Memids {
-				var ok bool
-				if ref, ok = pbfAdd(ref, delta); !ok {
-					return malformedPBF()
-				}
-				role, typ := rel.RolesSid[i], int(rel.Types[i])
-				if role < 0 || int64(role) >= int64(len(table)) || typ < 0 || typ > 2 {
-					return malformedPBF()
-				}
-				el.Members = append(el.Members, OSMMember{Type: []string{"node", "way", "relation"}[typ], Ref: ref, Role: string(table[role])})
-			}
-			if err = emit(el); err != nil {
-				return err
-			}
+		if err := b.group(group); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+// pbfBlock is one block with what its elements refer to.
+type pbfBlock struct {
+	*pb.PrimitiveBlock
+	table       []string
+	maxElements int
+	emit        func(OSMElement) error
+}
+
+func (b pbfBlock) group(group *pb.PrimitiveGroup) error {
+	if group == nil || len(group.Changesets) != 0 {
+		return malformedPBF()
+	}
+	for _, node := range group.Nodes {
+		if err := b.node(node); err != nil {
+			return err
+		}
+	}
+	if group.Dense != nil {
+		if err := b.dense(group.Dense); err != nil {
+			return err
+		}
+	}
+	for _, way := range group.Ways {
+		if err := b.way(way); err != nil {
+			return err
+		}
+	}
+	for _, relation := range group.Relations {
+		if err := b.relation(relation); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (b pbfBlock) node(node *pb.Node) error {
+	lat, lon, err := pbfCoordinates(b.PrimitiveBlock, node.GetLat(), node.GetLon())
+	if err != nil {
+		return err
+	}
+	tags, err := pbfTags(b.table, node.Keys, node.Vals)
+	if err != nil {
+		return err
+	}
+	return b.emit(OSMElement{XMLName: xml.Name{Local: "node"}, ID: node.GetId(), Lat: &lat, Lon: &lon, Tags: tags, Visible: pbfVisible(node.Info)})
+}
+
+// dense nodes hold the differences of their IDs and positions, and the tags of all nodes in one list.
+func (b pbfBlock) dense(d *pb.DenseNodes) error {
+	if !denseLengths(d) || len(d.Id) > b.maxElements {
+		return malformedPBF()
+	}
+	var id, lat, lon int64
+	rest := d.KeysVals
+	for i := range d.Id {
+		if !advance(&id, d.Id[i]) || !advance(&lat, d.Lat[i]) || !advance(&lon, d.Lon[i]) {
+			return malformedPBF()
+		}
+		y, x, err := pbfCoordinates(b.PrimitiveBlock, lat, lon)
+		if err != nil {
+			return err
+		}
+		tags := []OSMTag{}
+		if len(d.KeysVals) > 0 {
+			if tags, rest, err = denseTags(b.table, rest); err != nil {
+				return err
+			}
+		}
+		visible := ""
+		if d.Denseinfo != nil && len(d.Denseinfo.Visible) > 0 && !d.Denseinfo.Visible[i] {
+			visible = "false"
+		}
+		if err = b.emit(OSMElement{XMLName: xml.Name{Local: "node"}, ID: id, Lat: &y, Lon: &x, Tags: tags, Visible: visible}); err != nil {
+			return err
+		}
+	}
+	if len(rest) != 0 {
+		return malformedPBF()
+	}
+	return nil
+}
+
+// denseLengths wants one value for every node in each list, or an empty list where it is optional.
+func denseLengths(d *pb.DenseNodes) bool {
+	if len(d.Id) != len(d.Lat) || len(d.Id) != len(d.Lon) {
+		return false
+	}
+	if i := d.Denseinfo; i != nil {
+		for _, n := range []int{len(i.Version), len(i.Timestamp), len(i.Changeset), len(i.Uid), len(i.UserSid), len(i.Visible)} {
+			if n != 0 && n != len(d.Id) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// denseTags reads the key and value pairs of one node up to its 0, and gives the rest of the list.
+func denseTags(table []string, list []int32) ([]OSMTag, []int32, error) {
+	tags := []OSMTag{}
+	for len(list) > 0 && list[0] != 0 {
+		if len(list) < 2 || list[0] < 0 || list[1] < 0 {
+			return nil, nil, malformedPBF()
+		}
+		pair, err := pbfTags(table, []uint32{uint32(list[0])}, []uint32{uint32(list[1])})
+		if err != nil {
+			return nil, nil, err
+		}
+		tags, list = append(tags, pair...), list[2:]
+	}
+	if len(list) == 0 {
+		return nil, nil, malformedPBF()
+	}
+	return tags, list[1:], nil
+}
+
+func (b pbfBlock) way(way *pb.Way) error {
+	if len(way.ProtoReflect().GetUnknown()) != 0 {
+		return issue(422, "PBF_FEATURE_DISABLED", "pbf.way_extensions")
+	}
+	tags, err := pbfTags(b.table, way.Keys, way.Vals)
+	if err != nil {
+		return err
+	}
+	if len(way.Refs) > OSMReferenceLimit {
+		return issue(422, "TOO_COMPLEX", "pbf.references")
+	}
+	el := OSMElement{XMLName: xml.Name{Local: "way"}, ID: way.GetId(), Tags: tags, Visible: pbfVisible(way.Info)}
+	var ref int64
+	for _, delta := range way.Refs {
+		if !advance(&ref, delta) {
+			return malformedPBF()
+		}
+		el.Nodes = append(el.Nodes, OSMRef{Ref: ref})
+	}
+	return b.emit(el)
+}
+
+func (b pbfBlock) relation(rel *pb.Relation) error {
+	if len(rel.Memids) != len(rel.RolesSid) || len(rel.Memids) != len(rel.Types) {
+		return malformedPBF()
+	}
+	if len(rel.Memids) > OSMReferenceLimit {
+		return issue(422, "TOO_COMPLEX", "pbf.references")
+	}
+	tags, err := pbfTags(b.table, rel.Keys, rel.Vals)
+	if err != nil {
+		return err
+	}
+	el := OSMElement{XMLName: xml.Name{Local: "relation"}, ID: rel.GetId(), Tags: tags, Visible: pbfVisible(rel.Info)}
+	kinds := [...]string{"node", "way", "relation"}
+	var ref int64
+	for i, delta := range rel.Memids {
+		role, kind := rel.RolesSid[i], int(rel.Types[i])
+		if !advance(&ref, delta) || role < 0 || int64(role) >= int64(len(b.table)) || kind < 0 || kind >= len(kinds) {
+			return malformedPBF()
+		}
+		el.Members = append(el.Members, OSMMember{Type: kinds[kind], Ref: ref, Role: b.table[role]})
+	}
+	return b.emit(el)
+}
+
+// advance adds the difference to the value, unless the sum does not fit.
+func advance(value *int64, delta int64) (ok bool) {
+	*value, ok = pbfAdd(*value, delta)
+	return ok
 }
 
 func pbfData(blob *pb.Blob, remaining int) ([]byte, error) {

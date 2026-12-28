@@ -74,81 +74,18 @@ func (p Path) Native() (routinggraph.Direction, routinggraph.ProfileOptions) {
 
 func metric(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) && v >= 0 }
 
+// Select pins the calculated direction, after checking that it is whole and unchanged.
 func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) (Path, error) {
-	if !identifier.MatchString(c.SetID) || c.Alternative < 0 || c.Alternative > 2 || !identifier.MatchString(c.ProfileGate) || !identifier.MatchString(c.Coverage) || !identifier.MatchString(c.CoverageSource) || !identifier.MatchString(d.GraphRelease) || !identifier.MatchString(d.ID) || !d.DetailsValid() || !d.CoverageValidated || d.ProductionAdmitted || d.ETAModel != "static_model" {
+	if !c.valid() || !calculated(d, o) || !requested(d, c) || !identified(d) {
 		return Path{}, ErrInput
 	}
-	release, e := o.Release(d.GraphRelease)
-	if e != nil || release != d.ProfileRelease || d.Profile != o.Profile || o.ExcludeFerries && d.UsesFerry {
-		return Path{}, ErrInput
-	}
-	at, e := time.Parse(time.RFC3339Nano, d.ComputedAt)
-	_, offset := at.Zone()
-	if e != nil || offset != 0 || len(d.Requested) < 2 || len(d.Requested) > routinggraph.RouteLocationLimit || len(d.Legs) != len(d.Requested)-1 || len(d.EdgeWalks) != len(d.Legs) || len(d.ManeuverModes) != len(d.Legs) || len(d.Requested) > 2 && c.Alternative != 0 {
-		return Path{}, ErrInput
-	}
-	for i, p := range d.Requested {
-		if !geodesy.Valid([2]float64{p.Lon, p.Lat}) || i > 0 && p == d.Requested[i-1] {
-			return Path{}, ErrInput
-		}
-	}
-	// Verify the native directions identity using precisely its pre-ID shape.
-	original := d
-	original.ID = ""
-	original.ComputedAt = ""
-	original.CoverageValidated = false
-	identity, e := json.Marshal(original)
-	if e != nil || d.ID != "sha256:"+digest.Hex(identity) {
-		return Path{}, ErrInput
-	}
-	vertices := 0
-	distance, duration := 0.0, 0.0
-	snapped := make([][2]float64, 0, len(d.Requested))
-	for i, l := range d.Legs {
-		vertices += len(l.Geometry)
-		if vertices > routinggraph.RouteVertexLimit {
-			return Path{}, ErrComplex
-		}
-		if l.Index != i || len(l.Geometry) < 2 || !metric(l.Distance) || !metric(l.Duration) || len(l.Maneuvers) == 0 || len(l.Maneuvers) > routinggraph.RouteVertexLimit || len(d.ManeuverModes[i]) != len(l.Maneuvers) || len(d.EdgeWalks[i]) == 0 || len(d.EdgeWalks[i]) > routinggraph.RouteVertexLimit {
-			return Path{}, ErrInput
-		}
-		for _, p := range l.Geometry {
-			if !geodesy.Valid(p) {
-				return Path{}, ErrInput
-			}
-		}
-		if i == 0 {
-			snapped = append(snapped, l.Geometry[0])
-		} else if l.Geometry[0] != snapped[len(snapped)-1] {
-			return Path{}, ErrInput
-		}
-		snapped = append(snapped, l.Geometry[len(l.Geometry)-1])
-		end := 0
-		for _, edge := range d.EdgeWalks[i] {
-			if !roads.DecimalID(edge.ID) || !roads.DecimalID(edge.Way) || edge.Begin != end || edge.End <= edge.Begin || edge.End >= len(l.Geometry) {
-				return Path{}, ErrInput
-			}
-			end = edge.End
-		}
-		if end != len(l.Geometry)-1 {
-			return Path{}, ErrInput
-		}
-		for _, m := range l.Maneuvers {
-			if m.Begin < 0 || m.End < m.Begin || m.End >= len(l.Geometry) || !metric(m.Distance) || !metric(m.Duration) || len(m.Instruction) > 16384 {
-				return Path{}, ErrInput
-			}
-		}
-		distance += l.Distance
-		duration += l.Duration
-	}
-	// Match the owning native route contract: each kilometre summary is
-	// independently rounded to three decimals. Preserve both returned values.
-	if !metric(d.Distance) || !metric(d.Duration) || math.Abs(distance-d.Distance) > float64(len(d.Legs)+1) || math.Abs(duration-d.Duration) > .01*float64(len(d.Legs)+1) {
-		return Path{}, ErrInput
+	snapped, err := joinLegs(d)
+	if err != nil {
+		return Path{}, err
 	}
 	doc := pathDocument{Schema: 1, Engine: routinggraph.EngineImage, Context: c, Options: o, Direction: d, Snapped: snapped}
-	raw, e := json.Marshal(doc)
-	if e != nil {
+	raw, err := json.Marshal(doc)
+	if err != nil {
 		return Path{}, ErrInput
 	}
 	if len(raw) > MaxPathBytes {
@@ -158,6 +95,101 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 		return Path{}, ErrInput
 	}
 	return Path{raw, doc}, nil
+}
+
+func (c Context) valid() bool {
+	return identifier.MatchString(c.SetID) && c.Alternative >= 0 && c.Alternative <= 2 && identifier.MatchString(c.ProfileGate) && identifier.MatchString(c.Coverage) && identifier.MatchString(c.CoverageSource)
+}
+
+// calculated says whether the engine made this direction for this profile, and its coverage was checked.
+func calculated(d routinggraph.Direction, o routinggraph.ProfileOptions) bool {
+	if !identifier.MatchString(d.GraphRelease) || !identifier.MatchString(d.ID) || !d.DetailsValid() || !d.CoverageValidated || d.ProductionAdmitted || d.ETAModel != "static_model" {
+		return false
+	}
+	release, err := o.Release(d.GraphRelease)
+	if err != nil || release != d.ProfileRelease || d.Profile != o.Profile || o.ExcludeFerries && d.UsesFerry {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339Nano, d.ComputedAt)
+	_, offset := at.Zone()
+	return err == nil && offset == 0
+}
+
+// requested checks the stops: one leg between each two, and alternatives for two stops only.
+func requested(d routinggraph.Direction, c Context) bool {
+	stops := len(d.Requested)
+	if stops < 2 || stops > routinggraph.RouteLocationLimit || stops > 2 && c.Alternative != 0 || len(d.Legs) != stops-1 || len(d.EdgeWalks) != len(d.Legs) || len(d.ManeuverModes) != len(d.Legs) {
+		return false
+	}
+	for i, p := range d.Requested {
+		if !geodesy.Valid([2]float64{p.Lon, p.Lat}) || i > 0 && p == d.Requested[i-1] {
+			return false
+		}
+	}
+	return true
+}
+
+// identified verifies the native directions identity using precisely its pre-ID shape.
+func identified(d routinggraph.Direction) bool {
+	id := d.ID
+	d.ID, d.ComputedAt, d.CoverageValidated = "", "", false
+	raw, err := json.Marshal(d)
+	return err == nil && id == "sha256:"+digest.Hex(raw)
+}
+
+// joinLegs checks that every leg goes on where the one before it ended, and gives the points between them.
+func joinLegs(d routinggraph.Direction) ([][2]float64, error) {
+	vertices, distance, duration := 0, 0.0, 0.0
+	snapped := make([][2]float64, 0, len(d.Requested))
+	for i, l := range d.Legs {
+		vertices += len(l.Geometry)
+		if vertices > routinggraph.RouteVertexLimit {
+			return nil, ErrComplex
+		}
+		if l.Index != i || len(d.ManeuverModes[i]) != len(l.Maneuvers) || !legValid(l, d.EdgeWalks[i]) {
+			return nil, ErrInput
+		}
+		if i == 0 {
+			snapped = append(snapped, l.Geometry[0])
+		} else if l.Geometry[0] != snapped[i] {
+			return nil, ErrInput
+		}
+		snapped = append(snapped, l.Geometry[len(l.Geometry)-1])
+		distance += l.Distance
+		duration += l.Duration
+	}
+	// Match the owning native route contract: each kilometre summary is
+	// independently rounded to three decimals. Preserve both returned values.
+	if !metric(d.Distance) || !metric(d.Duration) || math.Abs(distance-d.Distance) > float64(len(d.Legs)+1) || math.Abs(duration-d.Duration) > .01*float64(len(d.Legs)+1) {
+		return nil, ErrInput
+	}
+	return snapped, nil
+}
+
+// legValid wants edges that cover the geometry without a gap, and manoeuvres inside it.
+func legValid(l routinggraph.Leg, walk []routinggraph.ProfileEdge) bool {
+	last := len(l.Geometry) - 1
+	if last < 1 || !metric(l.Distance) || !metric(l.Duration) || len(l.Maneuvers) == 0 || len(l.Maneuvers) > routinggraph.RouteVertexLimit || len(walk) == 0 || len(walk) > routinggraph.RouteVertexLimit {
+		return false
+	}
+	for _, p := range l.Geometry {
+		if !geodesy.Valid(p) {
+			return false
+		}
+	}
+	end := 0
+	for _, edge := range walk {
+		if !roads.DecimalID(edge.ID) || !roads.DecimalID(edge.Way) || edge.Begin != end || edge.End <= edge.Begin || edge.End > last {
+			return false
+		}
+		end = edge.End
+	}
+	for _, m := range l.Maneuvers {
+		if m.Begin < 0 || m.End < m.Begin || m.End > last || !metric(m.Distance) || !metric(m.Duration) || len(m.Instruction) > 16384 {
+			return false
+		}
+	}
+	return end == last
 }
 
 func restore(raw []byte) (Path, error) {
