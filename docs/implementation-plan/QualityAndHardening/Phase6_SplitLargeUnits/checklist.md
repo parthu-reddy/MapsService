@@ -7,10 +7,13 @@
 | `metadata.EditorHandler` | 100 | 21 | 1,046 |
 | `savedplaces.Handler` | 80 | 18 | 775 |
 | `publicmaps.Hosting.ServeHTTP` | 73 | 14 | 938 |
-| `releasestartup.Config.validate` | 136 | 13 | 1.5 million random configurations, old beside new (not kept) |
+| `releasestartup.Config.validate` | 136 | 17 | 1.5 million random configurations, old beside new (not kept) |
 | `publicmaps.Hosting.load` | 63 | 16 | 60,000 damaged snapshots, old beside new (not kept); `load_test.go` names every refusal |
+| `ingestion.validateOSM` | 92 | 16 | 111,000 damaged XML files, old beside new (not kept) |
+| `ingestion.decodePBFPrimitive` | 62 | 15 | 1.26 million random blocks, old beside new (not kept). 5% slower when nothing uses the elements: 1.6 ns a point |
+| `savedroutes.Select` | 69 | 23 | 526,000 changed routes, old beside new (not kept) |
 
-How: `internal/platform/recorded` sends many requests and stores every status, header, body, store call and log line that the **old** code gave (`testdata/`). The new code must give the same bytes. 47 planted defects in `tests/foundation/mutations/split_units.json` are each caught, by these lists or by the tests of the package.
+How: `internal/platform/recorded` sends many requests and stores every status, header, body, store call and log line that the **old** code gave (`testdata/`). The new code must give the same bytes. 66 planted defects in `tests/foundation/mutations/split_units.json` are each caught, by these lists or by the tests of the package.
 
 For 6.5: `TestNativeCancellationKillsDescendantsAndReleasesResources` in `internal/enginejobs` failed twice on a busy Mac on 29 December and passed 18 times in a row alone. The run took the full second that `native` waits for an open pipe, so a descendant may have outlived the kill. Not proven; look at it when that unit is split.
 

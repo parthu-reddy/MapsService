@@ -659,5 +659,343 @@
    "./internal/releasestartup"
   ],
   "expect": "--- FAIL: TestStartupConfigurationAndPrivateFailure"
+ },
+ {
+  "name": "osm-attribute-twice",
+  "file": "internal/ingestion/osm.go",
+  "old": "plain = plain && !twice && a.Name.Space == \"\"",
+  "new": "_ = twice\n\t\tplain = plain && a.Name.Space == \"\"",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-any-version",
+  "file": "internal/ingestion/osm.go",
+  "old": "if s.depth == 0 && attributes[\"version\"] != \"0.6\" {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-elements-after-the-root",
+  "file": "internal/ingestion/osm.go",
+  "old": "if v.Name.Space != \"\" || s.closed {",
+  "new": "if v.Name.Space != \"\" {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-tag-twice",
+  "file": "internal/ingestion/osm.go",
+  "old": " || seen[tag.Key] {",
+  "new": " {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-reference-limit",
+  "file": "internal/ingestion/osm.go",
+  "old": "refs > OSMReferenceLimit",
+  "new": "refs > 2*OSMReferenceLimit",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-way-of-one-node",
+  "file": "internal/ingestion/osm.go",
+  "old": "sound = len(element.Nodes) >= 2",
+  "new": "sound = len(element.Nodes) >= 1",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-missing-member",
+  "file": "internal/ingestion/osm.go",
+  "old": "\t\t\tif _, ok := elements[osmKey(member.Type, member.Ref)]; !ok {",
+  "new": "\t\t\tif _, ok := elements[osmKey(member.Type, member.Ref)]; !ok && false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "pbf-dense-tags-go-on",
+  "file": "internal/ingestion/pbf.go",
+  "old": "\tif len(rest) != 0 {\n\t\treturn malformedPBF()\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "pbf-dense-info-lengths",
+  "file": "internal/ingestion/pbf.go",
+  "old": "if n != 0 && n != len(d.Id) {",
+  "new": "if n > len(d.Id) {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "pbf-dense-absolute-ids",
+  "file": "internal/ingestion/pbf.go",
+  "old": "!advance(&id, d.Id[i])",
+  "new": "!func() bool { id = d.Id[i]; return true }()",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "pbf-relation-role",
+  "file": "internal/ingestion/pbf.go",
+  "old": " || role < 0 || int64(role) >= int64(len(b.table))",
+  "new": " || role < 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "pbf-hidden-dense-node",
+  "file": "internal/ingestion/pbf.go",
+  "old": "!d.Denseinfo.Visible[i] {",
+  "new": "false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-identity-not-checked",
+  "file": "internal/savedroutes/path.go",
+  "old": "return err == nil && id == \"sha256:\"+digest.Hex(raw)",
+  "new": "return err == nil && id != \"\" && raw != nil",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-gap-between-legs",
+  "file": "internal/savedroutes/path.go",
+  "old": "} else if l.Geometry[0] != snapped[i] {",
+  "new": "} else if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-edges-with-a-gap",
+  "file": "internal/savedroutes/path.go",
+  "old": "edge.Begin != end || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-edges-end-early",
+  "file": "internal/savedroutes/path.go",
+  "old": "return end == last",
+  "new": "return end <= last",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-alternative-with-stops",
+  "file": "internal/savedroutes/path.go",
+  "old": " || stops > 2 && c.Alternative != 0",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-local-time",
+  "file": "internal/savedroutes/path.go",
+  "old": "return err == nil && offset == 0",
+  "new": "return err == nil && offset < 1<<30",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "route-ferry-although-excluded",
+  "file": "internal/savedroutes/path.go",
+  "old": " || o.ExcludeFerries && d.UsesFerry",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-tag-count",
+  "file": "internal/ingestion/osm.go",
+  "old": "if len(seen) > 128 {",
+  "new": "if len(seen) > 129 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-way-position",
+  "file": "internal/ingestion/osm.go",
+  "old": "len(element.Members) == 0 && !placed",
+  "new": "len(element.Members) == 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-relation-position",
+  "file": "internal/ingestion/osm.go",
+  "old": "len(element.Nodes) == 0 && !placed",
+  "new": "len(element.Nodes) == 0",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "osm-node-children",
+  "file": "internal/ingestion/osm.go",
+  "old": "sound = len(element.Nodes)+len(element.Members) == 0",
+  "new": "sound = true",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "path-vertices-per-leg",
+  "file": "internal/savedroutes/path.go",
+  "old": "vertices += len(l.Geometry)",
+  "new": "vertices = len(l.Geometry)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "path-size",
+  "file": "internal/savedroutes/path.go",
+  "old": "\traw, err := json.Marshal(doc)\n\tif err != nil {\n\t\treturn Path{}, ErrInput\n\t}\n\tif len(raw) > MaxPathBytes {",
+  "new": "\traw, err := json.Marshal(doc)\n\tif err != nil {\n\t\treturn Path{}, ErrInput\n\t}\n\tif len(raw) > MaxPathBytes+1 {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
+ },
+ {
+  "name": "path-duration-sum",
+  "file": "internal/savedroutes/path.go",
+  "old": "math.Abs(duration-d.Duration) > .01*",
+  "new": "math.Abs(duration-d.Duration) > .02*",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/savedroutes"
+  ],
+  "expect": "--- FAIL: "
  }
 ]

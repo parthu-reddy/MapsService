@@ -191,6 +191,18 @@ func TestPathPinsIntegrityAndMalformedInputs(t *testing.T) {
 			*d = signed(*d)
 		},
 		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.Legs[0].Maneuvers[0].Instruction = "Changed after the calculation"
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
+			d.EdgeWalks[0][0].End = 1
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, o *routinggraph.ProfileOptions, _ *Context) {
+			o.ExcludeFerries, d.UsesFerry = true, true
+			d.ProfileRelease, _ = o.Release(d.GraphRelease)
+			*d = signed(*d)
+		},
+		func(d *routinggraph.Direction, _ *routinggraph.ProfileOptions, _ *Context) {
 			d.Distance += 100
 			*d = signed(*d)
 		},
@@ -306,6 +318,11 @@ func TestOrderedRepeatedWaypointsAndLimits(t *testing.T) {
 		t.Fatal("17 stops")
 	}
 	d, o, c = fixtureDirection(0, 4)
+	d.Legs[1].Geometry[0][1] += .001
+	if _, e := Select(signed(d), o, c); !errors.Is(e, ErrInput) {
+		t.Fatal("a leg starts away from where the one before it ended", e)
+	}
+	d, o, c = fixtureDirection(0, 4)
 	c.Alternative = 1
 	if _, e := Select(d, o, c); e == nil {
 		t.Fatal("unsupported multi-stop alternative")
@@ -355,5 +372,64 @@ func TestPathSpecificScopesAndBoundaries(t *testing.T) {
 	left, right := Position{0, 1, FractionScale}, Position{1, 0, 0}
 	if _, e := p.anchors(Scope{"segment", &left, &right}); e == nil {
 		t.Fatal("zero length leg-boundary interval")
+	}
+}
+
+func TestSelectLimitsTheWholePath(t *testing.T) {
+	// Each leg alone is within the vertex limit; the sum of the two is at it, then one over.
+	for _, extra := range []int{0, 1} {
+		d, o, c := fixtureDirection(0, 3)
+		for i := range d.Legs {
+			points := routinggraph.RouteVertexLimit / 2
+			if i == 1 {
+				points += extra
+			}
+			l := &d.Legs[i]
+			middle := make([][2]float64, points-2)
+			for j := range middle {
+				middle[j] = l.Geometry[1]
+			}
+			l.Geometry = append(append([][2]float64{l.Geometry[0]}, middle...), l.Geometry[2])
+			l.Maneuvers[0].End, d.EdgeWalks[i][0].End = points-1, points-1
+		}
+		_, err := Select(signed(d), o, c)
+		if extra == 0 && err != nil || extra == 1 && !errors.Is(err, ErrComplex) {
+			t.Fatalf("%d vertices over the limit: %v", extra, err)
+		}
+	}
+	// The fixture's own size decides how much text is left: exactly the limit passes, one byte more does not.
+	for _, over := range []int{0, 1} {
+		d, o, c := fixtureDirection(0, 2)
+		left := MaxPathBytes - len(fixturePath(t, 0, 2).JSON()) + over
+		one := d.Legs[0].Maneuvers[0]
+		empty := one
+		empty.Instruction = ""
+		size, _ := json.Marshal(empty)
+		mode, _ := json.Marshal(d.ManeuverModes[0][0])
+		each := len(size) + len(mode) + 2
+		for left > 0 {
+			next, text := one, min(800, left-each)
+			if rest := left - each - text; rest > 0 && rest < each+1 {
+				text -= each + 1
+			}
+			next.Instruction = strings.Repeat("x", text)
+			d.Legs[0].Maneuvers = append(d.Legs[0].Maneuvers, next)
+			d.ManeuverModes[0] = append(d.ManeuverModes[0], d.ManeuverModes[0][0])
+			left -= each + text
+		}
+		p, err := Select(signed(d), o, c)
+		if over == 0 && (err != nil || len(p.JSON()) != MaxPathBytes) || over == 1 && !errors.Is(err, ErrComplex) {
+			t.Fatalf("%d bytes over the limit: %d %v", over, len(p.JSON()), err)
+		}
+	}
+}
+
+func TestSelectChecksTheDurationSum(t *testing.T) {
+	for difference, valid := range map[float64]bool{.015: true, .025: false, -.025: false} {
+		d, o, c := fixtureDirection(0, 2)
+		d.Duration += difference
+		if _, err := Select(signed(d), o, c); (err == nil) != valid {
+			t.Fatalf("duration differs by %g: %v", difference, err)
+		}
 	}
 }

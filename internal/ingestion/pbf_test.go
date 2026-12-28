@@ -93,6 +93,18 @@ func TestPBFEnvelopeAndSemanticValidation(t *testing.T) {
 		{"dense-tags", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
 			b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{3}, Lat: []int64{1}, Lon: []int64{1}, KeysVals: []int32{1, 2}}
 		}},
+		{"dense-tags-left-over", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
+			b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{3}, Lat: []int64{1}, Lon: []int64{1}, KeysVals: []int32{1, 2, 0, 0}}
+		}},
+		{"dense-info-length", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
+			b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{3, 1}, Lat: []int64{1, 1}, Lon: []int64{1, 1}, Denseinfo: &pb.DenseInfo{Timestamp: []int64{1}}}
+		}},
+		{"dense-invisible", "INVALID_OSM_ELEMENT", func(b *pb.PrimitiveBlock) {
+			b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{3}, Lat: []int64{1}, Lon: []int64{1}, Denseinfo: &pb.DenseInfo{Visible: []bool{false}}}
+		}},
+		{"relation-role", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
+			b.Primitivegroup[0].Relations = []*pb.Relation{{Id: proto.Int64(1), Memids: []int64{1}, RolesSid: []int32{5}, Types: []pb.Relation_MemberType{0}}}
+		}},
 		{"relation-arrays", "MALFORMED_OSM_PBF", func(b *pb.PrimitiveBlock) {
 			b.Primitivegroup[0].Relations = []*pb.Relation{{Id: proto.Int64(1), Memids: []int64{1}}}
 		}},
@@ -134,6 +146,28 @@ func TestPBFEnvelopeAndSemanticValidation(t *testing.T) {
 				t.Fatalf("want %s got %v", test.code, err)
 			}
 		})
+	}
+}
+
+// Dense nodes and relation members hold differences, and dense tags are one list for all nodes.
+func TestPBFDenseNodesAndRelationsReadAsXML(t *testing.T) {
+	b := pbfPrimitive()
+	b.Primitivegroup[0].Nodes = nil
+	b.Primitivegroup[0].Dense = &pb.DenseNodes{Id: []int64{1, 1, 5}, Lat: []int64{120000000, 90, 10}, Lon: []int64{770000000, 1000, -500},
+		KeysVals: []int32{3, 4, 0, 0, 1, 2, 3, 4, 0}, Denseinfo: &pb.DenseInfo{Visible: []bool{true, true, true}}}
+	b.Primitivegroup[0].Relations = []*pb.Relation{{Id: proto.Int64(4), Keys: []uint32{3}, Vals: []uint32{4}, Memids: []int64{1, 6, -6}, RolesSid: []int32{0, 2, 1}, Types: []pb.Relation_MemberType{0, 0, 1}}}
+	r, m, c := osmFixture(t, string(append(pbfHeader(t), pbfFrame(t, "OSMData", b, true)...)))
+	got, err := ValidateOSMPBF(context.Background(), r, m, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, m, c = osmFixture(t, `<osm version="0.6"><node id="1" lat="12" lon="77"><tag k="name" v="ಪರೀಕ್ಷೆ"/></node><node id="2" lat="12.000009" lon="77.0001"/>
+<node id="7" lat="12.00001" lon="77.00005"><tag k="highway" v="service"/><tag k="name" v="ಪರೀಕ್ಷೆ"/></node>
+<way id="1"><nd ref="1"/><nd ref="2"/><tag k="highway" v="service"/><tag k="name" v="ಪರೀಕ್ಷೆ"/></way>
+<relation id="4"><member type="node" ref="1" role=""/><member type="node" ref="7" role="service"/><member type="way" ref="1" role="highway"/><tag k="name" v="ಪರೀಕ್ಷೆ"/></relation></osm>`)
+	want, err := ValidateOSM(context.Background(), r, m, c)
+	if err != nil || got.PreparedSHA != want.PreparedSHA || got.Elements != 5 || got.References != 5 || len(want.Public) != 4 {
+		t.Fatalf("%v got=%+v want=%+v", err, got.Public, want.Public)
 	}
 }
 
