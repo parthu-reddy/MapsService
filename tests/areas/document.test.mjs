@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/areas/')&&['./composition','./resources'].includes(s)?s+'.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/areas/')&&['./composition','./resources','../net/read-bounded','../earth'].includes(s)?s+'.ts':s,c);}});
 const {approximateAreaM2}=await import('../../apps/web/src/areas/preview.ts');
 const {AreaDocument}=await import('../../apps/web/src/areas/document.ts');
 const {editRingVertex}=await import('../../apps/web/src/areas/vertices.ts');
 const {StudioResources,repairHistory,RETAINED_BYTES}=await import('../../apps/web/src/areas/resources.ts');
-const {boundedResponse}=await import('../../apps/web/src/areas/response.ts');
+const {boundedBytes,boundedResponse}=await import('../../apps/web/src/net/read-bounded.ts');
 const outer=[[77.6,12.97],[77.61,12.97],[77.61,12.98],[77.6,12.98],[77.6,12.97]],hole=[[77.602,12.972],[77.602,12.974],[77.604,12.974],[77.604,12.972],[77.602,12.972]],other=[[77.62,12.97],[77.63,12.97],[77.63,12.98],[77.62,12.97]];
 const feature=()=>({type:'Feature',id:'owned',properties:{},geometry:{type:'MultiPolygon',coordinates:[[outer,hole],[other]]}});
 const shape=d=>{const v=d.value;delete v.revision;return v;};
@@ -44,7 +44,17 @@ test('response bytes are bounded while streaming, bad UTF8 is refused and reader
  assert.equal(await boundedResponse(new Response('ಕನ್ನಡ'),new AbortController().signal,100),'ಕನ್ನಡ');
 });
 test('cancelling an outstanding stream read releases the reader and its source',async()=>{
- let cancelled=0;const stream=new ReadableStream({cancel(){cancelled++;}}),controller=new AbortController(),result=boundedResponse(new Response(stream),controller.signal,100);controller.abort();await assert.rejects(result,/Aborted/);assert.equal(cancelled,1);assert.equal(stream.locked,false);
+ let cancelled=0;const stream=new ReadableStream({cancel(){cancelled++;}}),controller=new AbortController(),result=boundedResponse(new Response(stream),controller.signal,100);controller.abort();await assert.rejects(result,{name:'AbortError'});assert.equal(cancelled,1);assert.equal(stream.locked,false);
+});
+
+test('bytes are joined in order, refused by the caller’s own error, and a time limit is not told as a cancel',async()=>{
+ const stream=()=>new ReadableStream({start(c){c.enqueue(new Uint8Array([1,2]));c.enqueue(new Uint8Array([3]));c.close();}}),refused=why=>Error('refused '+why);
+ assert.deepEqual(await boundedBytes(new Response(stream()),3,refused),new Uint8Array([1,2,3]));
+ await assert.rejects(boundedBytes(new Response(stream()),2,refused),/refused long/);
+ await assert.rejects(boundedBytes(new Response(null),2,refused),/refused empty/);
+ const failed=new ReadableStream({start(c){c.error(Error('line lost'));}});await assert.rejects(boundedBytes(new Response(failed),2,refused),/line lost/);assert.equal(failed.locked,false);
+ const cut=new AbortController(),open=new ReadableStream({start(c){c.enqueue(new Uint8Array([1]));}}),result=boundedBytes(new Response(open),3,refused,cut.signal);
+ cut.abort(new DOMException('late','TimeoutError'));await assert.rejects(result,{name:'TimeoutError'});assert.equal(open.locked,false);
 });
 
 test('approximate draft area follows independent spherical rectangles holes parts and bounds without mutation',()=>{

@@ -1,3 +1,4 @@
+import {EARTH_RADIUS_M} from '../earth';
 import type {Direction,Maneuver} from '../map/directions';
 import {metres} from '../search/results';
 
@@ -30,7 +31,7 @@ export const LIMITS={
 const JUMP=.05;
 /** How far a new position moves the place that the speed foretells. */
 const TRUST=.4;
-const RAD=Math.PI/180,DEGREE=6371000*RAD;
+const RAD=Math.PI/180,DEGREE=EARTH_RADIUS_M*RAD;
 
 export function trackOf(route:Direction):Track{
  const leg=route.legs[0],points=leg.coordinates,at=new Float64Array(points.length);

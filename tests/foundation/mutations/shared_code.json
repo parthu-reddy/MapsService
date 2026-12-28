@@ -258,5 +258,57 @@
    "./internal/platform/strictjson"
   ],
   "expect": "--- FAIL: TestDecodeRefusesEveryDocumentWithTwoMeanings"
+ },
+ {
+  "name": "page-reader-no-limit",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "if((bytes+=value.length)>limit)",
+  "new": "bytes+=value.length;if(false)",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 response bytes are bounded while streaming"
+ },
+ {
+  "name": "page-reader-cut-answer-is-whole",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "await reader.read();signal?.throwIfAborted();",
+  "new": "await reader.read();",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 bytes are joined in order"
+ },
+ {
+  "name": "page-reader-left-open",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "if(!complete)cancel();",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 response bytes are bounded while streaming"
+ },
+ {
+  "name": "page-reader-stays-locked",
+  "file": "apps/web/src/net/read-bounded.ts",
+  "old": "reader.releaseLock();",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-reporter=spec",
+   "tests/areas/document.test.mjs"
+  ],
+  "expect": "\u2716 response bytes are bounded while streaming"
  }
 ]

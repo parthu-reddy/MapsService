@@ -1,6 +1,6 @@
 import {mapsIdentity} from '../auth-lifecycle';
 import type {Polygon,MultiPolygon} from 'geojson';
-import {boundedResponse} from './response';
+import {boundedResponse} from '../net/read-bounded';
 export type AreaInput={name:string;address?:Record<string,string|null>|null;category?:string|null;attributes:Record<string,unknown>;geometry:Polygon|MultiPolygon};
 export type Summary={shape_sha256:string;coverage_snapshot:string;source_release:string;coverage_release:string;policy:string;area_m2:number;perimeter_m:number;parts:number;holes:number;vertices:number};
 export type Result={document:AreaInput;metadata_json:string;geometry?:Polygon|MultiPolygon;summary?:Summary;input_sha256?:string;preview_sha256?:string;reason?:string};

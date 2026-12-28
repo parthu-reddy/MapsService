@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(s==='../areas/response'&&c.parentURL?.endsWith('/private-boundaries.ts')?s+'.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(s==='../net/read-bounded'&&c.parentURL?.endsWith('/private-boundaries.ts')?s+'.ts':s,c);}});
 const {boundaryPage,boundaryPoint,resourcePage}=await import('../../apps/web/src/map/private-boundaries.ts');
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 test('boundary summaries preserve every permitted identity without copying private document fields',()=>{

@@ -1,4 +1,4 @@
-import {boundedResponse} from './response';
+import {boundedResponse} from '../net/read-bounded';
 import {checkResult,IMPORT_BYTES,type Result} from './model';
 export type RepairProvenance={revision:number;input_sha256:string;preview_sha256:string;algorithm:'postgis_makevalid_v1';reason:string};
 export type RepairConsent={before:string;after:string;preview:string};

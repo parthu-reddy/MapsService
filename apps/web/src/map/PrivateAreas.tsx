@@ -1,4 +1,4 @@
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 import {useEffect,useRef,useState} from 'react';
 import {Switch} from '@labouffe/ui';
 import {Popup,type Map as MapGL,type GeoJSONSource} from 'maplibre-gl';

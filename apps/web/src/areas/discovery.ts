@@ -1,4 +1,4 @@
-import {boundedResponse} from './response';
+import {boundedResponse} from '../net/read-bounded';
 import {AreaFailure} from './saved';
 
 export type AreaSummary={id:string;kind:'area';revision:number;label:string;label_truncated?:boolean};

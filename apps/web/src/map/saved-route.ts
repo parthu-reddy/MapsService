@@ -1,5 +1,5 @@
 import {members,fit,object} from '../json-members';
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 import {checkDirections,type Direction,type DirectionSet,type Mode} from './directions';
 export const routeID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export type PathPosition={leg:number;segment:number;fraction_ppm:number};

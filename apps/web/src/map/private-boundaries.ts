@@ -1,4 +1,4 @@
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 export type BoundaryPoint=[number,number];
 export type BoundaryMatches={items:{id:string;revision:number}[];next_after?:string};
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;

@@ -1,3 +1,4 @@
+import {EARTH_RADIUS_M} from '../earth';
 import {COPY} from '../shell/copy';
 
 /** Why there is no location, in words for the visitor. `retry` is false where asking again cannot help. */
@@ -67,7 +68,7 @@ export function outsideCoverage([lon,lat]:[number,number],isCountry:boolean,boun
 }
 /** How many screen pixels a length on the ground covers: MapLibre's 512-pixel tiles on its own sphere. */
 export function accuracyPixels(metres:number,lat:number,zoom:number):number{
- return metres*512*2**zoom/(2*Math.PI*6371008.8*Math.cos(lat*Math.PI/180));
+ return metres*512*2**zoom/(2*Math.PI*EARTH_RADIUS_M*Math.cos(lat*Math.PI/180));
 }
 /** The way the device is going, or null where the platform does not say: a still device reports NaN. */
 export const headingOf=(heading:number|null):number|null=>heading!==null&&Number.isFinite(heading)?heading:null;

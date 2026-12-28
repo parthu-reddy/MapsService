@@ -1,6 +1,6 @@
 // Asking for saved places and checking the answers: refused is anything the contract does not declare. It arrives with the
 // first signed-in read, because a visitor who is signed out never needs it.
-import {boundedResponse} from '../areas/response';
+import {boundedResponse} from '../net/read-bounded';
 import {bytes,LABEL_BYTES,PlaceFailure,validPoint,validRef,type Place,type PlaceReceipt,type PlaceWrite} from './api';
 import {anySignal} from '../signals';
 

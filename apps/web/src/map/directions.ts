@@ -1,3 +1,4 @@
+import {boundedBytes} from '../net/read-bounded';
 import type {ReleaseClient} from './release';
 import {ReleaseError,retryAfter} from './release';
 import {coordinate} from './model';
@@ -81,9 +82,7 @@ export async function directionRequest<T>(path:string,signal:AbortSignal,body?:R
  let response:Response;
  try{response=release?await release.fetch('graph',path,signal,body):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),signal);}
  catch(error){if(error instanceof ReleaseError&&messages[error.code])throw new RouteError(messages[error.code],error.code,error.after);throw error;}
- const reader=response.body?.getReader();if(!reader)throw invalid();const parts:Uint8Array[]=[];let size=0;
- try{for(;;){const {value,done}=await reader.read();if(done)break;if((size+=value.length)>(body?.routing_scope==='country_development'?2097152:1048576))throw Error(COPY.route.tooMuch);parts.push(value);}}catch(e){await reader.cancel();throw e;}finally{reader.releaseLock();}
- const raw=new Uint8Array(size);let offset=0;for(const part of parts){raw.set(part,offset);offset+=part.length;}
+ const raw=await boundedBytes(response,body?.routing_scope==='country_development'?2097152:1048576,why=>why==='long'?Error(COPY.route.tooMuch):invalid(),signal);
  let value;try{value=JSON.parse(new TextDecoder().decode(raw));}catch{throw invalid();}
  if(!response.ok){const code=value?.error?.code;throw new RouteError(messages[code]??COPY.route.unavailableTry,messages[code]?code:'HTTP_'+response.status,retryAfter(response));}
  return value as T;
