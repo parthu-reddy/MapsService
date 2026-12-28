@@ -2,7 +2,7 @@ import {expect} from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {test,state,open,color,search,route,pins,provenance,searchStatus,directionsStatus} from './workspace-fixture';
+import {test,state,open,color,find,search,route,pins,provenance,searchStatus,directionsStatus} from './workspace-fixture';
 import {chooseStyle,openLevel,rebuildMap,searchFor,typeStop} from '../shell';
 import {COPY} from '../../../apps/web/src/shell/copy';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,prefix=process.env.MAPS_POOL_BASE!,run=process.env.MAPS_E2E_RUN_DIR!;
@@ -36,8 +36,9 @@ test('expired workspace refuses old services until explicit reload recreates all
  await typeStop(page,2,'77.637','13.11');await expect(page.getByRole('status',{name:'Map version status',exact:true})).toContainText('no longer available');await expect(directionsStatus(page)).toHaveText(COPY.route.reload);await expect(page.getByLabel('Selected route summary')).toHaveCount(0);
  expect(pins(audit)).toHaveLength(1);await page.getByRole('button',{name:'Reload current map',exact:true}).click();await expect(state(page)).toContainText('map ready.',{timeout:25000});await expect(page.getByLabel('Selected route summary')).toHaveCount(0);await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveCount(0);await openLevel(page,'directions');for(const stop of await page.locator('.route-stops').getByRole('combobox').all())await expect(stop).toHaveValue('');await expect.poll(()=>color(page,[184,74,34])).toBeGreaterThan(30);await search(page);await route(page);
  const releases=pins(audit).map(c=>c.release);expect(releases).toHaveLength(2);expect(releases[0]).not.toBe(releases[1]);
- const currentProvenance=await provenance(page).textContent(),currentSummary=await page.getByLabel('Selected route summary').textContent();
+ // The sheet shows one level at a time: the late old answer lands on the place's card, and the route is looked at after it.
+ const currentSummary=await page.getByLabel('Selected route summary').textContent();await find(page,'Twin Stop','osm:node:9102');const currentProvenance=await provenance(page).textContent();
  release();await settled;
- await expect(provenance(page)).toHaveText(currentProvenance!);await expect(page.getByLabel('Selected route summary')).toHaveText(currentSummary!);await expect(state(page)).toHaveText('Streets map ready.');
+ await expect(provenance(page)).toHaveText(currentProvenance!);await openLevel(page,'directions');await expect(page.getByLabel('Selected route summary')).toHaveText(currentSummary!);await expect(state(page)).toHaveText('Streets map ready.');
  }finally{release();}
 });

@@ -61,13 +61,15 @@ test('a café is one source object among the places shown, in its detail and on 
  const [west,south,east,north]=new URLSearchParams(nearby.query).get('bbox')!.split(',').map(Number);
  expect(listing.places.length).toBeGreaterThan(0);expect(listing.places.length).toBeLessThanOrEqual(200);expect(listing.total).toBeGreaterThanOrEqual(listing.places.length);
  for(const p of listing.places){expect(p.group).toBe(GROUP);expect(p.point[0]).toBeGreaterThanOrEqual(west);expect(p.point[0]).toBeLessThanOrEqual(east);expect(p.point[1]).toBeGreaterThanOrEqual(south);expect(p.point[1]).toBeLessThanOrEqual(north);}
+ // The answer covers a margin around the view, and the page lists only what is on the screen beside the panel.
+ const help=await openHelp(page),here=help.getByLabel(LABEL.placesHere,{exact:true}).getByRole('button');
+ await expect(here.first()).toBeVisible();const onScreen=await here.evaluateAll(all=>all.map(b=>b.firstChild!.textContent));
  // A café mapped as one point, under a name no other listed place contains, so its button is certain.
- const listed=listing.places.find(p=>p.category===CATEGORY&&p.id.startsWith('osm:node:')&&listing.places.filter(o=>o.label.includes(p.label)).length===1)!;
+ const listed=listing.places.find(p=>p.category===CATEGORY&&p.id.startsWith('osm:node:')&&onScreen.includes(p.label)&&listing.places.filter(o=>o.label.includes(p.label)).length===1)!;
  expect(listed,'a café of the source is listed').toBeDefined();const id=listed.id;
 
  // Its detail, read by the place card.
- const help=await openHelp(page);
- await help.getByLabel(LABEL.placesHere,{exact:true}).getByRole('button').filter({hasText:listed.label}).click();
+ await here.filter({hasText:listed.label}).click();
  const read=await answered(page,'/features/'+id);expect(read.body.features).toHaveLength(1);
  const detail=read.body.features[0];
  expect(detail.id).toBe(id);expect(detail.name).toBe(listed.label);expect(detail.category).toBe(listed.category);

@@ -4,7 +4,7 @@ import path from 'node:path';
 import {test,expect,type APIResponse,type BrowserContext} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,scalar,root,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,logout,sql,scalar,root,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 // Original P10-T025 on the owned Java/Go composition. Every request goes through
@@ -48,11 +48,15 @@ async function authenticate(ctx:BrowserContext,index:number,name:string):Promise
  expect(current.authenticated).toBe(true);expect(current.subject).toMatch(uuid);
  return {name,ctx,subject:current.subject,csrf:current.csrf};
 }
+// The publisher is shared with the P05 checks, which may have given it its role already.
 async function provision(subject:string,role:'viewer'|'editor'|'publisher',roadPermissions:string[]){
  expect(subject).toMatch(uuid);
- await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true);
-  INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true);
-  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${subject}',ARRAY[${roadPermissions.map(p=>`'${p}'`).join(',')}]);`);
+ await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)
+   ON CONFLICT (issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1;
+  INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)
+   ON CONFLICT (issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=routing.actor_authorities.epoch+1;
+  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${subject}',ARRAY[${roadPermissions.map(p=>`'${p}'`).join(',')}])
+   ON CONFLICT (resource_id,issuer,subject) DO UPDATE SET permissions=EXCLUDED.permissions;`);
 }
 const headersFor=(actor:Actor,extra:Record<string,string>={})=>({Origin:origin,'Idempotency-Key':randomUUID(),'X-CSRF-Token':actor.csrf,...extra});
 const leaks=(raw:string,secrets:string[])=>secrets.filter(s=>s&&raw.includes(s));
@@ -382,7 +386,8 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
    owner_history:ownHistory.status(),public_content_removed:true};
 
  }finally{
-  for(const ctx of contexts)await ctx.close().catch(()=>{});
+  // An account holds a few sessions at a time: one left open by a failed run counts against the next.
+  for(const ctx of contexts){await logout(ctx).catch(()=>{});await ctx.close().catch(()=>{});}
   await info.attach('p10-t025-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
  }
 });

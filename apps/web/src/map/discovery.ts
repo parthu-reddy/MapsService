@@ -2,6 +2,7 @@ import type {ReleaseClient} from './release';
 import {overturePlace,publicPlaceID} from './model';
 import {COPY} from '../shell/copy';
 import {onlineTimeout,sendOnline} from '../online';
+import {anySignal} from '../signals';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
 export type PlaceDetails=Partial<Record<'opening_hours'|'phone'|'website'|'wheelchair'|'cuisine'|'brand'|'operator',string>>;
 export type SearchFeature={id:string;osm_type?:string;osm_id?:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;group?:string;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails;match?:'near'};
@@ -69,7 +70,7 @@ export function featureEndpoint(f:SearchFeature,r:SearchRelease):Endpoint|null{
 export function sameFeature(a:SearchFeature,b:SearchFeature){return a.id===b.id&&JSON.stringify(a.geometry)===JSON.stringify(b.geometry)&&a.label.text===b.label.text&&JSON.stringify(a.address)===JSON.stringify(b.address);}
 const messages:Record<string,string>={SEARCH_UNAVAILABLE:COPY.search.localPartly,POSTAL_UNAVAILABLE:COPY.postal.unavailableTry,SEARCH_BUSY:COPY.search.busy,PRIVATE_SEARCH_UNAVAILABLE:'Private content search is not connected yet.',OUT_OF_COVERAGE:COPY.search.outside,UNKNOWN_POSTAL_CODE:COPY.postal.unknown,AMBIGUOUS_COORDINATES:'Use lonlat:longitude,latitude or latlon:latitude,longitude.',FEATURE_NOT_FOUND:COPY.search.gone,FEATURE_UNAVAILABLE:COPY.search.notIndexed,STALE_SEARCH_CONTEXT:COPY.search.releaseMoved,SOURCE_CONTEXT_MISMATCH:COPY.search.sourceMoved,TOO_COMPLEX:COPY.search.tooWide};
 export async function discoveryRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
- const started=performance.now(),limit=new AbortController(),endLimit=onlineTimeout(()=>limit.abort(),10000),deadline=AbortSignal.any([signal,limit.signal]);
+ const started=performance.now(),limit=new AbortController(),endLimit=onlineTimeout(()=>limit.abort(),10000),deadline=anySignal([signal,limit.signal]);
  let response:Response|undefined,stage='request',serviceMessage:string|undefined;
  const diagnostic=(cause:string)=>console.info(JSON.stringify({operation:'public_search',stage,cause,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
  let reader:ReadableStreamDefaultReader<Uint8Array>|undefined,complete=false;

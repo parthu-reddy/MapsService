@@ -3,6 +3,7 @@ import {checkRouteCapabilities,type RouteCapabilities} from './directions';
 import {checkAttribution,checkSearchOptions} from './country';
 import {isCapability,isFeatures} from '../api';
 import {stageLine,type AssetRelease} from '../map-assets/load';
+import {anySignal} from '../signals';
 
 /** Everything the browser needs to construct the map, from the release's one startup document. */
 export type Startup={base:string;client:ReleaseClient;routes:RouteCapabilities;routing:boolean;search:boolean;notices:string[];assets:AssetRelease|null;searchAvailable:boolean;suggest:boolean};
@@ -20,7 +21,7 @@ export async function releaseStartup(base:string,signal:AbortSignal):Promise<Sta
  const log=(errorKind:string):null=>{line(errorKind,{step:stage});return null;};
  try{
   // no-cache: the browser keeps the document and revalidates it with its ETag.
-  response=await fetch(base+'bootstrap',{signal:AbortSignal.any([signal,AbortSignal.timeout(5000)]),credentials:'omit',redirect:'error',cache:'no-cache',referrerPolicy:'no-referrer'});
+  response=await fetch(base+'bootstrap',{signal:anySignal([signal,AbortSignal.timeout(5000)]),credentials:'omit',redirect:'error',cache:'no-cache',referrerPolicy:'no-referrer'});
   if(!response.ok)return response.status===404?null:log('unavailable');
   stage='decode';
   if(!response.headers.get('content-type')?.startsWith('application/json'))return log('invalid');

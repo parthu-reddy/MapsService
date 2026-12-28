@@ -135,6 +135,11 @@ body:has(.shell){overflow:hidden}
 .shell[data-unavailable] .map-toast{top:30dvh;text-align:center}
 .shell[data-unavailable] .map-toast>div:not(.visually-hidden){flex-direction:column}
 .shell[data-shape=card] .map-toast{top:calc(var(--below-pill) + var(--safe-top));left:calc(2*var(--edge) + var(--card-width));right:auto;max-width:min(460px,calc(100% - var(--card-width) - 3*var(--edge)))}
+/* On a phone the open search has the top half, so the message takes the free one; while the visitor types the list may use the
+   whole screen, and it ends above the message. */
+.shell[data-shape=bottom]:has(.search-bar[data-open]) .map-toast{top:calc(50dvh + 12px)}
+.shell[data-shape=bottom]:has(.search-bar[data-ground]) .map-toast{top:auto;bottom:calc(var(--edge) + var(--safe-bottom))}
+.shell[data-shape=bottom]:has(.map-toast) .search-bar[data-ground]{max-height:calc(100dvh - 190px - var(--safe-top) - var(--safe-bottom))}
 
 /* During a trip only the map and the driving view are there, and the words about a map that failed. */
 .shell[data-driving] :is(.skip-links,.search-bar,.search-ground,.place-chips,.map-controls,.levels,.help-slot,.map-toast:not([data-failed])){display:none}

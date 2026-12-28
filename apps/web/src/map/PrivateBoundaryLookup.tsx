@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope,useSession} from '../Session';
 import {areaRequest,savedSnapshot} from '../areas/saved';
 import {boundaryMatches,boundaryPoint,type BoundaryPoint,type BoundaryMatches} from './private-boundaries';
+import {anySignal} from '../signals';
 
 const NAMED=5,WAITING='Checking permitted custom areas…';
 type Item=BoundaryMatches['items'][number];
@@ -31,14 +32,14 @@ export function PrivateBoundaryLookup({point,sequence=0}:{point:BoundaryPoint;se
  async function name(items:Item[],token:number,abort:AbortController){
   if(!items.length)return;
   const started=performance.now();setBusy(true);
-  try{const found=await controller.privateRead(signal=>{const both=AbortSignal.any([signal,abort.signal]);return Promise.all(items.map(item=>nameOf(item,both)));});
+  try{const found=await controller.privateRead(signal=>{const both=anySignal([signal,abort.signal]);return Promise.all(items.map(item=>nameOf(item,both)));});
    if(token===epoch.current&&!abort.signal.aborted)setNames(old=>({...old,...Object.fromEntries(found)}));}
   catch{if(token===epoch.current)clear('Area details changed or access is unavailable. Refresh boundary matches.');report('inspect',started,abort);}
   finally{if(token===epoch.current)setBusy(false);}
  }
  async function load(after?:string){
   clear(WAITING);const p=boundaryPoint(point),token=++epoch.current,abort=new AbortController();work.current=abort;setBusy(true);const started=performance.now(),timer=setTimeout(()=>abort.abort(),3000);
-  try{const value=await controller.privateRead(signal=>boundaryMatches(p,after,AbortSignal.any([signal,abort.signal])));if(token!==epoch.current||abort.signal.aborted)return;shown.current={point:p,after};setPage(value);setMessage(value.items.length?'Permitted custom-area matches. Overlapping areas are separate results; none is an authoritative address.':'No permitted custom areas in this page. This does not establish a unique address.');
+  try{const value=await controller.privateRead(signal=>boundaryMatches(p,after,anySignal([signal,abort.signal])));if(token!==epoch.current||abort.signal.aborted)return;shown.current={point:p,after};setPage(value);setMessage(value.items.length?'Permitted custom-area matches. Overlapping areas are separate results; none is an authoritative address.':'No permitted custom areas in this page. This does not establish a unique address.');
    clearTimeout(timer);await name(value.items.slice(0,NAMED),token,abort);}
   catch{if(token===epoch.current){setMessage('Permitted custom areas are unavailable. Check access and retry.');}report('matches',started,abort);}
   finally{clearTimeout(timer);if(token===epoch.current)setBusy(false);}

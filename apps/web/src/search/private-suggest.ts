@@ -1,6 +1,7 @@
 import {areaRequest,savedSnapshot,type SavedArea} from '../areas/saved';
 import {resourceMatches,type ResourceMatches} from '../map/private-boundaries';
 import {LABEL} from '../shell/copy';
+import {anySignal} from '../signals';
 
 export const PRIVATE_DEBOUNCE_MS=300,PRIVATE_ROWS=5;
 // Inside the controller's three seconds: its deadline would hide every private panel, not only this one.
@@ -63,7 +64,7 @@ export class YourStuff{
  /** A refusal comes back as null: a throw inside a private read would hide every private panel. */
  private read<T>(work:(signal:AbortSignal)=>Promise<T>,own:AbortSignal):Promise<T|null>{
   return this.port.privateRead(async signal=>{
-   try{return await work(AbortSignal.any([signal,own,AbortSignal.timeout(ASK_MS)]));}catch{return null;}
+   try{return await work(anySignal([signal,own,AbortSignal.timeout(ASK_MS)]));}catch{return null;}
   }).catch(()=>null);
  }
  private async ask(token:number,q:string){
@@ -89,7 +90,7 @@ export class YourStuff{
  validate=async(signal:AbortSignal)=>{
   const typed=this.typed,opened=this.opened,q=this.answered,area=this.state.area,started=performance.now();
   if(!this.signedIn()||!q&&!area)return;
-  const bounded=AbortSignal.any([signal,AbortSignal.timeout(REVALIDATE_MS)]);
+  const bounded=anySignal([signal,AbortSignal.timeout(REVALIDATE_MS)]);
   try{
    if(q){const found=await resourceMatches(q,undefined,bounded);if(typed===this.typed)this.set({items:found.items.slice(0,PRIVATE_ROWS)});}
    if(area&&opened===this.opened)await activeArea(area.id,area.revision,bounded);

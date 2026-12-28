@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {VerifiedAssets,checkRelease,loadVerified,readRelease,REQUIRED_ASSETS} from '../../apps/web/src/map-assets/load.ts';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
+const {VerifiedAssets,checkRelease,loadVerified,readRelease,REQUIRED_ASSETS}=await import('../../apps/web/src/map-assets/load.ts');
 
 const revision='a'.repeat(64),base='https://maps.invalid/assets/'+revision,index=base+'/release.json';
 const stack='Noto%20Sans%20Regular,Noto%20Sans%20Devanagari%20Regular';

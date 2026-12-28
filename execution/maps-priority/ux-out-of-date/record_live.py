@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from record_signed_in import SECRET, readable  # noqa: E402
-from rerun import LEDGER, ROOT, STATE, dump, sha  # noqa: E402
+from rerun import FOLDER, LEDGER, PAGE, ROOT, STATE, dump, sha  # noqa: E402
 
 CHECK, RUNS, SPEC = 'P11-T017', 'evidence/deploy/oracle-staging/e2e', 'tests/e2e/staging/place.spec.ts'
 BROWSERS = {'chromium-desktop', 'firefox-desktop', 'webkit-desktop', 'chromium-android-emulated', 'webkit-ios-emulated'}
@@ -77,7 +77,7 @@ def main():
     if row['status'] != 'out_of_date':
         wrong.append(f"its status is {row['status']}")
     if args.write and not wrong:
-        folder, artifacts = f'evidence/P11/{CHECK}/rebuilt-page', []
+        folder, artifacts = f'evidence/P11/{CHECK}/{FOLDER}', []
         sources = [(run/'report.json', 'report.json'), (run/'playwright.json', 'playwright.json')]
         earlier = [e.split(':', 1) for e in args.earlier]
         sources += [(ROOT/RUNS/name/file, f'earlier/{name}-{file}') for name, _ in earlier for file in ('report.json', 'playwright.json')]
@@ -101,7 +101,7 @@ def main():
         if problems:
             raise SystemExit(f'{CHECK}: {problems}')
         now, path = datetime.now(timezone.utc).isoformat(), f'{folder}/manifest.json'
-        row.update(status='passed', verified_receipt=path, blocked_by=None, next_action=None, decision=f'Passed again on the rebuilt page, {now[:10]}. {SCOPE} ' + ' '.join(limits))
+        row.update(status='passed', verified_receipt=path, blocked_by=None, next_action=None, decision=f'Passed again on {PAGE}, {now[:10]}. {SCOPE} ' + ' '.join(limits))
         entry = state['scenarios'].get(CHECK) or {}
         state['scenarios'][CHECK] = {'status': 'passed', 'evidence_path': path, 'scope': SCOPE, 'run_id': args.run, 'previous_state': {k: v for k, v in entry.items() if k != 'previous_state'}}
         ledger['new_passed'] += 1

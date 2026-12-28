@@ -119,11 +119,14 @@ export async function signIn(page:Page,phoneNumber=phone){
  await expect(page.getByLabel(CODE_LABEL,{exact:true})).toBeVisible();
  let code=await command(['exec',container('identity-cache'),'redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
  if(!/^[0-9]{6}$/.test(code))throw Error('Owned synthetic code unavailable');
+ // The page opens afresh once signed in; until then what a test reads or presses is still the page that is leaving.
+ await page.evaluate(()=>{(window as Window&{leaving?:boolean}).leaving=true;});
  try{
   await page.getByLabel(CODE_LABEL,{exact:true}).fill(code);code='';
   await page.getByRole('button',{name:'Verify & Secure Log In',exact:true}).click();
  }catch{throw Error('Rendered synthetic sign-in submission failed');}
  finally{code='';const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('',{timeout:1000}).catch(()=>{});} // it leaves with the page
+ await expect.poll(()=>page.evaluate(()=>!('leaving' in window)&&!!document.querySelector('#search-field')).catch(()=>false),{timeout:15000,message:'The signed-in page must open'}).toBe(true);
  await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
 }
 export async function session(context:BrowserContext){

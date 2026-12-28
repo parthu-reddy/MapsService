@@ -2,6 +2,7 @@
 // first signed-in read, because a visitor who is signed out never needs it.
 import {boundedResponse} from '../areas/response';
 import {bytes,LABEL_BYTES,PlaceFailure,validPoint,validRef,type Place,type PlaceReceipt,type PlaceWrite} from './api';
+import {anySignal} from '../signals';
 
 const PAGES=10,PAGE=50,TIMEOUT_MS=6500,BYTES=65536;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -33,7 +34,7 @@ export function checkReceipt(value:unknown):PlaceReceipt{
  return r as unknown as PlaceReceipt;
 }
 async function request(path:string,signal:AbortSignal,init:RequestInit):Promise<unknown>{
- const limit=AbortSignal.any([signal,AbortSignal.timeout(TIMEOUT_MS)]);
+ const limit=anySignal([signal,AbortSignal.timeout(TIMEOUT_MS)]);
  let response:Response,text:string;
  try{
   response=await fetch(import.meta.env.BASE_URL+'api/v1/places'+path,{...init,credentials:'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:limit});

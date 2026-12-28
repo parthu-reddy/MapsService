@@ -4,6 +4,7 @@ import {Switch} from '@labouffe/ui';
 import {Popup,type Map as MapGL,type GeoJSONSource} from 'maplibre-gl';
 import {useSession} from '../Session';
 import {emptyAreas,overlayTile,privateAreas,type PrivateAreas as Collection} from './private-areas';
+import {anySignal} from '../signals';
 
 const SOURCE='authorized-private-areas',FILL=SOURCE+'-fill',LINE=SOURCE+'-line';
 export function PrivateAreas({map}:{map:MapGL|null}){
@@ -50,7 +51,7 @@ export function PrivateAreas({map}:{map:MapGL|null}){
     try{
      const result=await controller.privateRead(async signal=>{
       const bounds=map.getBounds(),tile=overlayTile(bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth(),map.getZoom());
-      const combined=AbortSignal.any([signal,lifetime.signal]);
+      const combined=anySignal([signal,lifetime.signal]);
       try{
        const response=await fetch(import.meta.env.BASE_URL+'api/v1/areas/overlay/'+tile,{credentials:'same-origin',cache:'no-store',signal:combined});
        if(!response.ok||response.headers.get('cache-control')!=='private, no-store'||!response.headers.get('content-type')?.startsWith('application/geo+json'))throw Error('Private area access is unavailable.');

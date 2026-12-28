@@ -9,6 +9,7 @@ import {areaRequest,publicSnapshot,savedSnapshot,savedPage,savedAreaExport,AreaF
 import {StudioResources} from './resources';
 import type {Result} from './model';
 import {findSavedAreas,areaSearchQuery,sameAreaDiscovery,type AreaDiscovery} from './discovery';
+import {anySignal} from '../signals';
 
 export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,locked,onPrivateClear}:{onPrivateClear?:(reason:PrivateClearReason)=>void;open:boolean;locked:boolean;version:number;getDraft:()=>string;getRepair?:()=>RepairConsent|null;loadDraft:(value:Result)=>void;map:MapGL|null}){
  const [overlayStatus,setOverlayStatus]=useState('No saved area selected.');
@@ -79,12 +80,12 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
   try{
    if(kind==='find'){
     const after=more?searchNext:undefined,query=search;areaSearchQuery(query,after);readAttempted=true;
-    const value=await sessionController.privateRead(async signal=>{try{return await findSavedAreas(query,after,AbortSignal.any([signal,work.signal]));}catch(e){console.info(JSON.stringify({operation:'saved_area',stage:'discovery',run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:signal.aborted||work.signal.aborted?'cancelled':e instanceof AreaFailure&&[401,403,404].includes(e.status)?'access_denied':'discovery_unavailable'}));throw e;}});
+    const value=await sessionController.privateRead(async signal=>{try{return await findSavedAreas(query,after,anySignal([signal,work.signal]));}catch(e){console.info(JSON.stringify({operation:'saved_area',stage:'discovery',run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:signal.aborted||work.signal.aborted?'cancelled':e instanceof AreaFailure&&[401,403,404].includes(e.status)?'access_denied':'discovery_unavailable'}));throw e;}});
     if(token!==epoch.current||work.signal.aborted)return;listing.current={kind:'search',query,after,value};setPage({items:value.items});setSelected('');setSearchNext(value.next_cursor);setMessage(value.items.length?'Choose a matching saved area. Loading replaces the current draft.':'No matching saved areas on this page.');return;
    }
    if(kind==='export'){
     if(!current)throw Error('Load an area before downloading.');readAttempted=true;
-    const selectedArea=current,raw=await sessionController.privateRead(async signal=>{try{return await savedAreaExport(selectedArea,AbortSignal.any([signal,work.signal]));}catch(e){console.info(JSON.stringify({operation:'saved_area',stage:'export',run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:signal.aborted||work.signal.aborted?'cancelled':e instanceof AreaFailure&&[401,403,404].includes(e.status)?'access_denied':'export_unavailable'}));throw e;}});
+    const selectedArea=current,raw=await sessionController.privateRead(async signal=>{try{return await savedAreaExport(selectedArea,anySignal([signal,work.signal]));}catch(e){console.info(JSON.stringify({operation:'saved_area',stage:'export',run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:signal.aborted||work.signal.aborted?'cancelled':e instanceof AreaFailure&&[401,403,404].includes(e.status)?'access_denied':'export_unavailable'}));throw e;}});
     if(token!==epoch.current||work.signal.aborted||liveArea.current!==selectedArea)return;
     const url=resources.current.objectURL(new Blob([raw],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download=`area-${selectedArea.id}-r${selectedArea.revision}.json`;
     try{link.click();}catch{resources.current.releaseURL(url);throw Error('Saved area download could not start.');}

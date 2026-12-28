@@ -1,4 +1,5 @@
 import {sendOnline} from '../online';
+import {anySignal} from '../signals';
 /** Public release pinning only. A renderer must be recreated on explicit reload.
  * This module never authenticates, grants private access or falls back to a new set. */
 export type Service = 'graph' | 'tiles' | 'search' | 'postal';
@@ -38,7 +39,7 @@ export class ReleaseClient {
   get pin(): ReleasePin | undefined { return this.#pin; }
   async #send(url:string|URL, init:RequestInit, stage:string):Promise<Response>{
     const started=performance.now(),caller=init.signal;
-    const send=()=>fetch(url,{...init,signal:AbortSignal.any([...(caller?[caller]:[]),AbortSignal.timeout(20000)])});
+    const send=()=>fetch(url,{...init,signal:anySignal([...(caller?[caller]:[]),AbortSignal.timeout(20000)])});
     // The start of the page does not wait: it says that the map did not load. A question to a pinned release does.
     try{return await (stage==='service_transport'?sendOnline(send,caller):send());}
     catch{

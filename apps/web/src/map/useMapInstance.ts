@@ -13,6 +13,7 @@ import type {useMapGestures} from './useMapGestures';
 import type {useMapStyle} from './useMapStyle';
 import type {useSelection} from './useSelection';
 import {COPY} from '../shell/copy';
+import {anySignal} from '../signals';
 
 addProtocol('verified',loadVerified);
 
@@ -71,7 +72,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
      switching=true;interactive=false;setReady(false);setStatus('Updating map view…');
      void(async()=>{
       try{
-       const input=JSON.parse(new TextDecoder().decode(await checked.bytes('styles/'+next+'.json',AbortSignal.any([abort.signal,own.signal]))));
+       const input=JSON.parse(new TextDecoder().decode(await checked.bytes('styles/'+next+'.json',anySignal([abort.signal,own.signal]))));
        if(!live()||own.signal.aborted||broken)return;
        style.styleReplaced();style.styled.current=null;switching=false;refreshStates=true;
        // A full replacement, because only that fires style.load, on which the overlays put themselves back.

@@ -1,3 +1,4 @@
+import {anySignal} from '../signals';
 /** Every file a map asset release must list, and nothing else: internal/mapassets RequiredAssets() (21 fixed files and
  * one PBF per pinned glyph range). TestBrowserRequiredAssetsMatch keeps the two lists equal. */
 export const REQUIRED_ASSETS: readonly string[] = [
@@ -78,7 +79,7 @@ export function checkRelease(value: unknown, releaseURL: string): AssetRelease {
 }
 /** Read release.json itself, for a deployment whose startup document does not carry it. */
 export async function readRelease(releaseURL: string, signal: AbortSignal, read?: Read): Promise<AssetRelease> {
-  const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
+  const deadline=anySignal([signal,AbortSignal.timeout(20000)]);
   const index=await (read?read(releaseURL,deadline):fetch(releaseURL,{signal:deadline,credentials:'omit',redirect:'error'}));
   if (!index.ok) throw Error('Map asset index unavailable. Restore local resources and retry.');
   return checkRelease(JSON.parse(new TextDecoder().decode(await bounded(index))),releaseURL);
@@ -129,7 +130,7 @@ export class VerifiedAssets {
       // An asset URL is immutable, so a mismatch is a damaged cached copy or a wrong server. Past the cache once, then refuse.
       for (const cache of ['default','reload'] as const) {
         stage='resource_transport';
-        const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]),url=this.#prefix+name;
+        const deadline=anySignal([signal,AbortSignal.timeout(20000)]),url=this.#prefix+name;
         const response=await (this.#read?this.#read(url,deadline):fetch(url,{signal:deadline,credentials:'omit',cache,redirect:'error'}));
         if (!response.ok) throw Error('Map asset unavailable: '+name+'. Restore local resources and retry.');
         stage='bounded_body';

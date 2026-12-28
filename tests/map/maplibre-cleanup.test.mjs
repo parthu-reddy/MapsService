@@ -12,6 +12,18 @@ test('pinned context destroy releases its RTL listener while retaining exactly o
  const style=new Style();Object.assign(style,{_rtlPluginLoaded:listener,tileManagers:{one:{setEventedParent:v=>assert.equal(v,null),onRemove:()=>calls.push('source')}},_layers:{one:{setEventedParent:v=>assert.equal(v,null),onRemove:()=>calls.push('layer')}},dispatcher,_setInitialValues:()=>calls.push('reset'),setEventedParent:v=>assert.equal(v,null)});
  style.destroy();assert.deepEqual(calls,['off','source','layer','reset','GG','GI','GDA',['dispatcher',true]]);assert.deepEqual(style._listeners,{});assert.deepEqual(style._oneTimeListeners,{});
 });
+test('a removed map leaves no tile expiry timer, not even one that a late tile would set',()=>{
+ const left=code=>{
+  const start=code.indexOf('onRemove(e){',code.indexOf('this._maxTileCacheZoomLevels=e?')),remove=code.slice(start,code.indexOf('loaded(){',start)),from=code.indexOf('_setTileReloadTimer(e,t){'),timers=code.slice(from,code.indexOf('_resetTileReloadTimers(){',from));
+  let next=0;const live=new Set();
+  const Manager=Function('eD','setTimeout','clearTimeout','return class {'+remove+timers+'}')(class{},()=>{live.add(++next);return next;},id=>live.delete(id));
+  const manager=new Manager(),tile={getExpiryTimeout:()=>1000};Object.assign(manager,{_timers:{},_inViewTiles:{getAllTiles:()=>[]},clearTiles(){}});
+  // One for a tile that left the view while it loaded, which clearTiles no longer knows, and one that arrives too late.
+  manager._setTileReloadTimer('left the view',tile);assert.equal(live.size,1);manager.onRemove({});const kept=live.size;manager._setTileReloadTimer('late',tile);return [kept,live.size];
+ };
+ assert.deepEqual(left(original),[1,2]);// The defect, in the installed file.
+ assert.deepEqual(left(repairContextCleanup(original,'6.15.0')),[0,0]);
+});
 test('version or package drift refuses the compatibility fix and unrelated modules remain unchanged',()=>{
  for(const [code,version] of [[original,'6.16.0'],[original+'\n','6.15.0'],[repairContextCleanup(original,'6.15.0'),'6.15.0']])assert.throws(()=>repairContextCleanup(code,version),{message:'MAPLIBRE_CONTEXT_CLEANUP_PIN_MISMATCH'});
  assert.equal(maplibreAssets().transform('unrelated','/other/module.mjs'),null);

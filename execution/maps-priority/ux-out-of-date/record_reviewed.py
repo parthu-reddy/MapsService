@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the checks that a criterion reviewer (scripts/testing/review_*.py) passed on runs of the rebuilt page.
+"""Record the checks that a criterion reviewer (scripts/testing/review_*.py) passed on runs of the present page.
 
   python3 execution/maps-priority/ux-out-of-date/record_reviewed.py REVIEW [REVIEW ...] [--write]
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from record_signed_in import SECRET, readable  # noqa: E402
-from rerun import LEDGER, ROOT, STATE, dump, sha  # noqa: E402
+from rerun import FOLDER, LEDGER, PAGE, ROOT, STATE, dump, sha  # noqa: E402
 
 SCOPES = {
     'P12-T025': 'Touch pan, pinch, draw and edit, rotation and resize with a chosen route and an unsaved draft, high-density coordinates and label sizes, in the desktop and both emulated phone profiles.',
@@ -65,7 +65,7 @@ def main():
             recorded.append(check)
             if not args.write:
                 continue
-            proof, folder = json.loads((review/f'{check}.json').read_text()), f"evidence/{check.split('-')[0]}/{check}/rebuilt-page"
+            proof, folder = json.loads((review/f'{check}.json').read_text()), f"evidence/{check.split('-')[0]}/{check}/{FOLDER}"
             artifacts, spans, commands = [], [], []
 
             def keep(source, target):
@@ -102,7 +102,7 @@ def main():
             if problems:
                 raise SystemExit(f'{check}: {problems}')
             row.update(status='passed', verified_receipt=path, blocked_by=None, next_action=None,
-                       decision=f'Passed again on the rebuilt page, {now[:10]}, at {commit[:9]}. {SCOPES[check]} ' + ' '.join(limits))
+                       decision=f'Passed again on {PAGE}, {now[:10]}, at {commit[:9]}. {SCOPES[check]} ' + ' '.join(limits))
             entry = state['scenarios'].get(check) or {}
             state['scenarios'][check] = {'status': 'passed', 'evidence_path': path, 'scope': SCOPES[check], 'run_id': review.name, 'previous_state': {k: v for k, v in entry.items() if k != 'previous_state'}}
             ledger['new_passed'] += 1

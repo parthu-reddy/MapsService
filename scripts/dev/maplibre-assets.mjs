@@ -9,9 +9,16 @@ import {createHash} from 'node:crypto';
 // as well: it would duplicate source/dispatcher/GPU destruction.
 const pinnedHash='41198b23679a7d8892183408bbef2eabdc74745beb90261f6be0f660b7aeb2fd';
 const destroyStart='destroy(){this._frameRequest&&=(this._frameRequest.abort(),null),this._loadStyleRequest';
+// The same release leaves tile expiry timers behind when a map is removed: one for a tile that left the view while it
+// loaded, and one that a late tile sets afterwards. Each keeps the whole old map in memory until it runs out, up to 24 days
+// for a tile that never changes. So a removed source ends its timers and sets no more; MapLibre never adds one back.
+const timerRepairs=[
+  ['onRemove(e){for(let e of this._inViewTiles.getAllTiles())','onRemove(e){this._removed=!0;for(let e in this._timers)clearTimeout(this._timers[e]);this._timers={};for(let e of this._inViewTiles.getAllTiles())'],
+  ['let n=t.getExpiryTimeout();if(n){','let n=t.getExpiryTimeout();if(n&&!this._removed){'],
+];
 export function repairContextCleanup(code,version){
-  if(version!=='6.15.0'||createHash('sha256').update(code).digest('hex')!==pinnedHash||code.split(destroyStart).length!==2)throw Error('MAPLIBRE_CONTEXT_CLEANUP_PIN_MISMATCH');
-  return code.replace(destroyStart,'destroy(){TE().off(SE,this._rtlPluginLoaded);this._frameRequest&&=(this._frameRequest.abort(),null),this._loadStyleRequest');
+  if(version!=='6.15.0'||createHash('sha256').update(code).digest('hex')!==pinnedHash||[destroyStart,...timerRepairs.map(([from])=>from)].some(from=>code.split(from).length!==2))throw Error('MAPLIBRE_CONTEXT_CLEANUP_PIN_MISMATCH');
+  return timerRepairs.reduce((out,[from,to])=>out.replace(from,to),code).replace(destroyStart,'destroy(){TE().off(SE,this._rtlPluginLoaded);this._frameRequest&&=(this._frameRequest.abort(),null),this._loadStyleRequest');
 }
 // Browsers end a Kannada, Gurmukhi or Tamil cluster at the mark that joins two letters, and MapLibre 6.15.0 draws each
 // cluster alone, so ರಸ್ತೆ (road) came out in pieces with the mark showing. The worker, which lays text out, keeps such a pair

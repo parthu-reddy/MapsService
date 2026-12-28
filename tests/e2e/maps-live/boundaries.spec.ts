@@ -68,30 +68,40 @@ async function reverse(page:Page){
 async function centerClick(page:Page){
  const at=await freeCentre(page);await page.mouse.click(at.x,at.y,{button:'right'});
 }
-async function reverseOnMap(page:Page){
+/** Every lookup a page has had answered, from the moment it is watched. */
+const answered=new WeakMap<Page,URL[]>();
+function watch(page:Page){const seen:URL[]=[];answered.set(page,seen);page.on('response',r=>{if(r.status()===200)seen.push(new URL(r.url()));});}
+/** Presses the map's centre and returns the product's own lookup for the pin it dropped. For an account the permitted areas are
+ * asked for at every press; the address and the PIN only when the pin's point is new, for a pin at the same point keeps its
+ * answers. Without an account there are no areas to ask for, so the lookup itself has to follow the press. */
+async function lookupOnPress(page:Page,path:string,account:boolean):Promise<URL>{
+ const at=(url:URL)=>[Number(url.searchParams.get('lon')),Number(url.searchParams.get('lat'))].join();
+ const asked=page.waitForResponse(r=>productPath(r.url())===(account?'/api/v1/areas/at-point':path)&&r.status()===200);await centerClick(page);const pin=at(new URL((await asked).url()));
+ const lookup=()=>answered.get(page)!.filter(url=>productPath(url.href)===path).at(-1);
+ await expect.poll(()=>{const url=lookup();return url&&at(url);},{message:'The last '+path+' is for the pin just dropped',timeout:6000}).toBe(pin);
+ return lookup()!;
+}
+async function reverseOnMap(page:Page,account=true){
  const input=page.getByRole('region',{name:'Address',exact:true});
  // Replay the exact browser-generated URL against the same product through
  // the context's request client. Chromium can discard its inspector body even
  // when capture starts at the response event.
- const click=async()=>{
-  const response=page.waitForResponse(r=>productPath(r.url())==='/api/v1/reverse'&&r.status()===200);
-  return (await Promise.all([response,centerClick(page)]))[0];
- };
- if(await wholePixelCentre(page))await coordinate(page);
+ const click=()=>lookupOnPress(page,'/api/v1/reverse',account);
+ // Back to the point with its card, as reverse() leaves it: an open search would cover a phone's map.
+ if(await wholePixelCentre(page))await dropPinAt(page,point[0],point[1]);
  let clicked=await click();
  // The map's own arithmetic puts the centre within 1e-11 degrees of the edge, on either side, depending on its size. Only a
  // point exactly on the edge is in both areas, so make a phone's window taller until its centre is; a desktop map already is.
- for(let more=0;more<12&&Number(new URL(clicked.url()).searchParams.get('lon'))!==point[0];more++){await tallerWindow(page);await coordinate(page);clicked=await click();}
- const query=new URL(clicked.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBe(point[0]);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
- const reply=await page.context().request.get(clicked.url());
+ for(let more=0;more<12&&Number(clicked.searchParams.get('lon'))!==point[0];more++){await tallerWindow(page);await dropPinAt(page,point[0],point[1]);clicked=await click();}
+ const query=clicked.searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBe(point[0]);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
+ const reply=await page.context().request.get(clicked.href);
  expect(reply.status()).toBe(200);
  const body=await reply.json();expect(body.interpretation.address_verified).toBe(false);expect(body.interpretation.ambiguity).toBe('not_resolved');
  await expect(input.getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
 }
-async function postalOnMap(page:Page){
+async function postalOnMap(page:Page,account=true){
  const controls=page.getByRole('region',{name:'Postal boundaries at this point',exact:true});
- const response=page.waitForResponse(r=>productPath(r.url())==='/api/v1/countries/IN/postal-codes/at-point'&&r.status()===200);await centerClick(page);const reply=await response;
- const query=new URL(reply.url()).searchParams;expect(Number(query.get('lon'))).toBe(point[0]);
+ const query=(await lookupOnPress(page,'/api/v1/countries/IN/postal-codes/at-point',account)).searchParams;expect(Number(query.get('lon'))).toBe(point[0]);
  expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
  // postal() verifies the wire body. Use the click response and rendered choices
  // here, since Chromium may discard a cached response body from its debugger.
@@ -124,7 +134,7 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
  await journal('exact-native-contract');await privateMatches(context,ids);await privateMatches(other,[ids[1]]);await postal(context);
  const native=await context.request.get(origin+'/api/v1/search?q='+encodeURIComponent('lonlat:'+point.join(',')));expect(native.status()).toBe(200);const coordinateBody=await native.json();expect(coordinateBody.kind).toBe('coordinate');expect(coordinateBody.postal.ambiguous).toBe(true);expect(coordinateBody.postal.matches.map((m:{postal_code:string})=>m.postal_code).sort()).toEqual(postalCodes);
  for(const [label,p,expected] of [['owner',page,ids],['granted-viewer',pageB,[ids[1]]]] as const){
-  await p.bringToFront();p.on('response',r=>{const path=productPath(r.url());if(path==='/api/v1/areas/at-point'||path==='/api/v1/reverse')requests.push({operation:path.endsWith('at-point')?'custom-boundary':'reverse',status:r.status()});});
+  await p.bringToFront();watch(p);p.on('response',r=>{const path=productPath(r.url());if(path==='/api/v1/areas/at-point'||path==='/api/v1/reverse')requests.push({operation:path.endsWith('at-point')?'custom-boundary':'reverse',status:r.status()});});
   await journal(label+'-coordinate');await coordinate(p);
   // The found coordinate leads to the card about that point, which holds the permitted areas there.
   await p.getByRole('group',{name:'Search route endpoint',exact:true}).getByRole('button',{name:"What's here",exact:true}).click();
@@ -132,8 +142,8 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
   await journal(label+'-reverse');await reverse(p);await renderedMatches(p,[...expected],ids);
   await journal(label+'-map-click');await reverseOnMap(p);await renderedMatches(p,[...expected],ids);await postalOnMap(p);completed.push(label+'-search-reverse-click');
  }
- await journal('anonymous-boundary');anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});const anon=await anonymous.newPage();await anon.goto(origin+'/');await ready(anon);
- expect((await anonymous.request.get(origin+boundaryPath)).status()).toBe(401);await coordinate(anon);await reverse(anon);await expect(anon.getByRole('region',{name:'Permitted boundary matches',exact:true})).toHaveCount(0);await expect(anon.getByRole('list',{name:'Permitted custom areas',exact:true})).toHaveCount(0);await reverseOnMap(anon);await postalOnMap(anon);completed.push('anonymous-public-only');
+ await journal('anonymous-boundary');anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});const anon=await anonymous.newPage();watch(anon);await anon.goto(origin+'/');await ready(anon);
+ expect((await anonymous.request.get(origin+boundaryPath)).status()).toBe(401);await coordinate(anon);await reverse(anon);await expect(anon.getByRole('region',{name:'Permitted boundary matches',exact:true})).toHaveCount(0);await expect(anon.getByRole('list',{name:'Permitted custom areas',exact:true})).toHaveCount(0);await reverseOnMap(anon,false);await postalOnMap(anon,false);completed.push('anonymous-public-only');
  expect((await other.request.get(origin+'/api/v1/areas/'+ids[0])).status(),'Ungranted area detail must remain hidden').toBe(404);
  await info.attach('boundary-map-pixels',{body:await anon.locator('.map-canvas canvas').screenshot({animations:'disabled'}),contentType:'image/png'});completed.push('P11-T007');
 });

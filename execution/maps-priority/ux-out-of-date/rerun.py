@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the out-of-date passes whose browser steps pass again on the rebuilt page.
+"""Record the out-of-date passes whose browser steps pass again on the present page.
 
   python3 execution/maps-priority/ux-out-of-date/rerun.py SUITE=RUN [SUITE=RUN ...] [--write]
 
@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[3]
 LEDGER, STATE = 'execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json', 'execution/STATE.json'
 FIVE = ('chromium-desktop', 'firefox-desktop', 'webkit-desktop', 'chromium-android-emulated', 'webkit-ios-emulated')
 ONE = ('chromium-desktop',)
+# The page these receipts speak for, and their folder. An older page's receipts (rebuilt-page) stay where they are.
+PAGE, FOLDER = 'the page of 28 December 2026 (MapExperience, with its three fixes)', 'map-experience-page'
 SPECS = {
     'map': ('tests/e2e/mapexperience/workspace.spec.ts', 'scripts/mapexperience/probe.py'),
     'inspector': ('tests/e2e/mapexperience/workspace.spec.ts', 'scripts/mapexperience/probe.py --inspector'),
@@ -91,9 +93,9 @@ CHECKS = {
     'P12-T024': {'compatibility': (GRAPHICS, FIVE)}, 'P12-T028': {'compatibility': (GRAPHICS, FIVE)},
     'XC-T028': {'studio': (('unadmitted extension',), FIVE)},
 }
-LIMITS = ['The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.',
+LIMITS = [f'The page steps ran again on {PAGE}. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.',
           'Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac\'s graphics chip.',
-          'Other sessions used the same Docker on the night of the run, so a suite may have ended with "unrelated resources missing": their containers came and went. No test depends on them.']
+          ]
 
 
 def sha(path):
@@ -197,7 +199,7 @@ def main():
         recorded.append(check)
         if not args.write:
             continue
-        folder, artifacts, matrix = f"evidence/{check.split('-')[0]}/{check}/rebuilt-page", [], {}
+        folder, artifacts, matrix = f"evidence/{check.split('-')[0]}/{check}/{FOLDER}", [], {}
         for suite, (titles, browsers) in needs.items():
             for kind, paths in (('runs', runs[suite]), ('earlier', earlier.get(suite, []))):
                 for run in paths:
@@ -210,7 +212,7 @@ def main():
         again = [r for r in replaced if r['suite'] in needs and r['test'].startswith(tuple(needs[r['suite']][0]))]
         dump(ROOT/result, {'schema_version': 1, 'id': check, 'verdict': 'passed', 'commit': commit, 'passed_tests': matrix, 'selective_retries': again, 'earlier_receipt': row['out_of_date_receipt'], 'limitations': LIMITS})
         spans = [(datetime.fromisoformat(r['stats']['startTime'].replace('Z', '+00:00')), r['stats']['duration']) for s in needs for r in raw[s]]
-        scope = 'Browser steps of the original procedure on the rebuilt page: ' + '; '.join(
+        scope = f'Browser steps of the original procedure on {PAGE}: ' + '; '.join(
             f"{suite} tests ({', '.join(t.strip() for t in titles)}) in {len(browsers)} browser{'s' if len(browsers) > 1 else ''}" for suite, (titles, browsers) in needs.items()) + '.'
         inputs = ['tests/e2e/shell.ts', 'tests/e2e/playwright.config.ts', str(Path(__file__).resolve().relative_to(ROOT)), *[SPECS[s][0] for s in needs]]
         manifest = {'schema_version': 1, 'id': check, 'status': 'passed', 'scope': scope, 'command': [f'python3 {SPECS[s][1]}' for s in needs],
@@ -224,7 +226,7 @@ def main():
         if problems:
             raise SystemExit(f'{check}: {problems}')
         row.update(status='passed', verified_receipt=receipt, blocked_by=None, next_action=None,
-                   decision=f'Passed again on the rebuilt page, {now[:10]}. {scope} ' + ' '.join(LIMITS))
+                   decision=f'Passed again on {PAGE}, {now[:10]}. {scope} ' + ' '.join(LIMITS))
         entry = state['scenarios'].get(check) or {}
         state['scenarios'][check] = {'status': 'passed', 'evidence_path': receipt, 'scope': scope, 'run_id': Path(runs[next(iter(needs))][-1]).name,
                                      'previous_state': {k: v for k, v in entry.items() if k != 'previous_state'}}

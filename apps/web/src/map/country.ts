@@ -1,14 +1,15 @@
 import {publicJSON} from './release';
+import {anySignal} from '../signals';
 export type CountryMap={assetRelease:string;archive:string;omissions:number;bounds:[[number,number],[number,number]]};
 const digest=/^[a-f0-9]{64}$/;
 async function read(url:string,signal:AbortSignal,limit:number){
- const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(10000)]),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+ const response=await fetch(url,{signal:anySignal([signal,AbortSignal.timeout(10000)]),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error('India basemap is unavailable. Retry map.');
  return publicJSON(response,limit);
 }
 export async function countryOption(base:string,signal:AbortSignal):Promise<string|undefined>{
  const url=new URL('map-options.json',base);
- const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(5000)]),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+ const response=await fetch(url,{signal:anySignal([signal,AbortSignal.timeout(5000)]),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
  if(response.status===404)return undefined;
  if(!response.ok)throw Error('Map coverage configuration is unavailable. Retry the connection.');
  const value=await publicJSON(response,2048),expected=new URL('/preview.json',url);

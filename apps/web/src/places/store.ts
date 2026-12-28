@@ -1,6 +1,7 @@
 import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {PlaceFailure,archiveWrite,createWrite,placeInput,replaceWrite,type Place,type PlaceInput,type PlaceKind,type PlaceReceipt,type PlaceWrite} from './api';
 import {LABEL} from '../shell/copy';
+import {anySignal} from '../signals';
 
 /** The signal is always taken before this wait: a clear during it must also stop what was about to be sent. */
 const requests=()=>import('./requests');
@@ -81,7 +82,7 @@ export class PlacesStore{
   if(this.state.status!=='ready')this.set({status:'loading'});
   try{
    const answer=await this.port.privateRead(async signal=>{
-    try{return {places:await (await requests()).listPlaces(AbortSignal.any([signal,mine]))};}
+    try{return {places:await (await requests()).listPlaces(anySignal([signal,mine]))};}
     catch(error){if(signal.aborted)throw error;return {error};}
    });
    if(!current()||reading!==this.reading)return;
@@ -95,7 +96,7 @@ export class PlacesStore{
   // A first read begun here is the only one: load() then has nothing left to do.
   if(this.state.status==='idle')this.set({status:'loading'});
   try{
-   const places=await (await requests()).listPlaces(AbortSignal.any([signal,mine,AbortSignal.timeout(REVALIDATE_MS)]));
+   const places=await (await requests()).listPlaces(anySignal([signal,mine,AbortSignal.timeout(REVALIDATE_MS)]));
    if(current()&&reading===this.reading)this.shown(places);
   }catch(error){if(current()&&reading===this.reading)this.failed(error,'revalidate',started);}
  };

@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope} from '../Session';
 import {boundedResponse} from './response';
+import {anySignal} from '../signals';
 type Job={id:string;state:'queued'|'complete'};
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export function ResourceExport({id,revision}:{id:string;revision:number}){
@@ -27,7 +28,7 @@ export function ResourceExport({id,revision}:{id:string;revision:number}){
   if(busy)return;const selected=job;epoch.current++;pending.current?.abort();const token=epoch.current,abort=new AbortController(),started=performance.now(),runID=crypto.randomUUID();pending.current=abort;setBusy(true);
   if(blob.current)URL.revokeObjectURL(blob.current);blob.current='';setText('');
   try{await controller.privateRead(async signal=>{
-   const combined=AbortSignal.any([signal,abort.signal]);
+   const combined=anySignal([signal,abort.signal]);
    if(kind==='create'){const value=parse(await request('resources/'+id+'/export-jobs',combined,'POST'));if(token===epoch.current&&!combined.aborted){setJob(value);setMessage('Export queued. Choose Generate export to execute with current access.');}return;}
    if(!selected)throw Error('Create an export first');
    if(kind==='execute'){

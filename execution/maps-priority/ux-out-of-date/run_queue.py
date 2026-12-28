@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Run "The runs still to do" (HANDOVER.md) one at a time through the browser lock.
+"""Run the suites behind the out-of-date checks one at a time through the browser lock.
 
-  python3 execution/maps-priority/ux-out-of-date/run_queue.py RUN [RUN ...]
+  python3 execution/maps-priority/ux-out-of-date/run_queue.py [--keep-going] RUN [RUN ...]
 
-It starts a run only with 35% memory free and a load under 10, ends its own run under 15%, and stops at the first failure.
+A run named after a suite of rerun.py (map, search, …) runs exactly the tests its checks name, in every browser they need. The
+synthetic map archive is the newest current one of this worktree.
+It starts a run only with 35% memory free and a load under 10, ends its own run under 15%, and stops at the first failure
+unless told to keep going; it always stops when memory runs short.
 The log, .tools/ux-queue/queue.txt, survives a restart. It names each run's evidence and how long the Mac slept meanwhile:
 a failure in a run that slept says nothing about the page.
 """
@@ -16,28 +19,47 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rerun import CHECKS, ROOT, SPECS  # noqa: E402
+
 MAIN = Path(subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=ROOT, text=True).strip()).parent
 LOG = ROOT/'.tools/ux-queue'
-ARCHIVE = ['--archive-report', 'evidence/P06/archive-runs/20261223T185245.086361Z/build-a/report.json']
 PROBE = ['python3', 'scripts/implementation/probe_metadata_browser.py']
 FLOWS = [*PROBE, '--workflows', '--project']
 MEASURED = ['--grep', 'cold warm viewports|long session|private saved path|repeated saved route']
 RUNS = {
-    '1': [*FLOWS, 'chromium-desktop', *ARCHIVE], '1b': [*FLOWS, 'chromium-desktop', *MEASURED, *ARCHIVE],
-    '2': [*FLOWS, 'chromium-desktop', '--base', '/maps-service/', *MEASURED, *ARCHIVE],
-    '3a': [*FLOWS, 'firefox-desktop', *ARCHIVE], '3b': [*FLOWS, 'webkit-desktop', *ARCHIVE],
-    '3c': [*FLOWS, 'chromium-android-emulated', *ARCHIVE], '3d': [*FLOWS, 'webkit-ios-emulated', *ARCHIVE],
-    '4': [*PROBE, '--compatibility', *ARCHIVE],
-    '4b': [*PROBE, '--compatibility', '--grep', 'high DPR viewport|dropped and stalled', *ARCHIVE],
+    '1': [*FLOWS, 'chromium-desktop'], '1b': [*FLOWS, 'chromium-desktop', *MEASURED],
+    '2': [*FLOWS, 'chromium-desktop', '--base', '/maps-service/', *MEASURED],
+    '3a': [*FLOWS, 'firefox-desktop'], '3b': [*FLOWS, 'webkit-desktop'],
+    '3c': [*FLOWS, 'chromium-android-emulated'], '3d': [*FLOWS, 'webkit-ios-emulated'],
+    '4': [*PROBE, '--compatibility'],
+    '4b': [*PROBE, '--compatibility', '--grep', 'high DPR viewport|dropped and stalled'],
     '5': ['python3', 'scripts/searchui/probe.py', '--grep', 'same-name state|PIN and coordinate|reverse and category'],
-    '6': ['python3', 'scripts/mapassets/probe.py', *ARCHIVE],
-    '7': [*PROBE, '--project', 'chromium-desktop', '--grep', 'arbitrary metadata round trips', *ARCHIVE],
+    '6': ['python3', 'scripts/mapassets/probe.py'],
+    '7': [*PROBE, '--project', 'chromium-desktop', '--grep', 'arbitrary metadata round trips'],
     '8': ['python3', 'scripts/arearevisions/probe.py'], '9': ['python3', 'scripts/implementation/probe_ingestion.py'],
     '10': ['python3', 'scripts/mapexperience/probe.py', '--base', '/', '--grep', 'superseded resource'],
     '11': ['python3', 'scripts/postalexplorer/probe.py', '--base', '/', '--grep', 'canonical selection survives'],
-    '12': ['python3', 'scripts/areasaved/probe.py', '--base', '/', '--grep', 'save reload and canonical', *ARCHIVE],
+    '12': ['python3', 'scripts/areasaved/probe.py', '--base', '/', '--grep', 'save reload and canonical'],
 }
+
+BRIDGE = ['--native-bridge', 'evidence/P10/native-road-runs/20261023T082453.521482Z/results']
+# The extension test needs its own page, so the area editor runs twice.
+APART = {'studio': ('unadmitted extension', 'extension')}
+
+
+def suite(name, checks=CHECKS):
+    """The command for one suite of rerun.py, with only the tests that its checks name."""
+    script, *options = SPECS['studio' if name == 'extension' else name][1].split()
+    titles = sorted({title for needs in checks.values() for of, (titles, _) in needs.items() for title in titles
+                     if (APART[of][1] if of in APART and title.startswith(APART[of][0]) else of) == name})
+    extra = {'roads': BRIDGE, 'extension': ['--unadmitted-extension']}.get(name, [])
+    base = ['--base', '/'] if name in ('map', 'postal', 'saved') else []
+    chosen = [] if name == 'publication' else ['--grep', '|'.join(re.escape(title) for title in titles)]  # its runner takes no selection
+    return ['python3', script, *options, *extra, *base, *chosen]
+
+
+RUNS |= {name: suite(name) for name in (*SPECS, 'extension')}
 
 
 def free():
@@ -52,6 +74,8 @@ def say(text):
 
 
 def main(names):
+    keep_going = '--keep-going' in names
+    names, failed = [n for n in names if n != '--keep-going'], []
     LOG.mkdir(parents=True, exist_ok=True)
     unknown = [n for n in names if n not in RUNS]
     if unknown or not names:
@@ -81,9 +105,12 @@ def main(names):
         found, took = re.findall(r'evidence/P\d+/[\w-]+/[\w.]+Z', path.read_text()), time.time() - wall
         say(f'{name} exit {run.returncode} after {took:.0f} s, lowest free {low}%, asleep {max(0, took-(time.monotonic()-awake)):.0f} s, {found[-1:]}')
         if run.returncode:
-            say('queue stopped')
-            return 1
-    return 0
+            failed.append(name)
+            if not keep_going:
+                say('queue stopped')
+                return 1
+    say(f'queue finished, failed: {failed}')
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

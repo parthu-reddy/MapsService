@@ -6455,3 +6455,46 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 27 December 2026: the closed search bar opened when it got the focus, also from Tab, and the open bar drops the buttons that stood beside it. Someone with only a keyboard could never tab on to Directions or Account.
 - Prevention: open on a press, a typed letter, Enter or the down arrow; let Tab pass (`passing()` in `apps/web/src/search/BarFrame.tsx`). Walk the Tab order of each new surface once, forwards and back.
 - Verified: `savedareas/acceptance` "keyboard-only import" failed at the missing Account button before the change; `mapexperience/shell` "every level opens" now walks the order on desktop and iPhone profiles.
+
+## CP-170: A combined cancel signal is lost in WebKit
+
+- Observed 28 December 2026: in the search suite a cancelled or timed-out question sometimes went on for ever in WebKit. A signal made with `AbortSignal.any` can be collected as garbage while a request still uses it; then neither
+  the cancel nor the time limit arrives. Measured: 6 of 100 lost. The first explanation, a race in the test tool, was wrong.
+- Prevention: `anySignal` in `apps/web/src/signals.ts` is the one way to combine signals. A failure in one browser alone is a finding about that browser until the opposite is measured.
+- Verified: 0 of 450 lost with it; `tests/map/signals.test.mjs` refuses `AbortSignal.any` anywhere in the page and was seen to fail first.
+
+## CP-171: A message on a phone lies over the control it speaks of
+
+- Observed 28 December 2026: the location message covered the search bar and its buttons on phones, so taps on them went to the message.
+- Prevention: for each floating message, press every control near it at phone size. A picture shows the overlap only if someone looks for it.
+- Verified: the location and search journeys on both phone profiles pass with the rules in `apps/web/src/shell/shell.css`.
+
+## CP-172: A removed map stays in memory through its tile timers
+
+- Observed 28 December 2026: MapLibre leaves timers for tiles that expire. Each holds its map, so every removed map stayed until its last tile ran out.
+- Prevention: `timerRepairs` in `scripts/dev/maplibre-assets.mjs` clears them at removal. After an upgrade of MapLibre, look at each repair again.
+- Verified: `tests/map/maplibre-cleanup.test.mjs`.
+
+## CP-173: Failed journeys leave sign-ins open until the account is refused
+
+- Observed 28 December 2026: `P10-T025` got 409 `SESSION_LIMIT`. Each failed run had left its sessions open; waiting would not have helped. Its setup also failed on roles and grants that an earlier run had made.
+- Prevention: a journey signs out every context in `finally`, and its setup says what must exist instead of adding it. A helper that signs in waits for the page after the reload, not for a control of the page before it.
+- Verified: the journey passed twice in a row on one account (`20261228T075004.398569Z`, `20261228T075038.684669Z`).
+
+## CP-174: The exit code of a wrapper is taken for the result
+
+- Observed 28 December 2026: a run was reported as passed because its command ended with `cat`, which succeeded. The run had failed.
+- Prevention: end a script with the status of the run, and read the run's own report before saying that it passed.
+
+## CP-175: Tests of the page before still look for what the new one keeps closed
+
+- Observed 28 December 2026: the panel shows one level at a time, so opening Directions or Layers closes the place card and the search list, and an open list covers a phone's map. Tests read a source date or a place's
+  name after leaving the level that shows it. Correct pages failed in the search, boundary, workspace and release suites.
+- Prevention: read a fact on the level that shows it, before opening the next. When a design changes which parts are open together, search every suite for tests that read two of them.
+- The same day an outage test expected the message "down" where the server had truly answered "busy" about a question just cancelled. The test now presses "Try again", as a person would.
+
+## CP-176: The Mac runs out of memory and every time limit becomes a failure
+
+- Observed 28 December 2026, 14:36 to 16:19: an iPhone-profile suite ran into its 15 minutes and the load passed 300. macOS reported critical memory pressure (`sysctl kern.memorystatus_vm_pressure_level` = 4) and kept
+  restarting its own services, while "memory free" still said 38%. Quitting an unused editor (4 GB) brought the level to 1 and the load from 280 to 40 in two minutes.
+- Prevention: when a run slows down, read the pressure level, not only the free share. Ask the user to close what is theirs, and run the suite again; do not lengthen its limits.

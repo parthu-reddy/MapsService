@@ -22,9 +22,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rerun import FIVE, LEDGER, ONE, ROOT, STATE, dump, sha  # noqa: E402
+from rerun import FIVE, FOLDER, LEDGER, ONE, PAGE, ROOT, STATE, dump, sha  # noqa: E402
 
-SINCE = '20261223T220000'  # the first run on the rebuilt page
+SINCE = '20261228T000000'  # the first run of this rerun, on the page as shipped
 KINDS = {'session': 'evidence/integration/java-identity/browser', 'pool': 'evidence/P13/pool-browser', 'composition': 'evidence/P13/release-composition-runs'}
 HERE = {'workflow': 'evidence/P12/workflow-browser', 'compatibility': 'evidence/P12/compatibility-browser'}
 OVERLAY, FILTERS = ('session', 'original P06-T027'), ('session', 'original P06-T018')
@@ -62,7 +62,7 @@ CHECKS = {
 ATTACHED = {'P06-T020': 'p06-t020-filter-cache-report'}
 # Steps that ran in the native half of the composition run: its log must say so, and joins the receipt.
 NATIVE = {'P15-T018': 'PASS: TestNativeReleaseComposition', 'P15-T019': 'actual current archive corruption refused, separate prior native set restored with unchanged acknowledged user tables/grants'}
-# Half of the procedure is proven by a check that already passed on the rebuilt page here: its receipt becomes part of this one.
+# Half of the procedure is proven by a check that already passed on the present page here: its receipt becomes part of this one.
 REUSED = {'P06-T026': 'P06-T019'}
 SECRET = re.compile(r'eyJ[\w-]{10,}\.|PRIVATE KEY|"(?:password|otp|csrf_token|access_token|refresh_token)"\s*:\s*"[^"]', re.I)
 LIMITS = ['Owned synthetic fixtures on one Mac, not real India data and not the live site. Emulated phones, not physical devices.']
@@ -92,7 +92,7 @@ def specs(suite):
 
 
 def history(source):
-    """Every run on the rebuilt page, oldest first."""
+    """Every run on the present page, oldest first."""
     found = []
     for root, kind, folder in [*((source, *k) for k in KINDS.items()), *((ROOT, *k) for k in HERE.items())]:
         for run in (root/folder).iterdir():
@@ -184,7 +184,7 @@ def as_run(source, name, digest):
 
 
 def receipt(check, needs, browsers, chosen, earlier, previous, commit, reused=None):
-    folder, artifacts, inputs, changed, commands, spans, seen = f"evidence/{check.split('-')[0]}/{check}/rebuilt-page", [], {}, {}, [], [], []
+    folder, artifacts, inputs, changed, commands, spans, seen = f"evidence/{check.split('-')[0]}/{check}/{FOLDER}", [], {}, {}, [], [], []
     for run in chosen.values():
         if run['run'] in seen:
             continue
@@ -213,12 +213,12 @@ def receipt(check, needs, browsers, chosen, earlier, previous, commit, reused=No
     if not inputs:
         raise SystemExit(f'{check}: its reports name no test file among their inputs')
     page = sorted({n.removeprefix('apps/web/src/') for names in changed.values() for n in names if n.startswith('apps/web/src/')})
-    limits = [*([f"Some runs used the rebuilt page before the two branches were merged; it differs from this one in {', '.join(page)}."] if page else []), *LIMITS, *(text for kind, text in STAND_INS.items() if any(n[0] == kind for n in needs))]
+    limits = [*([f"Some runs used an earlier page; it differs from this one in {', '.join(page)}."] if page else []), *LIMITS, *(text for kind, text in STAND_INS.items() if any(n[0] == kind for n in needs))]
     passed = [{'test': n[1], **({'served_at': n[2]} if len(n) > 2 else {}), 'browser': b, 'run': r['run'].name} for (n, b), r in chosen.items()]
     result = f'{folder}/browser-steps.json'
     dump(ROOT/result, {'schema_version': 1, 'id': check, 'verdict': 'passed', 'recorded_at_commit': commit, 'passed_tests': passed, 'earlier_failures': earlier,
                        'inputs_that_differ_on_this_branch': changed, 'earlier_receipt': previous, 'limitations': limits})
-    scope = 'Original procedure on the rebuilt page: ' + '; '.join(dict.fromkeys(f'"{n[1]}"' + (f' at {n[2]}' if len(n) > 2 else '') for n in needs)) + f" in {len(browsers)} browser{'s' if len(browsers) > 1 else ''}, run on claude/signed-in-checks-e662c9{', the workflow and compatibility suites on this branch' if any(n[0] in HERE for n in needs) else ''}."
+    scope = f'Original procedure on {PAGE}: ' + '; '.join(dict.fromkeys(f'"{n[1]}"' + (f' at {n[2]}' if len(n) > 2 else '') for n in needs)) + f" in {len(browsers)} browser{'s' if len(browsers) > 1 else ''}."
     if reused:
         artifacts.append({'path': reused, 'sha256': sha(ROOT/reused)})
         scope += f' The rest is proven by {REUSED[check]}, passed on this branch ({reused}).'
@@ -250,8 +250,8 @@ def main():
             continue
         missing, chosen, earlier = judge(needs, browsers, runs, ATTACHED.get(check), NATIVE.get(check))
         other = rows.get(REUSED.get(check))
-        if other and not (other['status'] == 'passed' and '/rebuilt-page/' in (other['verified_receipt'] or '')):
-            missing.append(f"{REUSED[check]} has not passed on the rebuilt page")
+        if other and not (other['status'] == 'passed' and f'/{FOLDER}/' in (other['verified_receipt'] or '')):
+            missing.append(f"{REUSED[check]} has not passed on {PAGE}")
         if missing:
             refused[check] = missing
             continue
@@ -259,7 +259,7 @@ def main():
         if not args.write:
             continue
         path, scope, limits, last = receipt(check, needs, browsers, chosen, earlier, row['out_of_date_receipt'], commit, other and other['verified_receipt'])
-        row.update(status='passed', verified_receipt=path, blocked_by=None, next_action=None, decision=f'Passed again on the rebuilt page, {now[:10]}. {scope} ' + ' '.join(limits))
+        row.update(status='passed', verified_receipt=path, blocked_by=None, next_action=None, decision=f'Passed again on {PAGE}, {now[:10]}. {scope} ' + ' '.join(limits))
         entry = state['scenarios'].get(check) or {}
         state['scenarios'][check] = {'status': 'passed', 'evidence_path': path, 'scope': scope, 'run_id': last, 'previous_state': {k: v for k, v in entry.items() if k != 'previous_state'}}
         ledger['new_passed'] += 1

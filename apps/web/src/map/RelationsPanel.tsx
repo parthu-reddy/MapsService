@@ -3,6 +3,7 @@ import {usePrivateScope,useSession} from '../Session';
 import {areaRequest,savedPage,savedSnapshot,type SavedArea} from '../areas/saved';
 import {boundedResponse} from '../areas/response';
 import {checkAnalysis,type Analysis,type Pair} from './relations';
+import {anySignal} from '../signals';
 class AnalysisFailure extends Error{}
 export function RelationsPanel(){
  const {session}=useSession(),[areas,setAreas]=useState<SavedArea[]>([]),[target,setTarget]=useState(''),[candidates,setCandidates]=useState<string[]>([]),[page,setPage]=useState<Analysis|null>(null),[rows,setRows]=useState<Pair[]>([]),[message,setMessage]=useState('Sign in and refresh areas to compare saved shapes.'),[busy,setBusy]=useState(false);
@@ -23,7 +24,7 @@ export function RelationsPanel(){
   invalidate();running.current=true;setBusy(true);const token=generation.current,work=new AbortController(),started=performance.now(),runID=crypto.randomUUID();abort.current=work;
   try{
    await controller.privateRead(async signal=>{
-    const combined=AbortSignal.any([signal,work.signal]);
+    const combined=anySignal([signal,work.signal]);
     if(kind==='refresh'){
      const list=savedPage(await areaRequest('',combined)),options:SavedArea[]=[];
      for(const item of list.items){const area=await savedSnapshot(await areaRequest('/'+item.id,combined));if(area.lifecycle==='active'&&area.revision===item.revision)options.push(area);}

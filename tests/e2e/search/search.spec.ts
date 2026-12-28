@@ -30,6 +30,8 @@ const results=(p:Page)=>p.getByRole('list',{name:'Search results'});
 async function open(p:Page){await p.goto(url);await expect(p.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});}
 async function search(p:Page,q:string){await searchFor(p,q);await expect(status(p)).not.toHaveText('Searching…');}
 async function choose(p:Page,id:string){await p.getByRole('button',{name:'Select '+id,exact:true}).click();await expect(p.getByLabel('Selected search detail')).toContainText(id);}
+/** The message on the map and the search are both in the window, one beside or below the other. */
+const clear=(p:Page)=>expect.poll(()=>p.evaluate(()=>{const [a,b]=['.map-toast','.search-bar'].map(name=>document.querySelector(name)!.getBoundingClientRect());return a.height>0&&a.top>=0&&a.bottom<=innerHeight&&(a.top>=b.bottom||b.top>=a.bottom||a.left>=b.right||b.left>=a.right);})).toBe(true);
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 /** A place found by a search offers the way to it; swapping the stops starts the route there instead. */
 async function startFrom(p:Page){await button(p,LABEL.directionsToHere).click();await button(p,LABEL.swapStartAndDestination).click();}
@@ -88,8 +90,10 @@ test('each location failure leaves nearby search reverse lookup and search to th
  for(const [i,[code,message]] of ([[1,COPY.location.denied],[3,COPY.location.timedOut],[2,COPY.location.unavailable]] as const).entries()){
   await page.evaluate(code=>{(window as any).sensorFailure=code;},code);
   await expect(button(page,'Locate me')).toBeEnabled();await button(page,'Locate me').press('Enter');await expect.poll(()=>page.evaluate(()=>(window as any).sensorCalls())).toBe(i+1);await expect(page.getByRole('status',{name:'Location status'})).toHaveText(message,{timeout:15000});await expect(page.locator('.location-dot')).toHaveCount(0);expect(await page.evaluate(()=>(window as any).sensorCalls())).toBe(i+1);
+  // The message stays readable and covers nothing of the search, while typing and once it is answered.
+  await openLevel(page,'search');await input(page).fill('Mer');await clear(page);
   await searchFor(page,'lonlat:77.6,12.98');await expect(page.getByLabel('Map view')).toContainText('77.600000, 12.980000');
-  await search(page,'Meridian Test Cafe');await expect(button(page,'Select osm:node:101')).toBeVisible();
+  await search(page,'Meridian Test Cafe');await expect(button(page,'Select osm:node:101')).toBeVisible();await clear(page);
   await button(page,'Select osm:node:101').press('Enter');await expect(page.getByLabel('Selected search detail')).toContainText('osm:node:101');
   await dropPinAt(page,'77.6','12.98');await expect(page.getByRole('region',{name:'Address',exact:true}).getByRole('button',{name:/^Select /})).toHaveCount(1);
   await search(page,'Twin Stop');await button(page,'Select osm:node:9102').press('Enter');await expect(page.getByLabel('Selected search detail')).toContainText('osm:node:9102');

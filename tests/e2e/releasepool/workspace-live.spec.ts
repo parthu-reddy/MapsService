@@ -1,6 +1,6 @@
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {expect} from '@playwright/test';
+import {expect,type Page} from '@playwright/test';
 import {test,state,open,color,find,placeStop,route,pins,provenance,searchStatus,directionsStatus} from './workspace-fixture';
 import {chooseStyle,openLevel,openPIN,rebuildMap,searchFor,title,typeStop} from '../shell';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
@@ -95,6 +95,16 @@ test('live MVT search and native directions share the workspace pin through recr
  expect(pins(audit)).toHaveLength(1);
 });
 
+/** Directions say that the service is down. The one routing worker may still be on the question the page gave up a moment ago;
+ * then the answer is that it is busy, and a second try, as the page offers, tells the outage. */
+async function stopped(page:Page){
+ await expect(async()=>{
+  const status=directionsStatus(page);await expect(status).toHaveText(new RegExp(`^(${COPY.route.mapsDown}|${COPY.route.busy})$`.replaceAll('.','\\.')),{timeout:12000});
+  if(await status.textContent()===COPY.route.busy)await page.getByRole('button',{name:LABEL.tryAgain,exact:true}).click();
+  await expect(status).toHaveText(COPY.route.mapsDown,{timeout:3000});
+ }).toPass({timeout:30000});
+}
+
 // Fault injection is owned test infrastructure. All feature actions below use
 // rendered controls and actual public HTTP/native dependencies.
 if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops preserve rendered map and PIN with probed recovery',async({page,request,audit},info)=>{
@@ -130,7 +140,7 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
    if(stateName==='graph')await expect(page.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
    else await expect(searchStatus(page)).toHaveText(COPY.search.localUnavailable,{timeout:12000});
    if(stateName==='search')await route(page,[[1,['77.65','12.95']],[2,['77.655','12.95']]]);
-   else{for(const [stop,lon] of [[1,'77.65'],[2,'77.655']] as const)await typeStop(page,stop,lon,'12.95');await expect(directionsStatus(page)).toHaveText(COPY.route.mapsDown,{timeout:20000});await expect(page.getByLabel('Selected route summary')).toHaveCount(0);}
+   else{for(const [stop,lon] of [[1,'77.65'],[2,'77.655']] as const)await typeStop(page,stop,lon,'12.95');await stopped(page);await expect(page.getByLabel('Selected route summary')).toHaveCount(0);}
    if(stateName!=='search'){
     const capabilities=dataCaps;
     const attempt=await request.post(origin+pin.services.graph+'directions',{data:{profile:'car',locations:[{lon:77.65,lat:12.95},{lon:77.655,lat:12.95}],exclude_ferries:false,graph_release:capabilities.graph_release,coverage_snapshot:capabilities.coverage_snapshot,profile_gate:capabilities.profile_gate}});
@@ -181,9 +191,9 @@ test('search release skew preserves selected source across actual publication an
  await open(page);await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
  const results=page.getByRole('region',{name:LABEL.locationSearch,exact:true}).locator('.search-provenance');
  await searchFor(page,'Earlier Synthetic Cafe');await expect(searchStatus(page)).toHaveText(COPY.search.pick);
+ await expect(results).toContainText('Search source date: '+review.review.s1_source_time);
  await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();
  await expect(page.getByLabel('Basemap source date')).toHaveText('Basemap source date '+review.review.map_source_time);
- await expect(results).toContainText('Search source date: '+review.review.s1_source_time);
  const sourceTimes={tiles:review.review.map_source_time,search:review.review.s1_source_time};
  const first=audit.find(r=>r.url.includes('/search/search?')&&r.status===200)!;const s1=JSON.parse(first.body).release;
  expect(s1.source_sha256).toBe(review.review.s1_source_sha256);expect(first.headers['x-maps-release']).toBe(hashes[0]);
@@ -221,7 +231,7 @@ test('search release skew preserves selected source across actual publication an
  expect(changed.status()).toBe(200);
  const switched=await changed.json();expect(switched).toMatchObject({release:hashes[1],revision:allowedBody.revision+1,event:expect.stringMatching(/^[0-9a-f]{64}$/)});
  release();await selection;
- await expect(page.getByLabel('Selected search detail')).toContainText('Earlier Synthetic Cafe');
+ await expect(title(page)).toHaveText('Earlier Synthetic Cafe');
  await expect(provenance(page)).toContainText(s1.index_release);
  await page.getByLabel(LABEL.selectedSearchDetail,{exact:true}).getByText(LABEL.aboutThisData,{exact:true}).click();await page.getByRole('button',{name:LABEL.loadSourceDetail,exact:true}).click();await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
  await expect(page.getByLabel('Canonical feature detail')).toContainText('Earlier Synthetic Cafe');
@@ -237,7 +247,7 @@ test('search release skew preserves selected source across actual publication an
  await page.goto(stale('osm:node:9102'));await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('This place is no longer on the map. Search again.');await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);
  expect(audit.some(r=>r.url.includes('/sets/'+hashes[1]+'/search/features/osm:node:9102')&&r.status===404)).toBe(true);
  // An explicit fresh search on S2 may choose the actual changed feature.
- await find(page,'Synthetic Cafe','osm:node:2');await expect(page.getByLabel('Selected search detail')).toContainText('Synthetic Cafe');await expect(provenance(page)).toContainText(s2.index_release);
+ await find(page,'Synthetic Cafe','osm:node:2');await expect(title(page)).toHaveText('Synthetic Cafe');await expect(provenance(page)).toContainText(s2.index_release);
  expect(await stopPoint(2)).toMatchObject({lon:77.5965,lat:12.9745});
  for(const row of audit.filter(r=>r.url.includes('/v1/sets/'))){expect(row.headers['x-maps-release']).toBe(row.url.includes(hashes[0])?hashes[0]:hashes[1]);expect(row.headers['x-maps-contract']).toBe('1');}
  await writeFile(info.outputPath('search-skew-assertions.json'),JSON.stringify({review,s1,s2,source_times:sourceTimes,allowed:allowedBody,refused:overBody,switched,last_good:{release:active.release,tile_sha256:lastGood.tile_sha256,search_ids:lastGood.search.features.map((row:{id:string})=>row.id),poi_ids:lastGood.poi.features.map((row:{id:string})=>row.id)},retained_endpoint:[77.597,12.975],explicit_fresh_endpoint:[77.5965,12.9745],deleted_refused:true,source_substitution:false},null,2));

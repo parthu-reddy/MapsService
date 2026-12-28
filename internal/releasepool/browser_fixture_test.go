@@ -194,7 +194,7 @@ func TestBrowserReleaseFixture(t *testing.T) {
 			http.ServeFile(w, req, filepath.Join(lib, name))
 			return
 		}
-		if name == "index.html" || name == "client.js" || name == "demo.js" || name == "apps/web/src/map/release.js" || name == "apps/web/src/online.js" || (os.Getenv("MAPS_POOL_WORKSPACE") == "1" && strings.HasPrefix(name, "assets/")) {
+		if name == "index.html" || name == "client.js" || name == "demo.js" || name == "apps/web/src/map/release.js" || name == "apps/web/src/online.js" || name == "apps/web/src/signals.js" || (os.Getenv("MAPS_POOL_WORKSPACE") == "1" && strings.HasPrefix(name, "assets/")) {
 			if name == "index.html" {
 				http.SetCookie(w, &http.Cookie{Name: "release_canary", Value: "owned", Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
 			}

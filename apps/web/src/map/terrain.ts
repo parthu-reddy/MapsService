@@ -1,5 +1,6 @@
 import type {RasterDEMSourceSpecification} from 'maplibre-gl';
 import {publicJSON} from './release';
+import {anySignal} from '../signals';
 
 export type TerrainMetadata={dem_release:string;source:string;source_date:string;vertical_datum:string;attribution:string;height_model:'surface'|'bare_earth'|'synthetic';resolution_m:number;native_maxzoom:number;synthetic:boolean};
 export type TerrainCapabilities={version:1;release:string;bounds:[number,number,number,number];minzoom:number;maxzoom:number;tile_size:256;encoding:'mapbox';encoding_step_m:0.1;source_accuracy:'unverified';dem:string;hillshade:string;metadata:TerrainMetadata};
@@ -32,7 +33,7 @@ export async function loadTerrain(rawURL:string,origin:string,signal:AbortSignal
  const started=performance.now();let stage='configuration',requestID:string|null=null;
  try{
   terrainPrefix(rawURL,origin);
-  const deadline=AbortSignal.any([signal,AbortSignal.timeout(3000)]);
+  const deadline=anySignal([signal,AbortSignal.timeout(3000)]);
   stage='capability_transport';
   const response=await fetch(new URL(rawURL,origin),{credentials:'omit',cache:'no-store',redirect:'error',signal:deadline});
   requestID=response.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null;
