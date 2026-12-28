@@ -3,7 +3,6 @@
 from pathlib import Path
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 import subprocess
@@ -11,13 +10,10 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0, str(ROOT / 'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
-
-
-def sha(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def main():

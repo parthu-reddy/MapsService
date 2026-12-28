@@ -38,6 +38,8 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256
 if __name__ == '__main__':
     os.environ.setdefault('MAPS_LIVE_COMPOSE_PROJECT', 'maps-review-live')
 for folder in ('scripts/dev', 'scripts/deploy', 'scripts/publicmaps', 'scripts/basemap', 'scripts/e2e'):
@@ -135,10 +137,6 @@ def docker(*args, check=True, timeout=120):
     if check and result.returncode:
         raise SystemExit(f'docker {args[0]} {args[1] if len(args) > 1 else ""} failed: {result.stderr.strip()[-300:]}')
     return result.stdout.strip() if result.returncode == 0 else ''
-
-
-def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def require_review_project():

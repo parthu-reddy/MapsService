@@ -3,7 +3,6 @@
 from pathlib import Path
 import argparse
 import datetime
-import hashlib
 import json
 import os
 import shutil
@@ -14,14 +13,12 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0, str(ROOT / 'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0, str(ROOT / 'scripts/testing'))
 from browser_inventory import verify
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():

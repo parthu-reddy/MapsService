@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Run the isolated foundation UI inventory using the existing pinned E2E stack."""
 from pathlib import Path
-import argparse,datetime,hashlib,json,os,signal,socket,subprocess,sys,time,urllib.request
+import argparse,datetime,json,os,signal,socket,subprocess,sys,time,urllib.request
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project',action='append',choices=PROJECTS)

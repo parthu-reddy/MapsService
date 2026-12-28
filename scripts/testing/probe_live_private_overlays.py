@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Local-only HTTP assertions for P06-T027/T028; not rendered procedure closure."""
 from pathlib import Path
-import datetime as dt,hashlib,json,os,secrets,subprocess,sys,time,uuid
+import datetime as dt,json,os,secrets,subprocess,sys,time,uuid
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from local_identity_client import LocalIdentityClient,ORIGIN
 
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
     started=time.monotonic();stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     folder=ROOT/'evidence/P06/live-overlay-http'/stamp;folder.mkdir(parents=True)

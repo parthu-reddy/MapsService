@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 import re
@@ -15,6 +14,8 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import now, sha256 as sha
 PROJECTS = ['chromium-desktop', 'firefox-desktop', 'webkit-desktop',
             'chromium-android-emulated', 'webkit-ios-emulated']
 BROWSER_RUNNERS = {
@@ -24,14 +25,6 @@ BROWSER_RUNNERS = {
     'assets': 'scripts/mapassets/probe.py',
     'editor': 'scripts/e2e/run.py',
 }
-
-
-def now():
-    return dt.datetime.now(dt.timezone.utc).isoformat()
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def parse_args(argv=None):

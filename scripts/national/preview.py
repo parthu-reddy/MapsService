@@ -17,13 +17,10 @@ import urllib.request
 import urllib.error
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0, str(ROOT / "scripts/dev"))
 from owned_process import run, install_cancellation
-
-
-def sha(path):
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def main():

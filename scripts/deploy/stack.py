@@ -20,7 +20,6 @@ import argparse
 import base64
 import concurrent.futures
 import contextlib
-import datetime
 import hashlib
 import gzip
 import http.client
@@ -47,6 +46,8 @@ import operate  # noqa: E402
 import local_identity_stack as lis  # noqa: E402
 
 ROOT = remote.ROOT
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import stamp
 CONFIG = ROOT/'config/deploy/oracle-staging.json'
 RUNTIME = ROOT/'.tools/deploy/oracle-staging'
 
@@ -65,10 +66,6 @@ def git(repo, *args):
 
 def sha256_text(text):
     return hashlib.sha256(text.encode()).hexdigest()
-
-
-def stamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 
 
 class Timings:

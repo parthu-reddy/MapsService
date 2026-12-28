@@ -7,7 +7,6 @@ Java integration, remote load, provisioning or scenario promotion is performed.
 from pathlib import Path
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 import secrets
@@ -16,6 +15,8 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as digest
 sys.path.insert(0, str(ROOT / 'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0, str(ROOT / 'scripts/testing'))
@@ -38,10 +39,6 @@ SUITES = {
     'ci': ([sys.executable, 'scripts/dev/ci.py'], 900),
     'contracts': (['make', 'contracts-test', 'contracts-check', 'doctor'], 180),
 }
-
-
-def digest(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def delivery_preflight(root, plan_name, engineering_reason=None):

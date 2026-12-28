@@ -16,6 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import remote  # noqa: E402
+sys.path.insert(0, str(remote.ROOT/'scripts/lib'))
+import files  # noqa: E402
 
 # One line per fact, "key=value", so the parser never depends on a tool's prose.
 PROBE = r'''set -u
@@ -52,15 +54,6 @@ NEEDS = {
 REPORTED = ['docker_version', 'compose_version', 'swap_kib', 'listening_tcp', 'input_policy', 'forward_policy', 'time_synced']
 
 
-def parse(text):
-    facts = {}
-    for line in text.splitlines():
-        key, sep, value = line.partition('=')
-        if sep:
-            facts[key] = value
-    return facts
-
-
 def check(facts):
     missing = sorted(set(NEEDS) - {k for k, test in NEEDS.items() if _safe(test, facts)})
     return missing
@@ -84,7 +77,7 @@ def main():
     else:
         try:
             target = remote.load_target(args.target)
-            facts = parse(remote.run(target, PROBE, 'deploy_inventory', 'probe', timeout=60))
+            facts = files.facts(remote.run(target, PROBE, 'deploy_inventory', 'probe', timeout=60))
         except remote.RemoteError as failure:
             print(f'inventory failed: {failure.kind}', file=sys.stderr)
             return 1

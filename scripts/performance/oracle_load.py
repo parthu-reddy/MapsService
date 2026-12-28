@@ -7,9 +7,7 @@ snapshot and one stage's orchestration and merge. Procedure-specific workloads, 
 controllers.
 """
 import array
-import datetime
 import gzip
-import hashlib
 import io
 import json
 import math
@@ -20,6 +18,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha, stamp
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import remote  # noqa: E402
 
@@ -32,14 +32,6 @@ GENERATOR = 'scripts/performance/mixed-public-load.mjs'
 # The generator and what it imports, uploaded under runner/ with the repository's own layout so relative imports (the
 # browser's validators under apps/web/src) resolve the same on the VM.
 RUNNER = ('scripts/performance/mixed-public-load.mjs', 'scripts/performance/open-arrival.mjs')
-
-
-def stamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-
-
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def public_hostname():

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build per-procedure current proof closures for the declared nine Maps targets."""
 from pathlib import Path
-import argparse,datetime as dt,hashlib,json,sys,time
+import argparse,datetime as dt,json,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 
-def sha(p):
- with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def write(p,d):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(d,indent=2)+'\n')
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--batch',type=Path,required=True);ap.add_argument('--registry',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args();out=a.output.resolve();out.relative_to(ROOT/'evidence');out.mkdir(parents=True,exist_ok=False);plan=json.loads(a.batch.read_text());registry=json.loads(a.registry.read_text());start=time.monotonic();accepted={};errors=[]

@@ -19,15 +19,13 @@ import time
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run,install_cancellation
 # One pinned Grype version for this collector and the CI scan (scripts/security/ci_scan.py).
 GRYPE=ROOT/'.tools/security/grype'/json.loads((ROOT/'config/toolchain/security-scanners.json').read_text())['tools']['grype']['version']/'grype'
 SCOUT=Path('/Applications/Docker.app/Contents/Resources/cli-plugins/docker-scout')
-
-
-def sha(path):
-    with path.open('rb') as stream: return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
 def image_subjects(root=ROOT):

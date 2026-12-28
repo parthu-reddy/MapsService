@@ -310,5 +310,57 @@
    "tests/areas/document.test.mjs"
   ],
   "expect": "\u2716 response bytes are bounded while streaming"
+ },
+ {
+  "name": "file-hash-of-its-first-part",
+  "file": "scripts/lib/files.py",
+  "old": "hashlib.file_digest(stream, 'sha256')",
+  "new": "hashlib.sha256(stream.read(1 << 20))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_a_file_has"
+ },
+ {
+  "name": "stamp-in-local-time",
+  "file": "scripts/lib/files.py",
+  "old": "datetime.datetime.now(datetime.timezone.utc).strftime",
+  "new": "datetime.datetime.now().strftime",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_times_are_utc"
+ },
+ {
+  "name": "another-users-process-is-dead",
+  "file": "scripts/lib/files.py",
+  "old": "        pass\n",
+  "new": "        return False\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_only_a_process"
+ },
+ {
+  "name": "facts-from-noise",
+  "file": "scripts/lib/files.py",
+  "old": " if sep}",
+  "new": "}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_files.py"
+  ],
+  "expect": "FAIL: test_facts_keep"
  }
 ]

@@ -17,14 +17,12 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 MIN_DISK = 5_000_000_000
 MIN_MEMORY = 2_000_000_000
 VALIDATE_CI_TIMEOUT_SECONDS = 240
 LABEL = 'mapsservice.dev.owner'
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def now():

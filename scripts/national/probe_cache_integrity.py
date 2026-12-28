@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Reuse a verified tiny split-native fixture for distinct corruption refusals."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,13 +11,10 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(ROOT/"scripts/dev"))
 from owned_process import run, install_cancellation
-
-
-def sha(path):
-    with path.open("rb") as file:
-        return hashlib.file_digest(file,"sha256").hexdigest()
 
 
 def main():

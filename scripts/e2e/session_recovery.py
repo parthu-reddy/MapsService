@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Rendered private session recovery with actual owned Keycloak/BFF/PostGIS."""
 from pathlib import Path
-import argparse,datetime,hashlib,json,os,secrets,signal,socket,subprocess,sys,time,urllib.request
+import argparse,datetime,json,os,secrets,signal,subprocess,sys,time,urllib.request
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import free_port as port, sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/implementation'))
 from identity_fixture import create
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def port():
-    with socket.socket() as s:s.bind(('127.0.0.1',0));return s.getsockname()[1]
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--project',action='append',choices=PROJECTS);parser.add_argument('--base',choices=['/','/maps-service/'],default='/');args=parser.parse_args()
     rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P05/session-e2e'/rid;run.mkdir(parents=True)

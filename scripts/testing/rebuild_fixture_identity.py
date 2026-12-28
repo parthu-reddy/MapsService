@@ -5,7 +5,7 @@ Only unrelated integration-test drift is eligible. This executes no acceptance
 test, never repairs a failed runtime result and preserves original source bytes.
 """
 import argparse
-import hashlib
+import sys
 import json
 import os
 from pathlib import Path
@@ -14,13 +14,10 @@ import time
 from go_closure import project_inputs
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 TARGETS = {'discovery': ('binaries_sha256', 'discovery.test'), 'routing': ('binary_sha256', 'routing.test'), 'areas': ('binary_sha256', 'areas.test'), 'postal': ('binary_sha256', 'postal.test')}
 ALLOWED = {'internal/postal/cache_native_integration_test.go', 'internal/areas/compressed_native_integration_test.go', 'internal/metadata/native_integration_test.go', 'internal/metadata/outbox_crash_native_integration_test.go', 'internal/routing/analysis_native_integration_test.go'}
-
-
-def sha(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def main():

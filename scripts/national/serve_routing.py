@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Start the exact existing graph as an owned read-only local development service."""
 from pathlib import Path
-import argparse,datetime as dt,fcntl,hashlib,json,os,secrets,sys,time,urllib.request
+import argparse,datetime as dt,fcntl,json,os,secrets,sys,time,urllib.request
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run,install_cancellation
 sys.path.insert(0,str(ROOT/'scripts/national'))
 import valhalla_serving
 IMAGE=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']  # the published, scanned pin
-def sha(p):
- with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def write_if_changed(path,raw):
  if not path.exists() or path.read_text()!=raw:path.write_text(raw)
 def main():

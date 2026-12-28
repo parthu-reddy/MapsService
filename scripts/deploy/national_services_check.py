@@ -13,7 +13,6 @@ read the VM over SSH and print no values.
 """
 import argparse
 import collections
-import datetime
 import hashlib
 import json
 import math
@@ -28,6 +27,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import stamp
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import origin_probe  # noqa: E402
 CONFIG = ROOT/'config/deploy/national-services.json'
@@ -77,10 +78,6 @@ def memory_limits_mib():
             raise SystemExit(f'compose {name} mem_limit is not whole MiB')
         limits[name] = int(value[:-1])
     return limits
-
-
-def stamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 
 
 # ------------------------------------------------------------------ independent expectations from the local files

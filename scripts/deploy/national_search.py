@@ -21,7 +21,6 @@ Data travels over a plain ssh `cat` (CP-094): remote.run executes its stdin as t
 Receipts go to evidence/deploy/oracle-staging/national-search/.
 """
 import argparse
-import datetime
 import hashlib
 import json
 import math
@@ -33,6 +32,8 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import stamp
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 
 CONFIG = ROOT/'config/deploy/national-search.json'
@@ -51,10 +52,6 @@ CHUNK = 1 << 20
 
 class Refused(Exception):
     pass
-
-
-def stamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 
 
 def load_config(path=CONFIG):

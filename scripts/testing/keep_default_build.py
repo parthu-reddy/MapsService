@@ -8,16 +8,14 @@ written while the run's web-build stage ran; a file of a later build is refused.
 """
 import argparse
 import datetime as dt
-import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
 
 from review_parts import ROOT, full_ci, stage_output
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha  # noqa: E402
 
 
 def built_files(report, data, dist):

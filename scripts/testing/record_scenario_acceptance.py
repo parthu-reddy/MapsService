@@ -3,11 +3,12 @@
 from pathlib import Path
 import argparse,datetime as dt,hashlib,json,re,sys
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'scripts/testing')]
 from phase0_contracts import evidence_errors,safe_artifact
 from audit_prerequisites import ObservedFiles
 
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--reviews',type=Path,required=True);ap.add_argument('--apply',action='store_true');a=ap.parse_args();a.reviews=a.reviews.resolve()
  tracker_path=ROOT/'docs/implementation-plan/PLAN-TRACKER.json';state_path=ROOT/'execution/STATE.json';versions={str(tracker_path.relative_to(ROOT)):sha(tracker_path),str(state_path.relative_to(ROOT)):sha(state_path)}

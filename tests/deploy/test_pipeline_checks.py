@@ -728,7 +728,7 @@ class WithinBudget(Hosted):
 
 class Repository(unittest.TestCase):
     """every_stage_once and verify_is_strict over this repository and over changed copies of it."""
-    COPIED = ('scripts/dev/ci.py', 'scripts/dev/owned_process.py', 'scripts/dev/verify_groups.py',
+    COPIED = ('scripts/dev/ci.py', 'scripts/lib/files.py', 'scripts/dev/owned_process.py', 'scripts/dev/verify_groups.py',
               '.github/workflows/foundation.yml')
 
     def setUp(self):
@@ -1916,15 +1916,15 @@ class CheckoutUntouched(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         root = Path(folder.name).resolve()
-        (root/'scripts/testing').mkdir(parents=True)
-        for name in ('scripts/testing/mutate.py', checks.WATCHED):
+        for name in ('scripts/testing/mutate.py', 'scripts/lib/files.py', checks.WATCHED):
+            (root/name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT/name, root/name)
         for argv in (['init', '--quiet'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid', '-c',
                                                           'commit.gpgsign=false', 'commit', '--quiet', '-m', 'made']):
             subprocess.run(['git', '-C', str(root), '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', *argv], check=True, capture_output=True)
         context = SimpleNamespace(root=root)
         ok, reason = checks.run_check(checks.checkout_untouched, context)
-        self.assertEqual((ok, reason.startswith('2 tracked files held the same bytes')), (True, True), reason)
+        self.assertEqual((ok, reason.startswith('3 tracked files held the same bytes')), (True, True), reason)
         source = (root/'scripts/testing/mutate.py').read_text()
         for old, new in (("                path.write_bytes(text.replace(entry['old'], entry['new']).encode())\n",
                           "                (ROOT / entry['file']).write_bytes(b'touched')\n"),

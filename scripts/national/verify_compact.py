@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Read-only source/PIN checks after the approved compact local switch."""
 from pathlib import Path
-import argparse,datetime as dt,hashlib,json,os,secrets,time,urllib.request,urllib.error,urllib.parse
+import argparse,datetime as dt,hashlib,json,os,secrets,time,urllib.request,urllib.error,urllib.parse,sys
 
 ROOT=Path(__file__).resolve().parents[2]
-
-def sha(path):
-    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--continuation',type=Path,required=True);a=ap.parse_args()

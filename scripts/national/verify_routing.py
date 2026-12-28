@@ -18,6 +18,8 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/lib'))
+from files import sha256 as sha
 sys.path.insert(0, str(ROOT / 'scripts/dev'))
 from owned_process import run, install_cancellation
 
@@ -34,11 +36,6 @@ class Refusal(Exception):
 def require(value, code):
     if not value:
         raise Refusal(code)
-
-
-def sha(path):
-    with path.open('rb') as file:
-        return hashlib.file_digest(file, 'sha256').hexdigest()
 
 
 def regular(path):
