@@ -181,7 +181,7 @@ class Sandbox:
             self.write(f'runtime/private/{name}', secret(name) + '\n')
         for relative in ('runtime/Caddyfile', 'runtime/web/index.html', 'runtime/web/assets/app.js',
                          'runtime/public-maps/public.json', 'runtime/map-assets/assets.json', 'runtime/release/config.json',
-                         'data/basemap/basemap.mbtiles', 'data/national.sha256', 'data/national/places.bin',
+                         stack.basemap_dir(stack.load_config()).removeprefix('/opt/maps/') + '/basemap.mbtiles', 'data/national.sha256', 'data/national/places.bin',
                          'data/national/routing/graph/tile', 'data/national/routing/valhalla-serving.json',
                          'data/search/manifest.json', 'data/search/build/db/table'):
             self.write(relative, f'first {relative}\n')

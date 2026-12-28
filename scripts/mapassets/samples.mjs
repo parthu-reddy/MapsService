@@ -29,6 +29,8 @@ const VIEWS = {
   'z6-south-india': [77.2, 12.6, 6], 'z10-bengaluru': [77.5946, 12.9716, 10], 'z14-bengaluru': [77.5946, 12.9716, 14],
   'z17-bengaluru': [77.6070, 12.9752, 17], 'z12-mumbai': [72.86, 19.03, 12], 'z14-delhi': [77.2195, 28.6129, 14],
   'z16-kochi': [76.2420, 9.9660, 16],
+  // The sea: its colour, its shore and no line where its pieces meet.
+  'z4-india': [80, 21, 4], 'z5-maharashtra': [75.5, 18.5, 5.2], 'z8-konkan': [73, 17, 8], 'z10-goa': [73.75, 15.45, 10], 'z13-mumbai': [72.82, 18.95, 13], 'z15-mumbai': [72.823, 18.943, 15],
   // One place for each Indian script, where the tiles hold many local names, and the font that must draw them.
   'devanagari-delhi': [77.1724, 28.7224, 16, 'Devanagari'], 'kannada-bengaluru': [77.6070, 12.9752, 16, 'Kannada'],
   'tamil-chennai': [80.1782, 13.0634, 16, 'Tamil'], 'telugu-hyderabad': [78.4468, 17.4439, 16, 'Telugu'],

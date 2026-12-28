@@ -1,0 +1,164 @@
+[
+ {
+  "name": "tertiary-roads-before-they-are-drawn",
+  "file": "pipelines/national-basemap/NationalMapsProfile.java",
+  "old": "Map.entry(\"tertiary\", 10)",
+  "new": "Map.entry(\"tertiary\", 8)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/national/test_profile_schema_styles.py"
+  ],
+  "expect": "test_the_profile_and_the_schema_hold_the_same_zooms"
+ },
+ {
+  "name": "schema-starts-a-road-early",
+  "file": "pipelines/national-basemap/schema.v1.json",
+  "old": "\"secondary\": 9,",
+  "new": "\"secondary\": 8,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/national/test_profile_schema_styles.py"
+  ],
+  "expect": "test_a_road_class_starts_exactly_where_a_style_first_draws_it"
+ },
+ {
+  "name": "states-miss-the-page-list",
+  "file": "pipelines/national-basemap/schema.v1.json",
+  "old": "\"4\": 3,",
+  "new": "\"4\": 5,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/national/test_profile_schema_styles.py"
+  ],
+  "expect": "test_a_boundary_starts_where_it_is_drawn_and_a_state_where_the_page_lists_it"
+ },
+ {
+  "name": "buildings-one-zoom-early",
+  "file": "pipelines/national-basemap/schema.v1.json",
+  "old": "\"buildings\": {\"geometry_type\": 3, \"minzoom\": 14",
+  "new": "\"buildings\": {\"geometry_type\": 3, \"minzoom\": 13",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/national/test_profile_schema_styles.py"
+  ],
+  "expect": "test_buildings_places_and_fills_start_where_they_are_drawn"
+ },
+ {
+  "name": "style-draws-a-road-later",
+  "file": "scripts/mapassets/build.py",
+  "old": "dict(id='primary', colour='road-primary', minzoom=7",
+  "new": "dict(id='primary', colour='road-primary', minzoom=9",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/national/test_profile_schema_styles.py"
+  ],
+  "expect": "test_a_road_class_starts_exactly_where_a_style_first_draws_it"
+ },
+ {
+  "name": "sea-hash-not-required",
+  "file": "internal/nationaltiles/policy.go",
+  "old": "!digest.MatchString(p.WaterSHA) || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/nationaltiles",
+   "-run",
+   "TestNationalPolicySeparateCapsAndExactReview"
+  ],
+  "expect": "--- FAIL: TestNationalPolicySeparateCapsAndExactReview"
+ },
+ {
+  "name": "sea-file-not-verified",
+  "file": "internal/nationaltiles/run.go",
+  "old": "\t\tif err := verify(ctx, in.file, in.size, in.sha); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t}\n\tif !filepath",
+  "new": "\t\tif in.path != c.Water {\n\t\t\tif err := verify(ctx, in.file, in.size, in.sha); err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t}\n\t}\n\tif !filepath",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/nationaltiles",
+   "-run",
+   "TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources"
+  ],
+  "expect": "--- FAIL: TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources"
+ },
+ {
+  "name": "sea-may-be-left-out",
+  "file": "internal/nationaltiles/run.go",
+  "old": "(c.Water == \"\") != (p.WaterSHA == \"\")",
+  "new": "false",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/nationaltiles",
+   "-run",
+   "TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources"
+  ],
+  "expect": "--- FAIL: TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources"
+ },
+ {
+  "name": "omissions-above-review-are-sealed",
+  "file": "internal/nationaltiles/run.go",
+  "old": "if rejected > p.MaxRejected {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/nationaltiles",
+   "-run",
+   "TestABuildThatLeavesOutMoreThanWasReviewedIsNotSealed"
+  ],
+  "expect": "--- FAIL: TestABuildThatLeavesOutMoreThanWasReviewedIsNotSealed"
+ },
+ {
+  "name": "ledger-row-with-any-cause",
+  "file": "internal/nationaltiles/run.go",
+  "old": "row.Cause != \"UNSUPPORTED_DISPLAY_GEOMETRY\" || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./internal/nationaltiles",
+   "-run",
+   "TestRejectionLedgerIsBoundedExactAndNeverImplicit"
+  ],
+  "expect": "--- FAIL: TestRejectionLedgerIsBoundedExactAndNeverImplicit"
+ },
+ {
+  "name": "ledger-reader-accepts-any-cause",
+  "file": "scripts/national/omission_ledger.mjs",
+  "old": "assert.equal(row.cause,'UNSUPPORTED_DISPLAY_GEOMETRY');",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/national/omission-ledger.test.mjs"
+  ],
+  "expect": "ambiguous identity layer"
+ }
+]

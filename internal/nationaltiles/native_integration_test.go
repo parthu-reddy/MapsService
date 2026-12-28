@@ -3,9 +3,12 @@
 package nationaltiles
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -59,7 +62,22 @@ func nativePBF(t *testing.T, invalid, relation bool, boundary ...string) []byte 
 		values := []uint32{add("administrative"), add("8"), add("Synthetic boundary regression")}
 		if relation {
 			r := block.Primitivegroup[0].Relations[0]
+			switch boundary[0] {
+			case "disputed":
+				values[1] = add("2")
+				w := block.Primitivegroup[0].Ways[1]
+				w.Keys, w.Vals = append(w.Keys, add("disputed")), append(w.Vals, 11) // "yes"
+			case "tagged":
+				values[1] = add("2")
+				w := block.Primitivegroup[0].Ways[1]
+				w.Keys, w.Vals = append(w.Keys, keys[0]), append(w.Vals, add("disputed"))
+			case "foreign":
+				values[1] = add("4")
+				keys, values = append(keys, add("ISO3166-2")), append(values, add("PK-JK"))
+			}
 			r.Keys, r.Vals = append(r.Keys, keys...), append(r.Vals, values...)
+			// As in a real extract: one line of the outline (way 9999) is not in the file.
+			r.RolesSid, r.Memids, r.Types = append(r.RolesSid, 12), append(r.Memids, 997), append(r.Types, pb.Relation_WAY)
 		} else {
 			w := block.Primitivegroup[0].Ways[1]
 			if boundary[0] == "only" {
@@ -69,6 +87,53 @@ func nativePBF(t *testing.T, invalid, relation bool, boundary ...string) []byte 
 		}
 	}
 	return append(header, frame("OSMData", block)...)
+}
+
+// waterZip is a shapefile of two sea pieces that overlap, as the real file's pieces do.
+func waterZip(t *testing.T) []byte {
+	t.Helper()
+	mercator := func(lon, lat float64) (float64, float64) {
+		return lon * 20037508.342789244 / 180, math.Log(math.Tan((90+lat)*math.Pi/360)) * 6378137
+	}
+	header := func(words int32, box [4]float64) *bytes.Buffer {
+		b := &bytes.Buffer{}
+		binary.Write(b, binary.BigEndian, []int32{9994, 0, 0, 0, 0, 0, words})
+		binary.Write(b, binary.LittleEndian, []int32{1000, 5})
+		binary.Write(b, binary.LittleEndian, box)
+		binary.Write(b, binary.LittleEndian, [4]float64{})
+		return b
+	}
+	var records, index bytes.Buffer
+	west, south := mercator(77.605, 12.965)
+	east, north := mercator(77.609, 12.975)
+	for i, lon := range [][2]float64{{77.605, 77.6072}, {77.607, 77.609}} {
+		x0, y0 := mercator(lon[0], 12.965)
+		x1, y1 := mercator(lon[1], 12.975)
+		shape := &bytes.Buffer{}
+		binary.Write(shape, binary.LittleEndian, int32(5))
+		binary.Write(shape, binary.LittleEndian, []float64{x0, y0, x1, y1})
+		binary.Write(shape, binary.LittleEndian, []int32{1, 5, 0})
+		binary.Write(shape, binary.LittleEndian, []float64{x0, y0, x0, y1, x1, y1, x1, y0, x0, y0})
+		at := []int32{int32(50 + records.Len()/2), int32(shape.Len() / 2)}
+		binary.Write(&index, binary.BigEndian, at)
+		binary.Write(&records, binary.BigEndian, []int32{int32(i + 1), at[1]})
+		records.Write(shape.Bytes())
+	}
+	box := [4]float64{west, south, east, north}
+	var out bytes.Buffer
+	z := zip.NewWriter(&out)
+	for name, body := range map[string]*bytes.Buffer{"water/water_polygons.shp": &records, "water/water_polygons.shx": &index} {
+		w, e := z.Create(name)
+		if e != nil {
+			t.Fatal(e)
+		}
+		w.Write(header(int32(50+body.Len()/2), box).Bytes())
+		w.Write(body.Bytes())
+	}
+	if e := z.Close(); e != nil {
+		t.Fatal(e)
+	}
+	return out.Bytes()
 }
 
 func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
@@ -88,7 +153,7 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for _, variant := range []string{"success", "cancel", "quota", "reject_geometry", "quarantine_geometry", "reject_relation", "quarantine_relation", "split_success", "split_quarantine_relation", "boundary_only", "reject_boundary_building", "quarantine_boundary_building", "quarantine_boundary_relation", "split_quarantine_boundary_building"} {
+	for _, variant := range []string{"success", "cancel", "quota", "reject_geometry", "quarantine_geometry", "reject_relation", "quarantine_relation", "split_success", "split_quarantine_relation", "boundary_only", "reject_boundary_building", "quarantine_boundary_building", "quarantine_boundary_relation", "quarantine_disputed_boundary_relation", "quarantine_disputed_tagged_boundary_relation", "quarantine_foreign_boundary_relation", "split_quarantine_boundary_building"} {
 		t.Run(variant, func(t *testing.T) {
 			source := filepath.Join(base, "owned-"+variant+".osm.pbf")
 			invalid := variant == "reject_geometry" || variant == "quarantine_geometry" || strings.Contains(variant, "boundary_building") || variant == "boundary_only"
@@ -98,12 +163,22 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 				if variant == "boundary_only" {
 					boundary[0] = "only"
 				}
+				for _, kind := range []string{"disputed", "tagged", "foreign"} {
+					if strings.Contains(variant, kind) {
+						boundary[0] = kind
+					}
+				}
 			}
 			raw := nativePBF(t, invalid, strings.Contains(variant, "relation"), boundary...)
 			if e := os.WriteFile(source, raw, 0600); e != nil {
 				t.Fatal(e)
 			}
+			water, sea := filepath.Join(base, "water-"+variant+".zip"), waterZip(t)
+			if e := os.WriteFile(water, sea, 0600); e != nil {
+				t.Fatal(e)
+			}
 			p := policy()
+			p.WaterSHA, p.WaterBytes = sum(sea), int64(len(sea))
 			p.SourceSHA, p.SourceBytes, p.ProfileSHA = sum(raw), int64(len(raw)), sum(profileRaw)
 			p.MemoryBytes, p.HeapMiB, p.CPUs, p.TimeoutSeconds, p.DiskBytes, p.ArchiveBytes = 2<<30, 768, 1, 120, 1<<30, 8<<20
 			p.Bounds = []float64{77.59, 12.96, 77.61, 12.98}
@@ -114,7 +189,7 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 			if strings.Contains(variant, "quarantine") {
 				p.GeometryPolicy = "quarantine"
 			}
-			c := Config{Source: source, Profile: profile, Output: filepath.Join(base, variant), Policy: document(p)}
+			c := Config{Source: source, Water: water, Profile: profile, Output: filepath.Join(base, variant), Policy: document(p)}
 			c.PolicySHA = sum(c.Policy)
 			c.Approval = document(approval(p, c.PolicySHA, time.Now().UTC()))
 			ctx, cancel := context.WithCancel(context.Background())
@@ -143,11 +218,55 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 				if strings.Contains(variant, "quarantine") && (result.RejectedGeometries != 1 || result.RejectionSHA == "") {
 					t.Fatal("explicit exact geometry rejection missing", result)
 				}
-				if variant == "quarantine_relation" || variant == "split_quarantine_relation" {
+				if variant == "quarantine_relation" || variant == "split_quarantine_relation" || strings.Contains(variant, "disputed") || strings.Contains(variant, "foreign") {
 					ledger, _ := os.ReadFile(filepath.Join(c.Output, "geometry-rejections.ndjson"))
-					if string(ledger) != "{\"feature_ref\":\"osm:relation:30001\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n" {
-						t.Fatal("relation exception was not recorded exactly")
+					if string(ledger) != "{\"schema_version\":2,\"feature_ref\":\"osm:relation:30001\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":[\"buildings\"],\"preserved_layers\":[]}\n" {
+						t.Fatal("relation exception was not recorded exactly", string(ledger))
 					}
+					// Neither a disputed line of a country nor a neighbour's province becomes a boundary of its area.
+					drawn, e := exec.Command("python3", "-c", `import sys; sys.path.insert(0, "../../scripts/national"); import basemap_audit as a
+a.connect(sys.argv[1])
+print(sum(1 for z, x, y in a.archive.execute("select zoom_level, tile_column, tile_row from tiles") for _ in a.features(a.tile(z, x, (1 << z) - 1 - y), ("boundaries",))))`, filepath.Join(c.Output, "basemap.mbtiles")).CombinedOutput()
+					if e != nil || strings.TrimSpace(string(drawn)) != "0" {
+						t.Fatal("a boundary was drawn", string(drawn), e)
+					}
+				}
+				if variant == "quarantine_boundary_relation" {
+					// The area cannot be filled, but its boundary is drawn from the line that exists, and the gap is on record.
+					outlines, _ := os.ReadFile(filepath.Join(c.Output, "open-outlines.ndjson"))
+					if string(outlines) != "{\"feature_ref\":\"osm:relation:30001\",\"layers\":[\"boundaries\",\"buildings\"],\"admin_level\":\"8\",\"members\":2,\"missing\":1,\"open_ends\":2}\n" {
+						t.Fatal("open outline not recorded", string(outlines))
+					}
+					ledger, _ := os.ReadFile(filepath.Join(c.Output, "geometry-rejections.ndjson"))
+					if string(ledger) != "{\"schema_version\":2,\"feature_ref\":\"osm:relation:30001\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":[\"buildings\"],\"preserved_layers\":[\"boundaries\"]}\n" {
+						t.Fatal("the drawn boundary is not on record as kept", string(ledger))
+					}
+					drawn, e := exec.Command("python3", "-c", `import sys; sys.path.insert(0, "../../scripts/national"); import basemap_audit as a
+a.connect(sys.argv[1])
+print({(z, t["feature_ref"], t["admin_level"], t["name"]) for z, x, y in a.archive.execute("select zoom_level, tile_column, tile_row from tiles") for _, _, t, _ in a.features(a.tile(z, x, (1 << z) - 1 - y), ("boundaries",)) if z == 11})`, filepath.Join(c.Output, "basemap.mbtiles")).CombinedOutput()
+					if e != nil || strings.TrimSpace(string(drawn)) != "{(11, 'osm:relation:30001', '8', 'Synthetic boundary regression')}" {
+						t.Fatal("the part of the boundary that exists is not drawn", string(drawn), e)
+					}
+				}
+				// What the engine dropped or repaired is kept from every process, not only the last one.
+				processes := "single"
+				if p.SplitEncode {
+					processes = "prepare encode"
+				}
+				var reported []string
+				counts, _ := os.ReadFile(filepath.Join(c.Output, "data-errors.ndjson"))
+				for _, line := range strings.Split(strings.TrimSpace(string(counts)), "\n") {
+					var row struct {
+						Process string           `json:"process"`
+						Counts  map[string]int64 `json:"counts"`
+					}
+					if e := json.Unmarshal([]byte(line), &row); e != nil || row.Counts == nil {
+						t.Fatal("engine error counts unreadable", line, e)
+					}
+					reported = append(reported, row.Process)
+				}
+				if strings.Join(reported, " ") != processes {
+					t.Fatal("engine error counts missing", reported)
 				}
 				if p.SplitEncode {
 					if result.CacheSHA == "" {

@@ -134,7 +134,7 @@ def main(argv, sleep=time.sleep, clock=time.time, popen=subprocess.Popen, read_c
         folder = os.path.join(plan['work'], job['name'])
         began = clock()
         write(dict(event='start', job=job['name'], planned_ms=planned, started_ms=round(began * 1000, 1)))
-        process = popen([plan['binary'], '--source', plan['source'], '--profile', plan['profile'], '--output', folder, '--policy', job['policy'],
+        process = popen([plan['binary'], '--source', plan['source'], '--water', plan['water'], '--profile', plan['profile'], '--output', folder, '--policy', job['policy'],
                          '--policy-sha256', job['policy_sha256'], '--approval', job['approval']], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         peak_workspace = 0
         while process.poll() is None:

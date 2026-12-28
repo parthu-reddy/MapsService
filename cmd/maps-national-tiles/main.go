@@ -35,12 +35,13 @@ func run(ctx context.Context, args []string, out, logs io.Writer) int {
 	var c nationaltiles.Config
 	var policy, approval string
 	f.StringVar(&c.Source, "source", "", "canonical reviewed source file")
+	f.StringVar(&c.Water, "water", "", "canonical reviewed sea shapes")
 	f.StringVar(&c.Profile, "profile", "", "canonical pinned native profile")
 	f.StringVar(&c.Output, "output", "", "new inactive attempt directory")
 	f.StringVar(&c.PolicySHA, "policy-sha256", "", "exact policy SHA256")
 	f.StringVar(&policy, "policy", "", "reviewed policy document")
 	f.StringVar(&approval, "approval", "", "explicit exact-source and resource review document")
-	if f.Parse(args) != nil || f.NArg() != 0 || policy == "" || approval == "" || c.Source == "" || c.Profile == "" || c.Output == "" {
+	if f.Parse(args) != nil || f.NArg() != 0 || policy == "" || approval == "" || c.Source == "" || c.Water == "" || c.Profile == "" || c.Output == "" {
 		return fail(nationaltiles.ErrPolicy)
 	}
 	read := func(path string) ([]byte, error) {

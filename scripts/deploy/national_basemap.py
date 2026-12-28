@@ -5,13 +5,16 @@ A national build (`.tools/national/india-basemap/<run>/`: basemap.mbtiles, build
 script turns one into what `stack.py configure --fixtures` consumes, reusing the build's receipts:
 
     python3 scripts/deploy/national_basemap.py prepare --build DIR [--out DIR] [--pin]
-    python3 scripts/deploy/national_basemap.py push [--out DIR]       # basemap.mbtiles to the VM data root, hash-verified
+    python3 scripts/deploy/national_basemap.py push [--out DIR]       # basemap.mbtiles into its own folder on the VM, hash-verified
 
 `prepare` writes <out>/public-maps/snapshot/{manifest.json,schema.json}, <out>/map-assets/bundle (the OSM display bundle)
 and <out>/national.json, and a receipt under evidence/deploy/oracle-staging/national/. It refuses a build whose source
 is not the H6-admitted extract (stack_build.H6_ADMITTED_SOURCES): a newer extract needs a new H6 decision first
-(scripts/deploy/national_rebuild.py check sizes and admits a new extract before any build).
-The 3.3 GB archive is never put in the managed runtime trees (stack.place builds them in memory); it lives on the VM at /opt/maps/data/basemap/basemap.mbtiles, which Martin mounts read-only.
+(scripts/deploy/national_rebuild.py check sizes and admits a new extract before any build). It also refuses a build that
+scripts/national/basemap_audit.py finds incomplete or too large.
+The archive is never put in the managed runtime trees (stack.place builds them in memory). It lives on the VM at
+/opt/maps/data/basemap/<its SHA-256>/basemap.mbtiles; the deploy points Martin at the folder that map_data.archive_sha256
+of the configuration names, so earlier archives stay as the way back until someone removes them.
 """
 import argparse
 import gzip
@@ -28,13 +31,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 sys.path.insert(0, str(ROOT/'scripts/mapassets'))
+sys.path.insert(0, str(ROOT/'scripts/national'))
+import basemap_audit  # noqa: E402
 import stack_build  # noqa: E402
 import build as mapassets_build  # noqa: E402
 
 DEFAULT_OUT = ROOT/'.tools/deploy/oracle-staging/national'
 RECEIPTS = ROOT/'evidence/deploy/oracle-staging/national'
-SCHEMA = ROOT/'pipelines/basemap/schema.v1.json'
+SCHEMA = mapassets_build.SCHEMAS[True]
 SERVER_DATA = '/opt/maps/data/basemap'
+SPARE_BYTES = 5_000_000_000  # left free on the VM's data volume after a push
 MAX_SAMPLES = 64  # internal/publicmaps maxNationalSamples
 # (name, lon, lat, zooms): fixed sample sites, so a newer build is checked at the same places.
 SITES = (('bengaluru', 77.5946, 12.9716, range(0, 15)), ('delhi', 77.2090, 28.6139, range(0, 15)),
@@ -84,11 +90,13 @@ def samples(connection):
 
 
 def prepare(build, out, pin=False):
-    build, out = Path(build).resolve(), Path(out)
+    build, out = Path(build).resolve(), Path(out).resolve()
     started = time.monotonic()
     info = json.loads((build/'build.json').read_text())
     if info.get('source_sha256') not in stack_build.H6_ADMITTED_SOURCES:
         raise Refused('build source is not the H6-admitted OSM India extract; a new extract needs a new H6 decision')
+    if info.get('water_sha256') not in stack_build.WATER_ADMITTED_SOURCES:
+        raise Refused('the sea of this build is not the admitted file of OpenStreetMap water polygons')
     archive = build/'basemap.mbtiles'
     if archive.stat().st_size != info['archive_bytes']:
         raise Refused('basemap.mbtiles size differs from build.json')
@@ -98,6 +106,13 @@ def prepare(build, out, pin=False):
     archive_sha = cached.get('sha256') if cached.get('key') == key else sha256_file(archive)  # reuse an unchanged hash
     if archive_sha != info['archive_sha256']:
         raise Refused('basemap.mbtiles hash differs from build.json')
+    verified = build/'verified.json'  # written last by build_basemap.py, after every tile was decoded
+    if not verified.is_file() or json.loads(verified.read_text()).get('archive_sha256') != archive_sha:
+        raise Refused('verified.json does not cover this archive; scripts/national/verify_archive.mjs decodes every tile and writes it')
+    limits = basemap_audit.load()
+    found = basemap_audit.audit(archive, limits)
+    if wrong := basemap_audit.broken(found, limits):
+        raise Refused('the build breaks the limits of config/basemap-audit.json: ' + ' '.join(wrong))
     out.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(dict(key=key, sha256=archive_sha)))
     connection = sqlite3.connect(f'file:{archive}?mode=ro', uri=True)
@@ -124,11 +139,12 @@ def prepare(build, out, pin=False):
     mapassets_build.build(bundle, info['source_sha256'])
     stack_build.admit((snapshot/'manifest.json').read_bytes(), 'snapshot')
     stack_build.admit((bundle/'manifest.json').read_bytes(), 'bundle')
-    record = dict(build=str(build), source_sha256=info['source_sha256'], archive_sha256=archive_sha, archive_bytes=info['archive_bytes'],
+    record = dict(build=str(build), source_sha256=info['source_sha256'], water_sha256=info['water_sha256'], archive_sha256=archive_sha, archive_bytes=info['archive_bytes'],
                   profile_sha256=info.get('profile_sha256'), policy_sha256=info.get('policy_sha256'), sample_tiles=len(tiles),
                   snapshot_manifest_sha256=stack_build.sha256((snapshot/'manifest.json').read_bytes()),
                   bundle_manifest_sha256=stack_build.sha256((bundle/'manifest.json').read_bytes()),
-                  archive_path=str(archive), elapsed_seconds=round(time.monotonic() - started, 2))
+                  archive_path=str(archive), audit={k: v for k, v in found.items() if k != 'archive'},
+                  elapsed_seconds=round(time.monotonic() - started, 2))
     (out/'national.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
     RECEIPTS.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
@@ -144,34 +160,37 @@ def prepare(build, out, pin=False):
 
 
 def push(out):
-    """Send basemap.mbtiles to the VM data root (resumable rsync), then verify its SHA-256 there. A file that already
-    verifies is not sent again."""
-    sys.path.insert(0, str(ROOT/'scripts/deploy'))
+    """Send basemap.mbtiles into its own folder under the VM data root, <SHA-256>/basemap.mbtiles, and give it that name
+    only once its SHA-256 is right there. The archive that is being served is another folder and is never written to.
+    A copy that already verifies is not sent again; a broken-off one continues where it stopped."""
     import remote
     record = json.loads((Path(out)/'national.json').read_text())
     target = remote.load_target()
-    expected = record['archive_sha256']
-    check = f'cd {SERVER_DATA} 2>/dev/null && [ "$(stat -c %s basemap.mbtiles)" = {record["archive_bytes"]} ] && sha256sum basemap.mbtiles | cut -c1-64 || true'
-    present = remote.run(target, check, 'national_push', 'probe', timeout=300, root=True).strip()
+    expected, total = record['archive_sha256'], int(record['archive_bytes'])
+    folder = f'{SERVER_DATA}/{expected}'
+    done, part = f'{folder}/basemap.mbtiles', f'{folder}/basemap.mbtiles.part'
+    present = remote.run(target, f'[ ! -f {done} ] || sha256sum {done} | cut -c1-64', 'national_push', 'probe', timeout=600, root=True).strip()
     if present == expected:
         return dict(sent=False, archive_sha256=expected)
-    remote.run(target, f'install -d -m 0755 -o {target["user"]} {SERVER_DATA}', 'national_push', 'directory', root=True)
-    # The VM has no rsync (installing one would change the host): resume by appending the missing tail over ssh. A file
-    # larger than the source is truncated first; the SHA-256 check below is the integrity gate either way.
-    dest = f'{SERVER_DATA}/basemap.mbtiles'
-    total = int(record['archive_bytes'])
-    have = int(remote.run(target, f'stat -c %s {dest} 2>/dev/null || echo 0', 'national_push', 'resume', root=True).strip() or 0)
+    if present:
+        raise Refused(f'{done} on the VM does not match its name; look at it before anything is sent')
+    measure = 'import os,shutil,sys;f,p=sys.argv[1:];print(os.path.getsize(p) if os.path.exists(p) else 0,shutil.disk_usage(f).free)'
+    state = remote.run(target, f'install -d -m 0755 -o {target["user"]} {folder} && python3 -c "{measure}" {folder} {part}', 'national_push', 'resume', root=True).split()
+    have, free = int(state[-2]), int(state[-1])
     if have > total:
-        remote.run(target, f': > {dest}', 'national_push', 'truncate', root=True)
-        have = 0
+        raise Refused(f'{part} on the VM is larger than the archive; look at it before anything is sent')
+    if free < total - have + SPARE_BYTES:
+        raise Refused(f'the VM has {free} bytes free; {total - have} more and {SPARE_BYTES} spare are needed')
+    # The VM has no rsync (installing one would change the host): append the missing tail over ssh.
     with open(record['archive_path'], 'rb') as source:
         source.seek(have)
-        subprocess.run([*remote.ssh_argv(target), f'cat >> {dest}'], stdin=source, check=True)
-    verified = remote.run(target, f'cd {SERVER_DATA} && sha256sum basemap.mbtiles | cut -c1-64 && chmod 0644 basemap.mbtiles', 'national_push', 'verify', timeout=600, root=True).split()[-1]
+        subprocess.run([*remote.ssh_argv(target), f'cat >> {part}'], stdin=source, check=True)
+    verified = remote.run(target, f'sha256sum {part} | cut -c1-64', 'national_push', 'verify', timeout=600, root=True).split()[-1]
     if verified != expected:
-        # A corrupt full-length copy would otherwise be resumed as complete on every later run and never repaired.
-        remote.run(target, f': > {dest}', 'national_push', 'discard_corrupt', root=True)
-        raise Refused('archive on the VM does not match its SHA-256; the copy was discarded, run push again')
+        # A corrupt full-length copy would otherwise be taken as complete on every later run.
+        remote.run(target, f': > {part}', 'national_push', 'discard_corrupt', root=True)
+        raise Refused('the copy on the VM does not match its SHA-256 and was discarded, run push again')
+    remote.run(target, f'chown root {part} {folder} && chmod 0444 {part} && mv {part} {done}', 'national_push', 'finish', root=True)
     return dict(sent=True, archive_sha256=expected)
 
 

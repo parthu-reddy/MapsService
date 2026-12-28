@@ -1,6 +1,7 @@
 package nationaltiles
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -12,7 +13,7 @@ import (
 )
 
 func policy() Policy {
-	return Policy{Version: Version, SourceSHA: strings.Repeat("a", 64), SourceBytes: 1234, ProfileSHA: strings.Repeat("b", 64), Image: PlanetilerImage, Bounds: []float64{67, 5, 99, 38}, MemoryBytes: 4 << 30, HeapMiB: 2560, CPUs: 2, DiskBytes: 32 << 30, MaxFiles: 10000, ArchiveBytes: 12 << 30, ReserveBytes: 8 << 30, TimeoutSeconds: 5400, MaxZoom: 14, Development: true}
+	return Policy{Version: Version, SourceSHA: strings.Repeat("a", 64), SourceBytes: 1234, WaterSHA: strings.Repeat("d", 64), WaterBytes: 5, MaxRejected: 1, ProfileSHA: strings.Repeat("b", 64), Image: PlanetilerImage, Bounds: []float64{67, 5, 99, 38}, MemoryBytes: 4 << 30, HeapMiB: 2560, CPUs: 2, DiskBytes: 32 << 30, MaxFiles: 10000, ArchiveBytes: 12 << 30, ReserveBytes: 8 << 30, TimeoutSeconds: 5400, MaxZoom: 14, Development: true}
 }
 
 func document(v any) []byte { b, _ := json.Marshal(v); return b }
@@ -38,6 +39,8 @@ func TestNationalPolicySeparateCapsAndExactReview(t *testing.T) {
 		func(p *Policy) { p.TimeoutSeconds++ }, func(p *Policy) { p.CPUs++ },
 		func(p *Policy) { p.HeapMiB = 4096 }, func(p *Policy) { p.Bounds[2] = 120 },
 		func(p *Policy) { p.Image = "unreviewed@sha256:" + strings.Repeat("a", 64) },
+		func(p *Policy) { p.WaterSHA = "" }, func(p *Policy) { p.WaterBytes = 0 }, func(p *Policy) { p.WaterBytes = 2<<30 + 1 },
+		func(p *Policy) { p.MaxRejected = -1 }, func(p *Policy) { p.MaxRejected = maxRejections + 1 },
 		func(p *Policy) { p.Development = false }, func(p *Policy) { p.MaxZoom = 22 },
 	} {
 		changed := policy()
@@ -68,10 +71,10 @@ func TestNationalPolicySeparateCapsAndExactReview(t *testing.T) {
 
 func TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources(t *testing.T) {
 	p := policy()
-	c := Config{Source: "/owned/source.osm.pbf", Profile: "/owned/NationalMapsProfile.java", Output: "/owned/output"}
+	c := Config{Source: "/owned/source.osm.pbf", Water: "/owned/water.zip", Profile: "/owned/NationalMapsProfile.java", Output: "/owned/output"}
 	args := dockerArgs(p, c, "maps-national-fixed")
 	joined := strings.Join(args, "\n")
-	for _, expected := range []string{"--network\nnone", "--pull\nnever", "--memory\n4294967296", "--memory-swap\n4294967296", "--cpus\n2", "--cpu-shares\n2", "-XX:+ExitOnOutOfMemoryError", "--read-only", "--cap-drop\nALL", "--log-driver\nnone", "dst=/input/source.osm.pbf,readonly", "--threads=2", "--download=false", "--fetch-wikidata=false", "--maxzoom=14", "-XX:+UseSerialGC", "-XX:MaxDirectMemorySize=268435456", "-XX:ActiveProcessorCount=2", "memory.events", `"$@"`, `exit "$result"`} {
+	for _, expected := range []string{"--network\nnone", "--pull\nnever", "--memory\n4294967296", "--memory-swap\n4294967296", "--cpus\n2", "--cpu-shares\n2", "-XX:+ExitOnOutOfMemoryError", "--read-only", "--cap-drop\nALL", "--log-driver\nnone", "src=/owned/water.zip,dst=/input/water.zip,readonly", "dst=/input/source.osm.pbf,readonly", "--threads=2", "--download=false", "--fetch-wikidata=false", "--maxzoom=14", "-XX:+UseSerialGC", "-XX:MaxDirectMemorySize=268435456", "-XX:ActiveProcessorCount=2", "memory.events", `"$@"`, `exit "$result"`} {
 		if !strings.Contains(joined, expected) {
 			t.Fatal("recipe lost required boundary", expected)
 		}
@@ -99,6 +102,23 @@ func TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources(t *testing.T)
 	_, e := Run(context.Background(), c)
 	if SafeCode(e) != "INPUT_IDENTITY_CHANGED" {
 		t.Fatal("source hash was not checked", e)
+	}
+	// The sea is held to its own hash, and a policy that names it cannot run without it.
+	profile := []byte("actual profile bytes")
+	for path, raw := range map[string][]byte{c.Profile: profile, filepath.Join(dir, "water"): []byte("other")} {
+		if e := os.WriteFile(path, raw, 0600); e != nil {
+			t.Fatal(e)
+		}
+	}
+	p.SourceSHA, p.ProfileSHA = sum([]byte("actual fixture bytes")), sum(profile)
+	c.Policy = document(p)
+	c.PolicySHA = sum(c.Policy)
+	c.Approval = document(approval(p, c.PolicySHA, time.Now().UTC()))
+	for water, code := range map[string]string{filepath.Join(dir, "water"): "INPUT_IDENTITY_CHANGED", "": "UNSAFE_INPUT"} {
+		c.Water = water
+		if _, e = Run(context.Background(), c); SafeCode(e) != code {
+			t.Fatal("sea shapes were not checked", water, e)
+		}
 	}
 	if _, e := os.Stat(c.Output); !os.IsNotExist(e) {
 		t.Fatal("refusal created output")
@@ -178,7 +198,7 @@ func TestRejectionLedgerIsBoundedExactAndNeverImplicit(t *testing.T) {
 	if _, _, e := geometryRejections(r, p); e == nil {
 		t.Fatal("missing quarantine ledger accepted")
 	}
-	valid := []byte("{\"feature_ref\":\"osm:way:9002\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n")
+	valid := []byte("{\"schema_version\":2,\"feature_ref\":\"osm:way:9002\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":[\"land\"],\"preserved_layers\":[]}\n")
 	if e := r.WriteFile("geometry-rejections.ndjson", valid, 0600); e != nil {
 		t.Fatal(e)
 	}
@@ -207,6 +227,7 @@ func TestRejectionLedgerIsBoundedExactAndNeverImplicit(t *testing.T) {
 		{`["buildings"]`, `["water","buildings"]`},
 		{`["buildings"]`, `["buildings","buildings"]`},
 		{`"schema_version":2`, `"schema_version":2,"schema_version":2`},
+		{`["boundaries"]}`, `["boundaries"],"admin_level":"4"}`},
 	} {
 		r.WriteFile("geometry-rejections.ndjson", []byte(strings.Replace(string(partial), change.before, change.after, 1)), 0600)
 		if _, _, e := geometryRejections(r, p); e == nil {
@@ -223,10 +244,29 @@ func TestRejectionLedgerIsBoundedExactAndNeverImplicit(t *testing.T) {
 		t.Fatal("strict mode tolerated partial omission")
 	}
 	p.GeometryPolicy = "quarantine"
-	for _, bad := range [][]byte{[]byte("{\"feature_ref\":\"osm:way:9223372036854775808\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n"), []byte("{\"feature_ref\":\"osm:way:1\",\"cause\":\"raw-error-text\"}\n"), []byte(strings.Repeat("x", 1025))} {
+	for _, bad := range [][]byte{bytes.Replace(valid, []byte("9002"), []byte("9223372036854775808"), 1), bytes.Replace(valid, []byte("UNSUPPORTED_DISPLAY_GEOMETRY"), []byte("raw-error-text"), 1), bytes.Replace(valid, []byte("\"schema_version\":2,"), nil, 1), []byte(strings.Repeat("x", 1025))} {
 		r.WriteFile("geometry-rejections.ndjson", bad, 0600)
 		if _, _, e := geometryRejections(r, p); e == nil {
 			t.Fatal("invalid rejection ledger", string(bad[:min(20, len(bad))]))
+		}
+	}
+}
+
+func TestABuildThatLeavesOutMoreThanWasReviewedIsNotSealed(t *testing.T) {
+	r, e := os.OpenRoot(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer r.Close()
+	r.WriteFile("basemap.mbtiles", []byte("SQLite format 3\x00 and tiles"), 0600)
+	r.WriteFile("geometry-rejections.ndjson", []byte("{\"schema_version\":2,\"feature_ref\":\"osm:way:9002\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":[\"land\"],\"preserved_layers\":[]}\n"), 0600)
+	p := policy()
+	p.GeometryPolicy = "quarantine"
+	for reviewed, code := range map[int]string{0: "GEOMETRY_REJECTIONS_ABOVE_REVIEW", 1: ""} {
+		p.MaxRejected = reviewed
+		result, e := sealBasemap(context.Background(), r, p, Config{}, "run", time.Now(), 1)
+		if code == "" && (e != nil || result.(*Result).RejectedGeometries != 1 || result.(*Result).WaterSHA != p.WaterSHA) || code != "" && SafeCode(e) != code {
+			t.Fatal("reviewed number not applied", reviewed, result, e)
 		}
 	}
 }

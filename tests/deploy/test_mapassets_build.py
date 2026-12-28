@@ -17,7 +17,7 @@ map_style = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(map_style)
 
 THEMES = ('streets', 'dark')
-SOURCE_LAYERS = set(json.loads((ROOT / 'pipelines/basemap/schema.v1.json').read_text(encoding='utf-8'))['layers'])
+SOURCE_LAYERS = set(json.loads((ROOT / 'pipelines/national-basemap/schema.v1.json').read_text(encoding='utf-8'))['layers'])
 HIGHWAYS = re.findall(r"'([a-z_]+)'", re.search(r'export const HIGHWAYS = \[(.*?)\]',
                                                  (ROOT / 'apps/web/src/map/model.ts').read_text(encoding='utf-8'))[1])
 NAME = ['coalesce', ['get', 'name:en'], ['get', 'name'], '']
@@ -154,7 +154,7 @@ class LocalNames(unittest.TestCase):
                 self.assertEqual(evaluate(build.TWO_LINES, feature, 14), first if second is None else f'{first}\n{second}')
 
     def test_every_language_of_the_second_line_has_a_pinned_font_and_every_font_a_language(self):
-        schema = json.loads((ROOT / 'pipelines/basemap/schema.v1.json').read_text(encoding='utf-8'))
+        schema = json.loads((ROOT / 'pipelines/national-basemap/schema.v1.json').read_text(encoding='utf-8'))
         self.assertEqual({f'name:{code}' for code in ['hi', 'ur', *build.REGIONAL]},
                          set(re.findall(r'name:[a-z]{2}', json.dumps(schema))) - {'name:en'})
         pinned = {row['file'] for row in json.loads((build.FONTS / 'font-lock.json').read_text(encoding='utf-8'))['files']}

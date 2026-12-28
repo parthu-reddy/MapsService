@@ -16,6 +16,9 @@ import (
 const Version = "local-country-basemap-v1"
 const Limit = 65536
 
+// maxRejections bounds the ledger of shapes a build left out; a policy names its own, reviewed number.
+const maxRejections = 100000
+
 var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
 var geometryReference = regexp.MustCompile(`^osm:(node|way|relation):[1-9][0-9]{0,18}$`)
 var ErrPolicy = errors.New("invalid_national_policy")
@@ -25,6 +28,8 @@ type Policy struct {
 	Version        string    `json:"version"`
 	SourceSHA      string    `json:"source_sha256"`
 	SourceBytes    int64     `json:"source_bytes"`
+	WaterSHA       string    `json:"water_sha256"`
+	WaterBytes     int64     `json:"water_bytes"`
 	ProfileSHA     string    `json:"profile_sha256"`
 	Image          string    `json:"engine_image"`
 	Bounds         []float64 `json:"bounds"`
@@ -40,6 +45,7 @@ type Policy struct {
 	Development    bool      `json:"local_development_only"`
 	GeometryPolicy string    `json:"geometry_policy,omitempty"`
 	SplitEncode    bool      `json:"split_encode,omitempty"`
+	MaxRejected    int       `json:"max_rejected_geometries"`
 }
 
 type Approval struct {
@@ -111,7 +117,7 @@ func decode(raw []byte, target any) error {
 
 func DecodePolicy(raw []byte) (Policy, error) {
 	var p Policy
-	if decode(raw, &p) != nil || p.Version != Version || !digest.MatchString(p.SourceSHA) || !digest.MatchString(p.ProfileSHA) || p.Image != PlanetilerImage || p.SourceBytes < 1 || p.SourceBytes > 2<<30 || !p.Development || p.MemoryBytes < 512<<20 || p.MemoryBytes > 4<<30 || p.HeapMiB < 128 || int64(p.HeapMiB)<<20 > p.MemoryBytes-(256<<20) || p.CPUs < 1 || p.CPUs > 2 || p.DiskBytes < 1<<20 || p.DiskBytes > 40<<30 || p.ArchiveBytes < 16 || p.ArchiveBytes > 12<<30 || p.ArchiveBytes > p.DiskBytes || p.MaxFiles < 1 || p.MaxFiles > 100000 || p.ReserveBytes < 8<<30 || p.ReserveBytes > 32<<30 || p.TimeoutSeconds < 1 || p.TimeoutSeconds > 5400 || p.MaxZoom != 14 || len(p.Bounds) != 4 {
+	if decode(raw, &p) != nil || p.Version != Version || !digest.MatchString(p.SourceSHA) || !digest.MatchString(p.ProfileSHA) || p.Image != PlanetilerImage || p.SourceBytes < 1 || p.SourceBytes > 2<<30 || !digest.MatchString(p.WaterSHA) || p.WaterBytes < 1 || p.WaterBytes > 2<<30 || p.MaxRejected < 0 || p.MaxRejected > maxRejections || !p.Development || p.MemoryBytes < 512<<20 || p.MemoryBytes > 4<<30 || p.HeapMiB < 128 || int64(p.HeapMiB)<<20 > p.MemoryBytes-(256<<20) || p.CPUs < 1 || p.CPUs > 2 || p.DiskBytes < 1<<20 || p.DiskBytes > 40<<30 || p.ArchiveBytes < 16 || p.ArchiveBytes > 12<<30 || p.ArchiveBytes > p.DiskBytes || p.MaxFiles < 1 || p.MaxFiles > 100000 || p.ReserveBytes < 8<<30 || p.ReserveBytes > 32<<30 || p.TimeoutSeconds < 1 || p.TimeoutSeconds > 5400 || p.MaxZoom != 14 || len(p.Bounds) != 4 {
 		return Policy{}, ErrPolicy
 	}
 	for _, n := range p.Bounds {

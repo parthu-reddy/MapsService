@@ -121,8 +121,9 @@ SERVER_RUNTIME = f'{SERVER_ROOT}/runtime'
 SERVER_REPO = f'{SERVER_ROOT}/repo'
 SERVICE_INPUTS = f'{SERVER_REPO}/deploy/service_inputs.py'
 PULL = 'pull --quiet --policy missing'
-# The 3.3 GB national basemap archive stays out of the managed trees (place() builds them in memory);
-# national_basemap.py push puts it here and Martin mounts it read-only.
+# The national basemap archives (3 GB each) stay out of the managed trees (place() builds them in memory).
+# national_basemap.py push puts each into its own folder here, named by its SHA-256, and never touches another one;
+# Martin mounts the folder that the configuration names. So the old map serves until the restart, and stays the way back.
 SERVER_BASEMAP = f'{SERVER_ROOT}/data/basemap'
 # The national routing graph, postal boundaries and places (Phase 12) are kept out of the managed trees the same way;
 # national_services.py push lays them out here and writes the verified SHA-256 list beside them.
@@ -176,12 +177,16 @@ def adapter(state, config):
                      'client_ca_file': '/run/maps/gateway-ca.pem'}}, indent=2)
 
 
+def basemap_dir(config):
+    return f"{SERVER_BASEMAP}/{config['map_data']['archive_sha256']}"
+
+
 def environment(state, config, images):
     """compose.env: every non-secret variable the compose files require. MAPS_MARTIN_DSN carries the Martin role's
     Vault password, so vault_secrets.sh writes it into the VM-only secrets.env."""
     refs = dict(images)  # compose variable -> registry/maps/<name>:<tag>@<digest> (pins.compose_images)
     values = dict(
-        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_BASEMAP_DIR=SERVER_BASEMAP, MAPS_NATIONAL_DIR=SERVER_NATIONAL,
+        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_BASEMAP_DIR=basemap_dir(config), MAPS_NATIONAL_DIR=SERVER_NATIONAL,
         MAPS_SEARCH_DIR=SERVER_SEARCH,
         MAPS_PUBLIC_HOST=config['public_hostname'], MAPS_PUBLIC_ORIGIN=origin(config),
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
@@ -236,6 +241,9 @@ def map_data(config, fixtures=None):
         bundle = stack_build.sha256((source/stack_build.BUNDLE).read_bytes())
         if prepared['snapshot_sha256'] != settings['snapshot_manifest_sha256'] or bundle != settings['bundle_manifest_sha256']:
             raise CheckFailed('map_data_fixture_hash_differs')
+        # The tile server reads the folder of this hash; another one would serve one map under the other's address.
+        if json.loads((source/stack_build.SNAPSHOT).read_bytes()).get('archive_sha256') != settings['archive_sha256']:
+            raise CheckFailed('map_data_archive_differs_from_snapshot')
         # The page refuses a bundle with any other list of files, and then shows no map (23 Dec 2026: seven new fonts were
         # merged while the configuration still named the bundle without them). national_basemap.py prepare --pin makes it.
         if set(json.loads((source/stack_build.BUNDLE).read_bytes()).get('files') or {}) != page_map_files():
@@ -474,7 +482,8 @@ hex64() { case "$1" in *[!0-9a-f]*|'') return 1 ;; esac; [ "${#1}" -eq 64 ]; }
 # and the registry's clean-up deletes earlier images that the server keeps for a rollback.
 $C __PULL__
 # Martin mounts the national archive read-only; without it Martin and then public fail with errors that do not say why.
-[ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
+basemap=$(sed -n 's/^MAPS_BASEMAP_DIR=//p' __RUNTIME__/compose.env)
+[ -n "$basemap" ] && [ -s "$basemap/basemap.mbtiles" ] || { echo basemap_archive_missing >&2; exit 4; }
 # Valhalla and the release service mount the national data read-only; national_services.py push puts it there.
 [ -s __NATIONAL_MANIFEST__ ] || { echo national_data_missing >&2; exit 5; }
 # The nominatim service serves the sealed national search build; national_search.py seal writes this manifest.
@@ -503,7 +512,8 @@ operator="postgres://maps_bootstrap:$database_password@127.0.0.1:5432/maps?sslmo
 unset database_password
 printf '%s' "$operator" | $C exec -T database sh -c 'umask 077; cat > /tmp/operator-dsn'
 unset operator
-$C cp __TOOLS__/maps-db database:/tmp/maps-db >/dev/null
+# The database container is read-only, which `docker cp` refuses even for its /tmp.
+$C exec -T database sh -c 'umask 077; cat > /tmp/maps-db && chmod 0700 /tmp/maps-db' < __TOOLS__/maps-db
 trap '$C exec -T database rm -f /tmp/maps-db /tmp/operator-dsn >/dev/null 2>&1 || true' EXIT
 for action in bootstrap migrate; do $C exec -T database /tmp/maps-db --dsn-file /tmp/operator-dsn --local-insecure $action >/dev/null; done
 relay=$(cat __RUNTIME__/private/relay_password)
@@ -633,7 +643,7 @@ def up_script(tools_image):
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     script = UP_SCRIPT
     for name, value in dict(SEARCH_LOAD=search_load(), COMPOSE=COMPOSE, TOOLS=TOOLS, RUNTIME=SERVER_RUNTIME,
-                            BASEMAP=SERVER_BASEMAP, PROJECT=PROJECT,
+                            PROJECT=PROJECT,
                             NATIONAL_MANIFEST=SERVER_NATIONAL_MANIFEST, SEARCH_MANIFEST=SERVER_SEARCH_MANIFEST,
                             SERVICE_INPUTS=SERVICE_INPUTS, INPUTS_OVERRIDE=INPUTS_OVERRIDE, PULL=PULL, TOOLS_IMAGE=tools_image,
                             STARTED='|'.join(STARTED_FIRST), BOOT_UNIT_B64=base64.b64encode(BOOT_UNIT.encode()).decode(),
@@ -1434,8 +1444,8 @@ def deploy(config, target, images, rollback=None):
         raise
 
 
-def require_basemap_fits(target):
-    text = remote.run(target, f'stat -c %s {SERVER_BASEMAP}/basemap.mbtiles', 'stack_deploy', 'basemap_size', root=True).strip()
+def require_basemap_fits(target, config):
+    text = remote.run(target, f'stat -c %s {basemap_dir(config)}/basemap.mbtiles', 'stack_deploy', 'basemap_size', root=True).strip()
     refusal = operate.basemap_refusal(int(text) if text.isdigit() else None, operate.martin_limit())
     if refusal:
         raise CheckFailed(refusal)
@@ -1471,7 +1481,7 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
         if refused:
             raise CheckFailed('deploy_gates ' + ' '.join(refused))
         schedule_script(target, backup_settings())  # refuses a switch turned on without a backup location
-        require_basemap_fits(target)
+        require_basemap_fits(target, config)
         stages['gates'] = 'checked'
     with timings.part('inventory'):
         before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))

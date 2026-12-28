@@ -288,7 +288,7 @@
  {
   "name": "deploy_skips_basemap_gate",
   "file": "scripts/deploy/stack.py",
-  "old": "        require_basemap_fits(target)\n        stages",
+  "old": "        require_basemap_fits(target, config)\n        stages",
   "new": "        stages",
   "command": [
    "python3",

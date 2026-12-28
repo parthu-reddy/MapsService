@@ -1,0 +1,352 @@
+[
+ {
+  "name": "basemap-missing-state-passes",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if len(missing) > limits['states_missing']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_each_limit_is_broken_by_itself"
+ },
+ {
+  "name": "basemap-inland-sea-passes",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if found['inland_sea']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_each_limit_is_broken_by_itself"
+ },
+ {
+  "name": "basemap-any-water-is-sea",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "tags.get('class') == 'sea' for",
+  "new": "True for",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_states_sea_and_the_files_beside_the_archive_are_read"
+ },
+ {
+  "name": "basemap-sea-needs-identity",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if kind == 3 and 'feature_ref' in tags:",
+  "new": "if kind == 3:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_a_seam_is_judged_by_identity_and_the_sea_has_none"
+ },
+ {
+  "name": "basemap-missing-error-counts-pass",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "        out.append('The counts of engine errors (data-errors.ndjson) are missing or not from every process of the build.')",
+  "new": "        pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_each_limit_is_broken_by_itself"
+ },
+ {
+  "name": "basemap-prepare-ignores-the-audit",
+  "file": "scripts/deploy/national_basemap.py",
+  "old": "if wrong := basemap_audit.broken(found, limits):",
+  "new": "if wrong := []:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_prepare_refuses_a_broken_build_before_writing_anything"
+ },
+ {
+  "name": "basemap-first-process-errors-hidden",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "not in (['prepare', 'encode'], ['single'])",
+  "new": "not in (['prepare', 'encode'], ['single'], ['prepare'])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_states_sea_and_the_files_beside_the_archive_are_read"
+ },
+ {
+  "name": "basemap-missing-inland-tile-passes",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "sea(*at, 12, absent=True)",
+  "new": "sea(*at, 12)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_states_sea_and_the_files_beside_the_archive_are_read"
+ },
+ {
+  "name": "basemap-more-engine-errors-pass",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if count > limits['build_errors'].get(kind, 0)]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_each_limit_is_broken_by_itself"
+ },
+ {
+  "name": "basemap-state-with-a-gap-passes",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if not known.get(ref, {}).get('reason', '').strip()]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_a_state_with_a_gap_needs_a_reason_that_is_still_true"
+ },
+ {
+  "name": "basemap-old-reason-stays",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "for ref in known if ref not in states]",
+  "new": "for ref in known if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_a_state_with_a_gap_needs_a_reason_that_is_still_true"
+ },
+ {
+  "name": "basemap-more-open-outlines-pass",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if count > limits['open_outlines'].get(name, 0)]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_each_limit_is_broken_by_itself"
+ },
+ {
+  "name": "basemap-engine-warnings-ignored",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "(WAR|ERR)\\b",
+  "new": "(ERR)\\b",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_states_sea_and_the_files_beside_the_archive_are_read"
+ },
+ {
+  "name": "basemap-gate-number-drifts",
+  "file": "config/basemap-audit.json",
+  "old": "\"rejected_shapes\": 552",
+  "new": "\"rejected_shapes\": 553",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_the_builder_and_the_gate_hold_the_same_reviewed_number"
+ },
+ {
+  "name": "basemap-gate-lets-slivers-through",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "    if found['sea_slivers']:",
+  "new": "    if found['sea_slivers'] and False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_each_limit_is_broken_by_itself"
+ },
+ {
+  "name": "basemap-known-gap-may-grow",
+  "file": "scripts/national/basemap_audit.py",
+  "old": "if ref in known and gap != known[ref]['gap']]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/national",
+   "-p",
+   "test_basemap_audit.py"
+  ],
+  "expect": "test_a_state_with_a_gap_needs_a_reason_that_is_still_true"
+ },
+ {
+  "name": "basemap-undecoded-build-is-prepared",
+  "file": "scripts/deploy/national_basemap.py",
+  "old": "if not verified.is_file() or json.loads(verified.read_text()).get('archive_sha256') != archive_sha:",
+  "new": "if not verified.is_file():",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_national.py"
+  ],
+  "expect": "test_a_build_whose_tiles_were_not_all_decoded_is_refused"
+ },
+ {
+  "name": "basemap-push-writes-over-the-served-file",
+  "file": "scripts/deploy/national_basemap.py",
+  "old": "folder = f'{SERVER_DATA}/{expected}'",
+  "new": "folder = SERVER_DATA",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_national.py"
+  ],
+  "expect": "test_an_archive_gets_its_own_folder_and_is_sent_once"
+ },
+ {
+  "name": "basemap-push-names-an-unchecked-copy",
+  "file": "scripts/deploy/national_basemap.py",
+  "old": "    if verified != expected:\n",
+  "new": "    if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_national.py"
+  ],
+  "expect": "test_a_wrong_copy_never_gets_the_name"
+ },
+ {
+  "name": "basemap-push-fills-the-disk",
+  "file": "scripts/deploy/national_basemap.py",
+  "old": "    if free < total - have + SPARE_BYTES:",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_national.py"
+  ],
+  "expect": "test_nothing_is_sent_to_a_full_disk"
+ },
+ {
+  "name": "basemap-server-folder-not-by-hash",
+  "file": "scripts/deploy/stack.py",
+  "old": "return f\"{SERVER_BASEMAP}/{config['map_data']['archive_sha256']}\"",
+  "new": "return SERVER_BASEMAP",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_map_data.py"
+  ],
+  "expect": "test_martin_reads_the_national_archive_and_has_its_own_vault_role"
+ },
+ {
+  "name": "deploy-serves-another-archive",
+  "file": "scripts/deploy/stack.py",
+  "old": ".get('archive_sha256') != settings['archive_sha256']:",
+  "new": ".get('archive_sha256') == 'never':",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/deploy/test_map_data.py"
+  ],
+  "expect": "test_the_pinned_bundle_must_hold_exactly_the_files_the_page_requires"
+ }
+]

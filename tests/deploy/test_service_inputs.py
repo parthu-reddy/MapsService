@@ -19,6 +19,7 @@ from rollout_sandbox import ROOT, secret, stack  # noqa: E402
 import service_inputs  # noqa: E402
 
 ALL = stack.expected_services()
+BASEMAP = stack.basemap_dir(stack.load_config()).removeprefix('/opt/maps/')
 INIT = {'secrets-init'}
 FRONT = {'gateway', 'proxy'}
 MARTIN = {'martin', 'public'} | FRONT
@@ -46,7 +47,7 @@ SOURCES = {
     'runtime/release': ('runtime/release/config.json', RELEASE),
     'repo/deploy/publicmaps/martin.national.yaml': ('repo/deploy/publicmaps/martin.national.yaml', MARTIN),
     'repo/deploy/nominatim-serve.sh': ('repo/deploy/nominatim-serve.sh', NOMINATIM),
-    'data/basemap': ('data/basemap/basemap.mbtiles', MARTIN),
+    BASEMAP: (f'{BASEMAP}/basemap.mbtiles', MARTIN),
     'data/national': ('data/national/places.bin', RELEASE),
     'data/national/routing/graph': ('data/national/routing/graph/tile', VALHALLA),
     'data/national/routing/valhalla-serving.json': ('data/national/routing/valhalla-serving.json', VALHALLA),
@@ -54,7 +55,7 @@ SOURCES = {
 }
 NATIONAL_LIST = ('data/national.sha256', VALHALLA)  # not mounted: the sealed list of the national data
 # The rollout refuses a server without these, so their removal is read from `state`: the readers themselves.
-REQUIRED = {'data/basemap': {'martin'}, 'data/national.sha256': {'valhalla', 'release'},
+REQUIRED = {BASEMAP: {'martin'}, 'data/national.sha256': {'valhalla', 'release'},
             'data/search/manifest.json': {'nominatim', 'release'}, 'secret:database_password': INIT | {'database'}}
 # What a service may write is its state and never restarts it: a new one has to be decided here.
 WRITABLE = {('database', '/var/lib/postgresql'), ('proxy', '/data'), ('edge', '/run/maps-journal'), ('nominatim', '/data/db'),
@@ -248,7 +249,7 @@ class Rollout(Rolled):
 
     def test_large_data_is_known_by_size_and_time_and_the_sealed_manifest_by_content(self):
         box = self.box()
-        for relative, expected in (('data/basemap/basemap.mbtiles', set()), ('data/national/routing/graph/tile', set()),
+        for relative, expected in ((f'{BASEMAP}/basemap.mbtiles', set()), ('data/national/routing/graph/tile', set()),
                                    ('data/search/manifest.json', NOMINATIM | {'release'})):
             path = box.maps/relative
             before = path.stat()

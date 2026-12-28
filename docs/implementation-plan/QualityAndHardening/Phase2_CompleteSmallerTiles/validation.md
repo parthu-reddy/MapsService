@@ -5,17 +5,11 @@
 It audits the newest finished build under `.tools/national/india-basemap`.
 
 ### The newest archive is whole and small
+The limits are in `config/basemap-audit.json`; the audit judges them itself.
 ```python
-builds = sorted((ROOT/'.tools/national/india-basemap').glob('*/basemap.mbtiles'))
+builds = sorted((ROOT/'.tools/national/india-basemap').glob('*/verified.json'))  # written last
 check(builds, 'no finished build on this Mac')
-found, wrong = tool('tile_audit.py', builds[-1]), []
-if found['states_missing']: wrong.append(f'states missing: {found["states_missing"]}')
-if found['seams']['absent'] or found['seams']['crossing'] < 5000: wrong.append(f'seams: {found["seams"]}')
-if found['sea_tiles_water'] != 5: wrong.append(f'sea tiles with water: {found["sea_tiles_water"]} of 5')
-if found['build_errors'] != []: wrong.append(f'build errors: {found["build_errors"]}')
-for zoom, size in found['largest_kb'].items():
-    limit = 150 if int(zoom) < 4 else 700 if int(zoom) < 13 else 300 if zoom == '13' else 550
-    if size > limit: wrong.append(f'zoom {zoom}: {size} KB, limit {limit}')
+wrong = json.loads(run(sys.executable, 'scripts/national/basemap_audit.py', builds[-1].with_name('basemap.mbtiles'), ok=(0, 1)))['broken']
 check(not wrong, '\n        '.join(wrong))
 ```
 

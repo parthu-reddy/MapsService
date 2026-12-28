@@ -28,7 +28,7 @@ def fixtures(folder, snapshot=None, bundle=None):
     """A minimal source tree shaped like the retained fixture set (public-maps/snapshot, map-assets/bundle)."""
     folder = Path(folder)
     manifests = {
-        'public-maps/snapshot/manifest.json': snapshot if snapshot is not None else {'version': 1, 'synthetic': True, 'production_admitted': False},
+        'public-maps/snapshot/manifest.json': snapshot if snapshot is not None else {'version': 1, 'synthetic': True, 'production_admitted': False, 'archive_sha256': 'b' * 64},
         'map-assets/bundle/manifest.json': bundle if bundle is not None else {'version': 1, 'synthetic': True, 'production_admitted': False},
     }
     for relative, value in manifests.items():
@@ -116,10 +116,13 @@ class Admission(unittest.TestCase):
                 fixtures(source, bundle=dict(synthetic=True, production_admitted=False, files={name: {} for name in names}))
                 pinned = {key: hashlib.sha256((Path(source)/path).read_bytes()).hexdigest() for key, path in (
                     ('snapshot_manifest_sha256', stack_build.SNAPSHOT), ('bundle_manifest_sha256', stack_build.BUNDLE))}
-                config = dict(stack.load_config(), map_data=dict(fixtures=source, **pinned))
+                config = dict(stack.load_config(), map_data=dict(fixtures=source, archive_sha256='b' * 64, **pinned))
                 with mock.patch.object(stack, 'RUNTIME', Path(runtime)):
                     if accepted:
                         stack.map_data(config)
+                        config['map_data']['archive_sha256'] = 'a' * 64  # the tile server would read another archive
+                        with self.assertRaisesRegex(stack.CheckFailed, 'map_data_archive_differs_from_snapshot'):
+                            stack.map_data(config)
                     else:
                         with self.assertRaisesRegex(stack.CheckFailed, 'map_data_bundle_differs_from_page'):
                             stack.map_data(config)
@@ -211,8 +214,10 @@ class Martin(unittest.TestCase):
         self.assertNotIn(stack.SERVER_BASEMAP, ' '.join(stack.MANAGED_TREES + stack.MANAGED_FILES))
         up = stack.up_script('tools@sha256:' + '0' * 64)
         self.assertIn('basemap_archive_missing', up)
-        self.assertIn(stack.SERVER_BASEMAP + '/basemap.mbtiles', up)
-        self.assertIn('MAPS_BASEMAP_DIR=' + stack.SERVER_BASEMAP, stack.environment(None, stack.load_config(), {}))
+        # Each archive has its own folder, so the map being served is never written to.
+        folder = f"{stack.SERVER_BASEMAP}/{stack.load_config()['map_data']['archive_sha256']}"
+        self.assertRegex(folder, r'/[0-9a-f]{64}$')
+        self.assertIn(f'MAPS_BASEMAP_DIR={folder}\n', stack.environment(None, stack.load_config(), {}))
         national = (ROOT/'deploy/publicmaps/martin.national.yaml').read_text()
         self.assertIn('basemap: /basemap/basemap.mbtiles', national)
         self.assertNotIn('pmtiles', national.replace('PMTiles', ''))

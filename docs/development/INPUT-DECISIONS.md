@@ -1,5 +1,22 @@
 # Existing Maps input and decision records
 
+## The sea on the map, and one rebuild of the India tiles — 28 December 2026
+
+The user approved one build of the India basemap on this Mac (decision A of [QualityAndHardening](../implementation-plan/QualityAndHardening/README.md)) and, asked with name, size, date and
+licence, answered "Yes, download it" for the sea shapes (decision B): download them and use them on the public map.
+
+- **File:** `water-polygons-split-3857.zip`, 938,343,830 bytes, 28 December 2026, from `osmdata.openstreetmap.de`; SHA-256
+  `eca8a62c73d7022c134af56447f851bc6115fddb4b37d97febca3753dd98f9a1`. The site publishes no checksum; this is the hash of the file received.
+- **Licence:** ODbL, derived from OpenStreetMap, so the map's credit line already covers it.
+- **Kept:** `.tools/national/sources/water-polygons-20261228/`, for later rebuilds.
+- **Putting them live:** late on 28 December the user wrote "Till tomorrow 6AM take best decisions needed and try to complete the work as much as possible."
+  The new tiles go live under that, once the checks and a separate review pass. It covers this one archive.
+- **Not decided: how a disputed border looks.** The new build shows what the map before it showed, except about 21 km that OpenStreetMap does not mark as disputed. A country's outline is not drawn along a line that OpenStreetMap
+  marks as disputed (the Line of Control, parts of the border with China, Kalapani with Nepal): there the map shows only lines that are tagged as a border themselves. Provinces of
+  neighbours get no outline of their own, so they never appear in the page's list of states. How India's border must be shown stays with the political gate.
+  Those 21 km are lines between India and China that the map before left open: 15.6 km near 80.8 E 30.4 N (way 1565770610, beside Kalapani) and 5.7 km near 88.9 E 27.3 N
+  (ways 1444495998 and 1444515289, Doklam). They close gaps between lines that were already drawn on both sides.
+
 ## Overture places in search — 23 December 2026
 
 The user downloaded `overture_places_india.parquet` from the BharatLas site and wrote: "can you also merge this to our search and complete the pending work you mentioned before with

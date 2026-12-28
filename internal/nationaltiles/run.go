@@ -22,15 +22,18 @@ import (
 
 type Config struct {
 	Source, Profile, Output string
-	Policy, Approval        []byte
-	PolicySHA               string
-	Notify                  func(string)
+	// Water is the sea's shapes: the basemap needs them, the routing and search builds have none.
+	Water            string
+	Policy, Approval []byte
+	PolicySHA        string
+	Notify           func(string)
 }
 
 type Result struct {
 	Status             string `json:"status"`
 	RunID              string `json:"run_id"`
 	SourceSHA          string `json:"source_sha256"`
+	WaterSHA           string `json:"water_sha256"`
 	ProfileSHA         string `json:"profile_sha256"`
 	PolicySHA          string `json:"policy_sha256"`
 	ArchiveSHA         string `json:"archive_sha256"`
@@ -86,6 +89,13 @@ func openFile(path string, directory bool) (*os.File, error) {
 		return nil, fault("UNSAFE_INPUT")
 	}
 	return f, nil
+}
+
+// input is one reviewed file a build reads: checked by hash before the build and again after it.
+type input struct {
+	path, sha string
+	size      int64
+	file      *os.File
 }
 
 type cancelReader struct {
@@ -158,7 +168,14 @@ func dockerArgs(p Policy, c Config, name string) []string {
 	if geometry == "" {
 		geometry = "reject"
 	}
-	return append(containerArgs(p, c, name, "/profile/NationalMapsProfile.java", worker), "--osm-path=/input/source.osm.pbf", "--output=/output/basemap.mbtiles", "--tmpdir=/output/scratch", "--bounds="+strings.Join(bounds, ","), "--minzoom=0", "--maxzoom=14", "--threads="+strconv.Itoa(p.CPUs), "--mmap-temp=false", "--download=false", "--fetch-wikidata=false", "--mbtiles-cache-size=-65536", "--mbtiles-temp-store=FILE", "--geometry-policy="+geometry)
+	args := containerArgs(p, c, name, "/profile/NationalMapsProfile.java", worker)
+	for i := range args {
+		if args[i] == "--entrypoint" {
+			args = append(append(append([]string{}, args[:i]...), "--mount", "type=bind,src="+c.Water+",dst=/input/water.zip,readonly"), args[i:]...)
+			break
+		}
+	}
+	return append(args, "--osm-path=/input/source.osm.pbf", "--output=/output/basemap.mbtiles", "--tmpdir=/output/scratch", "--bounds="+strings.Join(bounds, ","), "--minzoom=0", "--maxzoom=14", "--threads="+strconv.Itoa(p.CPUs), "--mmap-temp=false", "--download=false", "--fetch-wikidata=false", "--mbtiles-cache-size=-65536", "--mbtiles-temp-store=FILE", "--geometry-policy="+geometry)
 }
 
 // Fixed resource envelope shared by the independently reviewed native recipes. --cpu-shares 2 is the kernel's lowest
@@ -202,31 +219,25 @@ func geometryRejections(root *os.Root, p Policy) (int, string, error) {
 		if json.Unmarshal(scanner.Bytes(), &fields) != nil {
 			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
 		}
-		if row.Version == nil {
-			if len(fields) != 2 || row.Cause != "UNSUPPORTED_POLYGON_GEOMETRY" {
-				return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
-			}
-		} else {
-			if *row.Version != 2 || len(fields) != 5 || row.Cause != "UNSUPPORTED_DISPLAY_GEOMETRY" || len(row.Rejected) == 0 || row.Preserved == nil {
-				return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
-			}
-			layers := map[string]bool{}
-			for index, list := range [][]string{row.Rejected, row.Preserved} {
-				previous := ""
-				for _, layer := range list {
-					allowed := layer == "boundaries" || layer == "buildings" || layer == "land" || layer == "pois" || layer == "water" || (index == 1 && (layer == "roads" || layer == "labels"))
-					if !allowed || layer <= previous || layers[layer] {
-						return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
-					}
-					previous, layers[layer] = layer, true
+		if row.Version == nil || *row.Version != 2 || len(fields) != 5 || row.Cause != "UNSUPPORTED_DISPLAY_GEOMETRY" || len(row.Rejected) == 0 || row.Preserved == nil {
+			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
+		}
+		layers := map[string]bool{}
+		for index, list := range [][]string{row.Rejected, row.Preserved} {
+			previous := ""
+			for _, layer := range list {
+				allowed := layer == "boundaries" || layer == "buildings" || layer == "land" || layer == "pois" || layer == "water" || (index == 1 && (layer == "roads" || layer == "labels"))
+				if !allowed || layer <= previous || layers[layer] {
+					return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
 				}
+				previous, layers[layer] = layer, true
 			}
 		}
 		if _, e := strconv.ParseInt(row.Feature[strings.LastIndex(row.Feature, ":")+1:], 10, 64); e != nil {
 			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
 		}
 		count++
-		if count > 100000 || p.GeometryPolicy != "quarantine" {
+		if count > maxRejections || p.GeometryPolicy != "quarantine" {
 			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
 		}
 	}
@@ -351,27 +362,30 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 		}
 	}
 	notify("verify_inputs")
-	source, err := openFile(c.Source, false)
-	if err != nil {
-		return nil, err
+	if (c.Water == "") != (p.WaterSHA == "") {
+		return nil, fault("UNSAFE_INPUT")
 	}
-	defer source.Close()
-	if err := verify(ctx, source, p.SourceBytes, p.SourceSHA); err != nil {
-		return nil, err
+	inputs := []*input{{path: c.Source, size: p.SourceBytes, sha: p.SourceSHA}, {path: c.Profile, sha: p.ProfileSHA}}
+	if c.Water != "" {
+		inputs = append(inputs, &input{path: c.Water, size: p.WaterBytes, sha: p.WaterSHA})
 	}
-	profile, err := openFile(c.Profile, false)
-	if err != nil {
-		return nil, err
+	for _, in := range inputs {
+		if in.file, err = openFile(in.path, false); err != nil {
+			return nil, err
+		}
+		defer in.file.Close()
+		if in.path == c.Profile {
+			info, e := in.file.Stat()
+			if e != nil || info.Size() > Limit {
+				return nil, fault("PROFILE_QUOTA")
+			}
+			in.size = info.Size()
+		}
+		if err := verify(ctx, in.file, in.size, in.sha); err != nil {
+			return nil, err
+		}
 	}
-	defer profile.Close()
-	info, _ := profile.Stat()
-	if info.Size() > Limit {
-		return nil, fault("PROFILE_QUOTA")
-	}
-	if err := verify(ctx, profile, info.Size(), p.ProfileSHA); err != nil {
-		return nil, err
-	}
-	if !filepath.IsAbs(c.Output) || filepath.Clean(c.Output) != c.Output || strings.ContainsAny(c.Output+c.Source+c.Profile, ",\n\r") || c.Output == filepath.Dir(c.Source) || c.Output == filepath.Dir(c.Profile) {
+	if !filepath.IsAbs(c.Output) || filepath.Clean(c.Output) != c.Output || strings.ContainsAny(c.Output+c.Source+c.Profile+c.Water, ",\n\r") || c.Output == filepath.Dir(c.Source) || c.Output == filepath.Dir(c.Profile) || c.Output == filepath.Dir(c.Water) {
 		return nil, fault("UNSAFE_OUTPUT")
 	}
 	outputParent, err := openFile(filepath.Dir(c.Output), true)
@@ -395,11 +409,10 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 	if _, err := inspect(ctx, "image", "inspect", "--format", "{{.Id}}", p.Image); err != nil {
 		return nil, fault("PINNED_IMAGE_UNAVAILABLE")
 	}
-	if e := mountedIdentity(c.Source, source); e != nil {
-		return nil, e
-	}
-	if e := mountedIdentity(c.Profile, profile); e != nil {
-		return nil, e
+	for _, in := range inputs {
+		if e := mountedIdentity(in.path, in.file); e != nil {
+			return nil, e
+		}
 	}
 	if err := os.Mkdir(c.Output, 0700); err != nil {
 		return nil, fault("OUTPUT_CONFLICT")
@@ -461,7 +474,7 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 			_ = write("failure.json", map[string]any{"run_id": id, "code": SafeCode(err), "elapsed_seconds": time.Since(started).Seconds(), "source_sha256": p.SourceSHA, "policy_sha256": c.PolicySHA, "activated": false})
 		}
 	}()
-	if err := write("pins.json", map[string]any{"run_id": id, "source_sha256": p.SourceSHA, "profile_sha256": p.ProfileSHA, "policy_sha256": c.PolicySHA, "approval_sha256": sum(c.Approval), "engine_image": p.Image}); err != nil {
+	if err := write("pins.json", map[string]any{"run_id": id, "source_sha256": p.SourceSHA, "water_sha256": p.WaterSHA, "profile_sha256": p.ProfileSHA, "policy_sha256": c.PolicySHA, "approval_sha256": sum(c.Approval), "engine_image": p.Image}); err != nil {
 		return nil, err
 	}
 	logfile, err := root.OpenFile("native.log", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
@@ -514,17 +527,13 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 	if err != nil {
 		return nil, err
 	}
-	if err := verify(ctx, source, p.SourceBytes, p.SourceSHA); err != nil {
-		return nil, err
-	}
-	if err := verify(ctx, profile, info.Size(), p.ProfileSHA); err != nil {
-		return nil, err
-	}
-	if e := mountedIdentity(c.Source, source); e != nil {
-		return nil, e
-	}
-	if e := mountedIdentity(c.Profile, profile); e != nil {
-		return nil, e
+	for _, in := range inputs {
+		if err := verify(ctx, in.file, in.size, in.sha); err != nil {
+			return nil, err
+		}
+		if e := mountedIdentity(in.path, in.file); e != nil {
+			return nil, e
+		}
 	}
 	result, err = seal(ctx, root, p, c, id, started, peak)
 	if err != nil {
@@ -599,7 +608,10 @@ func sealBasemap(ctx context.Context, root *os.Root, p Policy, c Config, id stri
 	if err != nil {
 		return nil, err
 	}
-	result := &Result{Status: "native_built_pending_cartographic_qa", RunID: id, SourceSHA: p.SourceSHA, ProfileSHA: p.ProfileSHA, PolicySHA: c.PolicySHA, ArchiveSHA: hex.EncodeToString(h.Sum(nil)), ArchiveBytes: stat.Size(), MemoryPeakBytes: peak, ElapsedSeconds: int64(time.Since(started).Seconds())}
+	if rejected > p.MaxRejected {
+		return nil, fault("GEOMETRY_REJECTIONS_ABOVE_REVIEW")
+	}
+	result := &Result{Status: "native_built_pending_cartographic_qa", RunID: id, SourceSHA: p.SourceSHA, WaterSHA: p.WaterSHA, ProfileSHA: p.ProfileSHA, PolicySHA: c.PolicySHA, ArchiveSHA: hex.EncodeToString(h.Sum(nil)), ArchiveBytes: stat.Size(), MemoryPeakBytes: peak, ElapsedSeconds: int64(time.Since(started).Seconds())}
 	result.RejectedGeometries, result.RejectionSHA = rejected, rejectionSHA
 	if p.SplitEncode {
 		cache, e := root.ReadFile("prepare-cache.sha256")

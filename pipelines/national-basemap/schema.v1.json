@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "maps-national-basemap-v1",
+  "format": "MVT2",
+  "extent": 4096,
+  "buffer_pixels": 8,
+  "buffer_mvt_units": 128,
+  "minzoom": 0,
+  "maxzoom": 14,
+  "ui_maxzoom": 22,
+  "promoteId": "feature_ref",
+  "native_numeric_id": "omitted; use type-qualified feature_ref strings",
+  "common_required": {"feature_ref": "string", "osm_type": "string", "osm_id": "string", "class": "string"},
+  "common_optional": {"name": "string", "name:en": "string", "name:hi": "string", "name:kn": "string", "name:ta": "string", "name:te": "string", "name:bn": "string", "name:mr": "string", "name:gu": "string", "name:pa": "string", "name:ml": "string", "name:or": "string", "name:ur": "string"},
+  "layers": {
+    "land": {"geometry_type": 3, "minzoom": 0, "maxzoom": 14, "optional": {}, "selection": "landuse polygons, or natural wood/grassland/scrub/sand/heath; no inferred land fill"},
+    "water": {"geometry_type": 3, "minzoom": 0, "maxzoom": 14, "optional": {}, "selection": "natural=water or waterway=riverbank polygons; and class sea, the OpenStreetMap water polygons, merged inside each tile, which carry class alone"},
+    "roads": {"geometry_type": 2, "minzoom": 5, "maxzoom": 14, "optional": {"bridge": "string", "tunnel": "string", "layer": "string", "oneway": "string", "access": "string", "surface": "string"}, "minzoom_by_class": {"motorway": 5, "trunk": 5, "primary": 7, "motorway_link": 7, "trunk_link": 7, "primary_link": 7, "secondary": 9, "secondary_link": 9, "tertiary": 10, "tertiary_link": 10, "residential": 12, "unclassified": 12, "service": 12, "living_street": 12, "path": 14, "track": 14, "footway": 14, "cycleway": 14, "pedestrian": 14}},
+    "buildings": {"geometry_type": 3, "minzoom": 14, "maxzoom": 14, "optional": {}, "selection": "building tag except no"},
+    "boundaries": {"geometry_type": 2, "minzoom": 3, "maxzoom": 14, "optional": {"admin_level": "string"}, "minzoom_by_admin_level": {"2": 4, "3": 5, "4": 3, "5": 8, "6": 8, "7": 11, "8": 11, "9": 11, "10": 11}, "selection": "administrative boundary lines of the listed levels; polygon relation perimeters including holes; no postal areas; no inferred borders"},
+    "labels": {"geometry_type": 1, "minzoom": 0, "maxzoom": 14, "optional": {}, "minzoom_by_class": {"continent": 0, "country": 0, "state": 4, "city": 6, "town": 8, "village": 10, "hamlet": 12, "locality": 14}},
+    "pois": {"geometry_type": 1, "minzoom": 14, "maxzoom": 14, "optional": {}, "selection": "node or polygon point-on-surface; first tag in amenity/shop/tourism/leisure order"}
+  },
+  "generalisation": {"tolerance_pixels_below_maxzoom": 0.5, "tolerance_pixels_at_maxzoom": 0.1, "min_size_pixels": 0.25, "boundaries": "0.1 pixel simplification, no minimum length/count cap", "points": "no clustering/count cap; placement collisions belong to the style", "canonical_geometry": "source OSM remains unchanged; display derivatives are quantised"},
+  "scope": "The admitted OpenStreetMap India extract, and the OpenStreetMap water polygons for the sea. Each class starts at the zoom where a style first draws it; states start at 3 for the page's list of states. Coverage and borders are not approved; no elevation data."
+}

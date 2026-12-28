@@ -840,7 +840,7 @@ class BasemapFits(unittest.TestCase):
                     mock.patch.object(stack.remote, 'run', return_value=size), mock.patch.object(stack, 'configure') as configure, \
                     mock.patch.object(stack, 'environment', return_value=''):
                 with self.assertRaisesRegex(stack.CheckFailed, kind):
-                    stack.run_deploy({}, {}, {}, None, {}, 'now')
+                    stack.run_deploy(CONFIG, {}, {}, None, {}, 'now')
                 configure.assert_not_called()
 
 

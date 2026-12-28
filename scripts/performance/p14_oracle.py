@@ -152,6 +152,7 @@ BUILD_FROZEN = ROOT/BUILD_PLAN/'build-plan.json'
 BUILD_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '60'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
               ('stress-guard.py', 'build-guard.jsonl', 'mapsservice.national.job', '2048', '5120'), ('build-drill.py', 'build-drill.jsonl', '{at}', '{build_plan}'))
 BUILD_SOURCE = '/opt/maps/data/search/source/india.osm.pbf'  # national_search.SOURCE: the admitted extract, already on the VM
+BUILD_WATER = '/opt/maps/data/basemap/source/water-polygons.zip'  # the admitted sea shapes; the preflight refuses until they are there
 BUILD_DATA = '/opt/maps/data'
 BUILD_WORK = '/opt/maps/p14-t018/work'  # the boot volume: never the databases' (B11)
 BUILD_BASE_POLICY = ROOT/'config/operator/national-basemap.local.split.policy.json'
@@ -328,7 +329,7 @@ def build_files(run, frozen, candidate_timeout_s, reviewer, jobs, binary=None):
         files[f'approval-{name}.json'] = (json.dumps(build_approval(policy, reviewer)).encode(), 0o400)
         plan_jobs.append(dict(name=name, expect=expect, offset_s=offset, policy=f'{run.dir}/policy-{name}.json', policy_sha256=hashlib.sha256(policy).hexdigest(),
                               approval=f'{run.dir}/approval-{name}.json'))
-    plan = dict(binary=f'{run.dir}/maps-national-tiles', source=BUILD_SOURCE, profile=f'{run.dir}/NationalMapsProfile.java', work=f'{BUILD_WORK}/{run.id}', jobs=plan_jobs)
+    plan = dict(binary=f'{run.dir}/maps-national-tiles', source=BUILD_SOURCE, water=BUILD_WATER, profile=f'{run.dir}/NationalMapsProfile.java', work=f'{BUILD_WORK}/{run.id}', jobs=plan_jobs)
     files['build-plan.json'] = (json.dumps(plan, indent=1).encode(), 0o400)
     return files
 
@@ -338,11 +339,12 @@ def build_files(run, frozen, candidate_timeout_s, reviewer, jobs, binary=None):
 # work folder. Prints one `build_preflight=` line of numbers and booleans.
 BUILD_PREFLIGHT = r'''
 import json, os, subprocess, sys
-source, sha, image, data, work = sys.argv[1:6]
-need = int(sys.argv[6])
+source, sha, water, water_sha, image, data, work = sys.argv[1:8]
+need = int(sys.argv[8])
 out = {}
-done = subprocess.run(['sha256sum', source], capture_output=True, text=True)
-out['source_admitted'] = done.returncode == 0 and done.stdout.split()[0] == sha
+for name, path, wanted in (('source_admitted', source, sha), ('water_admitted', water, water_sha)):
+    done = subprocess.run(['sha256sum', path], capture_output=True, text=True)
+    out[name] = done.returncode == 0 and done.stdout.split()[0] == wanted
 out['engine_image_present'] = subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image], capture_output=True).returncode == 0
 os.makedirs(work, mode=0o700, exist_ok=False)
 for name, path in (('data', data), ('work', work)):
@@ -353,7 +355,7 @@ out['work_on_its_own_volume'] = os.stat(work).st_dev != os.stat(data).st_dev
 out['builders_running'] = len(subprocess.run(['docker', 'ps', '-q', '--filter', 'label=mapsservice.national.job'], capture_output=True, text=True).stdout.split())
 with open('/proc/meminfo') as f:
     out['mem_available'] = next(int(l.split()[1]) * 1024 for l in f if l.startswith('MemAvailable:'))
-out['fits'] = out['source_admitted'] and out['engine_image_present'] and out['builders_running'] == 0 and out['work_on_its_own_volume'] and \
+out['fits'] = out['source_admitted'] and out['water_admitted'] and out['engine_image_present'] and out['builders_running'] == 0 and out['work_on_its_own_volume'] and \
     out['work_free'] >= need and out['work_free_fraction'] >= 0.2 and out['data_free_fraction'] >= 0.2
 print('build_preflight=' + json.dumps(out, sort_keys=True))
 '''
@@ -364,11 +366,11 @@ def build_preflight(run):
     the workspace's own volume, and at least 20% of it and of the data volume free: production-workload.v1.json same_host_eligibility)."""
     base = json.loads(BUILD_BASE_POLICY.read_text())
     need = (20 << 30) + (8 << 30)
-    text = run.sh(f"python3 - {BUILD_SOURCE} {base['source_sha256']} '{planetiler_image()}' {BUILD_DATA} {BUILD_WORK}/{run.id} {need} <<'PY'\n{BUILD_PREFLIGHT}\nPY\n",
+    text = run.sh(f"python3 - {BUILD_SOURCE} {base['source_sha256']} {BUILD_WATER} {base['water_sha256']} '{planetiler_image()}' {BUILD_DATA} {BUILD_WORK}/{run.id} {need} <<'PY'\n{BUILD_PREFLIGHT}\nPY\n",
                   'build_preflight', timeout=600)
     facts = json.loads(text.split('build_preflight=', 1)[1])
     if not facts['fits']:
-        raise RuntimeError('build_preflight_refused:' + ','.join(k for k in ('source_admitted', 'engine_image_present', 'work_on_its_own_volume') if not facts[k]) +
+        raise RuntimeError('build_preflight_refused:' + ','.join(k for k in ('source_admitted', 'water_admitted', 'engine_image_present', 'work_on_its_own_volume') if not facts[k]) +
                            (',builders_running' if facts['builders_running'] else '') + (',data_free' if facts['data_free_fraction'] < 0.2 else '') +
                            (',work_free' if facts['work_free'] < need or facts['work_free_fraction'] < 0.2 else ''))
     return facts

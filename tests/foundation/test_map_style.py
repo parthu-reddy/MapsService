@@ -16,7 +16,7 @@ check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 build = check.module('scripts/mapassets/build.py')
 icons = build.icons
-SCHEMA = json.loads((ROOT / 'pipelines/basemap/schema.v1.json').read_text())['layers']
+SCHEMA = json.loads((ROOT / 'pipelines/national-basemap/schema.v1.json').read_text())['layers']
 # The accents of the package pinned on 23 December 2026. The script itself reads the installed one.
 CSS = ''':root { --color-maps-accent: #245d50; --color-maps-accent-ink: #245d50; }
 .dark { --color-maps-accent: #2f7a69; --color-maps-accent-ink: #7fcfba; }'''

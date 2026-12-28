@@ -114,12 +114,12 @@ class Scratch:
                            ('scripts/deploy/stack.py', FAKE_STACK)):
             self.append(path, text)
         fixtures = folder/'fixtures'
-        for name, more in ((stack_build.SNAPSHOT, {}), (stack_build.BUNDLE, dict(files=dict.fromkeys(stack.page_map_files())))):
+        for name, more in ((stack_build.SNAPSHOT, dict(archive_sha256='0' * 64)), (stack_build.BUNDLE, dict(files=dict.fromkeys(stack.page_map_files())))):
             (fixtures/name).parent.mkdir(parents=True)
             (fixtures/name).write_text(json.dumps(dict(synthetic=True, production_admitted=False, **more)))
         config = json.loads((self.repo/'config/deploy/oracle-staging.json').read_text())
         config['map_data'] = dict(fixtures=str(fixtures), snapshot_manifest_sha256=self.digest(fixtures/stack_build.SNAPSHOT),
-                                  bundle_manifest_sha256=self.digest(fixtures/stack_build.BUNDLE))
+                                  bundle_manifest_sha256=self.digest(fixtures/stack_build.BUNDLE), archive_sha256='0' * 64)
         (self.repo/'config/deploy/oracle-staging.json').write_text(json.dumps(config))
         # The backup switch is off here, whatever the committed file says: the made-up server has no schedule.
         backup = json.loads((self.repo/'config/deploy/backup.json').read_text())

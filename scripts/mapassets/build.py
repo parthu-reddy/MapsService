@@ -12,6 +12,7 @@ import glyphs  # noqa: E402
 import icons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = {True: ROOT / 'pipelines/national-basemap/schema.v1.json', False: ROOT / 'pipelines/basemap/schema.v1.json'}  # by `real`
 FONTS = ROOT / 'experiments/P02/cartographic/fonts'
 STACK = glyphs.STACK
 # As a person calls them, for the bundle's own description.
@@ -260,15 +261,15 @@ def build(out, source_sha256=None):
         png,index=sprite(scale)
         write('sprites/poi'+suffix+'.png',png,'image/png')
         js('sprites/poi'+suffix+'.json',index)
-    write('schema.json',(ROOT/'pipelines/basemap/schema.v1.json').read_bytes(),'application/json')
+    schema=SCHEMAS[real].read_bytes(); write('schema.json',schema,'application/json')
     attribution = OSM_ATTRIBUTION if real else 'MapsService self-authored synthetic fixture; no actual India coverage'
     js('capabilities.json',{'streets':True,'dark':True,'terrain':False,'hillshade':False,'satellite':False,'hybrid':False,'reason':'No admitted DEM or imagery release','scripts':SCRIPT_NAMES,'scope':('OpenStreetMap India basemap only; postal, coverage, political and elevation data are not part of it. Other scripts and language-wide shaping acceptance remain open.' if real else 'Reviewed tiny fixtures only; other scripts and language-wide shaping acceptance remain open.')})
     write('ATTRIBUTION.txt',((OSM_ATTRIBUTION_TEXT+'\nMap data: OpenStreetMap, available under the Open Database Licence 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).' if real else attribution)+'\nFonts: unmodified Noto fonts, SIL Open Font License 1.1; see fonts/OFL.txt and font-lock.json.\nSprites and styles: original MapsService artwork.\n').encode(),'text/plain; charset=utf-8')
     for theme in PALETTE:
-        js('styles/'+theme+'.json',{'version':8,'name':'MapsService '+theme,'metadata':{'schema_id':'maps-basemap-v1','synthetic':not real,'supported_scripts':['Latin',*glyphs.SCRIPTS]},'glyphs':'{{ASSETS}}/glyphs/{fontstack}/{range}.pbf','font-faces':{
+        js('styles/'+theme+'.json',{'version':8,'name':'MapsService '+theme,'metadata':{'schema_id':json.loads(schema)['id'],'synthetic':not real,'supported_scripts':['Latin',*glyphs.SCRIPTS]},'glyphs':'{{ASSETS}}/glyphs/{fontstack}/{range}.pbf','font-faces':{
             f'Noto Sans {script} Regular':[{'url':'{{ASSETS}}/fonts/NotoSans'+script+'-Regular.ttf','unicode-range':[block]}] for script,block in glyphs.SCRIPTS.items()},
             'sprite':'{{ASSETS}}/sprites/poi','sources':{'basemap':{'type':'vector','url':'{{TILEJSON}}','promoteId':'feature_ref','attribution':attribution}},'layers':national_layers(theme) if real else synthetic_layers(theme)})
-    manifest={'version':1,'synthetic':not real,'production_admitted':real,**({'source_sha256':source_sha256} if real else {}),'schema_sha256':sha(ROOT/'pipelines/basemap/schema.v1.json'),'files':files}
+    manifest={'version':1,'synthetic':not real,'production_admitted':real,**({'source_sha256':source_sha256} if real else {}),'schema_sha256':files['schema.json']['sha256'],'files':files}
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
     return manifest
 

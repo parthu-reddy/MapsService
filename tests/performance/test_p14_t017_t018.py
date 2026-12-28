@@ -340,7 +340,7 @@ class BuildDrillScript(unittest.TestCase):
 
     def run_drill(self, jobs, outcomes, seconds=4000):
         clock, out, made = Clock(START), self.dir/'drill.jsonl', []
-        plan = dict(binary='/b', source='/s', profile='/p', work=str(self.dir/'work'),
+        plan = dict(binary='/b', source='/s', water='/w', profile='/p', work=str(self.dir/'work'),
                     jobs=[dict(name=n, expect=e, offset_s=o, policy=f'/{n}.json', policy_sha256='a' * 64, approval=f'/{n}.approval.json') for n, e, o in jobs])
         (self.dir/'plan.json').write_text(json.dumps(plan))
 
@@ -359,7 +359,7 @@ class BuildDrillScript(unittest.TestCase):
                                      dict(candidate=(900, 'log line\n' + built + '\n', 0),
                                           exhaust_disk=(60, json.dumps(dict(status='rejected', code='JOB_DISK_QUOTA', activated=False)) + '\n', 1)))
         self.assertEqual(len(made), 2, 'one start per job, never a retry')
-        self.assertEqual(made[0][1:], ['--source', '/s', '--profile', '/p', '--output', str(self.dir/'work/candidate'), '--policy', '/candidate.json',
+        self.assertEqual(made[0][1:], ['--source', '/s', '--water', '/w', '--profile', '/p', '--output', str(self.dir/'work/candidate'), '--policy', '/candidate.json',
                                        '--policy-sha256', 'a' * 64, '--approval', '/candidate.approval.json'])
         starts = {x['job']: x for x in lines if x['event'] == 'start'}
         self.assertTrue(all(abs(starts[j]['started_ms'] - (START + o) * 1000) < 1000 for j, o in (('candidate', 630), ('exhaust_disk', 2000))))
@@ -418,14 +418,14 @@ class BuildController(unittest.TestCase):
         import io
         import os
         real = os.stat
-        for same, free, fits in ((False, 30 * GIB, True), (True, 30 * GIB, False), (False, 27 * GIB, False)):
-            with self.subTest(same=same, free=free), tempfile.TemporaryDirectory() as folder:
+        for same, free, water, fits in ((False, 30 * GIB, 'abc', True), (True, 30 * GIB, 'abc', False), (False, 27 * GIB, 'abc', False), (False, 30 * GIB, 'other', False)):
+            with self.subTest(same=same, free=free, water=water), tempfile.TemporaryDirectory() as folder:
                 data, work, out = folder, folder + '/w', io.StringIO()
                 done = lambda argv, **_: mock.Mock(returncode=0, stdout='abc  x\n' if argv[0] == 'sha256sum' else '')  # noqa: E731
                 stat = lambda path, **k: mock.Mock(st_dev=2 if path == work and not same else 1) if path in (data, work) else real(path, **k)  # noqa: E731
                 with mock.patch('subprocess.run', done), mock.patch('os.stat', stat), mock.patch('os.makedirs'), \
                         mock.patch('os.statvfs', return_value=mock.Mock(f_bavail=free, f_frsize=1, f_blocks=40 * GIB)), \
-                        mock.patch('builtins.open', mock.mock_open(read_data='MemAvailable: 1 kB\n')), mock.patch('sys.argv', ['-', 's', 'abc', 'i', data, work, str(28 * GIB)]), \
+                        mock.patch('builtins.open', mock.mock_open(read_data='MemAvailable: 1 kB\n')), mock.patch('sys.argv', ['-', 's', 'abc', 'w', water, 'i', data, work, str(28 * GIB)]), \
                         contextlib.redirect_stdout(out):
                     exec(compile(p14_oracle.BUILD_PREFLIGHT, 'preflight', 'exec'), {})
                 self.assertIs(json.loads(out.getvalue().split('=', 1)[1])['fits'], fits)
@@ -445,6 +445,7 @@ class BuildController(unittest.TestCase):
                 self.assertTrue(8 * GIB <= p['minimum_host_free_bytes'] <= 32 * GIB and 1 <= p['timeout_seconds'] <= 5400 and p['local_development_only'] is True)
                 # production-workload.v1.json build_isolation: at most 1 CPU, 4 GiB and 20 GiB of scratch
                 self.assertTrue(p['cpus'] == 1 and p['memory_bytes'] <= 4 * GIB and p['disk_bytes'] <= 20 * GIB)
+        self.assertRegex(p['water_sha256'], '^[0-9a-f]{64}$')
         self.assertEqual(policies['candidate']['profile_sha256'], p14_oracle.load.sha(p14_oracle.BUILD_PROFILE))
         self.assertLess(policies['exhaust_memory']['memory_bytes'], policies['candidate']['memory_bytes'])
         self.assertLess(policies['exhaust_disk']['disk_bytes'], policies['candidate']['disk_bytes'])

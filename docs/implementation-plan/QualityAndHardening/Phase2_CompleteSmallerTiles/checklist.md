@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [ ] 2.0 | User's yes for the build (A) and the download (B): name, size, hash shown first | User |
 | [ ] 2.1 | List every reader of the schema and every page filter on boundaries, roads, places and buildings | Opus |
-| [ ] 2.2 | Profile 6 and schema together; Java profile tests | Opus |
+| [ ] 2.2 | Profile 7 and schema together; Java profile tests | Opus |
 | [ ] 2.3 | Sea from the water polygons; source admitted; both styles; credit line checked | Opus |
 | [ ] 2.4 | Test that compares profile, schema and styles | Opus |
 | [ ] 2.5 | Move the audit to `scripts/national/basemap_audit.py`, limits to `config/basemap-audit.json` | Sonnet |

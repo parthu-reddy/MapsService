@@ -16,7 +16,7 @@ const archive=directory+'/basemap.mbtiles',before=await stat(archive);assert.equ
 const hash=createHash('sha256'),file=await open(archive,'r');
 try{for await(const chunk of file.createReadStream())hash.update(chunk);}finally{await file.close();}
 assert.equal(hash.digest('hex'),result.archive_sha256);
-const schema=JSON.parse(await readFile(new URL('../../pipelines/basemap/schema.v1.json',import.meta.url),'utf8'));
+const schema=JSON.parse(await readFile(new URL('../../pipelines/national-basemap/schema.v1.json',import.meta.url),'utf8'));
 const oracle=oracleFile?JSON.parse(await readFile(oracleFile,'utf8')):null;
 if(oracle?.source_sha256)assert.equal(oracle.source_sha256,result.source_sha256,'independent oracle source binding');
 const expected=new Map((oracle?.features??[]).map(x=>[x.id,x])),observed=new Set(),layers={},zooms={};
@@ -34,6 +34,12 @@ if(result.geometry_rejections_sha256){
 const indexPath=output+'.tile-index.bin',index=await open(indexPath,'wx',0o600),indexHash=createHash('sha256');
 let indexBuffer=Buffer.alloc(44*1024),indexOffset=0;
 async function flushIndex(){if(indexOffset){const b=indexBuffer.subarray(0,indexOffset);indexHash.update(b);let n=0;while(n<b.length)n+=(await index.write(b,n,b.length-n)).bytesWritten;indexOffset=0;}}
+const startOf=(contract,props)=>{
+ const starts=contract.minzoom_by_class,levels=contract.minzoom_by_admin_level;
+ const start=starts?starts[props.class]:levels?levels[props.admin_level]:contract.minzoom;
+ assert.ok(start!==undefined,'a class or level the schema does not list');return start;
+};
+const checkGeometry=feature=>assert.ok(feature.loadGeometry().every(part=>part.length&&part.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-128&&p.x<=4224&&p.y>=-128&&p.y<=4224)),'geometry/buffer bounds');
 let tiles=0,features=0,maxRaw=0,maxDecoded=0,maxFeatures=0;
 const db=new DatabaseSync(archive,{readOnly:true});
 try{
@@ -44,19 +50,20 @@ try{
  for(const row of db.prepare('SELECT zoom_level z,tile_column x,tile_row tms,tile_data data FROM tiles ORDER BY zoom_level,tile_column,tile_row DESC').iterate()){
   const {z,x,tms}=row,y=2**z-1-tms,raw=Buffer.from(row.data);
   assert.ok(Number.isInteger(z)&&z>=0&&z<=14&&Number.isInteger(x)&&x>=0&&x<2**z&&Number.isInteger(y)&&y>=0&&y<2**z,'tile address');
-  assert.ok(++tiles<=2_000_000&&raw.length<=8*2**20,'tile count/compressed bytes');
+  assert.ok(++tiles<=4_000_000&&raw.length<=8*2**20,'tile count/compressed bytes');
   const decoded=raw[0]===31&&raw[1]===139?gunzipSync(raw,{maxOutputLength:16*2**20}):raw;
   assert.ok(decoded.length<=16*2**20);maxRaw=Math.max(maxRaw,raw.length);maxDecoded=Math.max(maxDecoded,decoded.length);zooms[z]=(zooms[z]??0)+1;
-  const tile=new VectorTile(new PbfReader(decoded));let count=0;
+  const tile=new VectorTile(new PbfReader(decoded));let count=0,seaHere=false;
   for(const [layerName,layer] of Object.entries(tile.layers)){
    const contract=schema.layers[layerName];assert.ok(contract,'unknown layer');assert.equal(layer.extent,4096);layers[layerName]=(layers[layerName]??0)+layer.length;
    for(let i=0;i<layer.length;i++){
     const feature=layer.feature(i),props=feature.properties;count++;features++;
     assert.ok(count<=200_000,'dense tile budget; no features are silently removed');
-    assert.equal(feature.type,contract.geometry_type);assert.ok(z>=contract.minzoom&&z<=contract.maxzoom);
+    assert.equal(feature.type,contract.geometry_type);assert.ok(z>=startOf(contract,props)&&z<=contract.maxzoom,'a feature below its first zoom');
+    if(layerName==='water'&&props.class==='sea'){assert.deepEqual(Object.keys(props),['class']);assert.ok(!seaHere,'sea pieces of one tile are not merged');seaHere=true;checkGeometry(feature);continue;}
     assert.match(props.feature_ref,/^osm:(node|way|relation):[1-9][0-9]{0,18}$/);assert.equal(props.feature_ref,`osm:${props.osm_type}:${props.osm_id}`);
     assert.equal(typeof props.osm_id,'string');assert.ok(BigInt(props.osm_id)<=9223372036854775807n);
-    assert.equal(typeof props.class,'string');assert.ok(feature.loadGeometry().every(part=>part.length&&part.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-128&&p.x<=4224&&p.y>=-128&&p.y<=4224)),'geometry/buffer bounds');
+    assert.equal(typeof props.class,'string');checkGeometry(feature);
     assert.ok(!excluded.has(props.feature_ref),'quarantined source geometry must not enter any display layer');
     assert.ok(permittedLayer(omissions,props.feature_ref,layerName),'omitted representation or undeclared layer entered display');
     const wanted=expected.get(props.feature_ref);
