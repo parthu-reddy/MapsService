@@ -80,7 +80,7 @@ func start(t *testing.T, phase, port string, refuse bool) *application {
 			}
 		case <-time.After(4 * time.Second):
 			_ = cmd.Process.Kill()
-			_ = <-exit
+			<-exit
 			app.stopped = true
 			t.Fatal("unsupported application did not refuse before listener")
 		}

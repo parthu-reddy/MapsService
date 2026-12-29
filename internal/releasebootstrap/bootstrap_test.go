@@ -464,7 +464,7 @@ func TestDocumentMatchesTheContract(t *testing.T) {
 
 // Each release server mounts this package's handler at "bootstrap" and writes no such document of its own.
 func TestEveryReleaseServerMountsThisHandler(t *testing.T) {
-	for _, path := range []string{"../nationalrelease/server.go", "../regionalmap/regional.go", "../releasestartup/start.go"} {
+	for _, path := range []string{"../nationalrelease/server.go", "../regionalmap/regional.go", "../releasestartup/engineering.go"} {
 		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
 		if err != nil {
 			t.Fatal(err)

@@ -1,0 +1,21 @@
+{
+ "measured": "29 December 2026, BenchmarkImport of internal/ingestion on an Apple M4, files in memory; old and new code in turn, three imports a run",
+ "ns_per_op": [
+  1000593903,
+  883973125,
+  563658514,
+  563306528,
+  641079500,
+  560410597,
+  565639958
+ ],
+ "bytes_per_op": [
+  62851762,
+  62857517,
+  62855160,
+  62852885,
+  62851650,
+  62857090,
+  62850232
+ ]
+}

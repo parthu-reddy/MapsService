@@ -137,6 +137,7 @@ func TestSavedTransportMatchesBrowserProjectionAndReauthorizesAcknowledgement(t 
 		})
 	}
 }
+
 // A gzip body reaches the same domain call as the identical plain body, and its
 // decompressed size is bounded before any repository work.
 func TestSavedMutationsAcceptGzipBoundedByDecompressedSize(t *testing.T) {
@@ -238,6 +239,7 @@ func TestSavedTransportRefusesBeforeRepositoryWork(t *testing.T) {
 		{"GET", "/api/v1/areas", `{}`, "", "", 400},
 		{"POST", "/api/v1/areas", `{}`, "", "saved-http-contract-0001", 400},
 		{"POST", "/api/v1/areas", savedHTTPDocument, "", "short", 400},
+		{"POST", "/api/v1/areas?limit=5", savedHTTPDocument, "", "saved-http-contract-0001", 400},
 		{"PUT", "/api/v1/areas/" + savedHTTPID, savedHTTPDocument, "", "saved-http-contract-0001", 428},
 		{"POST", "/api/v1/areas/" + savedHTTPID + "/archive", `{"unknown":true}`, `"area:` + savedHTTPID + `:1"`, "saved-http-contract-0001", 400},
 		{"DELETE", "/api/v1/areas/" + savedHTTPID, "", "", "", 405},

@@ -8,7 +8,9 @@ import (
 	"mapsservice.local/maps/internal/searchindex"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -252,6 +254,46 @@ func TestWorkspaceLockTreeIntegrityAndQuotas(t *testing.T) {
 		t.Fatal(e)
 	}
 	requireCode(t, publish(r, "new", []byte("x")), "UNSAFE_JOB_WORKSPACE")
+}
+
+// Children that hold no pipe of the engine, still being started when it is cancelled, must not outlive the job.
+func TestACancelledEngineLeavesNoQuietChild(t *testing.T) {
+	for _, full := range []bool{false, true} {
+		for range 12 {
+			r := root(t)
+			ctx, cancel := context.WithCancel(context.Background())
+			go func() {
+				for limit := time.Now().Add(5 * time.Second); time.Now().Before(limit); time.Sleep(time.Millisecond) {
+					if raw, e := r.ReadFile("group"); e == nil && len(raw) > 0 {
+						break
+					}
+				}
+				time.Sleep(40 * time.Millisecond) // now it is starting its children
+				if full {
+					_ = r.Mkdir("many", 0700)
+					for i := range policy().MaxFiles * 9 {
+						_ = r.WriteFile("many/"+strconv.Itoa(i), nil, 0600)
+					}
+				} else {
+					cancel()
+				}
+			}()
+			e := native(ctx, r, policy(), r.Name(), "/bin/sh", []string{"-c", `printf $$ > group; i=0; while [ $i -lt 400 ]; do sleep 5 >/dev/null 2>&1 & i=$((i+1)); done; wait`}, nil, nil, nil)
+			cancel()
+			if e == nil || full == errors.Is(e, context.Canceled) {
+				t.Fatal(full, e)
+			}
+			raw, _ := r.ReadFile("group")
+			group, _ := strconv.Atoi(string(raw))
+			if group < 2 {
+				t.Fatal("the engine did not start")
+			}
+			if e = syscall.Kill(-group, 0); !errors.Is(e, syscall.ESRCH) {
+				_ = syscall.Kill(-group, syscall.SIGKILL)
+				t.Fatal("a child outlived its engine", full, e)
+			}
+		}
+	}
 }
 
 func TestNativeCancellationKillsDescendantsAndReleasesResources(t *testing.T) {

@@ -108,5 +108,44 @@
    "tests/foundation/test_coverage_floor.py"
   ],
   "expect": "test_record_raises_and_adds_but_never_lowers"
+ },
+ {
+  "name": "static-findings-pass",
+  "file": "scripts/dev/static_check.py",
+  "old": "lines = [f'{folder}: {line}' for line in out.splitlines() if line.strip()]",
+  "new": "lines = []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_static_check.py"
+  ],
+  "expect": "test_every_finding_is_a_reason_to_fail"
+ },
+ {
+  "name": "static-silence-passes",
+  "file": "scripts/dev/static_check.py",
+  "old": "if code not in (0, 1) or",
+  "new": "if False and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_static_check.py"
+  ],
+  "expect": "test_no_answer_is_never_a_pass"
+ },
+ {
+  "name": "static-unused-check-off",
+  "file": "staticcheck.conf",
+  "old": "\"S1*\", \"U1000\"]",
+  "new": "\"S1*\"]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_static_check.py"
+  ],
+  "expect": "test_the_checks_are_on"
  }
 ]

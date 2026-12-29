@@ -5,7 +5,6 @@ package discovery
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -168,5 +167,5 @@ func nativeMixedLoad(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *p
 	if err := os.WriteFile("/results/mixed-load.json", raw, 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Log(fmt.Sprintf("Actualmixedload25queries/5classes; overload429=%d cancelled=%d; SQLpool2 recovers; currentworkerCPU/memorycaps retained", rejected, cancelled))
+	t.Logf("Actualmixedload25queries/5classes; overload429=%d cancelled=%d; SQLpool2 recovers; currentworkerCPU/memorycaps retained", rejected, cancelled)
 }

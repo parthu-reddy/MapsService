@@ -6543,3 +6543,16 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 29 December 2026: `cmd/maps-db/main_test.go` moved into `internal/platform`. 17 database runners hash their inputs by path and would have stopped at their start. No unit test starts them.
 - Prevention: before moving or deleting a source file, search `scripts/` for its path; in a runner, name a folder with `rglob` where the whole folder is the input.
 - Verified: `tests/foundation/test_probe_inputs.py` checks every path that a runner names, and was seen failing with one moved file.
+
+## CP-184: A split unit loses a refusal that no compared scenario reaches
+
+- Observed 29 December 2026: after `PreparePBFStream` was split, the limit on a growing source file was checked and then ignored. 14,000 random scenarios gave the same answers in the old and the new code, because none had such a file.
+- Prevention: besides comparing answers, compare the list of refusals of the old and the new files, and run `python3 scripts/dev/static_check.py` on each unit; it reports the empty branch.
+- Verified: the planted defect `import-copy-without-limit` in `tests/foundation/mutations/split_units.json` is caught.
+
+## CP-185: Killing a process group once can miss a child that is being born
+
+- Observed 29 December 2026: 13 of 240 runs on a busy Mac left a child of a cancelled engine running until its own end. `kill(-group)` reached the members of that moment only.
+- A closed output pipe does not show that the group is gone: children that send their output elsewhere hold none (30 to 38 of 60 stressed runs left some).
+- Prevention: repeat the kill until the system answers that the group does not exist, with a time limit, as `endGroup` in `internal/enginejobs/run.go` does. Test with children that hold no pipe.
+- Verified: `TestACancelledEngineLeavesNoQuietChild`, and the planted defect `engine-one-signal` is caught.

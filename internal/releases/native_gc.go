@@ -9,10 +9,11 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -202,220 +203,254 @@ func nativeFileValid(ctx context.Context, root *os.Root, file NativeOwnedFile) e
 // exclude all cooperating native readers. Failed/partial operations preserve
 // permanent fences and are retryable with the same catalog/policy. No registry
 // manifest, existing user record, source upload or retained release is rewritten.
-func (s Store) CollectNative(parent context.Context, ownershipRaw []byte, policy NativeGCPolicy, leases *nativelease.Store, logger *slog.Logger) (result NativeGCResult, err error) {
-	bounded, cancel := context.WithTimeout(parent, 30*time.Second)
+func (s Store) CollectNative(parent context.Context, ownershipRaw []byte, policy NativeGCPolicy, leases *nativelease.Store, logger *slog.Logger) (NativeGCResult, error) {
+	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
 	defer cancel()
-	parent = bounded
-	result = NativeGCResult{Retained: []string{}, Eligible: []string{}, Deleted: []string{}, PreviouslyCollected: []string{}, RetiredSets: []string{}, DryRun: policy.DryRun}
 	started := time.Now()
-	stage := "policy"
 	var entropy [16]byte
 	_, _ = rand.Read(entropy[:])
 	if logger == nil {
 		logger = slog.Default()
 	}
-	defer func() {
-		if err != nil {
-			cause := "input_integrity"
-			if errors.Is(err, ErrNativeDecisionTime) {
-				cause = "decision_clock_invalid"
-			} else if errors.Is(err, ErrNativeCapacity) || errors.Is(err, ErrQuota) {
-				cause = "capacity_gate"
-			} else if errors.Is(err, ErrGate) {
-				cause = "collection_not_permitted"
-			} else if errors.Is(err, nativelease.ErrBusy) {
-				cause = "native_readers_busy"
-			} else if parent.Err() != nil {
-				cause = "context_unavailable"
-			} else if errors.Is(err, access.ErrUnavailable) {
-				cause = "registry_unavailable"
-			}
-			logger.Error("native_collection_failed", "operation", "native_collection", "stage", stage, "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause, "deleted_files", len(result.Deleted))
-		}
-	}()
-	if !s.Engineering || leases == nil || !hashPattern.MatchString(policy.SHA256) {
-		return result, ErrInput
-	}
-	_, selectedRules, policyErr := DecodeRetentionPolicy(policy.Document)
-	if policyErr != nil || digest.Hex(policy.Document) != policy.SHA256 || selectedRules != policy.Rules {
-		return result, ErrInput
-	}
-	c, err := validateNativeOwnership(ownershipRaw, policy.OwnershipSHA256)
+	n := &nativeSweep{policy: policy, leases: leases, stage: "policy", retire: map[string]bool{},
+		result: NativeGCResult{Retained: []string{}, Eligible: []string{}, Deleted: []string{}, PreviouslyCollected: []string{}, RetiredSets: []string{}, DryRun: policy.DryRun}}
+	defer n.close()
+	err := n.run(ctx, s, ownershipRaw)
 	if err != nil {
-		return result, err
+		logger.Error("native_collection_failed", "operation", "native_collection", "stage", n.stage, "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", nativeGCCause(ctx, err), "deleted_files", len(n.result.Deleted))
 	}
-	if !leases.BoundDirectory(c.LeaseDirectory) {
-		return result, ErrInput
+	return n.result, err
+}
+
+func nativeGCCause(ctx context.Context, err error) string {
+	switch {
+	case errors.Is(err, ErrNativeDecisionTime):
+		return "decision_clock_invalid"
+	case errors.Is(err, ErrNativeCapacity), errors.Is(err, ErrQuota):
+		return "capacity_gate"
+	case errors.Is(err, ErrGate):
+		return "collection_not_permitted"
+	case errors.Is(err, nativelease.ErrBusy):
+		return "native_readers_busy"
+	case ctx.Err() != nil:
+		return "context_unavailable"
+	case errors.Is(err, access.ErrUnavailable):
+		return "registry_unavailable"
 	}
-	real, err := filepath.EvalSymlinks(c.Directory)
-	if err != nil || real != c.Directory {
-		return result, ErrInput
+	return "input_integrity"
+}
+
+// nativeSweep is one collection over one marked cache folder.
+type nativeSweep struct {
+	policy NativeGCPolicy
+	leases *nativelease.Store
+	owned  NativeOwnership
+	root   *os.Root
+	stat   *syscall.Stat_t // of the cache folder
+	view   NativeCollectionView
+
+	stage    string // named by the log line of a failure
+	eligible []NativeOwnedFile
+	paths    []string
+	retire   map[string]bool // the sets of the eligible files
+	result   NativeGCResult
+}
+
+func (n *nativeSweep) close() {
+	if n.root != nil {
+		n.root.Close()
 	}
-	root, err := os.OpenRoot(c.Directory)
-	if err != nil {
-		return result, ErrInput
+}
+
+func (n *nativeSweep) run(ctx context.Context, s Store, ownershipRaw []byte) error {
+	if !s.Engineering || n.leases == nil || !n.policy.bound() {
+		return ErrInput
 	}
-	defer root.Close()
-	info, err := root.Stat(".")
-	rootStat, ok := infoSys(info)
-	if err != nil || !ok || rootStat.Uid != uint32(os.Geteuid()) || !info.IsDir() || info.Mode().Perm() != 0700 {
-		return result, ErrInput
+	var err error
+	if n.owned, err = validateNativeOwnership(ownershipRaw, n.policy.OwnershipSHA256); err != nil {
+		return err
 	}
-	markerInfo, err := root.Lstat(NativeCacheMarkerName)
-	markerStat, markerOK := infoSys(markerInfo)
-	if err != nil || !markerOK || !markerInfo.Mode().IsRegular() || markerInfo.Size() != int64(len(NativeCacheMarker)) || markerStat.Nlink != 1 {
-		return result, ErrInput
+	if !n.leases.BoundDirectory(n.owned.LeaseDirectory) {
+		return ErrInput
 	}
-	marker, err := root.ReadFile(NativeCacheMarkerName)
+	if err = n.openCache(); err != nil {
+		return err
+	}
+	n.stage = "closed_inventory"
+	if n.checkClosed(ctx) != nil {
+		return ErrCompatibility
+	}
+	n.stage = "reference_fence"
+	return s.withNativeCollection(ctx, n.policy.Rules, n.owned.Bindings, n.policy.OwnershipSHA256, n.policy.SHA256, n.policy.AsOf, n.collect)
+}
+
+// bound says whether the rules are those of the hash-pinned policy document.
+func (p NativeGCPolicy) bound() bool {
+	if !hashPattern.MatchString(p.SHA256) {
+		return false
+	}
+	_, rules, err := DecodeRetentionPolicy(p.Document)
+	return err == nil && digest.Hex(p.Document) == p.SHA256 && rules == p.Rules
+}
+
+// openCache opens the folder only if this user owns it alone and it carries the marker of a disposable cache.
+func (n *nativeSweep) openCache() error {
+	real, err := filepath.EvalSymlinks(n.owned.Directory)
+	if err != nil || real != n.owned.Directory {
+		return ErrInput
+	}
+	if n.root, err = os.OpenRoot(n.owned.Directory); err != nil {
+		return ErrInput
+	}
+	info, err := n.root.Stat(".")
+	stat, ok := infoSys(info)
+	if err != nil || !ok || stat.Uid != uint32(os.Geteuid()) || !info.IsDir() || info.Mode().Perm() != 0700 {
+		return ErrInput
+	}
+	n.stat = stat
+	info, err = n.root.Lstat(NativeCacheMarkerName)
+	stat, ok = infoSys(info)
+	if err != nil || !ok || !info.Mode().IsRegular() || info.Size() != int64(len(NativeCacheMarker)) || stat.Nlink != 1 {
+		return ErrInput
+	}
+	marker, err := n.root.ReadFile(NativeCacheMarkerName)
 	if err != nil || string(marker) != NativeCacheMarker {
-		return result, ErrInput
+		return ErrInput
 	}
-	listed := map[string]NativeOwnedFile{}
-	for _, file := range c.Files {
-		listed[file.Name] = file
+	return nil
+}
+
+// checkClosed refuses a cache that holds anything the ownership inventory does not list.
+func (n *nativeSweep) checkClosed(ctx context.Context) error {
+	listed := map[string]bool{NativeCacheMarkerName: true}
+	for _, file := range n.owned.Files {
+		listed[file.Name] = true
 	}
-	stage = "closed_inventory"
 	visits := 0
-	err = fs.WalkDir(root.FS(), ".", func(name string, e fs.DirEntry, err error) error {
+	return fs.WalkDir(n.root.FS(), ".", func(name string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if parent.Err() != nil {
-			return parent.Err()
+		if ctx.Err() != nil {
+			return ctx.Err()
 		}
 		visits++
 		if visits > 4096 || strings.Count(name, "/") > 32 {
 			return ErrQuota
 		}
-		entryInfo, statErr := e.Info()
-		if statErr != nil {
+		info, err := e.Info()
+		if err != nil {
 			return ErrCompatibility
 		}
-		entryStat, ok := infoSys(entryInfo)
-		if !ok || entryStat.Dev != rootStat.Dev {
-			return ErrCompatibility
-		}
-		if e.Type()&os.ModeSymlink != 0 {
-			return ErrInput
-		}
-		if e.IsDir() {
-			return nil
-		}
-		if name == NativeCacheMarkerName {
-			return nil
-		}
-		if _, ok := listed[name]; !ok {
+		stat, ok := infoSys(info)
+		if !ok || stat.Dev != n.stat.Dev || e.Type()&os.ModeSymlink != 0 || !e.IsDir() && !listed[name] {
 			return ErrCompatibility
 		}
 		return nil
 	})
-	if err != nil {
-		return result, ErrCompatibility
+}
+
+// collect runs while the registry holds every publication and saved reference still.
+func (n *nativeSweep) collect(ctx context.Context, view NativeCollectionView, commit func([]string) error) (err error) {
+	n.view = view
+	n.stage = "capacity"
+	if n.result.EffectiveAvailableBytes, err = nativeAvailable(n.root, n.policy.Capacity, view.Retention.DatabaseTime); err != nil {
+		return err
 	}
-	stage = "reference_fence"
-	err = s.withNativeCollection(parent, policy.Rules, c.Bindings, policy.OwnershipSHA256, policy.SHA256, policy.AsOf, func(ctx context.Context, view NativeCollectionView, commit func([]string) error) error {
-		stage = "capacity"
-		result.EffectiveAvailableBytes, err = nativeAvailable(root, policy.Capacity, view.Retention.DatabaseTime)
-		if err != nil {
-			return err
-		}
-		stage = "ownership_bindings"
-		permanent, e := verifyNativeGraphOwnership(ctx, root, c, view)
-		if e != nil {
-			return e
-		}
-		outside := map[string]bool{}
-		for _, id := range view.Retention.OutsideRollbackPolicy {
-			outside[id] = true
-		}
-		protectedGraphs := map[string]bool{}
-		for _, p := range view.Retention.Protected {
-			protectedGraphs[view.Bindings[p.SHA256].GraphRelease] = true
-		}
-		for _, ref := range view.Retention.SavedNativeReferences.Graphs {
-			protectedGraphs[ref.GraphRelease] = true
-		}
-		eligible := []NativeOwnedFile{}
-		paths := []string{}
-		retire := map[string]bool{}
-		stage = "physical_integrity"
-		for _, file := range c.Files {
-			canCollect := view.Retention.MinimumPreviousSatisfied && !permanent[file.Name]
-			alreadyRetired := true
-			for _, id := range file.Sets {
-				b := view.Bindings[id]
-				if protectedGraphs[b.GraphRelease] || (!outside[id] && view.Retired[id].SetSHA256 == "") {
-					canCollect = false
-				}
-				if r, ok := view.Retired[id]; !ok {
-					alreadyRetired = false
-				} else if r.OwnershipSHA256 != policy.OwnershipSHA256 || r.PolicySHA256 != policy.SHA256 {
-					return ErrCompatibility
-				}
+	n.stage = "ownership_bindings"
+	permanent, err := verifyNativeGraphOwnership(ctx, n.root, n.owned, view)
+	if err != nil {
+		return err
+	}
+	n.stage = "physical_integrity"
+	if err = n.selectFiles(ctx, permanent); err != nil || len(n.eligible) == 0 {
+		return err
+	}
+	n.stage = "reader_fences"
+	if n.policy.DryRun {
+		return n.leases.ProbeExclusive(ctx, n.paths, ctx.Err)
+	}
+	return n.leases.RetireMany(ctx, n.paths, func(action context.Context) error { return n.remove(action, commit) })
+}
+
+// selectFiles verifies the bytes of every owned file and sorts it into retained, eligible or already collected.
+func (n *nativeSweep) selectFiles(ctx context.Context, permanent map[string]bool) error {
+	outside, protected := n.view.outsideRollback(), n.view.protectedGraphs()
+	for _, file := range n.owned.Files {
+		collectable := n.view.Retention.MinimumPreviousSatisfied && !permanent[file.Name]
+		alreadyRetired := true
+		for _, id := range file.Sets {
+			retired, ok := n.view.Retired[id]
+			if protected[n.view.Bindings[id].GraphRelease] || !outside[id] && retired.SetSHA256 == "" {
+				collectable = false
 			}
-			e := nativeFileValid(ctx, root, file)
-			if errors.Is(e, os.ErrNotExist) && alreadyRetired {
-				if e = leases.CheckFenced(ctx, filepath.Join(c.Directory, file.Name)); e != nil {
-					return e
-				}
-				result.PreviouslyCollected = append(result.PreviouslyCollected, file.Name)
-				continue
-			}
-			if e != nil {
+			if !ok {
+				alreadyRetired = false
+			} else if retired.OwnershipSHA256 != n.policy.OwnershipSHA256 || retired.PolicySHA256 != n.policy.SHA256 {
 				return ErrCompatibility
 			}
-			if !canCollect {
-				result.Retained = append(result.Retained, file.Name)
-				continue
-			}
-			eligible = append(eligible, file)
-			paths = append(paths, filepath.Join(c.Directory, file.Name))
-			result.Eligible = append(result.Eligible, file.Name)
-			for _, id := range file.Sets {
-				retire[id] = true
-			}
 		}
-		if len(eligible) == 0 {
-			return nil
+		if err := n.sortFile(ctx, file, collectable, alreadyRetired); err != nil {
+			return err
 		}
-		targets := []string{}
-		for id := range retire {
-			targets = append(targets, id)
+	}
+	return nil
+}
+
+func (n *nativeSweep) sortFile(ctx context.Context, file NativeOwnedFile, collectable, alreadyRetired bool) error {
+	path := filepath.Join(n.owned.Directory, file.Name)
+	err := nativeFileValid(ctx, n.root, file)
+	if errors.Is(err, os.ErrNotExist) && alreadyRetired {
+		if err = n.leases.CheckFenced(ctx, path); err != nil {
+			return err
 		}
-		sort.Strings(targets)
-		stage = "reader_fences"
-		if policy.DryRun {
-			return leases.ProbeExclusive(ctx, paths, func() error { return ctx.Err() })
+		n.result.PreviouslyCollected = append(n.result.PreviouslyCollected, file.Name)
+		return nil
+	}
+	if err != nil {
+		return ErrCompatibility
+	}
+	if !collectable {
+		n.result.Retained = append(n.result.Retained, file.Name)
+		return nil
+	}
+	n.eligible = append(n.eligible, file)
+	n.paths = append(n.paths, path)
+	n.result.Eligible = append(n.result.Eligible, file.Name)
+	for _, id := range file.Sets {
+		n.retire[id] = true
+	}
+	return nil
+}
+
+// remove retires the sets in the registry first and deletes bytes only after that has committed.
+func (n *nativeSweep) remove(ctx context.Context, commit func([]string) error) error {
+	n.stage = "durable_retirement"
+	targets := slices.Sorted(maps.Keys(n.retire))
+	if err := commit(targets); err != nil {
+		return err
+	}
+	n.result.RetiredSets = targets
+	n.stage = "physical_remove"
+	for _, file := range n.eligible {
+		if ctx.Err() != nil {
+			return ctx.Err()
 		}
-		return leases.RetireMany(ctx, paths, func(action context.Context) error {
-			stage = "durable_retirement"
-			if err := commit(targets); err != nil {
-				return err
-			}
-			result.RetiredSets = targets
-			stage = "physical_remove"
-			for _, file := range eligible {
-				if action.Err() != nil {
-					return action.Err()
-				}
-				if e := nativeFileValid(action, root, file); e != nil {
-					return e
-				}
-				if e := root.Remove(file.Name); e != nil {
-					return e
-				}
-				result.Deleted = append(result.Deleted, file.Name)
-				result.DeletedBytes += file.Bytes
-			}
-			directory, e := root.Open(".")
-			if e != nil {
-				return e
-			}
-			defer directory.Close()
-			return directory.Sync()
-		})
-	})
-	return result, err
+		if err := nativeFileValid(ctx, n.root, file); err != nil {
+			return err
+		}
+		if err := n.root.Remove(file.Name); err != nil {
+			return err
+		}
+		n.result.Deleted = append(n.result.Deleted, file.Name)
+		n.result.DeletedBytes += file.Bytes
+	}
+	directory, err := n.root.Open(".")
+	if err != nil {
+		return err
+	}
+	defer directory.Close()
+	return directory.Sync()
 }
 
 func infoSys(info os.FileInfo) (*syscall.Stat_t, bool) {

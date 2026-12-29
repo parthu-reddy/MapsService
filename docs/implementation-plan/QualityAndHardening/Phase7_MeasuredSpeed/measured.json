@@ -59,6 +59,111 @@
    "id": 3,
    "cause": "Yes. The tile description was asked for only after the style had come, which cost one round trip for nothing. The start answer waits for the page code and for a second connection, because it sends no cookies.",
    "source": "Start and end of each request in the same loads; paired loads with one change made inside the browser"
+  },
+  {
+   "id": 4,
+   "cause": "Not in one place. The Go services (release, public maps, the web proxy, edge, routing, spatial) use about a quarter of the processor time of the containers, the Java gateway a third, the load generators 17 %, the route engine 14 %. No Go function stands out: the heaviest, the search for typing mistakes in the type-ahead, has 0.5 % of all samples. So a faster Go function would not be felt; the gateway is the place to look if the server ever gets short of processor time.",
+   "source": "P14-T005 load at its rated 220 requests a second for 120 s on the Oracle server, run 20261229T024016Z, 29 December 2026, with a 60 s sample of all processors (perf, 99 a second) in it. The named functions cover only the entries above the report's cut, 23 % of the samples; the shares per service cover all. The shares are of the containers' own processor time (cores in load.before); perf puts work of the kernel and of short processes apart, so its shares per service are lower (all Go 15 %, gateway 33 %, generators 12 %, route engine 9 %)",
+   "load": {
+    "before": {
+     "run": "20261229T024016Z",
+     "requests": 33000,
+     "failed": 0,
+     "host_busy_percent": 56.4,
+     "cores": {
+      "gateway": 0.682,
+      "generator": 0.344,
+      "valhalla": 0.278,
+      "proxy": 0.152,
+      "release": 0.149,
+      "public": 0.133,
+      "martin": 0.088,
+      "nominatim": 0.085,
+      "database": 0.038,
+      "edge": 0.022,
+      "routing": 0.008,
+      "spatial": 0.008,
+      "assets": 0.0
+     },
+     "p50_p95_p99_ms": {
+      "area_create": [
+       26.7,
+       49.9,
+       64.7
+      ],
+      "area_get": [
+       19.1,
+       48.8,
+       87.1
+      ],
+      "area_list": [
+       23.1,
+       40.0,
+       79.8
+      ],
+      "area_update": [
+       26.3,
+       42.5,
+       103.8
+      ],
+      "map": [
+       5.8,
+       18.3,
+       48.4
+      ],
+      "note_create": [
+       21.8,
+       58.0,
+       89.2
+      ],
+      "note_get": [
+       18.4,
+       34.2,
+       68.4
+      ],
+      "postal_code": [
+       4.7,
+       10.5,
+       42.1
+      ],
+      "postal_neighbours": [
+       9.8,
+       32.2,
+       60.7
+      ],
+      "postal_point": [
+       15.3,
+       62.5,
+       105.2
+      ],
+      "relation": [
+       21.9,
+       54.1,
+       69.5
+      ],
+      "route_short": [
+       61.6,
+       199.7,
+       324.7
+      ],
+      "search_places": [
+       6.2,
+       11.0,
+       31.7
+      ],
+      "search_reverse": [
+       22.7,
+       43.2,
+       92.8
+      ],
+      "search_text": [
+       77.2,
+       179.4,
+       246.6
+      ]
+     }
+    }
+   }
   }
  ],
  "changes": [

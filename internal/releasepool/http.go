@@ -2,12 +2,14 @@ package releasepool
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -59,7 +61,7 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 	l.operations.RLock()
 	defer l.operations.RUnlock()
 	observation.next(1)
-	if l.closed.Load() || l.ctx.Err() != nil {
+	if l.ended() {
 		transportFailure(w, "context", started, "context_unavailable")
 		fail(w, ErrUnavailable)
 		return
@@ -69,47 +71,22 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		http.NotFound(w, r)
 		return
 	}
-	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "OPTIONS" && service == "tiles") && !(r.Method == "POST" && (service == "graph" || service == "search")) {
+	if !serviceMethod(service, r.Method) {
 		w.WriteHeader(405)
 		return
 	}
-	req := r.Clone(ctx)
-	req.Header = r.Header.Clone()
-	for k := range req.Header {
-		publicTileHeader := service == "tiles" && (strings.EqualFold(k, "Accept-Encoding") || r.Method == "OPTIONS" && (strings.EqualFold(k, "Access-Control-Request-Method") || strings.EqualFold(k, "Access-Control-Request-Headers")))
-		if !strings.EqualFold(k, "Accept") && !strings.EqualFold(k, "Content-Type") && !publicTileHeader {
-			req.Header.Del(k)
-		}
-	}
-	if req.Method == "HEAD" {
-		req.Method = "GET"
-	}
 	out := &response{header: make(http.Header)}
 	observation.next(2)
-	b.Handler.ServeHTTP(out, req)
+	b.Handler.ServeHTTP(out, publicRequest(ctx, r, service))
 	observation.next(3)
 	s, err := l.manager.registry.Lookup(ctx, l.entry.snapshot.SHA256)
 	observation.next(4)
-	if err != nil || !same(l.entry.snapshot, s) || l.ctx.Err() != nil || l.closed.Load() || out.overflow || (out.status >= 300 && out.status < 400) {
-		cause := "admission_unavailable"
-		if out.overflow {
-			cause = "response_too_large"
-		} else if l.ctx.Err() != nil || l.closed.Load() {
-			cause = "context_unavailable"
-		} else if out.status >= 300 && out.status < 400 {
-			cause = "backend_redirect"
-		}
-		transportFailure(w, "projection", started, cause)
+	if stage, cause := l.refused(out, service, err == nil && same(l.entry.snapshot, s)); cause != "" {
+		transportFailure(w, stage, started, cause)
 		fail(w, ErrUnavailable)
 		return
 	}
-	if service == "tiles" && out.header.Get("Content-Encoding") != "" && out.header.Get("Content-Encoding") != "gzip" {
-		transportFailure(w, "representation", started, "unsupported_encoding")
-		fail(w, ErrUnavailable)
-		return
-	}
-	hash := l.entry.snapshot.SHA256
-	w.Header().Set("X-Maps-Release", hash)
+	w.Header().Set("X-Maps-Release", l.entry.snapshot.SHA256)
 	w.Header().Set("X-Maps-Contract", strconv.Itoa(contract))
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", out.header.Get("Content-Type"))
@@ -122,75 +99,10 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		fail(w, ErrUnavailable)
 		return
 	}
-	cacheKey := ""
-	if service == "tiles" && strings.HasPrefix(r.URL.Path, "/public/") && strings.Contains(r.URL.Path, "/filtered/") && out.status == 200 {
-		if value := out.header.Get("X-Maps-Cache-Key"); len(value) <= 180 {
-			cacheKey = value
-		}
-	}
 	if service == "tiles" {
-		// Only public transport metadata is projected. Backend credentials,
-		// redirects, cookies and arbitrary headers remain outside this boundary.
-		if value := out.header.Get("Content-Encoding"); value != "" {
-			w.Header().Set("Content-Encoding", value)
-		}
-		for _, value := range strings.Split(out.header.Get("Vary"), ",") {
-			if strings.EqualFold(strings.TrimSpace(value), "Accept-Encoding") {
-				w.Header().Set("Vary", "Accept-Encoding")
-			}
-		}
-		if out.header.Get("Access-Control-Allow-Origin") == "*" {
-			w.Header().Set("Access-Control-Allow-Origin", "*")
-			exposed := "ETag, Content-Range, Accept-Ranges, Content-Encoding, X-Maps-Release, X-Maps-Contract"
-			if cacheKey != "" {
-				exposed += ", X-Maps-Cache-Key"
-			}
-			w.Header().Set("Access-Control-Expose-Headers", exposed)
-			if r.Method == "OPTIONS" && out.status == 204 {
-				if out.header.Get("Access-Control-Allow-Methods") == "GET, HEAD, OPTIONS" {
-					w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
-				}
-				if value := out.header.Get("Access-Control-Allow-Headers"); value == "If-None-Match" || value == "Range, If-None-Match, If-Range" {
-					w.Header().Set("Access-Control-Allow-Headers", value)
-				}
-			}
-		}
-	}
-	if service == "tiles" && (r.Method == "GET" || r.Method == "HEAD") && (out.status == 0 || out.status == 200) {
-		identity := hash + "\n"
-		if cacheKey != "" {
-			identity += cacheKey + "\n"
-			w.Header().Set("X-Maps-Cache-Key", hash+":"+cacheKey)
-		}
-		etagBytes := sha256.Sum256(append([]byte(identity), out.body.Bytes()...))
-		etag := `"` + hex.EncodeToString(etagBytes[:]) + `"`
-		w.Header().Set("ETag", etag)
-		w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
-		if httpapi.MatchesETag(r.Header.Get("If-None-Match"), etag) {
-			w.WriteHeader(304)
-			return
-		}
-		if out.header.Get("Accept-Ranges") == "bytes" && out.header.Get("Content-Encoding") == "" {
-			// Get the complete bounded representation before applying conditions
-			// or ranges, so every range shares the release/body ETag. Backend
-			// validators can never be mistaken for the pool's release validator.
-			w.Header().Set("Accept-Ranges", "bytes")
-			if !validRange(r.Header.Values("Range"), out.body.Len()) {
-				transportFailure(w, "range", started, "input_rejected")
-				w.Header().Set("Content-Range", "bytes */"+strconv.Itoa(out.body.Len()))
-				w.Header().Set("Cache-Control", "no-store")
-				w.WriteHeader(416)
-				return
-			}
-			ranged := r.Clone(l.ctx)
-			ranged.Header = make(http.Header)
-			for _, name := range []string{"Range", "If-Range"} {
-				for _, value := range r.Header.Values(name) {
-					ranged.Header.Add(name, value)
-				}
-			}
-			observation.next(5)
-			http.ServeContent(w, ranged, "", time.Time{}, bytes.NewReader(out.body.Bytes()))
+		cacheKey := tileCacheKey(r, out)
+		projectTileHeaders(w.Header(), r, out, cacheKey)
+		if (r.Method == "GET" || r.Method == "HEAD") && (out.status == 0 || out.status == 200) && l.serveTile(w, r, out, cacheKey, started, &observation) {
 			return
 		}
 	}
@@ -207,6 +119,143 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 	if r.Method != "HEAD" {
 		_, _ = w.Write(out.body.Bytes())
 	}
+}
+
+func (l *Lease) ended() bool { return l.closed.Load() || l.ctx.Err() != nil }
+
+func serviceMethod(service, method string) bool {
+	switch method {
+	case "GET", "HEAD":
+		return true
+	case "OPTIONS":
+		return service == "tiles"
+	case "POST":
+		return service == "graph" || service == "search"
+	}
+	return false
+}
+
+// publicRequest is what a backend may see: no credentials, no cookies, no conditions.
+func publicRequest(ctx context.Context, r *http.Request, service string) *http.Request {
+	names := []string{"Accept", "Content-Type"}
+	if service == "tiles" {
+		names = append(names, "Accept-Encoding")
+		if r.Method == "OPTIONS" {
+			names = append(names, "Access-Control-Request-Method", "Access-Control-Request-Headers")
+		}
+	}
+	req := r.Clone(ctx)
+	for k := range req.Header {
+		if !slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(k, name) }) {
+			req.Header.Del(k)
+		}
+	}
+	if req.Method == "HEAD" {
+		req.Method = "GET"
+	}
+	return req
+}
+
+// refused says why a complete backend answer must not leave the pool; an empty cause lets it pass.
+func (l *Lease) refused(out *response, service string, admitted bool) (stage, cause string) {
+	encoding := out.header.Get("Content-Encoding")
+	switch {
+	case out.overflow:
+		return "projection", "response_too_large"
+	case l.ended():
+		return "projection", "context_unavailable"
+	case out.status >= 300 && out.status < 400:
+		return "projection", "backend_redirect"
+	case !admitted:
+		return "projection", "admission_unavailable"
+	case service == "tiles" && encoding != "" && encoding != "gzip":
+		return "representation", "unsupported_encoding"
+	}
+	return "", ""
+}
+
+func tileCacheKey(r *http.Request, out *response) string {
+	value := out.header.Get("X-Maps-Cache-Key")
+	if out.status != 200 || len(value) > 180 || !strings.HasPrefix(r.URL.Path, "/public/") || !strings.Contains(r.URL.Path, "/filtered/") {
+		return ""
+	}
+	return value
+}
+
+// projectTileHeaders passes on public transport metadata only. Backend
+// credentials, redirects, cookies and arbitrary headers remain outside this boundary.
+func projectTileHeaders(header http.Header, r *http.Request, out *response, cacheKey string) {
+	if value := out.header.Get("Content-Encoding"); value != "" {
+		header.Set("Content-Encoding", value)
+	}
+	for _, value := range strings.Split(out.header.Get("Vary"), ",") {
+		if strings.EqualFold(strings.TrimSpace(value), "Accept-Encoding") {
+			header.Set("Vary", "Accept-Encoding")
+		}
+	}
+	if out.header.Get("Access-Control-Allow-Origin") != "*" {
+		return
+	}
+	header.Set("Access-Control-Allow-Origin", "*")
+	exposed := "ETag, Content-Range, Accept-Ranges, Content-Encoding, X-Maps-Release, X-Maps-Contract"
+	if cacheKey != "" {
+		exposed += ", X-Maps-Cache-Key"
+	}
+	header.Set("Access-Control-Expose-Headers", exposed)
+	if r.Method != "OPTIONS" || out.status != 204 {
+		return
+	}
+	if out.header.Get("Access-Control-Allow-Methods") == "GET, HEAD, OPTIONS" {
+		header.Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+	}
+	if value := out.header.Get("Access-Control-Allow-Headers"); value == "If-None-Match" || value == "Range, If-None-Match, If-Range" {
+		header.Set("Access-Control-Allow-Headers", value)
+	}
+}
+
+// serveTile gives a tile the validator of its release and answers conditions and ranges.
+// It says whether the answer is written; a whole tile is left to the caller.
+func (l *Lease) serveTile(w http.ResponseWriter, r *http.Request, out *response, cacheKey string, started time.Time, observation *flowObservation) bool {
+	hash := l.entry.snapshot.SHA256
+	identity := hash + "\n"
+	if cacheKey != "" {
+		identity += cacheKey + "\n"
+		w.Header().Set("X-Maps-Cache-Key", hash+":"+cacheKey)
+	}
+	sum := sha256.New()
+	sum.Write([]byte(identity))
+	sum.Write(out.body.Bytes())
+	etag := `"` + hex.EncodeToString(sum.Sum(nil)) + `"`
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+	if httpapi.MatchesETag(r.Header.Get("If-None-Match"), etag) {
+		w.WriteHeader(304)
+		return true
+	}
+	if out.header.Get("Accept-Ranges") != "bytes" || out.header.Get("Content-Encoding") != "" {
+		return false
+	}
+	// Get the complete bounded representation before applying conditions
+	// or ranges, so every range shares the release/body ETag. Backend
+	// validators can never be mistaken for the pool's release validator.
+	w.Header().Set("Accept-Ranges", "bytes")
+	if !validRange(r.Header.Values("Range"), out.body.Len()) {
+		transportFailure(w, "range", started, "input_rejected")
+		w.Header().Set("Content-Range", "bytes */"+strconv.Itoa(out.body.Len()))
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(416)
+		return true
+	}
+	ranged := r.Clone(l.ctx)
+	ranged.Header = make(http.Header)
+	for _, name := range []string{"Range", "If-Range"} {
+		for _, value := range r.Header.Values(name) {
+			ranged.Header.Add(name, value)
+		}
+	}
+	observation.next(5)
+	http.ServeContent(w, ranged, "", time.Time{}, bytes.NewReader(out.body.Bytes()))
+	return true
 }
 
 // Keep the native archive's single-range policy. Multipart, malformed,

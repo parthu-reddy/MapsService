@@ -11,8 +11,8 @@
 // (styles, fonts, icons) under the live bundle's address: page and bundle ship together, and the page refuses a bundle with another list of
 // files. The bundle needs the glyph files (scripts/mapassets/glyphs.py). Everything else public (tiles, search, PIN, directions) is answered
 // by the live site, except directions when MAPS_DIRECTIONS names a route service of this checkout. Nothing private reaches it: the session, saved places and areas are answered here, by a
-// stand-in. Suggestions and the places in view come from the index of this checkout that MAPS_SUGGEST_INDEX names (an absolute folder),
-// asked through its probe, MAPS_SUGGEST_PROBE (go build ./cmd/maps-suggest-probe). So it proves the page and that index, not the services.
+// stand-in. Suggestions and the places in view are the live ones too, or come from the index of this checkout that MAPS_SUGGEST_INDEX names
+// (an absolute folder), asked through its probe, MAPS_SUGGEST_PROBE (go build ./cmd/maps-suggest-probe).
 import {execFileSync,spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -36,11 +36,6 @@ const {chromium,firefox,webkit,devices}=createRequire(new URL('../../tests/e2e/p
 mkdirSync(out,{recursive:true});
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json'};
 const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,AT='2026-12-23T10:00:00.000000Z',csrf='c'.repeat(43);
-// One Overture place as the built index gives it; the preview adds it to the answers, the live site has to know it itself.
-const OVERTURE={id:'overture:6c425cc9-df3c-4434-940f-9d4da17ae3d0',name:'Truffles St. Marks',point:[77.60096,12.971812],category:'overture:burger_restaurant',street:"22, St Mark's Rd"};
-const overtureFeature={id:OVERTURE.id,name:OVERTURE.name,category:OVERTURE.category,names:{},address:{'addr:street':OVERTURE.street,'addr:city':'Bengaluru','addr:state':'Karnataka'},
- details:{website:'https://truffles.example/'},geometry:{type:'Point',coordinates:OVERTURE.point},geometry_status:'available',supported_coverage:true,distance_m:null,
- label:{text:`${OVERTURE.name}, ${OVERTURE.street}, Bengaluru, Karnataka`,language:null,basis:'overture_places'}};
 const results=[];
 
 /** This checkout's map bundle as internal/mapassets would serve it, at the live bundle's address. */
@@ -101,30 +96,17 @@ async function answers(context,state){
    const live=await ask(route),own=await fetch(process.env.MAPS_DIRECTIONS+'/directions',{method:'POST',headers:{'content-type':'application/json'},body:request.postData()});
    return route.fulfill({response:live,status:own.status,json:await own.json()});
   }
-  if(at.endsWith('/search/features/'+OVERTURE.id)){
-   const search=new URL(url);search.pathname=at.replace(/features\/[^/]+$/,'search');search.search=new URLSearchParams({q:'Bengaluru',limit:'1',lang:'en'});
-   const live=await ask(route,{url:search.href}),page=await live.json();
-   return route.fulfill({response:live,json:{...page,features:[overtureFeature]}});
-  }
-  // The live search may not know the map's position yet.
-  if(at.endsWith('/search/search')){const search=new URL(url);search.searchParams.delete('lon');search.searchParams.delete('lat');return route.fulfill({response:await ask(route,{url:search.href})});}
   if(at.endsWith('/search/places')){
    const groups=url.searchParams.get('groups')?.split(',')??[];state.boxes.push({groups,box:url.searchParams.get('bbox')});
-   const {places,total,error}=index?await index({box:url.searchParams.get('bbox').split(',').map(Number),groups}):{};
+   if(!index)return route.continue();
+   const {places,total,error}=await index({box:url.searchParams.get('bbox').split(',').map(Number),groups});
    return fromIndex(route,release=>error?{status:422,error:{code:'ZOOM_IN'}}:{release,places:places??[],total:total??0});
   }
   if(at.endsWith('/suggest')){
    state.suggested++;
-   if(index){
-    const q=url.searchParams.get('q')??'',{items,error}=await index({q,lon:Number(url.searchParams.get('lon')??77.6),lat:Number(url.searchParams.get('lat')??13)});
-    return fromIndex(route,release=>error?{status:400,error:{code:'MALFORMED_REQUEST'}}:{release,suggestions:items??[],exhaustive:false});
-   }
-   const search=new URL(url);search.pathname=at.replace(/suggest$/,'search');search.search=new URLSearchParams({q:url.searchParams.get('q')??'',limit:'5',lang:'en'});
-   const live=await ask(route,{url:search.href}),page=await live.json();
-   if(!live.ok()||!page.features)return route.fulfill({response:live});
-   const suggestions=page.features.filter(f=>f.geometry?.type==='Point').map(f=>({kind:'place',id:f.id,label:f.label.text,secondary:'Bengaluru',category:f.category??'',group:f.group??'',point:f.geometry.coordinates,match:'exact'}));
-   if(/^truffles/i.test(url.searchParams.get('q')))suggestions.push({kind:'place',id:OVERTURE.id,label:OVERTURE.name,secondary:OVERTURE.street+', Bengaluru, Karnataka',category:OVERTURE.category,group:'food',point:OVERTURE.point,match:'exact'});
-   return route.fulfill({response:live,json:{release:page.release,suggestions,exhaustive:false}});
+   if(!index)return route.continue();
+   const q=url.searchParams.get('q')??'',{items,error}=await index({q,lon:Number(url.searchParams.get('lon')??77.6),lat:Number(url.searchParams.get('lat')??13)});
+   return fromIndex(route,release=>error?{status:400,error:{code:'MALFORMED_REQUEST'}}:{release,suggestions:items??[],exhaustive:false});
   }
   if(at.startsWith(API+'maps-session/')){
    const name=at.split('/').at(-1);state.session.push(name);
@@ -322,6 +304,24 @@ if(preview)await visit('account',chromium,desktop,{signedIn:true},async(p,check,
   await button(p,'Open Studio').click();const rail=p.getByRole('toolbar',{name:'Studio tools'});await seen(rail);await button(p,'Compare').click();await p.waitForTimeout(800);
   await watches.get(p).picture({path:path.join(out,'account-studio.png')});
   await button(p,'Close Studio').click();await rail.waitFor({state:'detached'});
+ });
+ await check('studio-draws-an-area-and-takes-a-step-back',async()=>{
+  await p.getByRole('button',{name:/^Account/}).click();await button(p,'Open Studio').click();const rail=p.getByRole('toolbar',{name:'Studio tools'});await seen(rail);
+  await button(p,'Areas').click();await button(p,'Open area studio').click();const studio=p.getByRole('dialog',{name:'Area studio'});await seen(studio);
+  const act=name=>studio.getByRole('button',{name,exact:true}),counts=studio.getByLabel('Area counts'),counted=text=>counts.filter({hasText:text}).waitFor({state:'attached'});
+  await act('Draw area').click();const box=await studio.getByLabel('Area drawing map').boundingBox(),at=(x,y)=>p.mouse.click(box.x+box.width*x,box.y+box.height*y);
+  for(const [x,y] of [[.35,.35],[.65,.35],[.65,.65],[.35,.65],[.35,.35]]){await at(x,y);await p.waitForTimeout(350);}
+  await counted('Polygon · 1 parts · 0 holes');const corners=await studio.getByLabel('Area vertex').locator('option').count();
+  await act('Insert vertex').click();const vertices=n=>p.waitForFunction(n=>document.querySelectorAll('dialog [aria-label="Area vertex"] option').length===n,n);
+  await vertices(corners+1);await act('Undo area').click();await vertices(corners);await act('Redo area').click();await vertices(corners+1);
+  await watches.get(p).picture({path:path.join(out,'account-area-studio.png')});
+  await act('Close area studio').click();await studio.waitFor({state:'detached'});
+ });
+ await check('road-and-metadata-editors-open',async()=>{
+  await button(p,'Road notes').click();await button(p,'Open road selector').click();await button(p,'Refresh roads').click();
+  await status(p,'Road selection status','No accessible roads');
+  need(await p.getByRole('region',{name:'Metadata editor'}).count()>0,'no metadata editor');
+  await button(p,'Close road selector').click();await button(p,'Close Studio').click();await p.getByRole('toolbar',{name:'Studio tools'}).waitFor({state:'detached'});
  });
  await check('sign-out-clears-home',async()=>{
   await p.getByRole('button',{name:/^Account/}).click().catch(()=>{});await button(p,'Sign out').click();await seen(button(p,'Sign in'));

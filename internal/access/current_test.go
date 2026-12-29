@@ -124,50 +124,59 @@ var actorExpiryChecks = map[string]string{
 // actor lock wait while begin renewed only before it, and answered 404.
 func TestAllowedRunsOnARenewedActor(t *testing.T) {
 	fset := token.NewFileSet()
-	pkgs, err := parser.ParseDir(fset, ".", func(fi fs.FileInfo) bool { return !strings.HasSuffix(fi.Name(), "_test.go") }, 0)
+	paths, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
+	var files []*ast.File
+	for _, path := range paths {
+		if strings.HasSuffix(path, "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(fset, path, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files = append(files, file)
+	}
 	calls := 0
-	for _, pkg := range pkgs {
-		for _, file := range pkg.Files {
-			for _, decl := range file.Decls {
-				fn, ok := decl.(*ast.FuncDecl)
-				if !ok || fn.Body == nil || fn.Name.Name == "allowed" {
-					continue
-				}
-				renewed, lastRenewal, lastRead := token.NoPos, token.NoPos, token.NoPos
-				ast.Inspect(fn.Body, func(n ast.Node) bool {
-					call, ok := n.(*ast.CallExpr)
-					if !ok {
-						return true
-					}
-					name := ""
-					switch f := call.Fun.(type) {
-					case *ast.Ident:
-						name = f.Name
-					case *ast.SelectorExpr:
-						name = f.Sel.Name
-					}
-					switch name {
-					case "QueryRow", "Query", "Exec":
-						lastRead = call.Pos()
-					case "current", "begin":
-						if renewed == token.NoPos {
-							renewed = call.Pos()
-						}
-						lastRenewal = call.Pos()
-					case "allowed":
-						calls++
-						if renewed == token.NoPos || renewed > call.Pos() {
-							t.Errorf("%s: %s calls allowed without renewing the actor first", fset.Position(call.Pos()), fn.Name.Name)
-						}
-					}
+	for _, file := range files {
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil || fn.Name.Name == "allowed" {
+				continue
+			}
+			renewed, lastRenewal, lastRead := token.NoPos, token.NoPos, token.NoPos
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
 					return true
-				})
-				if fn.Name.Name == "begin" && (lastRenewal == token.NoPos || lastRenewal < lastRead) {
-					t.Errorf("begin can wait on a lock after its last renewal; renew after the actor read")
 				}
+				name := ""
+				switch f := call.Fun.(type) {
+				case *ast.Ident:
+					name = f.Name
+				case *ast.SelectorExpr:
+					name = f.Sel.Name
+				}
+				switch name {
+				case "QueryRow", "Query", "Exec":
+					lastRead = call.Pos()
+				case "current", "begin":
+					if renewed == token.NoPos {
+						renewed = call.Pos()
+					}
+					lastRenewal = call.Pos()
+				case "allowed":
+					calls++
+					if renewed == token.NoPos || renewed > call.Pos() {
+						t.Errorf("%s: %s calls allowed without renewing the actor first", fset.Position(call.Pos()), fn.Name.Name)
+					}
+				}
+				return true
+			})
+			if fn.Name.Name == "begin" && (lastRenewal == token.NoPos || lastRenewal < lastRead) {
+				t.Errorf("begin can wait on a lock after its last renewal; renew after the actor read")
 			}
 		}
 	}

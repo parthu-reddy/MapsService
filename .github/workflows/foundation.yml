@@ -83,16 +83,16 @@ jobs:
           go-version: '1.27.5'
           cache: false
       # Go compiled everything cold on every run (run 49204273924: vet 73 s, integration compile 71 s, race 219 s).
-      # Each run saves its own cache and restores the newest for the same go.sum; tests still run (-count=1).
+      # Each run saves its own cache and restores the newest for the same go.sum files; tests still run (-count=1).
       # Only this job touches it.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
             .tools/go-cache
             .tools/go-path/pkg/mod
-          key: go-1.27.5-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          key: go-1.27.5-${{ runner.os }}-${{ hashFiles('go.sum', 'tools/go-scanners/go.sum') }}-${{ github.sha }}
           restore-keys: |
-            go-1.27.5-${{ runner.os }}-${{ hashFiles('go.sum') }}-
+            go-1.27.5-${{ runner.os }}-${{ hashFiles('go.sum', 'tools/go-scanners/go.sum') }}-
             go-1.27.5-${{ runner.os }}-
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:

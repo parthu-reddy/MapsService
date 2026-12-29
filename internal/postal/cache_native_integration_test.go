@@ -581,5 +581,5 @@ func control(t *testing.T, action string) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	t.Fatal(fmt.Sprintf("runner did not complete %s", action))
+	t.Fatalf("runner did not complete %s", action)
 }

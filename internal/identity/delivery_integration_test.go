@@ -878,8 +878,7 @@ func decodeMVTStrings(t *testing.T, raw []byte) []string {
 		wire   int
 		data   []byte
 	}
-	var parse func([]byte) []field
-	parse = func(raw []byte) []field {
+	parse := func(raw []byte) []field {
 		out := []field{}
 		read := func() uint64 {
 			var v uint64

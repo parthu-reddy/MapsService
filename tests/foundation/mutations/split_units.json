@@ -997,5 +997,533 @@
    "./internal/savedroutes"
   ],
   "expect": "--- FAIL: "
+ },
+ {
+  "name": "collect-before-the-reservation",
+  "file": "internal/releases/native_gc.go",
+  "old": "if err := commit(targets); err != nil {\n\t\treturn err\n\t}",
+  "new": "_ = commit(targets)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "NativeCollection",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestNativeCollectionDeletesNothingWhenItRefuses"
+ },
+ {
+  "name": "collect-unexplained-file",
+  "file": "internal/releases/native_gc.go",
+  "old": "!permanent[file.Name]",
+  "new": "true",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "NativeCollection",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestNativeCollectionFinishesARetirementAndKeepsTheRest"
+ },
+ {
+  "name": "collect-foreign-file",
+  "file": "internal/releases/native_gc.go",
+  "old": " || !e.IsDir() && !listed[name]",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "NativeCollection",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestNativeCollectionDeletesNothingWhenItRefuses"
+ },
+ {
+  "name": "retire-protected-graph",
+  "file": "internal/releases/native_retirement.go",
+  "old": " || protected[binding.GraphRelease]",
+  "new": " || protected[\"\"]",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Retirement",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestRetirementReservesOnlyWhatNothingNeeds"
+ },
+ {
+  "name": "retire-another-graph",
+  "file": "internal/releases/native_retirement.go",
+  "old": "ok && binding != expected",
+  "new": "ok && binding.SetSHA256 != expected.SetSHA256",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Retirement",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestRetirementReservesOnlyWhatNothingNeeds"
+ },
+ {
+  "name": "payloads-named-copy",
+  "file": "internal/releases/generated_gc.go",
+  "old": "g.protected[file.hash] || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "GeneratedCollection",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestGeneratedCollectionRemovesOnlyOldUnnamedCopies"
+ },
+ {
+  "name": "payloads-dry-run-deletes",
+  "file": "internal/releases/generated_gc.go",
+  "old": "if g.policy.DryRun {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "GeneratedCollection",
+   "./internal/releases"
+  ],
+  "expect": "--- FAIL: TestGeneratedCollectionRemovesOnlyOldUnnamedCopies"
+ },
+ {
+  "name": "engine-changed-output",
+  "file": "internal/enginejobs/run.go",
+  "old": "if !sameTree(files, j.state.Files) {",
+  "new": "if len(files) != len(j.state.Files) {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestRun",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: TestRunBuildsPausesResumesAndSeals"
+ },
+ {
+  "name": "engine-attempts-go-on",
+  "file": "internal/enginejobs/run.go",
+  "old": "if j.state.Attempt >= j.p.Attempts {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestRun",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: TestRunCountsAttemptsAndKeepsTheirFailure"
+ },
+ {
+  "name": "engine-failure-not-kept",
+  "file": "internal/enginejobs/run.go",
+  "old": "if j.state.Event > 0 && j.state.Status != \"succeeded\" {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestRun",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: TestRunCountsAttemptsAndKeepsTheirFailure"
+ },
+ {
+  "name": "inspect-any-manifest",
+  "file": "internal/enginejobs/inspect.go",
+  "old": "digest.Hex(raw) != i.expected || ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Inspect",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: Test"
+ },
+ {
+  "name": "inspect-busy-worker",
+  "file": "internal/enginejobs/inspect.go",
+  "old": "if syscall.Flock(int(i.guard.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Inspect",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: Test"
+ },
+ {
+  "name": "areas-query-on-a-change",
+  "file": "internal/areas/saved_http.go",
+  "old": "\tif q.r.Method != \"GET\" {\n\t\taction.query = nil\n\t}\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "SavedTransport",
+   "./internal/areas"
+  ],
+  "expect": "--- FAIL: TestSavedTransport"
+ },
+ {
+  "name": "areas-stale-view-after-commit",
+  "file": "internal/areas/saved_http.go",
+  "old": "q.repo.GetSavedView(q.r.Context(), q.principal, receipt.ResourceID)\n\tif err != nil {\n\t\treturn err\n\t}",
+  "new": "q.repo.GetSavedView(q.r.Context(), q.principal, receipt.ResourceID)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "SavedTransport",
+   "./internal/areas"
+  ],
+  "expect": "--- FAIL: TestSavedTransportRechecksAccessAfterCommittedMutation"
+ },
+ {
+  "name": "route-without-its-controls",
+  "file": "internal/routing/directions.go",
+  "old": "\t\t\te = errControlCompile\n",
+  "new": "\t\t\te = nil\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Refus|Required",
+   "./internal/routing"
+  ],
+  "expect": "--- FAIL: TestARouteIsNeverGivenWithoutItsRequiredControls"
+ },
+ {
+  "name": "route-refusal-status",
+  "file": "internal/routing/directions.go",
+  "old": "{routinggraph.ErrStale, refusal{409,",
+  "new": "{routinggraph.ErrStale, refusal{503,",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "PublicAnswer",
+   "./internal/routing"
+  ],
+  "expect": "--- FAIL: TestEveryFailureOfACalculationHasItsPublicAnswer"
+ },
+ {
+  "name": "pool-credentials-to-a-backend",
+  "file": "internal/releasepool/http.go",
+  "old": "names := []string{\"Accept\", \"Content-Type\"}",
+  "new": "names := []string{\"Accept\", \"Content-Type\", \"Authorization\"}",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "HTTPConditional",
+   "./internal/releasepool"
+  ],
+  "expect": "--- FAIL: TestHTTPConditionalCredentialsVersionsAndBoundedResponses"
+ },
+ {
+  "name": "pool-withdrawn-set",
+  "file": "internal/releasepool/http.go",
+  "old": "\tcase !admitted:\n\t\treturn \"projection\", \"admission_unavailable\"\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Revocation",
+   "./internal/releasepool"
+  ],
+  "expect": "--- FAIL: TestRevocationBeforeProjectionAndReadmissionFence"
+ },
+ {
+  "name": "inventory-changed-file",
+  "file": "internal/releasestartup/inventory.go",
+  "old": "info.Size() > s.limits.MaxBytes-s.out.Bytes",
+  "new": "info.Size() > s.limits.MaxBytes",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Inventory",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestNativeInventorySharedPathsContentAndCapacity"
+ },
+ {
+  "name": "inventory-linked-file",
+  "file": "internal/releasestartup/inventory.go",
+  "old": " || stat.Nlink != 1",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Inventory",
+   "./internal/releasestartup"
+  ],
+  "expect": "--- FAIL: TestNativeInventoryUnsafeInputsAndSafeDiagnostics"
+ },
+ {
+  "name": "import-checkpoint-hash",
+  "file": "internal/ingestion/stream_workspace.go",
+  "old": " && digest.Hex(env.State) == env.SHA",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBF",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBF"
+ },
+ {
+  "name": "import-tail-kept",
+  "file": "internal/ingestion/stream_workspace.go",
+  "old": "if info.Size() != spool.size {",
+  "new": "if info.Size() < spool.size {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBF",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBF"
+ },
+ {
+  "name": "import-spool-hash",
+  "file": "internal/ingestion/stream_workspace.go",
+  "old": "n != want.Bytes || hex.EncodeToString(spool.hash.Sum(nil)) != want.SHA",
+  "new": "n != want.Bytes",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBF",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBF"
+ },
+ {
+  "name": "import-missing-reference",
+  "file": "internal/ingestion/pbf_stream.go",
+  "old": "\t\tif !found {\n\t\t\treturn issue(422, \"OSM_MISSING_REFERENCE\", \"reference\")\n\t\t}\n",
+  "new": "\t\t_ = found\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBF",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBF"
+ },
+ {
+  "name": "import-any-order",
+  "file": "internal/ingestion/pbf_stream.go",
+  "old": "if kind < s.LastKind || kind == s.LastKind && el.ID <= s.LastID {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBF",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBF"
+ },
+ {
+  "name": "projection-late-change",
+  "file": "internal/ingestion/pbf_projection.go",
+  "old": "if pin != after {",
+  "new": "if len(pin) != len(after) {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBF",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBFProjectionLateInputChangeAndReadOnlyBoundary"
+ },
+ {
+  "name": "import-copy-without-limit",
+  "file": "internal/ingestion/pbf_stream.go",
+  "old": "\t\treturn n, \"\", issue(413, \"REGIONAL_BUDGET_EXCEEDED\", \"bytes\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBFStreamCopy",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBFStreamCopyRefusesMoreThanItsLimit"
+ },
+ {
+  "name": "metadata-editor-takes-any-revision",
+  "file": "apps/web/src/metadata/editor-rules.ts",
+  "old": "receipt.revision!==expectedRevision||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "an acknowledgement and the read after it must be of this command"
+ },
+ {
+  "name": "metadata-editor-keeps-data-after-a-failed-read",
+  "file": "apps/web/src/metadata/editor-rules.ts",
+  "old": "hides:reading||denied,",
+  "new": "hides:denied,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a metadata failure hides everything"
+ },
+ {
+  "name": "metadata-editor-overwrites-newer-typing",
+  "file": "apps/web/src/metadata/editor-rules.ts",
+  "old": "&&op.version===version&&!locked;",
+  "new": "&&!locked;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a saved record replaces the draft only"
+ },
+ {
+  "name": "saved-areas-take-any-key",
+  "file": "apps/web/src/areas/saved-rules.ts",
+  "old": "value.operation_key!==operation.key||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a save is acknowledged only by its own key"
+ },
+ {
+  "name": "saved-areas-keep-data-after-a-refusal",
+  "file": "apps/web/src/areas/saved-rules.ts",
+  "old": "hides:readAttempted||kind!=='preview'&&denied(e),",
+  "new": "hides:readAttempted,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a saved-area failure hides private data"
+ },
+ {
+  "name": "area-studio-keeps-the-other-account-draft",
+  "file": "apps/web/src/areas/studio-rules.ts",
+  "old": "if(reason==='account_changed'||fromSaved)return 'discard';",
+  "new": "if(fromSaved)return 'discard';",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "an access change discards a saved or foreign draft"
+ },
+ {
+  "name": "area-studio-takes-undo-from-a-text-field",
+  "file": "apps/web/src/areas/studio-rules.ts",
+  "old": "e.key.toLowerCase()==='z'&&!typing",
+  "new": "e.key.toLowerCase()==='z'",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "Escape cancels only a drawing"
+ },
+ {
+  "name": "road-panel-takes-another-catalogue",
+  "file": "apps/web/src/roads/road-rules.ts",
+  "old": "&&checked.catalog_sha256===pinned.catalog_sha256",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a road command pins the release and catalogue"
+ },
+ {
+  "name": "road-panel-picks-another-road",
+  "file": "apps/web/src/roads/road-rules.ts",
+  "old": "&&f.properties?.road_id===road.road_id",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "the road map draws the selected extent"
+ },
+ {
+  "name": "engine-one-signal",
+  "file": "internal/enginejobs/run.go",
+  "old": "\t\tif errors.Is(syscall.Kill(-group, syscall.SIGKILL), syscall.ESRCH) {\n\t\t\treturn\n\t\t}\n",
+  "new": "\t\treturn\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "QuietChild",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: TestACancelledEngineLeavesNoQuietChild"
  }
 ]

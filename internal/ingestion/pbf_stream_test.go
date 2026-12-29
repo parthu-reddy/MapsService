@@ -15,7 +15,7 @@ import (
 
 const streamRelease = "00000000-0000-4000-8000-000000000440"
 
-func streamBudget(t *testing.T) RegionalBudget {
+func streamBudget(t testing.TB) RegionalBudget {
 	t.Helper()
 	raw, e := os.ReadFile("../../config/osm-regional-budget.json")
 	if e != nil {
@@ -159,7 +159,7 @@ func TestPBFStreamRefusalsAndPinnedCheckpoint(t *testing.T) {
 			}
 		})
 	}
-	for _, fault := range []string{"manifest", "policy", "checkpoint", "prefix", "snapshot", "foreign", "symlink", "source"} {
+	for _, fault := range []string{"manifest", "policy", "checkpoint", "counter", "prefix", "snapshot", "foreign", "symlink", "source"} {
 		t.Run(fault, func(t *testing.T) {
 			raw := streamFixture(t, nil)
 			root, m, _ := osmFixture(t, string(raw))
@@ -180,6 +180,15 @@ func TestPBFStreamRefusalsAndPinnedCheckpoint(t *testing.T) {
 				want = "CHECKPOINT_MISMATCH"
 			case "checkpoint":
 				_ = out.WriteFile(streamRelease+"/checkpoint.json", []byte(`{"sha256":"bad"}`), 0600)
+				want = "CHECKPOINT_MISMATCH"
+			case "counter":
+				name := streamRelease + "/checkpoint.json"
+				state, _ := out.ReadFile(name)
+				edited := bytes.Replace(state, []byte(`"last_id":2`), []byte(`"last_id":1`), 1)
+				if bytes.Equal(state, edited) {
+					t.Fatal("no counter to edit", string(state))
+				}
+				_ = out.WriteFile(name, edited, 0600)
 				want = "CHECKPOINT_MISMATCH"
 			case "prefix":
 				_ = out.WriteFile(streamRelease+"/node.ids", make([]byte, 16), 0600)
@@ -267,5 +276,21 @@ func TestPBFStreamRegionalBudgetBoundaries(t *testing.T) {
 	}
 	if _, e := LoadRegionalBudget([]byte(strings.Replace(string(budgetBytes(base)), `"version":`, `"unknown":1,"version":`, 1))); e == nil {
 		t.Fatal("unknown policy accepted")
+	}
+}
+
+// A file that grew past its limit is refused; one at the limit is copied whole.
+func TestPBFStreamCopyRefusesMoreThanItsLimit(t *testing.T) {
+	for _, c := range []struct {
+		size int
+		code string
+	}{{4, ""}, {5, "REGIONAL_BUDGET_EXCEEDED"}} {
+		var out bytes.Buffer
+		n, sha, err := streamCopy(context.Background(), &out, bytes.NewReader(make([]byte, c.size)), 4)
+		if c.code != "" {
+			expectStreamCode(t, err, c.code)
+		} else if err != nil || n != 4 || sha != digest.Hex(make([]byte, 4)) || out.Len() != 4 {
+			t.Fatal(n, sha, err)
+		}
 	}
 }

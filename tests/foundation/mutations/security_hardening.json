@@ -102,5 +102,70 @@
    "tests/foundation/test_repository_guard.py"
   ],
   "expect": "test_every_kind_of_key_is_found"
+ },
+ {
+  "name": "go-called-fault-passes",
+  "file": "scripts/security/go_vulnerabilities.py",
+  "old": "if finding and finding['trace'][0].get('function'):",
+  "new": "if finding and not finding['trace'][0].get('function'):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_go_vulnerabilities.py"
+  ],
+  "expect": "test_a_called_fault_fails"
+ },
+ {
+  "name": "go-silence-passes",
+  "file": "scripts/security/go_vulnerabilities.py",
+  "old": " or not modules:",
+  "new": ":",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_go_vulnerabilities.py"
+  ],
+  "expect": "test_no_answer_is_never_a_pass"
+ },
+ {
+  "name": "go-accepted-fault-never-ends",
+  "file": "scripts/security/go_vulnerabilities.py",
+  "old": "elif entry['until'] < today:",
+  "new": "elif False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_go_vulnerabilities.py"
+  ],
+  "expect": "test_an_accepted_fault"
+ },
+ {
+  "name": "accepted-date-without-dashes",
+  "file": "scripts/security/npm_audit.py",
+  "old": ".isoformat() != entry['until']:",
+  "new": " is None:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_npm_audit.py"
+  ],
+  "expect": "FAIL: test_every_lock_file_is_checked_and_the_accepted_list_is_well_formed"
+ },
+ {
+  "name": "go-acceptance-forgets-the-module",
+  "file": "scripts/security/go_vulnerabilities.py",
+  "old": "name = f'{advisory} {use} in {folder}'",
+  "new": "name = f'{advisory} {use} in .'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests/foundation/test_go_vulnerabilities.py"
+  ],
+  "expect": "FAIL: test_an_accepted_fault_covers_one_function_in_one_module"
  }
 ]
