@@ -997,5 +997,113 @@
    "./internal/savedroutes"
   ],
   "expect": "--- FAIL: "
+ },
+ {
+  "name": "metadata-editor-takes-any-revision",
+  "file": "apps/web/src/metadata/editor-rules.ts",
+  "old": "receipt.revision!==expectedRevision||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "an acknowledgement and the read after it must be of this command"
+ },
+ {
+  "name": "metadata-editor-keeps-data-after-a-failed-read",
+  "file": "apps/web/src/metadata/editor-rules.ts",
+  "old": "hides:reading||denied,",
+  "new": "hides:denied,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a metadata failure hides everything"
+ },
+ {
+  "name": "metadata-editor-overwrites-newer-typing",
+  "file": "apps/web/src/metadata/editor-rules.ts",
+  "old": "&&op.version===version&&!locked;",
+  "new": "&&!locked;",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a saved record replaces the draft only"
+ },
+ {
+  "name": "saved-areas-take-any-key",
+  "file": "apps/web/src/areas/saved-rules.ts",
+  "old": "value.operation_key!==operation.key||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a save is acknowledged only by its own key"
+ },
+ {
+  "name": "saved-areas-keep-data-after-a-refusal",
+  "file": "apps/web/src/areas/saved-rules.ts",
+  "old": "hides:readAttempted||kind!=='preview'&&denied(e),",
+  "new": "hides:readAttempted,",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a saved-area failure hides private data"
+ },
+ {
+  "name": "area-studio-keeps-the-other-account-draft",
+  "file": "apps/web/src/areas/studio-rules.ts",
+  "old": "if(reason==='account_changed'||fromSaved)return 'discard';",
+  "new": "if(fromSaved)return 'discard';",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "an access change discards a saved or foreign draft"
+ },
+ {
+  "name": "area-studio-takes-undo-from-a-text-field",
+  "file": "apps/web/src/areas/studio-rules.ts",
+  "old": "e.key.toLowerCase()==='z'&&!typing",
+  "new": "e.key.toLowerCase()==='z'",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "Escape cancels only a drawing"
+ },
+ {
+  "name": "road-panel-takes-another-catalogue",
+  "file": "apps/web/src/roads/road-rules.ts",
+  "old": "&&checked.catalog_sha256===pinned.catalog_sha256",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "a road command pins the release and catalogue"
+ },
+ {
+  "name": "road-panel-picks-another-road",
+  "file": "apps/web/src/roads/road-rules.ts",
+  "old": "&&f.properties?.road_id===road.road_id",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/private-editor-rules.test.mjs"
+  ],
+  "expect": "the road map draws the selected extent"
  }
 ]
