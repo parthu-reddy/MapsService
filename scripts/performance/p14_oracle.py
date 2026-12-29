@@ -699,7 +699,8 @@ def unavailable_routes(ready):
 
 
 def readiness_report(ready, public):
-    """What the report keeps of the capture. routes_unavailable names every candidate the run leaves out for a 5xx. tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size.
+    """What the report keeps of the capture. routes_unavailable names every candidate the run leaves out for a 5xx.
+    tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size.
     hot_tile is for finish()'s Cloudflare check, which a resumed run reaches without the capture."""
     return dict(release=ready['release'], tile_release=ready['tile_release'], tile_statuses=ready['tile_statuses'], tiles=len(ready['tiles']),
                 hot_tile=dict(path=ready['tiles'][0]['path'], sha256=ready['tiles'][0]['sha256']),

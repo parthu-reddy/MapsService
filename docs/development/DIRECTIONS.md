@@ -53,8 +53,8 @@ exists. The pinned engine can collapse some short reverse same-edge traces;
 `PATH_VERIFICATION_UNAVAILABLE` states that limitation explicitly. Where the
 engine stops on a path it found itself (code 443), a country route is walked in two
 pieces that meet at the vertex it stumbles over; each piece must match the path
-exactly, and `stage=path_walk_split` is logged. There is no HMM/map_snap fallback. `NO_ROUTE`, coverage refusal, access refusal, stale
-context, busy workers and dependency failure remain distinct. Calculations have
+exactly, and `stage=path_walk_split` is logged. There is no HMM/map_snap fallback.
+`NO_ROUTE`, coverage refusal, access refusal, stale context, busy workers and dependency failure remain distinct. Calculations have
 one API slot and a four-second parent deadline, 16 stops, 1,000 shape vertices per
 route and the existing bounded native response size. Browser fetch has an
 8-second deadline and a streaming 1 MiB response cap; public requests omit account
