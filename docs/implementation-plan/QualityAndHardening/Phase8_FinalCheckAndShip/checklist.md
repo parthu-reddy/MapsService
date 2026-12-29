@@ -2,9 +2,17 @@
 
 | | Item | Model |
 | --- | --- | --- |
-| [ ] 8.1 | `validate.py 1` to `7`; full CI once | Haiku |
-| [ ] 8.2 | Whole difference read; findings fixed | Opus review |
-| [ ] 8.3 | Scan before the push | Sonnet |
-| [ ] 8.4 | User's yes, then one ship | User; Haiku |
-| [ ] 8.5 | All `--live` checks; logs of the first hour read for the new tile causes | Haiku; Opus reads |
-| [ ] 8.6 | README, pitfalls, out-of-date list, lessons | Sonnet |
+| [x] 8.1 | `validate.py 1` to `7`; full CI once | Haiku |
+| [x] 8.2 | Whole difference read; findings fixed | Opus review |
+| [x] 8.3 | Scan before the push | Sonnet |
+| [x] 8.4 | User's yes, then one ship | User; Haiku |
+| [x] 8.5 | All `--live` checks; logs of the first hour read for the new tile causes | Haiku; Opus reads |
+| [x] 8.6 | README, pitfalls, out-of-date list, lessons | Sonnet |
+
+Closed on 29 December 2026.
+
+- **Code:** the full CI passes on `5bae637e1`: 25 stages and the repository guard. Every validator passes, except two checks of phase 3 that wait for the user: the weekly image scan (3.7) and the certificates (3.0). `validate.py 8` therefore stays red until the user has decided both; the check is not weakened for it.
+- **Review:** a fresh Opus review of the whole difference since `2c3823209` found eleven points and no serious one. All are repaired, except eight inline hashes in seven operator commands under `cmd/`. `digest.Hex` would fit them; they give the same result, so they wait for the next change of those commands and not for a ship of their own.
+- **Live:** `5bae637e1` with pins `f07289032`, 10:10 IST. All 32 page checks and the live checks of phases 1, 2 and 7 pass. The services logged no error after the ship.
+- **Found in the logs, older than this plan, open:** one valid car route in Jaipur always answers 503 (`jaipur_1` in `scripts/performance/p14_oracle.py`). It is proposed as its own task.
+- **Not known:** one of 1,016 deploy tests failed once, on a busy Mac; see the lessons.

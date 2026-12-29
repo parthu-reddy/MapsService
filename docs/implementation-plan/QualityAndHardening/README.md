@@ -1,6 +1,6 @@
 # Quality and hardening: whole map, safe page, less code, measured speed
 
-Written 28 December 2026 from an audit of `main` at `2c3823209` and the live site. Phases 1 to 7 are live since 29 December 2026; what came of each finding is under [Outcome](#outcome). The tables of findings are the state before phase 1.
+Written 28 December 2026 from an audit of `main` at `2c3823209` and the live site. All eight phases are done and live since 29 December 2026, except what waits for the user (marked "Open: the user" below); what came of each finding is under [Outcome](#outcome). The tables of findings are the state before phase 1.
 
 ## Are errors suppressed when tiles are made? Yes, in four places
 
@@ -48,7 +48,7 @@ Not found: a broken tile. 224 live tiles answered without an error, no polygon o
 | Known faults in Go and page dependencies | Checked in CI since phases 3 and 4; no known fault is called today |
 | Scan of the live images | Open: the user decides about the weekly scan, on hold since 23 December |
 | Large functions | Fixed in phase 6: six functions stay over complexity 60, each with its reason in `config/design-budget.json`; a new one fails CI |
-| Duplicate code, silent 5xx answers | Fixed in phase 5; CI refuses a count above `config/design-budget.json`, which only a person can raise |
+| Duplicate code, silent 5xx answers | Fixed in phase 5; CI refuses a count above `config/design-budget.json`, which only a person can raise. Eight inline hashes in operator commands are left |
 | No static analysis, no coverage floors, no fuzz tests | Fixed in phase 4 |
 | Load on the server | 220 requests a second, none of 33,000 failed, the same times and processor use before and after the last ship. No load run from before the plan exists |
 | Recorded acceptance checks | 31 that were valid before the plan are outdated by it ([list](Phase8_FinalCheckAndShip/out-of-date.md)). Open: the user chooses which to run again |
