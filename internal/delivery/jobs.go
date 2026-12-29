@@ -33,7 +33,6 @@ type job struct {
 	actor               jobIdentity
 	result              []byte
 	resultType          string
-	epoch               int64
 }
 
 func (h *Handler) loadJob(ctx context.Context, id string) (job, error) {

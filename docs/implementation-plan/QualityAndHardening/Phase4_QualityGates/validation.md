@@ -18,9 +18,9 @@ python_tests('tests/deploy/test_pipeline_checks.py', 182)  # every stage is in a
 ```
 
 ### Static analysis runs in CI
-Fails until decision C: `staticcheck` is a new tool to download.
 ```python
-check('staticcheck' in text('scripts/dev/ci.py'), 'staticcheck waits for decision C')
+check('staticcheck' in text('scripts/dev/ci.py'), 'staticcheck is not in ci.py')
+python_tests('tests/foundation/test_static_check.py', 4)
 ```
 
 ### Input readers have fuzz tests

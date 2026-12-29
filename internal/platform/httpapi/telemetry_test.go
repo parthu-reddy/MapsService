@@ -164,7 +164,7 @@ func TestTelemetryNativeHTTPPrivacy(t *testing.T) {
 		t.Fatal("Internal metrics export differs from aggregate counters")
 	}
 	if dir := os.Getenv("MAPS_TELEMETRY_EVIDENCE"); dir != "" {
-		for name, data := range map[string][]byte{"native-telemetry.jsonl": []byte(logs.String()), "native-metrics.txt": exported} {
+		for name, data := range map[string][]byte{"native-telemetry.jsonl": logs.Bytes(), "native-metrics.txt": exported} {
 			if err := os.WriteFile(filepath.Join(dir, name), data, 0600); err != nil {
 				t.Fatal(err)
 			}

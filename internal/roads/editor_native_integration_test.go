@@ -26,13 +26,13 @@ import (
 
 // Extends the existing selection HTTP inventory: transport and road authority
 // differ from the spatial editor; generic JSON complexity tests remain shared.
-func runRoadMetadataEditor(t *testing.T, ctx context.Context, admin *pgx.Conn, s Store, a, b fixtureIdentity, section string) {
+func runRoadMetadataEditor(t *testing.T, ctx context.Context, admin *pgx.Conn, s Store, a, b fixtureIdentity) {
 	t.Helper()
 	own, e := s.CreateSection(ctx, a, "road-authoring-owned-section", resolve(t, s.catalog, request(s.catalog, Span{bigEdge, 250000, 750000})))
 	if e != nil {
 		t.Fatal(e)
 	}
-	section = own.ResourceID
+	section := own.ResourceID
 	principal := access.Identity(a)
 	h := MetadataHandler(s, func(*http.Request) access.Identity { return principal })
 	sendHTTP := func(t *testing.T, method, path, body, key, tag, reason string, want int) []byte {
@@ -455,7 +455,7 @@ func runRoadMetadataEditor(t *testing.T, ctx context.Context, admin *pgx.Conn, s
 		runEditorMutationBarriers(t, ctx, admin)
 	})
 	t.Run("RoutingTemplateHTTP", func(t *testing.T) {
-		runRoadTemplateHTTP(t, ctx, admin, s, a, b, &principal, func(method, path, body, key, tag, reason string, want int) []byte {
+		runRoadTemplateHTTP(t, ctx, admin, s, b, &principal, func(method, path, body, key, tag, reason string, want int) []byte {
 			return sendHTTP(t, method, path, body, key, tag, reason, want)
 		})
 	})
@@ -735,10 +735,10 @@ func recoverRoadEditor(t *testing.T, c context.Context, pool *pgxpool.Pool, a fi
 
 // Shares the owning HTTP harness; a separate section keeps existing list counts
 // and authority fixtures independent from template record creation.
-func runRoadTemplateHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, s Store, a, b fixtureIdentity, principal *access.Identity, call func(string, string, string, string, string, string, int) []byte) {
+func runRoadTemplateHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, s Store, b fixtureIdentity, principal *access.Identity, call func(string, string, string, string, string, string, int) []byte) {
 	t.Helper()
 	previous := *principal
-	a = fixtureIdentity{"road-template-http-owner", time.Now().Add(time.Hour)}
+	a := fixtureIdentity{"road-template-http-owner", time.Now().Add(time.Hour)}
 	issuerA, subjectA, _, _ := a.Authority()
 	if _, e := admin.Exec(ctx, `INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES($1,$2,'editor',true)`, issuerA, subjectA); e != nil {
 		t.Fatal(e)

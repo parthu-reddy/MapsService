@@ -227,7 +227,7 @@ func (s Store) Enqueue(ctx context.Context, p access.Identity, key string, plan 
 type borrowed struct{ pgx.Tx }
 type borrowedTx struct{ pgx.Tx }
 
-func (b borrowed) Begin(context.Context) (pgx.Tx, error) { return borrowedTx{b.Tx}, nil }
+func (b borrowed) Begin(context.Context) (pgx.Tx, error) { return borrowedTx(b), nil }
 func (b borrowedTx) Commit(context.Context) error        { return nil }
 func (b borrowedTx) Rollback(context.Context) error      { return nil }
 

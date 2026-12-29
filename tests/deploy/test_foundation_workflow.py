@@ -127,7 +127,7 @@ class Workflow(unittest.TestCase):
         caches = {name: [s for s in job['steps'] if action(s).startswith('actions/cache')]
                   for name, job in self.jobs.items()}
         self.assertEqual([name for name, found in caches.items() if found], ['go'])
-        key = "go-1.27.5-${{ runner.os }}-${{ hashFiles('go.sum') }}-"
+        key = "go-1.27.5-${{ runner.os }}-${{ hashFiles('go.sum', 'tools/go-scanners/go.sum') }}-"
         self.assertEqual([(action(s), s['with']) for s in caches['go']], [('actions/cache', {
             'path': '.tools/go-cache\n.tools/go-path/pkg/mod\n', 'key': key + '${{ github.sha }}',
             'restore-keys': key + '\ngo-1.27.5-${{ runner.os }}-\n'})])

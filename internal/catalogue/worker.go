@@ -122,8 +122,7 @@ func (w Worker) Dispatch(parent context.Context, p access.Identity, work Work) (
 		}
 	}()
 	stage = "current_authority"
-	j, v, e := w.Store.workerJob(ctx, p, work)
-	if e != nil {
+	if _, _, e = w.Store.workerJob(ctx, p, work); e != nil {
 		return receipt, e
 	}
 	key := fmt.Sprintf("worker-%s-%d", work.JobID, work.Generation)
@@ -133,7 +132,7 @@ func (w Worker) Dispatch(parent context.Context, p access.Identity, work Work) (
 	}
 	// Redelivered running/completed jobs replay the same start receipt. An
 	// unexpected externally-started job has no receipt and cannot be adopted.
-	j, v, e = w.Store.workerJob(ctx, p, work)
+	j, v, e := w.Store.workerJob(ctx, p, work)
 	if e != nil {
 		return receipt, e
 	}

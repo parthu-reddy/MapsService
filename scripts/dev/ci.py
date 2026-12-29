@@ -19,12 +19,12 @@ SHARDS={'performance-node-1':('p14-t020-replay.test.mjs',),
         'performance-node-3':('p14-t005.test.mjs','p14-t006.test.mjs'),
         'performance-node-4':('p14-t004.test.mjs','p14-t007.test.mjs')}
 # Every stage, in the order a full run takes them.
-STAGES=('repository-guard','npm-audit','design-budget','foundation','map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
-        'go-race','coverage-floor','proxy-module','http-contract','api-types','web-build','contracts-check','maintenance','deploy',
+STAGES=('repository-guard','npm-audit','design-budget','foundation','map-contracts','browser-scopes','go-modules','go-vet','staticcheck','govulncheck',
+        'integration-compile','go-race','coverage-floor','proxy-module','http-contract','api-types','web-build','contracts-check','maintenance','deploy',
         'performance',*SHARDS)
 # What --group runs; each stage is in exactly one. http-contract and coverage-floor read what go-race writes, so all three are in go.
 GROUPS={'quick':('repository-guard','npm-audit','design-budget','foundation','map-contracts','browser-scopes','contracts-check','maintenance','deploy'),
-        'go':('go-modules','go-vet','integration-compile','go-race','coverage-floor','proxy-module','http-contract'),
+        'go':('go-modules','go-vet','staticcheck','govulncheck','integration-compile','go-race','coverage-floor','proxy-module','http-contract'),
         'web':('api-types','web-build'),
         'performance':('performance',),
         **{shard:(shard,) for shard in SHARDS}}
@@ -35,7 +35,7 @@ GROUP_TOOLS={'quick':('go','node','npm'),'go':('go','node'),'web':('node','npm')
 # Seconds a stage may take, 120 when unnamed. Cold native/race instrumentation compilation needs its own bounded budget.
 # The shards run each generator test in real time, 78 to 87 s recorded; 240 leaves room for a slow runner.
 # The deploy suite starts many processes: 171 s on a quiet Mac (CP-138), 289 s on a busy one (24 December 2026).
-BUDGETS={**dict.fromkeys(('go-vet','integration-compile','go-race','proxy-module'),300),**dict.fromkeys(SHARDS,240),'deploy':420}
+BUDGETS={**dict.fromkeys(('go-vet','staticcheck','govulncheck','integration-compile','go-race','proxy-module'),300),**dict.fromkeys(SHARDS,240),'deploy':420}
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
  # that actually name a declared top-level test, never Output or subtest text.
@@ -123,8 +123,9 @@ def safe_node_failures(output):
   failures.append({'package':head[1],'test':'line '+head[2],'failed_at':'line '+line[1] if line else ''})
  return failures
 def budget_findings(output):
- # design_budget.py prints names from the source and numbers; a traceback or any other line stays in the kept log.
- return [line.strip()[:300] for line in output.splitlines() if re.match(r'  (go_complexity|go_identical|python_copies|silent_5xx): ',line)][:40]
+ # The budget and the Go scanners print names from the source, public advisories and numbers; a traceback or any other line
+ # stays in the kept log.
+ return [line.strip()[:300] for line in output.splitlines() if re.match(r'  (go_complexity|go_identical|python_copies|silent_5xx|staticcheck|govulncheck): ',line)][:40]
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
@@ -159,6 +160,8 @@ def main(argv=()):
            'browser-scopes':['node','--experimental-strip-types',*timed_node(run,'browser-scopes','--test','scripts/testing/browser_scopes.mjs')[1:]],
            'go-modules':[go,'mod','verify'],
            'go-vet':[go,'vet','./...'],
+           'staticcheck':['python3','scripts/dev/static_check.py'],
+           'govulncheck':['python3','scripts/security/go_vulnerabilities.py'],
            'integration-compile':[go,'test','-tags','integration','-run','^$','./...'],
            'go-race':[go,'test','-race','-cover','-count=1','-json','./...'],
            'coverage-floor':['python3','scripts/dev/coverage_floor.py',str(run/f"{selected.index('go-race') if 'go-race' in selected else 0}.stdout")],
@@ -209,7 +212,7 @@ def main(argv=()):
   if stage in NODE_STAGES and code:
    commands[-1]['failed_tests']=safe_node_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':stage,'failed_tests':commands[-1]['failed_tests']}),flush=True)
-  if stage=='design-budget' and code:print(json.dumps({'operation':'foundation_ci','stage':stage,'findings':budget_findings(out)}),flush=True)
+  if stage in ('design-budget','staticcheck','govulncheck') and code:print(json.dumps({'operation':'foundation_ci','stage':stage,'findings':budget_findings(out)}),flush=True)
   if stage=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)
