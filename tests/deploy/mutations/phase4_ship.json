@@ -180,5 +180,44 @@
       "tests.deploy.test_ship"
     ],
     "expect": "test_a_failed_cleanup_does_not_stop_the_ship"
+  },
+  {
+    "name": "lost_run_is_waited_for",
+    "file": "scripts/deploy/ship.py",
+    "old": "if not jobs and seen['status'] == 'queued' and",
+    "new": "if False and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_a_run_that_github_never_starts_is_given_up_early"
+  },
+  {
+    "name": "run_behind_another_is_called_lost",
+    "file": "scripts/deploy/ship.py",
+    "old": "if not jobs and seen['status'] == 'queued' and",
+    "new": "if not jobs and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_a_run_that_github_never_starts_is_given_up_early"
+  },
+  {
+    "name": "every_failed_publish_is_repeated",
+    "file": "scripts/deploy/ship.py",
+    "old": "            if failure.kind != 'publish_images_not_started':\n                raise\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_a_lost_run_is_asked_for_once_more"
   }
 ]

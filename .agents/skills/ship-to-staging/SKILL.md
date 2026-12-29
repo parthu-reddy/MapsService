@@ -67,6 +67,7 @@ pages and signs nobody in. It needs the Playwright packages in `tests/e2e/node_m
 | `pins_not_committed` | The publish passed but a pin on `main` is not of this commit | Read the publish run's `gate` and `pins` jobs; report the named images |
 | `publish_images_failed` | A job of the publish run failed, was cancelled, or the run ended without `pins`; the message names the job | `gh run view <id> --log-failed`; report the failing job and test |
 | `publish_images_timeout` | No `pins` within 30 min; the run was cancelled | `gh run view <id>`; report |
+| `publish_images_not_started` | GitHub accepted two runs in a row and gave neither a job within 3 minutes (one lost run is replaced by itself) | Look at githubstatus.com; ship again later |
 | `publish_images_missing` | The dispatch printed no run | `gh run list -w publish-images.yml -L 5`; report, and cancel a run it did start |
 | `publish_images_unobservable` | The run could not be read; it was left running | `gh run view <id>`; report before shipping again |
 | `foundation_failed` / `foundation_missing` / `foundation_timeout` / `foundation_unobservable` | `--skip-publish` only: the checks of the commit are not proven | `gh run list -w foundation.yml -L 5`; report |
