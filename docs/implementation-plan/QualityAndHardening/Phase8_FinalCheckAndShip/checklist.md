@@ -16,4 +16,5 @@ Closed on 29 December 2026.
 - **Live:** `5bae637e1` with pins `f07289032`, 10:10 IST. All 32 page checks and the live checks of phases 1, 2 and 7 pass. The services logged no error after the ship.
 - **Found in the logs, older than this plan, open:** one valid car route in Jaipur always answers 503 (`jaipur_1` in `scripts/performance/p14_oracle.py`). It is proposed as its own task.
 - **Not known:** one of 1,016 deploy tests failed once and its name was lost. A likely cause was found and repaired later; see the lessons.
-- **Repaired after this ship:** a cancelled engine that sometimes lived one second too long, two tests and the second dispatch of `ship.py`; see the lessons.
+- **Last ship:** `1bccc0789` with pins `69ab0834a`: full CI passes, all 32 page checks pass. It took 493 s (budget 480 s); dispatch to pins 319 s (budget 300 s).
+- **Repaired with the last ship:** a cancelled engine that sometimes lived one second too long, two tests and the second dispatch of `ship.py`; see the lessons.
