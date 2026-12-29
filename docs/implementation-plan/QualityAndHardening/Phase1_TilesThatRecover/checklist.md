@@ -1,6 +1,6 @@
 # Phase 1 checklist
 
-Live since 28 December 2026, 19:23 IST: MapsService `f99ab958d` with pins `fbd23734a`, ApiGateway `58e8169` ([PR #16](https://github.com/parthu-reddy/ApiGateway/pull/16), open for Java review).
+Live since 28 December 2026, 19:23 IST: MapsService `f99ab958d` with pins `fbd23734a`, ApiGateway `58e8169` ([PR #16](https://github.com/parthu-reddy/ApiGateway/pull/16), merged on 29 December).
 
 | | Item | Model |
 | --- | --- | --- |

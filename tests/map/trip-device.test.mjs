@@ -14,7 +14,7 @@ globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
 globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};
 const {useTrip}=await import('../../apps/web/src/navigate/useTrip.ts');
 const {useLocation}=await import('../../apps/web/src/map/useLocation.ts');
-const {metres}=await import('../../apps/web/src/search/results.ts');
+const {metres}=await import('../../apps/web/src/earth.ts');
 const {RouteError}=await import('../../apps/web/src/map/directions.ts');
 const {COPY}=await import('../../apps/web/src/shell/copy.ts');
 

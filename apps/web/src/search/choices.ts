@@ -1,7 +1,7 @@
 import type {Suggestion} from '../map/discovery';
 import {readings,type Reading} from './readings';
 import type {Recent} from './recents';
-import {metres} from './results';
+import {metres} from '../earth';
 import {COPY,LABEL} from '../shell/copy';
 
 export const NO_MATCHES=COPY.search.none;

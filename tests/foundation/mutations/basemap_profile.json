@@ -8,7 +8,7 @@
    "python3",
    "-m",
    "unittest",
-   "tests/national/test_profile_schema_styles.py"
+   "tests/foundation/test_profile_schema_styles.py"
   ],
   "expect": "test_the_profile_and_the_schema_hold_the_same_zooms"
  },
@@ -21,7 +21,7 @@
    "python3",
    "-m",
    "unittest",
-   "tests/national/test_profile_schema_styles.py"
+   "tests/foundation/test_profile_schema_styles.py"
   ],
   "expect": "test_a_road_class_starts_exactly_where_a_style_first_draws_it"
  },
@@ -34,7 +34,7 @@
    "python3",
    "-m",
    "unittest",
-   "tests/national/test_profile_schema_styles.py"
+   "tests/foundation/test_profile_schema_styles.py"
   ],
   "expect": "test_a_boundary_starts_where_it_is_drawn_and_a_state_where_the_page_lists_it"
  },
@@ -47,7 +47,7 @@
    "python3",
    "-m",
    "unittest",
-   "tests/national/test_profile_schema_styles.py"
+   "tests/foundation/test_profile_schema_styles.py"
   ],
   "expect": "test_buildings_places_and_fills_start_where_they_are_drawn"
  },
@@ -60,7 +60,7 @@
    "python3",
    "-m",
    "unittest",
-   "tests/national/test_profile_schema_styles.py"
+   "tests/foundation/test_profile_schema_styles.py"
   ],
   "expect": "test_a_road_class_starts_exactly_where_a_style_first_draws_it"
  },

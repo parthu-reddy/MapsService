@@ -296,6 +296,26 @@ func TestACancelledEngineLeavesNoQuietChild(t *testing.T) {
 	}
 }
 
+// An engine that ends by itself, well or badly, leaves nobody who could still write in the job's folder.
+func TestAnEndedEngineLeavesNoChild(t *testing.T) {
+	for status, want := range map[string]string{"0": "", "3": "ENGINE_BUILD_FAILED"} {
+		r := root(t)
+		e := native(context.Background(), r, policy(), r.Name(), "/bin/sh", []string{"-c", `printf $$ > group; sleep 5 >/dev/null 2>&1 & exit ` + status}, nil, nil, nil)
+		if (want == "") != (e == nil) || e != nil && !strings.HasPrefix(e.Error(), want+":") {
+			t.Fatal(status, e)
+		}
+		raw, _ := r.ReadFile("group")
+		group, _ := strconv.Atoi(string(raw))
+		if group < 2 {
+			t.Fatal("the engine did not start")
+		}
+		if e = syscall.Kill(-group, 0); !errors.Is(e, syscall.ESRCH) {
+			_ = syscall.Kill(-group, syscall.SIGKILL)
+			t.Fatal("a child outlived its engine", status, e)
+		}
+	}
+}
+
 func TestNativeCancellationKillsDescendantsAndReleasesResources(t *testing.T) {
 	r := root(t)
 	ctx, cancel := context.WithCancel(context.Background())

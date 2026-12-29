@@ -10,7 +10,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -27,7 +27,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -44,7 +44,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -61,7 +61,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -78,7 +78,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -95,7 +95,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -112,7 +112,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -129,7 +129,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -146,7 +146,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -163,7 +163,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -180,7 +180,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -197,7 +197,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -214,7 +214,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -231,7 +231,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -248,7 +248,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],
@@ -265,7 +265,7 @@
    "unittest",
    "discover",
    "-s",
-   "tests/national",
+   "tests/foundation",
    "-p",
    "test_basemap_audit.py"
   ],

@@ -162,7 +162,106 @@
        246.6
       ]
      }
-    }
+    },
+    "after": {
+     "run": "20261229T040021Z",
+     "requests": 33000,
+     "failed": 0,
+     "host_busy_percent": 55.9,
+     "cores": {
+      "gateway": 0.661,
+      "generator": 0.344,
+      "valhalla": 0.285,
+      "proxy": 0.153,
+      "release": 0.148,
+      "public": 0.134,
+      "martin": 0.089,
+      "nominatim": 0.084,
+      "database": 0.038,
+      "edge": 0.022,
+      "routing": 0.008,
+      "spatial": 0.008,
+      "assets": 0.0
+     },
+     "p50_p95_p99_ms": {
+      "area_create": [
+       26.3,
+       38.6,
+       50.8
+      ],
+      "area_get": [
+       17.0,
+       33.3,
+       92.4
+      ],
+      "area_list": [
+       23.3,
+       42.9,
+       94.6
+      ],
+      "area_update": [
+       24.6,
+       54.4,
+       119.4
+      ],
+      "map": [
+       5.5,
+       15.9,
+       58.8
+      ],
+      "note_create": [
+       20.3,
+       65.0,
+       87.1
+      ],
+      "note_get": [
+       17.4,
+       28.0,
+       32.7
+      ],
+      "postal_code": [
+       5.4,
+       10.2,
+       35.0
+      ],
+      "postal_neighbours": [
+       9.3,
+       30.8,
+       50.7
+      ],
+      "postal_point": [
+       15.6,
+       55.7,
+       113.2
+      ],
+      "relation": [
+       20.6,
+       47.7,
+       97.9
+      ],
+      "route_short": [
+       61.2,
+       204.8,
+       326.9
+      ],
+      "search_places": [
+       6.5,
+       14.0,
+       49.3
+      ],
+      "search_reverse": [
+       23.2,
+       53.0,
+       102.2
+      ],
+      "search_text": [
+       75.6,
+       151.2,
+       224.5
+      ]
+     }
+    },
+    "note": "Both runs are of 29 December 2026, 220 requests a second for 120 s, with the same 60 s perf sample inside. \"before\" is before the last ship only (09:27 IST): phases 1 to 5 and most of phase 6 were live by then. So they show that splitting the code cost nothing; they say nothing about the plan as a whole."
    }
   }
  ],

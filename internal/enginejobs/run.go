@@ -105,7 +105,8 @@ func (b *limitedBuffer) Write(p []byte) (int, error) {
 }
 
 // Native tools never receive a shell or arbitrary command from policy. A
-// cancelled/deadline/quota call kills and waits for its entire process group.
+// cancelled/deadline/quota call kills and waits for its entire process group, and
+// nothing that an engine started outlives it.
 func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args []string, out io.Writer, guard *os.File, onStart func()) error {
 	child, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -150,8 +151,8 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 	for {
 		select {
 		case e := <-done:
+			endGroup(cmd.Process.Pid) // whatever the engine started and left
 			if ctx.Err() != nil {
-				endGroup(cmd.Process.Pid)
 				return ctx.Err()
 			}
 			if e != nil {
@@ -169,7 +170,7 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 	}
 }
 
-// endGroup kills the process group of a cancelled engine until nobody is left in it. One signal is not enough: a child
+// endGroup kills the process group of an engine that has ended until nobody is left in it. One signal is not enough: a child
 // that is born while the group is killed can miss it, and it may hold no pipe that would show it. A group that cannot
 // end within the time limit (a zombie that nobody collects) is left, as after the one signal.
 func endGroup(group int) {

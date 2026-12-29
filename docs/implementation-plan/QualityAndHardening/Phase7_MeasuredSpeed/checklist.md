@@ -6,9 +6,9 @@
 | [x] 7.2 | Benchmarks for five request paths; allocation limits as tests | Sonnet |
 | [x] 7.3 | At most three changes chosen, each with cause and expected gain | Opus |
 | [x] 7.4 | Each made and measured; kept or taken back | Sonnet |
-| [ ] 7.5 | Load run on the Oracle server before and after | Haiku |
-| [ ] 7.6 | `validate.py 7` passes; are the numbers fair? | Opus review |
-| [ ] 7.7 | Ship after the user's yes; `mistakes_and_improvements.md` | Haiku |
+| [x] 7.5 | Load run on the Oracle server before and after the last ship: no difference (`load` in `measured.json`) | Haiku |
+| [x] 7.6 | `validate.py 7` passes; are the numbers fair? | Opus review |
+| [x] 7.7 | Ship after the user's yes; `mistakes_and_improvements.md` | Haiku |
 
 Started 29 December 2026. The four questions are answered in `measured.json`. The profile
 under load names no Go function that is worth a change, so one change is made and no more were chosen: the page asks for the tile description
@@ -31,3 +31,5 @@ A visitor waits hundreds of milliseconds, so none of these is worth making faste
 
 Live since 05:19 India time on 29 December 2026. Measured again on the shipped page, the change gives 6 to 10 %, not quite
 the 10 % that the plan asks for. The user decided on 29 December 2026 to keep it (`user_decision` in `measured.json`).
+
+The review of the numbers (Opus, 29 December 2026) found that the "before" load run came after most of the plan was live, so it says nothing about the plan as a whole, and that no real phone was measured. Both are now said beside the numbers.

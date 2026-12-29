@@ -1,7 +1,8 @@
 import type {Direction,Maneuver,RouteCapabilities} from '../map/directions';
 import type {SearchFeature,Suggestion} from '../map/discovery';
 import type {Recent} from '../search/recents';
-import {addressLine,metres} from '../search/results';
+import {metres} from '../earth';
+import {addressLine} from '../search/results';
 import {searchOptions,type Option} from '../search/choices';
 import {COPY,LABEL} from '../shell/copy';
 

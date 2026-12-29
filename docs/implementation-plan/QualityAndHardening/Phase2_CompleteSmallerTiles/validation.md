@@ -15,13 +15,13 @@ check(not wrong, '\n        '.join(wrong))
 
 ### Profile, schema and styles agree
 ```python
-python_tests('tests/national/test_profile_schema_styles.py', 3)
+python_tests('tests/foundation/test_profile_schema_styles.py', 3)
 ```
 
 ### A broken archive is refused before it can ship
 ```python
 check('basemap_audit' in text('scripts/deploy/national_basemap.py'), 'prepare does not run the audit')
-python_tests('tests/national/test_basemap_audit.py', 5)
+python_tests('tests/foundation/test_basemap_audit.py', 5)
 mutations('tests/foundation/mutations/basemap_audit.json', 5)
 ```
 

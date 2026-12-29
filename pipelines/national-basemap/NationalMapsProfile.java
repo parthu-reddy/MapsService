@@ -190,7 +190,7 @@ public class NationalMapsProfile implements Profile {
   static final List<String> NAMES = List.of("name", "name:en", "name:hi", "name:kn", "name:ta", "name:te",
     "name:bn", "name:mr", "name:gu", "name:pa", "name:ml", "name:or", "name:ur");
   // Each class starts where a style first draws it (scripts/mapassets/build.py), and 14 is the last zoom of the archive.
-  // tests/national/test_profile_schema_styles.py holds this file, schema.v1.json and the styles to each other.
+  // tests/foundation/test_profile_schema_styles.py holds this file, schema.v1.json and the styles to each other.
   static final Map<String, Integer> ROADS = Map.ofEntries(
     Map.entry("motorway", 5), Map.entry("trunk", 5), Map.entry("primary", 7),
     Map.entry("motorway_link", 7), Map.entry("trunk_link", 7), Map.entry("primary_link", 7),

@@ -16,8 +16,10 @@ class HostedDiagnosticsTest(unittest.TestCase):
     def test_go_failure_discards_private_subtest_and_output_values(self):
         private='PRIVATE-caller-value'
         package,name='mapsservice.local/maps/internal/identity',next((ci.ROOT/'internal/identity').glob('*_test.go')).name
-        records=[{'Action':'output','Package':package,'Test':'TestJavaProducerContract','Output':text+'\n'}
-                 for text in (private,'    nosuch_test.go:7: '+private,f'    {name}:41: {private}',f'    {name}:99: {private}')]
+        # A subtest that passed prints a place too, and the last line of the failed one is the assertion that ended it.
+        records=[{'Action':'output','Package':package,'Test':'TestJavaProducerContract'+subtest,'Output':text+'\n'}
+                 for subtest,text in (('/passed',f'    {name}:5: {private}'),('/'+private,private),('/'+private,f'        {name}:12: {private}'),
+                                      ('/'+private,f'        {name}:41: {private}'),('/'+private,'    nosuch_test.go:7: '+private))]
         records+=[{'Action':'fail','Package':'mapsservice.local/maps/internal/identity','Test':'TestJavaProducerContract/'+private,'Output':private},
                  {'Action':'fail','Package':'mapsservice.local/maps/internal/identity'},
                  {'Action':'fail','Package':private,'Test':'TestJavaProducerContract'},

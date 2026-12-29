@@ -1,6 +1,6 @@
 # Quality and hardening: whole map, safe page, less code, measured speed
 
-Written 28 December 2026 from an audit of `main` at `2c3823209` and the live site. Phase 1 is live since 28 December and phase 2 since 29 December. Phases 3 and 4 are live except for what waits for the user ([3](Phase3_Security/checklist.md), [4](Phase4_QualityGates/checklist.md)). The tables below are the state before phase 1.
+Written 28 December 2026 from an audit of `main` at `2c3823209` and the live site. Phases 1 to 7 are live since 29 December 2026; what came of each finding is under [Outcome](#outcome). The tables of findings are the state before phase 1.
 
 ## Are errors suppressed when tiles are made? Yes, in four places
 
@@ -31,6 +31,28 @@ Not found: a broken tile. 224 live tiles answered without an error, no polygon o
 | **Silent failures** | 10 Go handler files can answer 5xx without a log. | 5 |
 | **CI and tests** | No static analysis beyond `go vet` and `tsc`. Nothing stops new duplicates or large functions. Coverage is not guarded (`metadata` 46 %, `releasestartup` 49 %, `savedplaces` 50 %). No fuzz tests. | 4 |
 | | Ships take about 6 to 8 minutes, inside the target of the FasterPipeline plan. No change. | — |
+
+## Outcome
+
+29 December 2026. "Open" names who has to act.
+
+| Finding | Now |
+| --- | --- |
+| 1,816 shapes left out, state boundaries missing | Fixed in phase 2 for the states: rebuilt, all drawn, and an audit refuses an archive with a missing one. 552 small shapes and 1,140 boundary outlines with a gap remain, because the source lacks their lines; the audit fails if they grow. Arunachal Pradesh lacks 1 of its 185 lines (about 2 km) |
+| A tile that cannot be read, or is refused, leaves no log; an empty answer kept for a year | Fixed in phase 1 |
+| The page never asks again for a lost tile | Fixed in phase 1: it asks again, and says so when tiles stay lost |
+| The sea has the colour of land; tiles carry data nobody draws | Fixed in phase 2 |
+| Search answers 504 after some deploys | Not seen after three ships of 29 December, 03:35 to 04:55 at night with few visitors; a rare case could be missed |
+| First tile on a phone | The map starts 6 to 10 % quicker since phase 7, measured on a desktop and an emulated iPhone, not on a real phone. Most of what is left is the line: some visits are led to a far Cloudflare location. Open: the user, in Cloudflare |
+| No page policy or security headers; database rights; Vite | Fixed in phase 3 |
+| Known faults in Go and page dependencies | Checked in CI since phases 3 and 4; no known fault is called today |
+| Scan of the live images | Open: the user decides about the weekly scan, on hold since 23 December |
+| Large functions | Fixed in phase 6: six functions stay over complexity 60, each with its reason in `config/design-budget.json`; a new one fails CI |
+| Duplicate code, silent 5xx answers | Fixed in phase 5; CI refuses a count above `config/design-budget.json`, which only a person can raise |
+| No static analysis, no coverage floors, no fuzz tests | Fixed in phase 4 |
+| Load on the server | 220 requests a second, none of 33,000 failed, the same times and processor use before and after the last ship. No load run from before the plan exists |
+| Recorded acceptance checks | 31 that were valid before the plan are outdated by it ([list](Phase8_FinalCheckAndShip/out-of-date.md)). Open: the user chooses which to run again |
+| Certificates of maps.labouffe.in, end 6 January 2027 | Open: the user, in Cloudflare |
 
 ## Phases and models
 
@@ -78,6 +100,7 @@ The lowest model that can do the work well. **Opus reviews every phase**: it rea
 | `python3 docs/implementation-plan/QualityAndHardening/tools/validate.py 1` | Which checks of phase 1 pass (`--live` adds the live site) |
 | `python3 scripts/national/basemap_audit.py ARCHIVE` | Missing states, seams, sea, largest tiles, shapes left out (8 s) |
 | `python3 scripts/dev/design_budget.py` | Anything worse than `config/design-budget.json`: complexity, copies, silent Go handlers |
+| `python3 docs/implementation-plan/QualityAndHardening/tools/outdated_since.py COMMIT` | Recorded checks that were valid at a commit and are not today |
 | `python3 scripts/testing/receipts_of.py FILE…` | Which recorded checks name a file, and would be lost by a change |
 
 The audit tools of the first day moved to `scripts/` in phases 2 and 4 and are gates now.

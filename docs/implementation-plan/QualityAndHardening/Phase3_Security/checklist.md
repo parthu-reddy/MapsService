@@ -17,4 +17,4 @@ The policy also refuses the statistics script that Cloudflare adds to the live p
 | [x] 3.8 | Keys: the whole history once, then every file in CI with the same key shapes | Sonnet |
 | [x] 3.9 | Review by reading (section 5); every finding with a failing test first | Opus |
 | [x] 3.10 | `validate.py 3` passes; diff read as an attacker | Opus review |
-| [ ] 3.11 | Ship after the user's yes; `validate.py 3 --live`; `mistakes_and_improvements.md` | Haiku |
+| [x] 3.11 | Ship after the user's yes; `validate.py 3 --live`; `mistakes_and_improvements.md` | Haiku |

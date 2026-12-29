@@ -1,6 +1,5 @@
-import {EARTH_RADIUS_M} from '../earth';
+import {EARTH_RADIUS_M,metres} from '../earth';
 import type {Direction,Maneuver} from '../map/directions';
-import {metres} from '../search/results';
 
 /** One position of the car. `heading` and `speed` are null where the device does not say. `time` is in ms. */
 export type Reading={point:[number,number];accuracy:number;heading:number|null;speed:number|null;time:number};

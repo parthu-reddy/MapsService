@@ -48,3 +48,7 @@ Kept large, each with its reason in `kept_large` of `config/design-budget.json`:
 All eight units are live since 29 December 2026: the first five from 04:24 India time, the last three from 05:19.
 
 Review (Opus, fresh context, 29 December 2026): the split code equals the old code in order of checks, rights, limits and transactions. Found and repaired: a child without the output pipe outlived a cancelled engine; an accepted Go fault covered every module and function; an end date without dashes never ended; five wrong statements in these records. The area studio, the road panel and the metadata editor are now drawn and used in `staging_main_checks.mjs --preview account`; a dead undo button fails it.
+
+`tools/outdated_since.py c0554b974` finds no recorded check that these last units outdated; those of the whole plan are in [phase 8](../Phase8_FinalCheckAndShip/out-of-date.md).
+
+Live since 29 December 2026, 09:27 IST: MapsService `c35de0fe8` with pins `db8b24016`. All 32 live page checks pass and no service logged an error. The first ship stopped before the deploy: a test that timed disk writes failed on the hosted runner (CP-186). The second waited 20 minutes for a run that GitHub had accepted and never queued; a fresh ship started at once.

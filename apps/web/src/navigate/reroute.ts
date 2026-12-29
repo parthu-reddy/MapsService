@@ -1,4 +1,4 @@
-import {metres} from '../search/results';
+import {metres} from '../earth';
 import {awayFrom,type Track} from './progress';
 import type {Trip} from './trip';
 

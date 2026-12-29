@@ -52,11 +52,16 @@ def safe_go_failures(output):
   test=value.split('/')[0]
   if not isinstance(package,str) or not re.fullmatch(r'mapsservice\.local/maps/(?:internal|cmd)/[A-Za-z0-9_/]+',package):continue
   if test and test not in names:continue
+  whole=(package,value)
   if record['Action']=='output':
    place=re.match(r'\s+([a-z0-9_]+_test\.go):(\d+): ',str(record.get('Output','')))
-   if place and (ROOT/package.removeprefix('mapsservice.local/maps/')/place[1]).is_file():places.setdefault((package,test),place[1]+':'+place[2])
-  else:failures.add((package,test))
- return [{'package':package,'test':test,'failed_at':places.get((package,test),'')} for package,test in sorted(failures)]
+   if place and (ROOT/package.removeprefix('mapsservice.local/maps/')/place[1]).is_file():places[whole]=place[1]+':'+place[2]
+  else:failures.add(whole)
+ # A subtest that passed also prints places, so only a failed one counts, and the deepest says most.
+ found={}
+ for whole in sorted(failures,key=lambda w:-w[1].count('/')):
+  key=(whole[0],whole[1].split('/')[0]);found[key]=found.get(key) or places.get(whole,'')
+ return [{'package':package,'test':test,'failed_at':at} for (package,test),at in sorted(found.items())]
 def unittest_records(path,section):
  # unittest_outcomes.py records tests and fixtures keyed by test id (module.Class.method, module.Class). Keep only keys
  # that are plain dotted identifiers, so nothing but test-source symbols reaches the hosted log.

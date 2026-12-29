@@ -1,4 +1,4 @@
-import {metres} from '../search/results';
+import {metres} from '../earth';
 import {advance,arrived,type Place,type Reading,type Track} from './progress';
 
 /** Why a trip ended. `null` while it runs. */

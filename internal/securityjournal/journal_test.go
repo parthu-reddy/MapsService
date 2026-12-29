@@ -462,11 +462,11 @@ func TestManyStartsKeepAChangeAffordable(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	began := spent(t)
+	began := time.Now()
 	if err := w.Record(context.Background(), entry("a")); err != nil {
 		t.Fatal(err)
 	}
-	if took := spent(t) - began; took > time.Second {
+	if took := time.Since(began); took > time.Second {
 		t.Fatal("a change beside 2000 files takes", took)
 	}
 	if unproven(t, dir, "areas") {

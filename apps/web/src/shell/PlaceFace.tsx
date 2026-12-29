@@ -1,7 +1,8 @@
 import {useState,type ReactNode} from 'react';
 import {CornerUpRight,Copy} from 'lucide-react';
 import {IconButton} from '@labouffe/ui';
-import {distanceText,metres} from '../search/results';
+import {metres} from '../earth';
+import {distanceText} from '../search/results';
 import {COPY,LABEL} from './copy';
 
 /** Where a distance is counted from, and how that is said. */

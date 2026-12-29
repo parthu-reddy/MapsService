@@ -69,7 +69,7 @@ class Prepare(unittest.TestCase):
         with tempfile.TemporaryDirectory() as build, tempfile.TemporaryDirectory() as out:
             digest = build_dir(build, tile_at=(0, 0, 0))
             out = Path(out)/'national'
-            # The one-tile archive cannot pass the audit of a national build; tests/national/test_basemap_audit.py covers it.
+            # The one-tile archive cannot pass the audit of a national build; tests/foundation/test_basemap_audit.py covers it.
             with mock.patch.object(national_basemap, 'RECEIPTS', out.parent/'receipts'), \
                     mock.patch.object(national_basemap.basemap_audit, 'audit', return_value=dict(AUDITED, archive='x')):
                 record = national_basemap.prepare(build, out)
