@@ -37,9 +37,14 @@ python_tests('tests/foundation/test_repository_guard.py', 6)
 run(sys.executable, 'scripts/dev/repository_guard.py')
 ```
 
-### Go packages are scanned, and the images every week (needs the user: decision C and the schedule)
+### CI scans the Go code for known faults
 ```python
-check('govulncheck' in text('scripts/dev/ci.py'), 'govulncheck is a new download that the user has not approved')
+check('govulncheck' in text('scripts/dev/ci.py'), 'govulncheck is not in ci.py')
+python_tests('tests/foundation/test_go_vulnerabilities.py', 5)
+```
+
+### The images are scanned every week (needs the user: the schedule)
+```python
 check('schedule:' in text('.github/workflows/supply-chain.yml'), 'the user made the image scan manual; a schedule is the user\'s decision')
 ```
 

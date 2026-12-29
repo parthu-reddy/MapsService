@@ -7,7 +7,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"os"
 	"strings"
 	"sync"
@@ -285,6 +284,6 @@ func TestNativeAreas(t *testing.T) {
 		if r, e := database.Migrate(ctx, admin); e != nil || len(r.Applied) != 0 {
 			t.Fatal("repeat migration", r, e)
 		}
-		t.Log(fmt.Sprintf("preserved authority/area/revision/audit/outbox counts %s; repeat applies zero", after))
+		t.Logf("preserved authority/area/revision/audit/outbox counts %s; repeat applies zero", after)
 	})
 }

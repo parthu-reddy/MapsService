@@ -285,7 +285,8 @@ func TestConfiguredProviderOutageRetriesFailClosed(t *testing.T) {
 		h.ServeHTTP(w, httptest.NewRequest("GET", "https://maps.invalid/api/v1/auth/session", nil))
 		return w
 	}
-	if call().Code != 503 || call().Code != 503 || attempts != 1 {
+	first, second := call().Code, call().Code
+	if first != 503 || second != 503 || attempts != 1 {
 		t.Fatal("provider retry throttle/fail-closed policy")
 	}
 	h.retryAt = time.Now().Add(-time.Second)

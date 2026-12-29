@@ -72,7 +72,7 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 			t.Fatal("missing saved")
 		}
 		runSectionInspection(t, ctx, admin, pool, a, b, c, receipt.ResourceID)
-		runRoadMetadataEditor(t, ctx, admin, s, a, b, receipt.ResourceID)
+		runRoadMetadataEditor(t, ctx, admin, s, a, b)
 		bad := strings.Replace(string(body), `"anchors":[[`, `"anchors":[[0,0,`, 1)
 		call("POST", "preview", bad, "", 400)
 		call("POST", "preview", strings.Replace(string(body), `"scope":"interval"`, `"scope":"point","scope":"interval"`, 1), "", 400)

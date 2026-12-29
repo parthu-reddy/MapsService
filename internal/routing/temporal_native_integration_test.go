@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -171,5 +170,5 @@ func temporalBoundary(t *testing.T, ctx context.Context, s *httptest.Server, bas
 	if e := os.WriteFile("/results/temporal.json", raw, 0600); e != nil {
 		t.Fatal(e)
 	}
-	t.Log(fmt.Sprintf("temporal %d native boundaries, %d host-clock public contexts", len(rows), len(apiRows)))
+	t.Logf("temporal %d native boundaries, %d host-clock public contexts", len(rows), len(apiRows))
 }
