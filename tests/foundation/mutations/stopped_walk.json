@@ -1,0 +1,148 @@
+[
+ {
+  "name": "a-stopped-walk-is-an-outage",
+  "file": "internal/routinggraph/route.go",
+  "old": "\tcase 443:\n\t\treturn errWalkStopped\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "OnePiece",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAPathTheEngineCannotWalkInOnePieceIsWalkedInTwo"
+ },
+ {
+  "name": "a-stopped-walk-is-an-outage-when-unproven",
+  "file": "internal/routinggraph/route.go",
+  "old": "\tcase 443:\n\t\treturn errWalkStopped\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "CannotBeProven",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAPathThatCannotBeProvenIsNotAnOutage"
+ },
+ {
+  "name": "a-stopped-walk-is-not-split",
+  "file": "internal/routinggraph/country_budget.go",
+  "old": "*splits < walkSplits; j++",
+  "new": "false; j++",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "OnePiece",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAPathTheEngineCannotWalkInOnePieceIsWalkedInTwo"
+ },
+ {
+  "name": "the-split-ignores-the-tolerance",
+  "file": "internal/routinggraph/country_budget.go",
+  "old": "tolerance = 2.2e-5",
+  "new": "tolerance = 1e-6",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "OnePiece",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAPathTheEngineCannotWalkInOnePieceIsWalkedInTwo"
+ },
+ {
+  "name": "splits-without-a-limit",
+  "file": "internal/routinggraph/country_budget.go",
+  "old": "j < len(points)-1 && *splits < walkSplits; j++",
+  "new": "j < len(points)-1; j++",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "Bounded",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestStoppedWalksAreBounded"
+ },
+ {
+  "name": "an-outage-of-a-piece-is-hidden",
+  "file": "internal/routinggraph/country_budget.go",
+  "old": "\t\tif !errors.Is(e, ErrResponse) {\n\t\t\treturn nil, e\n\t\t}\n\t}\n\treturn nil, stopped",
+  "new": "\t}\n\treturn nil, stopped",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "CannotBeProven",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAPathThatCannotBeProvenIsNotAnOutage/the_engine_fails_on_a_piece"
+ },
+ {
+  "name": "a-join-ignores-the-direction",
+  "file": "internal/routinggraph/country_budget.go",
+  "old": "last.Forward == edge.Forward && ",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AtAJoin",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAnEdgeCutAtAJoinIsOneEdgeAgain"
+ },
+ {
+  "name": "a-join-keeps-the-cut",
+  "file": "internal/routinggraph/country_budget.go",
+  "old": "if last.ID == edge.ID && ",
+  "new": "if false && last.ID == edge.ID && ",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "AtAJoin",
+   "./internal/routinggraph"
+  ],
+  "expect": "--- FAIL: TestAnEdgeCutAtAJoinIsOneEdgeAgain"
+ },
+ {
+  "name": "readiness-counts-refusals-as-outages",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "for r in ready['routes'] if r['status'] >= 500}",
+  "new": "for r in ready['routes'] if r['status'] >= 400}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_route_answered_503_is_named_in_the_report"
+ },
+ {
+  "name": "readiness-drops-a-503",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "                routes_unavailable=unavailable_routes(ready),\n",
+  "new": "                routes_unavailable={},\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_route_answered_503_is_named_in_the_report"
+ }
+]

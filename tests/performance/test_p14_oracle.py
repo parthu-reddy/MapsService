@@ -112,6 +112,13 @@ class Workload(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 oracle.cases(capture, POSTAL, oracle.mix(T005))
 
+    def test_a_route_answered_503_is_named_in_the_report(self):
+        capture = ready()
+        capture['routes'].append(dict(name='down', body={}, status=503, code='GRAPH_UNAVAILABLE', distance_m=None))
+        report = oracle.readiness_report(capture, oracle.cases(capture, POSTAL, oracle.mix(T005)))
+        self.assertEqual(report['routes_unavailable'], {'down': 'GRAPH_UNAVAILABLE'}, 'a refusal (422) is not an outage')
+        self.assertEqual(oracle.readiness_report(ready(), {})['routes_unavailable'], {})
+
     def capture(self, tile, encoding):
         """READINESS as the VM runs it, against a fake origin that answers the one tile with these bytes."""
         sent, printed = [], io.StringIO()

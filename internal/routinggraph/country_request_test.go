@@ -37,12 +37,21 @@ type countryEngine struct {
 	refuses atomic.Int32
 	locates []string
 	asked   [][]byte
+	// answer, when set, answers a search or a path walk itself; status 0 leaves the call to the rest.
+	answer func(path string, raw []byte) (status int, body []byte)
 }
 
 func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 	body := strings.ReplaceAll(routeJSON, `"summary":{`, `"summary":{"has_ferry":false,`)
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
+		if f.answer != nil && (r.URL.Path == "/trace_attributes" || bytes.Contains(raw, []byte(`"alternates"`))) {
+			if status, body := f.answer(r.URL.Path, raw); status != 0 {
+				w.WriteHeader(status)
+				_, _ = w.Write(body)
+				return
+			}
+		}
 		switch {
 		case r.URL.Path == "/status":
 			f.status.Add(1)

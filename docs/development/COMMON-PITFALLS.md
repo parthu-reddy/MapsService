@@ -6562,3 +6562,11 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 29 December 2026 in publish-images run 52439224678: `TestAChangeCostsTheSameAfterManyChanges` failed on the hosted runner and stopped a ship. It compared the wall-clock time of synced writes right after it had written many changes, so a disk that is still busy looks like a slow algorithm. The runner keeps no message, so this is the likely cause and not a proven one; 15 of 15 runs passed on the Mac.
 - Prevention: measure the thing itself. Work of this process is processor time (`spent` in `internal/securityjournal/journal_test.go`), memory or a count. The wall clock is for limits on waiting, or a generous limit that must also see the disk (`TestManyStartsKeepAChangeAffordable`).
 - Verified: the planted defect `every_change_reads_all_earlier_ones` is caught, and the two older defects of this test still are. CI now names the file and line of a failed Go assertion.
+
+## CP-187: An engine refusal read as an outage hides a valid answer
+
+- Observed 29 December 2026: one Jaipur car route always answered 503 `GRAPH_UNAVAILABLE`. Valhalla found it, then refused to walk its own path (`edge_walk`, 400, code 443). `engineFailure` did not know 443, so a healthy engine was reported as down. Two load runs left the route out and did not say so.
+- Cause in the engine (3.9.3, `thor/route_matcher.cc`): on the first edge of a walk only, the first vertex within 2e-5 degrees of the edge's end is taken for the end. Where the last two vertices of that edge are that close, the walk arrives one vertex early and stops.
+- How often: 1 of 160 routes that the engine finds (the national corpus of 16 and 200 seeded city pairs; the other 56 have no road near a stop). So about 0.6%, with a 95% range of roughly 0.02% to 3.4%.
+- Prevention: give every engine code a caller can meet its own error; read `error_kind` in the log before guessing the stage; a check that leaves candidates out names each 5xx (`readiness.routes_unavailable`).
+- Verified: `internal/routinggraph/stopped_walk_test.go` with the engine's retained answers, `tests/performance/test_p14_oracle.py`, and the planted defects in `tests/foundation/mutations/stopped_walk.json`.

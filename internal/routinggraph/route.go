@@ -26,7 +26,8 @@ var ErrInput = errors.New("INVALID_ROUTE_INPUT")
 var ErrNoNearbyRoad = errors.New("NO_NEARBY_ROAD")
 
 // engineFailure classifies a non-200 Valhalla answer. Only the pinned native codes are caller errors: 442 is a
-// disconnected path and 171 a stop with no edge in reach. Everything else stays ErrUnavailable.
+// disconnected path and 171 a stop with no edge in reach. 443 is a path walk that stopped before the end of the path: the
+// engine works, the path is unproven. Everything else stays ErrUnavailable.
 func engineFailure(status int, raw []byte) error {
 	var failure struct {
 		Code *int `json:"error_code"`
@@ -39,9 +40,15 @@ func engineFailure(status int, raw []byte) error {
 		return ErrNoRoute
 	case 171:
 		return ErrNoNearbyRoad
+	case 443:
+		return errWalkStopped
 	}
 	return ErrUnavailable
 }
+
+// errWalkStopped is Valhalla's error 443: edge_walk did not follow the path to its end. As a kind of ErrResponse it
+// leaves the path unverified (422 PATH_VERIFICATION_UNAVAILABLE); until 29 December 2026 it was answered as an outage.
+var errWalkStopped = fmt.Errorf("PATH_WALK_STOPPED: %w", ErrResponse)
 
 // ErrTooComplex is a well-formed engine route whose geometry exceeds the vertex
 // budget. It is a kind of ErrResponse (the route cannot be served), so callers

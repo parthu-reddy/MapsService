@@ -693,13 +693,19 @@ def readiness(run, host, asset_release, postal, routes, stage='readiness'):
     return json.loads(run.sh(script, stage, timeout=900).split('ready=', 1)[1])
 
 
+def unavailable_routes(ready):
+    """{name: code} of the route candidates the service answered 5xx: a fault of the service, where a 4xx is a refusal."""
+    return {r['name']: r['code'] or str(r['status']) for r in ready['routes'] if r['status'] >= 500}
+
+
 def readiness_report(ready, public):
-    """What the report keeps of the capture. tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size.
+    """What the report keeps of the capture. routes_unavailable names every candidate the run leaves out for a 5xx. tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size.
     hot_tile is for finish()'s Cloudflare check, which a resumed run reaches without the capture."""
     return dict(release=ready['release'], tile_release=ready['tile_release'], tile_statuses=ready['tile_statuses'], tiles=len(ready['tiles']),
                 hot_tile=dict(path=ready['tiles'][0]['path'], sha256=ready['tiles'][0]['sha256']),
                 tile_decoded_bytes=[t['decoded_bytes'] for t in ready['tiles']],
                 routes={r['name']: dict(status=r['status'], code=r['code'], distance_m=r['distance_m']) for r in ready['routes']},
+                routes_unavailable=unavailable_routes(ready),
                 cases={k: len(v) for k, v in public.items()},
                 endpoints=sorted({c['endpoint'] for v in public.values() for c in v}))
 
@@ -1207,6 +1213,8 @@ def main(argv=None):
         ready = readiness(run, host, asset_release, postal, routes)
         public = cases(ready, postal, rates)
         report['readiness'] = readiness_report(ready, public)
+        if unavailable := report['readiness']['routes_unavailable']:
+            load.log('p14_oracle', 'readiness_routes', run_id, run.started, 'routes_unavailable', routes=unavailable)
         ca = run.sh(f'cat {load.ORIGIN_CERT}', 'origin_certificate')
         load.log('p14_oracle', stage, run_id, run.started)
         stage = 'keepers'

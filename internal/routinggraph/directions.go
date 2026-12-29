@@ -277,6 +277,8 @@ func directionErrorKind(err error) string {
 		return "unavailable"
 	case errors.Is(err, ErrInput), errors.Is(err, ErrLocationsTooClose), errors.Is(err, ErrNoNearbyRoad), errors.Is(err, ErrTooComplex):
 		return "input"
+	case errors.Is(err, ErrDirectionPath), errors.Is(err, errWalkStopped):
+		return "path_unverified"
 	}
 	return "engine_response"
 }
