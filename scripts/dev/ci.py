@@ -38,21 +38,25 @@ GROUP_TOOLS={'quick':('go','node','npm'),'go':('go','node'),'web':('node','npm')
 BUDGETS={**dict.fromkeys(('go-vet','staticcheck','govulncheck','integration-compile','go-race','proxy-module'),300),**dict.fromkeys(SHARDS,240),'deploy':420}
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
- # that actually name a declared top-level test, never Output or subtest text.
+ # that actually name a declared top-level test, never Output or subtest text. Of Output only the place is kept: a Go
+ # test file of that package and a line number (publish-images run 52439224678 named a test and not its assertion).
  names={match for p in (ROOT/'internal').rglob('*_test.go') for match in re.findall(r'func\s+(Test[A-Za-z0-9_]+)\s*\(',p.read_text())}
  names.update(match for p in (ROOT/'cmd').rglob('*_test.go') for match in re.findall(r'func\s+(Test[A-Za-z0-9_]+)\s*\(',p.read_text()))
- failures=set()
+ failures,places=set(),{}
  for line in output.splitlines():
   try:record=json.loads(line)
   except (ValueError,TypeError):continue
-  if not isinstance(record,dict) or record.get('Action')!='fail':continue
+  if not isinstance(record,dict) or record.get('Action') not in ('fail','output'):continue
   package=record.get('Package','');value=record.get('Test','')
   if not isinstance(value,str):continue
   test=value.split('/')[0]
   if not isinstance(package,str) or not re.fullmatch(r'mapsservice\.local/maps/(?:internal|cmd)/[A-Za-z0-9_/]+',package):continue
   if test and test not in names:continue
-  failures.add((package,test))
- return [{'package':package,'test':test} for package,test in sorted(failures)]
+  if record['Action']=='output':
+   place=re.match(r'\s+([a-z0-9_]+_test\.go):(\d+): ',str(record.get('Output','')))
+   if place and (ROOT/package.removeprefix('mapsservice.local/maps/')/place[1]).is_file():places.setdefault((package,test),place[1]+':'+place[2])
+  else:failures.add((package,test))
+ return [{'package':package,'test':test,'failed_at':places.get((package,test),'')} for package,test in sorted(failures)]
 def unittest_records(path,section):
  # unittest_outcomes.py records tests and fixtures keyed by test id (module.Class.method, module.Class). Keep only keys
  # that are plain dotted identifiers, so nothing but test-source symbols reaches the hosted log.

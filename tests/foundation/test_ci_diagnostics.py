@@ -15,14 +15,17 @@ import ci
 class HostedDiagnosticsTest(unittest.TestCase):
     def test_go_failure_discards_private_subtest_and_output_values(self):
         private='PRIVATE-caller-value'
-        records=[{'Action':'fail','Package':'mapsservice.local/maps/internal/identity','Test':'TestJavaProducerContract/'+private,'Output':private},
+        package,name='mapsservice.local/maps/internal/identity',next((ci.ROOT/'internal/identity').glob('*_test.go')).name
+        records=[{'Action':'output','Package':package,'Test':'TestJavaProducerContract','Output':text+'\n'}
+                 for text in (private,'    nosuch_test.go:7: '+private,f'    {name}:41: {private}',f'    {name}:99: {private}')]
+        records+=[{'Action':'fail','Package':'mapsservice.local/maps/internal/identity','Test':'TestJavaProducerContract/'+private,'Output':private},
                  {'Action':'fail','Package':'mapsservice.local/maps/internal/identity'},
                  {'Action':'fail','Package':private,'Test':'TestJavaProducerContract'},
                  {'Action':'fail','Package':'mapsservice.local/maps/internal/identity','Test':private},
                  {'Action':'fail','Package':'mapsservice.local/maps/internal/identity','Test':42}]
         actual=ci.safe_go_failures('\n'.join([json.dumps(row) for row in records]+['malformed', '[]']))
-        self.assertEqual(actual,[{'package':'mapsservice.local/maps/internal/identity','test':''},
-                                 {'package':'mapsservice.local/maps/internal/identity','test':'TestJavaProducerContract'}])
+        self.assertEqual(actual,[{'package':'mapsservice.local/maps/internal/identity','test':'','failed_at':''},
+                                 {'package':'mapsservice.local/maps/internal/identity','test':'TestJavaProducerContract','failed_at':name+':41'}])
         self.assertNotIn(private,json.dumps(actual))
 
     def test_unittest_outcomes_keep_only_test_ids_and_known_outcomes(self):

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -391,17 +392,28 @@ func grown(t *testing.T, changes int) (string, *Writer) {
 	return dir, w
 }
 
+// spent is the processor time of this process. The wall clock would also hold the disk, which
+// may still be writing the many changes this test has just made.
+func spent(t *testing.T) time.Duration {
+	t.Helper()
+	var use syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &use); err != nil {
+		t.Fatal(err)
+	}
+	return time.Duration(use.Utime.Nano() + use.Stime.Nano())
+}
+
 // The cost of a change follows the number of files, not of changes, and there is no
 // number of changes at which it stops.
 func TestAChangeCostsTheSameAfterManyChanges(t *testing.T) {
 	cost := func(w *Writer) time.Duration {
 		best := time.Hour
 		for i := range 5 {
-			began := time.Now()
+			began := spent(t)
 			if err := w.Record(context.Background(), entry(fmt.Sprint("n", i))); err != nil {
 				t.Fatal(err)
 			}
-			best = min(best, time.Since(began))
+			best = min(best, spent(t)-began)
 		}
 		return best
 	}
@@ -450,11 +462,11 @@ func TestManyStartsKeepAChangeAffordable(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	began := time.Now()
+	began := spent(t)
 	if err := w.Record(context.Background(), entry("a")); err != nil {
 		t.Fatal(err)
 	}
-	if took := time.Since(began); took > time.Second {
+	if took := spent(t) - began; took > time.Second {
 		t.Fatal("a change beside 2000 files takes", took)
 	}
 	if unproven(t, dir, "areas") {

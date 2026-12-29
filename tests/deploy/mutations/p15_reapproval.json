@@ -1433,5 +1433,22 @@
    "tests.deploy.test_operate.BackupSchedule"
   ],
   "expect": "test_each_defect_fails_its_own_gate"
+ },
+ {
+  "name": "every_change_reads_all_earlier_ones",
+  "file": "internal/securityjournal/journal.go",
+  "old": "func (w *Writer) write(b *book, e access.Journaled) error {\n",
+  "new": "func (w *Writer) write(b *book, e access.Journaled) error {\n\tif _, err := b.survey(); err != nil {\n\t\treturn err\n\t}\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-p",
+   "2",
+   "-count=1",
+   "./internal/securityrecovery",
+   "./internal/securityjournal",
+   "./cmd/maps-edge"
+  ],
+  "expect": "TestAChangeCostsTheSameAfterManyChanges"
  }
 ]

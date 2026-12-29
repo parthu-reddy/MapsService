@@ -6556,3 +6556,9 @@ the unit only in the step that it skips when no container differs. A direct depl
 - A closed output pipe does not show that the group is gone: children that send their output elsewhere hold none (30 to 38 of 60 stressed runs left some).
 - Prevention: repeat the kill until the system answers that the group does not exist, with a time limit, as `endGroup` in `internal/enginejobs/run.go` does. Test with children that hold no pipe.
 - Verified: `TestACancelledEngineLeavesNoQuietChild`, and the planted defect `engine-one-signal` is caught.
+
+### CP-186: a test that times a disk write to show that work does not grow
+
+- Seen 29 December 2026 in publish-images run 52439224678: `TestAChangeCostsTheSameAfterManyChanges` failed on the hosted runner and stopped a ship. It compared the wall-clock time of synced writes right after it had written many changes, so a disk that is still busy looks like a slow algorithm. The runner keeps no message, so this is the likely cause and not a proven one; 15 of 15 runs passed on the Mac.
+- Prevention: measure the thing itself. Work of this process is processor time (`spent` in `internal/securityjournal/journal_test.go`), memory or a count. The wall clock is for limits on waiting only.
+- Verified: the planted defect `every_change_reads_all_earlier_ones` is caught, and the two older defects of this test still are. CI now names the file and line of a failed Go assertion.
