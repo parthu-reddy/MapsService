@@ -220,6 +220,16 @@ func TestPBFProjectionLateInputChangeAndReadOnlyBoundary(t *testing.T) {
 	if _, e = out.Stat(streamRelease + "/projection.json"); !os.IsNotExist(e) {
 		t.Fatal("late input drift completed")
 	}
+	// Another valid preparation in the same place is not the one that was read.
+	_, prepared, _, c, _ = projectionFixture(t, nil)
+	out = streamOutput(t)
+	_, e = ProjectPBFStream(context.Background(), prepared, out, c, streamRelease, false, 0, func(stage string, _ int64) {
+		if stage == "features_checkpoint" {
+			raw, _ := prepared.ReadFile("build-inputs.json")
+			_ = prepared.WriteFile("build-inputs.json", append(raw, '\n'), 0600)
+		}
+	})
+	expectStreamCode(t, e, "PREPARATION_MISMATCH")
 	_, prepared, _, c, _ = projectionFixture(t, nil)
 	out = streamOutput(t)
 	ctx, cancel := context.WithCancel(context.Background())

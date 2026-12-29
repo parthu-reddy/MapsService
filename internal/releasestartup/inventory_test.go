@@ -129,7 +129,9 @@ func TestNativeInventoryUnsafeInputsAndSafeDiagnostics(t *testing.T) {
 	if err := os.Link(filepath.Join(native, "graph.gph"), link); err != nil {
 		t.Fatal(err)
 	}
+	limits.MaxFiles++ // room for the link, so that only its second name can refuse it
 	refuse("hardlink", c, context.Background())
+	limits.MaxFiles--
 	os.Remove(link)
 	if err := os.Symlink(native, link); err != nil {
 		t.Fatal(err)

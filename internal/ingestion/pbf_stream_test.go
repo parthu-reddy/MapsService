@@ -159,7 +159,7 @@ func TestPBFStreamRefusalsAndPinnedCheckpoint(t *testing.T) {
 			}
 		})
 	}
-	for _, fault := range []string{"manifest", "policy", "checkpoint", "prefix", "snapshot", "foreign", "symlink", "source"} {
+	for _, fault := range []string{"manifest", "policy", "checkpoint", "counter", "prefix", "snapshot", "foreign", "symlink", "source"} {
 		t.Run(fault, func(t *testing.T) {
 			raw := streamFixture(t, nil)
 			root, m, _ := osmFixture(t, string(raw))
@@ -180,6 +180,15 @@ func TestPBFStreamRefusalsAndPinnedCheckpoint(t *testing.T) {
 				want = "CHECKPOINT_MISMATCH"
 			case "checkpoint":
 				_ = out.WriteFile(streamRelease+"/checkpoint.json", []byte(`{"sha256":"bad"}`), 0600)
+				want = "CHECKPOINT_MISMATCH"
+			case "counter":
+				name := streamRelease + "/checkpoint.json"
+				state, _ := out.ReadFile(name)
+				edited := bytes.Replace(state, []byte(`"last_id":2`), []byte(`"last_id":1`), 1)
+				if bytes.Equal(state, edited) {
+					t.Fatal("no counter to edit", string(state))
+				}
+				_ = out.WriteFile(name, edited, 0600)
 				want = "CHECKPOINT_MISMATCH"
 			case "prefix":
 				_ = out.WriteFile(streamRelease+"/node.ids", make([]byte, 16), 0600)

@@ -123,8 +123,9 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 		}
 	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	kill := func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.Cancel = func() error {
-		e := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		e := kill()
 		if errors.Is(e, syscall.ESRCH) {
 			return os.ErrProcessDone
 		}
@@ -161,8 +162,16 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 		case <-ticker.C:
 			if e := withinBudget(ctx, root, p); e != nil {
 				cancel()
-				<-done
-				return e
+				// A child that is born while the group is killed can miss the signal
+				// (13 of 240 runs on a busy Mac), so the group is killed until its output has closed.
+				for {
+					select {
+					case <-done:
+						return e
+					case <-ticker.C:
+						_ = kill()
+					}
+				}
 			}
 		}
 	}

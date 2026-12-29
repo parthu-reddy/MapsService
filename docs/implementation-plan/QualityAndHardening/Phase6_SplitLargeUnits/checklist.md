@@ -15,7 +15,21 @@
 
 How: `internal/platform/recorded` sends many requests and stores every status, header, body, store call and log line that the **old** code gave (`testdata/`). The new code must give the same bytes. 73 planted defects in `tests/foundation/mutations/split_units.json` are each caught, by these lists or by the tests of the package.
 
-For 6.5: `TestNativeCancellationKillsDescendantsAndReleasesResources` in `internal/enginejobs` failed twice on a busy Mac on 29 December and passed 18 times in a row alone. The run took the full second that `native` waits for an open pipe, so a descendant may have outlived the kill. Not proven; look at it when that unit is split.
+Second part, the same way:
+
+| Unit | Before | Old beside new |
+| --- | --- | --- |
+| `ingestion` stream and projection (`PreparePBFStream`, `ProjectPBFStream`) | see `git log` | about 340 scenarios on disk and 14,000 in memory; import 589.8 ms before, 565.6 ms after, same memory |
+| `releasestartup.Start`, `InspectNativeFiles` | 117, 73 | tests that pass on both; the start of real engines only by the native suite |
+| `enginejobs` run and inspection | | the new tests pass on both |
+| `releases` collectors and retirement | 62 the largest | 700 random registries, 3,502 lines |
+| `areas.SavedHandler` | | 60,000 random requests |
+| `routing` directions | 80 | 60,000 random requests; the calculation itself needs an engine and was read, not compared |
+| `releasepool` handler | | 60,000 random requests |
+
+Kept large, each with its reason in `kept_large` of `config/design-budget.json`: `jobs.run`, `osmstaging.Run`, `postalgraph.build`, `nationaltiles.runNative` (only native suites reach them) and `regionalmap.Start`, `workdashboard.Load` (no test yet; see the reason there).
+
+**A defect found on the way.** `native` in `internal/enginejobs` kills the process group of an engine once. A child that is born at that moment can miss the signal and go on for a while after the job has ended. Seen in 13 of 240 runs of `TestNativeCancellationKillsDescendantsAndReleasesResources` on a busy Mac, which explains its two failures on 29 December. The group is now killed until its output has closed: 0 of 240.
 
 | | Item | Model |
 | --- | --- | --- |
