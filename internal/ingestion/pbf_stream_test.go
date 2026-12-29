@@ -278,3 +278,19 @@ func TestPBFStreamRegionalBudgetBoundaries(t *testing.T) {
 		t.Fatal("unknown policy accepted")
 	}
 }
+
+// A file that grew past its limit is refused; one at the limit is copied whole.
+func TestPBFStreamCopyRefusesMoreThanItsLimit(t *testing.T) {
+	for _, c := range []struct {
+		size int
+		code string
+	}{{4, ""}, {5, "REGIONAL_BUDGET_EXCEEDED"}} {
+		var out bytes.Buffer
+		n, sha, err := streamCopy(context.Background(), &out, bytes.NewReader(make([]byte, c.size)), 4)
+		if c.code != "" {
+			expectStreamCode(t, err, c.code)
+		} else if err != nil || n != 4 || sha != digest.Hex(make([]byte, 4)) || out.Len() != 4 {
+			t.Fatal(n, sha, err)
+		}
+	}
+}

@@ -103,6 +103,7 @@ func streamCopy(ctx context.Context, out io.Writer, in io.Reader, limit int64) (
 	h := sha256.New()
 	n, err := io.CopyBuffer(io.MultiWriter(out, h), streamReader{ctx, io.LimitReader(in, limit+1)}, make([]byte, 64<<10))
 	if n > limit {
+		return n, "", issue(413, "REGIONAL_BUDGET_EXCEEDED", "bytes")
 	}
 	if err != nil {
 		return n, "", err

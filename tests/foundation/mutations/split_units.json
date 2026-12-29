@@ -1387,5 +1387,20 @@
    "./internal/ingestion"
   ],
   "expect": "--- FAIL: TestPBFProjectionLateInputChangeAndReadOnlyBoundary"
+ },
+ {
+  "name": "import-copy-without-limit",
+  "file": "internal/ingestion/pbf_stream.go",
+  "old": "\t\treturn n, \"\", issue(413, \"REGIONAL_BUDGET_EXCEEDED\", \"bytes\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "TestPBFStreamCopy",
+   "./internal/ingestion"
+  ],
+  "expect": "--- FAIL: TestPBFStreamCopyRefusesMoreThanItsLimit"
  }
 ]
