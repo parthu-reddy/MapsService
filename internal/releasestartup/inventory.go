@@ -1,6 +1,7 @@
 package releasestartup
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -8,10 +9,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -72,205 +76,236 @@ type NativeInventory struct {
 // enumerates external engine storage, saved references, sessions or in-flight
 // work. Invoke inside InspectRetention for a frozen registry projection. The
 // host must keep configured inputs immutable; no filesystem snapshot is implied.
-func InspectNativeFiles(parent context.Context, c Config, limits InventoryLimits) (out NativeInventory, err error) {
+func InspectNativeFiles(parent context.Context, c Config, limits InventoryLimits) (NativeInventory, error) {
 	started := time.Now()
 	ctx, cancel := context.WithTimeout(parent, 6*time.Second)
 	defer cancel()
 	var entropy [16]byte
-	if _, err = rand.Read(entropy[:]); err != nil {
-		return out, ErrConfiguration
+	if _, err := rand.Read(entropy[:]); err != nil {
+		return NativeInventory{}, ErrConfiguration
 	}
-	stage := "configuration"
-	defer func() {
-		if err == nil {
-			return
-		}
+	s := &inventoryScan{ctx: ctx, limits: limits, stage: "configuration", files: map[string]*scannedFile{}, storage: map[string]NativeStorage{}}
+	err := s.run(c)
+	if err != nil {
 		cause := "input_integrity"
-		if errors.Is(err, ErrInventoryCapacity) {
-			cause = "capacity_gate"
-		}
 		if ctx.Err() != nil {
 			cause = "context_unavailable"
+		} else if errors.Is(err, ErrInventoryCapacity) {
+			cause = "capacity_gate"
 		}
-		log.Error("native_inventory_failed", "operation", "release_native_inventory", "stage", stage, "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
-	}()
-	if limits.MaxFiles < 1 || limits.MaxFiles > 4096 || limits.MaxBytes < 1 || limits.MaxBytes > 256<<20 || limits.ReserveBytes < 1<<20 || limits.ReserveBytes > MaxNativeReserveBytes {
-		return out, ErrConfiguration
+		log.Error("native_inventory_failed", "operation", "release_native_inventory", "stage", s.stage, "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 	}
-	out = NativeInventory{Scope: "configured_files_all_protected_not_deletion_eligibility", Files: []NativeFile{}, Storage: []NativeStorage{}, UnverifiedReferences: []string{"unconfigured_files_and_exclusive_ownership", "external_engine_storage", "saved_and_user_references", "sessions_and_inflight_work", "atomic_runtime_drain_and_file_retirement", "effective_host_and_container_storage_limits"}}
-	targets, e := inventoryTargets(c, limits.PrivateFiles)
-	if e != nil {
-		return out, e
+	return s.out, err
+}
+
+// inventoryScan reads every configured file once, under one limit for all targets together.
+type inventoryScan struct {
+	ctx     context.Context
+	limits  InventoryLimits
+	stage   string // named by the log line of a failure
+	entries int
+	files   map[string]*scannedFile
+	storage map[string]NativeStorage // by device
+	out     NativeInventory
+}
+type scannedFile struct {
+	NativeFile
+	info os.FileInfo
+}
+
+func (l InventoryLimits) valid() bool {
+	return l.MaxFiles >= 1 && l.MaxFiles <= 4096 && l.MaxBytes >= 1 && l.MaxBytes <= 256<<20 && l.ReserveBytes >= 1<<20 && l.ReserveBytes <= MaxNativeReserveBytes
+}
+
+func (s *inventoryScan) run(c Config) error {
+	if !s.limits.valid() {
+		return ErrConfiguration
 	}
-	names := make([]string, 0, len(targets))
-	for name := range targets {
-		names = append(names, name)
+	s.out = NativeInventory{Scope: "configured_files_all_protected_not_deletion_eligibility", Files: []NativeFile{}, Storage: []NativeStorage{}, UnverifiedReferences: []string{"unconfigured_files_and_exclusive_ownership", "external_engine_storage", "saved_and_user_references", "sessions_and_inflight_work", "atomic_runtime_drain_and_file_retirement", "effective_host_and_container_storage_limits"}}
+	targets, err := inventoryTargets(c, s.limits.PrivateFiles)
+	if err != nil {
+		return err
 	}
-	sort.Strings(names)
-	files := map[string]*NativeFile{}
-	identities := map[string]os.FileInfo{}
-	storage := map[string]NativeStorage{}
-	stage = "files"
-	entries := 0
-	for _, name := range names {
-		target := targets[name]
-		resolved, e := filepath.EvalSymlinks(name)
-		if e != nil || resolved != name || filepath.Clean(name) != name {
-			return out, ErrConfiguration
-		}
-		rootName, leaf := name, "."
-		if !target.directory {
-			rootName, leaf = filepath.Dir(name), filepath.Base(name)
-		}
-		root, e := os.OpenRoot(rootName)
-		if e != nil {
-			return out, ErrConfiguration
-		}
-		e = func() error {
-			defer root.Close()
-			if !target.directory {
-				info, e := root.Lstat(leaf)
-				if e != nil || !info.Mode().IsRegular() {
-					return ErrConfiguration
-				}
-			}
-			rootInfo, e := root.Stat(".")
-			if e != nil {
-				return ErrConfiguration
-			}
-			rootStat, ok := rootInfo.Sys().(*syscall.Stat_t)
-			if !ok {
-				return ErrConfiguration
-			}
-			rootDevice := rootStat.Dev
-			e = walkInventory(ctx, root, leaf, 0, &entries, limits.MaxFiles*16, func(relative string) error {
-				if e := ctx.Err(); e != nil {
-					return e
-				}
-				info, e := root.Lstat(relative)
-				if e != nil {
-					return ErrConfiguration
-				}
-				stat, ok := info.Sys().(*syscall.Stat_t)
-				if !ok || stat.Dev != rootDevice {
-					return ErrConfiguration
-				}
-				if info.IsDir() {
-					return nil
-				}
-				if !ok || !info.Mode().IsRegular() || stat.Nlink != 1 || info.Size() < 0 {
-					return ErrConfiguration
-				}
-				path := filepath.Join(rootName, relative)
-				if prior := files[path]; prior != nil {
-					first := identities[path]
-					if !os.SameFile(first, info) || first.Size() != info.Size() || first.Mode() != info.Mode() || !first.ModTime().Equal(info.ModTime()) {
-						return ErrConfiguration
-					}
-					prior.References = append(prior.References, target.references...)
-					return nil
-				}
-				if len(files) >= limits.MaxFiles || info.Size() > limits.MaxBytes-out.Bytes {
-					return ErrInventoryCapacity
-				}
-				f, e := root.Open(relative)
-				if e != nil {
-					return ErrConfiguration
-				}
-				defer f.Close()
-				opened, e := f.Stat()
-				if e != nil || !os.SameFile(info, opened) {
-					return ErrConfiguration
-				}
-				h := sha256.New()
-				buffer := make([]byte, 64<<10)
-				var size int64
-				for {
-					if e := ctx.Err(); e != nil {
-						return e
-					}
-					n, readErr := f.Read(buffer)
-					size += int64(n)
-					if size > info.Size() {
-						return ErrConfiguration
-					}
-					_, _ = h.Write(buffer[:n])
-					if readErr == io.EOF {
-						break
-					}
-					if readErr != nil {
-						return ErrConfiguration
-					}
-				}
-				after, e := root.Lstat(relative)
-				if e != nil || !os.SameFile(info, after) || after.Size() != size || size != info.Size() || after.Mode() != info.Mode() || !after.ModTime().Equal(info.ModTime()) {
-					return ErrConfiguration
-				}
-				files[path] = &NativeFile{path, hex.EncodeToString(h.Sum(nil)), size, append([]FileReference{}, target.references...)}
-				identities[path] = info
-				out.Bytes += size
-				return nil
-			})
-			if e != nil {
-				return e
-			}
-			// Inspect each configured filesystem after the bounded tree read,
-			// including empty roots. Shared files do not multiply storage bytes.
-			dir, e := root.Open(".")
-			if e != nil {
-				return ErrConfiguration
-			}
-			defer dir.Close()
-			info, e := dir.Stat()
-			if e != nil {
-				return ErrConfiguration
-			}
-			stat, ok := info.Sys().(*syscall.Stat_t)
-			var disk syscall.Statfs_t
-			if !ok || syscall.Fstatfs(int(dir.Fd()), &disk) != nil || disk.Bsize <= 0 || uint64(disk.Bavail) > math.MaxUint64/uint64(disk.Bsize) {
-				return ErrConfiguration
-			}
-			device := fmt.Sprint(stat.Dev)
-			available := uint64(disk.Bavail) * uint64(disk.Bsize)
-			if prior, ok := storage[device]; ok && prior.AvailableBytes < available {
-				available = prior.AvailableBytes
-			}
-			storage[device] = NativeStorage{device, available, limits.ReserveBytes, available >= limits.ReserveBytes, "filesystem_report_not_host_or_quota_admission"}
-			currentRoot, e := os.Lstat(rootName)
-			if e != nil || !currentRoot.IsDir() || !os.SameFile(rootInfo, currentRoot) {
-				return ErrConfiguration
-			}
-			return nil
-		}()
-		if e != nil {
-			return out, e
+	s.stage = "files"
+	for _, name := range slices.Sorted(maps.Keys(targets)) {
+		if err = s.scan(name, targets[name].directory, targets[name].references); err != nil {
+			return err
 		}
 	}
-	stage = "storage"
-	for _, file := range files {
-		sort.Slice(file.References, func(i, j int) bool {
-			a, b := file.References[i], file.References[j]
-			if a.Bundle == b.Bundle {
-				return a.Role < b.Role
-			}
-			return a.Bundle < b.Bundle
+	s.stage = "storage"
+	return s.finish()
+}
+
+// scan reads one configured file or folder, which must keep its place while it is read.
+func (s *inventoryScan) scan(name string, directory bool, references []FileReference) error {
+	resolved, err := filepath.EvalSymlinks(name)
+	if err != nil || resolved != name || filepath.Clean(name) != name {
+		return ErrConfiguration
+	}
+	rootName, leaf := name, "."
+	if !directory {
+		rootName, leaf = filepath.Dir(name), filepath.Base(name)
+	}
+	root, err := os.OpenRoot(rootName)
+	if err != nil {
+		return ErrConfiguration
+	}
+	defer root.Close()
+	if !directory {
+		info, err := root.Lstat(leaf)
+		if err != nil || !info.Mode().IsRegular() {
+			return ErrConfiguration
+		}
+	}
+	rootInfo, err := root.Stat(".")
+	if err != nil {
+		return ErrConfiguration
+	}
+	rootStat, ok := rootInfo.Sys().(*syscall.Stat_t)
+	if !ok {
+		return ErrConfiguration
+	}
+	err = walkInventory(s.ctx, root, leaf, 0, &s.entries, s.limits.MaxFiles*16, func(relative string) error {
+		return s.visit(root, rootName, relative, rootStat, references)
+	})
+	if err != nil {
+		return err
+	}
+	// Inspect each configured filesystem after the bounded tree read,
+	// including empty roots. Shared files do not multiply storage bytes.
+	if err = s.measure(root); err != nil {
+		return err
+	}
+	current, err := os.Lstat(rootName)
+	if err != nil || !current.IsDir() || !os.SameFile(rootInfo, current) {
+		return ErrConfiguration
+	}
+	return nil
+}
+
+func (s *inventoryScan) visit(root *os.Root, rootName, relative string, rootStat *syscall.Stat_t, references []FileReference) error {
+	if err := s.ctx.Err(); err != nil {
+		return err
+	}
+	info, err := root.Lstat(relative)
+	if err != nil {
+		return ErrConfiguration
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || stat.Dev != rootStat.Dev {
+		return ErrConfiguration
+	}
+	if info.IsDir() {
+		return nil
+	}
+	if !info.Mode().IsRegular() || stat.Nlink != 1 || info.Size() < 0 {
+		return ErrConfiguration
+	}
+	path := filepath.Join(rootName, relative)
+	if prior := s.files[path]; prior != nil {
+		if !unchangedFile(prior.info, info) {
+			return ErrConfiguration
+		}
+		prior.References = append(prior.References, references...)
+		return nil
+	}
+	if len(s.files) >= s.limits.MaxFiles || info.Size() > s.limits.MaxBytes-s.out.Bytes {
+		return ErrInventoryCapacity
+	}
+	hash, err := s.hash(root, relative, info)
+	if err != nil {
+		return err
+	}
+	s.files[path] = &scannedFile{NativeFile{path, hash, info.Size(), append([]FileReference{}, references...)}, info}
+	s.out.Bytes += info.Size()
+	return nil
+}
+
+func unchangedFile(before, after os.FileInfo) bool {
+	return os.SameFile(before, after) && before.Size() == after.Size() && before.Mode() == after.Mode() && before.ModTime().Equal(after.ModTime())
+}
+
+// hash reads exactly the bytes that info promises, and refuses a file that changed meanwhile.
+func (s *inventoryScan) hash(root *os.Root, name string, info os.FileInfo) (string, error) {
+	f, err := root.Open(name)
+	if err != nil {
+		return "", ErrConfiguration
+	}
+	defer f.Close()
+	opened, err := f.Stat()
+	if err != nil || !os.SameFile(info, opened) {
+		return "", ErrConfiguration
+	}
+	h := sha256.New()
+	buffer := make([]byte, 64<<10)
+	var size int64
+	for {
+		if err = s.ctx.Err(); err != nil {
+			return "", err
+		}
+		n, readErr := f.Read(buffer)
+		size += int64(n)
+		if size > info.Size() {
+			return "", ErrConfiguration
+		}
+		_, _ = h.Write(buffer[:n])
+		if readErr == io.EOF {
+			break
+		}
+		if readErr != nil {
+			return "", ErrConfiguration
+		}
+	}
+	after, err := root.Lstat(name)
+	if err != nil || size != info.Size() || !unchangedFile(info, after) {
+		return "", ErrConfiguration
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// measure keeps the least free space that any look at a device has reported.
+func (s *inventoryScan) measure(root *os.Root) error {
+	dir, err := root.Open(".")
+	if err != nil {
+		return ErrConfiguration
+	}
+	defer dir.Close()
+	info, err := dir.Stat()
+	if err != nil {
+		return ErrConfiguration
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	var disk syscall.Statfs_t
+	if !ok || syscall.Fstatfs(int(dir.Fd()), &disk) != nil || disk.Bsize <= 0 || uint64(disk.Bavail) > math.MaxUint64/uint64(disk.Bsize) {
+		return ErrConfiguration
+	}
+	device := fmt.Sprint(stat.Dev)
+	available := uint64(disk.Bavail) * uint64(disk.Bsize)
+	if prior, ok := s.storage[device]; ok {
+		available = min(available, prior.AvailableBytes)
+	}
+	s.storage[device] = NativeStorage{device, available, s.limits.ReserveBytes, available >= s.limits.ReserveBytes, "filesystem_report_not_host_or_quota_admission"}
+	return nil
+}
+
+// finish orders the lists and refuses a device that is below the reserve.
+func (s *inventoryScan) finish() error {
+	for _, path := range slices.Sorted(maps.Keys(s.files)) {
+		file := s.files[path].NativeFile
+		slices.SortFunc(file.References, func(a, b FileReference) int {
+			return cmp.Or(strings.Compare(a.Bundle, b.Bundle), strings.Compare(a.Role, b.Role))
 		})
-		out.Files = append(out.Files, *file)
+		s.out.Files = append(s.out.Files, file)
 	}
-	sort.Slice(out.Files, func(i, j int) bool { return out.Files[i].Path < out.Files[j].Path })
-	for _, disk := range storage {
-		out.Storage = append(out.Storage, disk)
+	reserved := true
+	for _, device := range slices.Sorted(maps.Keys(s.storage)) {
+		s.out.Storage = append(s.out.Storage, s.storage[device])
+		reserved = reserved && s.storage[device].ReserveSatisfied
 	}
-	sort.Slice(out.Storage, func(i, j int) bool { return out.Storage[i].Device < out.Storage[j].Device })
-	for _, disk := range out.Storage {
-		if !disk.ReserveSatisfied {
-			return out, ErrInventoryCapacity
-		}
+	if !reserved {
+		return ErrInventoryCapacity
 	}
-	if ctx.Err() != nil {
-		return out, ctx.Err()
-	}
-	return out, nil
+	return s.ctx.Err()
 }
 
 // ReadDir is bounded before allocation, unlike WalkDir's whole-directory read.

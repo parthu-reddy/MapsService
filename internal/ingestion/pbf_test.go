@@ -16,7 +16,7 @@ import (
 	"mapsservice.local/maps/internal/platform/digest"
 )
 
-func pbfFrame(t *testing.T, kind string, m proto.Message, compressed bool) []byte {
+func pbfFrame(t testing.TB, kind string, m proto.Message, compressed bool) []byte {
 	t.Helper()
 	raw, err := proto.Marshal(m)
 	if err != nil {
@@ -32,7 +32,7 @@ func pbfFrame(t *testing.T, kind string, m proto.Message, compressed bool) []byt
 	}
 	return pbfBlobFrame(t, kind, b)
 }
-func pbfBlobFrame(t *testing.T, kind string, b *pb.Blob) []byte {
+func pbfBlobFrame(t testing.TB, kind string, b *pb.Blob) []byte {
 	t.Helper()
 	raw, err := proto.Marshal(b)
 	if err != nil {
@@ -48,7 +48,7 @@ func pbfBlobFrame(t *testing.T, kind string, b *pb.Blob) []byte {
 	out.Write(raw)
 	return out.Bytes()
 }
-func pbfHeader(t *testing.T) []byte {
+func pbfHeader(t testing.TB) []byte {
 	return pbfFrame(t, "OSMHeader", &pb.HeaderBlock{RequiredFeatures: []string{"OsmSchema-V0.6", "DenseNodes"}}, false)
 }
 func pbfPrimitive() *pb.PrimitiveBlock {

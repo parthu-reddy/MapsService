@@ -72,6 +72,7 @@ type streamSpool struct {
 }
 
 var streamNames = []string{"node.ids", "way.ids", "relation.ids", "references.bin"}
+var streamDocuments = []string{"source-manifest.json", "budget.json"}
 
 // StreamResult never represents staging, source admission or engine readiness.
 type StreamResult struct {
@@ -102,7 +103,6 @@ func streamCopy(ctx context.Context, out io.Writer, in io.Reader, limit int64) (
 	h := sha256.New()
 	n, err := io.CopyBuffer(io.MultiWriter(out, h), streamReader{ctx, io.LimitReader(in, limit+1)}, make([]byte, 64<<10))
 	if n > limit {
-		return n, "", issue(413, "REGIONAL_BUDGET_EXCEEDED", "bytes")
 	}
 	if err != nil {
 		return n, "", err
@@ -239,19 +239,16 @@ func streamAtomic(root *os.Root, name string, raw []byte) error {
 	return d.Sync()
 }
 
-func streamCheckpoint(root *os.Root, state *streamState, spools map[string]*streamSpool) error {
-	for name, s := range spools {
-		if e := s.file.Sync(); e != nil {
-			return e
-		}
-		state.Files[name] = streamFile{s.size, hex.EncodeToString(s.hash.Sum(nil))}
-	}
-	raw, _ := json.Marshal(state)
-	envelope, _ := json.Marshal(struct {
-		State json.RawMessage `json:"state"`
-		SHA   string          `json:"sha256"`
-	}{raw, digest.Hex(raw)})
-	return streamAtomic(root, "checkpoint.json", envelope)
+// preparation is one run of PreparePBFStream over the files of its workspace.
+type preparation struct {
+	ctx       context.Context
+	budget    RegionalBudget
+	source    Manifest
+	documents map[string][]byte // source manifest and budget, kept beside the snapshot byte for byte
+	root      *os.Root
+	state     streamState
+	spools    streamSpools
+	notify    func(string, int64)
 }
 
 // PreparePBFStream snapshots to disk, checks sorted type/ID indices and keeps
@@ -273,466 +270,400 @@ func PreparePBFStream(ctx context.Context, acquisition, output *os.Root, manifes
 		return nil, err
 	}
 	defer input.Close()
-	key := digest.Hex([]byte(PBFStreamVersion + ":" + release + ":" + digest.Hex(manifest) + ":" + digest.Hex(budgetRaw)))
-	if !resume {
-		if err = output.Mkdir(release, 0700); err != nil {
-			return nil, issue(409, "ARTIFACT_CONFLICT", "bundle")
-		}
-	}
-	info, err := output.Lstat(release)
-	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		return nil, issue(409, "ARTIFACT_CONFLICT", "bundle")
-	}
-	root, err := output.OpenRoot(release)
+	work, err := openStreamWorkspace(output, release, resume)
 	if err != nil {
 		return nil, err
 	}
-	defer root.Close()
-	// No wait or stale-lock deletion: the kernel releases ownership on process death.
-	lock, err := root.OpenFile("worker.lock", os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
-	if errors.Is(err, os.ErrExist) {
-		lock, err = regularStreamFile(root, "worker.lock", os.O_RDWR)
+	defer work.close()
+	if notify == nil {
+		notify = func(string, int64) {}
 	}
-	if err != nil {
-		return nil, err
-	}
-	defer lock.Close()
-	if syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
-		return nil, issue(409, "WORKER_BUSY", "worker")
-	}
-	defer syscall.Flock(int(lock.Fd()), syscall.LOCK_UN)
+	p := &preparation{ctx, budget, source, map[string][]byte{"source-manifest.json": manifest, "budget.json": budgetRaw}, work.root,
+		streamState{Key: digest.Hex([]byte(PBFStreamVersion + ":" + release + ":" + digest.Hex(manifest) + ":" + digest.Hex(budgetRaw))), Files: map[string]streamFile{}},
+		streamSpools{}, notify}
+	defer p.spools.close()
 	if resume {
-		d, e := root.Open(".")
-		if e != nil {
-			return nil, e
-		}
-		entries, e := d.ReadDir(16)
-		d.Close()
-		if e != nil && e != io.EOF {
-			return nil, e
-		}
-		allowed := map[string]bool{"worker.lock": true, "source.osm.pbf": true, "source-manifest.json": true, "budget.json": true, "checkpoint.json": true, "checkpoint.json.pending": true, "build-inputs.json": true, "build-inputs.json.pending": true}
-		for _, n := range streamNames {
-			allowed[n] = true
-		}
-		if len(entries) >= 16 {
-			return nil, issue(409, "ARTIFACT_CONFLICT", "workspace")
-		}
-		for _, entry := range entries {
-			if !allowed[entry.Name()] || !entry.Type().IsRegular() {
-				return nil, issue(409, "ARTIFACT_CONFLICT", "workspace")
-			}
-		}
-	}
-	state := streamState{Key: key, Files: map[string]streamFile{}}
-	spools := map[string]*streamSpool{}
-	defer func() {
-		for _, s := range spools {
-			s.file.Close()
-		}
-	}()
-	if !resume {
-		if source.Bytes+streamReserve > budget.DiskBytes {
-			return nil, issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
-		}
-		f, e := root.OpenFile("source.osm.pbf", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-		if e != nil {
-			return nil, e
-		}
-		n, sha, e := streamCopy(ctx, f, input, budget.SourceBytes)
-		if e == nil {
-			e = f.Sync()
-		}
-		ce := f.Close()
-		if e != nil {
-			return nil, e
-		}
-		if ce != nil {
-			return nil, ce
-		}
-		if n != source.Bytes || sha != source.SHA256 {
-			return nil, issue(400, "HASH_MISMATCH", "source")
-		}
-		for name, raw := range map[string][]byte{"source-manifest.json": manifest, "budget.json": budgetRaw} {
-			if e = streamAtomic(root, name, raw); e != nil {
-				return nil, e
-			}
-		}
-		for _, name := range streamNames {
-			f, e := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
-			if e != nil {
-				return nil, e
-			}
-			spools[name] = &streamSpool{file: f, hash: sha256.New()}
-		}
-		if err = streamCheckpoint(root, &state, spools); err != nil {
-			return nil, err
-		}
+		err = p.resume(work, input)
 	} else {
-		// Verify all identity and prefix hashes before changing any scratch file.
-		n, sha, e := streamCopy(ctx, io.Discard, input, budget.SourceBytes)
-		if e != nil {
-			return nil, e
-		}
-		if n != source.Bytes || sha != source.SHA256 {
-			return nil, issue(400, "HASH_MISMATCH", "source")
-		}
-		f, e := regularStreamFile(root, "checkpoint.json", os.O_RDONLY)
-		if e != nil {
-			return nil, issue(409, "CHECKPOINT_UNAVAILABLE", "checkpoint")
-		}
-		raw, e := bounded(f, ManifestLimit)
-		f.Close()
-		if e != nil {
-			return nil, e
-		}
-		var env struct {
-			State json.RawMessage `json:"state"`
-			SHA   string          `json:"sha256"`
-		}
-		if strict(raw) != nil || json.Unmarshal(raw, &env) != nil || digest.Hex(env.State) != env.SHA || json.Unmarshal(env.State, &state) != nil || state.Key != key || len(state.Files) != len(streamNames) || state.Offset < 0 || state.Offset > source.Bytes || state.Blocks < 0 || state.Elements < 0 || state.Elements > budget.Elements || state.References < 0 || state.References > budget.References || state.Expanded < 0 || state.Expanded > budget.ExpandedBytes || state.LastKind < 0 || state.LastKind > 3 || state.LastID < 0 {
-			return nil, issue(409, "CHECKPOINT_MISMATCH", "checkpoint")
-		}
-		for name, expected := range map[string]string{"source-manifest.json": digest.Hex(manifest), "budget.json": digest.Hex(budgetRaw), "source.osm.pbf": source.SHA256} {
-			f, e := regularStreamFile(root, name, os.O_RDONLY)
-			if e != nil {
-				return nil, e
-			}
-			_, sha, e := streamCopy(ctx, io.Discard, f, budget.SourceBytes+ManifestLimit)
-			f.Close()
-			if e != nil {
-				return nil, e
-			}
-			if sha != expected {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "snapshot")
-			}
-		}
-		var disk int64 = source.Bytes + streamReserve
-		for _, name := range streamNames {
-			expected, ok := state.Files[name]
-			if !ok || expected.Bytes < 0 || !checksum.MatchString(expected.SHA) {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "spool")
-			}
-			f, e := regularStreamFile(root, name, os.O_RDWR)
-			if e != nil {
-				return nil, e
-			}
-			s := &streamSpool{file: f, hash: sha256.New()}
-			spools[name] = s
-			info, e := f.Stat()
-			if e != nil || info.Size() < expected.Bytes {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "spool")
-			}
-			if _, e := root.Lstat("build-inputs.json"); e == nil && info.Size() != expected.Bytes {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "completed_spool")
-			}
-			disk += info.Size()
-			n, e := io.CopyBuffer(s.hash, streamReader{ctx, io.LimitReader(f, expected.Bytes)}, make([]byte, 64<<10))
-			if e != nil {
-				return nil, e
-			}
-			if n != expected.Bytes || hex.EncodeToString(s.hash.Sum(nil)) != expected.SHA {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "spool")
-			}
-			s.size = n
-		}
-		if disk > budget.DiskBytes {
-			return nil, issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
-		}
-		for _, s := range spools {
-			info, e := s.file.Stat()
-			if e != nil {
-				return nil, e
-			}
-			if info.Size() != s.size {
-				if err = s.file.Truncate(s.size); err != nil {
-					return nil, err
-				}
-			}
-			if _, err = s.file.Seek(s.size, io.SeekStart); err != nil {
-				return nil, err
-			}
-		}
+		err = p.begin(input)
 	}
-	diskBytes := func() int64 {
-		n := source.Bytes + streamReserve
-		for _, s := range spools {
-			n += s.size
-		}
-		return n
+	if err != nil {
+		return nil, err
 	}
-	result := func(status string) *StreamResult {
-		return &StreamResult{status, release, false, source.SHA256, state.Elements, state.References, state.Blocks, diskBytes()}
-	}
-	if state.Files["node.ids"].Bytes+state.Files["way.ids"].Bytes+state.Files["relation.ids"].Bytes != state.Elements*8 || state.Files["references.bin"].Bytes != state.References*9 {
+	if !p.state.countsAgree() {
 		return nil, issue(409, "CHECKPOINT_CORRUPT", "counts")
 	}
-	if notify != nil {
-		notify("snapshot", state.Blocks)
-	}
-	snapshot, err := regularStreamFile(root, "source.osm.pbf", os.O_RDONLY)
+	notify("snapshot", p.state.Blocks)
+	snapshot, err := regularStreamFile(p.root, "source.osm.pbf", os.O_RDONLY)
 	if err != nil {
 		return nil, err
 	}
 	defer snapshot.Close()
-	if _, err = snapshot.Seek(state.Offset, io.SeekStart); err != nil {
+	paused, err := p.decode(snapshot, maxBlocks)
+	if err != nil {
 		return nil, err
 	}
-	startBlocks := state.Blocks
-	for state.Offset < source.Bytes {
-		if notify != nil {
-			notify("decode", state.Blocks)
-		}
-		if ctx.Err() != nil {
-			return nil, issue(408, "CANCELLED", "worker")
-		}
-		var size uint32
-		if binary.Read(snapshot, binary.BigEndian, &size) != nil || size == 0 || size >= 65536 {
-			return nil, malformedPBF()
-		}
-		hraw := make([]byte, int(size))
-		if _, err = io.ReadFull(snapshot, hraw); err != nil {
-			return nil, malformedPBF()
-		}
-		h := &pb.BlobHeader{}
-		if proto.Unmarshal(hraw, h) != nil || h.GetDatasize() <= 0 || int64(h.GetDatasize()) > source.Bytes-state.Offset-int64(size)-4 {
-			return nil, malformedPBF()
-		}
-		if int64(h.GetDatasize()) > int64(budget.BlobBytes) {
-			return nil, issue(413, "REGIONAL_BUDGET_EXCEEDED", "blob_bytes")
-		}
-		braw := make([]byte, int(h.GetDatasize()))
-		if _, err = io.ReadFull(snapshot, braw); err != nil {
-			return nil, malformedPBF()
-		}
-		blob := &pb.Blob{}
-		if proto.Unmarshal(braw, blob) != nil {
-			return nil, malformedPBF()
-		}
-		remaining := min(int64(budget.BlobBytes), budget.ExpandedBytes-state.Expanded)
-		data, e := pbfData(blob, int(remaining))
-		if e != nil {
-			return nil, e
-		}
-		state.Expanded += int64(len(data))
-		if state.Blocks == 0 {
-			if h.GetType() != "OSMHeader" {
-				return nil, malformedPBF()
-			}
-			block := &pb.HeaderBlock{}
-			if proto.Unmarshal(data, block) != nil {
-				return nil, malformedPBF()
-			}
-			schema := false
-			for _, feature := range block.RequiredFeatures {
-				switch feature {
-				case "OsmSchema-V0.6":
-					schema = true
-				case "DenseNodes":
-				default:
-					return nil, issue(422, "PBF_FEATURE_DISABLED", "pbf.required_features")
-				}
-			}
-			if !schema {
-				return nil, malformedPBF()
-			}
-		} else {
-			if h.GetType() != "OSMData" {
-				return nil, malformedPBF()
-			}
-			blockCount := 0
-			err = decodePBFPrimitive(ctx, data, budget.BlockElements, budget.BlockElements*8, func(el OSMElement) error {
-				blockCount++
-				if blockCount > budget.BlockElements {
-					return issue(413, "REGIONAL_BUDGET_EXCEEDED", "block_elements")
-				}
-				kind := 0
-				switch el.XMLName.Local {
-				case "node":
-					kind = 1
-				case "way":
-					kind = 2
-				case "relation":
-					kind = 3
-				}
-				if el.ID <= 0 || kind == 0 || el.Visible != "" {
-					return issue(400, "INVALID_OSM_ELEMENT", "element")
-				}
-				if kind < state.LastKind || kind == state.LastKind && el.ID <= state.LastID {
-					return issue(422, "OSM_SORT_ORDER_REQUIRED", "element")
-				}
-				if len(el.Tags) > 128 {
-					return issue(422, "TOO_COMPLEX", "osm.tags")
-				}
-				tags := map[string]bool{}
-				for _, tag := range el.Tags {
-					if tag.Key == "" || len(tag.Key) > 256 || len(tag.Value) > 4096 || tags[tag.Key] {
-						return issue(400, "INVALID_OSM_TAG", "element")
-					}
-					tags[tag.Key] = true
-				}
-				if kind == 1 && (el.Lat == nil || el.Lon == nil || math.IsNaN(*el.Lat) || math.IsNaN(*el.Lon) || math.Abs(*el.Lat) > 90 || math.Abs(*el.Lon) > 180) {
-					return issue(422, "INVALID_COORDINATE", "element")
-				}
-				if kind == 2 && len(el.Nodes) < 2 || kind == 3 && len(el.Members) == 0 {
-					return issue(400, "INVALID_OSM_ELEMENT", "element")
-				}
-				refs := len(el.Nodes) + len(el.Members)
-				if state.Elements+1 > budget.Elements || state.References+int64(refs) > budget.References {
-					return issue(413, "REGIONAL_BUDGET_EXCEEDED", "elements_references")
-				}
-				if diskBytes()+8+int64(refs)*9 > budget.DiskBytes {
-					return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
-				}
-				write := func(name string, raw []byte) error {
-					s := spools[name]
-					n, e := s.file.Write(raw)
-					if e != nil {
-						return e
-					}
-					if n != len(raw) {
-						return io.ErrShortWrite
-					}
-					s.hash.Write(raw)
-					s.size += int64(n)
-					return nil
-				}
-				var id [8]byte
-				binary.BigEndian.PutUint64(id[:], uint64(el.ID))
-				if e := write(streamNames[kind-1], id[:]); e != nil {
-					return e
-				}
-				refWrite := func(k byte, id int64) error {
-					if id <= 0 {
-						return issue(400, "INVALID_OSM_MEMBER", "reference")
-					}
-					var raw [9]byte
-					raw[0] = k
-					binary.BigEndian.PutUint64(raw[1:], uint64(id))
-					return write("references.bin", raw[:])
-				}
-				for _, ref := range el.Nodes {
-					if e := refWrite(1, ref.Ref); e != nil {
-						return e
-					}
-				}
-				for _, ref := range el.Members {
-					k := byte(0)
-					switch ref.Type {
-					case "node":
-						k = 1
-					case "way":
-						k = 2
-					case "relation":
-						k = 3
-					}
-					if k == 0 {
-						return issue(400, "INVALID_OSM_MEMBER", "reference")
-					}
-					if e := refWrite(k, ref.Ref); e != nil {
-						return e
-					}
-				}
-				state.LastKind = kind
-				state.LastID = el.ID
-				state.Elements++
-				state.References += int64(refs)
-				return nil
-			})
-			if err != nil {
-				return nil, err
-			}
-		}
-		state.Offset += 4 + int64(size) + int64(h.GetDatasize())
-		state.Blocks++
-		if err = streamCheckpoint(root, &state, spools); err != nil {
-			return nil, err
-		}
-		if notify != nil {
-			notify("checkpoint", state.Blocks)
-		}
-		if maxBlocks > 0 && state.Blocks-startBlocks >= maxBlocks {
-			return result("paused"), nil
-		}
+	if paused {
+		return p.result("paused", release), nil
 	}
-	if state.Blocks < 2 || state.Elements == 0 {
+	if p.state.Blocks < 2 || p.state.Elements == 0 {
 		return nil, issue(400, "EMPTY_OSM", "pbf")
 	}
-	if notify != nil {
-		notify("references", state.Blocks)
-	}
-	refs := spools["references.bin"].file
-	if _, err = refs.Seek(0, io.SeekStart); err != nil {
+	notify("references", p.state.Blocks)
+	if err = p.checkReferences(); err != nil {
 		return nil, err
-	}
-	var ref [9]byte
-	for i := int64(0); i < state.References; i++ {
-		if ctx.Err() != nil {
-			return nil, issue(408, "CANCELLED", "worker")
-		}
-		if _, err = io.ReadFull(refs, ref[:]); err != nil {
-			return nil, err
-		}
-		kind := int(ref[0])
-		if kind < 1 || kind > 3 {
-			return nil, issue(409, "CHECKPOINT_CORRUPT", "reference")
-		}
-		s := spools[streamNames[kind-1]]
-		id := binary.BigEndian.Uint64(ref[1:])
-		lo, hi := int64(0), s.size/8
-		var raw [8]byte
-		for lo < hi {
-			mid := lo + (hi-lo)/2
-			if _, err = s.file.ReadAt(raw[:], mid*8); err != nil {
-				return nil, err
-			}
-			if binary.BigEndian.Uint64(raw[:]) < id {
-				lo = mid + 1
-			} else {
-				hi = mid
-			}
-		}
-		if lo >= s.size/8 {
-			return nil, issue(422, "OSM_MISSING_REFERENCE", "reference")
-		}
-		if _, err = s.file.ReadAt(raw[:], lo*8); err != nil {
-			return nil, err
-		}
-		if binary.BigEndian.Uint64(raw[:]) != id {
-			return nil, issue(422, "OSM_MISSING_REFERENCE", "reference")
-		}
 	}
 	// Rehash the pinned snapshot at completion, detecting changes during parsing.
 	if _, err = snapshot.Seek(0, io.SeekStart); err != nil {
 		return nil, err
 	}
-	n, sha, err := streamCopy(ctx, io.Discard, snapshot, budget.SourceBytes)
-	if err != nil {
+	if err = p.isSource(snapshot, io.Discard, "snapshot"); err != nil {
 		return nil, err
 	}
-	if n != source.Bytes || sha != source.SHA256 {
-		return nil, issue(400, "HASH_MISMATCH", "snapshot")
+	if err = publishOnce(p.root, "build-inputs.json", p.buildInputs(release)); err != nil {
+		return nil, err
 	}
-	artifacts := map[string]string{"source.osm.pbf": source.SHA256, "source-manifest.json": digest.Hex(manifest), "budget.json": digest.Hex(budgetRaw)}
-	for name, f := range state.Files {
+	notify("completed", p.state.Blocks)
+	return p.result("prepared", release), nil
+}
+
+func (p *preparation) result(status, release string) *StreamResult {
+	return &StreamResult{status, release, false, p.source.SHA256, p.state.Elements, p.state.References, p.state.Blocks, p.diskBytes()}
+}
+
+func (p *preparation) diskBytes() int64 { return p.source.Bytes + streamReserve + p.spools.bytes() }
+
+func (p *preparation) checkpoint() error {
+	return writeCheckpoint(p.root, &p.state, p.state.Files, p.spools)
+}
+
+// isSource copies r to out and refuses it unless it is the acquired source.
+func (p *preparation) isSource(r io.Reader, out io.Writer, detail string) error {
+	n, sha, err := streamCopy(p.ctx, out, r, p.budget.SourceBytes)
+	if err != nil {
+		return err
+	}
+	if n != p.source.Bytes || sha != p.source.SHA256 {
+		return issue(400, "HASH_MISMATCH", detail)
+	}
+	return nil
+}
+
+// begin takes the snapshot and creates the control documents, the spools and the first checkpoint.
+func (p *preparation) begin(input io.Reader) error {
+	if p.source.Bytes+streamReserve > p.budget.DiskBytes {
+		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
+	}
+	f, err := p.root.OpenFile("source.osm.pbf", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	copied := p.isSource(input, f, "source")
+	synced := f.Sync()
+	closed := f.Close()
+	for _, err = range []error{copied, synced, closed} {
+		if err != nil {
+			return err
+		}
+	}
+	for _, name := range streamDocuments {
+		if err = streamAtomic(p.root, name, p.documents[name]); err != nil {
+			return err
+		}
+	}
+	if err = p.spools.create(p.root, streamNames); err != nil {
+		return err
+	}
+	return p.checkpoint()
+}
+
+// resume verifies all identity and prefix hashes before changing any scratch file.
+func (p *preparation) resume(work *streamWorkspace, input io.Reader) error {
+	if err := work.holdsOnly(16, append([]string{"worker.lock", "source.osm.pbf", "source-manifest.json", "budget.json", "checkpoint.json", "checkpoint.json.pending", "build-inputs.json", "build-inputs.json.pending"}, streamNames...)...); err != nil {
+		return err
+	}
+	if err := p.isSource(input, io.Discard, "source"); err != nil {
+		return err
+	}
+	if err := p.loadCheckpoint(); err != nil {
+		return err
+	}
+	if err := p.checkSnapshot(); err != nil {
+		return err
+	}
+	_, err := p.root.Lstat("build-inputs.json")
+	complete := err == nil
+	disk := p.source.Bytes + streamReserve
+	for _, name := range streamNames {
+		want, ok := p.state.Files[name]
+		if !ok || want.Bytes < 0 || !checksum.MatchString(want.SHA) {
+			return issue(409, "CHECKPOINT_CORRUPT", "spool")
+		}
+		size, err := p.spools.restore(p.ctx, p.root, name, want, complete, "completed_spool")
+		if err != nil {
+			return err
+		}
+		disk += size
+	}
+	if disk > p.budget.DiskBytes {
+		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
+	}
+	return p.spools.dropTails()
+}
+
+func (p *preparation) loadCheckpoint() error {
+	f, err := regularStreamFile(p.root, "checkpoint.json", os.O_RDONLY)
+	if err != nil {
+		return issue(409, "CHECKPOINT_UNAVAILABLE", "checkpoint")
+	}
+	raw, err := bounded(f, ManifestLimit)
+	f.Close()
+	if err != nil {
+		return err
+	}
+	key := p.state.Key
+	if !openCheckpoint(raw, &p.state) || p.state.Key != key || !p.state.within(p.source, p.budget) {
+		return issue(409, "CHECKPOINT_MISMATCH", "checkpoint")
+	}
+	return nil
+}
+
+// within says whether the counters could have been reached with this source and policy.
+func (s *streamState) within(source Manifest, budget RegionalBudget) bool {
+	return len(s.Files) == len(streamNames) && s.Offset >= 0 && s.Offset <= source.Bytes && s.Blocks >= 0 &&
+		s.Elements >= 0 && s.Elements <= budget.Elements && s.References >= 0 && s.References <= budget.References &&
+		s.Expanded >= 0 && s.Expanded <= budget.ExpandedBytes && s.LastKind >= 0 && s.LastKind <= 3 && s.LastID >= 0
+}
+
+func (s *streamState) countsAgree() bool {
+	return s.Files["node.ids"].Bytes+s.Files["way.ids"].Bytes+s.Files["relation.ids"].Bytes == s.Elements*8 && s.Files["references.bin"].Bytes == s.References*9
+}
+
+// artifacts are the hashes of the files that never change after the first checkpoint.
+func (p *preparation) artifacts() map[string]string {
+	known := map[string]string{"source.osm.pbf": p.source.SHA256}
+	for name, raw := range p.documents {
+		known[name] = digest.Hex(raw)
+	}
+	return known
+}
+
+func (p *preparation) checkSnapshot() error {
+	known := p.artifacts()
+	for _, name := range append([]string{"source.osm.pbf"}, streamDocuments...) {
+		f, err := regularStreamFile(p.root, name, os.O_RDONLY)
+		if err != nil {
+			return err
+		}
+		_, sha, err := streamCopy(p.ctx, io.Discard, f, p.budget.SourceBytes+ManifestLimit)
+		f.Close()
+		if err != nil {
+			return err
+		}
+		if sha != known[name] {
+			return issue(409, "CHECKPOINT_CORRUPT", "snapshot")
+		}
+	}
+	return nil
+}
+
+// decode indexes the blocks after the checkpoint, each followed by a checkpoint. True when maxBlocks stopped it.
+func (p *preparation) decode(snapshot *os.File, maxBlocks int64) (bool, error) {
+	if _, err := snapshot.Seek(p.state.Offset, io.SeekStart); err != nil {
+		return false, err
+	}
+	for start := p.state.Blocks; p.state.Offset < p.source.Bytes; {
+		p.notify("decode", p.state.Blocks)
+		if p.ctx.Err() != nil {
+			return false, issue(408, "CANCELLED", "worker")
+		}
+		blob, err := readPBFBlob(snapshot, p.budget, p.source.Bytes-p.state.Offset, p.budget.ExpandedBytes-p.state.Expanded)
+		if err != nil {
+			return false, err
+		}
+		p.state.Expanded += int64(len(blob.data))
+		if err = p.block(blob); err != nil {
+			return false, err
+		}
+		p.state.Offset += blob.wire
+		p.state.Blocks++
+		if err = p.checkpoint(); err != nil {
+			return false, err
+		}
+		p.notify("checkpoint", p.state.Blocks)
+		if maxBlocks > 0 && p.state.Blocks-start >= maxBlocks {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (p *preparation) block(blob pbfBlob) error {
+	if p.state.Blocks == 0 {
+		return checkPBFHeader(blob)
+	}
+	if blob.kind != "OSMData" {
+		return malformedPBF()
+	}
+	count := 0
+	return decodePBFPrimitive(p.ctx, blob.data, p.budget.BlockElements, p.budget.BlockElements*8, func(el OSMElement) error {
+		if count++; count > p.budget.BlockElements {
+			return issue(413, "REGIONAL_BUDGET_EXCEEDED", "block_elements")
+		}
+		return p.element(el)
+	})
+}
+
+func checkPBFHeader(blob pbfBlob) error {
+	head := &pb.HeaderBlock{}
+	if blob.kind != "OSMHeader" || proto.Unmarshal(blob.data, head) != nil {
+		return malformedPBF()
+	}
+	schema := false
+	for _, feature := range head.RequiredFeatures {
+		switch feature {
+		case "OsmSchema-V0.6":
+			schema = true
+		case "DenseNodes":
+		default:
+			return issue(422, "PBF_FEATURE_DISABLED", "pbf.required_features")
+		}
+	}
+	if !schema {
+		return malformedPBF()
+	}
+	return nil
+}
+
+// elementKind is 1 for a node, 2 for a way, 3 for a relation: the order in the file and in streamNames.
+func elementKind(name string) int {
+	switch name {
+	case "node":
+		return 1
+	case "way":
+		return 2
+	case "relation":
+		return 3
+	}
+	return 0
+}
+
+// element checks one element and appends its ID and its references to the spools.
+func (p *preparation) element(el OSMElement) error {
+	kind := elementKind(el.XMLName.Local)
+	if err := p.state.accepts(el, kind); err != nil {
+		return err
+	}
+	refs := int64(len(el.Nodes) + len(el.Members))
+	if p.state.Elements+1 > p.budget.Elements || p.state.References+refs > p.budget.References {
+		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "elements_references")
+	}
+	if p.diskBytes()+8+refs*9 > p.budget.DiskBytes {
+		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
+	}
+	var id [8]byte
+	binary.BigEndian.PutUint64(id[:], uint64(el.ID))
+	if err := p.spools[streamNames[kind-1]].append(id[:]); err != nil {
+		return err
+	}
+	for _, ref := range el.Nodes {
+		if err := p.reference(1, ref.Ref); err != nil {
+			return err
+		}
+	}
+	for _, ref := range el.Members {
+		if err := p.reference(elementKind(ref.Type), ref.Ref); err != nil {
+			return err
+		}
+	}
+	p.state.LastKind, p.state.LastID = kind, el.ID
+	p.state.Elements++
+	p.state.References += refs
+	return nil
+}
+
+// accepts checks what the element says of itself and that it comes after the one before.
+func (s *streamState) accepts(el OSMElement, kind int) error {
+	if el.ID <= 0 || kind == 0 || el.Visible != "" {
+		return issue(400, "INVALID_OSM_ELEMENT", "element")
+	}
+	if kind < s.LastKind || kind == s.LastKind && el.ID <= s.LastID {
+		return issue(422, "OSM_SORT_ORDER_REQUIRED", "element")
+	}
+	if err := checkStreamTags(el); err != nil {
+		return err
+	}
+	if kind == 1 && (el.Lat == nil || el.Lon == nil || math.IsNaN(*el.Lat) || math.IsNaN(*el.Lon) || math.Abs(*el.Lat) > 90 || math.Abs(*el.Lon) > 180) {
+		return issue(422, "INVALID_COORDINATE", "element")
+	}
+	if kind == 2 && len(el.Nodes) < 2 || kind == 3 && len(el.Members) == 0 {
+		return issue(400, "INVALID_OSM_ELEMENT", "element")
+	}
+	return nil
+}
+
+func checkStreamTags(el OSMElement) error {
+	if len(el.Tags) > 128 {
+		return issue(422, "TOO_COMPLEX", "osm.tags")
+	}
+	seen := map[string]bool{}
+	for _, tag := range el.Tags {
+		if tag.Key == "" || len(tag.Key) > 256 || len(tag.Value) > 4096 || seen[tag.Key] {
+			return issue(400, "INVALID_OSM_TAG", "element")
+		}
+		seen[tag.Key] = true
+	}
+	return nil
+}
+
+func (p *preparation) reference(kind int, id int64) error {
+	if kind == 0 || id <= 0 {
+		return issue(400, "INVALID_OSM_MEMBER", "reference")
+	}
+	var raw [9]byte
+	raw[0] = byte(kind)
+	binary.BigEndian.PutUint64(raw[1:], uint64(id))
+	return p.spools["references.bin"].append(raw[:])
+}
+
+// checkReferences looks every reference up in the sorted IDs of its kind.
+func (p *preparation) checkReferences() error {
+	refs := p.spools["references.bin"].file
+	if _, err := refs.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	var ref [9]byte
+	var record [8]byte
+	for i := int64(0); i < p.state.References; i++ {
+		if p.ctx.Err() != nil {
+			return issue(408, "CANCELLED", "worker")
+		}
+		if _, err := io.ReadFull(refs, ref[:]); err != nil {
+			return err
+		}
+		kind := int(ref[0])
+		if kind < 1 || kind > 3 {
+			return issue(409, "CHECKPOINT_CORRUPT", "reference")
+		}
+		found, err := p.spools[streamNames[kind-1]].find(binary.BigEndian.Uint64(ref[1:]), record[:])
+		if err != nil {
+			return err
+		}
+		if !found {
+			return issue(422, "OSM_MISSING_REFERENCE", "reference")
+		}
+	}
+	return nil
+}
+
+func (p *preparation) buildInputs(release string) []byte {
+	artifacts := p.artifacts()
+	manifest, budget := artifacts["source-manifest.json"], artifacts["budget.json"]
+	for name, f := range p.state.Files {
 		artifacts[name] = f.SHA
 	}
-	final, _ := json.Marshal(map[string]any{"schema_version": 1, "release_id": release, "preparation_version": PBFStreamVersion, "source_manifest_sha256": digest.Hex(manifest), "source": json.RawMessage(manifest), "budget_sha256": digest.Hex(budgetRaw), "production_admitted": false, "reference_complete": true, "elements": state.Elements, "references": state.References, "input_roles": map[string]string{"graph": "source.osm.pbf", "basemap": "source.osm.pbf", "native_search_import": "source.osm.pbf"}, "artifacts_sha256": artifacts, "owned_feature_projection": "not_generated", "engine_compatibility": "not_verified"})
-	if f, e := regularStreamFile(root, "build-inputs.json", os.O_RDONLY); e == nil {
-		old, e := bounded(f, ManifestLimit)
-		f.Close()
-		if e != nil || !bytes.Equal(old, final) {
-			return nil, issue(409, "ARTIFACT_CONFLICT", "completion")
-		}
-	} else if _, e := root.Lstat("build-inputs.json"); !errors.Is(e, os.ErrNotExist) {
-		return nil, issue(409, "ARTIFACT_CONFLICT", "completion")
-	} else if err = streamAtomic(root, "build-inputs.json", final); err != nil {
-		return nil, err
-	}
-	if notify != nil {
-		notify("completed", state.Blocks)
-	}
-	return result("prepared"), nil
+	raw, _ := json.Marshal(map[string]any{"schema_version": 1, "release_id": release, "preparation_version": PBFStreamVersion, "source_manifest_sha256": manifest, "source": json.RawMessage(p.documents["source-manifest.json"]), "budget_sha256": budget, "production_admitted": false, "reference_complete": true, "elements": p.state.Elements, "references": p.state.References, "input_roles": map[string]string{"graph": "source.osm.pbf", "basemap": "source.osm.pbf", "native_search_import": "source.osm.pbf"}, "artifacts_sha256": artifacts, "owned_feature_projection": "not_generated", "engine_compatibility": "not_verified"})
+	return raw
 }
 
 // Named conversion avoids policy arithmetic at call sites.

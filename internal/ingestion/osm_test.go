@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-func osmFixture(t *testing.T, raw string) (*os.Root, []byte, []byte) {
+func osmFixture(t testing.TB, raw string) (*os.Root, []byte, []byte) {
 	t.Helper()
 	dir := t.TempDir()
 	sha := digest.Hex([]byte(raw))

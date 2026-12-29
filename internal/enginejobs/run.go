@@ -203,108 +203,145 @@ func config(ctx context.Context, r *os.Root, p Policy, dir string, paths map[str
 	return writeNew(stage, "valhalla.json", raw)
 }
 
-func Run(parent context.Context, c Config) (result Result, returned error) {
+// job is one run of a builder over its own locked output folder.
+type job struct {
+	ctx     context.Context
+	c       Config
+	p       Policy
+	engine  engine
+	input   *os.Root
+	in      *ingestion.RegionalBuildInput
+	paths   map[string]string
+	guard   *os.File
+	root    *os.Root // the folder of this release
+	state   State
+	attempt int
+	closers []func() error
+}
+
+func (j *job) notify(stage string) {
+	if j.c.Notify != nil {
+		j.c.Notify(stage, j.attempt)
+	}
+}
+
+func (j *job) onClose(f func() error) { j.closers = append(j.closers, f) }
+
+func (j *job) close() {
+	for i := len(j.closers) - 1; i >= 0; i-- {
+		_ = j.closers[i]()
+	}
+}
+
+// Run builds one release with the engine that the policy names, or continues it from its last checkpoint.
+func Run(parent context.Context, c Config) (Result, error) {
 	c.Prepared, _ = filepath.Abs(c.Prepared)
 	c.Output, _ = filepath.Abs(c.Output)
 	p, e := LoadPolicy(c.Policy)
 	if e != nil {
-		return result, e
+		return Result{}, e
 	}
 	if !ingestion.ReleaseID.MatchString(c.Release) || !disjoint(c.Prepared, c.Output) {
-		return result, fault("INVALID_ENGINE_ARGUMENT")
+		return Result{}, fault("INVALID_ENGINE_ARGUMENT")
 	}
 	ctx, cancel := context.WithTimeout(parent, time.Duration(p.TimeoutSeconds)*time.Second)
 	defer cancel()
-	attempt := 0
-	notify := func(s string) {
-		if c.Notify != nil {
-			c.Notify(s, attempt)
-		}
+	j := &job{ctx: ctx, c: c, p: p, engine: engineOf(p)}
+	defer j.close()
+	if e = j.openInputs(); e != nil {
+		return Result{}, e
 	}
-	input, e := os.OpenRoot(c.Prepared)
+	if e = j.openWorkspace(); e != nil {
+		return Result{}, e
+	}
+	if e = j.openState(); e != nil {
+		return Result{}, e
+	}
+	result, e := j.advance()
 	if e != nil {
-		return result, e
+		return Result{}, j.failed(e)
 	}
-	defer input.Close()
-	openInput := func() (*ingestion.RegionalBuildInput, error) {
-		in, e := ingestion.OpenRegionalBuildInput(ctx, input)
-		if e == nil {
-			in.File.Close()
-			if in.Release != c.Release || in.Bytes > 64<<20 || in.Elements > 2000000 {
-				return nil, fault("ENGINE_INPUT_MISMATCH")
-			}
+	return result, nil
+}
+
+// failed keeps the code of a failure in the checkpoint, unless the job never began or is already sealed.
+func (j *job) failed(cause error) error {
+	if j.state.Event > 0 && j.state.Status != "succeeded" {
+		_, code := SafeCause(cause)
+		if checkpoint(j.root, &j.state, "failed", j.state.Phase, code) != nil {
+			return fault("ENGINE_CHECKPOINT_FAILED")
 		}
-		return in, e
 	}
-	notify("input")
-	in, e := openInput()
+	return cause
+}
+
+// openInputs verifies the prepared input, the identity of the native programs and what the engine reads.
+func (j *job) openInputs() (e error) {
+	if j.input, e = os.OpenRoot(j.c.Prepared); e != nil {
+		return e
+	}
+	j.onClose(j.input.Close)
+	j.notify("input")
+	if j.in, e = j.readInput(); e != nil {
+		return e
+	}
+	j.notify("engine_identity")
+	if j.paths, e = binaries(j.ctx, j.p); e != nil {
+		return e
+	}
+	return j.engine.open(j)
+}
+
+func (j *job) readInput() (*ingestion.RegionalBuildInput, error) {
+	in, e := ingestion.OpenRegionalBuildInput(j.ctx, j.input)
 	if e != nil {
-		return result, e
+		return nil, e
 	}
-	notify("engine_identity")
-	paths, e := binaries(ctx, p)
+	in.File.Close()
+	if in.Release != j.c.Release || in.Bytes > 64<<20 || in.Elements > 2000000 {
+		return nil, fault("ENGINE_INPUT_MISMATCH")
+	}
+	return in, nil
+}
+
+// openWorkspace locks the output folder and opens the folder of this release in it.
+func (j *job) openWorkspace() error {
+	out, e := os.OpenRoot(j.c.Output)
 	if e != nil {
-		return result, e
+		return e
 	}
-	if p.Version == TileVersion {
-		if c.EngineRoot == "" {
-			return result, fault("INVALID_ENGINE_ARGUMENT")
-		}
-		c.EngineRoot, e = filepath.Abs(c.EngineRoot)
-		if e != nil || !disjoint(c.EngineRoot, c.Output) {
-			return result, fault("INVALID_ENGINE_ARGUMENT")
-		}
-		if e = tileResources(ctx, c.EngineRoot, p); e != nil {
-			return result, e
-		}
-		// The reviewed profile still supports synthetic engineering only.
-		if e = syntheticTileSource(input); e != nil {
-			return result, e
-		}
-	} else if p.Version == SearchVersion {
-		if c.EngineRoot == "" || c.RuntimeRoot == "" {
-			return result, fault("INVALID_ENGINE_ARGUMENT")
-		}
-		c.EngineRoot, _ = filepath.Abs(c.EngineRoot)
-		c.RuntimeRoot, _ = filepath.Abs(c.RuntimeRoot)
-		for _, pair := range [][2]string{{c.EngineRoot, c.Output}, {c.EngineRoot, c.Prepared}, {c.RuntimeRoot, c.Output}, {c.RuntimeRoot, c.Prepared}, {c.RuntimeRoot, c.EngineRoot}} {
-			if !disjoint(pair[0], pair[1]) {
-				return result, fault("INVALID_ENGINE_ARGUMENT")
-			}
-		}
-		if e = searchResources(ctx, c.EngineRoot, p); e != nil {
-			return result, e
-		}
-		if e = syntheticTileSource(input); e != nil {
-			return result, e
-		}
-		p.runtime, e = os.OpenRoot(c.RuntimeRoot)
-		if e != nil {
-			return result, e
-		}
-		defer p.runtime.Close()
-		runtimeLock, err := lock(p.runtime, "workspace.lock")
-		if err != nil {
-			return result, err
-		}
-		defer runtimeLock.Close()
-		p.runtimeGuard = runtimeLock
-	} else if c.EngineRoot != "" || c.RuntimeRoot != "" {
-		return result, fault("INVALID_ENGINE_ARGUMENT")
+	j.onClose(out.Close)
+	if j.guard, e = lock(out, "workspace.lock"); e != nil {
+		return e
 	}
-	out, e := os.OpenRoot(c.Output)
+	j.onClose(j.guard.Close)
+	jobs, e := countJobs(out)
 	if e != nil {
-		return result, e
+		return e
 	}
-	defer out.Close()
-	guard, e := lock(out, "workspace.lock")
-	if e != nil {
-		return result, e
+	if !j.c.Resume {
+		if jobs >= 32 {
+			return fault("ENGINE_JOB_QUOTA")
+		}
+		if e = out.Mkdir(j.c.Release, 0700); e != nil {
+			return fault("JOB_OUTPUT_CONFLICT")
+		}
+		if e = syncDir(out); e != nil {
+			return e
+		}
 	}
-	defer guard.Close()
+	if j.root, e = out.OpenRoot(j.c.Release); e != nil {
+		return fault("JOB_NOT_FOUND")
+	}
+	j.onClose(j.root.Close)
+	return nil
+}
+
+// countJobs refuses an output folder that holds anything but the lock and the folders of releases.
+func countJobs(out *os.Root) (int, error) {
 	entries, e := fs.ReadDir(out.FS(), ".")
 	if e != nil {
-		return result, e
+		return 0, e
 	}
 	jobs := 0
 	for _, v := range entries {
@@ -313,177 +350,148 @@ func Run(parent context.Context, c Config) (result Result, returned error) {
 		}
 		info, e := out.Lstat(v.Name())
 		if e != nil || !ingestion.ReleaseID.MatchString(v.Name()) || !info.IsDir() {
-			return result, fault("UNSAFE_JOB_WORKSPACE")
+			return 0, fault("UNSAFE_JOB_WORKSPACE")
 		}
 		jobs++
 	}
-	if !c.Resume {
-		if jobs >= 32 {
-			return result, fault("ENGINE_JOB_QUOTA")
-		}
-		if e = out.Mkdir(c.Release, 0700); e != nil {
-			return result, fault("JOB_OUTPUT_CONFLICT")
-		}
-		if e = syncDir(out); e != nil {
-			return result, e
-		}
-	}
-	r, e := out.OpenRoot(c.Release)
+	return jobs, nil
+}
+
+// openState reads the checkpoint, which must be of exactly this input, policy and release, or begins one.
+func (j *job) openState() error {
+	j.notify("checkpoint_verify")
+	s, e := load(j.root)
 	if e != nil {
-		return result, fault("JOB_NOT_FOUND")
+		return e
 	}
-	defer r.Close()
-	notify("checkpoint_verify")
-	s, e := load(r)
-	if e != nil {
-		return result, e
-	}
-	key := digest.Hex([]byte(p.Version + "\n" + c.Release + "\n" + in.ManifestSHA + "\n" + digest.Hex(c.Policy)))
-	if s.Event > 0 && (s.Version != p.Version || s.Key != key || s.Release != c.Release || s.Prepared != in.ManifestSHA || s.Source != in.SourceSHA || s.Policy != digest.Hex(c.Policy)) {
-		return result, fault("ENGINE_JOB_IDENTITY_CONFLICT")
-	}
+	fresh := State{Version: j.p.Version, Release: j.c.Release, Prepared: j.in.ManifestSHA, Source: j.in.SourceSHA, Policy: digest.Hex(j.c.Policy)}
+	fresh.Key = jobKey(fresh)
 	if s.Event == 0 {
-		if c.Resume {
-			return result, fault("JOB_CHECKPOINT_CORRUPT")
+		if j.c.Resume {
+			return fault("JOB_CHECKPOINT_CORRUPT")
 		}
-		s = State{Version: p.Version, Key: key, Release: c.Release, Prepared: in.ManifestSHA, Source: in.SourceSHA, Policy: digest.Hex(c.Policy)}
+		s = fresh
+	} else if s.Version != fresh.Version || s.Key != fresh.Key || s.Release != fresh.Release || s.Prepared != fresh.Prepared || s.Source != fresh.Source || s.Policy != fresh.Policy {
+		return fault("ENGINE_JOB_IDENTITY_CONFLICT")
 	}
-	attempt = s.Attempt
-	if e = withinBudget(ctx, r, p); e != nil {
-		return result, e
-	}
-	defer func() {
-		if returned != nil && s.Event > 0 && s.Status != "succeeded" {
-			_, code := SafeCause(returned)
-			if e := checkpoint(r, &s, "failed", s.Phase, code); e != nil {
-				returned = fault("ENGINE_CHECKPOINT_FAILED")
-			}
+	j.state, j.attempt = s, s.Attempt
+	return withinBudget(j.ctx, j.root, j.p)
+}
+
+func jobKey(s State) string {
+	return digest.Hex([]byte(s.Version + "\n" + s.Release + "\n" + s.Prepared + "\n" + s.Policy))
+}
+
+// advance does what the checkpoint leaves open: the native build, then the sealed manifest.
+func (j *job) advance() (Result, error) {
+	if j.state.Phase != "built" && j.state.Status != "succeeded" {
+		if e := j.build(); e != nil {
+			return Result{}, e
 		}
-	}()
-	if s.Phase != "built" && s.Status != "succeeded" {
-		if s.Status == "running" {
-			if e = checkpoint(r, &s, "interrupted", s.Phase, "PREVIOUS_WORKER_EXITED"); e != nil {
-				return result, e
-			}
-		}
-		if s.Attempt >= p.Attempts {
-			return result, fault("ENGINE_RETRY_QUOTA")
-		}
-		s.Attempt++
-		attempt = s.Attempt
-		s.Files = nil
-		if e = checkpoint(r, &s, "running", "native_build", ""); e != nil {
-			return result, e
-		}
-		name := fmt.Sprintf("attempt-%03d", s.Attempt)
-		if e = r.Mkdir(name, 0700); e != nil {
-			return result, e
-		}
-		if e = syncDir(r); e != nil {
-			return result, e
-		}
-		dir := filepath.Join(r.Name(), name)
-		notify("configuration")
-		if p.Version == TileVersion {
-			if e = buildTiles(ctx, r, p, dir, input.Name(), c.EngineRoot, paths["java"], guard, func() { notify("native_execution") }); e != nil {
-				return result, e
-			}
-		} else if p.Version == SearchVersion {
-			if e = buildSearch(ctx, r, p, dir, input.Name(), c.EngineRoot, paths["bash"], guard, func() { notify("native_execution") }, notify, s.Key, in.SourceSHA); e != nil {
-				return result, e
-			}
-		} else {
-			if e = config(ctx, r, p, dir, paths, guard); e != nil {
-				return result, e
-			}
-			notify("native_build")
-			if e = native(ctx, r, p, dir, paths["valhalla_build_tiles"], []string{"-c", filepath.Join(dir, "valhalla.json"), "-j", "1", filepath.Join(input.Name(), "source.osm.pbf")}, io.Discard, guard, func() { notify("native_execution") }); e != nil {
-				return result, e
-			}
-		}
-		notify("build_verify")
-		a, e := r.OpenRoot(name)
-		if e != nil {
-			return result, e
-		}
-		s.Files, e = inventory(ctx, a, p, true)
-		a.Close()
-		if e != nil {
-			return result, e
-		}
-		if e = verifyOutput(p, s.Files); e != nil {
-			return result, e
-		}
-		if e = checkpoint(r, &s, "paused", "built", ""); e != nil {
-			return result, e
-		}
-		notify("build_checkpoint")
-		if c.PauseAfterBuild {
-			return Result{Status: "paused", Release: c.Release, Attempt: attempt}, nil
+		if j.c.PauseAfterBuild {
+			return Result{Status: "paused", Release: j.c.Release, Attempt: j.attempt}, nil
 		}
 	}
-	notify("completion_verify")
-	current, e := openInput()
+	return j.complete()
+}
+
+func (j *job) checkpoint(status, phase, code string) error {
+	return checkpoint(j.root, &j.state, status, phase, code)
+}
+
+// build runs one more attempt in a folder of its own and seals the files that it left.
+func (j *job) build() error {
+	if j.state.Status == "running" {
+		if e := j.checkpoint("interrupted", j.state.Phase, "PREVIOUS_WORKER_EXITED"); e != nil {
+			return e
+		}
+	}
+	if j.state.Attempt >= j.p.Attempts {
+		return fault("ENGINE_RETRY_QUOTA")
+	}
+	j.state.Attempt++
+	j.attempt = j.state.Attempt
+	j.state.Files = nil
+	if e := j.checkpoint("running", "native_build", ""); e != nil {
+		return e
+	}
+	if e := j.root.Mkdir(j.attemptName(), 0700); e != nil {
+		return e
+	}
+	if e := syncDir(j.root); e != nil {
+		return e
+	}
+	j.notify("configuration")
+	if e := j.engine.build(j, filepath.Join(j.root.Name(), j.attemptName())); e != nil {
+		return e
+	}
+	j.notify("build_verify")
+	files, e := j.inventory()
+	j.state.Files = files // what was read before a failure stays in its checkpoint
 	if e != nil {
-		return result, e
+		return e
 	}
-	if current.ManifestSHA != in.ManifestSHA {
-		return result, fault("ENGINE_INPUT_MISMATCH")
+	if e = verifyOutput(j.p, files); e != nil {
+		return e
 	}
-	if _, e = binaries(ctx, p); e != nil {
-		return result, e
+	if e = j.checkpoint("paused", "built", ""); e != nil {
+		return e
 	}
-	if p.Version == TileVersion {
-		if e = tileResources(ctx, c.EngineRoot, p); e != nil {
-			return result, e
-		}
-	} else if p.Version == SearchVersion {
-		if e = searchResources(ctx, c.EngineRoot, p); e != nil {
-			return result, e
-		}
-	}
-	a, e := r.OpenRoot(fmt.Sprintf("attempt-%03d", s.Attempt))
+	j.notify("build_checkpoint")
+	return nil
+}
+
+func (j *job) attemptName() string { return fmt.Sprintf("attempt-%03d", j.state.Attempt) }
+
+func (j *job) inventory() (map[string]File, error) {
+	a, e := j.root.OpenRoot(j.attemptName())
 	if e != nil {
-		return result, e
+		return nil, e
 	}
-	files, e := inventory(ctx, a, p, true)
-	a.Close()
+	defer a.Close()
+	return inventory(j.ctx, a, j.p, true)
+}
+
+// complete verifies every input and output once more, then publishes the manifest.
+func (j *job) complete() (Result, error) {
+	j.notify("completion_verify")
+	current, e := j.readInput()
 	if e != nil {
-		return result, e
+		return Result{}, e
 	}
-	if !sameTree(files, s.Files) {
-		return result, fault("ENGINE_OUTPUT_CORRUPT")
+	if current.ManifestSHA != j.in.ManifestSHA {
+		return Result{}, fault("ENGINE_INPUT_MISMATCH")
 	}
-	if ctx.Err() != nil {
-		return result, ctx.Err()
+	if _, e = binaries(j.ctx, j.p); e != nil {
+		return Result{}, e
 	}
-	manifest := struct {
-		Version   string            `json:"version"`
-		Release   string            `json:"release_id"`
-		Prepared  string            `json:"prepared_manifest_sha256"`
-		Source    string            `json:"source_sha256"`
-		Policy    string            `json:"policy_sha256"`
-		Image     string            `json:"declared_engine_image"`
-		Binaries  map[string]string `json:"binaries_sha256"`
-		Attempt   int               `json:"attempt"`
-		Files     map[string]File   `json:"artifacts"`
-		Admitted  bool              `json:"production_admitted"`
-		Published bool              `json:"published"`
-	}{p.Version, c.Release, in.ManifestSHA, in.SourceSHA, digest.Hex(c.Policy), p.Image, p.Binaries, s.Attempt, s.Files, false, false}
-	raw, _ := json.Marshal(manifest)
-	notify("completion")
-	if e = publish(r, "build.json", raw); e != nil {
-		return result, e
+	if e = j.engine.resources(j); e != nil {
+		return Result{}, e
 	}
-	if s.Status != "succeeded" {
-		if e = checkpoint(r, &s, "succeeded", "built", ""); e != nil {
-			return result, e
+	files, e := j.inventory()
+	if e != nil {
+		return Result{}, e
+	}
+	if !sameTree(files, j.state.Files) {
+		return Result{}, fault("ENGINE_OUTPUT_CORRUPT")
+	}
+	if j.ctx.Err() != nil {
+		return Result{}, j.ctx.Err()
+	}
+	raw, _ := json.Marshal(CompletedManifest{j.p.Version, j.c.Release, j.in.ManifestSHA, j.in.SourceSHA, digest.Hex(j.c.Policy), j.p.Image, j.p.Binaries, j.state.Attempt, j.state.Files, false, false})
+	j.notify("completion")
+	if e = publish(j.root, "build.json", raw); e != nil {
+		return Result{}, e
+	}
+	if j.state.Status != "succeeded" {
+		if e = j.checkpoint("succeeded", "built", ""); e != nil {
+			return Result{}, e
 		}
 	}
-	if ctx.Err() != nil {
-		return result, ctx.Err()
+	if j.ctx.Err() != nil {
+		return Result{}, j.ctx.Err()
 	}
-	return Result{Status: "built", Release: c.Release, Attempt: s.Attempt, ManifestSHA: digest.Hex(raw)}, nil
+	return Result{Status: "built", Release: j.c.Release, Attempt: j.state.Attempt, ManifestSHA: digest.Hex(raw)}, nil
 }
 
 func SafeCause(e error) (string, string) {

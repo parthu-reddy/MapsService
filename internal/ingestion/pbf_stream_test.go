@@ -15,7 +15,7 @@ import (
 
 const streamRelease = "00000000-0000-4000-8000-000000000440"
 
-func streamBudget(t *testing.T) RegionalBudget {
+func streamBudget(t testing.TB) RegionalBudget {
 	t.Helper()
 	raw, e := os.ReadFile("../../config/osm-regional-budget.json")
 	if e != nil {

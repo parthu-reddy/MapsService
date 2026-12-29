@@ -3,9 +3,7 @@ package ingestion
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
 	"encoding/binary"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -13,10 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 
-	"google.golang.org/protobuf/proto"
-	pb "mapsservice.local/maps/internal/nativeosm/pb"
 	"mapsservice.local/maps/internal/platform/digest"
 )
 
@@ -120,67 +115,19 @@ func verifyProjectionInput(ctx context.Context, root *os.Root) (preparedProjecti
 	return p, b, digest.Hex(raw), disk, nil
 }
 
-// projectionBlock reuses the owning decoder with the same regional wire/block
-// budgets. Only one decoded block and one feature's coordinates live in memory.
-func projectionBlock(ctx context.Context, f *os.File, s *projectionState, b RegionalBudget, visit func(OSMElement) error) error {
-	var size uint32
-	if binary.Read(f, binary.BigEndian, &size) != nil || size == 0 || size >= 65536 {
-		return malformedPBF()
-	}
-	hr := make([]byte, int(size))
-	if _, e := io.ReadFull(f, hr); e != nil {
-		return malformedPBF()
-	}
-	h := &pb.BlobHeader{}
-	if proto.Unmarshal(hr, h) != nil || h.GetDatasize() <= 0 {
-		return malformedPBF()
-	}
-	if h.GetDatasize() > int32(b.BlobBytes) {
-		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "blob_bytes")
-	}
-	br := make([]byte, int(h.GetDatasize()))
-	if _, e := io.ReadFull(f, br); e != nil {
-		return malformedPBF()
-	}
-	blob := &pb.Blob{}
-	if proto.Unmarshal(br, blob) != nil {
-		return malformedPBF()
-	}
-	data, e := pbfData(blob, int(min(int64(b.BlobBytes), b.ExpandedBytes-s.Expanded)))
-	if e != nil {
-		return e
-	}
-	if s.Offset == 0 {
-		if h.GetType() != "OSMHeader" {
-			return malformedPBF()
-		}
-	} else {
-		if h.GetType() != "OSMData" {
-			return malformedPBF()
-		}
-		if e = decodePBFPrimitive(ctx, data, b.BlockElements, b.BlockElements*8, visit); e != nil {
-			return e
-		}
-	}
-	s.Offset += 4 + int64(size) + int64(h.GetDatasize())
-	s.Expanded += int64(len(data))
-	s.Blocks++
-	return nil
-}
-
-func projectionCheckpoint(root *os.Root, s *projectionState, spools map[string]*streamSpool) error {
-	for n, f := range spools {
-		if e := f.file.Sync(); e != nil {
-			return e
-		}
-		s.Files[n] = streamFile{f.size, hex.EncodeToString(f.hash.Sum(nil))}
-	}
-	raw, _ := json.Marshal(s)
-	env, _ := json.Marshal(struct {
-		State json.RawMessage `json:"state"`
-		SHA   string          `json:"sha256"`
-	}{raw, digest.Hex(raw)})
-	return streamAtomic(root, "checkpoint.json", env)
+// projection is one run of ProjectPBFStream over the files of its workspace.
+type projection struct {
+	ctx      context.Context
+	budget   RegionalBudget
+	config   []byte
+	rules    OSMConfig
+	input    preparedProjection
+	prepared *os.Root
+	base     int64 // bytes that the prepared bundle takes of the disk budget
+	root     *os.Root
+	state    projectionState
+	spools   streamSpools
+	notify   func(string, int64)
 }
 
 // ProjectPBFStream writes an inactive NDJSON projection in a SEPARATE owned
@@ -188,366 +135,338 @@ func projectionCheckpoint(root *os.Root, s *projectionState, spools map[string]*
 // A durable coordinate pass precedes a durable feature pass; resume verifies all
 // committed prefixes before trimming scratch tails. maxBlocks is per invocation.
 func ProjectPBFStream(ctx context.Context, prepared, output *os.Root, config []byte, release string, resume bool, maxBlocks int64, notify func(string, int64)) (*ProjectionResult, error) {
-	cfg, e := loadOSMConfig(config)
-	if e != nil {
-		return nil, e
+	rules, err := loadOSMConfig(config)
+	if err != nil {
+		return nil, err
 	}
 	if !ReleaseID.MatchString(release) || maxBlocks < 0 {
 		return nil, issue(400, "INVALID_ARGUMENT", "command")
 	}
 	// Bound even the initial input verification by the retained regional policy.
-	budgetRaw, e := projectionRead(prepared, "budget.json")
-	if e != nil {
-		return nil, e
+	raw, err := projectionRead(prepared, "budget.json")
+	if err != nil {
+		return nil, err
 	}
-	b, e := LoadRegionalBudget(budgetRaw)
-	if e != nil {
-		return nil, e
+	budget, err := LoadRegionalBudget(raw)
+	if err != nil {
+		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, timeDurationSeconds(b.TimeoutSeconds))
+	ctx, cancel := context.WithTimeout(ctx, timeDurationSeconds(budget.TimeoutSeconds))
 	defer cancel()
-	if notify != nil {
-		notify("input_verify", 0)
+	if notify == nil {
+		notify = func(string, int64) {}
 	}
-	p, b, pin, baseDisk, e := verifyProjectionInput(ctx, prepared)
-	if e != nil {
-		return nil, e
+	notify("input_verify", 0)
+	input, budget, pin, base, err := verifyProjectionInput(ctx, prepared)
+	if err != nil {
+		return nil, err
 	}
-	if p.Release != release {
+	if input.Release != release {
 		return nil, issue(409, "PREPARATION_MISMATCH", "release")
 	}
-	// Keep output outside the immutable prepared bundle, including path aliases.
-	preparedPath, e := filepath.EvalSymlinks(prepared.Name())
-	if e != nil {
-		return nil, e
+	if err = projectionOutside(prepared, output); err != nil {
+		return nil, err
 	}
-	outputPath, e := filepath.EvalSymlinks(output.Name())
-	if e != nil {
-		return nil, e
+	work, err := openStreamWorkspace(output, release, resume)
+	if err != nil {
+		return nil, err
 	}
-	relative, e := filepath.Rel(preparedPath, outputPath)
-	if e != nil || (relative != ".." && !strings.HasPrefix(relative, ".."+string(os.PathSeparator))) {
-		return nil, issue(409, "ARTIFACT_CONFLICT", "output_root")
-	}
-	key := digest.Hex([]byte(PBFProjectionVersion + ":" + release + ":" + pin + ":" + digest.Hex(config)))
-	if !resume {
-		if e = output.Mkdir(release, 0700); e != nil {
-			return nil, issue(409, "ARTIFACT_CONFLICT", "bundle")
-		}
-	}
-	info, e := output.Lstat(release)
-	if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		return nil, issue(409, "ARTIFACT_CONFLICT", "bundle")
-	}
-	root, e := output.OpenRoot(release)
-	if e != nil {
-		return nil, e
-	}
-	defer root.Close()
-	lock, e := root.OpenFile("worker.lock", os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
-	if errors.Is(e, os.ErrExist) {
-		lock, e = regularStreamFile(root, "worker.lock", os.O_RDWR)
-	}
-	if e != nil {
-		return nil, e
-	}
-	defer lock.Close()
-	if syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
-		return nil, issue(409, "WORKER_BUSY", "worker")
-	}
-	defer syscall.Flock(int(lock.Fd()), syscall.LOCK_UN)
-	spools := map[string]*streamSpool{}
-	defer func() {
-		for _, f := range spools {
-			f.file.Close()
-		}
-	}()
-	s := projectionState{Key: key, Phase: "coordinates", Files: map[string]streamFile{}}
-	complete := false
+	defer work.close()
+	p := &projection{ctx, budget, config, rules, input, prepared, base, work.root,
+		projectionState{Key: digest.Hex([]byte(PBFProjectionVersion + ":" + release + ":" + pin + ":" + digest.Hex(config))), Phase: "coordinates", Files: map[string]streamFile{}},
+		streamSpools{}, notify}
+	defer p.spools.close()
 	if resume {
-		if notify != nil {
-			notify("resume_verify", 0)
-		}
-		d, e := root.Open(".")
-		if e != nil {
-			return nil, e
-		}
-		entries, e := d.ReadDir(12)
-		d.Close()
-		if e != nil && e != io.EOF {
-			return nil, e
-		}
-		allowed := map[string]bool{"worker.lock": true, "config.json": true, "checkpoint.json": true, "checkpoint.json.pending": true, "projection.json": true, "projection.json.pending": true}
-		for _, n := range projectionNames {
-			allowed[n] = true
-		}
-		for _, entry := range entries {
-			if !allowed[entry.Name()] || !entry.Type().IsRegular() {
-				return nil, issue(409, "ARTIFACT_CONFLICT", "workspace")
-			}
-		}
-		if len(entries) >= 12 {
-			return nil, issue(409, "ARTIFACT_CONFLICT", "workspace")
-		}
-		raw, e := projectionRead(root, "checkpoint.json")
-		if e != nil {
-			return nil, e
-		}
-		var env struct {
-			State json.RawMessage `json:"state"`
-			SHA   string          `json:"sha256"`
-		}
-		if strict(raw) != nil || json.Unmarshal(raw, &env) != nil || digest.Hex(env.State) != env.SHA || json.Unmarshal(env.State, &s) != nil || s.Key != key || len(s.Files) != 2 || (s.Phase != "coordinates" && s.Phase != "features") || s.Offset < 0 || s.Offset > int64Size(prepared, "source.osm.pbf") || s.Phase == "features" && s.Nodes*8 != int64Size(prepared, "node.ids") || s.Expanded < 0 || s.Expanded > b.ExpandedBytes || s.Blocks < 0 || s.Nodes < 0 || s.Nodes > p.Elements || s.Features < 0 || s.Features > p.Elements {
-			return nil, issue(409, "CHECKPOINT_MISMATCH", "checkpoint")
-		}
-		raw, e = projectionRead(root, "config.json")
-		if e != nil {
-			return nil, e
-		}
-		if !bytes.Equal(raw, config) {
-			return nil, issue(409, "CHECKPOINT_CORRUPT", "config")
-		}
-		if _, e = root.Lstat("projection.json"); e == nil {
-			complete = true
-		} else if !errors.Is(e, os.ErrNotExist) {
-			return nil, e
-		}
-		disk := baseDisk
-		for _, n := range projectionNames {
-			want, ok := s.Files[n]
-			if !ok || want.Bytes < 0 || want.Bytes > b.DiskBytes || !checksum.MatchString(want.SHA) {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "spool")
-			}
-			f, e := regularStreamFile(root, n, os.O_RDWR)
-			if e != nil {
-				return nil, e
-			}
-			sp := &streamSpool{file: f, hash: sha256.New()}
-			spools[n] = sp
-			info, e := f.Stat()
-			if e != nil || info.Size() < want.Bytes || complete && info.Size() != want.Bytes {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "spool")
-			}
-			disk += info.Size()
-			count, e := io.CopyBuffer(sp.hash, streamReader{ctx, io.LimitReader(f, want.Bytes)}, make([]byte, 64<<10))
-			if e != nil {
-				return nil, e
-			}
-			if count != want.Bytes || hex.EncodeToString(sp.hash.Sum(nil)) != want.SHA {
-				return nil, issue(409, "CHECKPOINT_CORRUPT", "spool")
-			}
-			sp.size = count
-		}
-		if disk > b.DiskBytes {
-			return nil, issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
-		}
-		if s.Files["node-coordinates.bin"].Bytes != s.Nodes*24 || s.Phase == "coordinates" && (s.Features != 0 || s.Files["features.ndjson"].Bytes != 0) {
-			return nil, issue(409, "CHECKPOINT_CORRUPT", "counts")
-		}
-		for _, sp := range spools {
-			info, e := sp.file.Stat()
-			if e != nil {
-				return nil, e
-			}
-			if info.Size() != sp.size {
-				if e = sp.file.Truncate(sp.size); e != nil {
-					return nil, e
-				}
-			}
-			if _, e = sp.file.Seek(sp.size, io.SeekStart); e != nil {
-				return nil, e
-			}
-		}
+		err = p.resume(work)
 	} else {
-		if e = streamAtomic(root, "config.json", config); e != nil {
-			return nil, e
-		}
-		for _, n := range projectionNames {
-			f, e := root.OpenFile(n, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
-			if e != nil {
-				return nil, e
-			}
-			spools[n] = &streamSpool{file: f, hash: sha256.New()}
-		}
-		if e = projectionCheckpoint(root, &s, spools); e != nil {
-			return nil, e
-		}
+		err = p.begin()
 	}
-	diskBytes := func() int64 {
-		n := baseDisk
-		for _, sp := range spools {
-			n += sp.size
-		}
-		return n
+	if err != nil {
+		return nil, err
 	}
-	result := func(status string) *ProjectionResult {
-		return &ProjectionResult{status, release, s.Nodes, s.Features, diskBytes(), false}
+	paused, err := p.run(maxBlocks)
+	if err != nil {
+		return nil, err
 	}
-	write := func(n string, raw []byte) error {
-		if ctx.Err() != nil {
-			return issue(408, "CANCELLED", "worker")
-		}
-		if diskBytes()+int64(len(raw)) > b.DiskBytes {
-			return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
-		}
-		sp := spools[n]
-		count, e := sp.file.Write(raw)
-		if e != nil {
-			return e
-		}
-		if count != len(raw) {
-			return io.ErrShortWrite
-		}
-		sp.hash.Write(raw)
-		sp.size += int64(count)
-		return nil
+	if paused {
+		return p.result("paused"), nil
 	}
-	nodes := spools["node-coordinates.bin"]
-	lookup := func(id int64) ([]float64, error) {
-		if ctx.Err() != nil {
-			return nil, issue(408, "CANCELLED", "worker")
-		}
-		lo, hi := int64(0), s.Nodes
-		var raw [24]byte
-		for lo < hi {
-			mid := lo + (hi-lo)/2
-			if _, e := nodes.file.ReadAt(raw[:], mid*24); e != nil {
-				return nil, e
-			}
-			if binary.BigEndian.Uint64(raw[:8]) < uint64(id) {
-				lo = mid + 1
-			} else {
-				hi = mid
-			}
-		}
-		if lo >= s.Nodes {
-			return nil, issue(422, "OSM_MISSING_REFERENCE", "coordinate")
-		}
-		if _, e := nodes.file.ReadAt(raw[:], lo*24); e != nil {
-			return nil, e
-		}
-		if binary.BigEndian.Uint64(raw[:8]) != uint64(id) {
-			return nil, issue(422, "OSM_MISSING_REFERENCE", "coordinate")
-		}
-		return []float64{math.Float64frombits(binary.BigEndian.Uint64(raw[8:16])), math.Float64frombits(binary.BigEndian.Uint64(raw[16:]))}, nil
+	if err = p.publish(pin); err != nil {
+		return nil, err
 	}
-	source, e := regularStreamFile(prepared, "source.osm.pbf", os.O_RDONLY)
-	if e != nil {
-		return nil, e
+	return p.result("projected"), nil
+}
+
+// projectionOutside keeps output outside the immutable prepared bundle, including path aliases.
+func projectionOutside(prepared, output *os.Root) error {
+	inside, err := filepath.EvalSymlinks(prepared.Name())
+	if err != nil {
+		return err
+	}
+	outside, err := filepath.EvalSymlinks(output.Name())
+	if err != nil {
+		return err
+	}
+	relative, err := filepath.Rel(inside, outside)
+	if err != nil || relative != ".." && !strings.HasPrefix(relative, ".."+string(os.PathSeparator)) {
+		return issue(409, "ARTIFACT_CONFLICT", "output_root")
+	}
+	return nil
+}
+
+func (p *projection) result(status string) *ProjectionResult {
+	return &ProjectionResult{status, p.input.Release, p.state.Nodes, p.state.Features, p.base + p.spools.bytes(), false}
+}
+
+func (p *projection) checkpoint() error {
+	return writeCheckpoint(p.root, &p.state, p.state.Files, p.spools)
+}
+
+func (p *projection) begin() error {
+	if err := streamAtomic(p.root, "config.json", p.config); err != nil {
+		return err
+	}
+	if err := p.spools.create(p.root, projectionNames); err != nil {
+		return err
+	}
+	return p.checkpoint()
+}
+
+// resume verifies the checkpoint, the configuration and every committed prefix before it trims a tail.
+func (p *projection) resume(work *streamWorkspace) error {
+	p.notify("resume_verify", 0)
+	if err := work.holdsOnly(12, append([]string{"worker.lock", "config.json", "checkpoint.json", "checkpoint.json.pending", "projection.json", "projection.json.pending"}, projectionNames...)...); err != nil {
+		return err
+	}
+	raw, err := projectionRead(p.root, "checkpoint.json")
+	if err != nil {
+		return err
+	}
+	key := p.state.Key
+	if !openCheckpoint(raw, &p.state) || p.state.Key != key || !p.stateWithin() {
+		return issue(409, "CHECKPOINT_MISMATCH", "checkpoint")
+	}
+	if raw, err = projectionRead(p.root, "config.json"); err != nil {
+		return err
+	}
+	if !bytes.Equal(raw, p.config) {
+		return issue(409, "CHECKPOINT_CORRUPT", "config")
+	}
+	_, err = p.root.Lstat("projection.json")
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if err = p.restoreSpools(err == nil); err != nil {
+		return err
+	}
+	if p.state.Files["node-coordinates.bin"].Bytes != p.state.Nodes*24 || p.state.Phase == "coordinates" && (p.state.Features != 0 || p.state.Files["features.ndjson"].Bytes != 0) {
+		return issue(409, "CHECKPOINT_CORRUPT", "counts")
+	}
+	return p.spools.dropTails()
+}
+
+func (p *projection) restoreSpools(complete bool) error {
+	disk := p.base
+	for _, name := range projectionNames {
+		want, ok := p.state.Files[name]
+		if !ok || want.Bytes < 0 || want.Bytes > p.budget.DiskBytes || !checksum.MatchString(want.SHA) {
+			return issue(409, "CHECKPOINT_CORRUPT", "spool")
+		}
+		size, err := p.spools.restore(p.ctx, p.root, name, want, complete, "spool")
+		if err != nil {
+			return err
+		}
+		disk += size
+	}
+	if disk > p.budget.DiskBytes {
+		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
+	}
+	return nil
+}
+
+// stateWithin says whether the counters could have been reached with this input and policy.
+func (p *projection) stateWithin() bool {
+	s := &p.state
+	return len(s.Files) == len(projectionNames) && (s.Phase == "coordinates" || s.Phase == "features" && p.allNodes()) &&
+		s.Offset >= 0 && s.Offset <= int64Size(p.prepared, "source.osm.pbf") && s.Expanded >= 0 && s.Expanded <= p.budget.ExpandedBytes &&
+		s.Blocks >= 0 && s.Nodes >= 0 && s.Nodes <= p.input.Elements && s.Features >= 0 && s.Features <= p.input.Elements
+}
+
+// allNodes says whether the coordinate pass has written every node that the preparation indexed.
+func (p *projection) allNodes() bool { return p.state.Nodes*8 == int64Size(p.prepared, "node.ids") }
+
+// run does the coordinate pass, then the feature pass. True when maxBlocks stopped it.
+func (p *projection) run(maxBlocks int64) (bool, error) {
+	source, err := regularStreamFile(p.prepared, "source.osm.pbf", os.O_RDONLY)
+	if err != nil {
+		return false, err
 	}
 	defer source.Close()
-	sourceInfo, e := source.Stat()
-	if e != nil {
-		return nil, e
+	info, err := source.Stat()
+	if err != nil {
+		return false, err
 	}
-	if s.Offset > sourceInfo.Size() {
-		return nil, issue(409, "CHECKPOINT_MISMATCH", "offset")
+	if p.state.Offset > info.Size() {
+		return false, issue(409, "CHECKPOINT_MISMATCH", "offset")
 	}
-	if s.Phase == "features" && s.Nodes*8 != int64Size(prepared, "node.ids") {
-		return nil, issue(409, "CHECKPOINT_CORRUPT", "nodes")
+	if p.state.Phase == "features" && !p.allNodes() {
+		return false, issue(409, "CHECKPOINT_CORRUPT", "nodes")
 	}
-	startBlocks := s.Blocks
+	var last int64
+	if maxBlocks > 0 {
+		last = p.state.Blocks + maxBlocks
+	}
 	for {
-		if _, e = source.Seek(s.Offset, io.SeekStart); e != nil {
-			return nil, e
+		if paused, err := p.pass(source, info.Size(), last); paused || err != nil {
+			return paused, err
 		}
-		for s.Offset < sourceInfo.Size() {
-			if ctx.Err() != nil {
-				return nil, issue(408, "CANCELLED", "worker")
-			}
-			if notify != nil {
-				notify(s.Phase, s.Blocks)
-			}
-			e = projectionBlock(ctx, source, &s, b, func(el OSMElement) error {
-				if s.Phase == "coordinates" {
-					if el.XMLName.Local != "node" {
-						return nil
-					}
-					var raw [24]byte
-					binary.BigEndian.PutUint64(raw[:8], uint64(el.ID))
-					binary.BigEndian.PutUint64(raw[8:16], math.Float64bits(*el.Lon))
-					binary.BigEndian.PutUint64(raw[16:], math.Float64bits(*el.Lat))
-					if e := write("node-coordinates.bin", raw[:]); e != nil {
-						return e
-					}
-					s.Nodes++
-					return nil
-				}
-				if len(el.Tags) == 0 {
-					return nil
-				}
-				f, e := projectOSMFeature(cfg, el, lookup)
-				if e != nil {
-					return e
-				}
-				raw, e := json.Marshal(f)
-				if e != nil {
-					return e
-				}
-				if e = write("features.ndjson", append(raw, '\n')); e != nil {
-					return e
-				}
-				s.Features++
-				return nil
-			})
-			if e != nil {
-				return nil, e
-			}
-			if e = projectionCheckpoint(root, &s, spools); e != nil {
-				return nil, e
-			}
-			if notify != nil {
-				notify(s.Phase+"_checkpoint", s.Blocks)
-			}
-			if maxBlocks > 0 && s.Blocks-startBlocks >= maxBlocks {
-				return result("paused"), nil
-			}
+		if p.state.Phase == "features" {
+			return false, nil
 		}
-		if s.Offset != sourceInfo.Size() {
-			return nil, malformedPBF()
+		if !p.allNodes() {
+			return false, issue(409, "PREPARATION_MISMATCH", "nodes")
 		}
-		if s.Phase == "features" {
-			break
-		}
-		if s.Nodes*8 != int64Size(prepared, "node.ids") {
-			return nil, issue(409, "PREPARATION_MISMATCH", "nodes")
-		}
-		s.Phase = "features"
-		s.Offset = 0
-		s.Expanded = 0
-		if e = projectionCheckpoint(root, &s, spools); e != nil {
-			return nil, e
+		p.state.Phase, p.state.Offset, p.state.Expanded = "features", 0, 0
+		if err = p.checkpoint(); err != nil {
+			return false, err
 		}
 	}
-	if notify != nil {
-		notify("completion_verify", s.Blocks)
+}
+
+// pass reads the source from the checkpoint to its end. True when it stopped at the block count last (0: no limit).
+func (p *projection) pass(source *os.File, size, last int64) (bool, error) {
+	if _, err := source.Seek(p.state.Offset, io.SeekStart); err != nil {
+		return false, err
 	}
-	_, _, after, _, e := verifyProjectionInput(ctx, prepared)
-	if e != nil {
-		return nil, e
+	for p.state.Offset < size {
+		if p.ctx.Err() != nil {
+			return false, issue(408, "CANCELLED", "worker")
+		}
+		p.notify(p.state.Phase, p.state.Blocks)
+		if err := p.block(source); err != nil {
+			return false, err
+		}
+		if err := p.checkpoint(); err != nil {
+			return false, err
+		}
+		p.notify(p.state.Phase+"_checkpoint", p.state.Blocks)
+		if last > 0 && p.state.Blocks >= last {
+			return true, nil
+		}
 	}
-	if pin != after {
-		return nil, issue(409, "PREPARATION_MISMATCH", "input")
+	if p.state.Offset != size {
+		return false, malformedPBF()
 	}
-	final, _ := json.Marshal(map[string]any{"schema_version": 1, "projection_version": PBFProjectionVersion, "release_id": release, "prepared_manifest_sha256": pin, "source_manifest_sha256": p.ManifestSHA, "source_sha256": p.Artifacts["source.osm.pbf"], "config_sha256": digest.Hex(config), "budget_sha256": p.BudgetSHA, "nodes": s.Nodes, "features": s.Features, "feature_order": "entity_type_then_numeric_id", "production_admitted": false, "database_staged": false, "geometry_policy": OSMTransformVersion, "artifacts": s.Files})
-	if notify != nil {
-		notify("publish", s.Blocks)
+	return false, nil
+}
+
+// block reuses the owning decoder with the same regional wire/block budgets.
+// Only one decoded block and one feature's coordinates live in memory.
+func (p *projection) block(source io.Reader) error {
+	blob, err := readPBFBlob(source, p.budget, math.MaxInt64, p.budget.ExpandedBytes-p.state.Expanded)
+	if err != nil {
+		return err
 	}
-	if ctx.Err() != nil {
+	kind, visit := "OSMData", p.feature
+	if p.state.Offset == 0 {
+		kind = "OSMHeader"
+	}
+	if blob.kind != kind {
+		return malformedPBF()
+	}
+	if p.state.Phase == "coordinates" {
+		visit = p.coordinate
+	}
+	if p.state.Offset > 0 {
+		if err = decodePBFPrimitive(p.ctx, blob.data, p.budget.BlockElements, p.budget.BlockElements*8, visit); err != nil {
+			return err
+		}
+	}
+	p.state.Offset += blob.wire
+	p.state.Expanded += int64(len(blob.data))
+	p.state.Blocks++
+	return nil
+}
+
+func (p *projection) coordinate(el OSMElement) error {
+	if el.XMLName.Local != "node" {
+		return nil
+	}
+	var raw [24]byte
+	binary.BigEndian.PutUint64(raw[:8], uint64(el.ID))
+	binary.BigEndian.PutUint64(raw[8:16], math.Float64bits(*el.Lon))
+	binary.BigEndian.PutUint64(raw[16:], math.Float64bits(*el.Lat))
+	if err := p.write("node-coordinates.bin", raw[:]); err != nil {
+		return err
+	}
+	p.state.Nodes++
+	return nil
+}
+
+func (p *projection) feature(el OSMElement) error {
+	if len(el.Tags) == 0 {
+		return nil
+	}
+	f, err := projectOSMFeature(p.rules, el, p.lookup)
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(f)
+	if err != nil {
+		return err
+	}
+	if err = p.write("features.ndjson", append(raw, '\n')); err != nil {
+		return err
+	}
+	p.state.Features++
+	return nil
+}
+
+func (p *projection) write(name string, raw []byte) error {
+	if p.ctx.Err() != nil {
+		return issue(408, "CANCELLED", "worker")
+	}
+	if p.base+p.spools.bytes()+int64(len(raw)) > p.budget.DiskBytes {
+		return issue(413, "REGIONAL_BUDGET_EXCEEDED", "disk_bytes")
+	}
+	return p.spools[name].append(raw)
+}
+
+func (p *projection) lookup(id int64) ([]float64, error) {
+	if p.ctx.Err() != nil {
 		return nil, issue(408, "CANCELLED", "worker")
 	}
-	if complete {
-		old, e := projectionRead(root, "projection.json")
-		if e != nil || !bytes.Equal(old, final) {
-			return nil, issue(409, "ARTIFACT_CONFLICT", "completion")
-		}
-	} else if e = streamAtomic(root, "projection.json", final); e != nil {
-		return nil, e
+	var raw [24]byte
+	found, err := p.spools["node-coordinates.bin"].find(uint64(id), raw[:])
+	if err != nil {
+		return nil, err
 	}
-	if notify != nil {
-		notify("completed", s.Blocks)
+	if !found {
+		return nil, issue(422, "OSM_MISSING_REFERENCE", "coordinate")
 	}
-	return result("projected"), nil
+	return []float64{math.Float64frombits(binary.BigEndian.Uint64(raw[8:16])), math.Float64frombits(binary.BigEndian.Uint64(raw[16:]))}, nil
+}
+
+// publish verifies the prepared input again and writes the completion document last.
+func (p *projection) publish(pin string) error {
+	p.notify("completion_verify", p.state.Blocks)
+	_, _, after, _, err := verifyProjectionInput(p.ctx, p.prepared)
+	if err != nil {
+		return err
+	}
+	if pin != after {
+		return issue(409, "PREPARATION_MISMATCH", "input")
+	}
+	final, _ := json.Marshal(map[string]any{"schema_version": 1, "projection_version": PBFProjectionVersion, "release_id": p.input.Release, "prepared_manifest_sha256": pin, "source_manifest_sha256": p.input.ManifestSHA, "source_sha256": p.input.Artifacts["source.osm.pbf"], "config_sha256": digest.Hex(p.config), "budget_sha256": p.input.BudgetSHA, "nodes": p.state.Nodes, "features": p.state.Features, "feature_order": "entity_type_then_numeric_id", "production_admitted": false, "database_staged": false, "geometry_policy": OSMTransformVersion, "artifacts": p.state.Files})
+	p.notify("publish", p.state.Blocks)
+	if p.ctx.Err() != nil {
+		return issue(408, "CANCELLED", "worker")
+	}
+	if err = publishOnce(p.root, "projection.json", final); err != nil {
+		return err
+	}
+	p.notify("completed", p.state.Blocks)
+	return nil
 }
 
 func int64Size(root *os.Root, name string) int64 {

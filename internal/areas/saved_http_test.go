@@ -137,6 +137,7 @@ func TestSavedTransportMatchesBrowserProjectionAndReauthorizesAcknowledgement(t 
 		})
 	}
 }
+
 // A gzip body reaches the same domain call as the identical plain body, and its
 // decompressed size is bounded before any repository work.
 func TestSavedMutationsAcceptGzipBoundedByDecompressedSize(t *testing.T) {
