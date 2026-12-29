@@ -439,7 +439,8 @@ def cancel(run_id):
 def follow(run_id, sleep=time.sleep, clock=time.monotonic):
     """Block until the `pins` job of publish run `run_id` succeeds; return the ID. The jobs after it are not waited for.
     A failed or cancelled job, a run that ends without pins, and the deadline cancel the run and raise
-    Failed('publish_images_failed'|'publish_images_timeout'). A run that cannot be read is left alone."""
+    Failed('publish_images_failed'|'publish_images_timeout'). A run that cannot be read is left alone. One that GitHub
+    accepted and gave no job within APPEAR_DEADLINE is lost: Failed('publish_images_not_started')."""
     start, failures = clock(), 0
     while True:
         try:
@@ -460,6 +461,9 @@ def follow(run_id, sleep=time.sleep, clock=time.monotonic):
         if failed or skipped or seen['status'] == 'completed':
             cancel(run_id)
             raise Failed('publish_images_failed', f"{failed[0]['name'] if failed else 'pins'} in run {run_id}", run_id)
+        if not jobs and seen['status'] == 'queued' and clock() - start > APPEAR_DEADLINE:
+            cancel(run_id)
+            raise Failed('publish_images_not_started', str(run_id), run_id)
         if clock() - start > PUBLISH_DEADLINE:
             cancel(run_id)
             raise Failed('publish_images_timeout', str(run_id), run_id)
@@ -624,7 +628,14 @@ def ship(skip_publish, receipt=None):
     else:
         run_id = receipt.run_id = stage(receipt, 'dispatch', dispatch, sha)
         web = start_web(sha)
-        stage(receipt, 'publish', follow, run_id, waits=True)  # a failed publish neither waits for the build nor ends it
+        try:
+            stage(receipt, 'publish', follow, run_id, waits=True)  # a failed publish neither waits for the build nor ends it
+        except Failed as failure:
+            if failure.kind != 'publish_images_not_started':
+                raise
+            # 29 December 2026: GitHub lost runs 52440883468 and 52448731551; a second dispatch started at once both times.
+            run_id = receipt.run_id = stage(receipt, 'dispatch', dispatch, sha)
+            stage(receipt, 'publish', follow, run_id, waits=True)
         try:
             stage(receipt, 'web_build', finish_web, web)
         except Failed:

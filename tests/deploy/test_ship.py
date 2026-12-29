@@ -263,6 +263,16 @@ class Follow(unittest.TestCase):
         self.assertEqual(self.clock.now, ship.PUBLISH_DEADLINE+ship.POLL)
         self.assertEqual(len(actions.of('gh', 'run', 'cancel')), 1)
 
+    def test_a_run_that_github_never_starts_is_given_up_early(self):
+        lost = seen(status='queued')
+        actions = Actions(lost, cancel_fails=True)  # GitHub refuses to cancel such a run
+        self.assertEqual(self.fails(actions).kind, 'publish_images_not_started')
+        self.assertEqual(self.clock.now, ship.APPEAR_DEADLINE+ship.POLL)
+        # One that starts late, or waits behind another publish, is not lost.
+        late = [lost]*(ship.APPEAR_DEADLINE//ship.POLL)
+        self.assertEqual(self.follow(Actions(*late, RUNNING, PASSED)), 77)
+        self.assertEqual(self.follow(Actions(*[seen(status='pending')]*60, RUNNING, PASSED)), 77)
+
     def test_a_cancel_that_fails_keeps_the_first_failure(self):
         for view, kind in ((seen(job('gate', 'failure')), 'publish_images_failed'), (RUNNING, 'publish_images_timeout')):
             with self.subTest(kind=kind):
@@ -321,6 +331,22 @@ class Publishing(unittest.TestCase):
         actions = Actions(PASSED)
         self.ship(actions)
         self.assertEqual({c[3] for c in actions.of('gh', 'run', 'view')}, {'77'})
+
+    def test_a_lost_run_is_asked_for_once_more_and_never_a_third_time(self):
+        lost = ship.Failed('publish_images_not_started', '77', 77)
+        actions = Actions(PASSED)
+        with mock.patch.object(ship, 'follow', side_effect=[lost, 77]):
+            self.ship(actions)
+        self.assertEqual(len(actions.of('gh', 'workflow', 'run')), 2)
+        self.assertTrue(self.deployed())
+        for failures, dispatched in (([lost, lost], 2), ([ship.Failed('publish_images_failed', 'gate', 77)], 1)):
+            with self.subTest(dispatched=dispatched):
+                actions = Actions(PASSED)
+                with mock.patch.object(ship, 'follow', side_effect=failures), self.assertRaises(ship.Failed) as caught:
+                    self.ship(actions)
+                self.assertEqual(caught.exception.kind, failures[-1].kind)
+                self.assertEqual(len(actions.of('gh', 'workflow', 'run')), dispatched)
+                self.assertFalse(self.deployed())
 
     def test_a_dispatch_that_prints_no_run_fails_by_name(self):
         with self.assertRaises(ship.Failed) as caught:
