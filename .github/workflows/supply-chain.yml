@@ -1,14 +1,16 @@
 # Dependency and image vulnerability gate (scripts/security/ci_scan.py, docs/development/SECURITY-SUPPLY-CHAIN.md).
-# Runs after every successful publish-images run (main then carries the new deploy/pins), weekly so new advisories
-# against unchanged images surface, and on demand. It reads the private Maps images from OCIR with the same
+# Runs once a month, so new advisories against unchanged images surface, and on demand. It reads the private Maps images from OCIR with the same
 # OCIR_USERNAME/OCIR_TOKEN the publish workflow uses, and only pulls: no push, pin or deploy happens here.
 # Syft and Grype are checksum-pinned in config/toolchain/security-scanners.json; the Grype database is kept for the
 # UTC day in the Actions cache, updated when a newer one is published, and must validate (at most 120 hours old). The report is uploaded whether the gate passes or fails.
 # A failed run with a report means the gate found something: read gate.reasons in report.json.
 name: supply-chain-scan
-# Manual only (19 Dec 2026): it no longer follows a publish-images run or runs on Mondays. Run it with
-# `gh workflow run supply-chain.yml --ref main` after a publish and now and then, or new advisories go unseen.
+# Monthly by the user's decision of 29 December 2026; no publish or ship starts it. By hand, on the user's word only:
+# `gh workflow run supply-chain.yml --ref main`. The repository is public, so others can read the log and the report.
+# GitHub runs a schedule only from the default branch, and pauses it after 60 days without a commit in a public repository.
 on:
+  schedule:
+    - cron: '47 3 8 * *'
   workflow_dispatch:
 permissions:
   contents: read

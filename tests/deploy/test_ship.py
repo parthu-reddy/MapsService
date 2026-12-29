@@ -535,8 +535,10 @@ class EnsureFoundation(unittest.TestCase):
             self.ensure([], SHA, 'a' * 40)
         self.assertEqual(caught.exception.kind, 'foundation_missing')
 
-    # The one exception, by the user's decision of 25 December 2026 (docs/development/INPUT-DECISIONS.md): one short check a day.
-    SCHEDULED = {'certificate-alert.yml': ['schedule:', "- cron: '17 3 * * *'", 'workflow_dispatch:']}
+    # The exceptions, by the user's decisions of 25 and 29 December 2026 (docs/development/INPUT-DECISIONS.md): one short
+    # check a day and one image scan a month.
+    SCHEDULED = {'certificate-alert.yml': ['schedule:', "- cron: '17 3 * * *'", 'workflow_dispatch:'],
+                 'supply-chain.yml': ['schedule:', "- cron: '47 3 8 * *'", 'workflow_dispatch:']}
 
     def test_no_workflow_starts_by_itself(self):
         found = set()

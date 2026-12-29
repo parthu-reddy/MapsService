@@ -46,7 +46,7 @@ Not found: a broken tile. 224 live tiles answered without an error, no polygon o
 | First tile on a phone | The map starts 6 to 10 % quicker since phase 7, measured on a desktop and an emulated iPhone, not on a real phone. Most of what is left is the line: some visits are led to a far Cloudflare location. Open: the user, in Cloudflare |
 | No page policy or security headers; database rights; Vite | Fixed in phase 3 |
 | Known faults in Go and page dependencies | Checked in CI since phases 3 and 4; no known fault is called today |
-| Scan of the live images | Open: the user decides about the weekly scan, on hold since 23 December |
+| Scan of the live images | Monthly, on the 8th, by the user's decision of 29 December; the first run is on 8 January 2027 and its findings are not read yet |
 | Large functions | Fixed in phase 6: six functions stay over complexity 60, each with its reason in `config/design-budget.json`; a new one fails CI |
 | Duplicate code, silent 5xx answers | Fixed in phase 5; CI refuses a count above `config/design-budget.json`, which only a person can raise. Eight inline hashes in operator commands are left |
 | No static analysis, no coverage floors, no fuzz tests | Fixed in phase 4 |

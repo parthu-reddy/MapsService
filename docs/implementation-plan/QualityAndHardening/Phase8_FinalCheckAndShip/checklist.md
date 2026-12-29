@@ -11,7 +11,7 @@
 
 Closed on 29 December 2026.
 
-- **Code:** the full CI passes on `5bae637e1`: 25 stages and the repository guard. Every validator passes, except two checks of phase 3 that wait for the user: the weekly image scan (3.7) and the certificates (3.0). `validate.py 8` therefore stays red until the user has decided both; the check is not weakened for it.
+- **Code:** the full CI passes on `5bae637e1`: 25 stages and the repository guard. Every validator passes, except the certificates (3.0) of phase 3, which wait for the user; `validate.py 8` stays red until they are renewed. The user chose a monthly image scan instead of a weekly one on 29 December, and the check asks for that now.
 - **Review:** a fresh Opus review of the whole difference since `2c3823209` found eleven points and no serious one. All are repaired, except eight inline hashes in seven operator commands under `cmd/`. `digest.Hex` would fit them; they give the same result, so they wait for the next change of those commands and not for a ship of their own.
 - **Live:** `5bae637e1` with pins `f07289032`, 10:10 IST. All 32 page checks and the live checks of phases 1, 2 and 7 pass. The services logged no error after the ship.
 - **Found in the logs, older than this plan, open:** one valid car route in Jaipur always answers 503 (`jaipur_1` in `scripts/performance/p14_oracle.py`). Cause and fix: CP-187 in `docs/development/COMMON-PITFALLS.md`; not shipped yet.
