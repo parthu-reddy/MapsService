@@ -6543,3 +6543,15 @@ the unit only in the step that it skips when no container differs. A direct depl
 - Observed 29 December 2026: `cmd/maps-db/main_test.go` moved into `internal/platform`. 17 database runners hash their inputs by path and would have stopped at their start. No unit test starts them.
 - Prevention: before moving or deleting a source file, search `scripts/` for its path; in a runner, name a folder with `rglob` where the whole folder is the input.
 - Verified: `tests/foundation/test_probe_inputs.py` checks every path that a runner names, and was seen failing with one moved file.
+
+## CP-184: A split unit loses a refusal that no compared scenario reaches
+
+- Observed 29 December 2026: after `PreparePBFStream` was split, the limit on a growing source file was checked and then ignored. 14,000 random scenarios gave the same answers in the old and the new code, because none had such a file.
+- Prevention: besides comparing answers, compare the list of refusals of the old and the new files, and run `python3 scripts/dev/static_check.py` on each unit; it reports the empty branch.
+- Verified: the planted defect `import-copy-without-limit` in `tests/foundation/mutations/split_units.json` is caught.
+
+## CP-185: Killing a process group once can miss a child that is being born
+
+- Observed 29 December 2026: 13 of 240 runs on a busy Mac left a child of a cancelled engine running until its own end. `kill(-group)` reached the members of that moment only.
+- Prevention: repeat the kill until the output pipe has closed, as `native` in `internal/enginejobs/run.go` does; test a cancellation many times side by side, not once.
+- Verified: 0 of 240 after the change, under the same load.
