@@ -38,7 +38,7 @@ build, restart and carry; it reads the server and changes nothing). Every stage 
 - Runs refused for billing ("recent account payments have failed"): ask the user for this one public window, then
   `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again once the pins are fetched and the
   run's `cleanup` job has finished its checkout, when ship.py ends for any reason, or after 40 minutes. The deploy does not wait for this.
-- Ships do not start the vulnerability scan: it is on hold (user, 23 December 2026). Do not start it without the user's yes.
+- Ships do not start the vulnerability scan: it runs once a month by its own schedule (user, 29 December 2026). Do not start it by hand without the user's yes.
 - Run it in the background. Do not hand-chain `gh run list`/`gh run watch` (CP-099).
 - At the end it prints `over budget: ...` for each stage over `config/deploy/pipeline-budgets.json` (checks 4 min, on
   `--skip-publish` only; dispatch to pins 5 min; app-only deploy 2.5 min; whole ship 8 min). A warning only: the exit code

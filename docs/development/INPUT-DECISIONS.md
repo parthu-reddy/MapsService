@@ -502,3 +502,8 @@ About 01:00 IST the user answered "Accept them" to "Accept the draft policy part
   publishes; reports handled within 7 days and disputes by another publisher; a public report form.
 
 This starts no ship, and publishing stays closed until its five parts are built.
+
+## The image scan runs monthly — 29 December 2026
+
+The user answered "let's keep the scan monthly" to "Should the image scan run every week?". `supply-chain.yml` runs on the 8th of each
+month. This ends the hold of 23 December for that schedule only: no ship starts a scan, and one by hand still needs the user's yes.

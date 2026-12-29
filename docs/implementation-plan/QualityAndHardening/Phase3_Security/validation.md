@@ -43,9 +43,9 @@ check('govulncheck' in text('scripts/dev/ci.py'), 'govulncheck is not in ci.py')
 python_tests('tests/foundation/test_go_vulnerabilities.py', 5)
 ```
 
-### The images are scanned every week (needs the user: the schedule)
+### The images are scanned every month
 ```python
-check('schedule:' in text('.github/workflows/supply-chain.yml'), 'the user made the image scan manual; a schedule is the user\'s decision')
+check(re.search(r"\non:\n  schedule:\n    - cron: '\d+ \d+ \d+ \* \*'\n", text('.github/workflows/supply-chain.yml')), 'the user decided on a monthly scan')
 ```
 
 ### Every guard was seen to fail

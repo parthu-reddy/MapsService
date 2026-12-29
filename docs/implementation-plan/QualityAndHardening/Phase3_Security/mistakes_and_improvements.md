@@ -8,4 +8,4 @@
 
 What worked: each protection was first seen to fail with the protection taken away.
 
-Open, for the user: the certificates, the weekly image scan and GitHub's security settings.
+Open, for the user: the certificates and GitHub's security settings.

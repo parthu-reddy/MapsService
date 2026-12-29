@@ -649,7 +649,7 @@ def ship(skip_publish, receipt=None):
     stage(receipt, 'fast_forward', run, ['git', 'merge', '--ff-only', '-q', 'origin/main'])
     receipt.deploys_before = deploy_receipts()
     stage(receipt, 'deploy', deploy)
-    # The vulnerability scan is on hold (user, 23 December 2026); start it by hand: gh workflow run supply-chain.yml --ref main
+    # The vulnerability scan runs monthly, never after a ship (user, 23 and 29 December 2026); by hand: gh workflow run supply-chain.yml --ref main
     return stage(receipt, 'capabilities', capabilities)
 
 

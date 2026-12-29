@@ -75,7 +75,7 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 
 ## Rules and permissions that matter here
 
-- **The vulnerability scan is on hold** (user). Do no scan work and start no scan. Ships no longer start it (user, 23 December): in a public repository it would really run and
+- **The vulnerability scan runs once a month** (user, 29 December 2026; it was on hold before). Start no other scan without the user's yes. Ships no longer start it (user, 23 December): in a public repository it would really run and
   others could read its report. The workflow and `scripts/security` stay as they are.
 - **Both plans are finished, so the repository is private again** (the user's rule of 23 December). Before each push run `repository_guard.py`, `validate_plan.py` in the main
   checkout, and this scan of the commits since the last one, which must print 0:
