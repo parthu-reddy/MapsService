@@ -2,11 +2,12 @@
 # Runs once a month, so new advisories against unchanged images surface, and on demand. It reads the private Maps images from OCIR with the same
 # OCIR_USERNAME/OCIR_TOKEN the publish workflow uses, and only pulls: no push, pin or deploy happens here.
 # Syft and Grype are checksum-pinned in config/toolchain/security-scanners.json; the Grype database is kept for the
-# UTC day in the Actions cache, updated when a newer one is published, and must validate (at most 120 hours old). The report is uploaded whether the gate passes or fails.
-# A failed run with a report means the gate found something: read gate.reasons in report.json.
+# UTC day in the Actions cache, updated when a newer one is published, and must validate (at most 120 hours old). The report is uploaded whether the gate passes or fails,
+# encrypted: the repository is public. A failed run with a report means the gate found something. Read it on the Mac that
+# has the key: `python3 scripts/security/scan_report.py open RUN_ID`.
 name: supply-chain-scan
 # Monthly by the user's decision of 29 December 2026; no publish or ship starts it. By hand, on the user's word only:
-# `gh workflow run supply-chain.yml --ref main`. The repository is public, so others can read the log and the report.
+# `gh workflow run supply-chain.yml --ref main`. The log is public and names no finding.
 # GitHub runs a schedule only from the default branch, and pauses it after 60 days without a commit in a public repository.
 on:
   schedule:
@@ -46,10 +47,13 @@ jobs:
           key: grype-db-${{ steps.day.outputs.day }}
       - name: Scan the pinned images and lock files
         run: python3 scripts/security/ci_scan.py --tools "${RUNNER_TEMP}/scanners" --output "evidence/ci-security/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Encrypt the report
+        if: always()
+        run: python3 scripts/security/scan_report.py seal evidence/ci-security --output "${RUNNER_TEMP}/sealed/report.cms"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: supply-chain-scan-${{ github.run_id }}-${{ github.run_attempt }}
-          path: evidence/ci-security/
+          path: ${{ runner.temp }}/sealed/report.cms
           if-no-files-found: error
           retention-days: 90

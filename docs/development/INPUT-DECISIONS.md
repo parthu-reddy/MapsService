@@ -507,3 +507,4 @@ This starts no ship, and publishing stays closed until its five parts are built.
 
 The user answered "let's keep the scan monthly" to "Should the image scan run every week?". `supply-chain.yml` runs on the 8th of each
 month. This ends the hold of 23 December for that schedule only: no ship starts a scan, and one by hand still needs the user's yes.
+The user then answered "Yes, encrypt it" to "Should I encrypt the scan report so only you can read it?".

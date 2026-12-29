@@ -30,8 +30,10 @@ cache. Record database schema, build date and checksum, not just scanner version
 `.github/workflows/supply-chain.yml` runs `scripts/security/ci_scan.py` on an
 `ubuntu-24.04-arm` runner on the 8th of each month (user, 29 December 2026) and on demand
 (`gh workflow run supply-chain.yml --ref main`, on the user's word). No publish or ship starts it.
-The repository is public, so others can read its log and report. It uploads the report directory as an artifact whether
-the gate passes or fails. It decides with the same `supply_chain.evaluate`.
+The repository is public, so the log names no finding and the report is uploaded encrypted, whether
+the gate passes or fails. `python3 scripts/security/scan_report.py open RUN_ID` opens it into
+`evidence/ci-security/` on the Mac that holds the key. A lost key cannot be replaced for old reports:
+`keygen` makes a new pair, commit the new certificate and scan again. It decides with the same `supply_chain.evaluate`.
 
 - **Scanners**: Syft 1.55.0 and Grype 0.121.0, archive and binary SHA-256
   pinned per platform in `config/toolchain/security-scanners.json`. The Grype database

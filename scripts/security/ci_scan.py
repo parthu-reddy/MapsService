@@ -305,9 +305,10 @@ def main(argv=None):
         event('complete', 'none' if not report['errors'] else 'review_incomplete', time.monotonic()-started)
         report['artifacts_sha256'] = {str(p.relative_to(out)): sha(p) for p in sorted(out.rglob('*')) if p.is_file() and p.name != 'report.json'}
         save()
+        # The log of a run is public: it says whether the gate passed, never what was found. The findings are in report.json.
         print(json.dumps(dict(status=report['status'], report=str(out/'report.json'), errors=report['errors'],
-                              launch_eligible=gate.get('launch_eligible', False), reasons=gate.get('reasons', [])[:50],
-                              summary=report['summary'])), flush=True)
+                              launch_eligible=gate.get('launch_eligible', False), subjects=report['summary']['subjects'],
+                              complete_scans=report['summary']['complete_scans'])), flush=True)
     return 0 if report['status'] == 'passed' and report['gate']['launch_eligible'] else 1
 
 

@@ -2,6 +2,7 @@
 inventory must cover, how an image's identity is proven from the registry read, scanner checksum pins, and that a
 partial run can never pass."""
 from pathlib import Path
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -185,7 +186,8 @@ class Concurrency(unittest.TestCase):
                 with guard:
                     state['now'] -= 1
                 return module.subprocess.CompletedProcess(argv, 0, '', '')
-            return module.subprocess.CompletedProcess(argv, 0, json.dumps(dict(matches=[])), '')
+            return module.subprocess.CompletedProcess(argv, 0, json.dumps(dict(matches=[dict(
+                vulnerability=dict(id='CVE-2026-99999', severity='Critical'), artifact=dict(name='leaky', version='1'))])), '')
 
         out = ROOT/'evidence'/'ci-security'/'unit-concurrency'
         shutil.rmtree(out, ignore_errors=True)
@@ -193,7 +195,8 @@ class Concurrency(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tools, mock.patch.object(module, 'run', fake_run), \
                 mock.patch.object(module, 'install_cancellation'), mock.patch.object(module, 'SOURCES', {}), \
                 mock.patch.object(module, 'ensure_tool', lambda name, config, dest: (Path('/bin/' + name), {})), \
-                mock.patch.object(module, 'image_inventory', lambda *a: (images, [])):
+                mock.patch.object(module, 'image_inventory', lambda *a: (images, [])), \
+                contextlib.redirect_stdout(io.StringIO()) as log:
             module.main(['--tools', tools, '--output', str(out)])
         report = json.loads((out/'report.json').read_text())
         self.assertEqual(state['peak'], module.SCAN_WORKERS, 'four scans in flight at once')
@@ -201,6 +204,11 @@ class Concurrency(unittest.TestCase):
         self.assertEqual([s['subject'] for s in report['scans']], [i['id'] for i in images])
         self.assertTrue(all(s['status'] == 'complete' for s in report['scans']))
         self.assertTrue(all(s['sha256'] == 'sha256:' + 'f' * 64 for s in report['subjects']), 'each subject kept its own identity')
+        # The log of a run in a public repository is public: it must not say what was found, nor how much.
+        self.assertIn('CVE-2026-99999', json.dumps(report['gate']))
+        self.assertFalse(json.loads(log.getvalue().splitlines()[-1])['launch_eligible'])
+        for secret in ('CVE', 'critical', 'Critical', 'leaky', 'reasons', 'severity'):
+            self.assertNotIn(secret, log.getvalue())
 
 
 if __name__ == '__main__':

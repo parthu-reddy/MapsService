@@ -1,0 +1,80 @@
+[
+ {
+  "name": "plain_report_uploaded",
+  "file": ".github/workflows/supply-chain.yml",
+  "old": "path: ${{ runner.temp }}/sealed/report.cms",
+  "new": "path: evidence/ci-security/",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_scan_report"
+  ],
+  "expect": "test_only_the_encrypted_report_leaves_the_runner"
+ },
+ {
+  "name": "failed_gate_is_not_sealed",
+  "file": ".github/workflows/supply-chain.yml",
+  "old": "      - name: Encrypt the report\n        if: always()\n",
+  "new": "      - name: Encrypt the report\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_scan_report"
+  ],
+  "expect": "test_only_the_encrypted_report_leaves_the_runner"
+ },
+ {
+  "name": "findings_in_the_log",
+  "file": "scripts/security/ci_scan.py",
+  "old": "subjects=report['summary']['subjects'],\n",
+  "new": "subjects=report['summary'], reasons=gate.get('reasons'),\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_ci_scan"
+  ],
+  "expect": "test_images_are_scanned_four_at_a_time_and_reported_in_inventory_order"
+ },
+ {
+  "name": "report_not_authenticated",
+  "file": "scripts/security/scan_report.py",
+  "old": "'-aes-256-gcm'",
+  "new": "'-aes-256-cbc'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_scan_report"
+  ],
+  "expect": "test_a_changed_or_cut_file_is_refused"
+ },
+ {
+  "name": "key_replaced",
+  "file": "scripts/security/scan_report.py",
+  "old": "    if key.exists():",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_scan_report"
+  ],
+  "expect": "test_a_key_is_private_and_never_replaced"
+ },
+ {
+  "name": "nothing_sealed_as_success",
+  "file": "scripts/security/scan_report.py",
+  "old": "    if not any(folder.rglob('report.json')):",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_scan_report"
+  ],
+  "expect": "test_no_report_or_no_certificate_seals_nothing"
+ }
+]
