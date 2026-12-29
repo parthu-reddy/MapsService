@@ -91,7 +91,6 @@ type server struct {
 	postal     map[string]postalEntry
 	config     Config
 	gate       chan struct{}
-	closed     bool
 }
 
 func read(root *os.Root, name string, limit int64) ([]byte, error) {
