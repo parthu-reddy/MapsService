@@ -289,7 +289,7 @@
   "internal/osmstaging Run": "Runs in Docker with PostGIS; only the native suite reaches the steps after the first checks. Split it in a change that runs that suite.",
   "internal/postalgraph build": "Runs in Docker with PostgreSQL; only the native suite reaches the steps after the first checks. Split it in a change that runs that suite.",
   "internal/nationaltiles runNative": "Runs in Docker with the national build engines; only the native suite reaches the steps after the first checks. Split it in a change that runs that suite.",
-  "internal/regionalmap Start": "No test fixes its behaviour yet, and a unit is not split without one. The tests were not made on 29 December 2026: the permission check of that session refused the step. Write them, then split it.",
-  "internal/workdashboard Load": "No test fixes its behaviour yet, and a unit is not split without one. The tests were not made on 29 December 2026: the permission check of that session refused the step. Write them, then split it."
+  "internal/regionalmap Start": "No test fixes its behaviour yet: it starts real engines. Write one first, then split it.",
+  "internal/workdashboard Load": "Reads the plan records once for the local work dashboard and serves no visitor. internal/workdashboard/model_test.go covers the main results; compare old and new output on the real records before splitting it."
  }
 }

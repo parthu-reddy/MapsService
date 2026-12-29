@@ -139,11 +139,13 @@ func TestRunRefusesBeforeItWrites(t *testing.T) {
 		change func(*Config)
 		code   string
 	}{
-		"release":      {func(c *Config) { c.Release = "x" }, "INVALID_ENGINE_ARGUMENT"},
-		"other":        {func(c *Config) { c.Release = "00000000-0000-4000-8000-000000000463" }, "ENGINE_INPUT_MISMATCH"},
-		"nested":       {func(c *Config) { c.Output = filepath.Join(c.Prepared, "out") }, "INVALID_ENGINE_ARGUMENT"},
-		"policy":       {func(c *Config) { c.Policy = []byte(`{}`) }, "INVALID_ENGINE_POLICY"},
-		"program":      {func(c *Config) { c.Policy = bytes.Replace(good, []byte(`"valhalla_build_tiles":"`), []byte(`"valhalla_build_tiles":"0`), 1)[:len(good)] }, "INVALID_ENGINE_POLICY"},
+		"release": {func(c *Config) { c.Release = "x" }, "INVALID_ENGINE_ARGUMENT"},
+		"other":   {func(c *Config) { c.Release = "00000000-0000-4000-8000-000000000463" }, "ENGINE_INPUT_MISMATCH"},
+		"nested":  {func(c *Config) { c.Output = filepath.Join(c.Prepared, "out") }, "INVALID_ENGINE_ARGUMENT"},
+		"policy":  {func(c *Config) { c.Policy = []byte(`{}`) }, "INVALID_ENGINE_POLICY"},
+		"program": {func(c *Config) {
+			c.Policy = bytes.Replace(good, []byte(`"valhalla_build_tiles":"`), []byte(`"valhalla_build_tiles":"0`), 1)[:len(good)]
+		}, "INVALID_ENGINE_POLICY"},
 		"engine root":  {func(c *Config) { c.EngineRoot = "/x" }, "INVALID_ENGINE_ARGUMENT"},
 		"runtime root": {func(c *Config) { c.RuntimeRoot = "/x" }, "INVALID_ENGINE_ARGUMENT"},
 		"no job":       {func(c *Config) { c.Resume = true }, "JOB_NOT_FOUND"},

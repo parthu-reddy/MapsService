@@ -62,8 +62,8 @@
   },
   {
    "id": 4,
-   "cause": "Not in one place. Of the busy processor time the Java gateway takes 33 %, the load generators 12 %, the route engine 9 %, and all Go services together about 15 % (release 5 %, public maps 4 %, the web proxy, also Go, 5 %). The heaviest Go function is the search for typing mistakes in the type-ahead, 0.5 %. So a faster Go function would not be felt; the gateway is the place to look if the server ever gets short of processor time.",
-   "source": "P14-T005 load at its rated 220 requests a second for 120 s on the Oracle server, run 20261229T024016Z, 29 December 2026, with a 60 s sample of all processors (perf, 99 a second) in it. The named functions cover only the entries above the report's cut, 23 % of the samples; the shares per service cover all",
+   "cause": "Not in one place. The Go services (release, public maps, the web proxy, edge, routing, spatial) use about a quarter of the processor time of the containers, the Java gateway a third, the load generators 17 %, the route engine 14 %. No Go function stands out: the heaviest, the search for typing mistakes in the type-ahead, has 0.5 % of all samples. So a faster Go function would not be felt; the gateway is the place to look if the server ever gets short of processor time.",
+   "source": "P14-T005 load at its rated 220 requests a second for 120 s on the Oracle server, run 20261229T024016Z, 29 December 2026, with a 60 s sample of all processors (perf, 99 a second) in it. The named functions cover only the entries above the report's cut, 23 % of the samples; the shares per service cover all. The shares are of the containers' own processor time (cores in load.before); perf puts work of the kernel and of short processes apart, so its shares per service are lower (all Go 15 %, gateway 33 %, generators 12 %, route engine 9 %)",
    "load": {
     "before": {
      "run": "20261229T024016Z",

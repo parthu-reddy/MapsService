@@ -12,12 +12,12 @@ check(set(large) == set(kept), f'over 60 without a reason: { {n: large[n] for n 
 ```
 
 ### Behaviour is fixed by tests where code moved
-The first floors were for whole packages (65 to 75 %). They could not be met by the split: what is left untested there is SQL that only the native suites run (`savedplaces/store.go`, `metadata/lifecycle.go`, `areas/revisions.go`). So the floor is per file that was split. `releasestartup/engineering.go` and `regional.go` start real engines after their checks; the native composition suite covers that part.
+The first floors were for whole packages (65 to 75 %). They could not be met by the split: what is left untested there is SQL that only the native suites run (`savedplaces/store.go`, `metadata/lifecycle.go`, `areas/revisions.go`). So the floor is per file that was split. `releasestartup/engineering.go`, `regional.go` and `bundle.go`, `enginejobs/engine.go` and `routing/directions.go` start or ask real engines after their checks; the native suites cover that part, and their low floors only keep what the unit tests reach. For `bundle.go` the equality with the old code rests on reading.
 ```python
 floors = {'metadata/http.go': 95, 'savedplaces/http.go': 95, 'areas/saved_http.go': 85, 'releasepool/http.go': 85,
-          'releasestartup/config.go': 95, 'releasestartup/start.go': 85, 'releasestartup/inventory.go': 80, 'releasestartup/engineering.go': 55,
+          'releasestartup/config.go': 95, 'releasestartup/start.go': 85, 'releasestartup/inventory.go': 80, 'releasestartup/engineering.go': 55, 'releasestartup/regional.go': 35, 'releasestartup/bundle.go': 10,
           'ingestion/validate.go': 85, 'ingestion/pbf.go': 85, 'ingestion/pbf_projection.go': 80, 'ingestion/pbf_stream.go': 70, 'ingestion/stream_workspace.go': 80,
-          'enginejobs/run.go': 78, 'enginejobs/inspect.go': 80, 'releases/native_gc.go': 80, 'releases/native_retirement.go': 80, 'releases/generated_gc.go': 80}
+          'routing/directions.go': 50, 'enginejobs/engine.go': 20, 'enginejobs/run.go': 78, 'enginejobs/inspect.go': 80, 'releases/native_gc.go': 80, 'releases/native_retirement.go': 80, 'releases/generated_gc.go': 80}
 import collections, os, tempfile
 total, covered = collections.Counter(), collections.Counter()
 with tempfile.TemporaryDirectory() as folder:

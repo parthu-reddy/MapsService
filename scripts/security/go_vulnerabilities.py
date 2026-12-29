@@ -5,7 +5,8 @@
 
 govulncheck is asked about modules only; no source leaves the machine. A fault in a package that is imported but never
 called does not fail. A finding that is accepted for now stands in config/security/accepted-go-findings.json as
-{"GO-YYYY-NNNN": {"reason": ..., "until": "YYYY-MM-DD"}}, with the rules of scripts/security/npm_audit.py.
+{"GO-YYYY-NNNN package.function in FOLDER": {"reason": ..., "until": "YYYY-MM-DD"}}, with the rules of
+scripts/security/npm_audit.py. It covers that one function in that one module folder: a new use of the same fault fails.
 """
 import datetime
 import json
@@ -19,7 +20,7 @@ import go_scanners  # noqa: E402
 import npm_audit  # noqa: E402
 
 ACCEPTED = ROOT/'config/security/accepted-go-findings.json'
-ENTRY = r'GO-\d{4}-\d{4,}'
+ENTRY = r'GO-\d{4}-\d{4,} \S+ in \S+'
 
 
 def messages(text):
@@ -31,7 +32,7 @@ def messages(text):
 
 
 def called(text):
-    """{advisory: (package, function, module, version, fixed version)} of one `govulncheck -json`, called code only."""
+    """{(advisory, package.function): (module, version, fixed version)} of one `govulncheck -json`, called code only."""
     config, modules, found = {}, [], {}
     for message in messages(text):
         config = message.get('config', config)
@@ -40,8 +41,8 @@ def called(text):
         if finding and finding['trace'][0].get('function'):  # without a function it is only imported or required
             frame = finding['trace'][0]
             name = '.'.join(filter(None, (frame.get('receiver', '').lstrip('*'), frame['function'])))
-            found[finding['osv']] = (frame.get('package', frame['module']), name, frame['module'], frame.get('version', '?'),
-                                     finding.get('fixed_version') or '')
+            found[finding['osv'], frame.get('package', frame['module']) + '.' + name] = (
+                frame['module'], frame.get('version', '?'), finding.get('fixed_version') or '')
     if config.get('scanner_name') != 'govulncheck' or config.get('scan_level') != 'symbol' or not modules:
         raise ValueError('govulncheck gave no complete scan')
     return found
@@ -51,13 +52,14 @@ def problems(found, accepted, today):
     """`found` is {module folder: called faults}. Every line is a reason to fail."""
     out, seen = [], set()
     for folder, faults in found.items():
-        for name, (package, function, module, version, fixed) in sorted(faults.items()):
+        for (advisory, use), (module, version, fixed) in sorted(faults.items()):
+            name = f'{advisory} {use} in {folder}'
             seen.add(name)
             entry = accepted.get(name)
             if entry is None:
-                out.append(f'{folder}: {package}.{function} is called and has {name} ({module} {version}); ' + (f'fixed by {module} {fixed}' if fixed else 'no fix yet'))
+                out.append(f'{folder}: {use} is called and has {advisory} ({module} {version}); ' + (f'fixed by {module} {fixed}' if fixed else 'no fix yet'))
             elif entry['until'] < today:
-                out.append(f'{folder}: {name} was accepted until {entry["until"]}')
+                out.append(f'{name} was accepted until {entry["until"]}')
     out += [f'{name} is accepted and no longer reported: remove it' for name in sorted(set(accepted) - seen)]
     return out
 

@@ -43,7 +43,7 @@ class NpmAudit(unittest.TestCase):
         tracked = {p.parent.relative_to(ROOT).as_posix() for folder in ('apps', 'tools', 'tests') for p in (ROOT/folder).glob('*/package-lock.json')}
         self.assertEqual(set(npm_audit.FOLDERS), tracked)
         npm_audit.read_accepted()
-        for entry in (dict(reason='x'), dict(reason=' ', until='2027-01-01'), dict(reason='x', until='soon')):
+        for entry in (dict(reason='x'), dict(reason=' ', until='2027-01-01'), dict(reason='x', until='soon'), dict(reason='x', until='20270101')):
             with tempfile.NamedTemporaryFile('w', suffix='.json') as file:
                 file.write(json.dumps({NAME: entry}))
                 file.flush()

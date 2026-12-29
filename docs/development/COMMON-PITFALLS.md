@@ -6553,5 +6553,6 @@ the unit only in the step that it skips when no container differs. A direct depl
 ## CP-185: Killing a process group once can miss a child that is being born
 
 - Observed 29 December 2026: 13 of 240 runs on a busy Mac left a child of a cancelled engine running until its own end. `kill(-group)` reached the members of that moment only.
-- Prevention: repeat the kill until the output pipe has closed, as `native` in `internal/enginejobs/run.go` does; test a cancellation many times side by side, not once.
-- Verified: 0 of 240 after the change, under the same load.
+- A closed output pipe does not show that the group is gone: children that send their output elsewhere hold none (30 to 38 of 60 stressed runs left some).
+- Prevention: repeat the kill until the system answers that the group does not exist, with a time limit, as `endGroup` in `internal/enginejobs/run.go` does. Test with children that hold no pipe.
+- Verified: `TestACancelledEngineLeavesNoQuietChild`, and the planted defect `engine-one-signal` is caught.

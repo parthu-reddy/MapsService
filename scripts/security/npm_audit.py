@@ -54,7 +54,9 @@ def read_accepted(path=ACCEPTED, pattern=r'GHSA(-[0-9a-z]{4}){3}'):
     for name, entry in accepted.items():
         if not re.fullmatch(pattern, name) or set(entry) != {'reason', 'until'} or not entry['reason'].strip():
             raise ValueError(f'{name}: needs a reason and an end date')
-        datetime.date.fromisoformat(entry['until'])
+        # Python also reads 20270101, which sorts after every date with dashes and would never end.
+        if datetime.date.fromisoformat(entry['until']).isoformat() != entry['until']:
+            raise ValueError(f'{name}: the end date must be written YYYY-MM-DD')
     return accepted
 
 

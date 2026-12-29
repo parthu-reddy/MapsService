@@ -1510,5 +1510,20 @@
    "tests/map/private-editor-rules.test.mjs"
   ],
   "expect": "the road map draws the selected extent"
+ },
+ {
+  "name": "engine-one-signal",
+  "file": "internal/enginejobs/run.go",
+  "old": "\t\tif errors.Is(syscall.Kill(-group, syscall.SIGKILL), syscall.ESRCH) {\n\t\t\treturn\n\t\t}\n",
+  "new": "\t\treturn\n",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-run",
+   "QuietChild",
+   "./internal/enginejobs"
+  ],
+  "expect": "--- FAIL: TestACancelledEngineLeavesNoQuietChild"
  }
 ]

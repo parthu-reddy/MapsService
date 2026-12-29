@@ -1,6 +1,6 @@
 # Phase 4 checklist
 
-In CI since 29 December 2026: every group passed on the hosted runner, with the coverage floors, in publish-images run 52394115228. The first run failed: the budget counted differently on another Python version (CP-182). Decisions C and D: the user left them to the implementing agent on 29 December 2026 ("take best decisions"). `staticcheck` (v0.8.2) and `govulncheck` are in the group `go`.
+In CI since 29 December 2026: every group passed on the hosted runner, with the coverage floors, in publish-images run 52394115228. The first run failed: the budget counted differently on another Python version (CP-182). Decisions C and D: the user left them to the implementing agent on 29 December 2026 ("take best decisions"). `staticcheck` (v0.8.2) and `govulncheck` are in the group `go` (the hosted run named above is older than they are).
 
 | | Item | Model |
 | --- | --- | --- |

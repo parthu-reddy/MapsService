@@ -123,9 +123,8 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 		}
 	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	kill := func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.Cancel = func() error {
-		e := kill()
+		e := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 		if errors.Is(e, syscall.ESRCH) {
 			return os.ErrProcessDone
 		}
@@ -152,27 +151,31 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 		select {
 		case e := <-done:
 			if ctx.Err() != nil {
+				endGroup(cmd.Process.Pid)
 				return ctx.Err()
 			}
 			if e != nil {
 				return fault("ENGINE_BUILD_FAILED")
 			}
-			e = withinBudget(ctx, root, p)
-			return e
+			return withinBudget(ctx, root, p)
 		case <-ticker.C:
 			if e := withinBudget(ctx, root, p); e != nil {
 				cancel()
-				// A child that is born while the group is killed can miss the signal
-				// (13 of 240 runs on a busy Mac), so the group is killed until its output has closed.
-				for {
-					select {
-					case <-done:
-						return e
-					case <-ticker.C:
-						_ = kill()
-					}
-				}
+				<-done
+				endGroup(cmd.Process.Pid)
+				return e
 			}
+		}
+	}
+}
+
+// endGroup kills the process group of a cancelled engine until nobody is left in it. One signal is not enough: a child
+// that is born while the group is killed can miss it, and it may hold no pipe that would show it. A group that cannot
+// end within the time limit (a zombie that nobody collects) is left, as after the one signal.
+func endGroup(group int) {
+	for limit := time.Now().Add(2 * time.Second); time.Now().Before(limit); time.Sleep(5 * time.Millisecond) {
+		if errors.Is(syscall.Kill(-group, syscall.SIGKILL), syscall.ESRCH) {
+			return
 		}
 	}
 }
