@@ -129,6 +129,7 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 		if errors.Is(e, syscall.ESRCH) {
 			return os.ErrProcessDone
 		}
+		endGroup(cmd.Process.Pid)
 		return e
 	}
 	if guard != nil {
@@ -173,6 +174,7 @@ func native(ctx context.Context, root *os.Root, p Policy, dir, path string, args
 // endGroup kills the process group of an engine that has ended until nobody is left in it. One signal is not enough: a child
 // that is born while the group is killed can miss it, and it may hold no pipe that would show it. A group that cannot
 // end within the time limit (a zombie that nobody collects) is left, as after the one signal.
+// The engine itself can survive the one signal too: on a busy Mac 9 of 200 cancelled ones lived until WaitDelay ended.
 func endGroup(group int) {
 	for limit := time.Now().Add(2 * time.Second); time.Now().Before(limit); time.Sleep(5 * time.Millisecond) {
 		if errors.Is(syscall.Kill(-group, syscall.SIGKILL), syscall.ESRCH) {

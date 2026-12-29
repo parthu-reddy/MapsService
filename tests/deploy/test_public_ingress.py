@@ -9,6 +9,7 @@ import os
 import re
 import socket
 import struct
+import signal
 import subprocess
 import sys
 import tempfile
@@ -468,7 +469,10 @@ class Cloudflare(unittest.TestCase):
         for body, code in (('true', 0), ('false', 1), ('kill -INT $$; sleep 1', 130), ('kill -TERM $$; sleep 1', 143)):
             with self.subTest(body=body):
                 probe = f'n=x; work=/nonexistent; cleanup() {{ :; }}\n{trap}\n{body}\n'
-                self.assertEqual(subprocess.run(['bash', '-c', probe], capture_output=True).returncode, code)
+                # A suite started with `&` ignores SIGINT, its children inherit that, and bash cannot trap an ignored signal.
+                done = subprocess.run(['bash', '-c', probe], capture_output=True,
+                                      preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+                self.assertEqual(done.returncode, code)
         for name in caddy_contract.CHECKS:
             self.assertIn(f'check {name} ', script)
 

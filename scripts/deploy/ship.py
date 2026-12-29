@@ -583,6 +583,17 @@ def warn_over_budget(receipt):
         print(f'budgets not checked: {type(failure).__name__}', file=sys.stderr)
 
 
+def follow_or_repeat(run_id, sha):
+    """follow(run_id), and once more with a new run when GitHub never started this one. Returns the ID that passed.
+    29 December 2026: runs 52440883468 and 52448731551 were lost so; a second dispatch started at once both times."""
+    try:
+        return follow(run_id)
+    except Failed as failure:
+        if failure.kind != 'publish_images_not_started':
+            raise
+        return follow(dispatch(sha))
+
+
 def stage(receipt, name, fn, *args, waits=False):
     """Run one timed stage. `waits`: fn waits for a GitHub run and returns its ID."""
     run_id, started = secrets.token_hex(8), time.monotonic()
@@ -628,14 +639,8 @@ def ship(skip_publish, receipt=None):
     else:
         run_id = receipt.run_id = stage(receipt, 'dispatch', dispatch, sha)
         web = start_web(sha)
-        try:
-            stage(receipt, 'publish', follow, run_id, waits=True)  # a failed publish neither waits for the build nor ends it
-        except Failed as failure:
-            if failure.kind != 'publish_images_not_started':
-                raise
-            # 29 December 2026: GitHub lost runs 52440883468 and 52448731551; a second dispatch started at once both times.
-            run_id = receipt.run_id = stage(receipt, 'dispatch', dispatch, sha)
-            stage(receipt, 'publish', follow, run_id, waits=True)
+        # a failed publish neither waits for the build nor ends it
+        receipt.run_id = stage(receipt, 'publish', follow_or_repeat, run_id, sha, waits=True)
         try:
             stage(receipt, 'web_build', finish_web, web)
         except Failed:

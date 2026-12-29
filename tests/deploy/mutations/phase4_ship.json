@@ -210,7 +210,7 @@
   {
     "name": "every_failed_publish_is_repeated",
     "file": "scripts/deploy/ship.py",
-    "old": "            if failure.kind != 'publish_images_not_started':\n                raise\n",
+    "old": "        if failure.kind != 'publish_images_not_started':\n            raise\n",
     "new": "",
     "command": [
       "python3",

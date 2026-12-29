@@ -15,4 +15,5 @@ Closed on 29 December 2026.
 - **Review:** a fresh Opus review of the whole difference since `2c3823209` found eleven points and no serious one. All are repaired, except eight inline hashes in seven operator commands under `cmd/`. `digest.Hex` would fit them; they give the same result, so they wait for the next change of those commands and not for a ship of their own.
 - **Live:** `5bae637e1` with pins `f07289032`, 10:10 IST. All 32 page checks and the live checks of phases 1, 2 and 7 pass. The services logged no error after the ship.
 - **Found in the logs, older than this plan, open:** one valid car route in Jaipur always answers 503 (`jaipur_1` in `scripts/performance/p14_oracle.py`). It is proposed as its own task.
-- **Not known:** one of 1,016 deploy tests failed once, on a busy Mac; see the lessons.
+- **Not known:** one of 1,016 deploy tests failed once and its name was lost. A likely cause was found and repaired later; see the lessons.
+- **Repaired after this ship:** a cancelled engine that sometimes lived one second too long, two tests and the second dispatch of `ship.py`; see the lessons.

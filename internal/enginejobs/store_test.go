@@ -262,7 +262,9 @@ func TestACancelledEngineLeavesNoQuietChild(t *testing.T) {
 		for range 12 {
 			r := root(t)
 			ctx, cancel := context.WithCancel(context.Background())
+			wrote := make(chan struct{})
 			go func() {
+				defer close(wrote)
 				for limit := time.Now().Add(5 * time.Second); time.Now().Before(limit); time.Sleep(time.Millisecond) {
 					if raw, e := r.ReadFile("group"); e == nil && len(raw) > 0 {
 						break
@@ -280,6 +282,7 @@ func TestACancelledEngineLeavesNoQuietChild(t *testing.T) {
 			}()
 			e := native(ctx, r, policy(), r.Name(), "/bin/sh", []string{"-c", `printf $$ > group; i=0; while [ $i -lt 400 ]; do sleep 5 >/dev/null 2>&1 & i=$((i+1)); done; wait`}, nil, nil, nil)
 			cancel()
+			<-wrote // or its last files arrive while the folder is removed
 			if e == nil || full == errors.Is(e, context.Canceled) {
 				t.Fatal(full, e)
 			}

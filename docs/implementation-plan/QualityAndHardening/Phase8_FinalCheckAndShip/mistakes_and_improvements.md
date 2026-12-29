@@ -11,3 +11,10 @@
 | It also found that an engine that ends by itself left its children running, and that CI could name the line of a subtest that passed. | Ask of every repair: which other ways lead to the same end? |
 
 What worked: checking a page before the ship on the live site's own data, with private answers from a stand-in.
+
+## Found by running the phase checks once more after the last ship
+
+- **A change of `ship.py` was merged after only its own tests.** `scripts/testing/pipeline_checks.py` reads the stages of `ship()` from the source and refused the new `try` around `publish`; nine of its tests failed. It was never pushed. The second dispatch now lives inside the `publish` stage. Run the whole `tests/deploy` for any change under `scripts/deploy`.
+- **A cancelled engine sometimes lived one second too long.** On a busy Mac the signal to the process group reported success and the shell survived it until `WaitDelay` ended: 15 of 200 runs with the code before this plan's last change, 0 of 200 since `native` repeats the signal in `Cancel` too. Why macOS misses it is not known. No planted defect covers this, because the test would catch it only now and then.
+- **`TestACancelledEngineLeavesNoQuietChild` failed 2 of 12 runs under load.** Its helper still wrote files while the folder was removed; the test now waits for it. The code was right. Run a new timing test several times side by side before it is accepted.
+- **One deploy test fails whenever the suite is started with `&`.** A shell starts such a job with SIGINT ignored, and bash cannot trap an ignored signal, so `test_contract_fixture_runs_the_production_client_ip_directives` saw 0 instead of 130. The test now restores the signal first. This may be the one failure of 1,016 whose name was lost earlier today; that cannot be proven any more.
