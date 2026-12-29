@@ -88,7 +88,8 @@
     1409,
     1846
    ],
-   "kept": true
+   "kept": true,
+   "user_decision": "Keep it, though it gains less than 10 % (user, 29 December 2026)"
   },
   {
    "name": "Ask for the tile description beside the style, shipped page with the change switched off and on, far location, desktop Chromium",
@@ -116,7 +117,8 @@
     4279,
     4162
    ],
-   "kept": true
+   "kept": true,
+   "user_decision": "Keep it, though it gains less than 10 % (user, 29 December 2026)"
   },
   {
    "name": "Ask for the tile description beside the style, shipped page with the change switched off and on, near location, emulated iPhone 13 (WebKit)",
@@ -144,7 +146,8 @@
     1105,
     1126
    ],
-   "kept": true
+   "kept": true,
+   "user_decision": "Keep it, though it gains less than 10 % (user, 29 December 2026)"
   }
  ],
  "notes": {
@@ -208,6 +211,6 @@
    ],
    "result": "Median 4698 to 4253, 9.5 % better, just under the 10 % rule; better in 10 of 10 pairs. Near, the median goes from 1593 to 1433, 10.0 %, better in 9 of 10 pairs"
   },
-  "open decision": "On the shipped code the gain is 6 % near, 10 % (9.8) from the far location and 10 % (9.6) on the emulated iPhone: better in all three, but under the 10 % rule. It is live; whether it stays is for the user to decide, so validate.py 7 reports it"
+  "decision": "On the shipped code the gain is 6 % near, 9.8 % from the far location and 9.6 % on the emulated iPhone: better in all three, but under the 10 % rule. The user was told this and decided on 29 December 2026 to keep the change"
  }
 }

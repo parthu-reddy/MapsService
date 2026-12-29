@@ -19,7 +19,7 @@ Faster where a visitor waits, shown by numbers. Smaller tiles (phase 2) are the 
 ## Rules
 
 - **No change without a number.** Measure, name the cause, change one thing, measure again on the same machine.
-- A change stays only if the median of at least five runs gets 10 % better and nothing else gets worse. Otherwise it is taken back.
+- A change stays only if the median of at least five runs gets 10 % better and nothing else gets worse. Otherwise it is taken back, unless it is still faster and the user decides to keep it; `measured.json` then holds that decision (`user_decision`).
 - Go benchmarks for the paths that run per request: tile, suggestion, search answer, admission, strict JSON. They are for comparing by hand; CI machines are too uneven for a time limit, so CI guards only **memory allocations per call**.
 - Load runs on the Oracle server at a quiet time, with the existing scripts and stop rules.
 

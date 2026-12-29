@@ -13,13 +13,17 @@ check(not open_, f'questions without an answer: {open_}')
 
 ### Only changes that helped were kept
 ```python
+from statistics import median
 found = json.loads(text('docs/implementation-plan/QualityAndHardening/Phase7_MeasuredSpeed/measured.json'))
 wrong = []
 for change in found['changes']:
-    a, b = sorted(change['before']), sorted(change['after'])
-    if len(a) < 5 or len(b) < 5 or change['kept'] != (b[len(b)//2] <= a[len(a)//2] * .9): wrong.append(change['name'])
-check(not wrong, f'too few runs, or kept without a 10 % gain: {wrong}')
+    a, b = change['before'], change['after']
+    enough = median(b) <= median(a) * .9 or (bool(change.get('user_decision')) and median(b) < median(a))
+    if len(a) < 5 or len(b) < 5 or change['kept'] != enough: wrong.append(change['name'])
+check(not wrong, f'too few runs, or kept without a 10 % gain or a decision of the user: {wrong}')
 ```
+
+`user_decision` holds the user's decision to keep a change that is faster but gains less than 10 %. Only the user can give it. It never covers a change that is not faster.
 
 ### Request paths have benchmarks, and allocations a limit
 ```python

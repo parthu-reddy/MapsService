@@ -30,4 +30,4 @@ the network, 29 December 2026:
 A visitor waits hundreds of milliseconds, so none of these is worth making faster now.
 
 Live since 05:19 India time on 29 December 2026. Measured again on the shipped page, the change gives 6 to 10 %, not quite
-the 10 % that the plan asks for; see `open decision` in `measured.json`.
+the 10 % that the plan asks for. The user decided on 29 December 2026 to keep it (`user_decision` in `measured.json`).
