@@ -140,6 +140,9 @@ func javaTLS(t *testing.T) (*javaFixture, JavaClientConfig) {
 			"subject": subject, "session_id": sid, "issued_at": f.exp.Add(-15 * time.Minute).Format(time.RFC3339Nano), "expires_at": f.exp.Format(time.RFC3339Nano),
 			"checked_at": now.Format(time.RFC3339Nano), "valid_until": now.Add(time.Second).Format(time.RFC3339Nano),
 			"authentication": map[string]any{"mfa": false, "methods": []string{"otp"}, "authenticated_at": f.exp.Add(-16 * time.Minute).Format(time.RFC3339Nano)}}
+		if request["pass_for"] == "services" { // only then, as MapsCurrentSessionService does
+			result["services_pass"], result["services_pass_expires_at"] = goodPass, now.Add(time.Minute).Format(time.RFC3339Nano)
+		}
 		if f.mutate != nil {
 			f.mutate(result)
 		}

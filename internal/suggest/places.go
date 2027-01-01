@@ -9,6 +9,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -122,6 +123,23 @@ func (b *builder) firstName(p pending) string {
 
 // Box is a part of the map, its edges included.
 type Box struct{ West, South, East, North float64 }
+
+// ParseBox reads "west,south,east,north" in degrees.
+func ParseBox(raw string) (Box, bool) {
+	parts := strings.Split(raw, ",")
+	if len(parts) != 4 {
+		return Box{}, false
+	}
+	var v [4]float64
+	for i, part := range parts {
+		var e error
+		if v[i], e = strconv.ParseFloat(part, 64); e != nil {
+			return Box{}, false
+		}
+	}
+	box := Box{West: v[0], South: v[1], East: v[2], North: v[3]}
+	return box, box.Valid()
+}
 
 // Shown is one place on the map.
 type Shown struct {

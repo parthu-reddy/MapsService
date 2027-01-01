@@ -42,8 +42,8 @@ export function useCamera({map,start,theme,filters,selection,scope,sensitiveLoca
  useEffect(()=>{setView(old=>old.theme===theme?old:{...old,theme});},[theme]);
  // MapLibre can emit idle repeatedly with an identical camera. Invalidate a
  // created link only when its public view operands actually change.
- useEffect(()=>{if(shareable())rememberView(opens(),filters,selection,scope);},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
- useEffect(()=>{setShare('');},[view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
+ useEffect(()=>{if(shareable())rememberView(opens(),filters,selection,scope);},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,selection.provider,scope]);
+ useEffect(()=>{setShare('');},[view.theme,filters,selection.pin,selection.search,selection.tile,selection.provider,scope]);
  useEffect(()=>{const own=shifted.current===view;shifted.current=null;if(!own)setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch]);
  /** The centre after the sheet took or gave back room. The picture did not move, so a link made of it still holds. */
  function shiftView(next:View){shifted.current=next;setView(next);}

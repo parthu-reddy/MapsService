@@ -55,6 +55,20 @@ class Contracts(unittest.TestCase):
         self.assertEqual(adapter['public_origin'], stack.origin(CONFIG))
 
 
+class ServicesDoor(unittest.TestCase):
+    def test_the_edge_gets_the_door_on_the_server_that_it_signs_in_at(self):
+        env = dict(line.split('=', 1) for line in stack.environment(None, CONFIG, IMAGES).splitlines())
+        self.assertEqual(env['MAPS_SERVICES_DOOR_URL'], 'https://140.245.234.137:8447')
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertEqual([n for n, s in services.items() if 'MAPS_SERVICES_DOOR_URL' in s.get('environment', {})], ['edge'])
+        self.assertIn('identity_egress', services['edge']['networks'])
+
+    def test_a_port_that_cannot_be_the_door_is_refused(self):
+        for port in (8446, 443, 0, 70000, '8447', True, None):
+            with self.subTest(port), self.assertRaisesRegex(stack.CheckFailed, 'services_door_port_invalid'):
+                stack.services_door({**CONFIG, 'services': {'door_port': port}})
+
+
 class LabouffeIdentity(unittest.TestCase):
     """Phase 10: the edge signs in through labouffe's identity-maps listener, rendered from the `identity` block."""
     PUBLIC = Path('/Users/parthureddy/Documents/Food Delivery.nosync/Deployment/maps-identity/public')

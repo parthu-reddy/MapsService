@@ -22,8 +22,10 @@ export function askedBox([west,south,east,north]:Box):Box|null{
  return cells.map(v=>Number((v*STEP).toFixed(2))) as Box;
 }
 const inside=([west,south,east,north]:Box,[lon,lat]:[number,number])=>lon>=west&&lon<=east&&lat>=south&&lat<=north;
-const holds=(outer:Box,inner:Box)=>outer[0]<=inner[0]&&outer[1]<=inner[1]&&outer[2]>=inner[2]&&outer[3]>=inner[3];
-export const placesIn=(places:readonly PlaceInView[],box:Box)=>places.filter(place=>inside(box,place.point));
+export const holds=(outer:Box,inner:Box)=>outer[0]<=inner[0]&&outer[1]<=inner[1]&&outer[2]>=inner[2]&&outer[3]>=inner[3];
+export const placesIn=<P extends {point:[number,number]}>(places:readonly P[],box:Box)=>places.filter(place=>inside(box,place.point));
+/** Without the places that our own layer draws. */
+export const unlinked=(state:InView,linked?:ReadonlySet<string>):InView=>linked?.size?{...state,places:state.places.filter(place=>!linked.has(place.id))}:state;
 const same=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every(name=>b.includes(name));
 const NOTHING:InView={places:[],groups:[],problem:'',known:false,more:false};
 

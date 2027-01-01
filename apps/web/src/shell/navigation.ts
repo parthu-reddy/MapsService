@@ -3,7 +3,7 @@ import type {Detent} from '@labouffe/ui';
 /** Every place the page can be. On `home` only the map is there, and on `search` the open search bar; every other level is
  * one the sheet shows. What a level shows lives in the map's hooks and the panels; this is only its name, so
  * nothing private can reach the browser's history, which keeps the names across a reload. */
-export const LEVELS=['home','search','place','pin','pin-code','directions','layers','account','studio'] as const;
+export const LEVELS=['home','search','place','pin','pin-code','directions','layers','account','studio','services','provider','booking'] as const;
 export type Level=typeof LEVELS[number];
 /** Whether the sheet is there at all. */
 export const onSheet=(level:Level)=>level!=='home'&&level!=='search';
@@ -13,9 +13,9 @@ export type Move={type:'open';level:Level;/** The level takes the place of the o
  |{type:'restored';stack:readonly Level[]};
 
 /** How much of a phone's screen a level takes when it opens. */
-const OPENS_AT:Record<Level,Detent>={home:'peek',search:'half',place:'half',pin:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'half'};
+const OPENS_AT:Record<Level,Detent>={home:'peek',search:'half',place:'half',pin:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'half',services:'half',provider:'half',booking:'full'};
 /** The level that shows what a shared link or this tab's last view selected. */
-export const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown}):Level=>selection?.tile?'place':selection?.pin?'pin-code':selection?.search?'place':'home';
+export const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown;provider?:unknown}):Level=>selection?.provider?'provider':selection?.tile?'place':selection?.pin?'pin-code':selection?.search?'place':'home';
 
 const at=(stack:readonly Level[]):Navigation=>({stack,detent:OPENS_AT[stack.at(-1)!]});
 export const HOME=at(['home']);
@@ -33,6 +33,8 @@ export function navigate(state:Navigation,move:Move):Navigation{
    // A level that is already open further down is returned to, so Back never walks through the same one twice.
    const open=stack.indexOf(move.level);
    if(move.instead&&open<0&&stack.length>1)return at([...stack.slice(0,-1),move.level]);
+   // A provider that was there before the list opens from it again, so that Back leads to the list.
+   if(open<0&&move.level==='services'&&stack.includes('provider'))return at(['home','services']);
    if(open<0)return at([...stack,move.level]);
    if(open<stack.length-1)return at(stack.slice(0,open+1));
    return state.detent==='peek'?at(stack):state;

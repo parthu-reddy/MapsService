@@ -8,15 +8,15 @@ const ATTRIBUTES='Display attributes from the pinned public tile release.';
 /** The selected map feature and the public references a link carries. The functions the map's events call read refs only,
  * because the map keeps the ones it was built with. */
 export function useSelection(start:PublicSelection|undefined,isCountry:boolean){
- const [pin,setPin]=useState<PublicSelection['pin']>(start?.pin),[search,setSearch]=useState<PublicSelection['search']>(start?.search),[tile,setTile]=useState<PublicSelection['tile']>(start?.tile);
+ const [pin,setPin]=useState<PublicSelection['pin']>(start?.pin),[search,setSearch]=useState<PublicSelection['search']>(start?.search),[tile,setTile]=useState<PublicSelection['tile']>(start?.tile),[provider,setProvider]=useState(start?.provider);
  const wanted=useRef(tile);wanted.current=tile;
  const [selection,setSelection]=useState<Selection|null>(null),[message,setMessage]=useState(COPY.map.select);
  const [visible,setVisible]=useState<Selection[]>([]);
  const release=useRef(''),restored=useRef(false);
  function choose(found:Selection){setSelection(found);setTile({id:found.ref,release:found.release});setMessage(ATTRIBUTES);}
  return {
-  references:{pin,search,tile} as PublicSelection,setPin,setSearch,selection,message,visible,release,choose,
-  forgetReferences(){setPin(undefined);setSearch(undefined);setTile(undefined);},
+  references:{pin,search,tile,provider} as PublicSelection,setPin,setSearch,setProvider,selection,message,visible,release,choose,
+  forgetReferences(){setPin(undefined);setSearch(undefined);setTile(undefined);setProvider(undefined);},
   /** A search result was chosen: no map feature is selected any more, and none is left to restore. */
   unchoose(){wanted.current=undefined;setTile(undefined);setSelection(null);},
   /** A new map is being built: its first idle may restore the remembered feature once. */

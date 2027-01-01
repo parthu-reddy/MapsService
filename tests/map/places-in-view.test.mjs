@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-const REACT='data:text/javascript,export const useCallback=0,useEffect=0,useRef=0,useState=0,createElement=0,forwardRef=f=>f,createContext=()=>({}),useContext=0;export default {};';
+const REACT='data:text/javascript,export const useCallback=0,useEffect=0,useMemo=0,useRef=0,useState=0,createElement=0,forwardRef=f=>f,createContext=()=>({}),useContext=0;export default {};';
 registerHooks({resolve(s,c,next){
  if(s==='react'&&c.parentURL?.includes('/apps/web/src/'))return {url:REACT,shortCircuit:true};
  return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);

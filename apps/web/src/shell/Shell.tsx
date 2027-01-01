@@ -15,6 +15,9 @@ import {pinMarker} from '../map/pin-marker';
 import {useDropGestures,useMapGestures} from '../map/useMapGestures';
 import {useMapInstance} from '../map/useMapInstance';
 import {useMapStyle} from '../map/useMapStyle';
+import type {BusinessPlace} from '../map/business-places';
+import {businessAt,openGroup,useBusinessPlaces} from '../map/useBusinessPlaces';
+import {useLinkedPlace} from '../map/useLinkedPlace';
 import {placeAt,usePlacesInView} from '../map/usePlacesInView';
 import {useSelection} from '../map/useSelection';
 import {useSession} from '../Session';
@@ -23,6 +26,7 @@ import {foundGroup,foundTitle} from '../search/found';
 import {PlaceChips,PlacesCount} from '../search/PlaceChips';
 import {SearchBar} from '../search/LazySearchBar';
 import type {PlaceInView} from '../map/discovery';
+import {useServices} from '../services/useServices';
 import {useTrip} from '../navigate/useTrip';
 import {ControlCluster} from './ControlCluster';
 import {KeyboardHelp} from './LazyKeyboardHelp';
@@ -30,7 +34,8 @@ import type {Connection} from './Levels';
 import {featureName} from './feature-name';
 import {Levels} from './LazyLevels';
 import {levelFor,onSheet} from './navigation';
-import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,underSheet,WIDE} from './space';
+import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,WIDE} from './space';
+import {useKeepInSight} from './useKeepInSight';
 import {useMediaQuery} from './useMediaQuery';
 import {useNavigation} from './useNavigation';
 import {useTasks} from './useTasks';
@@ -57,7 +62,8 @@ function initial():ReturnType<typeof parseView>&{choice:StyleChoice;error:string
  * `unavailable` there is nothing to build a map from: the shell says so. */
 export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,suggest=false,routes,notices=[],assets:startupAssets,connection,unavailable}:{releaseURL:string;unavailable?:{checking:boolean;retry:()=>void};release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;suggest?:boolean;routes?:RouteCapabilities;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
  const publicOnly=!!release&&!releaseURL;
- const [start]=useState(initial);
+ // A link to a provider means nothing where there are no services.
+ const [start]=useState(()=>{const opened=initial();return publicOnly&&opened.selection?.provider?{...opened,selection:{...opened.selection,provider:undefined}}:opened;});
  const [scope,setScope]=useState<MapScope>(start.mapScope??(countryURL?'india':'regional'));
  const isCountry=scope==='india',fitCountry=useRef(!!countryURL&&!start.mapScope&&!location.search);
  const container=useRef<HTMLDivElement>(null),mapStage=useRef<HTMLElement>(null),map=useRef<MapGL|null>(null);
@@ -97,15 +103,9 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // A reload or the browser's Forward can name the level when there is no pin to show.
  useEffect(()=>{if(level==='pin'&&!pin)back();},[level,pin,back]);
  useEffect(()=>{if(!instance||!pin)return;const marker=pinMarker(instance,pin.point);return()=>{marker.remove();};},[instance,pin]);
- // The camera moves only for a pin the opening sheet would cover, once the map has been told what is free.
- useEffect(()=>{
-  if(!pin)return;
-  let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
-   const current=map.current,height=window.innerHeight,space=freeSpace(window.matchMedia(WIDE).matches,{sheet:height/2,list:false},height);
-   if(current&&underSheet(current.project(pin.point),space,height))current.easeTo({center:pin.point,duration:600});
-  });});
-  return()=>cancelAnimationFrame(frame);
- },[pin]);
+ useKeepInSight(instance,pin?.point,pin?.sequence);
+ const work=useServices({map:instance,start:start.selection,onSelection:selected.setProvider,navigation,signIn:tasks.signIn});
+ useKeepInSight(instance,work.provider?.point,work.provider?.point&&work.provider.id);
  const [help,setHelp]=useState(false),[single,setSingle]=useState(singleKeys),helpNeeded=useOnceNeeded(()=>help);
  /** The dialog gives its focus back as it closes, so what it opens comes after. */
  const leaveHelp=(then:()=>void)=>{setHelp(false);requestAnimationFrame(()=>requestAnimationFrame(then));};
@@ -113,21 +113,32 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // The field opens the search itself when it takes the focus.
  const search=()=>document.querySelector<HTMLInputElement>('.search-bar input')?.focus();
  useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))void place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single&&!driving);
- const shows=filters.show,listed=usePlacesInView({map:instance,styled:style.styled,release,available:suggest&&!unavailable,groups:shows,chosen:found?.id??null,theme});
+ const shows=filters.show,ours=useBusinessPlaces({map:instance,styled:style.styled,available:!unavailable&&!publicOnly,groups:shows,chosen:work.provider?.id??null,live:work.live,theme});
+ const listed=usePlacesInView({map:instance,styled:style.styled,release,available:suggest&&!unavailable,groups:shows,chosen:found?.id??null,linked:ours.linked,faded:work.on&&!!work.live,theme});
  const openMark=(mark:PlaceInView)=>tasks.showPlace({id:mark.id,name:mark.label,kind:{category:mark.category,group:mark.group}},'tapped');
+ const openOurs=({id,name,point}:BusinessPlace,instead=false)=>{tasks.look();selected.unchoose();work.show({id,name,point},instead);};
+ const linked=start.selection?.tile?.id??start.selection?.search?.id;
+ useLinkedPlace(publicOnly||unavailable||start.selection?.provider?undefined:linked,place=>{if(level==='place'&&(found?.id??references.tile?.id??references.search?.id)===linked)openOurs(place,true);});
  tapped.current=(at,point)=>{
-  const cards=['home','search','place','pin','layers'].includes(level),id=cards?placeAt(at,point):null,mark=listed.places.find(place=>place.id===id);
+  const cards=['home','search','place','pin','layers','services','provider'].includes(level);
+  if(cards&&openGroup(at,point))return;
+  const mine=cards?businessAt(at,point):null,provider=ours.places.find(place=>place.id===mine);
+  if(provider){openOurs(provider);return;}
+  const id=cards?placeAt(at,point):null,mark=listed.places.find(place=>place.id===id);
   if(mark)openMark(mark);
   else if(selected.press(at,point)){if(cards)tasks.showFeature();}
-  else if(level==='place')home();else if(level==='search')back();
+  else if(level==='place')home();else if(level==='search'||level==='provider')back();
  };
  /** What is not among the chosen groups leaves the map, and its card with it. */
  function showOnly(groups:string[]){
+  // A group shows alone, so the services make way.
+  if(work.on&&groups.length)home();
   style.setFilters({...filters,show:groups});
   if(level==='place'&&found&&groups.length&&!groups.includes(foundGroup(found)))home();
  }
+ function pressServices(){if(work.on){home();return;}if(shows.length)style.setFilters({...filters,show:[]});open('services');}
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
- const showMap=()=>{if(detent==='full')setDetent('half');};
+ const showMap=()=>{if(detent==='full')setDetent('half');},coverMap=()=>setDetent('full');
  const wide=useMediaQuery(WIDE),[sheetHeight,setSheetHeight]=useState(0),{keepClear}=camera;
  const covering=sheetUp?sheetHeight:0,listOpen=level==='search';
  // A card that is up but not measured yet is not an empty map: a map built anew, as at sign-in, would slide by its width.
@@ -142,15 +153,15 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const [badLink,setBadLink]=useState(start.error),stale=!!connection?.failed;
  const urgent=failed||holes||!!place.problem||!!hidden||offline||!!badLink||stale,hint=hinting&&opened&&ready&&level==='home'&&!urgent,toast=urgent||hint;
  const shown=level!=='place'?null:found?{text:foundTitle(found),own:found.saved}:selected.selection?{text:featureName(selected.selection),own:false}:null;
- const chips=suggest&&!unavailable&&!driving&&(wide?level!=='studio':['home','place','pin','pin-code'].includes(level)&&detent!=='full'),cardUp=!wide&&(sheetUp||listOpen);
+ const chips=suggest&&!unavailable&&!driving&&(wide?level!=='studio':['home','place','pin','pin-code','services'].includes(level)&&detent!=='full'),cardUp=!wide&&(sheetUp||listOpen);
  return <main className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} data-driving={driving||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':covering+'px'} as CSSProperties}>
   <nav className="skip-links" aria-label={LABEL.skipLinks}><a href="#map-viewport">{LABEL.skipToMap}</a><a href="#search-field" onClick={event=>{event.preventDefault();search();}}>{LABEL.skipToSearch}</a>{sheetUp&&<a href="#map-panel">{LABEL.skipToPanel}</a>}</nav>
   <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label={LABEL.publicMap}><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label={LABEL.mapView}>{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
   <SearchBar map={instance} release={release} countrySearch={countrySearch} available={searchAvailable||!!release} suggest={suggest} privateContent={!publicOnly} postalBoundaries={!release||!!release.pin?.services.postal} wide={wide}
    open={listOpen} covered={!wide&&sheetUp&&detent==='full'} onOpen={()=>open('search')} onClose={back} shown={shown} origin={tasks.origin} onPlace={(wanted,instead)=>tasks.showPlace(wanted,'chosen',instead)} onDrop={tasks.drop} onCloseCard={level==='place'||level==='pin'?home:undefined} onEndpoint={tasks.directions} onPIN={tasks.openPIN} onWhatsHere={at=>dropPinAt(at)}
-   onPrivateFocus={camera.beginPrivateFocus} onShowMap={showMap} places={publicOnly?undefined:tasks.places} onSaved={to=>tasks.openSaved(to,true)} onSignIn={tasks.signIn}
+   onPrivateFocus={camera.beginPrivateFocus} onShowMap={showMap} places={publicOnly?undefined:tasks.places} onSaved={to=>tasks.openSaved(to,true)} onSignIn={tasks.signIn} onOurs={ours.on?place=>openOurs(place,true):undefined}
    directions={{disabled:!!unavailable,open:()=>open('directions')}} account={publicOnly?undefined:{attention:!!accountMessage,open:()=>open('account')}}/>
-  {chips&&<PlaceChips shown={shows} onChange={showOnly}/>}
+  {chips&&<PlaceChips shown={shows} onChange={showOnly} services={ours.on?{on:work.on,press:pressServices}:undefined}/>}
   {!driving&&!cardUp&&<PlacesCount map={instance} groups={shows} places={listed} onChange={showOnly}/>}
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} wide={wide} place={place} openLayers={()=>open('layers')}/>
   {level==='home'&&<h1 className="visually-hidden">{LABEL.pageHeading}</h1>}
@@ -168,9 +179,9 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    {hint&&<div><span>{COPY.map.pressHold}</span><Button variant="secondary" onClick={()=>{endHint();mapStage.current?.focus();}}>{LABEL.gotIt}</Button></div>}
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle} dropAtCentre={()=>leaveHelp(dropAtCentre)}
-   view={{ready,browse:browseFeatures,items:selected.visible,inspect:f=>leaveHelp(()=>{selected.choose(f);tasks.showFeature();}),places:listed.visible,onPlace:mark=>leaveHelp(()=>openMark(mark))}}/></div>}
-  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,start,scope,changeScope,tasks,pin,
-   instance,country,ready,place,selected,style,camera,showMap,trip,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
+   view={{ready,browse:browseFeatures,items:selected.visible,inspect:f=>leaveHelp(()=>{selected.choose(f);tasks.showFeature();}),places:listed.visible,onPlace:mark=>leaveHelp(()=>openMark(mark)),ours:ours.visible,onOurs:place=>leaveHelp(()=>openOurs(place))}}/></div>}
+  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,start,scope,changeScope,tasks,services:publicOnly?undefined:work,onGone:ours.gone,pin,
+   instance,country,ready,place,selected,style,camera,showMap,coverMap,trip,routes,heading,navigation,wide,setSheetHeight,hasPostal,search,openHelp:()=>setHelp(true)}}/></div>
   {trip.trip&&trip.View&&<trip.View map={instance} running={{...trip,trip:trip.trip}}/>}
  </main>;
 }

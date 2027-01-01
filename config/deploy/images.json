@@ -120,7 +120,7 @@
     "gateway": {
       "external_dockerfile": "ApiGateway/Dockerfile",
       "context": ".",
-      "commits": {"file": "deploy/java-integration.json", "repositories": ["ApiGateway", "Deployment"]},
+      "commits": {"file": "deploy/java-integration.json", "repositories": ["ApiGateway", "Deployment", "MarketplaceService", "CommunicationService"]},
       "maven": {
         "java_version": "21",
         "distribution": "temurin",

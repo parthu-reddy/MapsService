@@ -8,7 +8,7 @@ const {HIGHLIGHT,selectionOf}=await import('../../apps/web/src/map/selection.ts'
 const {applyFilters}=await import('../../apps/web/src/map/filters.ts');
 const {DEFAULT_FILTERS}=await import('../../apps/web/src/map/model.ts');
 const {shareReason}=await import('../../apps/web/src/map/camera.ts');
-const {uncovered}=await import('../../apps/web/src/map/camera.ts'),{boundsOf,uncover}=await import('../../apps/web/src/map/uncover.ts');
+const {uncovered}=await import('../../apps/web/src/map/camera.ts'),{boundsOf,uncover,uncoverOne}=await import('../../apps/web/src/map/uncover.ts');
 
 test('a point feature carries its own position, a line or an area none',()=>{
   const properties={feature_ref:'osm:node:2',osm_type:'node',osm_id:'2'};
@@ -41,3 +41,9 @@ test('a paused share says why, and a used location is not said to be clearable',
   assert.match(why({privateFocus:true,sensitiveLocation:true}),/private selection/);
 });
 test('a visitor\'s own move is not taken for the card\'s',()=>{assert.equal(uncovered({type:'movestart',originalEvent:{}}),false);});
+test('of several pins the first comes into the free part of the map, unless one of them shows there',()=>{
+ const none=phone();uncoverOne(none,[[200,600],[200,700]]);assert.deepEqual(none.moves,[[200,600]]);
+ // Two that lie on both sides of the free part do not show, although a box around them would.
+ const around=phone();uncoverOne(around,[[-300,200],[700,200]]);assert.equal(around.moves.length,1);
+ for(const pins of [[],[[200,600],[200,200]]]){const map=phone();uncoverOne(map,pins);assert.equal(map.moves.length,0);}
+});

@@ -41,6 +41,8 @@ export function useTasks({release,start,scope,instance,location,selected,camera,
  // A link that also names a map feature shows that feature.
  useEffect(()=>{const wanted=start?.search;if(wanted&&!start?.tile)void load({id:wanted.id,ref:wanted},'restored');},[]);
  function directions(choice:EndpointChoice){
+  // A private point, as a saved place or where a visit is: no link or remembered view takes its position.
+  if(choice.endpoint.saved)camera.beginPrivateFocus();
   const fix=choice.destination?location.at():null;
   setEndpointChoice(fix?{...choice,from:{label:LABEL.yourLocation,id:'coordinate',point:fix}}:choice);open('directions');
  }
@@ -51,9 +53,8 @@ export function useTasks({release,start,scope,instance,location,selected,camera,
   if(found&&!kept(reason,found))drop();
   if(pin&&!kept(reason,pin))removePin();
  }},'saved_places');
- // A saved place is private: the public view is kept first, so no link or remembered view takes its position.
  const trips=useRef(0);
- function directionsToPlace(to:Place){camera.beginPrivateFocus();directions({endpoint:{label:to.label,id:'coordinate',point:[...to.point],saved:true},destination:true,sequence:++trips.current});}
+ function directionsToPlace(to:Place){directions({endpoint:{label:to.label,id:'coordinate',point:[...to.point],saved:true},destination:true,sequence:++trips.current});}
  function openSaved(to:Place,instead=false){
   camera.beginPrivateFocus();
   if(to.feature_ref)showPlace({id:to.feature_ref,name:to.label},'saved',instead);else dropPinAt(to.point,true);

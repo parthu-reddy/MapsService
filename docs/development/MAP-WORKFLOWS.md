@@ -18,6 +18,9 @@ road/POI visibility, highway classes and these optional groups:
 - `pin`, `postal_release`, and optional `corners=1`.
 - `feature`, `search_release`, `index` for an OSM search result.
 - `tile`, `tile_release` for a currently rendered OSM tile feature.
+- `provider` for the page of a service provider. It is the provider's id at the services
+  platform and needs no release: the page asks the platform each time, and says so when
+  the provider has left. A booking, a question or a search is never in a link.
 
 Release IDs are required with selections. Query length is limited to 2,048 UTF-8
 bytes. Duplicate/unknown/partial fields, malformed escapes, invalid coordinates,

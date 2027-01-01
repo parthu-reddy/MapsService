@@ -74,6 +74,10 @@
     "verify_key_sha256": "86398beb46445d1b3f3a81c592b6d173772b36cf99625e6671112af3462f8b71",
     "reason": "Phase 10 (decision 1): the edge signs people in through labouffe's identity-maps listener over mutual TLS. Public material from Food Delivery Deployment `maps_identity.py material` (public/maps.json SHA-256 ca475aa3a242e25203518a822f25cc3a465516db772ba2485d2e2d8b48c51405), 7 Dec 2026; the listener came from Deployment PRs #1 and #2. The server certificate names IP:140.245.234.137. The listener trusts only maps-internal-ca client certificates naming allowed_peer, which internal_ca.sh issues as edge-client. Tokens are checked by labouffe, not by Maps, so nothing here reads the verification key: its hash and the signing key id identify the labouffe key generation this configuration was made for."
   },
+  "services": {
+    "door_port": 8447,
+    "reason": "Services marketplace, phase 10: the edge asks Food Delivery's gateway for providers, bookings and chats through its door for Maps, on the same server as `identity`. The door's certificate is signed by the same CA (identity.ca_file) and it takes the same client certificate (Food Delivery Deployment `partner_door.py`)."
+  },
   "registry": "hyd.ocir.io/axboggo7hxqm/maps",
   "registry_reason": "Decision 2, revised 1 Dec 2026: the Maps OCI tenancy ramky1107 (region HYD, namespace axboggo7hxqm), never the labouffe tenancy axekmbadoczl; pushed by the github-actions-pusher user, pulled on the VM with a pull-only token",
   "cloudflare_ipv4": [

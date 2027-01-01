@@ -174,6 +174,15 @@ def adapter(state, config):
                      'client_ca_file': '/run/maps/gateway-ca.pem'}}, indent=2)
 
 
+def services_door(config):
+    """Food Delivery's door for Maps, on the server of its sign-in listener."""
+    port = config['services']['door_port']
+    if type(port) is not int or not 1024 <= port <= 65535 or port == identity(config)['port']:
+        raise CheckFailed('services_door_port_invalid')
+    host = identity(config)['host']
+    return f"https://{f'[{host}]' if ':' in host else host}:{port}"
+
+
 def basemap_dir(config):
     return f"{SERVER_BASEMAP}/{config['map_data']['archive_sha256']}"
 
@@ -189,6 +198,7 @@ def environment(state, config, images):
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
         MAPS_CLOUDFLARE_RANGES=' '.join(cloudflare_ranges.pinned(config)),
         MAPS_PRIVATE_AREAS_CONFIG=AREAS_CONFIG,
+        MAPS_SERVICES_DOOR_URL=services_door(config),
         **refs)
     return ''.join(f'{key}={value}\n' for key, value in values.items())
 

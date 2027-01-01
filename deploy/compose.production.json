@@ -185,6 +185,7 @@
         "security_journal:/run/maps-journal"
       ],
       "environment": {
+        "GOMEMLIMIT": "100MiB",
         "MAPS_LISTEN_ADDR": "0.0.0.0:8780",
         "MAPS_JAVA_IDENTITY_CONFIG": "/run/maps/java-adapter.json",
         "MAPS_PRIVATE_AREAS_CONFIG": "${MAPS_PRIVATE_AREAS_CONFIG:-}",
@@ -197,7 +198,8 @@
         "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}",
         "MAPS_RECOVERY_APPROVER": "${MAPS_RECOVERY_APPROVER:-}",
         "MAPS_RECOVERY_APPROVAL_FILE": "${MAPS_RECOVERY_APPROVAL_FILE:-}",
-        "MAPS_RELEASE_STATUS_URL": "http://release:8794/status"
+        "MAPS_RELEASE_STATUS_URL": "http://release:8794/status",
+        "MAPS_SERVICES_DOOR_URL": "${MAPS_SERVICES_DOOR_URL:-}"
       },
       "depends_on": {
         "secrets-init": {

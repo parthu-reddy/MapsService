@@ -44,6 +44,8 @@ jobs:
     outputs:
       gateway: ${{ steps.java.outputs.gateway }}
       deployment: ${{ steps.java.outputs.deployment }}
+      marketplace: ${{ steps.java.outputs.marketplace }}
+      communication: ${{ steps.java.outputs.communication }}
       builds: ${{ steps.plan.outputs.builds }}
       build_gateway: ${{ steps.plan.outputs.gateway }}
       mirror_tag: ${{ steps.plan.outputs.mirror_tag }}
@@ -65,7 +67,8 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, re
           pins = json.load(open('deploy/java-integration.json'))
-          for key, name in (('gateway', 'ApiGateway'), ('deployment', 'Deployment')):
+          for key, name in (('gateway', 'ApiGateway'), ('deployment', 'Deployment'),
+                            ('marketplace', 'MarketplaceService'), ('communication', 'CommunicationService')):
               assert re.fullmatch('[0-9a-f]{40}', pins[name]), name
               print(f'{key}={pins[name]}')
           PY
@@ -204,6 +207,25 @@ jobs:
           repository: parthu-reddy/Deployment
           ref: ${{ needs.gate.outputs.deployment }}
           path: Deployment
+          token: ${{ secrets.CHECKOUT_TOKEN }}
+          persist-credentials: false
+      # They also compare the door for Maps with what the two services behind it publish (PartnerRoutesTest).
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: parthu-reddy/MarketplaceService
+          ref: ${{ needs.gate.outputs.marketplace }}
+          path: MarketplaceService
+          sparse-checkout: openapi.json
+          sparse-checkout-cone-mode: false
+          token: ${{ secrets.CHECKOUT_TOKEN }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: parthu-reddy/CommunicationService
+          ref: ${{ needs.gate.outputs.communication }}
+          path: CommunicationService
+          sparse-checkout: openapi.json
+          sparse-checkout-cone-mode: false
           token: ${{ secrets.CHECKOUT_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880

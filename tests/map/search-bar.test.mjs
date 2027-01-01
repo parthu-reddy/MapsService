@@ -41,3 +41,19 @@ test('until the search code arrives the bar looks the same, takes no text it wou
  assert.deepEqual(parts(field(waiting)),parts(field(real)));
  assert.match(waiting,/<input[^>]* readOnly=""/);assert.doesNotMatch(real,/readOnly/);
 });
+const mine={id:'00000000-0000-4000-8000-000000000001',kind:'SERVICE',name:'Ravi Repairs',categories:[],point:[77.6,12.97],time_zone:'Asia/Kolkata',hours:[],open_place_id:'osm:node:1'};
+test('S-245 places that can be booked come first under "Book here", and a linked business has one line',async()=>{
+ const {searchOptions,meant}=await component('search/choices.ts'),row=(id,label)=>({kind:'place',id,label,secondary:'',category:'',group:'shops',point:[77.6,12.97],match:'exact'});
+ const options=searchOptions('ravi',[],[row('osm:node:1','Ravi Repairs'),row('osm:node:2','Ravi Stores')],[77.6,12.97],[mine]);
+ assert.deepEqual(options.map(o=>[o.group,o.label,o.choice.type]),[['Book here','Ravi Repairs','ours'],['Places','Ravi Stores','place']]);
+ assert.equal(meant('ravi repairs',options),options[0]);
+ assert.deepEqual(searchOptions('ravi',[],[row('osm:node:1','Ravi Repairs')]).map(o=>o.group),['Places']);
+});
+test('S-247 the words "Book here" stand with our places in the results and in the list for the keyboard, before the others',async()=>{
+ const {BookHere}=await component('search/BookHere.tsx'),{InThisView}=await component('shell/InThisView.tsx');
+ const found=draw(BookHere,{places:[mine],from:{point:[77.6,12.98],said:'from you'},onOpen:nothing});
+ assert.match(found,/<h3[^>]*>Book here<\/h3><ul[^>]*aria-label="Book here"/);assert.match(found,/Ravi Repairs/);assert.match(found,/1\.1 km<span class="visually-hidden"> from you/);
+ assert.equal(draw(BookHere,{places:[],from:null,onOpen:nothing}),'');
+ const list=draw(InThisView,{ready:true,browse:nothing,items:[],inspect:nothing,places:[{id:'osm:node:2',label:'Ravi Stores',secondary:'',category:'',group:'shops',point:[77.6,12.97]}],onPlace:nothing,ours:[mine],onOurs:nothing});
+ assert.match(list,/Ravi Repairs<small>Book here<\/small>[\s\S]*Ravi Stores<small>Shop<\/small>/);
+});

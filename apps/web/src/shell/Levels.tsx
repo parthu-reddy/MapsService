@@ -24,6 +24,8 @@ import {RoadPanel} from '../roads/LazyRoadPanel';
 import {readPrivateReference} from '../map/view-state';
 import {useOnceNeeded} from '../lazy-panel';
 import {NO_STUDIO_FOCUS,watchStudioFocus} from '../studio/focus';
+import {ServicesLevel} from '../services/LazyServices';
+import type {Services} from '../services/useServices';
 import {StudioLevel} from '../studio/StudioLevel';
 import {StudioRail} from '../studio/StudioRail';
 import {studioAccess,studioTools,type ToolID} from '../studio/tools';
@@ -45,20 +47,21 @@ import {COPY,LABEL} from './copy';
 
 /** What a deployment served by a pinned release says about its connection to it. */
 export type Connection={message:string;failed:boolean};
-const TITLES:Record<Level,string>={home:LABEL.openMap,search:LABEL.search,place:LABEL.aPlace,pin:LABEL.whatsHere,'pin-code':LABEL.pinCodes,directions:LABEL.directions,layers:LABEL.layers,account:LABEL.yourAccount,studio:LABEL.studio};
+const TITLES:Record<Level,string>={home:LABEL.openMap,search:LABEL.search,place:LABEL.aPlace,pin:LABEL.whatsHere,'pin-code':LABEL.pinCodes,directions:LABEL.directions,layers:LABEL.layers,account:LABEL.yourAccount,studio:LABEL.studio,services:LABEL.services,provider:LABEL.provider,booking:LABEL.booking};
 type Props={releaseURL:string;release?:ReleaseClient;countryURL?:string;countryRouting:boolean;countrySearch:boolean;terrainURL?:string;searchAvailable:boolean;suggest:boolean;notices:string[];
  start:{selection?:PublicSelection};scope:MapScope;changeScope:(next:MapScope)=>void;tasks:Tasks;
+ /** Missing where this Maps has no services. */services?:Services;onGone:(provider:string)=>void;
  pin:Pin|null;instance:MapGL|null;country:CountryMap|null;ready:boolean;
  place:ReturnType<typeof useLocation>;selected:ReturnType<typeof useSelection>;style:ReturnType<typeof useMapStyle>;camera:ReturnType<typeof useCamera>;
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
- showMap:()=>void;trip:ReturnType<typeof useTrip>;routes?:RouteCapabilities;
+ showMap:()=>void;coverMap:()=>void;trip:ReturnType<typeof useTrip>;routes?:RouteCapabilities;
  heading:RefObject<HTMLHeadingElement|null>;navigation:ReturnType<typeof useNavigation>;wide:boolean;setSheetHeight:(height:number)=>void;hasPostal:boolean;openHelp:()=>void;search:()=>void;unavailable:boolean};
 
 /** The sheet and every level in it. Its own chunk, which arrives after the map has been asked for: the map must not wait
  * for the panels. Every panel stays mounted and only the current level is shown, so moving between levels loses no
  * half-finished route or edit. With only the map or the search bar open there is no sheet to see. */
-export function Levels({releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,start,scope,changeScope,tasks,pin,
- instance,country,ready,place,selected,style,camera,showMap,trip,routes,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
+export function Levels({releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,start,scope,changeScope,tasks,services,onGone,pin,
+ instance,country,ready,place,selected,style,camera,showMap,coverMap,trip,routes,heading,navigation,wide,setSheetHeight,hasPostal,openHelp,search,unavailable}:Props){
  const {session}=useSession();
  const {level,depth,detent,open,back,home,setDetent}=navigation;
  const national=!!release&&!!releaseURL,publicOnly=!!release&&!releaseURL,isCountry=scope==='india';
@@ -78,12 +81,15 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
  const studioFocus=useRef(NO_STUDIO_FOCUS);
  useEffect(()=>{const {next,restore}=watchStudioFocus(studioFocus.current,{inStudio,focused:privateFocus});studioFocus.current=next;if(restore)camera.returnToPublicView();},[inStudio,privateFocus]);
  // A card is named by its place and closes to the map; Back is there only where something else lies under it.
- const card=level==='place'||level==='pin',title=level!=='place'?TITLES[level]:found?foundTitle(found):selection?featureName(selection):TITLES.place;
+ const card=level==='place'||level==='pin'||level==='provider',asked=services?.visit?.enquiry?services.visit.name||services.provider?.name||LABEL.yourQuestion:'',title=level==='provider'?services?.provider?.name||TITLES.provider:level==='booking'&&asked?asked:level!=='place'?TITLES[level]:found?foundTitle(found):selection?featureName(selection):TITLES.place;
+ const inServices=level==='services'||level==='provider'||level==='booking',servicesKept=useOnceNeeded(()=>inServices);
  return <>
   {inStudio&&tools.length>0&&<StudioRail tools={tools} chosen={tool} choose={setTool} close={back} wide={wide}/>}
   <Sheet className={onSheet(level)?undefined:'sheet-away'} label={LABEL.mapPanel} detent={detent} onDetentChange={next=>{if(next!==detent)navigator.vibrate?.(10);setDetent(next);}} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
    header={<div className="sheet-header">{depth>(card?2:1)&&<IconButton surface="none" label={LABEL.back} onClick={back}><ArrowLeft size={20}/></IconButton>}<h1 id="map-panel" ref={heading} tabIndex={-1}>{title}</h1>{card&&<IconButton surface="none" className="card-close" label={LABEL.close} onClick={home}><X size={20}/></IconButton>}</div>}>
-   <div className="workspace">
+   {/* Beside the other panels and not among them: their rules for plain buttons and fields would reach into the shared screens. */}
+   {services&&servicesKept&&<div className="services" hidden={!inServices}><ServicesLevel work={services} covered={!wide&&detent==='full'} onDirections={directions} origin={tasks.origin} {...{level,map:instance,release,places,showMap,coverMap,onGone}}/></div>}
+   <div className="workspace" hidden={inServices}>
    <Panel {...panel('place')}>{!found&&<PlaceCard map={instance} styled={style.styled} shown={level==='place'} onDirections={directions} {...{selection,from,release,releaseURL,isCountry,sharing}}/>}
     <FoundPlaceCard map={instance} found={found} shown={level==='place'} postalAvailable={hasPostal} onDirections={choice=>directions({...choice,endpoint:{...choice.endpoint,saved:found?.saved}})} onPIN={openPIN} onCancel={tasks.cancel} save={save} onSearch={search} {...{from,release,countrySearch,sharing}}/></Panel>
    <Panel {...panel('pin')}>{pin&&<WhatsHere key={pin.sequence} save={save} pin={pin} from={from} release={release} countrySearch={countrySearch} addressAvailable={searchAvailable||!!release} postalAvailable={hasPostal} privateAreas={!publicOnly} onPIN={openPIN} onPlace={({id,release,index})=>tasks.showPlace({id,ref:{release,index}},'pointed')}

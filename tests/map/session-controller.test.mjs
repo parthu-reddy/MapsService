@@ -110,6 +110,15 @@ test('an explicit sign-out in another tab still closes this tab',async t=>{
 });
 
 
+test('a page that missed the sign-out of another tab ends with its next check',async()=>{
+ const reasons=[],c=live(reasons);store.set(FLAG,'1');server({'logout-status':json(401,{})});await c.refresh();
+ assert.deepEqual(reasons,['signed_out']);assert.equal(c.getSnapshot().session.authenticated,false);assert.equal(c.getSnapshot().session.csrf,undefined);
+});
+test('an answer from before the sign-out does not sign the person in again',async()=>{
+ const c=live([]);let answer;server({session:()=>new Promise(done=>{answer=done;})});const old=c.refresh();await settle();
+ store.set(FLAG,'1');server({'logout-status':json(401,{})});await c.refresh();assert.equal(c.getSnapshot().session.authenticated,false);
+ answer(json(200,signedIn()));await old;assert.equal(c.getSnapshot().session.authenticated,false);
+});
 test('Maps login sends only coarse device labels and preserves explicit replacement',async()=>{
  const ua='Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36 private-device-canary';
  Object.defineProperty(navigator,'userAgent',{value:ua,configurable:true});

@@ -36,9 +36,11 @@ const (
 	ReleaseAdmin
 	PlaceReadOperation
 	PlaceMutation
+	ServicesRelay
+	BusinessPlaces
 )
 
-var operationNames = [...]string{"unmatched", "health", "ready", "capabilities", "postal_point", "calculate_route", "metrics", "postal_lookup", "postal_geometry", "postal_neighbors", "spatial_relations", "routing_control", "area_mutation", "area_read", "heavy_admission", "release_admin", "place_read", "place_mutation"}
+var operationNames = [...]string{"unmatched", "health", "ready", "capabilities", "postal_point", "calculate_route", "metrics", "postal_lookup", "postal_geometry", "postal_neighbors", "spatial_relations", "routing_control", "area_mutation", "area_read", "heavy_admission", "release_admin", "place_read", "place_mutation", "services_relay", "business_places"}
 
 type requestTelemetryKey struct{}
 type requestTelemetry struct {
@@ -65,7 +67,7 @@ func recordFailure(r *http.Request, code string) {
 		// Unknown future codes cannot turn arbitrary input into log/metric labels.
 		switch code {
 		case "NOT_FOUND", "METHOD_NOT_ALLOWED", "MALFORMED_REQUEST", "UNSUPPORTED_MEDIA_TYPE",
-			"PAYLOAD_TOO_LARGE", "UNSAFE_NUMBER", "NOT_READY", "DATA_RELEASE_UNAVAILABLE", "GRAPH_UNAVAILABLE", "INTERNAL_ERROR", "UNKNOWN_POSTAL_CODE", "GEOMETRY_UNAVAILABLE", "INCOMPLETE_DATASET", "RELEASE_MISMATCH", "POSTAL_UNAVAILABLE", "COVERAGE_UNAVAILABLE", "ADJACENCY_UNAVAILABLE", "UNSUPPORTED_COUNTRY", "TOO_COMPLEX", "RATE_LIMITED", "ROUTING_BUSY":
+			"PAYLOAD_TOO_LARGE", "UNSAFE_NUMBER", "NOT_READY", "DATA_RELEASE_UNAVAILABLE", "GRAPH_UNAVAILABLE", "INTERNAL_ERROR", "UNKNOWN_POSTAL_CODE", "GEOMETRY_UNAVAILABLE", "INCOMPLETE_DATASET", "RELEASE_MISMATCH", "POSTAL_UNAVAILABLE", "COVERAGE_UNAVAILABLE", "ADJACENCY_UNAVAILABLE", "UNSUPPORTED_COUNTRY", "TOO_COMPLEX", "RATE_LIMITED", "ROUTING_BUSY", "SERVICES_UNAVAILABLE", "PLACES_UNAVAILABLE":
 			state.code = code
 		default:
 			state.code = "OTHER_ERROR"

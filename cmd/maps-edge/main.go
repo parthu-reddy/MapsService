@@ -5,8 +5,11 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"log/slog"
+	"mapsservice.local/maps/internal/areas"
+	"mapsservice.local/maps/internal/businessplaces"
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
+	"mapsservice.local/maps/internal/marketplace"
 	"mapsservice.local/maps/internal/outbox"
 	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/privateareas"
@@ -80,6 +83,12 @@ func main() {
 			slog.Error("invalid Maps heavy admission", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_heavy_admission")
 			os.Exit(1)
 		}
+		handler, places, closeDoor, err := withServices(os.Getenv("MAPS_SERVICES_DOOR_URL"), auth, config, repo, handler)
+		if err != nil {
+			slog.Error("invalid Maps services door", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_services_door")
+			os.Exit(1)
+		}
+		defer closeDoor()
 		if raw := os.Getenv("MAPS_RELEASE_STATUS_URL"); raw != "" {
 			if handler, err = edge.WithNationalCapabilities(handler, raw); err != nil {
 				slog.Error("invalid Maps national release status URL", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_release_status_url")
@@ -111,6 +120,7 @@ func main() {
 					}
 				}()
 			}
+			go places.Run(ctx)
 			// recovery.run starts its scope goroutines and returns; RunReconciler
 			// blocks for the process lifetime, so it must come last.
 			recovery.run(ctx)
@@ -129,4 +139,21 @@ func main() {
 		auth = identity.Configured(c)
 	}
 	server.Run("edge", edge.HandlerWithIdentity(auth), "127.0.0.1:8780")
+}
+
+// withServices opens the way to the services door with the certificate that the edge already shows to IdentityService; the
+// same authority signs both. Our own places are kept beside the areas, so they need that database. No address: no services.
+func withServices(address string, auth *identity.JavaAdapter, config identity.JavaAdapterConfig, repo *areas.Repository, next http.Handler) (http.Handler, *businessplaces.Keeper, func(), error) {
+	if address == "" {
+		return edge.HandlerWithServices(auth, nil, nil, next), nil, func() {}, nil
+	}
+	door, err := marketplace.NewDoor(address, marketplace.Files{CA: config.Identity.CAFile, Certificate: config.Identity.CertificateFile, Key: config.Identity.KeyFile})
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	var places *businessplaces.Keeper
+	if repo != nil {
+		places = businessplaces.New(door, businessplaces.Postgres{DB: repo.Authority.DB})
+	}
+	return edge.HandlerWithServices(auth, door, places, next), places, door.Close, nil
 }

@@ -491,6 +491,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marketplace/map-places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Places on the map that can be booked
+         * @description Exactly one of bbox, q and open. The copy of Food Delivery's published places that Maps keeps; it holds no price, photo, phone number or free time. The other /api/v1/marketplace/ and /api/v1/chat/ paths are passed on to Food Delivery and described by its own contracts.
+         */
+        get: operations["listBusinessPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -872,6 +892,31 @@ export interface components {
         PlaceSessionRefusal: {
             /** @enum {string} */
             code: "SIGN_IN_REQUIRED" | "ADMISSION_EXCEEDED" | "AUTHORITY_UNAVAILABLE";
+        };
+        BusinessPlace: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            categories: string[];
+            /** @description longitude, latitude */
+            point: number[];
+            time_zone: string;
+            hours: {
+                day: number;
+                opens: string;
+                closes: string;
+            }[];
+            open_place_id?: string;
+        };
+        BusinessPlaces: {
+            places: components["schemas"]["BusinessPlace"][];
+            total: number;
+            /**
+             * @description list_kept: Food Delivery's whole list was suddenly short, so the older copy stays
+             * @enum {unknown}
+             */
+            state: "current" | "list_kept";
         };
     };
     responses: never;
@@ -3333,6 +3378,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+        };
+    };
+    listBusinessPlaces: {
+        parameters: {
+            query?: {
+                /** @description west,south,east,north of a view of a town or less */
+                bbox?: string;
+                /** @description A name; every word begins a word of the place */
+                q?: string;
+                /** @description The id of a place in the open map data that a provider said is theirs */
+                open?: string;
+                /** @description With q and lat: the nearest first */
+                lon?: number;
+                /** @description With q and lon */
+                lat?: number;
+                /** @description At most 200 of a view and 10 for a name; 3 for a name when it is left out */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The places, and how many there are */
+            200: {
+                headers: {
+                    "Cache-Control"?: "public, max-age=30";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessPlaces"];
+                };
+            };
+            /** @description Malformed question */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The caller is not the gateway */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description This Maps has no services door */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Unsupported method */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description ZOOM_IN: the view is too wide */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description PLACES_UNAVAILABLE: no news from Food Delivery for a day */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
                 };
             };
         };

@@ -145,12 +145,15 @@ type validationResult struct {
 		Methods         []string `json:"methods"`
 		AuthenticatedAt string   `json:"authenticated_at"`
 	} `json:"authentication"`
+	ServicesPass          *string `json:"services_pass,omitempty"`
+	ServicesPassExpiresAt *string `json:"services_pass_expires_at,omitempty"`
 }
 
 type javaDecision struct {
 	subject, sessionID        string
 	credentialExpiry, expires time.Time
 	mfa                       bool
+	pass                      servicesPass
 }
 
 func (c *JavaClient) call(ctx context.Context, operation string, fields map[string]any, output any) (wireNonce string, requestStarted time.Time, callErr error) {
@@ -257,9 +260,22 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 	return nonce, started, nil
 }
 
+// utcTimes reads each text as a time written in UTC.
+func utcTimes(texts ...string) ([]time.Time, bool) {
+	times := make([]time.Time, 0, len(texts))
+	for _, text := range texts {
+		value, err := time.Parse(time.RFC3339Nano, text)
+		if _, offset := value.Zone(); err != nil || offset != 0 {
+			return nil, false
+		}
+		times = append(times, value)
+	}
+	return times, true
+}
+
 func (c *JavaClient) validate(ctx context.Context, credential string) (javaDecision, error) {
 	var result validationResult
-	nonce, started, err := c.call(ctx, "validate", map[string]any{"credential": credential}, &result)
+	nonce, started, err := c.call(ctx, "validate", validationFields(ctx, credential), &result)
 	bad := access.ErrUnavailable
 	if err != nil {
 		return javaDecision{}, err
@@ -274,14 +290,9 @@ func (c *JavaClient) validate(ctx context.Context, credential string) (javaDecis
 		!mfa && (len(factors) != 1 || factors[0] != "otp") {
 		return javaDecision{}, bad
 	}
-	times := make([]time.Time, 0, 5)
-	for _, text := range []string{result.IssuedAt, result.ExpiresAt, result.CheckedAt, result.ValidUntil, result.Authentication.AuthenticatedAt} {
-		value, e := time.Parse(time.RFC3339Nano, text)
-		_, offset := value.Zone()
-		if e != nil || offset != 0 {
-			return javaDecision{}, bad
-		}
-		times = append(times, value)
+	times, ok := utcTimes(result.IssuedAt, result.ExpiresAt, result.CheckedAt, result.ValidUntil, result.Authentication.AuthenticatedAt)
+	if !ok {
+		return javaDecision{}, bad
 	}
 	iat, exp, checked, valid, challenge := times[0], times[1], times[2], times[3], times[4]
 	now := c.now()
@@ -301,7 +312,11 @@ func (c *JavaClient) validate(ctx context.Context, credential string) (javaDecis
 	if !expires.After(now) {
 		return javaDecision{}, bad
 	}
-	return javaDecision{result.Subject, result.SessionID, exp, expires, mfa}, nil
+	pass, ok := result.pass(servicesAsked(ctx), now)
+	if !ok {
+		return javaDecision{}, bad
+	}
+	return javaDecision{result.Subject, result.SessionID, exp, expires, mfa, pass}, nil
 }
 
 func (c *JavaClient) issue(ctx context.Context, fields map[string]any) (string, error) {

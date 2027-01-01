@@ -71,6 +71,9 @@ func handlerWithDrain(kind string, domain http.Handler, ready Readiness, telemet
 	routing := httpapi.NewControls(policy)
 	tiles := httpapi.NewControls(policy)
 	search := httpapi.NewControls(policy)
+	services := httpapi.NewControls(policy)
+	browsing := httpapi.NewControls(policy)
+	pins := httpapi.NewControls(policy)
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		admission := controls
 		switch {
@@ -84,6 +87,13 @@ func handlerWithDrain(kind string, domain http.Handler, ready Readiness, telemet
 			admission = tiles
 		case r.URL.Path == "/api/v1/search" || r.URL.Path == "/api/v1/reverse" || strings.HasPrefix(r.URL.Path, "/api/v1/search/") || strings.HasPrefix(r.URL.Path, "/api/v1/postal-codes/") || strings.HasPrefix(r.URL.Path, "/api/v1/countries/"):
 			admission = search
+		case r.URL.Path == "/api/v1/marketplace/map-places":
+			// Each move of a map asks for these. They come from memory and never reach the door.
+			admission = pins
+		case openToAnybody(r.URL.Path):
+			admission = browsing
+		case strings.HasPrefix(r.URL.Path, "/api/v1/marketplace/") || strings.HasPrefix(r.URL.Path, "/api/v1/chat/"):
+			admission = services
 		}
 		if admission.AdmitNetwork(w, r) {
 			domain.ServeHTTP(w, r)
@@ -102,6 +112,14 @@ func handlerWithDrain(kind string, domain http.Handler, ready Readiness, telemet
 	mux.HandleFunc("/metrics", telemetry.MetricsHandler)
 	mux.HandleFunc("/", httpapi.NotFound)
 	return telemetry.Wrap(mux)
+}
+
+// openToAnybody names the services paths that need no sign-in and go to the door. A visitor who looks around a lot must not use up what
+// signed-in people need for their bookings and chats.
+func openToAnybody(path string) bool {
+	rest, services := strings.CutPrefix(path, "/api/v1/marketplace/")
+	provider, one := strings.CutPrefix(rest, "providers/")
+	return services && (rest == "categories" || one && !strings.Contains(provider, "/"))
 }
 func Run(kind string, domain http.Handler, defaultAddr string) {
 	run(kind, domain, defaultAddr, nil, nil, nil)
@@ -229,6 +247,11 @@ func listenWhenReady(ctx context.Context, kind string, ready Readiness, poll tim
 	return listen()
 }
 
+// lastRequests is above the longest wait for an answer, 17 s for a file of a chat that has arrived here, and with the pause
+// before it below the 25 s that the container gets to stop. A file that still arrives on a slow line can be cut off; the chat
+// then offers to send it again.
+const lastRequests = 20 * time.Second
+
 func serveWithDrain(ctx context.Context, kind string, srv *http.Server, draining *atomic.Bool, wait time.Duration, serve func() error) error {
 	done := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() {
@@ -238,7 +261,7 @@ func serveWithDrain(ctx context.Context, kind string, srv *http.Server, draining
 		draining.Store(true)
 		slog.Info("service draining", "service", kind, "operation", "service_shutdown", "stage", "propagation", "run_id", runID, "duration_seconds", time.Since(started).Seconds())
 		time.Sleep(wait)
-		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		shutdown, cancel := context.WithTimeout(context.Background(), lastRequests)
 		defer cancel()
 		if err := srv.Shutdown(shutdown); err != nil {
 			cause := "shutdown_error"

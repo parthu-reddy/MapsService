@@ -2,6 +2,22 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## The services pages reach Food Delivery's door — 1 January 2027
+
+The page finds, books and writes to providers of Food Delivery's services marketplace. The gateway admits the 28 exact paths below
+`/api/v1/marketplace/` and `/api/v1/chat/` that the edge relays; provider, company and internal paths stay closed.
+
+- Code: `MapsRoutes` and `MapsGatewayFilter`, commit `fef9650` on `main`. `deploy/java-integration.json` pins it. Not live yet.
+- A file of a chat gets 18 seconds; every other path keeps the ordinary time. Calls without a sign-in carry no cookie.
+- New for the build: ApiGateway's tests read `api-gateway.yml` and `docker-compose.yml` of Deployment, and `openapi.json` of
+  MarketplaceService and CommunicationService. All four commits are pinned together and `publish-images.yml` checks them out. With the
+  older Deployment pin and without the two services 34 of 364 tests fail; with them all pass (tried on 1 January 2027).
+- Order: Food Delivery's door must be open first. Then gateway, edge and page go out in one deploy. With the old gateway
+  (404 `MAPS_ROUTE_UNAVAILABLE`) the page shows no "Services" chip, and a link to a provider says that it did not work.
+- Until `maps/gateway` is published from this commit, `scripts/e2e/review_local_images.py` refuses a stand-in for it, because the
+  commit changes more than `src/`.
+- Tested: `MapsServicesRoutesTest`, `MapsGatewayConfigurationTest`, `MapsStandaloneProfileTest`.
+
 ## The places in view take the path of the national `pois` — 27 December 2026
 
 The page now asks for the places in the part of the map on screen: `GET /api/v1/release/v1/sets/{set}/search/places?bbox=…&groups=…`.

@@ -47,3 +47,8 @@ test('public basemap coverage roundtrips independently and rejects forged or dup
  for(const value of ['?map_scope=world','?map_scope=india&map_scope=regional','?map_scope=admin','?map_scope='])assert.throws(()=>parseView(value));
  assert.equal(parseView('').mapScope,undefined);
 });
+test('S-170 a link carries which provider is open and nothing about a booking; an id that is none is refused',()=>{
+ const id='00000000-0000-4000-8000-000000001101',link=viewLink('https://maps.example/',DEFAULT_VIEW,DEFAULT_FILTERS,{provider:id});
+ assert.equal(new URL(link).searchParams.get('provider'),id);assert.equal(parseView(new URL(link).search).selection.provider,id);
+ for(const q of ['?provider=','?provider=1','?provider='+id.toUpperCase().replace('4000','400G'),'?provider='+id+'&provider='+id,'?booking='+id])assert.throws(()=>parseView(q),q);
+});

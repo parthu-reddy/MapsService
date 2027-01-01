@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Ellipsis,X} from 'lucide-react';
+import {CalendarCheck,Ellipsis,X} from 'lucide-react';
 import {Button,Chip,ChipRow,Surface} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import {askedBox,WIDEST,type Box} from '../map/places-in-view';
@@ -8,10 +8,11 @@ import {COPY,LABEL} from '../shell/copy';
 import {countWords,FIRST_CHIPS,foundWords,GROUPS} from './groups';
 
 /** The groups to show alone. Several can be pressed; pressing one again lets it go. */
-export function PlaceChips({shown,onChange}:{shown:readonly string[];onChange:(groups:string[])=>void}){
+export function PlaceChips({shown,onChange,services}:{shown:readonly string[];onChange:(groups:string[])=>void;/** What can be booked, first of all. Missing where this Maps has none. */services?:{on:boolean;press:()=>void}}){
  // A link can ask for a group that is not among the first ones.
  const [more,setMore]=useState(()=>GROUPS.slice(FIRST_CHIPS).some(group=>shown.includes(group.value)));
  return <div className="place-chips"><ChipRow label={LABEL.showOnly}>
+  {services&&<Chip pressed={services.on} icon={<CalendarCheck size={17}/>} onClick={services.press}>{LABEL.services}{services.on&&<X size={15} aria-hidden="true"/>}</Chip>}
   {GROUPS.slice(0,more?undefined:FIRST_CHIPS).map(({value,label,icon:Icon})=>{const pressed=shown.includes(value);
    return <Chip key={value} pressed={pressed} icon={<Icon size={17}/>} onClick={()=>onChange(pressed?shown.filter(name=>name!==value):[...shown,value])}>{label}{pressed&&<X size={15} aria-hidden="true"/>}</Chip>;})}
   <Chip icon={more?undefined:<Ellipsis size={17}/>} aria-expanded={more} onClick={()=>setMore(!more)}>{more?LABEL.fewer:LABEL.more}</Chip>

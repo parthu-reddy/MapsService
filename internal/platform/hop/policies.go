@@ -18,6 +18,10 @@ var (
 	// counts toward the breaker instead of ending as the caller's cancellation.
 	RoutingEngine = Policy{Name: "routing_engine", Attempts: 2, RetryMin: 25 * time.Millisecond, RetryMax: 75 * time.Millisecond,
 		FailureThreshold: 5, OpenMin: time.Second, OpenMax: 2 * time.Second, Reserve: 250 * time.Millisecond}
+	// ServicesDoor is edge -> the services door of the Food Delivery platform. The retry covers only a request that
+	// never left; a booking that may have arrived is never sent twice.
+	ServicesDoor = Policy{Name: "services_door", Attempts: 2, RetryMin: 25 * time.Millisecond, RetryMax: 75 * time.Millisecond,
+		FailureThreshold: 5, OpenMin: time.Second, OpenMax: 2 * time.Second, Reserve: 250 * time.Millisecond}
 	// JavaIdentity is edge -> Java IdentityService (session/validate/refresh). No
 	// retry: every call is bounded by the 2 s client deadline and the browser or
 	// gateway decides whether to try again.

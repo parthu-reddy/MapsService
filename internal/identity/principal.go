@@ -19,6 +19,8 @@ type Principal struct {
 	// renewal is shared by every copy of a Java decision, so a renewed decision is
 	// reused rather than taken again. It is nil for a principal that cannot renew.
 	renewal *renewal
+	// pass is there only for a request that ForServices marked.
+	pass servicesPass
 }
 
 // renewalSpacing is the least time between two Java checks for one decision.

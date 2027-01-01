@@ -18,13 +18,22 @@ export function boundsOf(coordinates:unknown[]):Bounds|null{
 type Projected={getPadding():{top?:number;left?:number;right?:number;bottom?:number};getContainer():{clientWidth:number;clientHeight:number};
  project(at:[number,number]):{x:number;y:number};easeTo(options:{center:[number,number];duration:number},data:object):unknown};
 const MARGIN=16;
-/** Brings the box to the middle of the free map, only if none of it shows there now. The free part is what the camera's
- * padding says, which the sheet keeps current. MapLibre jumps instead of easing under reduced motion. */
-export function uncover(map:Projected,[[west,south],[east,north]]:Bounds){
+/** Whether some of the box shows in the part of the map that is free, which the camera's padding says and the sheet keeps current. */
+function shows(map:Projected,[[west,south],[east,north]]:Bounds){
  const corners=([[west,south],[east,south],[east,north],[west,north]] as [number,number][]).map(at=>map.project(at));
  const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y),{top=0,left=0,right=0,bottom=0}=map.getPadding(),{clientWidth,clientHeight}=map.getContainer();
- if(Math.max(...xs)>=left+MARGIN&&Math.min(...xs)<=clientWidth-right-MARGIN&&Math.max(...ys)>=top+MARGIN&&Math.min(...ys)<=clientHeight-bottom-MARGIN)return;
+ return Math.max(...xs)>=left+MARGIN&&Math.min(...xs)<=clientWidth-right-MARGIN&&Math.max(...ys)>=top+MARGIN&&Math.min(...ys)<=clientHeight-bottom-MARGIN;
+}
+/** Brings the box to the middle of the free map, only if none of it shows there now. MapLibre jumps instead of easing under reduced motion. */
+export function uncover(map:Projected,box:Bounds){
+ if(shows(map,box))return;
+ const [[west,south],[east,north]]=box;
  map.easeTo({center:[(west+east)/2,(south+north)/2],duration:500},BY_CARD);
+}
+/** Brings the first of the pins to the middle of the free map, unless one of them shows there now. */
+export function uncoverOne(map:Projected,pins:readonly [number,number][]){
+ const boxes=pins.map(([x,y]):Bounds=>[[x,y],[x,y]]);
+ if(boxes.length&&!boxes.some(box=>shows(map,box)))uncover(map,boxes[0]);
 }
 /** Once for each selection that is shown: a later pan or drag of the sheet is the visitor's own. */
 export function useUncover(map:MapGL|null,selection:Selection|null,shown:boolean){

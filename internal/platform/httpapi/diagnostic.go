@@ -89,6 +89,8 @@ const (
 	RoadSelection
 	SavedRouteRead
 	SavedRouteWrite
+	// ServicesDoor is the edge's hop to the services door of the Food Delivery platform.
+	ServicesDoor
 )
 
 // What each stage is called in the log. A new stage is one constant and one line here.
@@ -160,6 +162,7 @@ var diagnosticStages = [...]struct{ operation, name string }{
 	RoadSelection:                 {"road_selection", "request"},
 	SavedRouteRead:                {"saved_route", "read"},
 	SavedRouteWrite:               {"saved_route", "write"},
+	ServicesDoor:                  {"services_relay", "services_door"},
 }
 
 var nativeDiagnostics = slog.New(slog.NewJSONHandler(os.Stderr, nil))

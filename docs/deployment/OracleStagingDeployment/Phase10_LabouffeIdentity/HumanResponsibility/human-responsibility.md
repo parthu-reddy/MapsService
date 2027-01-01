@@ -32,7 +32,7 @@ Steps (yours, on labouffe and in its OCI account):
 2. Deploy it with the usual `publish.sh` / `deploy.sh` flow.
 3. Add OCI ingress TCP 8446 on the labouffe VM with source **only** the Maps server's public address `/32`.
    Automated (7 December 2026): run Deployment `OracleDeployment/examples/oci_allow_maps_identity_ingress.py` in OCI
-   Cloud Shell (`--dry-run` first; defaults: labouffe VM `<labouffe-server-address>`, Maps server `<maps-server-address>/32`). See
+   Cloud Shell with `--listener sign-in` (it prints the plan; add `--run` to change OCI; defaults: labouffe VM `<labouffe-server-address>`, Maps server `<maps-server-address>/32`). See
    Deployment `OracleDeployment/oci-vault-and-cloudflare-ingress-setup.md` §4a.
 4. Give the agent: the hostname or address and port the edge should dial, the CA certificate (public) that signed the
    labouffe server certificate, the authority and audience strings, and the verification public key.

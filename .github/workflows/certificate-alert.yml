@@ -1,5 +1,6 @@
 # The expiry alert of the public certificates (P15-T020, scripts/deploy/certificate_alert.py). A failed run is the alert:
 # GitHub emails the account that last changed the schedule below, if that account's Actions notifications are on.
+# The same daily run asks whether the places that can be booked are still up to date (scripts/deploy/business_places_alert.py).
 # It reads one public address and holds no secret. Switched on by the user on 25 December 2026 (R8).
 # GitHub runs a schedule only from the default branch, and pauses it after 60 days without a commit in a public repository.
 name: certificate-alert
@@ -22,3 +23,5 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/deploy/certificate_alert.py
+      - if: always()
+        run: python3 scripts/deploy/business_places_alert.py

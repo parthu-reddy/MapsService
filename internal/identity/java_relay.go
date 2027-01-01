@@ -359,9 +359,10 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		// bodyless request can interrupt the server's disconnect watcher on a
 		// reused HTTP/1 connection.
 		upload := r.Body != nil && r.Body != http.NoBody
-		first := javaOperationLimit
+		limit := operationLimit(r.Context())
+		first := limit
 		if upload {
-			first = uploadBackstop + javaOperationLimit
+			first = uploadBackstop + limit
 		}
 		deadline, cancel := httpapi.NewMovingDeadline(r.Context(), first)
 		defer cancel()
@@ -373,7 +374,7 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		r = r.WithContext(context.WithValue(marked, javaRequestKey{}, state))
 		if upload {
 			body := &progressBody{ReadCloser: r.Body, adapter: a, response: observed, control: http.NewResponseController(w),
-				deadline: deadline, slot: slot, ctx: r.Context()}
+				deadline: deadline, slot: slot, limit: limit, ctx: r.Context()}
 			_ = body.control.SetReadDeadline(time.Now().Add(uploadIdle))
 			defer body.abandon()
 			r.Body = body
@@ -604,7 +605,7 @@ func (a *JavaAdapter) currentRelay(ctx context.Context, id string, stage *string
 	if !a.now().Before(expires) {
 		return RelayState{}, Principal{}, access.ErrUnavailable
 	}
-	return current, Principal{issuer: a.config.Identity.Authority, subject: current.Subject, mfa: decision.mfa, expires: expires}, nil
+	return current, Principal{issuer: a.config.Identity.Authority, subject: current.Subject, mfa: decision.mfa, expires: expires, pass: decision.pass}, nil
 }
 
 func (a *JavaAdapter) localMutation(r *http.Request, csrf string) bool {

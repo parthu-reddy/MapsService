@@ -47,6 +47,36 @@ func TestEdgeBudgetsKeepPublicAndResourceFloodsFromSessionWork(t *testing.T) {
 		}
 	}
 
+	// Whoever moves the map a lot stops neither a booking, a chat nor signing in.
+	const chats = "/api/v1/chat/inbox"
+	const pins = "/api/v1/marketplace/map-places"
+	for range 10 {
+		if code := do(pins); code != http.StatusOK {
+			t.Fatal("pins", code)
+		}
+	}
+	if code := do(pins); code != http.StatusTooManyRequests {
+		t.Fatal("pins have no budget", code)
+	}
+	for i := range 10 {
+		if code := do([]string{"/api/v1/marketplace/categories", "/api/v1/marketplace/providers/search", "/api/v1/marketplace/providers/x"}[i%3]); code != http.StatusOK {
+			t.Fatal("browsing", i, code)
+		}
+	}
+	if code := do("/api/v1/marketplace/categories"); code != http.StatusTooManyRequests {
+		t.Fatal("browsing has no budget", code)
+	}
+	for i := range 10 {
+		if code := do([]string{chats, "/api/v1/marketplace/bookings", "/api/v1/marketplace/providers/x/slots"}[i%3]); code != http.StatusOK {
+			t.Fatal("browsing refused a signed-in person", i, code)
+		}
+	}
+	if code := do(chats); code != http.StatusTooManyRequests {
+		t.Fatal("chats have no budget", code)
+	}
+	if code := do(session); code != http.StatusOK {
+		t.Fatal("services refused session work", code)
+	}
 	if code := do("/terrain/capabilities.json"); code != http.StatusTooManyRequests {
 		t.Fatal("Terrain did not share bounded public admission", code)
 	}

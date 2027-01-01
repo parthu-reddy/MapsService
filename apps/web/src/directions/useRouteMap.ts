@@ -1,6 +1,7 @@
 import {useEffect,useRef} from 'react';
 import {createMapPin,type MapPinTone} from '@labouffe/ui';
 import {Marker,type ExpressionSpecification,type GeoJSONSource,type Map as MapGL,type MapMouseEvent} from 'maplibre-gl';
+import {BY_CARD} from '../map/camera';
 import type {DirectionSet} from '../map/directions';
 import {otherRouteAt} from '../map/gestures';
 import {keyMove,lineFeatures,roadGaps} from './options';
@@ -22,7 +23,7 @@ export function useRouteMap(map:MapGL|null,result:DirectionSet|null,selected:num
   if(!m.getSource('directions-lines')||fitted.current===key)return;
   fitted.current=key;const points=[...route.legs.flatMap(l=>l.coordinates),...roadGaps(route).flatMap(gap=>gap.line)],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   // fitBounds adds this to the padding the sheet already keeps on the map.
-  m.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:16,duration:0});
+  m.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:16,duration:0},BY_CARD);
  }
  // The layers go on with the first route, so that they lie over what was drawn before it.
  useEffect(()=>{

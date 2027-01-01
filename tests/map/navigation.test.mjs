@@ -34,3 +34,7 @@ test('only an entry this page could have written is restored',()=>{
   const state=go('place');assert.equal(navigate(state,{type:'restored',stack:['home','place']}),state);
   assert.deepEqual(navigate(state,{type:'restored',stack:['home']}),HOME);
 });
+test('the services open under a provider that was there before them',()=>{
+  assert.deepEqual(go('provider','services').stack,['home','services']);assert.deepEqual(go('provider','booking','services','provider').stack,['home','services','provider']);
+  assert.deepEqual(go('services','provider','services').stack,['home','services']);
+});

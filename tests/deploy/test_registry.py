@@ -122,15 +122,28 @@ class Workflow(unittest.TestCase):
     def test_java_checkouts_use_the_pinned_commits(self):
         refs = {step['with']['repository']: step['with']['ref'] for step in self.steps()
                 if step.get('with', {}).get('repository', '').startswith('parthu-reddy/')}
-        self.assertEqual(refs['parthu-reddy/ApiGateway'], '${{ needs.gate.outputs.gateway }}')
-        self.assertEqual(refs['parthu-reddy/Deployment'], '${{ needs.gate.outputs.deployment }}')
-        self.assertEqual(set(refs), {'parthu-reddy/ApiGateway', 'parthu-reddy/Deployment'})  # IdentityService is built locally only
-        # and the gate reads exactly those two commits from deploy/java-integration.json
-        self.assertIn("(('gateway', 'ApiGateway'), ('deployment', 'Deployment'))", self.text)
+        # Every repository the gateway's build or its tests read, and no other: IdentityService is built locally only.
+        self.assertEqual(refs, {'parthu-reddy/ApiGateway': '${{ needs.gate.outputs.gateway }}',
+                                'parthu-reddy/Deployment': '${{ needs.gate.outputs.deployment }}',
+                                'parthu-reddy/MarketplaceService': '${{ needs.gate.outputs.marketplace }}',
+                                'parthu-reddy/CommunicationService': '${{ needs.gate.outputs.communication }}'})
+        # each beside the others, where ApiGateway's tests look for it; of the two services only the published description
+        for step in self.steps():
+            repository = step.get('with', {}).get('repository', '')
+            if repository.startswith('parthu-reddy/'):
+                name = repository.split('/')[1]
+                self.assertEqual(step['with']['path'], name)
+                only = 'openapi.json' if name in ('MarketplaceService', 'CommunicationService') else None
+                self.assertEqual(step['with'].get('sparse-checkout'), only, name)
+        # and the gate reads exactly those commits from deploy/java-integration.json
+        gate = next(step['run'] for step in self.workflow['jobs']['gate']['steps'] if step.get('id') == 'java')
+        self.assertEqual(dict(re.findall(r"\('(\w+)', '(\w+)'\)", gate)),
+                         dict(gateway='ApiGateway', deployment='Deployment', marketplace='MarketplaceService',
+                              communication='CommunicationService'))
 
     def test_java_pin_file_names_every_repository_by_full_commit(self):
         pinned = json.loads((ROOT/'deploy/java-integration.json').read_text())
-        for name in ('ApiGateway', 'Deployment'):
+        for name in ('ApiGateway', 'Deployment', 'MarketplaceService', 'CommunicationService'):
             self.assertRegex(pinned[name], r'^[0-9a-f]{40}$', name)
 
     def test_only_the_pins_job_can_write(self):
@@ -656,13 +669,15 @@ class WorkflowScripts(unittest.TestCase):
     def test_the_gate_reads_the_java_commits(self):
         (self.folder/'deploy').mkdir()
         held = self.folder/'deploy/java-integration.json'
-        held.write_text(json.dumps(dict(ApiGateway='1' * 40, Deployment='2' * 40)))
+        pinned = dict(ApiGateway='1' * 40, Deployment='2' * 40, MarketplaceService='3' * 40, CommunicationService='4' * 40)
+        held.write_text(json.dumps(pinned))
         script = self.step('gate', 'id', 'java')['run']
         proc = self.bash(script)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(self.output.read_text(), f'gateway={"1" * 40}\ndeployment={"2" * 40}\n')
+        self.assertEqual(self.output.read_text(), f'gateway={"1" * 40}\ndeployment={"2" * 40}\n'
+                                                  f'marketplace={"3" * 40}\ncommunication={"4" * 40}\n')
         self.output.write_text('')
-        held.write_text(json.dumps(dict(ApiGateway='1' * 40, Deployment='2' * 12)))
+        held.write_text(json.dumps({**pinned, 'Deployment': '2' * 12}))
         self.assertNotEqual(self.bash(script).returncode, 0)
         self.assertNotIn('deployment=', self.output.read_text())
 

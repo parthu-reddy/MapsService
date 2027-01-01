@@ -5,7 +5,7 @@ export type Theme = 'streets'|'dark';
 export type MapScope = 'india'|'regional';
 /** `show`: the groups of places shown alone (search/groups.ts); none shows all. */
 export type Filters = {roads:boolean;show:string[];highways:string[]};
-export type PublicSelection = {pin?:{code:string;release:string;corners?:boolean};search?:{id:string;release:string;index:string};tile?:{id:string;release:string}};
+export type PublicSelection = {pin?:{code:string;release:string;corners?:boolean};search?:{id:string;release:string;index:string};tile?:{id:string;release:string};/** One of our own providers, whose page anybody may open. */provider?:string};
 export const VIEW_LINK_BYTES=2048;
 export type View = {lon:number;lat:number;zoom:number;bearing:number;pitch:number;theme:Theme};
 export const DEFAULT_VIEW:View = {lon:77.596,lat:12.974,zoom:14,bearing:0,pitch:0,theme:'streets'};
@@ -35,7 +35,7 @@ export function validateFilters(value:Filters):Filters {
 }
 export function parseView(search:string):{view:View;filters:Filters;selection?:PublicSelection;mapScope?:MapScope} {
   if(new TextEncoder().encode(search).length>VIEW_LINK_BYTES||/%(?![a-f0-9]{2})/i.test(search))throw Error('The view link exceeds supported limits.');
-  const q=new URLSearchParams(search),allowed=['lon','lat','z','bearing','pitch','style','roads','show','highways','pin','postal_release','feature','search_release','index','tile','tile_release','corners','map_scope'];
+  const q=new URLSearchParams(search),allowed=['lon','lat','z','bearing','pitch','style','roads','show','highways','pin','postal_release','feature','search_release','index','tile','tile_release','provider','corners','map_scope'];
   for(const k of q.keys())if(!allowed.includes(k)||q.getAll(k).length!==1)throw Error('The view link contains an unsupported or duplicate parameter.');
   const v={...DEFAULT_VIEW};
   for(const [key,param,min,max] of [['lon','lon',-180,180],['lat','lat',-85.051129,85.051129],['zoom','z',0,22],['bearing','bearing',-180,180],['pitch','pitch',0,60]] as const)if(q.has(param))v[key]=numberIn(q.get(param)!,min,max);
@@ -51,6 +51,7 @@ export function parseView(search:string):{view:View;filters:Filters;selection?:P
   if(group(['pin','postal_release'])){if(!/^[0-9]{6}$/.test(q.get('pin')!)||!uuid.test(q.get('postal_release')!))throw Error('Invalid postal selection.');selection.pin={code:q.get('pin')!,release:q.get('postal_release')!,...(q.get('corners')==='1'?{corners:true}:{})};}
   if(group(['feature','search_release','index'])){if(!publicPlaceID(q.get('feature'))||!uuid.test(q.get('search_release')!)||!/^sha256:[a-f0-9]{64}$/.test(q.get('index')!))throw Error('Invalid search selection.');selection.search={id:q.get('feature')!,release:q.get('search_release')!,index:q.get('index')!};}
   if(group(['tile','tile_release'])){if(!publicFeatureID(q.get('tile'))||! /^[a-f0-9]{64}$/.test(q.get('tile_release')!))throw Error('Invalid tile selection.');selection.tile={id:q.get('tile')!,release:q.get('tile_release')!};}
+  if(q.has('provider')){if(!uuid.test(q.get('provider')!))throw Error('Invalid provider selection.');selection.provider=q.get('provider')!;}
   const mapScope=q.get('map_scope');if(mapScope!==null&&mapScope!=='india'&&mapScope!=='regional')throw Error('Unknown map coverage.');
   return {view:v,filters:validateFilters(f),...(Object.keys(selection).length?{selection}:{}),...(mapScope?{mapScope:mapScope as MapScope}:{})};
 }
@@ -61,6 +62,7 @@ export function viewLink(base:string,view:View,filters:Filters,selection:PublicS
   if(selection.pin){u.searchParams.set('pin',selection.pin.code);u.searchParams.set('postal_release',selection.pin.release);if(selection.pin.corners)u.searchParams.set('corners','1');}
   if(selection.search){u.searchParams.set('feature',selection.search.id);u.searchParams.set('search_release',selection.search.release);u.searchParams.set('index',selection.search.index);}
   if(selection.tile){u.searchParams.set('tile',selection.tile.id);u.searchParams.set('tile_release',selection.tile.release);}
+  if(selection.provider)u.searchParams.set('provider',selection.provider);
   if(mapScope!==undefined)u.searchParams.set('map_scope',mapScope);
   parseView(u.search);return u.href;
 }

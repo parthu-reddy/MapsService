@@ -39,6 +39,7 @@ body:has(.shell){overflow:hidden}
 .shell .search-answer .search-forget{margin-inline:-8px;padding-inline:8px;border:0;background:none;color:var(--color-maps-accent-ink);font-weight:700}
 .shell .search-answer summary{min-height:44px;padding:12px 0;font-size:13px;font-weight:700;cursor:pointer}
 .shell .search-answer ul{list-style:none;padding:0;margin:0}
+.shell .search-answer .book-here{margin:10px 0 2px;color:var(--color-ink-2);font-size:13px;font-weight:700}
 .shell .search-answer .result-list button{display:flex;width:100%;align-items:center;gap:12px;min-height:52px;margin:0;padding:6px 0;border:0;border-radius:var(--radius-sm);background:none;text-align:start}
 .shell .row-mark{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--color-paper-sunken);color:var(--color-ink)}
 .shell .row-mark[style*=background]{color:var(--color-white)}

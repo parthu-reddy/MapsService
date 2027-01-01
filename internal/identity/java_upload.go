@@ -30,7 +30,8 @@ const (
 	identityRejoin = 500 * time.Millisecond
 )
 
-var errUploadTooSlow = errors.New("request upload too slow")
+// ErrUploadTooSlow is what a domain reads after the edge has answered 408 for it.
+var ErrUploadTooSlow = errors.New("request upload too slow")
 
 // identitySlot is the request's place in JavaAdapter.admitted. It is given up
 // while the body uploads and taken back before the request continues.
@@ -75,6 +76,7 @@ type progressBody struct {
 	control  *http.ResponseController
 	deadline *httpapi.MovingDeadline
 	slot     *identitySlot
+	limit    time.Duration // of the processing, from the end of the body
 	ctx      context.Context
 
 	started  time.Time
@@ -107,7 +109,7 @@ func (b *progressBody) Read(p []byte) (int, error) {
 	b.bytes += int64(n)
 	if err == nil || errors.Is(err, io.EOF) && n > 0 {
 		if elapsed := now.Sub(b.started); elapsed > uploadIdle && b.bytes < int64((elapsed-uploadIdle).Seconds()*uploadFloor) {
-			return 0, b.finish(errUploadTooSlow, false)
+			return 0, b.finish(ErrUploadTooSlow, false)
 		}
 		if n > 0 {
 			_ = b.control.SetReadDeadline(now.Add(uploadIdle))
@@ -118,7 +120,7 @@ func (b *progressBody) Read(p []byte) (int, error) {
 	}
 	var timeout interface{ Timeout() bool }
 	if errors.As(err, &timeout) && timeout.Timeout() {
-		return n, b.finish(errUploadTooSlow, false)
+		return n, b.finish(ErrUploadTooSlow, false)
 	}
 	return n, b.finish(err, false)
 }
@@ -136,11 +138,11 @@ func (b *progressBody) finish(err error, beforeUpload bool) error {
 	// the write budget restarts with it (the server's WriteTimeout ran from the
 	// request headers).
 	_ = b.control.SetReadDeadline(time.Time{})
-	_ = b.control.SetWriteDeadline(time.Now().Add(javaOperationLimit + writeMargin))
-	b.deadline.Start(javaOperationLimit)
+	_ = b.control.SetWriteDeadline(time.Now().Add(b.limit + writeMargin))
+	b.deadline.Start(b.limit)
 	stage, cause := "body", "completed"
 	switch {
-	case errors.Is(err, errUploadTooSlow):
+	case errors.Is(err, ErrUploadTooSlow):
 		cause = "too_slow"
 		b.response.claim(func(w http.ResponseWriter) {
 			httpapi.JSON(w, http.StatusRequestTimeout, map[string]string{"code": "UPLOAD_TIMEOUT"})

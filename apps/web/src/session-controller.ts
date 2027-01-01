@@ -90,7 +90,12 @@ export class SessionController {
  async refresh(){
   if(this.signingIn)return;
   if(mapsIdentity&&(this.signOutIntent||await hasSignOutIntent())){
-   this.signOutIntent=true;if(!this.snapshot.session?.csrf)this.publish({session:{available:true,authenticated:false,mfa:false},checking:false});
+   this.signOutIntent=true;
+   // This page did not hear of the sign-out, as one that slept in the browser's back store: it ends here too.
+   // An answer that is still on its way must not sign the person in again.
+   ++this.refreshID;this.refreshController?.abort();
+   if(this.snapshot.session?.authenticated){this.clear('Signed out. Private content is hidden.','signed_out');this.publish({session:null});}
+   if(!this.snapshot.session?.csrf)this.publish({session:{available:true,authenticated:false,mfa:false},checking:false});
    // Status cannot restore authority or erase sign-out intent, but it must keep an
    // unconfirmed sign-out visible across a reload so the user can retry it. A sign-out
    // started after this request supersedes its answer, however late that arrives.
@@ -122,7 +127,8 @@ export class SessionController {
    if(typeof s.available!=='boolean'||typeof s.authenticated!=='boolean'||typeof s.mfa!=='boolean'||s.authenticated&&(!s.available||typeof s.subject!=='string'||!s.subject||typeof s.csrf!=='string'||!s.csrf||!Number.isFinite(Date.parse(s.expires_at??''))||Date.parse(s.expires_at!)<=Date.now()))throw Error('invalid');
    if(id!==this.refreshID)return;
    const accountChanged=s.authenticated&&this.rememberAccount(s);
-   if(!accountChanged&&before?.authenticated&&!s.authenticated)this.clear(SESSION_ENDED,'authority_changed');
+   // Also after a check that failed in between: whose work is still there was only hidden until now.
+   if(!accountChanged&&!s.authenticated&&(before?before.authenticated:this.account!==null))this.clear(SESSION_ENDED,'authority_changed');
    verified=s;this.publish({session:s,checking:false});
    // A tab that has never held an account has nothing to explain. Once an account was lost,
    // its notice (how to keep an unsaved draft) stays until a later authenticated check clears it.

@@ -92,7 +92,7 @@ func TestJavaUploadIsBoundedByProgressNotByATotal(t *testing.T) {
 		t.Parallel()
 		// 1 byte per 900 ms: never idle for uploadIdle, but far below uploadFloor.
 		got, a := run(t, steady(4, 1, 900*time.Millisecond), nil)
-		if got.status != http.StatusRequestTimeout || !strings.Contains(got.body, `"code":"UPLOAD_TIMEOUT"`) || !errors.Is(got.read, errUploadTooSlow) {
+		if got.status != http.StatusRequestTimeout || !strings.Contains(got.body, `"code":"UPLOAD_TIMEOUT"`) || !errors.Is(got.read, ErrUploadTooSlow) {
 			t.Fatalf("status=%d body=%q read=%v", got.status, got.body, got.read)
 		}
 		if strings.Contains(got.body, "domain") || len(a.uploads) != 0 {

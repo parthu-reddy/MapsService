@@ -143,7 +143,7 @@ func (s *searchService) placesInView(w http.ResponseWriter, r *http.Request) {
 		if !once(q, "bbox", "groups", "limit", "lang") {
 			return rejected(http.StatusBadRequest, "MALFORMED_REQUEST")
 		}
-		box, ok := boxOf(q.Get("bbox"))
+		box, ok := suggest.ParseBox(q.Get("bbox"))
 		if !ok {
 			return rejected(http.StatusBadRequest, "MALFORMED_REQUEST")
 		}
@@ -174,23 +174,6 @@ func (s *searchService) placesInView(w http.ResponseWriter, r *http.Request) {
 		}
 		return placesPage{s.geocoder.release, places, total}, len(places), nil
 	})
-}
-
-// boxOf reads "west,south,east,north" in degrees.
-func boxOf(raw string) (suggest.Box, bool) {
-	parts := strings.Split(raw, ",")
-	if len(parts) != 4 {
-		return suggest.Box{}, false
-	}
-	var v [4]float64
-	for i, part := range parts {
-		var e error
-		if v[i], e = strconv.ParseFloat(part, 64); e != nil {
-			return suggest.Box{}, false
-		}
-	}
-	box := suggest.Box{West: v[0], South: v[1], East: v[2], North: v[3]}
-	return box, box.Valid()
 }
 
 // once reports that only the known parameters are given, each once.

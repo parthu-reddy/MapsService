@@ -12,25 +12,25 @@ func TestSchemaWindowRequiresExactReviewedFutureAndContractBounds(t *testing.T) 
 		t.Fatal(err)
 	}
 	w, all, err := parseWindow(schemaWindowJSON, installed)
-	if err != nil || w.Minimum != 36 || w.Consumer != 36 || len(all) != 36 {
+	if err != nil || w.Minimum != 37 || w.Consumer != 37 || len(all) != 37 {
 		t.Fatal("default exact window")
 	}
-	good := schemaWindow{Version: 1, Minimum: 31, Consumer: 32, Future: []schemaIdentity{{37, "0037_reviewed_addition.sql", strings.Repeat("a", 64)}}, Contracts: []schemaContract{{32, 32}}}
+	good := schemaWindow{Version: 1, Minimum: 31, Consumer: 32, Future: []schemaIdentity{{38, "0038_reviewed_addition.sql", strings.Repeat("a", 64)}}, Contracts: []schemaContract{{32, 32}}}
 	raw, _ := json.Marshal(good)
 	w, all, err = parseWindow(raw, installed)
-	if err != nil || w.Minimum != 31 || len(all) != 37 || all[36].sql != "" {
+	if err != nil || w.Minimum != 31 || len(all) != 38 || all[37].sql != "" {
 		t.Fatal("explicit pinned future")
 	}
 	for name, mutate := range map[string]func(*schemaWindow){
-		"minimum_above_installed":  func(w *schemaWindow) { w.Minimum = 37 },
+		"minimum_above_installed":  func(w *schemaWindow) { w.Minimum = 38 },
 		"negative_minimum":         func(w *schemaWindow) { w.Minimum = -1 },
 		"consumer_below_minimum":   func(w *schemaWindow) { w.Consumer = 29 },
-		"consumer_above_installed": func(w *schemaWindow) { w.Consumer = 37 },
-		"future_gap":               func(w *schemaWindow) { w.Future[0].Version = 38 },
+		"consumer_above_installed": func(w *schemaWindow) { w.Consumer = 38 },
+		"future_gap":               func(w *schemaWindow) { w.Future[0].Version = 39 },
 		"future_name_version":      func(w *schemaWindow) { w.Future[0].Name = "0032_other.sql" },
-		"future_path":              func(w *schemaWindow) { w.Future[0].Name = "../0037_escape.sql" },
+		"future_path":              func(w *schemaWindow) { w.Future[0].Name = "../0038_escape.sql" },
 		"future_bad_hash":          func(w *schemaWindow) { w.Future[0].SHA256 = strings.Repeat("A", 64) },
-		"contract_future":          func(w *schemaWindow) { w.Contracts[0].Migration = 37 },
+		"contract_future":          func(w *schemaWindow) { w.Contracts[0].Migration = 38 },
 		"contract_floor":           func(w *schemaWindow) { w.Contracts[0].MinimumConsumer = 33 },
 		"contract_zero":            func(w *schemaWindow) { w.Contracts[0].MinimumConsumer = 0 },
 		"contract_duplicate":       func(w *schemaWindow) { w.Contracts = append(w.Contracts, w.Contracts[0]) },

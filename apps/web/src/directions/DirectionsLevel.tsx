@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react';
 import {ArrowDown,ArrowUp,ArrowUpDown,GripVertical,Plus,X} from 'lucide-react';
 import {Button,IconButton,Modal,SegmentedControl,Switch} from '@labouffe/ui';
+import {BY_CARD} from '../map/camera';
 import type {Map as MapGL} from 'maplibre-gl';
 import {mapsIdentity} from '../auth-lifecycle';
 import {Inspector} from '../LazyInspector';
@@ -96,7 +97,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  function showStep(leg:number,index:number){
   setStep([leg,index]);const target=active?.legs[leg];
   // Not essential, so that reduced motion jumps there.
-  if(map&&target)map.easeTo({center:target.coordinates[target.maneuvers[index].begin_shape_index],zoom:16,duration:800,essential:false});
+  if(map&&target)map.easeTo({center:target.coordinates[target.maneuvers[index].begin_shape_index],zoom:16,duration:800,essential:false},BY_CARD);
  }
  const truck=profile==='truck',usable=(mode:string)=>!caps||caps.modes.some(m=>m.profile===mode&&m.available),missing=caps?unavailableModes(caps):'';
  const commit=()=>{if(draft.some((value,i)=>value!==vehicle[i]))setVehicle(draft);};

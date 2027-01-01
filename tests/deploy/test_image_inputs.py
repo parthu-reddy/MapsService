@@ -185,10 +185,11 @@ class Changes(Fixture):
     def test_the_push_action_counts_for_every_image(self):
         self.assertEqual(self.appended(ACTION, '\n# changed\n'), ALL)
 
-    def test_only_the_two_java_commits_count_for_the_gateway(self):
+    def test_only_the_commits_its_build_and_tests_read_count_for_the_gateway(self):
         path = 'deploy/java-integration.json'
         value = json.loads(self.repo.read(path))
-        for key, expected in (('ApiGateway', {'gateway'}), ('Deployment', {'gateway'}), ('IdentityService', set()),
+        for key, expected in (('ApiGateway', {'gateway'}), ('Deployment', {'gateway'}), ('MarketplaceService', {'gateway'}),
+                              ('CommunicationService', {'gateway'}), ('IdentityService', set()),
                               ('description', set())):
             with self.subTest(key):
                 self.assertEqual(self.changed({path: json.dumps({**value, key: 'c' * 40})}), expected)

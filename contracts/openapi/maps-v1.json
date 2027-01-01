@@ -3627,6 +3627,151 @@
         },
         "x-reject-unknown-query-parameters": true
       }
+    },
+    "/api/v1/marketplace/map-places": {
+      "get": {
+        "operationId": "listBusinessPlaces",
+        "summary": "Places on the map that can be booked",
+        "description": "Exactly one of bbox, q and open. The copy of Food Delivery's published places that Maps keeps; it holds no price, photo, phone number or free time. The other /api/v1/marketplace/ and /api/v1/chat/ paths are passed on to Food Delivery and described by its own contracts.",
+        "parameters": [
+          {
+            "name": "bbox",
+            "in": "query",
+            "description": "west,south,east,north of a view of a town or less",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "A name; every word begins a word of the place",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "description": "The id of a place in the open map data that a provider said is theirs",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "description": "With q and lat: the nearest first",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "description": "With q and lon",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "At most 200 of a view and 10 for a name; 3 for a name when it is left out",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The places, and how many there are",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "public, max-age=30"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessPlaces"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not the gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This Maps has no services door",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ZOOM_IN: the view is too wide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PLACES_UNAVAILABLE: no news from Food Delivery for a day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5218,6 +5363,110 @@
           "code"
         ],
         "description": "The session guard answers before the resource does, in its own shape."
+      },
+      "BusinessPlace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "categories",
+          "point",
+          "time_zone",
+          "hours"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "point": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            },
+            "description": "longitude, latitude"
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "day",
+                "opens",
+                "closes"
+              ],
+              "properties": {
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "opens": {
+                  "type": "string",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                },
+                "closes": {
+                  "type": "string",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                }
+              }
+            }
+          },
+          "open_place_id": {
+            "type": "string"
+          }
+        }
+      },
+      "BusinessPlaces": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "places",
+          "total",
+          "state"
+        ],
+        "properties": {
+          "places": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/BusinessPlace"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "enum": [
+              "current",
+              "list_kept"
+            ],
+            "description": "list_kept: Food Delivery's whole list was suddenly short, so the older copy stays"
+          }
+        }
       }
     }
   }
