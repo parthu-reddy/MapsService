@@ -5037,6 +5037,12 @@ Prevention rules:
 - Fetch the exact `.deb` by URL with its index SHA-256 (`ADD --checksum=…`, `deploy/Dockerfile.postgis`) instead of
   letting apt resolve it, and never relax the pin to whatever the suite serves today.
 
+Seen again 1 January 2027: Alpine edge replaced `sqlite-libs` 3.55.0-r0 with 3.55.0-r1, and publish-images run 53110332287 stopped at
+`deploy/Dockerfile.postgis` before anything reached the server. The pin moved to r1 after its index entry and
+Alpine's security database were read: the same SQLite release with the same single dependency on musl, and two advisories fixed that r0 has.
+A changed `-rN` can be a security fix, so read it as one. The same review found that the build's musl check compared the output of
+`apk info -v musl`, which is a description and a size without a version; it now compares the installed version.
+
 Linked: CP-045.
 
 
