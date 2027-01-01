@@ -1,4 +1,4 @@
-FROM hyd.ocir.io/axboggo7hxqm/maps/nominatim:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:3014def3dde1be5794ac86df67c1bd9f1cb7e705e06de1d6d08e59baa19384e7
+FROM hyd.ocir.io/axboggo7hxqm/maps/nominatim:47b000053db076ea2cf3e79946e21d12116e2525@sha256:2a39ddaa000ecc09264dd8cfb8c2edc30a8529b2806c2a183ad305ff3c19581c
 COPY maps-discovery /maps-discovery
 COPY maps-probe /maps-probe
 COPY native-init.sh /native-init.sh
