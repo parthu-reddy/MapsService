@@ -6,7 +6,7 @@
 //     VITE_PUBLIC_MAP_RELEASE=$(node scripts/testing/staging_main_checks.mjs --release) npm --prefix apps/web run build
 //
 // Set PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers. NAME runs one visit. Prints one line per check, exits 1 on a failure.
-// Live, it reads public pages only: nobody signs in, so sign-in is checked as far as its phone number form.
+// Live, it reads public pages only: nobody signs in, so sign-in is checked as far as the phone number form of labouffe.in, where Maps sends people.
 // --preview opens the same live address and gives the browser the new page's own files from apps/web/dist, and this checkout's map bundle
 // (styles, fonts, icons) under the live bundle's address: page and bundle ship together, and the page refuses a bundle with another list of
 // files. The bundle needs the glyph files (scripts/mapassets/glyphs.py). Everything else public (tiles, search, PIN, directions) is answered
@@ -282,7 +282,7 @@ if(index)for(const [name,type,options] of [['homes-desktop',chromium,desktop],['
  });
 if(!preview)await visit('sign-in',chromium,desktop,{},async(p,check)=>{
  await check('map',()=>loads(p));
- await check('form',async()=>{await p.getByRole('button',{name:/^Account/}).click();await button(p,'Sign in').click();await seen(p.getByRole('button',{name:/Send One-Time OTP/}));});
+ await check('form',async()=>{await p.getByRole('button',{name:/^Account/}).click();await button(p,'Sign in').click();await p.waitForURL('https://labouffe.in/login?for=maps');await seen(p.getByRole('button',{name:/Send One-Time OTP/}));});
 });
 if(preview)await visit('account',chromium,desktop,{signedIn:true},async(p,check,state)=>{
  await check('map',()=>loads(p));
