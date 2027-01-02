@@ -6,7 +6,7 @@
   python3 scripts/deploy/stack.py web       # only prepare the map data and the web build of HEAD: no pins, no server
   python3 scripts/deploy/stack.py up        # one secrets pass; pull the pinned images, copy maps-db out of the tools image, start
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
-  python3 scripts/deploy/stack.py verify [--phone N]  # through https://<public_hostname>: Cloudflare edge, origin lock;
+  python3 scripts/deploy/stack.py verify    # through https://<public_hostname>: Cloudflare edge, origin lock;
                                             # on the VM: labouffe identity reachable over mTLS, strangers refused, no stand-in
   python3 scripts/deploy/stack.py status | down | secrets [--check]
   python3 scripts/deploy/stack.py deploy [--expect-noop] [--rollback IMAGE]   # Phase 11: every stage, reusing unchanged ones
@@ -169,7 +169,7 @@ def adapter(state, config):
                      'ca_file': '/run/maps/identity-ca.pem',
                      'certificate_file': '/run/maps/edge-client.pem', 'key_file': '/run/maps/edge-client-key.pem'},
         'public_origin': origin(config), 'base_path': '/', 'gateway_peer_uri': 'spiffe://maps.local/gateway',
-        'relay_dsn_file': '/run/maps/relay-dsn', 'relay_key_file': '/run/maps/relay-aes-key', 'capacity': 1000,
+        'relay_dsn_file': '/run/maps/relay-dsn', 'relay_key_file': '/run/maps/relay-aes-key', 'capacity': 10000,
         'listener': {'certificate_file': '/run/maps/edge-server.pem', 'key_file': '/run/maps/edge-server-key.pem',
                      'client_ca_file': '/run/maps/gateway-ca.pem'}}, indent=2)
 
@@ -984,24 +984,25 @@ def exposure(target, config):
 
 
 PUBLIC_CHECKS = ('tls_edge', 'session', 'private_not_cached', 'unknown_api_404', 'web_index', 'web_assets', 'web_sign_in',
-                 'http_redirect', *(f'closed:{path}' for path in CLOSED_PATHS))
+                 'app_sign_in', 'http_redirect', *(f'closed:{path}' for path in CLOSED_PATHS))
 # Vite lists the files a script loads later in its __vite__mapDeps. The page loads in steps, so the entry names the shell's
-# files and only those name the sign-in's (captured from the live bundle, 23 Dec 2026).
+# files and only those name the rest (captured from the live bundle, 23 Dec 2026).
 LAZY_FILE = re.compile(rb'"assets/([A-Za-z0-9_.-]+\.(?:js|css))"')
 LAZY_FILES_LIMIT = 60
-# labouffe's shared sign-in (@labouffe/ui): its scoped root attribute, its copy, and its reset scoped to that root.
-SIGN_IN_ROOT, SIGN_IN_COPY = b'data-lb-ui', b'Send One-Time OTP'
+# The sign-in of the page: it asks the app for a pass, and sends a person to the app's sign-in page (quiet-sign-in.ts).
+SIGN_IN_PATHS = (b'https://labouffe.in', b'/api/v1/auth/maps-pass', b'/login?for=maps')
+# labouffe's shared screens (@labouffe/ui): the reset scoped to their root attribute.
 SIGN_IN_SCOPE = re.compile(rb'@scope\s*\(\[data-lb-ui\]\)')
 # labouffe's typeface, bundled with Maps (@fontsource/plus-jakarta-sans): the Latin regular face the stylesheet links.
 SIGN_IN_FONT = re.compile(rb'url\((/assets/plus-jakarta-sans-latin-400-normal-[A-Za-z0-9_-]+\.woff2)\)')
 
 
 def sign_in_served(bundles, fetch):
-    """web_sign_in: the served app lazily loads labouffe's shared sign-in screen (@labouffe/ui, pinned in
-    apps/web/labouffe-ui.pin.json) and its stylesheet, with the reset scoped to the screen and labouffe's typeface
-    served from Maps itself. A deploy that serves the old Maps form, a stale bundle, a missing chunk or a font that
-    falls back to the app's HTML fails here by name."""
-    scripts, styles, seen, unread = [], [], set(), list(bundles)
+    """web_sign_in: the served page signs in through the app, and loads labouffe's shared screens (@labouffe/ui, pinned in
+    apps/web/labouffe-ui.pin.json) with the reset scoped to them and labouffe's typeface served from Maps itself. A deploy
+    that serves an older page, a stale bundle, a missing chunk or a font that falls back to the page's HTML fails here by
+    name."""
+    scripts, styles, seen, unread = list(bundles), [], set(), list(bundles)
     while unread:
         for name in LAZY_FILE.findall(unread.pop()):
             if name in seen:
@@ -1016,16 +1017,35 @@ def sign_in_served(bundles, fetch):
             (scripts if script else styles).append(body)
             if script:
                 unread.append(body)
-    if not any(SIGN_IN_ROOT in script and SIGN_IN_COPY in script for script in scripts):
+    if not any(all(path in script for path in SIGN_IN_PATHS) for script in scripts):
         return False
     font = next(filter(None, map(SIGN_IN_FONT.search, styles)), None)
     if font is None or not any(map(SIGN_IN_SCOPE.search, styles)):
         return False
     code, headers, face = fetch(font[1].decode())
     return code == 200 and 'font/woff2' in (headers.get('Content-Type') or '') and face.startswith(b'wOF2')
-# The edge accepts exactly ten digits (internal/identity/java_relay.go). A real number, so a real SMS: only one the user
-# names for the check (`verify --phone`). It is never logged or written to a receipt.
-SIGN_IN_PHONE = re.compile(r'[0-9]{10}')
+APP_HOST = 'labouffe.in'
+
+
+def app_answers(maps_origin, challenge, context):
+    """app_sign_in: the app tells the page of Maps whether somebody is signed in there, as the page asks it: from Maps' address
+    and with the browser's cookies allowed. Nobody is signed in here, so no person, code or SMS is needed."""
+    import http.client
+    connection = http.client.HTTPSConnection(APP_HOST, 443, context=context, timeout=20)
+    try:
+        connection.request('POST', '/api/v1/auth/maps-pass', json.dumps({'challenge': challenge}).encode(),
+                           {'Origin': maps_origin, 'Content-Type': 'application/json', 'User-Agent': 'maps-deploy-verify/1'})
+        answer = connection.getresponse()
+        body = json.loads(answer.read(1 << 16))
+        return answer.status == 200 and body.get('data') == {'signedIn': False} \
+            and answer.headers.get('Access-Control-Allow-Origin') == maps_origin \
+            and answer.headers.get('Access-Control-Allow-Credentials') == 'true'
+    except (OSError, ValueError, AttributeError, http.client.HTTPException):
+        return False
+    finally:
+        connection.close()
+
+
 ORIGIN_CERTIFICATE = r"""set -euo pipefail
 served=$(printf '' | openssl s_client -connect 127.0.0.1:443 -servername __HOST__ 2>/dev/null | openssl x509)
 printf '%s\n' "$served" | openssl x509 -noout -issuer -ext subjectAltName
@@ -1097,19 +1117,15 @@ def web_reader(host, context, limit):
             connection.close()
 
 
-def public_verify(config, target, phone=None):
+def public_verify(config, target):
     """Verify through Cloudflare's public hostname, as a browser reaches it: the edge certificate (system trust), the
     anonymous session, caching, closed and unknown paths, the web app, the HTTP redirect, the origin certificate and the
-    origin's closed ports; with `phone`, sign_in_shape (labouffe accepts an OTP request for it). Every failure is a named
-    False, never a crash. Without `phone`, sign_in_shape is reported pending, not passed."""
+    origin's closed ports, and that the app answers the page of Maps. Every failure is a named False, never a crash."""
     import http.client
     import ssl
-    from local_identity_client import LocalIdentityClient
     host = config['public_hostname']
     if not re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,}', host):
         raise CheckFailed('public_hostname_invalid')
-    if phone is not None and not SIGN_IN_PHONE.fullmatch(phone):
-        raise CheckFailed('sign_in_phone_invalid (ten digits)')
     context = ssl.create_default_context()
     results = {}
     started = time.monotonic()
@@ -1164,14 +1180,8 @@ def public_verify(config, target, phone=None):
             results['web_sign_in'] = sign_in_served(bundles, lambda path: get(path).result())
         code, headers = redirect()
         results['http_redirect'] = code in (301, 308) and headers.get('Location') == f'https://{host}/'
-        if phone:
-            stage = 'sign_in_shape'
-            results['sign_in_shape'] = False
-            client = LocalIdentityClient(otp=None, origin=origin(config))
-            current = client.session()
-            client.csrf = current.get('csrf') or ''
-            status, value = client.mutation('POST', '/api/v1/maps-session/otp', {'phone_number': phone})
-            results['sign_in_shape'] = status == 200 and value.get('sent') is True
+        stage = 'app_sign_in'
+        results['app_sign_in'] = app_answers(origin(config), session.get('challenge'), context)
     except (OSError, ValueError, RuntimeError, http.client.HTTPException, remote.RemoteError) as failure:
         remote.log('stack_verify', stage, secrets.token_hex(8), started, type(failure).__name__)
     for name in PUBLIC_CHECKS:
@@ -1187,8 +1197,7 @@ def public_verify(config, target, phone=None):
     except remote.RemoteError:
         closed, opened, public = False, [], []
     results['origin_closed'] = closed
-    return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public,
-                         pending=[] if phone else ['sign_in_shape'])
+    return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public)
 
 
 # Phase 10: the edge signs people in through labouffe's identity-maps listener. Each probe runs in the edge container's
@@ -1264,9 +1273,9 @@ def identity_checks(probe_text, standin_text):
             dict(identity_probe={k: v for k, v in probes.items()}, standin_leftovers=leftovers))
 
 
-def verify(config, target, phone=None):
+def verify(config, target):
     """`stack.py verify`: the public origin, the map data, the labouffe identity checks and the signed-in areas."""
-    results, detail = public_verify(config, target, phone)
+    results, detail = public_verify(config, target)
     live, waited = features_live(config)
     results.update(live)
     detail.update(waited)
@@ -1776,8 +1785,6 @@ def main():
     parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
     parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
     parser.add_argument('--local', action='store_true', help='backup: dump on the VM only, no upload; restore-check: a dump kept on the VM (drill only)')
-    parser.add_argument('--phone', help='verify: a ten-digit number the user named for sign_in_shape (a real SMS is sent); '
-                        'without it sign_in_shape is reported pending')
     parser.add_argument('--fixtures', type=Path, help='configure: a directory holding public-maps/ and map-assets/ '
                         '(default: the pinned owned synthetic fixtures); refused unless synthetic and not production-admitted')
     mode = parser.add_mutually_exclusive_group()
@@ -1862,10 +1869,8 @@ def main():
             print('stopped; volumes (databases, proxy certificates) kept')
             return 0
         elif args.action == 'verify':
-            results, detail = verify(config, target, args.phone)
+            results, detail = verify(config, target)
             print(receipt('verify', dict(checks=results, **detail)))
-            for name in detail['pending']:
-                print(f'PENDING {name}')
         elif args.action == 'configure':
             if args.check or args.expect_noop:
                 map_data(config, args.fixtures)

@@ -3,7 +3,7 @@
 
   python3 scripts/testing/shared_signin_ui.py phase1 --labouffe PATH   # the FoodDeliveryAppUI checkout
   python3 scripts/testing/shared_signin_ui.py phase2                   # Maps pins and installs the package
-  python3 scripts/testing/shared_signin_ui.py phase3                   # Maps renders it and nothing else
+  python3 scripts/testing/shared_signin_ui.py phase3                   # Maps has no sign-in of its own
 
 Each check prints PASS or FAIL with its evidence; any FAIL exits 1. Imports are resolved structurally
 (aliases, relative paths, the @shared/ui barrel by named export), never by bare grep (CP-063).
@@ -258,13 +258,14 @@ def phase3() -> None:
                       if any(word in spec for word in PROTOCOL))
     check('Maps imports no labouffe protocol module', not protocol, protocol)
     deep = sorted(f'{f.relative_to(ROOT)} -> {spec}' for f in maps_sources for spec, _ in imports(f)
-                  if spec.startswith(PACKAGE + '/') and spec != PACKAGE + '/labouffe-ui.css')
-    check('Maps imports the package only through its entry and stylesheet', not deep, deep)
+                  if spec.startswith(PACKAGE + '/') and spec not in (PACKAGE + '/labouffe-ui.css', PACKAGE + '/services', PACKAGE + '/services.css'))
+    check('Maps imports the package only through its entries and stylesheet', not deep, deep)
     users = sorted(str(f.relative_to(ROOT)) for f in maps_sources for spec, _ in imports(f) if spec == PACKAGE)
-    sheet = sorted(str(f.relative_to(ROOT)) for f in maps_sources for spec, names in imports(f)
-                   if spec == PACKAGE and re.search(r'\bSignInSheet\b', names))
-    rendered = sorted(str(f.relative_to(ROOT)) for f in maps_sources if re.search(r'<SignInSheet\b', strip_comments(f.read_text())))
-    check('Maps takes the sign-in sheet from the package and renders it', bool(sheet) and bool(rendered), (sheet, rendered))
+    # One code for both sites, typed at labouffe.in only. Maps leads there and asks the app who it is.
+    sheet = sorted(str(f.relative_to(ROOT)) for f in maps_sources if re.search(r'\b(?:SignInSheet|OtpSignIn|AuthForm)\b', strip_comments(f.read_text())))
+    check('Maps shows no sign-in form, also not that of the package', not sheet, sheet)
+    leads = [f for f in maps_sources if "'https://labouffe.in'" in f.read_text() and "'/login?for=maps'" in f.read_text()]
+    check('Maps leads to the sign-in page of the app, from one place', [f.name for f in leads] == ['quiet-sign-in.ts'], [f.name for f in leads])
     duplicates = sorted(f'{f.relative_to(ROOT)}:{name}' for f in maps_sources if '.test.' not in f.name
                         for name in exported_declarations(f) & set(OWNED))
     check('Maps declares none of the package-owned components', not duplicates, duplicates)

@@ -1,6 +1,6 @@
-import {createHash,randomUUID} from 'node:crypto';
-import {test,expect,type BrowserContext} from '@playwright/test';
-import {fixtureOwner,origin,session,signIn,sql,scalar,authority,uuid,phone,identityFault,loopbackReview,logout} from './fixtures';
+import {createHash,randomBytes,randomUUID} from 'node:crypto';
+import {expect,type BrowserContext} from '@playwright/test';
+import {test,fixtureOwner,origin,session,signIn,sql,scalar,authority,uuid,phone,identityFault,loopbackReview,logout} from './fixtures';
 import {openLevel} from '../shell';
 
 const reviewPolygon={type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]};
@@ -153,9 +153,9 @@ test('original P15-T016 Identity outage fails closed and recovers on the owned s
   const before=await count();
   const newLogin=await open(),loginState=await session(newLogin);
   expect(loginState.authenticated).toBe(false);
-  const retryPhone='9000'+String((Number(phone.slice(4))+4)%1000000).padStart(6,'0');
-  const requestCode=()=>newLogin.request.post(sessionEndpoint+'otp',{
-   data:{phone_number:retryPhone},headers:{Origin:origin,'X-CSRF-Token':loginState.csrf}
+  // Maps cannot tell a good pass from a made-up one without Identity, so this shows what every sign-in meets.
+  const presentPass=()=>newLogin.request.post(sessionEndpoint+'login',{
+   data:{pass:randomBytes(32).toString('base64url')},headers:{Origin:origin,'X-CSRF-Token':loginState.csrf}
   });
   const anonymous=await open(),map=await anonymous.newPage();
   const rendered=async()=>{
@@ -173,7 +173,7 @@ test('original P15-T016 Identity outage fails closed and recovers on the owned s
   const failedWrite=await write(current.ctx,current.current.csrf,'Outage denied current write');
   expect(failedRead.status()).toBe(503);expect(failedWrite.status()).toBe(503);
   expect((await failedRead.json()).code).toBe('AUTHORITY_UNAVAILABLE');
-  const login=await requestCode();
+  const login=await presentPass();
   expect(login.status()).toBe(503);
   const replay:Record<string,{read:number;write:number}>={};
   for(const [name,actor] of Object.entries({expired,revoked})){

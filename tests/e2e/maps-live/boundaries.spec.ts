@@ -1,7 +1,7 @@
-import {test,expect,type BrowserContext,type Page} from '@playwright/test';
+import {expect,type BrowserContext,type Page} from '@playwright/test';
 import {appendFile,readFile} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
-import {origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql,scalar,loopbackReview,nationalRelease,productPath,wholePixelCentre,tallerWindow,openAreaStudio} from './fixtures';
+import {test,origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql,scalar,loopbackReview,nationalRelease,productPath,wholePixelCentre,tallerWindow,openAreaStudio} from './fixtures';
 import {dropPinAt,freeCentre,searchFor} from '../shell';
 
 // Independent authored fixture: both postal polygons already share x=77.62.

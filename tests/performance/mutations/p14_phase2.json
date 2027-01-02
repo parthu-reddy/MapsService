@@ -15,8 +15,8 @@
  {
   "name": "phone_in_sign_in_steps",
   "file": "scripts/performance/load_users_vm.py",
-  "old": "    steps.append(('otp', status))",
-  "new": "    steps.append(('otp ' + number, status))",
+  "old": "    def step(name, status):\n        steps.append((name, status))",
+  "new": "    def step(name, status):\n        steps.append((name + ' ' + phone(user), status))",
   "command": [
    "python3",
    "-m",
@@ -106,8 +106,8 @@
  {
   "name": "session_limit_replaces_a_persons_session",
   "file": "scripts/performance/load_users_vm.py",
-  "old": "if isinstance(s, dict) and s.get('device') == DEVICE and UUID.match",
-  "new": "if isinstance(s, dict) and UUID.match",
+  "old": "lambda s: s.get('deviceInfo') == DEVICE and bool(UUID.match",
+  "new": "lambda s: bool(UUID.match",
   "command": [
    "python3",
    "-m",
@@ -247,29 +247,55 @@
   "expect": "test_children_are_deleted_before_their_parents"
  },
  {
-  "name": "near_expiry_skips_activity",
+  "name": "near_expiry_skips_renewal",
   "file": "scripts/performance/load_users_vm.py",
-  "old": "    if sign_in_due(expires_at, now):\n        status, _, _ = edge.maps('POST', '/api/v1/maps-session/activity'",
-  "new": "    if sign_in_due(expires_at, now):\n        return None\n        status, _, _ = edge.maps('POST', '/api/v1/maps-session/activity'",
+  "old": "        status, _, _ = edge.maps('POST', '/api/v1/maps-session/refresh'",
+  "new": "        return None\n        status, _, _ = edge.maps('POST', '/api/v1/maps-session/refresh'",
   "command": [
    "python3",
    "-m",
    "unittest",
    "tests.performance.test_load_users"
   ],
-  "expect": "test_a_session_near_its_idle_expiry_is_refreshed_through_activity"
+  "expect": "test_a_session_near_its_expiry_is_renewed"
  },
  {
-  "name": "stale_session_kept_after_activity",
+  "name": "stale_session_kept_after_renewal",
   "file": "scripts/performance/load_users_vm.py",
-  "old": "        if not authenticated or subject != session.subject or sign_in_due(expires_at, now):",
-  "new": "        if not authenticated or subject != session.subject:",
+  "old": "        if renewal_due(view['expires_at'], now):\n            return None\n",
+  "new": "",
   "command": [
    "python3",
    "-m",
    "unittest",
    "tests.performance.test_load_users"
   ],
-  "expect": "test_a_session_activity_cannot_save_is_signed_in_again"
+  "expect": "test_a_session_that_a_renewal_cannot_save_is_signed_in_again"
+ },
+ {
+  "name": "renewal_margin_above_the_edges",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "RENEW_MARGIN_S = 300",
+  "new": "RENEW_MARGIN_S = 599",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_renewal_falls_in_the_time_in_which_the_edge_renews"
+ },
+ {
+  "name": "pass_asked_from_the_apps_address",
+  "file": "scripts/performance/app_sign_in.py",
+  "old": "{'Origin': origin, 'Cookie'",
+  "new": "{'Origin': APP, 'Cookie'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_sequence_is_the_browsers"
  }
 ]

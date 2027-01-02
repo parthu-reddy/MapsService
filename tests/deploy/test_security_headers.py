@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ('Caddyfile.cloudflare', 'Caddyfile.production.example')
 SOURCES = {'default-src': "'self'", 'script-src': "'self'", 'style-src': "'self'", 'img-src': "'self' blob: data:", 'font-src': "'self'",
-           'connect-src': "'self'", 'worker-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'form-action': "'self'",
+           'connect-src': "'self' https://labouffe.in",  # the page asks the app for the pass of the sign-in
+           'worker-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'form-action': "'self'",
            'frame-ancestors': "'none'"}
 
 
@@ -20,7 +21,7 @@ class SecurityHeaders(unittest.TestCase):
     def setUp(self):
         self.files = {name: (ROOT/'deploy'/name).read_text() for name in FILES}
 
-    def test_the_page_may_load_from_its_own_address_only(self):
+    def test_the_page_loads_from_its_own_address_and_asks_the_app_only(self):
         """The whole policy, so that a wider rule is a change of this table with its reason, never a side effect."""
         for name, text in self.files.items():
             with self.subTest(name):

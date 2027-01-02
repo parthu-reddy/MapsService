@@ -57,9 +57,9 @@ GOROOT = ROOT/'.tools/go/go1.27.5-darwin-arm64/go'
 # Not the server's 172.30.240.0/24, so a review stack and the developer's stack can exist together. A second review stack
 # needs another range: Docker refuses a network that overlaps one it has, of a stopped stack too.
 INGRESS_SUBNET = os.environ.get('MAPS_REVIEW_INGRESS_SUBNET', '172.30.244.0/24')
-# The packaged IdentityService 7451e903. Its 145 classes were recompiled from that commit with JDK 26.0.1 on 22 December 2026
-# and are byte-identical; a different jar needs the same proof before its digest replaces this one.
-IDENTITY_JAR_SHA256 = '7be2713baa5d97f824f38a73c83c596e3f2ed004bc0b84415c7b00479f77147c'
+# The packaged IdentityService d377697f. Two clean exports of that commit were built with JDK 21 on 2 January 2027
+# (`mvn -o package -DskipTests`) and gave this same jar; a different jar needs the same proof before its digest replaces this one.
+IDENTITY_JAR_SHA256 = 'f366f3092339104156959230dbecfc4d811d4ec5e748f43ff2d83ed7772797d6'
 PULLED = ('postgis', 'caddy', 'redis', 'martin', 'valhalla', 'nominatim', 'gateway')
 MAP_SERVICES = ('public', 'assets', 'release-fixture')
 FEATURES = ('routing', 'postal', 'discovery', 'terrain')

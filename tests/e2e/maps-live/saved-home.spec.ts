@@ -1,5 +1,5 @@
-import {expect,test,type BrowserContext,type Page} from '@playwright/test';
-import {fixtureOwner,logout,origin,signIn,uuid} from './fixtures';
+import {expect,type BrowserContext,type Page} from '@playwright/test';
+import {test,fixtureOwner,logout,origin,signIn,uuid} from './fixtures';
 import {expectHome,goHome,leaveSearch,openLevel,searchField,stopField,title} from '../shell';
 
 // A crossing of Bengaluru's map; no real person's home.

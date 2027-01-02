@@ -311,7 +311,7 @@ class Exports(unittest.TestCase):
         self.assertEqual(set(gate.REQUIRED_EXPORTS), {
             'Sheet', 'IconButton', 'SegmentedControl', 'SearchField', 'Chip', 'ChipRow', 'ContextMenu', 'Switch', 'Tabs',
             'ToastRegion', 'Skeleton', 'ThemeToggle', 'StatusPill', 'createMapPin', 'createMapCallout',
-            'createMapPopupContent', 'Surface', 'surfaceStyle', 'Button', 'Overlay', 'SignInSheet'})
+            'createMapPopupContent', 'Surface', 'surfaceStyle', 'Button', 'Overlay', 'AppSwitcher'})
 
     def test_a_missing_name_and_a_type_only_name_are_told_apart(self):
         values = [n for n in gate.REQUIRED_EXPORTS if n not in ('Chip', 'Sheet')]

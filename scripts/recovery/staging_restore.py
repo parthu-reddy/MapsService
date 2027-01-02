@@ -512,7 +512,8 @@ def main(argv=None):
         sys.path.insert(0, str(ROOT/'scripts/performance'))
         import load_users
         bounds = json.loads(BOUNDS.read_text())
-        remote.send_bytes(target, f'{VM_FOLDER}/load_users_vm.py', (ROOT/'scripts/performance/load_users_vm.py').read_bytes(), mode='0700')
+        for name in ('app_sign_in.py', 'load_users_vm.py'):
+            remote.send_bytes(target, f'{VM_FOLDER}/{name}', (ROOT/'scripts/performance'/name).read_bytes(), mode='0700')
         remote.send_bytes(target, f'{VM_FOLDER}/drill_vm.py', (ROOT/'scripts/recovery/drill_vm.py').read_bytes(), mode='0700')
         spec = base64.b64encode(json.dumps(drill_config(stack.load_config(), bounds, stack.COMPOSE)).encode()).decode()
         text = remote.run(target, f"python3 {VM_FOLDER}/drill_vm.py {args.command} '{spec}' {'--fresh' if args.fresh else ''}; echo VM_EXIT=$?\n",

@@ -1,9 +1,9 @@
 import {randomUUID} from 'node:crypto';
-import {test,expect,type BrowserContext,type Page} from '@playwright/test';
+import {expect,type BrowserContext,type Page} from '@playwright/test';
 import {PNG} from 'pngjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,session,signIn,sql,scalar,command,loopbackReview} from './fixtures';
+import {test,fixtureOwner,origin,phone,authority,uuid,session,signIn,sql,scalar,command,loopbackReview} from './fixtures';
 import {MAP_ONLY,openLevel} from '../shell';
 
 const visibleArea='Owned warm private overlay';

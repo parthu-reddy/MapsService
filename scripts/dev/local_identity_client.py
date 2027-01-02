@@ -6,29 +6,46 @@ memory; TLS is always verified and only synthetic users are accepted.
 from pathlib import Path
 import http.client
 import json
+import os
 import re
 import ssl
 import subprocess
+import sys
 import uuid
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/performance'))
+import app_sign_in  # noqa: E402
+
 ORIGIN='https://localhost:8443'
-def local_otp(phone):
-    result=subprocess.run(['python3','scripts/dev/local_identity_stack.py','otp','--phone',phone],cwd=ROOT,capture_output=True,text=True,timeout=15)
+PROJECT=os.environ.get('MAPS_LIVE_COMPOSE_PROJECT','maps-local-identity')
+def docker(*args):
+    result=subprocess.run(['docker',*args],capture_output=True,text=True,timeout=15)
     return result.stdout.strip() if result.returncode==0 else ''
+def local_app(project=PROJECT):
+    """The app's own IdentityService in the local stack (deploy/compose.local-identity.json), as app_sign_in.py wants it.
+    labouffe.in stands in front of it on the server; the sign-in goes by the Origin that is sent, not by the address."""
+    def send(method,path,headers=None,body=None):
+        address=re.fullmatch(r'127\.0\.0\.1:([0-9]{2,5})',docker('port',f'{project}-identity-app-1','8086/tcp'))
+        if not address:raise RuntimeError('The app of the local stack is not running')
+        connection=http.client.HTTPConnection('127.0.0.1',int(address[1]),timeout=15)
+        try:
+            data=None if body is None else json.dumps(body).encode()
+            connection.request(method,path,data,{**(headers or {}),**({} if data is None else {'Content-Type':'application/json'})})
+            answer=connection.getresponse();return answer.status,answer.getheaders(),answer.read(65536)
+        finally:connection.close()
+    return send
+def local_code(project=PROJECT):
+    """phone -> the code that the local stack would have sent."""
+    return lambda phone:docker('exec',f'{project}-identity-cache-1','redis-cli','--raw','GET',f'OTP:{phone}:LOGIN')
 class LocalIdentityClient:
-    def __init__(self,cafile=None,otp=local_otp,origin=ORIGIN):
-        """otp: phone -> current sign-in code (the local stack's or a deployment's). origin: https://localhost:<port> for
-        a local stack, verified against cafile (the proxy's root certificate); or a deployment's https://<hostname> on
-        443, verified against the system trust store (cafile is refused there: a public origin needs a public chain)."""
+    def __init__(self,cafile=None,origin=ORIGIN,app=None,code=None):
+        """origin: https://localhost:<port> of a local stack, verified against cafile (the proxy's root certificate)."""
         local=re.fullmatch(r'https://localhost:([0-9]{2,5})',origin)
-        public=re.fullmatch(r'https://((?:[a-z0-9-]+\.)+[a-z]{2,})',origin)
-        if not local and not public:raise ValueError('Owned localhost or public hostname origin required')
-        if public and cafile:raise ValueError('A public origin is verified against the system trust store')
-        self.cookies={};self.csrf='';self.headers={};self.otp=otp;self.origin=origin
-        self.host,self.port=('localhost',int(local.group(1))) if local else (public.group(1),443)
-        self.transport=(ssl.create_default_context(cafile=str(cafile or ROOT.parent/'private-area-live/caddy-root.pem')) if local
-                        else ssl.create_default_context())
+        if not local:raise ValueError('Owned localhost origin required')
+        self.cookies={};self.csrf='';self.headers={};self.origin=origin;self.app=app or local_app();self.code=code or local_code()
+        self.host,self.port='localhost',int(local.group(1))
+        self.transport=ssl.create_default_context(cafile=str(cafile or ROOT.parent/'private-area-live/caddy-root.pem'))
     def req(self,method,path,body=None,headers=None):
         if not path.startswith('/api/v1/') or path.startswith('//') or '#' in path:raise ValueError('Owned API path required')
         supplied=dict(headers or {})
@@ -60,12 +77,10 @@ class LocalIdentityClient:
         if not re.fullmatch('9000[0-9]{6}',phone):raise ValueError('Synthetic phone required')
         current=self.session()
         if not current.get('available') or current.get('authenticated'):raise RuntimeError('Owned anonymous fixture required')
-        self.csrf=current['csrf'];status,value=self.mutation('POST','/api/v1/maps-session/otp',{'phone_number':phone})
-        if status!=200 or not value.get('sent'):raise RuntimeError('Owned OTP request refused')
-        secret=self.otp(phone)
-        if not re.fullmatch('[0-9]{6}',secret or ''):raise RuntimeError('Owned synthetic OTP unavailable')
-        try:status,value=self.mutation('POST','/api/v1/maps-session/login',{'phone_number':phone,'otp':secret,'device_info':'Owned Maps contract','os':'local fixture','browser':'contract client'})
-        finally:secret=''
+        self.csrf=current['csrf']
+        cookie=app_sign_in.sign_in(self.app,phone,self.code,'Owned Maps contract')
+        handed=app_sign_in.maps_pass(self.app,cookie,self.origin,current['challenge'])
+        status,value=self.mutation('POST','/api/v1/maps-session/login',{'pass':handed})
         if status!=200 or not value.get('signed_in'):raise RuntimeError('Owned Java sign-in refused')
         current=self.session()
         if not current.get('authenticated') or current.get('authority')!='https://identity.local/maps':raise RuntimeError('Owned identity scope required')

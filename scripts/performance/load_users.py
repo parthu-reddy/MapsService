@@ -42,7 +42,7 @@ VM_FOLDER = '/opt/maps/p14-t005'
 VM_SCRIPT = f'{VM_FOLDER}/load_users_vm.py'
 STATE_DIR = f'{VM_FOLDER}/load-users'
 ORIGIN_CERT = '/opt/maps/runtime/private/origin.crt'
-DEV_OTP_BASE = 'https://labouffe.in'
+APP_BASE = 'https://labouffe.in'
 EVIDENCE = ROOT/'evidence/P14/P14-T005/load-users'
 CHECKER = ROOT/'scripts/performance/web_private_check.mjs'
 SMOKE_CHECKS = ('create_a', 'create_b', 'read_a', 'update_a', 'note', 'read_note', 'relations')
@@ -54,7 +54,7 @@ def writes_per_user_per_minute():
 
 def vm_config(config, compose):
     return dict(host=config['public_hostname'], origin='https://' + config['public_hostname'], issuer=config['identity']['authority'],
-                dev_otp_base=DEV_OTP_BASE, ca_file=ORIGIN_CERT, users=list(USERS), state_dir=STATE_DIR, compose=compose, connect='127.0.0.1')
+                app_base=APP_BASE, ca_file=ORIGIN_CERT, users=list(USERS), state_dir=STATE_DIR, compose=compose, connect='127.0.0.1')
 
 
 def phones(users=USERS):
@@ -81,10 +81,16 @@ def checked_output(text, users=USERS):
         return dict(error_kind='vm_output_unreadable')
 
 
+def send_programs(target):
+    """The program of the VM and the sign-in helper it imports from its own folder."""
+    for name in ('app_sign_in.py', 'load_users_vm.py'):
+        remote.send_bytes(target, f'{VM_FOLDER}/{name}', (ROOT/'scripts/performance'/name).read_bytes(), mode='0700')
+
+
 def run_vm(command, extra=()):
     import stack
     target = remote.load_target()
-    remote.send_bytes(target, VM_SCRIPT, (ROOT/'scripts/performance/load_users_vm.py').read_bytes(), mode='0700')
+    send_programs(target)
     spec = base64.b64encode(json.dumps(vm_config(stack.load_config(), stack.COMPOSE)).encode()).decode()
     # The VM prints its JSON line and exits 1 on a failed command. The shell reports that exit on its own line and ends 0,
     # so a failed command still returns its JSON line instead of only a remote_failed.

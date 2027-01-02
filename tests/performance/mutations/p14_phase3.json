@@ -138,8 +138,8 @@
  {
   "name": "keeper_records_the_phone",
   "file": "scripts/performance/p14_keeper.py",
-  "old": "self.record(dict(endpoint='dev_otp_lookup', status=status,",
-  "new": "self.record(dict(endpoint='dev_otp_lookup', number=number, status=status,",
+  "old": "APP_ENDPOINTS.get(path.split('?', 1)[0], 'other')",
+  "new": "path",
   "command": [
    "python3",
    "-m",
@@ -237,16 +237,16 @@
   "expect": "setup waits out AREA_BUSY"
  },
  {
-  "name": "keeper_looks_one_interval_ahead",
+  "name": "keeper_renews_late",
   "file": "scripts/performance/p14_keeper.py",
   "old": "now=lambda: clock() + 2 * interval)",
-  "new": "now=lambda: clock() + interval)",
+  "new": "now=lambda: clock() - 6 * interval)",
   "command": [
    "python3",
    "-m",
    "unittest",
    "tests.performance.test_p14_oracle"
   ],
-  "expect": "test_the_idle_clock_is_refreshed_within_three_minutes_and_a_sign_in_comes_before_the_absolute_expiry"
+  "expect": "test_the_session_is_renewed_before_it_ends_and_one_sign_in_is_enough"
  }
 ]

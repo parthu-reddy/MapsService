@@ -221,7 +221,7 @@ POSTAL_SAMPLE, ROUTE_PAIRS_PER_CITY = 60, 2
 CORPUS_ROUTES = ('chennai_auto', 'delhi_auto', 'kolkata_auto', 'mumbai_auto')
 SHORT_ROUTE_M = 50000
 MIN_ROUTE_CASES = 20
-SESSION_GAP_S = 180
+SESSION_GAP_S = 660  # a session lives 900 s after a renewal or sign-in; the keeper renews it after about 600 s
 MAX_BODY_BYTES = 2**23  # the generator's p14-t005 maxBodyBytes; the largest tile seen on staging was 2068218 bytes
 
 
@@ -804,7 +804,7 @@ SHARD_EXTRA = '--tmpfs /state:rw,size=1m,mode=0700,uid=65534,gid=65534 --env PYT
 def runner_files():
     """The generator, its validators module and the browser's own sources it imports, and the keeper with its VM module."""
     files = load.runner_files(load.RUNNER + ('scripts/performance/web-validators.mjs', 'scripts/performance/p14_keeper.py',
-                                            'scripts/performance/load_users_vm.py'))
+                                            'scripts/performance/load_users_vm.py', 'scripts/performance/app_sign_in.py'))
     for path in sorted((ROOT/'apps/web/src').rglob('*.ts')):
         files['runner/' + str(path.relative_to(ROOT))] = (path, 0o444)
     return files
@@ -823,10 +823,10 @@ def scrub(data):
 
 
 def keeper_facts(text, window_end):
-    """One shard's keeper events → sign-in count, failed passes, and the longest gap between session refreshes (a 200
-    activity or login) including the gap to the end of the load window."""
+    """One shard's keeper events → sign-in count, failed passes, and the longest gap between renewals of the session (a 200
+    refresh or login) including the gap to the end of the load window."""
     rows = [json.loads(line) for line in text.splitlines() if line.startswith('{')]
-    refresh = sorted(r['t'] for r in rows if r.get('population') == 'session' and r.get('endpoint') in ('activity', 'login') and r.get('status') == 200)
+    refresh = sorted(r['t'] for r in rows if r.get('population') == 'session' and r.get('endpoint') in ('refresh', 'login') and r.get('status') == 200)
     passes = [r for r in rows if r.get('population') == 'keeper' and 'pass' in r]
     gaps = [b - a for a, b in zip(refresh, refresh[1:])] + ([window_end - refresh[-1]] if refresh else [])
     by_endpoint = {}
@@ -1051,10 +1051,10 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     a['per_user_write_rate_within_quota'] = sorted(rates) == sorted(users) and max(rates.values()) <= load_users.PER_USER_WRITE_LIMIT_PER_MINUTE
     a['every_shard_kept_its_session'] = len(keepers) == placement['shards'] and all(
         k['passes'] > 0 and k['failed_passes'] == (k['shed_then_passed'] if procedure.get('drills') else 0) and k['secret_refusals'] == 0 and len(k['users']) == 1 and k['stopped'] for k in keepers.values())
-    # The budget is per sliding hour (load_users_vm.sign_ins_allowed); an eight-hour soak signs in about five times an hour.
+    # The budget is per sliding hour (load_users_vm.sign_ins_allowed); a session that is renewed in time needs one sign-in.
     a['sign_ins_within_budget'] = all(k['sign_ins'] >= 1 and k['max_sign_ins_per_hour'] <= vm.SIGN_IN_BUDGET for k in keepers.values()) if keepers else False
-    a['session_refreshed_within_3_minutes'] = bool(keepers) and all(k['max_refresh_gap_s'] is not None and k['max_refresh_gap_s'] <= SESSION_GAP_S
-                                                                    for k in keepers.values())
+    a['session_renewed_before_it_ended'] = bool(keepers) and all(k['max_refresh_gap_s'] is not None and k['max_refresh_gap_s'] <= SESSION_GAP_S
+                                                                 for k in keepers.values())
     for name, removed in (('before', cleanup_before), ('after', cleanup_after)):
         c = (removed or {}).get('cleanup') or {}
         a[f'cleanup_{name}_left_zero'] = (removed or {}).get('error_kind') is None and c.get('ok') is True \
@@ -1108,7 +1108,7 @@ def refused_answers(public):
 def record_answers():
     import stack
     target = remote.load_target()
-    remote.send_bytes(target, load_users.VM_SCRIPT, (ROOT/'scripts/performance/load_users_vm.py').read_bytes(), mode='0700')
+    load_users.send_programs(target)
     spec = base64.b64encode(json.dumps(load_users.vm_config(stack.load_config(), stack.COMPOSE)).encode()).decode()
     text = remote.run(target, f"python3 - '{spec}' <<'PY'\n{ANSWERS}\nPY\n", 'p14_oracle', 'record_answers', timeout=300, root=True, retain_stderr=False)
     payload = load_users.checked_output(text)

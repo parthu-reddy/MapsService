@@ -2,7 +2,9 @@
 """Run the Maps server stack locally with its own disposable Java IdentityService container.
 
 The stack is deploy/compose.production.json, the same file the Maps server uses, plus deploy/compose.local-identity.json
-for what the real server reaches over the network: IdentityService, its PostgreSQL and its Redis. It touches no shared
+for what the real server reaches over the network: IdentityService, its PostgreSQL and its Redis. IdentityService runs twice from
+one image, as on the Food Delivery server: `identity` answers Maps over mTLS, `identity-app` is the app's entrance, where people
+get a code and Maps' page its pass (OneSignIn). It touches no shared
 service or account. Every key and password is generated, kept under .tools/local-identity and removed by `down`.
 
   up      build from the working trees and start everything
@@ -245,7 +247,7 @@ def write_config(state, origin):
         'identity': {'url': 'https://identity:8446', 'authority': AUTHORITY, 'audience': AUDIENCE, 'ca_file': '/run/maps/identity-ca.pem',
                      'certificate_file': '/run/maps/edge-client.pem', 'key_file': '/run/maps/edge-client-key.pem'},
         'public_origin': origin, 'base_path': '/', 'gateway_peer_uri': 'spiffe://maps.local/gateway',
-        'relay_dsn_file': '/run/maps/relay-dsn', 'relay_key_file': '/run/maps/relay-aes-key', 'capacity': 1000,
+        'relay_dsn_file': '/run/maps/relay-dsn', 'relay_key_file': '/run/maps/relay-aes-key', 'capacity': 10000,
         'listener': {'certificate_file': '/run/maps/edge-server.pem', 'key_file': '/run/maps/edge-server-key.pem',
                      'client_ca_file': '/run/maps/gateway-ca.pem'}}, indent=2))
     shutil.copyfile(ROOT/'deploy/Caddyfile.production.example', RUNTIME/'Caddyfile')

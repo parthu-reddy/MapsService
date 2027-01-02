@@ -129,7 +129,8 @@ def matrix(edge, config, state, fresh=False):
     for name, path in config['public_paths'].items():
         status, headers, raw = edge.maps('GET', path, vm.Cookies())
         out['public_' + name] = dict(status=status, bytes=len(raw))
-    authenticated, subject, _, _ = vm.current(edge, sessions['viewer'])
+    view = vm.current(edge, sessions['viewer'])
+    authenticated, subject = view['authenticated'], view['subject']
     out['viewer_session'] = dict(authenticated=authenticated, same_subject=subject == drill['viewer']['subject'])
     return dict(at=time.time(), fresh=fresh, probes=out)
 

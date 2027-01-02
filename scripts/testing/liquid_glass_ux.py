@@ -631,7 +631,7 @@ def check_tokens_declared(package):
 REQUIRED_EXPORTS = (
     'Sheet', 'IconButton', 'SegmentedControl', 'SearchField', 'Chip', 'ChipRow', 'ContextMenu', 'Switch', 'Tabs',
     'ToastRegion', 'Skeleton', 'ThemeToggle', 'StatusPill', 'createMapPin', 'createMapCallout', 'createMapPopupContent',
-    'Surface', 'surfaceStyle', 'Button', 'Overlay', 'SignInSheet')
+    'Surface', 'surfaceStyle', 'Button', 'Overlay', 'AppSwitcher')
 DECLARATIONS = 'dist/index.d.ts'
 
 

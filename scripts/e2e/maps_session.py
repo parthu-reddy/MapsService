@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rendered Maps OTP/logout UI with controlled HTTP responses; no authority/DB acceptance claim."""
+"""The sign-in and sign-out of the Maps page with controlled HTTP responses; no authority/DB acceptance claim."""
 import argparse,datetime,hashlib,json,os,re,secrets,select,signal,socket,subprocess,sys,tempfile,time,urllib.parse,urllib.request,urllib.error
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -35,7 +35,7 @@ def main():
   if not local_review and (not args.origin or not re.fullmatch(r'https://[a-z0-9-]+\.trycloudflare\.com',args.origin)):parser.error('live stack requires its configured trusted HTTPS origin')
   private=ROOT/'.tools/local-identity/private'
   if json.loads((private/'java-adapter.json').read_text())['public_origin']!=args.origin or json.loads((private/'areas-config.json').read_text())['mode']!='synthetic':parser.error('owned synthetic fixture and exact origin required')
-  services=['edge','gateway','identity','identity-database','identity-cache','database','spatial','routing','proxy','public','assets','martin']
+  services=['edge','gateway','identity','identity-app','identity-database','identity-cache','database','spatial','routing','proxy','public','assets','martin']
   services+=['analysis-'+name for name in ['matrix','isochrones','match','optimise']]
   proof=subprocess.run(['docker','inspect','--format','{{index .Config.Labels "com.docker.compose.project"}} {{.Image}}',*[project+'-'+s+'-1' for s in services]],capture_output=True,text=True,timeout=15)
   lines=proof.stdout.splitlines()

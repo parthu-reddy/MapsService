@@ -145,7 +145,7 @@
  {
   "name": "exports-one-name-not-required",
   "file": "scripts/testing/liquid_glass_ux.py",
-  "old": "'Surface', 'surfaceStyle', 'Button', 'Overlay', 'SignInSheet')",
+  "old": "'Surface', 'surfaceStyle', 'Button', 'Overlay', 'AppSwitcher')",
   "new": "'Surface', 'surfaceStyle', 'Button', 'Overlay')",
   "command": [
    "python3",

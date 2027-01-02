@@ -365,7 +365,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
 
     def common(self):
         return [mock.patch.object(stack, 'identity_verify', return_value=self.FAILED),
-                mock.patch.object(stack, 'public_verify', return_value=({'tls_edge': True}, {'pending': ['sign_in_shape']})),
+                mock.patch.object(stack, 'public_verify', return_value=({'tls_edge': True}, {'opened_ports': []})),
                 mock.patch.object(stack, 'features_live', return_value=({'feature:routing': False}, {'features_seconds': 600})),
                 mock.patch.object(stack, 'map_verify', return_value={'map:tile': True}),
                 mock.patch.object(stack, 'services', return_value={}),
@@ -395,16 +395,16 @@ class IdentityChecksEverywhere(unittest.TestCase):
         self.assertIs(outcome['checks']['feature:routing'], False)
         self.assertEqual(outcome['features_seconds'], 600)
         self.assertFalse(outcome['passed'])
-        self.assertEqual(outcome['pending'], ['sign_in_shape'])
+        self.assertEqual(outcome['opened_ports'], [])
 
     def test_verify(self):
         with contextlib.ExitStack() as stack_:
             for patch in self.common():
                 stack_.enter_context(patch)
             stack_.enter_context(mock.patch.object(stack, 'map_data'))
-            results, detail = stack.verify(CONFIG, {}, None)
+            results, detail = stack.verify(CONFIG, {})
         self.assertEqual(results, {'tls_edge': True, 'feature:routing': False, 'map:tile': True, 'private:areas_config': True, **self.FAILED[0]})
-        self.assertEqual(detail['pending'], ['sign_in_shape'])
+        self.assertEqual(detail['opened_ports'], [])
 
     def test_reboot_check(self):
         with contextlib.ExitStack() as stack_:

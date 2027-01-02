@@ -1,10 +1,10 @@
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {test,expect,type APIResponse,type BrowserContext} from '@playwright/test';
+import {expect,type APIResponse,type BrowserContext} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,logout,sql,scalar,root,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
+import {test,login,fixtureOwner,origin,phone,authority,uuid,command,signIn,session,logout,sql,scalar,root,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 // Original P10-T025 on the owned Java/Go composition. Every request goes through
@@ -29,18 +29,6 @@ function paced(ctx:BrowserContext){
   request[name]=async(...args:unknown[])=>{const wait=lastRequest+40-Date.now();lastRequest=Math.max(Date.now(),lastRequest+40);if(wait>0)await new Promise(r=>setTimeout(r,wait));return original(...args);};
  }
  return ctx;
-}
-async function login(ctx:BrowserContext,phoneNumber:string,password?:string){
- const initial=await session(ctx);
- const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
- expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:phoneNumber}})).status()).toBe(200);
- let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
- if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
- const response=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{
-  phone_number:phoneNumber,otp,...(password===undefined?{}:{publisher_password:password}),
- }});
- otp='';
- return response.status();
 }
 async function authenticate(ctx:BrowserContext,index:number,name:string):Promise<Actor>{
  expect(await login(ctx,number(index))).toBe(200);
