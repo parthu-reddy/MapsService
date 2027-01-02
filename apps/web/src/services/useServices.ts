@@ -3,7 +3,7 @@ import type {Map as MapGL} from 'maplibre-gl';
 import type {BusinessPlace} from '../map/business-places';
 import type {PublicSelection} from '../map/model';
 import {aimAtMiddle,servicePin} from '../map/pin-marker';
-import {hasSignOutIntent} from '../auth-lifecycle';
+import {signedOutMeanwhile} from '../auth-lifecycle';
 import {discardsAccountWork} from '../session-controller';
 import {usePrivateScope,useSession} from '../Session';
 import type {useNavigation} from '../shell/useNavigation';
@@ -44,7 +44,7 @@ export function useServices({map,start,onSelection,navigation,signIn}:{map:MapGL
  }},'service_booking');
  // A page that is loaded after a sign-out in another tab was not there to hear of it.
  const out=!!session&&!now;
- useEffect(()=>{if(out)void hasSignOutIntent().then(signedOut=>{if(!signedOut)return;known.current=undefined;dropDrafts();if(readNote()?.by){keepNote(null);setVisit(null);}});},[out]);
+ useEffect(()=>{if(out)void signedOutMeanwhile().then(signedOut=>{if(!signedOut)return;known.current=undefined;dropDrafts();if(readNote()?.by){keepNote(null);setVisit(null);}});},[out]);
  const person=now??held;
 
  const book=useCallback((next:Visit)=>{keepNote({...next,by:now??undefined});setLate(old=>old&&next.booking===old.booking?null:old);setVisit(next);open('booking');},[now,open]);

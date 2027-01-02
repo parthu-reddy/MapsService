@@ -144,6 +144,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // A card that is up but not measured yet is not an empty map: a map built anew, as at sign-in, would slide by its width.
  useEffect(()=>{if(instance&&!driving&&(!sheetUp||sheetHeight))keepClear(instance,freeSpace(wide,{sheet:covering,list:listOpen},window.innerHeight));},[instance,wide,covering,sheetUp,sheetHeight,listOpen,keepClear,driving]);
  const {message:accountMessage,session,controller}=useSession(),hasPostal=!unavailable&&(!release||!!release.pin?.services.postal);
+ useEffect(()=>{if(ready||failed)controller.mapDrawn();},[controller,ready,failed]);
  // Said on the map only to a tab that was signed in: a visitor who never was has no private content to miss. An
  // unanswered check leaves that as it was.
  const wasSignedIn=useRef(false);if(session)wasSignedIn.current=session.authenticated;
@@ -160,7 +161,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   <SearchBar map={instance} release={release} countrySearch={countrySearch} available={searchAvailable||!!release} suggest={suggest} privateContent={!publicOnly} postalBoundaries={!release||!!release.pin?.services.postal} wide={wide}
    open={listOpen} covered={!wide&&sheetUp&&detent==='full'} onOpen={()=>open('search')} onClose={back} shown={shown} origin={tasks.origin} onPlace={(wanted,instead)=>tasks.showPlace(wanted,'chosen',instead)} onDrop={tasks.drop} onCloseCard={level==='place'||level==='pin'?home:undefined} onEndpoint={tasks.directions} onPIN={tasks.openPIN} onWhatsHere={at=>dropPinAt(at)}
    onPrivateFocus={camera.beginPrivateFocus} onShowMap={showMap} places={publicOnly?undefined:tasks.places} onSaved={to=>tasks.openSaved(to,true)} onSignIn={tasks.signIn} onOurs={ours.on?place=>openOurs(place,true):undefined}
-   directions={{disabled:!!unavailable,open:()=>open('directions')}} account={publicOnly?undefined:{attention:!!accountMessage,open:()=>open('account')}}/>
+   directions={{disabled:!!unavailable,open:()=>open('directions')}} account={publicOnly?undefined:{attention:!!accountMessage,open:()=>open('account'),apps:wide}}/>
   {chips&&<PlaceChips shown={shows} onChange={showOnly} services={ours.on?{on:work.on,press:pressServices}:undefined}/>}
   {!driving&&!cardUp&&<PlacesCount map={instance} groups={shows} places={listed} onChange={showOnly}/>}
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} wide={wide} place={place} openLayers={()=>open('layers')}/>
