@@ -32,7 +32,6 @@ const publisherFreshness = 5 * time.Minute
 const clockSkew = 250 * time.Millisecond
 
 var canonicalUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
-var errSessionChoiceUnavailable = errors.New("session choice unavailable")
 
 type identityRateLimitError struct{ retryAfterSeconds int }
 
@@ -41,16 +40,6 @@ func (*identityRateLimitError) Unwrap() error { return access.ErrOverloaded }
 
 // RetryAfterSeconds lets another layer answer the same refusal with the same Retry-After.
 func (e *identityRateLimitError) RetryAfterSeconds() int { return e.retryAfterSeconds }
-
-type SessionChoice struct {
-	ID      string `json:"id"`
-	Device  string `json:"device"`
-	OS      string `json:"os"`
-	Browser string `json:"browser"`
-}
-type SessionLimitError struct{ Sessions []SessionChoice }
-
-func (*SessionLimitError) Error() string { return "active session limit reached" }
 
 // JavaClient has no positive session cache and no retry layer. Its dedicated pool
 // and one clipped context cover acquire, TCP/TLS, upload, checks, body and decode.
@@ -218,21 +207,12 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 	stage = "response"
 	if response.StatusCode != 200 {
 		var failure struct {
-			Version  *int            `json:"version"`
-			Active   *bool           `json:"active"`
-			Code     string          `json:"code"`
-			Sessions []SessionChoice `json:"sessions,omitempty"`
+			Version *int   `json:"version"`
+			Active  *bool  `json:"active"`
+			Code    string `json:"code"`
 		}
 		if httpapi.StrictObject(data, &failure) != nil || failure.Version == nil || *failure.Version != 1 || failure.Active == nil || *failure.Active {
 			return "", time.Time{}, access.ErrUnavailable
-		}
-		if response.StatusCode == 409 && failure.Code == "SESSION_LIMIT" && len(failure.Sessions) > 0 && len(failure.Sessions) <= 16 {
-			for _, choice := range failure.Sessions {
-				if !canonicalUUID.MatchString(choice.ID) || len(choice.Device) > 320 || len(choice.OS) > 320 || len(choice.Browser) > 320 {
-					return "", time.Time{}, access.ErrUnavailable
-				}
-			}
-			return "", time.Time{}, &SessionLimitError{failure.Sessions}
 		}
 		if response.StatusCode == 401 && failure.Code == "INACTIVE" {
 			return "", time.Time{}, access.ErrUnauthenticated
@@ -247,10 +227,6 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 				return "", time.Time{}, access.ErrUnavailable
 			}
 			return "", time.Time{}, &identityRateLimitError{seconds}
-		}
-		if replacement, ok := fields["replace_session_id"].(string); response.StatusCode == 404 && failure.Code == "NOT_FOUND" &&
-			operation == "session" && ok && canonicalUUID.MatchString(replacement) {
-			return "", time.Time{}, errSessionChoiceUnavailable
 		}
 		return "", time.Time{}, access.ErrUnavailable
 	}

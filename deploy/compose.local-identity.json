@@ -99,6 +99,76 @@
         }
       }
     },
+    "identity-app": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_LOCAL_IDENTITY_IMAGE:?local identity image required}",
+      "mem_limit": "896m",
+      "cpus": 1,
+      "networks": [
+        "identity_egress",
+        "identity_data"
+      ],
+      "ports": [
+        "127.0.0.1::8086"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "volumes": [
+        "${MAPS_LOCAL_IDENTITY_SETTINGS:?identity settings file required}:/config/identity-service.yml:ro"
+      ],
+      "environment": {
+        "SPRING_CLOUD_CONFIG_ENABLED": "false",
+        "SPRING_CONFIG_IMPORT": "file:/config/identity-service.yml",
+        "EUREKA_CLIENT_ENABLED": "false",
+        "SPRING_KAFKA_LISTENER_AUTO_STARTUP": "false",
+        "KAFKA_BOOTSTRAP_SERVERS": "kafka.invalid:9092",
+        "DB_URL": "jdbc:postgresql://identity-database:5432/identity_db",
+        "DB_USERNAME": "identity_local",
+        "DB_PASSWORD": "${MAPS_LOCAL_IDENTITY_DB_PASSWORD:?required}",
+        "REDIS_HOST": "identity-cache",
+        "REDIS_PORT": "6379",
+        "REDIS_PASSWORD": "unused",
+        "IDENTITY_HMAC_SECRET": "${MAPS_LOCAL_IDENTITY_HMAC_SECRET:?required}",
+        "AUCTION_TOKEN_SECRET": "${MAPS_LOCAL_AUCTION_TOKEN_SECRET:?required}",
+        "SERVER_PORT": "8086",
+        "MANAGEMENT_TRACING_EXPORT_ENABLED": "false",
+        "IDENTITY_SIGNIN_MAPSORIGIN": "${MAPS_PUBLIC_ORIGIN:?required}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget --spider -q http://127.0.0.1:8086/actuator/health || exit 1"
+        ],
+        "interval": "5s",
+        "timeout": "4s",
+        "retries": 36,
+        "start_period": "60s"
+      },
+      "depends_on": {
+        "identity-database": {
+          "condition": "service_healthy"
+        },
+        "identity-cache": {
+          "condition": "service_healthy"
+        }
+      }
+    },
     "identity-database": {
       "image": "${MAPS_POSTGIS_IMAGE}",
       "restart": "unless-stopped",

@@ -19,6 +19,7 @@ import (
 
 // RelayState is encrypted at rest; IDs are random browser lookup digests, never
 // Java credentials. Generation is compare-and-swap fencing, not cached authority.
+// The record has no life of its own: it ends at CredentialExpires.
 type RelayState struct {
 	Generation        string    `json:"generation"`
 	Credential        string    `json:"credential"`
@@ -27,14 +28,12 @@ type RelayState struct {
 	SessionID         string    `json:"session_id"`
 	CSRF              string    `json:"csrf"`
 	Created           time.Time `json:"created"`
-	Expires           time.Time `json:"expires"`
-	LastActivity      time.Time `json:"last_activity"`
 	PendingLogout     bool      `json:"pending_logout"`
 	UpstreamRevoked   bool      `json:"upstream_revoked"`
 }
 
 // RelayStore never holds a transaction/lock across Java network I/O. The expected
-// generation makes logout/refresh/activity replacement atomic across replicas.
+// generation makes logout and renewal atomic across replicas.
 type RelayStore interface {
 	Load(context.Context, string) (RelayState, bool, error)
 	Create(context.Context, string, RelayState) error
@@ -128,7 +127,7 @@ func (s *PostgresRelayStore) open(id, generation string, sealed []byte) (RelaySt
 	}()
 	if err != nil || httpapi.StrictObject(plain, &state) != nil || state.Generation != generation ||
 		state.Generation == "" || (state.Credential == "" && !state.UpstreamRevoked) || (state.UpstreamRevoked && !state.PendingLogout) || len(state.Credential) > 4096 || !canonicalUUID.MatchString(state.Subject) || !canonicalUUID.MatchString(state.SessionID) ||
-		len(state.CSRF) != 43 || state.Created.IsZero() || !state.CredentialExpires.After(state.Created) || !state.Expires.After(state.Created) || state.Expires.After(state.Created.Add(15*time.Minute)) || state.LastActivity.Before(state.Created) || state.LastActivity.After(state.Expires) {
+		len(state.CSRF) != 43 || state.Created.IsZero() || !state.CredentialExpires.After(state.Created) {
 		return RelayState{}, access.ErrUnavailable
 	}
 	return state, nil
@@ -267,11 +266,13 @@ FROM chosen WHERE r.lookup_hash=chosen.lookup_hash RETURNING r.lookup_hash,r.gen
 	return result, nil
 }
 
+// A record ends with its credential; each renewal moves both. A sign-out is kept a day
+// longer, so that it can be repeated until identity confirms it.
 func retention(state RelayState) time.Time {
-	if state.PendingLogout {
-		return state.Expires.Add(time.Hour)
+	if state.PendingLogout && !state.UpstreamRevoked {
+		return state.CredentialExpires.Add(signOutKept)
 	}
-	return state.Expires
+	return state.CredentialExpires
 }
 
 func (s *PostgresRelayStore) AdmitActor(ctx context.Context, actor, operation string, limit int) (int, error) {

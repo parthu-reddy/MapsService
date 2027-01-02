@@ -91,8 +91,7 @@ func fingerprint(value string) string {
 
 func describe(state RelayState) map[string]any {
 	view := map[string]any{"generation_fp": fingerprint(state.Generation), "credential_fp": fingerprint(state.Credential),
-		"credential_expires": state.CredentialExpires.UTC().Format(time.RFC3339), "created": state.Created.UTC().Format(time.RFC3339Nano),
-		"expires": state.Expires.UTC().Format(time.RFC3339Nano), "last_activity": state.LastActivity.UTC().Format(time.RFC3339Nano)}
+		"credential_expires": state.CredentialExpires.UTC().Format(time.RFC3339), "created": state.Created.UTC().Format(time.RFC3339Nano)}
 	parts := strings.Split(state.Credential, ".")
 	if len(parts) != 3 {
 		return view

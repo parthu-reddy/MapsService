@@ -62,7 +62,7 @@ func TestJavaRelayPostgres(t *testing.T) {
 		t.Fatal("second store")
 	}
 	now := time.Now().UTC()
-	state := RelayState{Generation: strings.Repeat("g", 43), Credential: "private-credential-fixture", CredentialExpires: now.Add(10 * time.Minute), Subject: "11111111-1111-4111-8111-111111111111", SessionID: "22222222-2222-4222-8222-222222222222", CSRF: strings.Repeat("c", 43), Created: now, Expires: now.Add(10 * time.Minute), LastActivity: now}
+	state := RelayState{Generation: strings.Repeat("g", 43), Credential: "private-credential-fixture", CredentialExpires: now.Add(10 * time.Minute), Subject: "11111111-1111-4111-8111-111111111111", SessionID: "22222222-2222-4222-8222-222222222222", CSRF: strings.Repeat("c", 43), Created: now}
 	id := strings.Repeat("a", 64)
 	if one.Create(ctx, id, state) != nil {
 		t.Fatal("create")
