@@ -49,8 +49,8 @@ the same exact authority/audience and the authorized adapter/gateway URI SANs.
 To try all of this on one machine, `python3 scripts/dev/local_identity_stack.py up`
 builds the working trees and starts the real server stack with its own disposable
 IdentityService, PostgreSQL and Redis containers. Generated keys stay in
-`.tools/local-identity`, `otp --phone <number>` prints the current sign-in code
-because nothing delivers SMS locally, and `down` removes everything. Docker must be running. In a checkout without
+`.tools/local-identity`, `otp --phone <number>` prints the current sign-in code of
+the app (`identity-app`) because nothing delivers SMS locally, and `down` removes everything. Docker must be running. In a checkout without
 `.tools/go`, pass `--go` and set `GOMODCACHE` to a module cache holding the
 dependencies. It is ARM64 only, because the pinned images are.
 
@@ -64,8 +64,8 @@ Postgres connections and every network fallback require verified server TLS;
 literal loopback/Unix fixtures may use the local boundary. Connections require
 the current schema and a primary server, with bounded pool/acquisition/SQL work.
 
-The edge serves `/api/v1/maps-session/{session,otp,login,logout-proof,logout,
-logout-status,activity,refresh}` only through the authorized gateway. It keeps
+The edge serves `/api/v1/maps-session/{session,login,logout-proof,logout,
+logout-status,refresh}` only through the authorized gateway. It keeps
 Java credentials server-side. Shared relay rows survive process changes; pending
 logout cannot become active after a replica change. A denial-only browser flag
 preserves sign-out intent across reload/tabs; it cannot supply authentication.

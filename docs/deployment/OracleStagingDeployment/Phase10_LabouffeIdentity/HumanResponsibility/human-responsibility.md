@@ -37,7 +37,7 @@ Steps (yours, on labouffe and in its OCI account):
 4. Give the agent: the hostname or address and port the edge should dial, the CA certificate (public) that signed the
    labouffe server certificate, the authority and audience strings, and the verification public key.
 
-**Blocks:** real sign-in on maps.labouffe.in, `identity_reachable`, `identity_refuses_strangers`, `sign_in_shape`,
+**Blocks:** real sign-in on maps.labouffe.in, `identity_reachable`, `identity_refuses_strangers`, `app_sign_in`,
 `no_standin`, and removing the stand-in. Phases 9 and 11 do not wait for it.
 
 ## Status on 7 December 2026 (agent, after the listener went live)
@@ -54,9 +54,7 @@ Maps VM to `<labouffe-server-address>:8446` still timed out (`timeout 6 bash -c 
 Blocks: the deploy, `identity_reachable`, `identity_refuses_strangers`, `no_standin`, and sign-in on maps.labouffe.in.
 After it opens the agent runs `ship.py`, `reconcile --apply` and `verify` (no further input needed).
 
-**H10c — `sign_in_shape` (optional, needs you):** a ten-digit phone number of yours for one OTP request
-(`stack.py verify --phone N`; a real SMS arrives; the number is never logged or stored). Then sign in yourself on
-`https://maps.labouffe.in` with your labouffe account (the user observation in the checklist).
+**H10c is not needed any more.** `app_sign_in` replaces `sign_in_shape` (2 January 2027): codes are typed at labouffe.in only, and Maps has no route for them any more.
 
 **Standing coordination (no action now):** labouffe trusts the Maps VM CA (`maps-internal-ca`, valid to 2036) and the
 edge certificate's URI `spiffe://maps.local/edge`. `internal_ca.sh` reissues the edge leaf yearly under the same CA, which
