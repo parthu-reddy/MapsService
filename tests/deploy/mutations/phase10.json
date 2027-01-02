@@ -210,10 +210,10 @@
     "expect": "test_the_server_runs_no_stand_in_identity"
   },
   {
-    "name": "sign_in_shape_ignores_sent",
+    "name": "app_answer_body_ignored",
     "file": "scripts/deploy/stack.py",
-    "old": "results['sign_in_shape'] = status == 200 and value.get('sent') is True",
-    "new": "results['sign_in_shape'] = status == 200",
+    "old": "body.get('data') == {'signedIn': False}",
+    "new": "isinstance(body, dict)",
     "command": [
       "python3",
       "-m",
@@ -222,13 +222,13 @@
       "-s",
       "tests/deploy"
     ],
-    "expect": "test_refused_otp_request_fails_only_sign_in_shape"
+    "expect": "test_each_fault_of_the_apps_answer_fails_only_app_sign_in"
   },
   {
-    "name": "sign_in_shape_never_pending",
+    "name": "app_answer_readable_by_anybody",
     "file": "scripts/deploy/stack.py",
-    "old": "pending=[] if phone else ['sign_in_shape']",
-    "new": "pending=[]",
+    "old": "answer.headers.get('Access-Control-Allow-Origin') == maps_origin",
+    "new": "answer.headers.get('Access-Control-Allow-Origin')",
     "command": [
       "python3",
       "-m",
@@ -237,13 +237,13 @@
       "-s",
       "tests/deploy"
     ],
-    "expect": "test_without_a_phone_sign_in_shape_is_pending_and_no_otp_is_requested"
+    "expect": "test_each_fault_of_the_apps_answer_fails_only_app_sign_in"
   },
   {
-    "name": "phone_unvalidated",
+    "name": "page_without_the_apps_sign_in",
     "file": "scripts/deploy/stack.py",
-    "old": "if phone is not None and not SIGN_IN_PHONE.fullmatch(phone):",
-    "new": "if False:",
+    "old": "    if not any(all(path in script for path in SIGN_IN_PATHS) for script in scripts):\n",
+    "new": "    if not scripts:\n",
     "command": [
       "python3",
       "-m",
@@ -252,7 +252,7 @@
       "-s",
       "tests/deploy"
     ],
-    "expect": "test_a_malformed_phone_is_refused_before_any_request"
+    "expect": "test_each_fault_of_the_pages_sign_in_fails_only_web_sign_in"
   },
   {
     "name": "deploy_skips_identity",

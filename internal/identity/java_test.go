@@ -27,7 +27,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/digest"
 	"mapsservice.local/maps/internal/platform/hop"
@@ -114,7 +113,7 @@ func javaTLS(t *testing.T) (*javaFixture, JavaClientConfig) {
 		if f.handle != nil && f.handle(w, r, request) {
 			return
 		}
-		if r.URL.Path == "/internal/maps/v1/logout" || r.URL.Path == "/internal/maps/v1/otp" {
+		if r.URL.Path == "/internal/maps/v1/logout" {
 			_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "nonce": request["nonce"], "completed": true})
 			return
 		}
@@ -244,7 +243,7 @@ func adapterFixture(t *testing.T) (*javaFixture, *JavaAdapter, *memoryRelays, st
 	gen, _ := wireRandom()
 	csrf, _ := wireRandom()
 	now := time.Now().UTC()
-	state := RelayState{Generation: gen, Credential: "actor-a", CredentialExpires: f.exp, Subject: "11111111-1111-4111-8111-111111111111", SessionID: "22222222-2222-4222-8222-222222222222", CSRF: csrf, Created: now, Expires: now.Add(15 * time.Minute), LastActivity: now}
+	state := RelayState{Generation: gen, Credential: "actor-a", CredentialExpires: f.exp, Subject: "11111111-1111-4111-8111-111111111111", SessionID: "22222222-2222-4222-8222-222222222222", CSRF: csrf, Created: now}
 	_ = store.Create(context.Background(), digest.Hex(value), state)
 	return f, a, store, value, state
 }
@@ -480,7 +479,7 @@ func TestJavaEdgeListenerRequiresActualGatewayClientTLS(t *testing.T) {
 		t.Fatal("legacy authority admitted over trusted transport")
 	}
 }
-func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *testing.T) {
+func TestJavaResolveSharesOneCurrentDecisionAndLeavesTheRecordAlone(t *testing.T) {
 	f, a, store, cookie, original := adapterFixture(t)
 	r := peerRequest(f, a, "POST", "/api/v1/resources", cookie)
 	r.Header.Set("Origin", a.config.PublicOrigin)
@@ -493,8 +492,8 @@ func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *t
 		t.Fatal("duplicate Java validation", f.calls.Load())
 	}
 	current, _, _ := store.Load(context.Background(), digest.Hex(cookie))
-	if !current.LastActivity.Equal(original.LastActivity) {
-		t.Fatal("passive validation touched idle clock")
+	if current != original {
+		t.Fatal("a check changed the record")
 	}
 	r = peerRequest(f, a, "GET", "/api/v1/resources", cookie)
 	if _, err = a.Resolve(r); err != nil {
@@ -704,57 +703,7 @@ func TestJavaHeldActorDoesNotBlockOtherActorOrLogoutAndLateResultCannotRecreateR
 	}
 }
 
-// Exercise the existing TLS/store fixtures; no parallel validation fixture is needed.
-func TestJavaConcurrentActivityDoesNotInvalidateBrowserCookie(t *testing.T) {
-	f, a, store, cookie, state := adapterFixture(t)
-	entered, release := make(chan struct{}), make(chan struct{})
-	var calls atomic.Int32
-	f.mutate = func(_ map[string]any) {
-		if calls.Add(1) == 1 {
-			close(entered)
-			<-release
-		}
-	}
-	poll := httptest.NewRecorder()
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		a.ServeHTTP(poll, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
-	}()
-	select {
-	case <-entered:
-	case <-time.After(time.Second):
-		close(release)
-		<-done
-		t.Fatal("status did not reach validation")
-	}
-	activity := peerRequest(f, a, "POST", "/api/v1/maps-session/activity", cookie)
-	activity.Header.Set("Origin", a.config.PublicOrigin)
-	activity.Header.Set("X-CSRF-Token", state.CSRF)
-	result := httptest.NewRecorder()
-	a.ServeHTTP(result, activity)
-	close(release)
-	<-done
-	if result.Code != 200 {
-		t.Fatalf("activity status %d", result.Code)
-	}
-	current, exists, err := store.Load(context.Background(), digest.Hex(cookie))
-	if err != nil || !exists || current.PendingLogout {
-		t.Fatal("session should remain live")
-	}
-	// Activity moved only the idle clock, so the decision still covers this credential.
-	var polled SessionView
-	if poll.Code != 200 || json.Unmarshal(poll.Body.Bytes(), &polled) != nil || !polled.Authenticated {
-		t.Fatalf("concurrent activity interrupted status: %d", poll.Code)
-	}
-	for _, c := range poll.Result().Cookies() {
-		if c.Name == a.cookieName {
-			t.Fatal("passive check modified active cookie")
-		}
-	}
-}
-
-func TestJavaConcurrentCredentialRefreshInvalidatesOnlyTheStaleDecision(t *testing.T) {
+func TestJavaCheckDuringARenewalUsesTheNewCredential(t *testing.T) {
 	f, a, store, cookie, state := adapterFixture(t)
 	var calls atomic.Int32
 	f.mutate = func(_ map[string]any) {
@@ -767,258 +716,12 @@ func TestJavaConcurrentCredentialRefreshInvalidatesOnlyTheStaleDecision(t *testi
 			}
 		}
 	}
-	stale := httptest.NewRecorder()
-	a.ServeHTTP(stale, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
-	if stale.Code != 503 {
-		t.Fatalf("decision for a replaced credential should be unavailable, got %d", stale.Code)
-	}
-	fresh := httptest.NewRecorder()
-	a.ServeHTTP(fresh, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
+	// The check that was under way goes on with the new credential: a renewal never interrupts the page or its work.
+	during := httptest.NewRecorder()
+	a.ServeHTTP(during, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
 	var view SessionView
-	if fresh.Code != 200 || json.Unmarshal(fresh.Body.Bytes(), &view) != nil || !view.Authenticated {
-		t.Fatal("fresh status did not recover")
-	}
-}
-
-// losesRace makes the first Replace lose its compare-and-swap, as a second tab would.
-type losesRace struct {
-	*memoryRelays
-	remaining atomic.Int32
-	failures  atomic.Int32
-	before    func()
-}
-
-func (s *losesRace) Replace(ctx context.Context, id, expected string, state RelayState) (bool, error) {
-	if s.failures.Add(-1) >= 0 {
-		return false, access.ErrUnavailable
-	}
-	if s.remaining.Add(-1) >= 0 {
-		if s.before != nil {
-			s.before()
-		}
-		return false, nil
-	}
-	return s.memoryRelays.Replace(ctx, id, expected, state)
-}
-
-func TestJavaActivityLosingARaceReappliesToTheWinner(t *testing.T) {
-	f, a, store, cookie, state := adapterFixture(t)
-	racing := &losesRace{memoryRelays: store}
-	racing.remaining.Store(1)
-	a.store = racing
-	request := func() *httptest.ResponseRecorder {
-		r := peerRequest(f, a, "POST", "/api/v1/maps-session/activity", cookie)
-		r.Header.Set("Origin", a.config.PublicOrigin)
-		r.Header.Set("X-CSRF-Token", state.CSRF)
-		w := httptest.NewRecorder()
-		a.ServeHTTP(w, r)
-		return w
-	}
-	if w := request(); w.Code != 200 {
-		t.Fatalf("a lost activity race failed the session: %d", w.Code)
-	}
-	current, _, _ := store.Load(context.Background(), digest.Hex(cookie))
-	if current.Generation == state.Generation || !current.LastActivity.After(state.LastActivity) {
-		t.Fatal("activity was not recorded after the race")
-	}
-	// A race lost to sign-out must not resurrect the session.
-	racing.remaining.Store(1)
-	racing.before = func() {
-		pending := current
-		pending.PendingLogout = true
-		pending.Generation, _ = wireRandom()
-		_, _ = store.Replace(context.Background(), digest.Hex(cookie), current.Generation, pending)
-	}
-	if w := request(); w.Code != 401 {
-		t.Fatalf("activity after sign-out returned %d", w.Code)
-	}
-	if after, _, _ := store.Load(context.Background(), digest.Hex(cookie)); !after.PendingLogout {
-		t.Fatal("activity cleared pending sign-out")
-	}
-}
-
-type loginProbe struct {
-	issued, logouts atomic.Int32
-	revoked         atomic.Value
-	failLogout      atomic.Bool
-	failValidate    atomic.Bool
-}
-
-// loginFixture answers the session issue and logout operations of the Java fixture.
-func loginFixture(f *javaFixture) *loginProbe {
-	probe := &loginProbe{}
-	f.handle = func(w http.ResponseWriter, r *http.Request, q map[string]any) bool {
-		switch r.URL.Path {
-		case "/internal/maps/v1/session":
-			probe.issued.Add(1)
-			_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "nonce": q["nonce"], "credential": "actor-a"})
-			return true
-		case "/internal/maps/v1/logout":
-			probe.logouts.Add(1)
-			if credential, ok := q["credential"].(string); ok {
-				probe.revoked.Store(credential)
-			}
-			if probe.failLogout.Load() {
-				w.WriteHeader(503)
-				_, _ = w.Write([]byte(`{"version":1,"code":"UNAVAILABLE"}`))
-				return true
-			}
-		default:
-			if probe.failValidate.Load() {
-				w.WriteHeader(503)
-				_, _ = w.Write([]byte(`{"version":1,"active":false,"code":"UNAVAILABLE"}`))
-				return true
-			}
-		}
-		return false
-	}
-	return probe
-}
-
-func postLogin(f *javaFixture, a *JavaAdapter, oldCookie string) *httptest.ResponseRecorder {
-	nonce, _ := wireRandom()
-	r := peerRequest(f, a, "POST", "/api/v1/maps-session/login", "")
-	body := `{"phone_number":"8999123456","otp":"123456"}`
-	r.Body = io.NopCloser(strings.NewReader(body))
-	r.ContentLength = int64(len(body))
-	r.Header.Set("Origin", a.config.PublicOrigin)
-	r.Header.Set("Content-Type", "application/json")
-	r.Header.Set("X-CSRF-Token", nonce)
-	r.Header.Set("Cookie", a.loginCookieName+"="+nonce+"; "+a.cookieName+"="+oldCookie)
-	w := httptest.NewRecorder()
-	a.ServeHTTP(w, r)
-	return w
-}
-
-func TestJavaLoginRetiresTheReplacedRelayOnlyAfterCreatingTheNewOne(t *testing.T) {
-	f, a, store, oldCookie, _ := adapterFixture(t)
-	probe := loginFixture(f)
-	w := postLogin(f, a, oldCookie)
-	if w.Code != 200 || probe.issued.Load() != 1 || probe.logouts.Load() != 0 {
-		t.Fatalf("login status %d issued %d logouts %d", w.Code, probe.issued.Load(), probe.logouts.Load())
-	}
-	var delivered string
-	for _, c := range w.Result().Cookies() {
-		if c.Name == a.cookieName && c.MaxAge > 0 {
-			delivered = c.Value
-		}
-	}
-	current, exists, _ := store.Load(context.Background(), digest.Hex(delivered))
-	old, _, _ := store.Load(context.Background(), digest.Hex(oldCookie))
-	if !exists || current.PendingLogout || current.Credential != "actor-a" || !old.PendingLogout {
-		t.Fatal("login did not move the browser from the old relay to the new one")
-	}
-}
-
-func TestJavaLoginRetiresAfterAnActivityRaceOnTheReplacedRelay(t *testing.T) {
-	f, a, store, oldCookie, _ := adapterFixture(t)
-	loginFixture(f)
-	racing := &losesRace{memoryRelays: store}
-	racing.remaining.Store(1)
-	a.store = racing
-	if w := postLogin(f, a, oldCookie); w.Code != 200 {
-		t.Fatalf("a lost race failed the login: %d", w.Code)
-	}
-	if old, _, _ := store.Load(context.Background(), digest.Hex(oldCookie)); !old.PendingLogout {
-		t.Fatal("replaced relay stayed active")
-	}
-}
-
-type refusesCreate struct {
-	*memoryRelays
-	refusal   error
-	remaining atomic.Int32
-}
-
-func (s *refusesCreate) Create(ctx context.Context, id string, state RelayState) error {
-	if s.remaining.Add(-1) >= 0 {
-		return s.refusal
-	}
-	return s.memoryRelays.Create(ctx, id, state)
-}
-
-// A failed login must keep the browser's session and release the Java session whose
-// cookie will never be delivered. Each row is a distinct point of no return.
-func TestJavaLoginFailureAfterIssueKeepsOldSessionAndReleasesTheIssuedOne(t *testing.T) {
-	for _, test := range []struct {
-		name   string
-		setup  func(*testing.T, *JavaAdapter, *memoryRelays, *loginProbe)
-		status int
-	}{
-		{"validation unavailable", func(_ *testing.T, _ *JavaAdapter, _ *memoryRelays, probe *loginProbe) { probe.failValidate.Store(true) }, 503},
-		{"relay store unavailable", func(_ *testing.T, a *JavaAdapter, store *memoryRelays, _ *loginProbe) {
-			refusing := &refusesCreate{memoryRelays: store, refusal: access.ErrUnavailable}
-			refusing.remaining.Store(1)
-			a.store = refusing
-		}, 503},
-		{"relay capacity reached", func(_ *testing.T, a *JavaAdapter, store *memoryRelays, _ *loginProbe) {
-			refusing := &refusesCreate{memoryRelays: store, refusal: access.ErrOverloaded}
-			refusing.remaining.Store(1)
-			a.store = refusing
-		}, 429},
-		{"replaced relay cannot be retired", func(_ *testing.T, a *JavaAdapter, store *memoryRelays, _ *loginProbe) {
-			racing := &losesRace{memoryRelays: store}
-			racing.failures.Store(1)
-			a.store = racing
-		}, 503},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			f, a, store, oldCookie, _ := adapterFixture(t)
-			probe := loginFixture(f)
-			test.setup(t, a, store, probe)
-			before := len(store.rows)
-			w := postLogin(f, a, oldCookie)
-			if w.Code != test.status || probe.issued.Load() != 1 {
-				t.Fatalf("status %d issued %d", w.Code, probe.issued.Load())
-			}
-			if probe.logouts.Load() != 1 || probe.revoked.Load() != "actor-a" {
-				t.Fatalf("issued session was not released: %d", probe.logouts.Load())
-			}
-			if old, exists, _ := store.Load(context.Background(), digest.Hex(oldCookie)); !exists || old.PendingLogout {
-				t.Fatal("failed login retired the current session")
-			}
-			if len(store.rows) != before {
-				t.Fatalf("failed login left %d relay rows, want %d", len(store.rows), before)
-			}
-			for _, c := range w.Result().Cookies() {
-				if c.Name == a.cookieName {
-					t.Fatal("failed login changed the session cookie")
-				}
-			}
-		})
-	}
-}
-
-func TestJavaLoginQueuesARevokeWhenTheIssuedSessionCannotBeReleasedNow(t *testing.T) {
-	f, a, store, oldCookie, _ := adapterFixture(t)
-	probe := loginFixture(f)
-	probe.failValidate.Store(true)
-	probe.failLogout.Store(true)
-	if w := postLogin(f, a, oldCookie); w.Code != 503 {
-		t.Fatalf("status %d", w.Code)
-	}
-	pending, err := store.Pending(context.Background(), 4)
-	if err != nil || len(pending) != 1 {
-		t.Fatalf("revoke was not queued: %d %v", len(pending), err)
-	}
-	for id, queued := range pending {
-		if queued.Credential != "actor-a" || id == digest.Hex(oldCookie) {
-			t.Fatal("queued the wrong session")
-		}
-		// The reconciler reads rows through the real store: a row its strict open
-		// refuses would discard the whole pending batch.
-		key := fixtureRelayKey(t, t.TempDir(), "queue")
-		real, err := NewPostgresRelayStore(&pgxpool.Pool{}, key, 2)
-		if err != nil {
-			t.Fatal(err)
-		}
-		sealed, err := real.seal(id, queued)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err = real.open(id, queued.Generation, sealed); err != nil {
-			t.Fatal("real store refuses a queued revoke row")
-		}
+	if during.Code != 200 || json.Unmarshal(during.Body.Bytes(), &view) != nil || !view.Authenticated || calls.Load() != 2 {
+		t.Fatalf("a renewal during a check: %d after %d decisions", during.Code, calls.Load())
 	}
 }
 
@@ -1205,16 +908,16 @@ func TestJavaRelayCipherBindsLookupAndGenerationWithoutPlaintextStorage(t *testi
 // Reuse the actual mTLS fixture; no browser or domain journey is simulated.
 func TestJavaDeclaredOperationFailuresReachBrowser(t *testing.T) {
 	for _, c := range []struct {
-		name, operation, code, hint, replacement string
-		upstream, browser                        int
+		name, operation, code, hint string
+		upstream, browser           int
 	}{
-		{"otp-window", "otp", "OVERLOADED", "600", "", 429, 429},
-		{"otp-day", "otp", "OVERLOADED", "86400", "", 429, 429},
-		{"bad-hint", "otp", "OVERLOADED", "999999", "", 429, 503},
-		{"wrong-pair", "otp", "NOT_FOUND", "600", "", 429, 503},
-		{"stale-choice", "session", "NOT_FOUND", "", "11111111-1111-4111-8111-111111111111", 404, 404},
-		{"unrelated-not-found", "validate", "NOT_FOUND", "", "", 404, 503},
-		{"no-replacement", "session", "NOT_FOUND", "", "", 404, 503},
+		{"refresh-window", "refresh", "OVERLOADED", "600", 429, 429},
+		{"refresh-day", "refresh", "OVERLOADED", "86400", 429, 429},
+		{"bad-hint", "refresh", "OVERLOADED", "999999", 429, 503},
+		{"wrong-pair", "refresh", "NOT_FOUND", "600", 429, 503},
+		{"refused-pass", "session", "INACTIVE", "", 401, 401},
+		{"no-such-operation", "session", "NOT_FOUND", "", 404, 503},
+		{"no-list-of-sessions", "session", "SESSION_LIMIT", "", 409, 503},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f, a, _, _, _ := adapterFixture(t)
@@ -1226,11 +929,7 @@ func TestJavaDeclaredOperationFailuresReachBrowser(t *testing.T) {
 				_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "active": false, "code": c.code})
 				return true
 			}
-			fields := map[string]any{}
-			if c.replacement != "" {
-				fields["replace_session_id"] = c.replacement
-			}
-			_, _, err := f.client.call(context.Background(), c.operation, fields, &map[string]any{})
+			_, _, err := f.client.call(context.Background(), c.operation, map[string]any{}, &map[string]any{})
 			if err == nil {
 				t.Fatal("failure accepted as success")
 			}

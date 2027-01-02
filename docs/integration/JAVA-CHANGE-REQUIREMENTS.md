@@ -1080,3 +1080,12 @@ three malformed ones refused. `deploy/java-integration.json` pins it; it goes li
 ApiGateway `58e8169` on `codex/maps-production-integration`, [PR #16](https://github.com/parthu-reddy/ApiGateway/pull/16), open for Java review: a Maps request that the per-client or the total per-second limit refuses
 writes one line, at most once a minute for each bucket, never with the client's address. Limits and answers are unchanged. All 178 tests pass with Deployment `ec80be21`; with an older Deployment beside it,
 4 tests of `OrganisationGatewayRoutesTest` fail for that reason alone. `deploy/java-integration.json` pins it.
+
+## One sign-in for the app and Maps — 2 January 2027
+
+On main of each repository: ApiGateway `514d8be9`, IdentityService `d377697f`, Deployment `f451ea3e`. `deploy/java-integration.json` pins the three, and they go live together with this server, because an older gateway
+refuses the new sign-in. Plan, decisions and release order: `RandomDocuments/OneSignIn_2027-01-01` in the Food Delivery workspace.
+- IdentityService: the browser's sign-in cookie for labouffe.in, a pass that works once and for 60 seconds for the page of Maps, and `session` with that pass in place of a code. `otp` is gone. Operations: `session`, `validate`, `refresh`, `logout`.
+- ApiGateway: admits the pass for the exact address of Maps with credentials, removes the sign-in cookie from every other request, and no longer has the code path or the activity path of Maps.
+- Deployment: the two addresses in `identity-service.yml`, the origin rule in `api-gateway.yml`, and `www` forwarded to labouffe.in.
+Tests: the whole suites passed, 392 in IdentityService and 417 in ApiGateway. Not tested: the deployed servers.

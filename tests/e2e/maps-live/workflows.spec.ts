@@ -1,11 +1,11 @@
-import {test,expect,type Page,type BrowserContext} from '@playwright/test';
+import {expect,type Page,type BrowserContext} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
-import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,clipboardPad,bodyOf,jsonOf,panIntoView,panClientIntoView,openAreaStudio,openRoadSelector,calculateRoute,saveRoute,openPINFromMap,keptPIN,backTo} from './fixtures';
+import {test,root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,clipboardPad,bodyOf,jsonOf,panIntoView,panClientIntoView,openAreaStudio,openRoadSelector,calculateRoute,saveRoute,openPINFromMap,keptPIN,backTo} from './fixtures';
 import {MAP_ONLY,openLevel,searchFor,openHelp,title,goHome,leaveSearch} from '../shell';
 import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 

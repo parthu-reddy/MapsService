@@ -128,7 +128,7 @@ class RatedRunReceiptTests(unittest.TestCase):
                ] + ['deploy/pins/%s.env' % n for n in PINS]
     WORKLOAD = ['config/contracts/workloads.v1.json', 'config/operator/production-workload.v1.json', 'config/deploy/national-search-corpus.json'
                 ] + ['scripts/performance/' + n for n in ['p14_oracle.py', 'oracle_load.py', 'mixed-public-load.mjs', 'open-arrival.mjs',
-                                                          'web-validators.mjs', 'load_users.py', 'load_users_vm.py', 'p14_keeper.py']]
+                                                          'web-validators.mjs', 'load_users.py', 'load_users_vm.py', 'p14_keeper.py', 'app_sign_in.py']]
     OTHER = ['tests/performance/test_p14_record.py', 'execution/maps-priority/p14-t005-oracle/record.py']
 
     def setUp(self):

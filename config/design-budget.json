@@ -31,8 +31,7 @@
   "internal/enginejobs LoadPolicy": 41,
   "internal/freshness Store.Read": 35,
   "internal/identity Config.validate": 35,
-  "internal/identity JavaAdapter.login": 38,
-  "internal/identity JavaClient.call": 45,
+  "internal/identity JavaClient.call": 31,
   "internal/identity JavaClient.validate": 36,
   "internal/ingestion OpenRegionalProjection": 37,
   "internal/ingestion StagePostal": 37,
@@ -142,10 +141,6 @@
   [
    "scripts/deploy/national_services_check.py metres",
    "scripts/national/verify_workspace_routing.py metres"
-  ],
-  [
-   "scripts/deploy/remote.py __init__",
-   "scripts/performance/load_users_vm.py __init__"
   ],
   [
    "scripts/e2e/identity.py call",

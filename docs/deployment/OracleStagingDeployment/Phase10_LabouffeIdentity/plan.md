@@ -40,6 +40,6 @@ in production. The stand-in stays only for local development, through `scripts/d
 - `stack.py verify`, `deploy` and `reboot-check` run `identity_reachable`, `identity_refuses_strangers` and `no_standin`
   (`identity_verify`). The probe runs OpenSSL in the edge container's network namespace (`nsenter -n`) with the edge's own
   files, and sends one HTTP request, because TLS 1.3 refuses a missing client certificate only after the handshake.
-  `sign_in_shape` runs only with `verify --phone N` (a real SMS); otherwise it is reported `PENDING`.
+  `app_sign_in` asks the app, as the page does, whether somebody is signed in. It needs no phone number and sends no SMS.
 - `stack.py reconcile [--apply]` reports `no_standin` and removes the stand-in's containers, then its volumes and private
   files (`STANDIN_*`), after `deploy` has removed the overlay from the compose list.

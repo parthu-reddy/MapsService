@@ -1,125 +1,84 @@
-import {test,expect,type BrowserContext} from '@playwright/test';
+import {test,expect,type BrowserContext,type Page} from '@playwright/test';
+// The page's sign-in and sign-out in a real browser. Both servers are answered for here, by the rules of java_relay.go and
+// of the app; tests/map/quiet-sign-in.test.mjs has every case, and this has what only a browser can show.
 const origin=process.env.MAPS_SESSION_ORIGIN!;
 if(!origin)throw Error('Use scripts/e2e/maps_session.py');
-const base=process.env.MAPS_SESSION_BASE??'/';
-const subject='11111111-1111-4111-8111-111111111111',csrf='c'.repeat(43),loginCSRF='l'.repeat(43);
+const base=process.env.MAPS_SESSION_BASE??'/',APP='https://labouffe.in';
+const subject='11111111-1111-4111-8111-111111111111',csrf='c'.repeat(43),visitorCSRF='v'.repeat(43),challenge='h'.repeat(43),pass='p'.repeat(43),ref='r'.repeat(43);
 async function fixture(context:BrowserContext){
- const state={signedIn:false,upstream:false,limit:false,hold:false,held:0,release:()=>{},loginBodies:[] as Record<string,string>[],sessionCalls:0,failLogout:false,proofCalls:0,logoutCalls:0,loginBinding:loginCSRF};
- let release:()=>void=()=>{};const barrier=new Promise<void>(done=>release=done);state.release=release;
- await context.route('**/api/v1/**',async route=>{
-  const path=new URL(route.request().url()).pathname.slice(base.length-1),name=path.split('/').at(-1);
-  const headers=await route.request().allHeaders();
-  let value:unknown={};let status=200;
-  if(path.startsWith('/api/v1/maps-session/')){
-   if(name==='session'){
-    // WebKit interception omits Cookie even from allHeaders; inspect the actual jar.
-    const cookies=await context.cookies(route.request().url());
-    state.sessionCalls++;const signedIn=state.signedIn&&!cookies.some(c=>/^__Host-maps-signout-[0-9a-f]{8}$/.test(c.name)&&c.value==='1');
-    value={available:true,authenticated:signedIn,mfa:false,csrf:signedIn?csrf:state.loginBinding,...(signedIn?{authority:'https://identity.test',subject,expires_at:new Date(Date.now()+60000).toISOString()}:{})};
-    if(state.hold){state.held++;await barrier;}
-   }else if(name==='otp'){
-    status=headers['x-csrf-token']===state.loginBinding?200:403;value=status===200?{sent:true}:{code:'FORBIDDEN'};
-   }
-   else if(name==='login'){
-    const body=route.request().postDataJSON() as Record<string,string>;state.loginBodies.push(body);
-    if(state.limit&&!body.replace_session_id){status=409;value={code:'SESSION_LIMIT',sessions:[{id:'22222222-2222-4222-8222-222222222222',device:'Other browser',os:'',browser:''}]};}
-    else{state.signedIn=true;value={signed_in:true};}
-   }else if(name==='logout'){
-    state.logoutCalls++;
-    if(state.failLogout){state.failLogout=false;await route.abort('failed');return;}
-    if(headers['x-csrf-token']!==csrf){status=403;value={code:'FORBIDDEN'};}
-    else value={local_invalidated:true,upstream_revoked:state.upstream};
-   }
-   else if(name==='logout-status')value={local_invalidated:true,upstream_revoked:state.upstream};
-   else if(name==='logout-proof'){state.proofCalls++;value={csrf};}else value={active:true};
-  }else value={note:'PRIVATE-DATA-A'};
+ const state={app:false,signedIn:false,upstream:true,hold:false,held:0,release:()=>{},passes:[] as unknown[],logins:[] as unknown[],failLogout:false,proofCalls:0,logoutCalls:0,left:false};
+ const barrier=new Promise<void>(done=>state.release=done);
+ await context.route(url=>url.origin===APP,async route=>{
+  const request=route.request(),path=new URL(request.url()).pathname;
+  const allowed={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST'};
+  if(request.method()==='OPTIONS'){await route.fulfill({status:204,headers:allowed});return;}
+  if(path==='/login'){await route.fulfill({contentType:'text/html',body:'<title>Sign in to labouffe</title>'});return;}
+  state.passes.push(request.postDataJSON());
+  await route.fulfill({status:200,contentType:'application/json',headers:allowed,body:JSON.stringify({success:true,message:'',data:state.app?{signedIn:true,pass}:{signedIn:false}})});
+ });
+ await context.route(url=>url.origin===origin&&url.pathname.includes('/api/v1/'),async route=>{
+  const request=route.request(),name=new URL(request.url()).pathname.split('/').at(-1),headers=await request.allHeaders();
+  let value:unknown={},status=200;
+  // WebKit interception omits Cookie even from allHeaders; inspect the actual jar.
+  const mark=(await context.cookies(request.url())).find(c=>/^__Host-maps-signout-[0-9a-f]{8}$/.test(c.name))?.value??'';
+  if(!request.url().includes('/maps-session/'))value={note:'PRIVATE-DATA-A'};
+  else if(name==='session'){
+   const signedIn=state.signedIn&&!mark;
+   value={available:true,authenticated:signedIn,mfa:false,...(signedIn?{csrf,sign_out_ref:ref,authority:'https://identity.test',subject,expires_at:new Date(Date.now()+900000).toISOString()}:{csrf:visitorCSRF,challenge})};
+   if(state.hold){state.held++;await barrier;}
+  }else if(name==='login'){
+   state.logins.push({...request.postDataJSON(),csrf:headers['x-csrf-token']});
+   if(mark===ref){status=409;value={code:'SIGNED_OUT'};}else{state.signedIn=true;value={signed_in:true};}
+  }else if(name==='logout'){
+   state.logoutCalls++;
+   if(state.failLogout){state.failLogout=false;await route.abort('failed');return;}
+   if(headers['x-csrf-token']!==csrf){status=403;value={code:'FORBIDDEN'};}
+   else{state.signedIn=false;state.left=true;if(state.upstream)state.app=false;value={local_invalidated:true,upstream_revoked:state.upstream};}
+  }else if(!state.signedIn&&!state.left)status=401;
+  else if(name==='logout-status')value={local_invalidated:state.left,upstream_revoked:state.left&&state.upstream};
+  else if(name==='logout-proof'){state.proofCalls++;value={csrf};}
   try{await route.fulfill({status,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify(value)});}catch{/* Page closure cancels held requests. */}
  });
  return state;
 }
-// The sign-in screen is labouffe's own (@labouffe/ui); these are its labels.
-const PHONE='PHONE NUMBER',CODE='ENTER SECURE CODE',SEND='Send One-Time OTP',VERIFY='Verify & Secure Log In';
-async function requestCode(page:import('@playwright/test').Page){
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- await expect(page.getByRole('dialog',{name:'Sign in'})).toBeVisible();
- await page.getByLabel(PHONE,{exact:true}).fill('9000000001');await page.getByRole('button',{name:SEND,exact:true}).click();
-}
-async function signIn(page:import('@playwright/test').Page){
- await requestCode(page);
- await page.getByLabel(CODE,{exact:true}).fill('123456');await page.getByRole('button',{name:VERIFY,exact:true}).click();
-}
-test('in-context OTP and explicit session replacement expose no credential',async({page,context})=>{
- const state=await fixture(context);state.limit=true;await page.goto(origin+base);
- await signIn(page);await expect(page.getByText('Session Limit Reached',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:/^Replace Other browser\b/}).click();await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
- expect(state.loginBodies).toHaveLength(2);expect(state.loginBodies[1].replace_session_id).toBe('22222222-2222-4222-8222-222222222222');
- const storage=await page.evaluate(()=>({url:location.href,local:{...localStorage},session:{...sessionStorage}}));
- expect(storage.url).toBe(origin+base);expect(storage.local).toEqual({});expect(storage.session).toEqual({});
- await expect(page.getByLabel(CODE,{exact:true})).toHaveCount(0);
+const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+test('somebody who is signed in to the app is signed in on Maps without a press, and nothing of it stays in the page',async({page,context})=>{
+ const state=await fixture(context);state.app=true;await page.goto(origin+base);
+ await expect(button(page,'Sign out')).toBeVisible({timeout:10000});
+ expect(state.passes).toEqual([{challenge}]);expect(state.logins).toEqual([{pass,csrf:visitorCSRF}]);
+ const storage=await page.evaluate(()=>({url:location.href,local:{...localStorage},session:{...sessionStorage},cookie:document.cookie}));
+ expect(storage.url).toBe(origin+base);expect(JSON.stringify(storage)).not.toMatch(/p{43}|h{43}|c{43}|v{43}/);
 });
-
-test('requesting a new code renews an expired pre-login binding',async({page,context})=>{
+test('"Sign in" leads to the app and back',async({page,context})=>{
  const state=await fixture(context);await page.goto(origin+base);
- await requestCode(page);
- await expect(page.getByLabel(CODE,{exact:true})).toBeVisible();
- state.loginBinding='r'.repeat(43);
- // One action: the shared screen's resend renews the binding, then requests the code with it.
- await page.getByRole('button',{name:'Resend SMS Code',exact:true}).click();
- await expect(page.getByLabel(CODE,{exact:true})).toBeVisible();
- await expect(page.getByRole('dialog',{name:'Sign in'}).getByRole('alert')).toHaveCount(0);
- expect(state.sessionCalls).toBeGreaterThanOrEqual(3);
- expect(state.loginBodies).toEqual([]);
+ await expect.poll(()=>state.passes.length,{timeout:10000}).toBe(1);await expect(page.locator('.account-notice')).toHaveCount(0);
+ await button(page,'Sign in').click();await page.waitForURL(APP+'/login?for=maps');
+ state.app=true;await page.goto(origin+base);await expect(button(page,'Sign out')).toBeVisible({timeout:10000});
 });
 test('logout defeats a late positive check across tabs and reload',async({page,context})=>{
- const state=await fixture(context);await page.goto(origin+base);await signIn(page);
- await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Load private preview'}).click();await expect(page.getByRole('region',{name:'Private preview'})).toContainText('PRIVATE-DATA-A');
- const other=await context.newPage();await other.goto(origin+base);await expect(other.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
- state.hold=true;await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));await expect.poll(()=>state.held).toBeGreaterThan(0);
- await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ const state=await fixture(context);state.app=true;state.upstream=false;await page.goto(origin+base);
+ await expect(button(page,'Sign out')).toBeVisible({timeout:10000});
+ await button(page,'Load private preview').click();await expect(page.getByRole('region',{name:'Private preview'})).toContainText('PRIVATE-DATA-A');
+ const other=await context.newPage();await other.goto(origin+base);await expect(button(other,'Sign out')).toBeVisible();
+ state.hold=true;await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow')));await expect.poll(()=>state.held).toBeGreaterThan(0);
+ await button(page,'Sign out').click();
  await expect(page.getByRole('region',{name:'Private preview'})).toHaveCount(0);
- await expect(other.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
+ await expect(button(other,'Sign out')).toHaveCount(0);
  state.release();state.hold=false;await page.reload();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await expect(button(page,'Sign in')).toBeVisible();
  await expect(page.getByText('Account sign-out is pending.',{exact:false})).toBeVisible();
- // The synthetic server still reports a live account. Only denial intent and
- // explicit local/upstream acknowledgements may drive this browser state.
- state.upstream=true;await page.getByRole('button',{name:'Check account'}).click();
+ state.upstream=true;state.app=false;await button(page,'Check account').click();
  await expect(page.getByText('Signed out. Private content is hidden.',{exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Load private preview'})).toBeDisabled();
+ await expect(button(page,'Load private preview')).toBeDisabled();
+ await expect(other.getByText('Signed out. Private content is hidden.',{exact:true})).toBeVisible({timeout:10000});
 });
-
-test('retry sign out recovers relay proof after cancelling a new sign-in',async({page,context})=>{
- const state=await fixture(context);await page.goto(origin+base);await signIn(page);
- await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
- state.failLogout=true;
- await page.getByRole('button',{name:'Sign out',exact:true}).click();
+test('"Retry sign out" ends a session whose sign-out did not arrive',async({page,context})=>{
+ const state=await fixture(context);state.app=true;await page.goto(origin+base);
+ await expect(button(page,'Sign out')).toBeVisible({timeout:10000});
+ state.failLogout=true;await button(page,'Sign out').click();
  await expect(page.getByText('Server sign out could not be confirmed',{exact:false})).toBeVisible();
- await page.getByRole('button',{name:'Check account',exact:true}).click();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- await expect(page.getByLabel(PHONE,{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Cancel',exact:true}).click();
- await expect(page.getByRole('dialog',{name:'Sign in'})).toHaveCount(0);
- state.upstream=true;
- await page.getByRole('button',{name:'Retry sign out',exact:true}).click();
+ await button(page,'Retry sign out').click();
  await expect(page.getByText('Signed out. Private content is hidden.',{exact:true})).toBeVisible();
- expect(state.proofCalls).toBe(1);expect(state.logoutCalls).toBe(2);
-});
-
-test('the sign-in sheet fits a phone-width screen, in labouffe\'s typeface served by Maps',async({page,context})=>{
- await fixture(context);await page.setViewportSize({width:375,height:740});
- const fonts:string[]=[];page.on('request',r=>{if(r.resourceType()==='font')fonts.push(r.url());});
- await page.goto(origin+base);
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- for(const target of [page.getByLabel(PHONE,{exact:true}),page.getByRole('button',{name:SEND,exact:true}),page.getByRole('button',{name:'Cancel',exact:true})]){
-  const box=await target.boundingBox();expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(375);
- }
- const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
- expect(overflow).toBeLessThanOrEqual(0);
- const send=page.getByRole('button',{name:SEND,exact:true});
- expect(await send.evaluate(e=>getComputedStyle(e).fontFamily)).toMatch(/^"?Plus Jakarta Sans"?,/);
- await expect.poll(()=>page.evaluate(()=>[...document.fonts].some(f=>f.family.replace(/"/g,'')==='Plus Jakarta Sans'&&f.status==='loaded'))).toBe(true);
- expect(fonts.length).toBeGreaterThan(0);
- for(const url of fonts)expect(url.startsWith('data:')||new URL(url).origin===new URL(origin).origin).toBe(true);
+ expect(state.proofCalls).toBe(1);expect(state.logoutCalls).toBe(2);expect(state.app).toBe(false);
+ await expect(button(page,'Retry sign out')).toHaveCount(0);
 });

@@ -34,7 +34,7 @@ intended test), CP-098; new: CP-100, CP-101.
       Wrong-port proof (8447): `identity_reachable` and `identity_refuses_strangers` false, `connected=no` rc 124.
       `ship.py --skip-publish` run 2 exited 0: `20261207T043350Z-deploy.json` (SHA-256 `9d99d00d…aee2`) 69/69 checks,
       probe client answered, stranger refused, capabilities postal, routing and search true.
-- [ ] `sign_in_shape` with a number the user names (H10c, optional).
+- [x] `app_sign_in` replaces `sign_in_shape` (2 January 2027): codes are typed at labouffe.in only, and Maps has no route for them any more.
 - [x] Live sign-in through `https://maps.labouffe.in`, by the agent on the user's instruction (7 Dec 2026), with seeded
       Dev customer `******0417` (DummyData generator customers). Send code once (08:17:31Z): POST `/maps-session/otp`
       200. Dev lookup `GET labouffe.in/api/v1/auth/dev/otp?purpose=LOGIN` (08:17:46Z): HTTP 200, 6-digit `data`. Code

@@ -12,7 +12,7 @@
   "gateway_peer_uri": "spiffe://maps.example.invalid/gateway",
   "relay_dsn_file": "/run/secrets/maps-relay-dsn",
   "relay_key_file": "/run/secrets/maps-relay-aes-key",
-  "capacity": 1000,
+  "capacity": 10000,
   "listener": {
     "certificate_file": "/run/secrets/maps-edge-server.pem",
     "key_file": "/run/secrets/maps-edge-server-key.pem",

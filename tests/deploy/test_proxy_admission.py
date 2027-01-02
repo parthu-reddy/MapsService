@@ -84,7 +84,7 @@ def session_peaks(files, start):
     for path in files:
         for line in path.read_text().splitlines():
             r = json.loads(line) if line.startswith('{') else {}
-            if r.get('population') == 'session' and r['endpoint'] != 'dev_otp_lookup':  # that one goes to labouffe.in
+            if r.get('population') == 'session' and r['endpoint'] not in ('dev_otp_lookup', 'app_code', 'app_session', 'app_pass'):  # those go to labouffe.in
                 events += [(r['t'] - r['elapsed_ms'] / 1000 - start, 1), (r['t'] - start, -1)]
     events.sort()
     current, quiet, overload = 0, 0, 0

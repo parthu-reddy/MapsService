@@ -5,10 +5,10 @@ import {promisify} from 'node:util';
 const runProbe=promisify(execFile);
 import {PNG} from 'pngjs';
 import path from 'node:path';
-import {test,expect,type APIResponse,type BrowserContext,type Page} from '@playwright/test';
+import {expect,type APIResponse,type BrowserContext,type Page} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout,openAreaStudio,openRoadSelector,calculateRoute,openOwnArea,nationalRelease,loopbackReview} from './fixtures';
+import {test,login,fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout,openAreaStudio,openRoadSelector,calculateRoute,openOwnArea,nationalRelease,loopbackReview} from './fixtures';
 import {MAP_ONLY,openLevel,searchField} from '../shell';
 
 // Original P05 acceptance on the owned Java/Go composition. Every request goes
@@ -44,18 +44,8 @@ async function provision(subject:string,role:'viewer'|'editor'|'publisher'){
 }
 const number=(index:number)=>'9000'+String((Number(phone.slice(4))+index)%1000000).padStart(6,'0');
 async function authenticate(ctx:BrowserContext,index:number,name:string,publisherLogin?:{phone:string;password?:string}):Promise<Actor>{
- const initial=await session(ctx);
- expect(initial.authenticated).toBe(false);
- const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
- const phoneNumber=publisherLogin?.phone??number(index);
- expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:phoneNumber}})).status()).toBe(200);
- let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
- if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
- const login=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{
-  phone_number:phoneNumber,otp,...(publisherLogin?.password?{publisher_password:publisherLogin.password}:{}),
- }});
- otp='';
- expect(login.status()).toBe(200);
+ expect((await session(ctx)).authenticated).toBe(false);
+ expect(await login(ctx,publisherLogin?.phone??number(index),publisherLogin?.password)).toBe(200);
  const current=await session(ctx);
  expect(current.authenticated).toBe(true);expect(current.subject).toMatch(uuid);
  return {name,ctx,subject:current.subject,csrf:current.csrf};
@@ -171,16 +161,6 @@ async function publicSelection(actor:Actor){
   expect(directions.save_selection).toMatch(/^[a-f0-9]{64}$/);
   return directions.save_selection as string;
  }finally{await page.close();}
-}
-async function loginStatus(ctx:BrowserContext,phoneNumber:string,password?:string){
- const initial=await session(ctx);
- const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
- expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:phoneNumber}})).status()).toBe(200);
- let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
- if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
- const response=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{phone_number:phoneNumber,otp,...(password===undefined?{}:{publisher_password:password})}});
- otp='';
- return response.status();
 }
 const noChange=()=>Object.fromEntries(tables.map(t=>[t,0]));
 const workerURL=(id:string)=>origin+'/api/v1/machine/resource-jobs/'+id+'/execute';
@@ -317,12 +297,6 @@ async function eventOrder(id:string){
  return JSON.parse(raw) as {operation:string;revision:number;epoch:number}[];
 }
 // Moves only the Java relay idle clock; long serial groups otherwise outlive the 5-minute idle bound.
-async function keepActive(...actors:Actor[]){
- for(const actor of actors){
-  const response=await actor.ctx.request.post(origin+'/api/v1/maps-session/activity',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
-  expect(response.status(),actor.name+' activity').toBe(200);
- }
-}
 // --- Owned-fixture credential, rotation, readiness and untrusted-client helpers (P05-T005..T009, T013, T027, P03) ---
 const relayCookie='__Host-maps-'+hostCookieSuffix;
 const controlDir=path.join(root,'.tools/p05-complete/control');
@@ -339,7 +313,7 @@ function runInput(args:string[],input:string,timeout=45000){
   child.stdin.on('error',()=>{});child.stdin.end(input);
  });
 }
-type CredentialView={generation_fp:string;credential_fp:string;credential_expires:string;expires:string;last_activity:string;alg?:string;kid?:string;typ?:string;
+type CredentialView={generation_fp:string;credential_fp:string;credential_expires:string;expires:string;alg?:string;kid?:string;typ?:string;
  header_fields?:string[];claim_fields?:string[];iss?:string;aud?:string;iat?:number;exp?:number;subject_matches_relay?:boolean;session_matches_relay?:boolean};
 // Replaces only the server-held Java credential behind this actor's live relay (owned review stack only).
 async function credentialFixture(actor:Actor,variant:string):Promise<{variant:string;before:CredentialView;after?:CredentialView}>{
@@ -659,14 +633,14 @@ test.describe('original P05 shared actors',()=>{
    expect(attempts.otp_only_refreshed.status).toBe(404);expect(attempts.otp_only_refreshed.delta).toEqual(noChange());
    // Recovery 2: a valid OTP with the wrong second factor yields no session at all, not an OTP-only downgrade.
    const strongCtx=await openContext();
-   const wrong=await loginStatus(strongCtx,credentials.phone,'Wrong-'+randomBytes(16).toString('hex'));
+   const wrong=await login(strongCtx,credentials.phone,'Wrong-'+randomBytes(16).toString('hex'));
    expect(wrong).toBe(401);
    views.wrong_password=await strength(strongCtx);
    expect(views.wrong_password).toMatchObject({authenticated:false,mfa:false});
    attempts.wrong_password=await attempt(strongCtx,(await session(strongCtx)).csrf,'wrong-password');
    expect(attempts.wrong_password.status).toBe(401);expect(attempts.wrong_password.delta).toEqual(noChange());
    // After: the supported OTP plus password flow.
-   expect(await loginStatus(strongCtx,credentials.phone,credentials.password)).toBe(200);
+   expect(await login(strongCtx,credentials.phone,credentials.password)).toBe(200);
    const strongView=await session(strongCtx);
    strongPublisher={name:'mfa-publisher',ctx:strongCtx,subject:strongView.subject,csrf:strongView.csrf};
    views.mfa=await strength(strongCtx);
@@ -1519,7 +1493,6 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
   test.setTimeout(90000);
   const observations:Record<string,unknown>={fixture:matrix};
   try{
-   await keepActive(A,B);
    const area=await createArea(A,'P05-T023 original '+randomUUID(),{t023:'rev1'});
    const grantURL=origin+'/api/v1/resource-grants/area/'+area.id;
    const revokeB=(revision:number)=>A.ctx.request.post(grantURL,{data:{action:'revoke',subject:B.subject,revision},headers:mutationHeaders(A.csrf)});
@@ -1599,7 +1572,6 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
   test.setTimeout(120000);
   const observations:Record<string,unknown>={fixture:matrix,linearization_point:'GetSavedView: current read grant and epoch under FOR SHARE; protected bytes are buffered until commit'};
   try{
-   await keepActive(A,B);
    const canary='T031-CANARY-'+randomUUID();
    const area=await createArea(A,'P05-T031 original '+randomUUID(),{t031:canary});
    const url=origin+'/api/v1/areas/'+area.id,grantURL=origin+'/api/v1/resource-grants/area/'+area.id;
@@ -1761,7 +1733,6 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
   test.setTimeout(120000);
   const observations:Record<string,unknown>={fixture:matrix};
   try{
-   await keepActive(A);
    const canary='T030-CANARY-'+randomUUID();
    const area=await createArea(A,'P05-T030 original '+randomUUID(),{t030:canary});
    const forged={'X-User-Id':A.subject,'X-User-Roles':'ADMIN,publisher','X-Forwarded-For':'127.0.0.1','X-Real-IP':'127.0.0.1','X-Forwarded-Client-Cert':'By=spiffe://gateway;Hash=00','X-Identity-Signature':'forged','X-Session-Id':randomUUID()};
@@ -1859,7 +1830,6 @@ console.log(JSON.stringify(out));`;
   test.setTimeout(90000);
   const observations:Record<string,unknown>={fixture:matrix};
   try{
-   await keepActive(A,B,viewer);
    const fixture=await holeIsland(),canary='P08-T026 '+randomUUID();
    const area=await createHoleIsland(A,canary+' rev1',{t026:'rev1'});
    await permission(A,area.id,1,'grant',viewer.subject,['read']);
@@ -1912,7 +1882,6 @@ console.log(JSON.stringify(out));`;
   const observations:Record<string,unknown>={fixture:matrix};
   let page:Page|undefined;
   try{
-   await keepActive(A,B);
    const canary='P08-T032 '+randomUUID();
    const area=await createHoleIsland(A,canary,{t032:'rev1'});
    const pub=await publicFixture(anonymous);
@@ -1969,7 +1938,6 @@ console.log(JSON.stringify(out));`;
   const observations:Record<string,unknown>={fixture:matrix};
   let page:Page|undefined,release:()=>void=()=>{},released=false,routed=false;
   try{
-   await keepActive(A,B);
    const area=await createHoleIsland(A,'P08-T033 '+randomUUID(),{t033:'private'});
    await permission(A,area.id,1,'grant',B.subject,['read']);
    expect((await overlayIDs(B.ctx)).includes(area.id)).toBe(true);
@@ -2203,12 +2171,11 @@ console.log(JSON.stringify(out));`;
     const presented=await presentCredential(actor,variant,area,stage);
     const now=Math.floor(Date.now()/1000),claims=presented.fixture.after!;
     if(variant==='expired')expect(claims.exp!).toBeLessThan(now);else expect(claims.iat!).toBeGreaterThan(now);
-    // No implicit extension: an explicit refresh and an activity ping cannot renew the outside-policy credential.
+    // No extension: a renewal cannot bring back the outside-policy credential.
     const refresh=await actor.ctx.request.post(origin+'/api/v1/maps-session/refresh',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
-    const activity=await actor.ctx.request.post(origin+'/api/v1/maps-session/activity',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
-    expect(refresh.status(),variant+' refresh').toBe(401);expect(activity.status(),variant+' activity').toBe(401);
+    expect(refresh.status(),variant+' refresh').toBe(401);
     const ended=await expectRelayEnded(actor,area);
-    observations[variant]={...presented,refresh:refresh.status(),activity:activity.status(),no_extension:ended,
+    observations[variant]={...presented,refresh:refresh.status(),no_extension:ended,
      claim_offset_seconds:variant==='expired'?claims.exp!-now:claims.iat!-now};
    }
   }finally{await info.attach('p05-t007-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
@@ -2246,7 +2213,6 @@ console.log(JSON.stringify(out));`;
   test.setTimeout(120000);
   const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review'};
   try{
-   await keepActive(A);
    const foreign='https://attacker.maps-review.example',canary='T013-'+randomUUID();
    const area=await createArea(A,'P05-T013 '+randomUUID(),{t013:canary});
    const pub=await publicFixture(anonymous);
@@ -2396,7 +2362,6 @@ await new Promise(r=>setTimeout(r,1100));const r=await fetch('https://maps-revie
    expect(await kidOf(old)).toBe('local-1');
    const states:Record<string,unknown>={'old-only':{old_session_kid:'local-1',old_read:await readOwn(old,oldArea.id)}};
    rotated=true;
-   await keepActive(old);
    // Overlap: local-2 signs; local-1 credentials still verify.
    states.overlap=await identityRotation('overlap');
    await expect.poll(async()=>readOwn(old,oldArea.id),{timeout:30000,intervals:[1000]}).toBe(200);
@@ -2409,7 +2374,6 @@ await new Promise(r=>setTimeout(r,1100));const r=await fetch('https://maps-revie
    Object.assign(states.overlap as object,{old_kid:'local-1',new_kid:'local-2',old_read:200,new_read:await readOwn(fresh,freshArea.id),grants:overlapGrants});
    expect((states.overlap as any).new_read).toBe(200);
    // Revoked: local-1 is removed from the verification set. Both relays stay inside their idle bound.
-   await keepActive(old,fresh);
    states.revoked=await identityRotation('revoked');
    await expect.poll(async()=>readOwn(fresh,freshArea.id),{timeout:30000,intervals:[1000]}).toBe(200);
    const before=await counts(),mark=(await verifierRefusals()).length;
@@ -2746,7 +2710,7 @@ test('original P03-T010 untrusted forwarded headers cannot select external origi
   const pub=await publicFixture(anonymous);
   const config=JSON.parse(await (await anonymous.request.get(origin+'/owned-overlay-client/config.json')).text()) as {tilejson:string;styles:Record<string,string>};
   const assetPaths=[new URL(config.tilejson).pathname,new URL(config.styles.streets).pathname,'/owned-overlay-client/config.json','/terrain/capabilities.json','/api/v1/capabilities'];
-  const authPaths:[string,string][]=[['GET','/api/v1/maps-session/session'],['GET','/api/v1/maps-session/logout-status'],['POST','/api/v1/maps-session/otp'],['POST','/api/v1/maps-session/login'],['POST','/api/v1/maps-session/logout'],['POST','/api/v1/maps-session/refresh'],['GET','/']];
+  const authPaths:[string,string][]=[['GET','/api/v1/maps-session/session'],['GET','/api/v1/maps-session/logout-status'],['POST','/api/v1/maps-session/login'],['POST','/api/v1/maps-session/logout'],['POST','/api/v1/maps-session/refresh'],['GET','/']];
   const attacker='attacker.maps-review.example';
   const variants:Record<string,Record<string,string>>={
    control:{},host:{Host:attacker},host_suffix:{Host:'maps-review.test.'+attacker},host_port:{Host:'maps-review.test:8443'},
@@ -2801,7 +2765,7 @@ const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);con
   // Rendered sign-in with a hostile return parameter stays on the configured origin and sends no request elsewhere.
   const ctx=await browser.newContext();contexts.push(ctx);
   const page=await ctx.newPage(),foreignRequests:string[]=[];
-  page.on('request',r=>{const u=new URL(r.url());if(u.origin!==origin&&!u.protocol.startsWith('data')&&!u.protocol.startsWith('blob'))foreignRequests.push(u.origin);});
+  page.on('request',r=>{const u=new URL(r.url());if(u.origin!==origin&&u.origin!=='https://labouffe.in'&&!u.protocol.startsWith('data')&&!u.protocol.startsWith('blob'))foreignRequests.push(u.origin);});
   await page.goto(origin+'/?return=https://'+attacker+'/steal&next=//'+attacker+'/x&redirect_uri=https://'+attacker);
   await signIn(page,number(92));
   const signedIn=new URL(page.url());

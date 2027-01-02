@@ -2029,7 +2029,7 @@
       "get": {
         "operationId": "mapsBrowserSession",
         "summary": "Maps browser session",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.",
         "responses": {
           "200": {
             "description": "Completed operation",
@@ -2063,7 +2063,7 @@
       "get": {
         "operationId": "mapsBrowserLogoutStatus",
         "summary": "Maps browser logout-status",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.",
         "responses": {
           "200": {
             "description": "Completed operation"
@@ -2082,64 +2082,6 @@
           },
           "503": {
             "description": "Current authority unavailable"
-          }
-        }
-      }
-    },
-    "/api/v1/maps-session/otp": {
-      "post": {
-        "operationId": "mapsBrowserOtp",
-        "summary": "Maps browser otp",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
-        "responses": {
-          "200": {
-            "description": "Completed operation"
-          },
-          "400": {
-            "description": "Malformed request"
-          },
-          "401": {
-            "description": "Session inactive"
-          },
-          "403": {
-            "description": "Origin or CSRF refused"
-          },
-          "429": {
-            "description": "Admission exhausted"
-          },
-          "503": {
-            "description": "Current authority unavailable"
-          }
-        },
-        "parameters": [
-          {
-            "name": "X-CSRF-Token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{43}$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "phone_number"
-                ],
-                "properties": {
-                  "phone_number": {
-                    "type": "string",
-                    "pattern": "^[0-9]{10}$"
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -2148,7 +2090,7 @@
       "post": {
         "operationId": "mapsBrowserLogin",
         "summary": "Maps browser login",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "description": "Signs in with a pass that the app gave to this page for the challenge of GET session. Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.",
         "responses": {
           "200": {
             "description": "Completed operation"
@@ -2169,7 +2111,7 @@
             "description": "Current authority unavailable"
           },
           "409": {
-            "description": "Verified account session limit; bounded choices for explicit replacement"
+            "description": "The person signed out of this session: SIGNED_OUT when that is now done, SIGN_OUT_PENDING while it is repeated"
           }
         },
         "parameters": [
@@ -2191,33 +2133,17 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "phone_number",
-                  "otp"
+                  "pass"
                 ],
                 "properties": {
-                  "phone_number": {
+                  "pass": {
                     "type": "string",
-                    "pattern": "^[0-9]{10}$"
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "otp": {
+                  "publisher_password": {
                     "type": "string",
-                    "pattern": "^[0-9]{6}$"
-                  },
-                  "device_info": {
-                    "type": "string",
-                    "maxLength": 200
-                  },
-                  "os": {
-                    "type": "string",
-                    "maxLength": 80
-                  },
-                  "browser": {
-                    "type": "string",
-                    "maxLength": 80
-                  },
-                  "replace_session_id": {
-                    "type": "string",
-                    "format": "uuid"
+                    "minLength": 16,
+                    "maxLength": 72
                   }
                 }
               }
@@ -2230,7 +2156,7 @@
       "post": {
         "operationId": "mapsBrowserLogout",
         "summary": "Maps browser logout",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.",
         "responses": {
           "200": {
             "description": "Completed operation"
@@ -2268,7 +2194,7 @@
       "post": {
         "operationId": "mapsBrowserLogoutProof",
         "summary": "Maps browser logout-proof",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.",
         "responses": {
           "200": {
             "description": "Completed operation"
@@ -2291,49 +2217,11 @@
         }
       }
     },
-    "/api/v1/maps-session/activity": {
-      "post": {
-        "operationId": "mapsBrowserActivity",
-        "summary": "Maps browser activity",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
-        "responses": {
-          "200": {
-            "description": "Completed operation"
-          },
-          "400": {
-            "description": "Malformed request"
-          },
-          "401": {
-            "description": "Session inactive"
-          },
-          "403": {
-            "description": "Origin or CSRF refused"
-          },
-          "429": {
-            "description": "Admission exhausted"
-          },
-          "503": {
-            "description": "Current authority unavailable"
-          }
-        },
-        "parameters": [
-          {
-            "name": "X-CSRF-Token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{43}$"
-            }
-          }
-        ]
-      }
-    },
     "/api/v1/maps-session/refresh": {
       "post": {
         "operationId": "mapsBrowserRefresh",
         "summary": "Maps browser refresh",
-        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "description": "Moves the end of the record, its credential and its cookie by up to 15 minutes. Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.",
         "responses": {
           "200": {
             "description": "Completed operation"
@@ -4111,6 +3999,18 @@
             "type": "string",
             "format": "uri",
             "maxLength": 2048
+          },
+          "challenge": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Only for a visitor: what the app binds the pass to."
+          },
+          "sign_out_ref": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Only for a signed-in person: names the session in the page's mark of a sign-out."
           }
         }
       },

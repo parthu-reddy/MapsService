@@ -10,7 +10,7 @@ generator reads; subjects.json is the registry of load-user subjects that approv
 
 Load users are the seeded Dev customers of the Food Delivery DummyData generator
 (Deployment/OracleDeployment/DummyData/generate_users_dummy_data.py: customer i has phone 800000 + i zero-padded to 4).
-The user approved signing them in through the Dev OTP lookup on 14 Dec 2026; their Maps writes are removed afterwards.
+The user approved signing them in through the Dev OTP lookup on 14 Dec 2026 (since January 2027 in the app, then with a pass); their Maps writes are removed afterwards.
 """
 import base64
 import hashlib
@@ -28,12 +28,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import app_sign_in  # noqa: E402
+
 UUID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 DEVICE = 'maps-p14-t005-load'
-# Re-sign-in (or refresh idle) this long before the session's reported expiry. The edge reports the earlier of the
-# 15-minute absolute expiry and 5 minutes after the last activity, so a margin under 5 minutes always acts before either.
-RESIGN_MARGIN_S = 120
-# The gateway allows 30 sign-in requests per client per hour and each sign-in spends 2 (otp, login). Keep 2 in reserve.
+DEV_OTP = '/api/v1/auth/dev/otp'
+# Renew a session this long before the reported expiry. The edge renews only in a session's last 10 minutes of 15
+# (internal/identity/java_relay.go, renewalDue): a margin above that would meet a renewal that changes nothing.
+RENEW_MARGIN_S = 300
+# Sign-ins an hour from one client. The gateway of Maps allows 600 (ApiGateway application-maps.yml) and IdentityService gives
+# one person 60 passes an hour and 10 codes in 10 minutes (AuthService), so this stays below all three with one user.
 SIGN_IN_BUDGET = 14
 SIGN_IN_WINDOW_S = 3600
 OTP_LOOKUP_TRIES = 6
@@ -65,11 +70,9 @@ SELECT tbl::text FROM ref ORDER BY 1;
 """
 
 
-class Failure(Exception):
-    """A finite, printable failure kind; never carries a value from a request or response."""
-    def __init__(self, kind):
-        super().__init__(kind)
-        self.kind = kind
+# A finite, printable failure kind; never carries a value from a request or response. The steps of the app's entrance and the
+# steps of Maps fail the same way.
+Failure = app_sign_in.Refused
 
 
 def phone(index):
@@ -83,7 +86,7 @@ def subject_hash(issuer, subject):
     return hashlib.sha256((issuer + '\x00' + subject).encode()).hexdigest()[:16]
 
 
-def sign_in_due(expires_at, now, margin=RESIGN_MARGIN_S):
+def renewal_due(expires_at, now, margin=RENEW_MARGIN_S):
     """True when a session that the edge says expires at `expires_at` (epoch seconds) must be renewed at `now`."""
     return now >= expires_at - margin
 
@@ -135,11 +138,11 @@ class Cookies:
 
 
 class Edge:
-    """HTTPS to Caddy with the public hostname, and the Dev OTP lookup on labouffe.in. config['connect'] is where Caddy is
+    """HTTPS to Caddy with the public hostname, and to the app's entrance on labouffe.in. config['connect'] is where Caddy is
     reached: the VM's loopback (load_users.py) or the proxy service name from a generator shard on the ingress network
-    (p14_keeper.py), so each shard signs in as its own gateway client (D5). Tests replace maps() and dev_otp()."""
+    (p14_keeper.py), so each shard signs in as its own gateway client (D5). Tests replace maps() and app()."""
     def __init__(self, config):
-        self.host, self.origin, self.dev, self.connect = config['host'], config['origin'], config['dev_otp_base'], config['connect']
+        self.host, self.origin, self.app_base, self.connect = config['host'], config['origin'], config['app_base'], config['connect']
         self.context = ssl.create_default_context(cafile=config['ca_file'])
         self.context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
 
@@ -164,16 +167,20 @@ class Edge:
         cookies.take(got)
         return response.status, {k.lower(): v for k, v in got}, raw
 
-    def dev_otp(self, number):
-        url = self.dev + '/api/v1/auth/dev/otp?' + urllib.parse.urlencode(dict(phoneNumber=number, purpose='LOGIN'))
-        request = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'maps-p14-t005-load-users/1'})
+    def app(self, method, path, headers=None, body=None):
+        """A request to labouffe.in: (status, [(header, value)], bytes), as app_sign_in.py wants it."""
+        sent = {'Accept': 'application/json', 'User-Agent': 'maps-p14-t005-load-users/1', **(headers or {})}
+        data = None if body is None else json.dumps(body, separators=(',', ':')).encode()
+        if data is not None:
+            sent['Content-Type'] = 'application/json'
+        request = urllib.request.Request(self.app_base + path, data, sent, method=method)
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
-                return response.status, response.read(65536)
+                return response.status, response.headers.items(), response.read(65536)
         except urllib.error.HTTPError as failure:
-            return failure.code, b''
-        except (OSError, ValueError):
-            raise Failure('dev_otp_unreachable')
+            return failure.code, failure.headers.items(), failure.read(65536)
+        except (OSError, ValueError, http.client.HTTPException):
+            raise Failure('app_unreachable')
 
 
 def json_body(raw):
@@ -193,32 +200,21 @@ class Session:
 
 
 def current(edge, session):
-    """GET /session with this session's cookies: (authenticated, subject, csrf, expires_at epoch)."""
+    """GET /session with this session's cookies: authenticated, subject, csrf, challenge, expires_at (epoch)."""
     status, _, raw = edge.maps('GET', '/api/v1/maps-session/session', session.cookies)
     view = json_body(raw) if status == 200 else None
     if not isinstance(view, dict) or view.get('available') is not True:
         raise Failure('session_status_%d' % status)
-    if not view.get('authenticated'):
-        return False, '', view.get('csrf') or '', 0.0
-    return True, view.get('subject') or '', view.get('csrf') or '', parse_rfc3339(view.get('expires_at'))
+    found = {name: view.get(name) or '' for name in ('subject', 'csrf', 'challenge')}
+    authenticated = view.get('authenticated') is True
+    return dict(found, authenticated=authenticated, expires_at=parse_rfc3339(view.get('expires_at')) if authenticated else 0.0)
 
 
-def sign_in(edge, config, user, steps):
-    """The browser's Maps sign-in for one load user. steps gets (step, status) pairs only."""
-    session = Session(user, Cookies())
-    authenticated, _, nonce, _ = current(edge, session)
-    steps.append(('bind', 200))
-    if authenticated or len(nonce) != 43:
-        raise Failure('bind_unexpected')
-    number = phone(user)
-    mutation = {'Origin': config['origin'], 'X-CSRF-Token': nonce}
-    status, _, raw = edge.maps('POST', '/api/v1/maps-session/otp', session.cookies, mutation, {'phone_number': number})
-    steps.append(('otp', status))
-    if status != 200 or (json_body(raw) or {}).get('sent') is not True:
-        raise Failure('otp_refused_%d' % status)
-    code = ''
-    for attempt in range(OTP_LOOKUP_TRIES):
-        status, raw = edge.dev_otp(number)
+def lookup(edge, number, steps):
+    """The code that the app just sent, from the Dev lookup."""
+    status, code = None, ''
+    for _ in range(OTP_LOOKUP_TRIES):
+        status, _, raw = edge.app('GET', DEV_OTP + '?' + urllib.parse.urlencode(dict(phoneNumber=number, purpose='LOGIN')))
         body = json_body(raw) if status == 200 else None
         code = body.get('data') if isinstance(body, dict) else None
         if isinstance(code, str) and re.fullmatch(r'\d{6}', code):
@@ -228,46 +224,52 @@ def sign_in(edge, config, user, steps):
     steps.append(('dev_otp', status))
     if not code:
         raise Failure('dev_otp_missing_%d' % status)
-    login = {'phone_number': number, 'otp': code, 'device_info': DEVICE, 'os': 'linux', 'browser': 'load_users'}
-    status, _, raw = edge.maps('POST', '/api/v1/maps-session/login', session.cookies, mutation, login)
+    return code
+
+
+def sign_in(edge, config, user, steps):
+    """The browser's sign-in for one load user: a code in the app, then a pass for Maps. steps gets (step, status) pairs only."""
+    session = Session(user, Cookies())
+    view = current(edge, session)
+    steps.append(('bind', 200))
+    if view['authenticated'] or len(view['csrf']) != 43 or len(view['challenge']) != 43:
+        raise Failure('bind_unexpected')
+
+    def step(name, status):
+        steps.append((name, status))
+    # Replace only a session this tool made earlier (same device label); never sign a person out.
+    cookie = app_sign_in.sign_in(edge.app, phone(user), lambda number: lookup(edge, number, steps), DEVICE,
+                                 lambda s: s.get('deviceInfo') == DEVICE and bool(UUID.match(str(s.get('sessionId')))), step)
+    handed = app_sign_in.maps_pass(edge.app, cookie, config['origin'], view['challenge'], step)
+    status, _, raw = edge.maps('POST', '/api/v1/maps-session/login', session.cookies,
+                               {'Origin': config['origin'], 'X-CSRF-Token': view['csrf']}, {'pass': handed})
     steps.append(('login', status))
-    body = json_body(raw) or {}
-    if status == 409 and body.get('code') == 'SESSION_LIMIT':
-        # Replace only a session this tool made earlier (same device label); never sign a person out.
-        ours = [s.get('id') for s in body.get('sessions') or [] if isinstance(s, dict) and s.get('device') == DEVICE and UUID.match(str(s.get('id')))]
-        if not ours:
-            raise Failure('session_limit_foreign')
-        status, _, raw = edge.maps('POST', '/api/v1/maps-session/login', session.cookies, mutation, dict(login, replace_session_id=ours[0]))
-        steps.append(('login_replace', status))
-        body = json_body(raw) or {}
-    del code, login
-    if status != 200 or body.get('signed_in') is not True:
+    if status != 200 or (json_body(raw) or {}).get('signed_in') is not True:
         raise Failure('login_refused_%d' % status)
-    authenticated, subject, csrf, expires_at = current(edge, session)
+    view = current(edge, session)
     steps.append(('session', 200))
-    if not authenticated or not UUID.match(subject) or len(csrf) != 43:
+    if not view['authenticated'] or not UUID.match(view['subject']) or len(view['csrf']) != 43:
         raise Failure('session_not_authenticated')
-    session.subject, session.csrf, session.expires_at = subject, csrf, expires_at
+    session.subject, session.csrf, session.expires_at = view['subject'], view['csrf'], view['expires_at']
     return session
 
 
 def keep(edge, config, stored, now):
-    """A stored session that is still valid for longer than the margin, refreshing its idle clock once if needed;
-    None when a full sign-in is due."""
+    """A stored session that is still valid for longer than the margin, renewed once if needed; None when a full sign-in
+    is due."""
     session = Session(stored['user'], Cookies(stored['cookies']), stored['csrf'], stored['subject'], stored['expires_at'])
-    authenticated, subject, csrf, expires_at = current(edge, session)
-    if not authenticated or subject != session.subject:
-        return None
-    session.csrf, session.expires_at = csrf, expires_at
-    if sign_in_due(expires_at, now):
-        status, _, _ = edge.maps('POST', '/api/v1/maps-session/activity', session.cookies,
-                                 {'Origin': config['origin'], 'X-CSRF-Token': csrf})
+    view = current(edge, session)
+    if view['authenticated'] and view['subject'] == session.subject and renewal_due(view['expires_at'], now):
+        status, _, _ = edge.maps('POST', '/api/v1/maps-session/refresh', session.cookies,
+                                 {'Origin': config['origin'], 'X-CSRF-Token': view['csrf']})
         if status != 200:
             return None
-        authenticated, subject, csrf, expires_at = current(edge, session)
-        if not authenticated or subject != session.subject or sign_in_due(expires_at, now):
+        view = current(edge, session)
+        if renewal_due(view['expires_at'], now):
             return None
-        session.csrf, session.expires_at = csrf, expires_at
+    if not view['authenticated'] or view['subject'] != session.subject:
+        return None
+    session.csrf, session.expires_at = view['csrf'], view['expires_at']
     return session
 
 

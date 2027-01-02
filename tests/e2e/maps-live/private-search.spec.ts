@@ -1,7 +1,7 @@
 import {setTimeout as delay} from 'node:timers/promises';
 import {randomUUID} from 'node:crypto';
-import {test,expect,type BrowserContext} from '@playwright/test';
-import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
+import {expect,type BrowserContext} from '@playwright/test';
+import {test,login,fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 test('original P11-T011 private search and detail reauthorize each native domain',async({page,context,browser},info)=>{
@@ -16,12 +16,7 @@ test('original P11-T011 private search and detail reauthorize each native domain
  async function authenticate(index:number){
   const ctx=await browser.newContext({ignoreHTTPSErrors:loopbackReview});tabs.push(ctx);
   const number='9000'+String((Number(phone.slice(4))+index)%1000000).padStart(6,'0');
-  const view=await session(ctx);
-  const opts={headers:{Origin:origin,'X-CSRF-Token':view.csrf}};
-  expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{...opts,data:{phone_number:number}})).status()).toBe(200);
-  const otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+number+':LOGIN']);
-  if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
-  expect((await ctx.request.post(origin+'/api/v1/maps-session/login',{...opts,data:{phone_number:number,otp}})).status()).toBe(200);
+  expect(await login(ctx,number)).toBe(200);
   const actor=await session(ctx);
   expect(actor.subject).toMatch(uuid);
   return {ctx,actor};

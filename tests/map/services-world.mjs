@@ -1,5 +1,5 @@
 // The services screens of the page over a server that is played here: the real session, levels, requests and shared screens.
-import {act,component,createElement,mount,press,settle,words,button,buttons} from './live.mjs';
+import {act,component,createElement,document,mount,press,settle,words,button,buttons} from './live.mjs';
 
 export const P='11111111-1111-4111-8111-111111111111',O='22222222-2222-4222-8222-222222222222',B='33333333-3333-4333-8333-333333333333',E='44444444-4444-4444-8444-444444444444',ME='55555555-5555-4555-8555-555555555555',OTHER='66666666-6666-4666-8666-666666666666';
 export const NOW='2027-01-01T00:00:00Z',TEN='2027-01-05T04:30:00Z',ELEVEN='2027-01-05T05:30:00Z';
@@ -22,14 +22,14 @@ function asWritten(value){
 export const refuse=(errorCode,message,status=409)=>({status,body:{success:false,errorCode,message,timestamp:NOW}});
 export const door=(status,code)=>({status,body:{code,message:'not for a visitor'}});
 export const signedInAs=subject=>({available:true,authenticated:true,mfa:false,subject,authority:'java',csrf:'c'.repeat(43),expires_at:'2099-01-01T00:00:00Z'});
-export const OUT={available:true,authenticated:false,mfa:false,csrf:'c'.repeat(43)};
+export const OUT={available:true,authenticated:false,mfa:false,csrf:'c'.repeat(43),challenge:'h'.repeat(43)};
 
 const react=await import('./live.mjs').then(()=>import('node:module')).then(({createRequire})=>createRequire(new URL('../../apps/web/package.json',import.meta.url))('react'));
 const [{SessionProvider,useSession},{useNavigation},{levelFor},{useServices},{ServicesLevel},{Panel},{createServices}]=await Promise.all(['Session.tsx','shell/useNavigation.ts','shell/navigation.ts','services/useServices.ts','services/LazyServices.tsx','shell/Panel.tsx','services/requests.ts'].map(component));
 
 /** A visitor at the page. `answers` holds an answer, or a function that gives one, by "METHOD path". */
 export async function visit(t,{session=OUT,start,answers={},places={starred:[]},covered=false,carry}={}){
- if(!carry){sessionStorage.clear();localStorage.clear();}
+ if(!carry){sessionStorage.clear();localStorage.clear();document.cookie='';}
  const asked=[],directions=[],gone=[],moves=new Set(),told={session};let page;
  const routes={'POST /marketplace/providers/search':good({total:1,providers:[card]}),['GET /marketplace/providers/'+P]:good(profile),'GET /marketplace/categories':good([{code:'PLUMBER',name:'Plumber'},{code:'YOGA',name:'Yoga'}]),
   ['GET /marketplace/providers/'+P+'/slots']:good(times(TEN,ELEVEN)),['GET /marketplace/providers/'+P+'/photos']:good([]),'GET /marketplace/bookings':good({bookings:[],more:false}),'GET /chat/inbox':good({chats:[],chatsWithUnread:0,hasMore:false}),
@@ -37,6 +37,8 @@ export async function visit(t,{session=OUT,start,answers={},places={starred:[]},
   ...answers};
  t.mock.method(globalThis,'fetch',async(url,options={})=>{
   const {pathname,searchParams}=new URL(url,'http://maps.test'),path=pathname.replace('/api/v1',''),key=(options.method??'GET')+' '+path;
+  // The app is asked who is signed in there. Here it is always nobody.
+  if(path.endsWith('/maps-pass'))return new Response('{"success":true,"data":{"signedIn":false}}');
   if(path.startsWith('/session')||path.endsWith('/session'))return new Response(JSON.stringify(told.session));
   const body=typeof options.body==='string'?JSON.parse(options.body):options.body;
   asked.push({key,query:Object.fromEntries(searchParams),body,options});
@@ -68,7 +70,7 @@ export async function visit(t,{session=OUT,start,answers={},places={starred:[]},
   questions:key=>asked.filter(a=>a.key.startsWith(key)),
   do:async run=>{await act(async()=>{await run(page);});await settle();await settle();},
   move:async(lat,lng,event={})=>{middle={lat,lng};await act(async()=>{for(const run of moves)run(event);});await settle();},
-  become:async next=>{told.session=next;await act(async()=>{await page.controller.refresh();});await settle();},
+  become:async next=>{told.session=next;await act(async()=>{Object.assign(page.controller,{drawn:true,quietAt:0});await page.controller.refresh();});await settle();},
   open:async()=>{await world.do(p=>p.navigation.open('services'));for(let i=0;i<4;i++)await settle();},
   /** What the screens ask through. */services:()=>createServices(page.controller),
   end:shown.end};

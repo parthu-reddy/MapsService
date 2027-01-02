@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {test,expect,type BrowserContext,type Page} from '@playwright/test';
-import {authority,command,fixtureOwner,origin,phone,root,scalar,session,sql,uuid,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
+import {expect,type BrowserContext,type Page} from '@playwright/test';
+import {test,login,authority,command,fixtureOwner,origin,phone,root,scalar,session,sql,uuid,openRoadSelector,calculateRoute,saveRoute,openAreaStudio,openOwnArea,reloadWithRelease,loopbackReview} from './fixtures';
 import {openLevel} from '../shell';
 
 const canaryPath='/maps-XC022-fetch-canary';
@@ -44,14 +44,7 @@ test('original XC-T022 adversarial literals across current product representatio
  let observing=false;
  let anonymous:BrowserContext|undefined;
  async function authenticate(ctx:BrowserContext,number:string){
-  const initial=await session(ctx);
-  const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
-  const requested=await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:number}});
-  expect(requested.status()).toBe(200);
-  const otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+number+':LOGIN']);
-  if(!/^\d{6}$/.test(otp))throw Error('Owned OTP unavailable');
-  const login=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{phone_number:number,otp}});
-  expect(login.status()).toBe(200);
+  expect(await login(ctx,number)).toBe(200);
   const current=await session(ctx);
   expect(current.authenticated).toBe(true);
   return current;

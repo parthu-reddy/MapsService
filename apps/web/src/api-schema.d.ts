@@ -229,7 +229,7 @@ export interface paths {
         };
         /**
          * Maps browser session
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
+         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.
          */
         get: operations["mapsBrowserSession"];
         put?: never;
@@ -249,31 +249,11 @@ export interface paths {
         };
         /**
          * Maps browser logout-status
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
+         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.
          */
         get: operations["mapsBrowserLogoutStatus"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/maps-session/otp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Maps browser otp
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
-         */
-        post: operations["mapsBrowserOtp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -291,7 +271,7 @@ export interface paths {
         put?: never;
         /**
          * Maps browser login
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
+         * @description Signs in with a pass that the app gave to this page for the challenge of GET session. Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.
          */
         post: operations["mapsBrowserLogin"];
         delete?: never;
@@ -311,7 +291,7 @@ export interface paths {
         put?: never;
         /**
          * Maps browser logout
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
+         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.
          */
         post: operations["mapsBrowserLogout"];
         delete?: never;
@@ -331,29 +311,9 @@ export interface paths {
         put?: never;
         /**
          * Maps browser logout-proof
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
+         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.
          */
         post: operations["mapsBrowserLogoutProof"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/maps-session/activity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Maps browser activity
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
-         */
-        post: operations["mapsBrowserActivity"];
         delete?: never;
         options?: never;
         head?: never;
@@ -371,7 +331,7 @@ export interface paths {
         put?: never;
         /**
          * Maps browser refresh
-         * @description Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.
+         * @description Moves the end of the record, its credential and its cookie by up to 15 minutes. Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). The session belongs to the app; only logout ends it.
          */
         post: operations["mapsBrowserRefresh"];
         delete?: never;
@@ -593,6 +553,10 @@ export interface components {
             csrf?: string;
             /** Format: uri */
             authority?: string;
+            /** @description Only for a visitor: what the app binds the pass to. */
+            challenge?: string;
+            /** @description Only for a signed-in person: names the session in the page's mark of a sign-out. */
+            sign_out_ref?: string;
         };
         BrowserAuthError: {
             /** @constant */
@@ -2226,67 +2190,6 @@ export interface operations {
             };
         };
     };
-    mapsBrowserOtp: {
-        parameters: {
-            query?: never;
-            header: {
-                "X-CSRF-Token": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    phone_number: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Completed operation */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Malformed request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session inactive */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Origin or CSRF refused */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Admission exhausted */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Current authority unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     mapsBrowserLogin: {
         parameters: {
             query?: never;
@@ -2299,13 +2202,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    phone_number: string;
-                    otp: string;
-                    device_info?: string;
-                    os?: string;
-                    browser?: string;
-                    /** Format: uuid */
-                    replace_session_id?: string;
+                    pass: string;
+                    publisher_password?: string;
                 };
             };
         };
@@ -2338,7 +2236,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Verified account session limit; bounded choices for explicit replacement */
+            /** @description The person signed out of this session: SIGNED_OUT when that is now done, SIGN_OUT_PENDING while it is repeated */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2420,61 +2318,6 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Completed operation */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Malformed request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session inactive */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Origin or CSRF refused */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Admission exhausted */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Current authority unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    mapsBrowserActivity: {
-        parameters: {
-            query?: never;
-            header: {
-                "X-CSRF-Token": string;
-            };
             path?: never;
             cookie?: never;
         };

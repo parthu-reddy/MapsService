@@ -384,12 +384,12 @@ class Containers(unittest.TestCase):
     def test_the_runner_carries_the_browser_sources_and_the_keeper(self):
         files = oracle.runner_files()
         for name in ('runner/scripts/performance/mixed-public-load.mjs', 'runner/scripts/performance/web-validators.mjs',
-                     'runner/scripts/performance/p14_keeper.py', 'runner/scripts/performance/load_users_vm.py',
+                     'runner/scripts/performance/p14_keeper.py', 'runner/scripts/performance/load_users_vm.py', 'runner/scripts/performance/app_sign_in.py',
                      'runner/apps/web/src/map/directions.ts', 'runner/apps/web/src/areas/saved.ts', 'runner/apps/web/src/auth-lifecycle.ts'):
             self.assertIn(name, files)
 
     def test_keeper_configuration_owns_one_user_and_reaches_caddy_as_the_shard(self):
-        base = dict(host='h', origin='https://h', issuer='https://i', dev_otp_base='https://d', ca_file='/x', users=[1], state_dir='/x', connect='127.0.0.1')
+        base = dict(host='h', origin='https://h', issuer='https://i', app_base='https://d', ca_file='/x', users=[1], state_dir='/x', connect='127.0.0.1')
         for procedure in (T005, T004):
             configs = [oracle.keeper_config(procedure, base, k, 600) for k in range(procedure['placement']['shards'])]
             self.assertEqual([c['users'] for c in configs], [[u] for u in procedure['users']])
@@ -443,7 +443,7 @@ class Evaluate(unittest.TestCase):
             'per_user_write_rate_within_quota': lambda r: r[2].extend([dict(kind='relation', user=481)] * 3000),
             'every_shard_kept_its_session': lambda r: r[3]['bounded-3'].update(failed_passes=1),
             'sign_ins_within_budget': lambda r: r[3]['bounded-1'].update(sign_ins=15, max_sign_ins_per_hour=15),
-            'session_refreshed_within_3_minutes': lambda r: r[3]['bounded-5'].update(max_refresh_gap_s=181.0),
+            'session_renewed_before_it_ended': lambda r: r[3]['bounded-5'].update(max_refresh_gap_s=661.0),
             'cleanup_after_left_zero': lambda r: r[8]['cleanup']['remaining'].update(owned=1),
             'cleanup_before_left_zero': lambda r: r[7].update(error_kind='remote_timeout'),
             'writes_were_removed': lambda r: r[8]['cleanup'].update(deleted=3),
@@ -587,17 +587,16 @@ class Keeper(unittest.TestCase):
             self.assertNotIn(secret, text)
         self.assertNotIn('secret_in_output', text)
         endpoints = [r['endpoint'] for r in rows if r.get('population') == 'session']
-        for name in ('session_read', 'otp', 'dev_otp_lookup', 'login'):
+        for name in ('session_read', 'app_code', 'dev_otp_lookup', 'app_session', 'app_pass', 'login'):
             self.assertIn(name, endpoints)
         passes = [r for r in rows if r.get('population') == 'keeper' and 'pass' in r]
         self.assertEqual(len(passes), 3)
         self.assertEqual([u['reused'] for p in passes for u in p['users']], [False, True, True], 'signed in once, then kept')
         self.assertEqual(rows[-1].get('event'), 'stopped')
 
-    def test_the_idle_clock_is_refreshed_within_three_minutes_and_a_sign_in_comes_before_the_absolute_expiry(self):
-        """The fake reports the real staging behaviour (D15): expires_at is the earlier of last activity + 300 s and
-        sign-in + 900 s; domain requests do not move it. Answers take up to the generator's 5 s timeout plus margin:
-        run 20261214T062717Z refreshed 185.3 s apart when /session and /activity each took about 4 s under load."""
+    def test_the_session_is_renewed_before_it_ends_and_one_sign_in_is_enough(self):
+        """As the edge does it: a session ends 900 s after its last renewal, and a renewal with more than 600 s left changes
+        nothing. Answers take up to the generator's 5 s timeout plus margin."""
         for latency in (0.5, 4.0, 7.0):
             with self.subTest(latency=latency):
                 self.refresh_cadence(latency)
@@ -607,20 +606,20 @@ class Keeper(unittest.TestCase):
 
         class Edge(phase2.FakeEdge):
             def route(self, method, path, cookies, headers, body):
-                # The server stamps its idle clock when a request arrives; the keeper sees the answer `latency` later.
+                # The server renews when a request arrives; the keeper sees the answer `latency` later.
                 arrived = now[0]
                 now[0] += latency
                 status, out, raw, set_cookies = super().route(method, path, cookies, headers, body)
                 session = self.session_of(cookies)
                 if path == '/api/v1/maps-session/login' and status == 200:
                     session = self.sessions[[v for k, v in set_cookies if 'maps-load=' in v][0].split('=', 1)[1].split(';')[0]]
-                    session.update(signed=arrived, active=arrived)
-                if path == '/api/v1/maps-session/activity' and session and status == 200:
-                    session['active'] = arrived
-                if path in ('/api/v1/maps-session/activity', '/api/v1/maps-session/login') and status == 200:
+                    session['ends'] = arrived + 900
+                if path == '/api/v1/maps-session/refresh' and session and status == 200 and session['ends'] - arrived <= 600:
+                    session['ends'] = arrived + 900
+                if path in ('/api/v1/maps-session/refresh', '/api/v1/maps-session/login') and status == 200:
                     events.append((path.rsplit('/', 1)[1], now[0]))
-                if path == '/api/v1/maps-session/session' and session and 'signed' in session:
-                    expires = min(session['active'] + 300, session['signed'] + 900)
+                if path == '/api/v1/maps-session/session' and session and 'ends' in session:
+                    expires = session['ends']
                     if now[0] >= expires:
                         del self.sessions[cookies.values['__Host-maps-load']]
                         return super().route(method, path, phase2.vm.Cookies(), headers, body)
@@ -639,10 +638,9 @@ class Keeper(unittest.TestCase):
         gaps = [b - a for a, b in zip(refresh, refresh[1:])]
         self.assertTrue(gaps and max(gaps) <= oracle.SESSION_GAP_S, gaps)
         logins = [t for kind, t in events if kind == 'login']
-        self.assertEqual(len(logins), 3, 'a 30-minute run signs in three times')
-        self.assertTrue(all(b - a < 900 for a, b in zip(logins, logins[1:])), 'each sign-in comes before the absolute expiry')
+        self.assertEqual(len(logins), 1, 'renewed in time, a run signs in once')
         facts = oracle.keeper_facts(out.getvalue(), 1830)
-        self.assertEqual((facts['sign_ins'], facts['failed_passes']), (3, 0))
+        self.assertEqual((facts['sign_ins'], facts['failed_passes']), (1, 0))
         self.assertLessEqual(facts['max_refresh_gap_s'], oracle.SESSION_GAP_S)
 
     def test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused(self):
@@ -726,8 +724,8 @@ class Evidence(unittest.TestCase):
             self.assertEqual((facts(*kinds)['failed_passes'], facts(*kinds)['shed_then_passed']), (failed, shed), kinds)
 
     def test_keeper_facts_measure_the_gap_to_the_end_of_the_window(self):
-        lines = [dict(population='session', endpoint='login', status=200, t=0.0), dict(population='session', endpoint='activity', status=200, t=170.0),
-                 dict(population='session', endpoint='activity', status=403, t=200.0),
+        lines = [dict(population='session', endpoint='login', status=200, t=0.0), dict(population='session', endpoint='refresh', status=200, t=170.0),
+                 dict(population='session', endpoint='refresh', status=403, t=200.0),
                  dict(population='keeper', t=0.0, users=[dict(subject_hash='h', reused=False)], error_kind=None, **{'pass': 0}),
                  dict(population='keeper', event='stopped', t=400.0)]
         text = '\n'.join(json.dumps(x) for x in lines)

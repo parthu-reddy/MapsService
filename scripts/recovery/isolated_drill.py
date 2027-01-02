@@ -46,6 +46,9 @@ import isolated_stack  # noqa: E402
 import operate  # noqa: E402
 import reapprove  # noqa: E402
 import staging_restore as live  # noqa: E402
+sys.path[:0] = [str(ROOT/'scripts/dev'), str(ROOT/'scripts/performance')]
+import app_sign_in  # noqa: E402
+from local_identity_client import local_app, local_code  # noqa: E402
 
 stack, PROJECT = isolated_stack.stack, isolated_stack.PROJECT
 RUNTIME = stack.RUNTIME
@@ -105,6 +108,10 @@ def wait(condition, seconds, what):
     raise Failed('timed out: '+what)
 
 
+def stack_origin():
+    return f'https://localhost:{json.loads(stack.STATE.read_text())["port"]}'
+
+
 class Person:
     """A browser's view of the stack: cookies, CSRF value, and every request through proxy, gateway and edge."""
     refused_sign_ins = []  # a person tries again after AUTHORITY_UNAVAILABLE; the report says how often that was needed
@@ -115,7 +122,7 @@ class Person:
         self.name, self.cookies, self.csrf, self.subject = name, {}, '', None
 
     def request(self, method, path, value=None, headers=None, raw=None):
-        origin = f'https://localhost:{json.loads(stack.STATE.read_text())["port"]}'
+        origin = stack_origin()
         sent = {} if method in ('GET', 'HEAD') else {'Origin': origin, 'X-CSRF-Token': self.csrf, 'Idempotency-Key': secrets.token_hex(16)}
         sent.update(headers or {})
         if self.cookies:
@@ -162,17 +169,12 @@ class Person:
     def sign_in(self, role=None, publisher=None):
         Person.phones += 1
         phone = publisher['phone'] if publisher else getattr(self, 'phone', None) or str(Person.phones)
-        self.phone, self.cookies, replace = phone, {}, None
-        self.session()
+        self.phone, self.cookies = phone, {}
+        cookie = app_sign_in.sign_in(local_app(PROJECT), phone, local_code(PROJECT), 'owned recovery drill', ours=lambda session: True)
         for _ in range(4):
-            self.expect(200, 'POST', '/api/v1/maps-session/otp', {'phone_number': phone})
-            code = docker('exec', f'{PROJECT}-identity-cache-1', 'redis-cli', '--raw', 'GET', f'OTP:{phone}:LOGIN').strip()
-            login = {'phone_number': phone, 'otp': code, 'device_info': 'owned recovery drill', **({'publisher_password': publisher['password']} if publisher else {}),
-                     **({'replace_session_id': replace} if replace else {})}
-            answer = self.request('POST', '/api/v1/maps-session/login', login)
-            if answer['status'] == 409 and answer['code'] == 'SESSION_LIMIT':
-                replace = answer['body']['sessions'][0]['id']
-                continue
+            handed = app_sign_in.maps_pass(local_app(PROJECT), cookie, stack_origin(), self.session()['challenge'])
+            answer = self.request('POST', '/api/v1/maps-session/login',
+                                  {'pass': handed, **({'publisher_password': publisher['password']} if publisher else {})})
             if (answer['status'], answer['code']) == (503, 'AUTHORITY_UNAVAILABLE'):
                 Person.refused_sign_ins.append(self.name)
                 time.sleep(1)
@@ -675,7 +677,7 @@ def rebuild(report):
     # Without the journal key the edge must not start, and nothing may answer.
     helper = lambda script: docker('run', '--rm', '--pull', 'never', '--network', 'none', '--user', '0:0', '--entrypoint', 'sh', '-v', f'{PROJECT}_edge_secrets:/v', image, '-c', script)  # noqa: E731
     fenced = {'MAPS_RECOVERY_MODE': 'fenced'}
-    up('--no-deps', 'identity')
+    up('--no-deps', 'identity', 'identity-app')
     helper('mv /v/security-journal-key /v/kept-aside')
     up('--no-deps', 'edge', check=False, env=fenced, wait_s=10)
     logs = ''.join(docker('logs', e, check=False)+subprocess.run(['docker', 'logs', e], capture_output=True, text=True).stderr for e in EDGES)
@@ -691,8 +693,8 @@ def rebuild(report):
     docker('stop', '--time', '5', f'{PROJECT}-identity-1')
     nobody = Person('nobody')
     nobody.session()
-    lost = nobody.request('POST', '/api/v1/maps-session/otp', {'phone_number': world.viewer.phone})
-    need(lost['status'] == 503, 'a sign-in code without the sign-in service', lost['status'], lost['code'])
+    lost = nobody.request('POST', '/api/v1/maps-session/login', {'pass': secrets.token_urlsafe(32)})
+    need(lost['status'] == 503, 'a sign-in without the sign-in service', lost['status'], lost['code'])
     report['missing_identity'] = dict(sign_in=lost['status'], code=lost['code'], next_action='restore the IdentityService database and its signing key, then start it')
     stage('missing_identity_refused')
     up(*services, env=fenced)
@@ -769,7 +771,7 @@ def logs(report):
         attempt(when+'_route_bad', owner, 'POST', '/api/v1/routes/directions', {**route, 'profile': mark})
         stranger = Person('stranger')
         attempt(when+'_stranger_session', stranger, 'GET', '/api/v1/maps-session/session')
-        attempt(when+'_wrong_code', stranger, 'POST', '/api/v1/maps-session/login', {'phone_number': viewer.phone, 'otp': '000000', 'device_info': mark})
+        attempt(when+'_wrong_pass', stranger, 'POST', '/api/v1/maps-session/login', {'pass': secrets.token_urlsafe(32), 'publisher_password': mark})
         attempt(when+'_authorization', stranger, 'GET', f'/api/v1/areas/{world.area}', headers={'Authorization': 'Bearer '+world.worker})
 
     work('normal')

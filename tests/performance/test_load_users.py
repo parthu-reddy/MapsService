@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import unittest
+import urllib.parse
 import uuid
 from pathlib import Path
 
@@ -31,6 +32,11 @@ OTP = '418263'
 SUBJECTS = {u: str(uuid.UUID(int=u, version=4)) for u in range(1, 501)}
 
 
+def challenge_of(nonce):
+    """The edge derives it from its one-time cookie; here a value of the same shape."""
+    return ('c' + sha(nonce))[:43]
+
+
 def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -49,6 +55,7 @@ class FakeEdge:
     def __init__(self, config, session_limit=None, relation='EDGE_NEIGHBOUR', area_status=200):
         self.config, self.session_limit, self.relation, self.area_status = config, session_limit, relation, area_status
         self.sessions, self.otps, self.calls, self.areas, self.notes = {}, {}, [], {}, {}
+        self.app_calls, self.app_sessions, self.passes, self.replaced = [], {}, {}, None
         self.counter = 0
 
     def token(self, kind):
@@ -79,30 +86,23 @@ class FakeEdge:
                 return self.reply(200, dict(available=True, authenticated=True, subject=session['subject'], csrf=session['csrf'],
                                             expires_at=session['expires_at'], authority=ISSUER, mfa=False))
             nonce = cookies.values.get('__Host-maps-login-load') or self.token('nonce')
-            return self.reply(200, dict(available=True, authenticated=False, csrf=nonce, mfa=False),
+            return self.reply(200, dict(available=True, authenticated=False, csrf=nonce, challenge=challenge_of(nonce), mfa=False),
                               [('Set-Cookie', f'__Host-maps-login-load={nonce}; Path=/; Max-Age=300; HttpOnly; Secure')])
-        if path in ('/api/v1/maps-session/otp', '/api/v1/maps-session/login'):
+        if path == '/api/v1/maps-session/login':
             nonce = cookies.values.get('__Host-maps-login-load')
             if not nonce or not self.mutation_ok(headers, nonce):
                 return self.reply(403, dict(code='FORBIDDEN'))
-            number = body['phone_number']
-            if path.endswith('/otp'):
-                self.otps[number] = OTP
-                return self.reply(200, dict(sent=True))
-            if body.get('otp') != self.otps.get(number):
+            user = self.passes.pop(body.get('pass'), (None, None)) if set(body) == {'pass'} else (None, None)
+            if user[1] != challenge_of(nonce):
                 return self.reply(401, dict(code='SIGN_IN_REQUIRED'))
-            if self.session_limit and 'replace_session_id' not in body:
-                return self.reply(409, dict(code='SESSION_LIMIT', sessions=self.session_limit))
-            user = int(number[-4:])
             cookie = self.token('cookie')
-            self.sessions[cookie] = dict(subject=SUBJECTS[user], csrf=self.token('csrf'), expires_at='2099-01-01T00:00:00.123456789Z')
-            self.replaced = body.get('replace_session_id')
+            self.sessions[cookie] = dict(subject=SUBJECTS[user[0]], csrf=self.token('csrf'), expires_at='2099-01-01T00:00:00.123456789Z')
             return self.reply(200, dict(signed_in=True), [('Set-Cookie', f'__Host-maps-load={cookie}; Path=/; Max-Age=900'),
                                                          ('Set-Cookie', '__Host-maps-login-load=; Path=/; Max-Age=0')])
         if not session:
             return self.reply(401, dict(code='SIGN_IN_REQUIRED'))
-        if path == '/api/v1/maps-session/activity':
-            return self.reply(200 if self.mutation_ok(headers, session['csrf']) else 403, dict(active=True))
+        if path == '/api/v1/maps-session/refresh':
+            return self.reply(200 if self.mutation_ok(headers, session['csrf']) else 403, dict(refreshed=True))
         if method in ('POST', 'PUT') and not self.mutation_ok(headers, session['csrf']):
             return self.reply(403, dict(code='FORBIDDEN'))
         if path == '/api/v1/areas' and method == 'POST':
@@ -139,8 +139,39 @@ class FakeEdge:
                                                       de9im='FF2F11212', within_3m_diagnostic=False)]))
         return self.reply(404, dict(code='NOT_FOUND'))
 
-    def dev_otp(self, number):
-        return 200, json.dumps(dict(success=True, data=self.otps.get(number))).encode()
+    def app(self, method, path, headers=None, body=None):
+        """IdentityService behind labouffe.in (AuthController): each answer comes in the envelope of ApiResponse."""
+        headers = headers or {}
+        self.app_calls.append((method, path.split('?')[0], dict(headers)))
+
+        def answer(status, data=None, cookies=()):
+            return status, list(cookies), json.dumps(dict(success=status < 400, message='', data=data)).encode()
+        if path.startswith('/api/v1/auth/dev/otp?'):
+            return answer(200, self.otps.get(urllib.parse.parse_qs(path.split('?')[1])['phoneNumber'][0]))
+        if path == '/api/v1/auth/otp':
+            self.otps[body['phoneNumber']] = OTP
+            return answer(200)
+        if path == '/api/v1/auth/session':
+            if body['otp'] != self.otps.get(body['phoneNumber']):
+                return answer(401)
+            if self.session_limit and 'replaceSessionId' not in body:
+                return answer(409, dict(activeSessions=self.session_limit))
+            self.replaced = body.get('replaceSessionId')
+            if headers.get('Origin') != 'https://labouffe.in':
+                return answer(200, dict(token='t', newUser=False))  # no cookie for anybody but the app's page
+            cookie = self.token('app')
+            self.app_sessions[cookie] = int(body['phoneNumber'][-4:])
+            return answer(200, dict(token='t', newUser=False), [('Set-Cookie', f'__Host-labouffe-session={cookie}; Path=/; Secure; HttpOnly')])
+        if path == '/api/v1/auth/maps-pass':
+            if headers.get('Origin') != ORIGIN:
+                return answer(403)
+            user = self.app_sessions.get((headers.get('Cookie') or '').removeprefix('__Host-labouffe-session='))
+            if user is None:
+                return answer(200, dict(signedIn=False))
+            handed = self.token('pass')
+            self.passes[handed] = (user, body['challenge'])
+            return answer(200, {'signedIn': True, 'pass': handed})
+        return answer(404)
 
 
 class FakeDatabase:
@@ -162,7 +193,7 @@ class FakeDatabase:
 
 
 def config(folder, users=(481, 482)):
-    return dict(host='maps.labouffe.in', origin=ORIGIN, issuer=ISSUER, dev_otp_base='https://labouffe.in', ca_file='/x',
+    return dict(host='maps.labouffe.in', origin=ORIGIN, issuer=ISSUER, app_base='https://labouffe.in', ca_file='/x',
                 users=list(users), state_dir=folder, compose='docker compose', connect='127.0.0.1')
 
 
@@ -213,13 +244,16 @@ class SeededCustomers(unittest.TestCase):
 class ResignSchedule(unittest.TestCase):
     def test_renewal_happens_before_expiry(self):
         expiry = 10_000.0
-        self.assertFalse(vm.sign_in_due(expiry, expiry - vm.RESIGN_MARGIN_S - 1))
-        self.assertTrue(vm.sign_in_due(expiry, expiry - vm.RESIGN_MARGIN_S))
-        self.assertTrue(vm.sign_in_due(expiry, expiry - 60), 'a session a minute from expiry must already be renewed')
-        self.assertTrue(vm.sign_in_due(expiry, expiry))
-        # The margin acts before the 5-minute idle expiry as well as the 15-minute absolute one.
-        self.assertGreater(vm.RESIGN_MARGIN_S, 0)
-        self.assertLess(vm.RESIGN_MARGIN_S, 300)
+        self.assertFalse(vm.renewal_due(expiry, expiry - vm.RENEW_MARGIN_S - 1))
+        self.assertTrue(vm.renewal_due(expiry, expiry - vm.RENEW_MARGIN_S))
+        self.assertTrue(vm.renewal_due(expiry, expiry - 60), 'a session a minute from expiry must already be renewed')
+        self.assertTrue(vm.renewal_due(expiry, expiry))
+
+    def test_renewal_falls_in_the_time_in_which_the_edge_renews(self):
+        source = (ROOT/'internal/identity/java_relay.go').read_text()
+        due = re.search(r'renewalDue\s*=\s*(\d+) \* time\.Minute', source)
+        # The keeper asks with its clock two intervals of 15 s ahead.
+        self.assertLess(vm.RENEW_MARGIN_S + 30, int(due[1]) * 60)
 
     def test_edge_expiry_with_nanoseconds_parses(self):
         self.assertEqual(vm.parse_rfc3339('1970-01-01T00:15:00.5Z'), 900.5)
@@ -227,22 +261,25 @@ class ResignSchedule(unittest.TestCase):
         with self.assertRaises(vm.Failure):
             vm.parse_rfc3339('2026-12-14 10:00:00')
 
-    def test_sign_in_budget_keeps_two_gateway_tokens_spare(self):
+    def test_sign_in_budget(self):
         now = 100_000.0
         self.assertTrue(vm.sign_ins_allowed([now - 10] * 13, now, 1))
         self.assertFalse(vm.sign_ins_allowed([now - 10] * 14, now, 1))
         self.assertTrue(vm.sign_ins_allowed([now - 3601] * 30, now, 1), 'sign-ins older than an hour no longer count')
-        self.assertLessEqual(2 * vm.SIGN_IN_BUDGET, 30 - 2)
+        self.assertLessEqual(vm.SIGN_IN_BUDGET, 60, 'passes an hour for one person in IdentityService')
 
 
 class SignIn(Harness):
     def test_sequence_is_the_browsers(self):
+        """S-061 Load users sign in through the app's entrance and a pass."""
         code, out, edge = self.run_main('sign-in')
         self.assertEqual(code, 0, out)
         paths = [(m, p) for m, p, _ in edge.calls]
-        self.assertEqual(paths[:5], [('GET', '/api/v1/maps-session/session'), ('POST', '/api/v1/maps-session/otp'),
-                                     ('POST', '/api/v1/maps-session/login'), ('GET', '/api/v1/maps-session/session'),
-                                     ('GET', '/api/v1/maps-session/session')])
+        self.assertEqual(paths[:4], [('GET', '/api/v1/maps-session/session'), ('POST', '/api/v1/maps-session/login'),
+                                     ('GET', '/api/v1/maps-session/session'), ('GET', '/api/v1/maps-session/session')])
+        self.assertEqual([(m, p, h.get('Origin')) for m, p, h in edge.app_calls[:4]],
+                         [('POST', '/api/v1/auth/otp', 'https://labouffe.in'), ('GET', '/api/v1/auth/dev/otp', None),
+                          ('POST', '/api/v1/auth/session', 'https://labouffe.in'), ('POST', '/api/v1/auth/maps-pass', ORIGIN)])
         for method, path, headers in edge.calls:
             if method == 'POST':
                 self.assertEqual(headers['Origin'], ORIGIN)
@@ -264,7 +301,7 @@ class SignIn(Harness):
         self.assertEqual(len([c for c in edge.calls if c[1].endswith('/login')]), before)
         self.assertTrue(all(r['reused'] for r in json.loads(out)['sign_in']))
 
-    def test_a_session_near_its_idle_expiry_is_refreshed_through_activity(self):
+    def test_a_session_near_its_expiry_is_renewed(self):
         edge = FakeEdge(self.config)
         self.run_main('sign-in', edge)
         for session in edge.sessions.values():
@@ -272,7 +309,7 @@ class SignIn(Harness):
         original = edge.route
 
         def route(method, path, cookies, headers, body):
-            if path == '/api/v1/maps-session/activity':
+            if path == '/api/v1/maps-session/refresh':
                 self.session_of = edge.session_of(cookies)
                 self.session_of['expires_at'] = '2099-01-01T00:00:00Z'
             return original(method, path, cookies, headers, body)
@@ -280,13 +317,13 @@ class SignIn(Harness):
         logins = len([c for c in edge.calls if c[1].endswith('/login')])
         code, out, _ = self.run_main('sign-in', edge)
         self.assertEqual(code, 0, out)
-        activity = [c for c in edge.calls if c[1] == '/api/v1/maps-session/activity']
-        self.assertEqual(len(activity), 2)
-        self.assertTrue(all(h['Origin'] == ORIGIN and len(h['X-CSRF-Token']) == 43 for _, _, h in activity))
+        renewed = [c for c in edge.calls if c[1] == '/api/v1/maps-session/refresh']
+        self.assertEqual(len(renewed), 2)
+        self.assertTrue(all(h['Origin'] == ORIGIN and len(h['X-CSRF-Token']) == 43 for _, _, h in renewed))
         self.assertEqual(len([c for c in edge.calls if c[1].endswith('/login')]), logins, 'no sign-in token spent')
         self.assertTrue(all(r['reused'] for r in json.loads(out)['sign_in']))
 
-    def test_a_session_activity_cannot_save_is_signed_in_again(self):
+    def test_a_session_that_a_renewal_cannot_save_is_signed_in_again(self):
         edge = FakeEdge(self.config)
         self.run_main('sign-in', edge)
         for session in edge.sessions.values():
@@ -297,14 +334,14 @@ class SignIn(Harness):
 
     def test_session_limit_replaces_only_a_session_this_tool_made(self):
         ours = str(uuid.uuid4())
-        edge = FakeEdge(self.config, session_limit=[dict(id=str(uuid.uuid4()), device='Chrome on Mac', os='macOS', browser='Chrome'),
-                                                    dict(id=ours, device=vm.DEVICE, os='linux', browser='load_users')])
+        edge = FakeEdge(self.config, session_limit=[dict(sessionId=str(uuid.uuid4()), deviceInfo='Chrome on Mac', os='macOS', browser='Chrome'),
+                                                    dict(sessionId=ours, deviceInfo=vm.DEVICE, os='test', browser='tool')])
         code, out, _ = self.run_main('sign-in', edge)
         self.assertEqual(code, 0, out)
         self.assertEqual(edge.replaced, ours)
 
     def test_session_limit_with_only_a_persons_sessions_is_refused(self):
-        edge = FakeEdge(self.config, session_limit=[dict(id=str(uuid.uuid4()), device='Chrome on Mac', os='macOS', browser='Chrome')])
+        edge = FakeEdge(self.config, session_limit=[dict(sessionId=str(uuid.uuid4()), deviceInfo='Chrome on Mac', os='macOS', browser='Chrome')])
         code, out, _ = self.run_main('sign-in', edge)
         self.assertEqual(code, 1)
         self.assertEqual(json.loads(out)['error_kind'], 'session_limit_foreign')
@@ -313,7 +350,7 @@ class SignIn(Harness):
         Path(self.folder, 'sign-ins.json').write_text(json.dumps([vm.time.time() - 5] * vm.SIGN_IN_BUDGET))
         code, out, edge = self.run_main('sign-in')
         self.assertEqual(json.loads(out)['error_kind'], 'sign_in_budget')
-        self.assertFalse([c for c in edge.calls if c[1].endswith('/otp')])
+        self.assertFalse(edge.app_calls)
 
 
 class Redaction(Harness):
@@ -321,7 +358,7 @@ class Redaction(Harness):
         values = [vm.phone(u) for u in self.config['users']] + [OTP] + [SUBJECTS[u] for u in self.config['users']]
         for cookie, session in edge.sessions.items():
             values += [cookie, session['csrf']]
-        return values
+        return values + list(edge.app_sessions) + list(edge.passes)
 
     def test_nothing_printed_holds_a_phone_otp_cookie_csrf_or_subject(self):
         for command in ('sign-in', 'approve', 'smoke'):

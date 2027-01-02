@@ -14,15 +14,18 @@ globalThis.location={origin:'https://maps.test',assign(){}};
 const {SessionController}=await import('../../apps/web/src/session-controller.ts');
 const FLAG='maps-signout:/',csrf='c'.repeat(43),nonce='l'.repeat(43);
 const signedIn=()=>({available:true,authenticated:true,mfa:false,subject:'s',authority:'a',csrf,expires_at:new Date(Date.now()+60000).toISOString()});
-const anonymous={available:true,authenticated:false,mfa:false,csrf:nonce};
+const anonymous={available:true,authenticated:false,mfa:false,csrf:nonce,challenge:'h'.repeat(43)};
 const json=(status,value)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});
 let calls;
 // Each entry answers one request; a function may throw to model a network failure.
 function server(routes){globalThis.fetch=async(url,options={})=>{const name=String(url).split('/').at(-1);calls.push((options.method??'GET')+' '+name);const answer=routes[name];const value=Array.isArray(answer)?answer.shift():answer;if(value===undefined)throw Error('unexpected request '+name);return typeof value==='function'?value():value;};}
+const nobody=()=>json(200,{success:true,data:{signedIn:false}});
 const down=()=>{throw new TypeError('network');};
 function live(reasons=[]){const c=new SessionController();c.publish({session:signedIn(),checking:false,message:''});c.register({validate:async()=>{},clear:r=>reasons.push(r)});return c;}
 const notify=()=>{for(const f of listeners.storage??[])f({key:FLAG});};
 const settle=()=>new Promise(r=>setTimeout(r,10));
+// The page asks the app only after the map was drawn.
+const drawn=c=>{c.drawn=true;return c;};
 beforeEach(()=>{store.clear();document.cookie='';calls=[];listeners.storage=[];});
 
 test('an unconfirmed sign-out stays visible and retryable after a reload',async()=>{
@@ -36,9 +39,10 @@ test('an unconfirmed sign-out stays visible and retryable after a reload',async(
 });
 test('sign-out status reports only what the server confirmed',async()=>{
  store.set(FLAG,'1');
- const none=new SessionController();server({'logout-status':json(401,{})});await none.refresh();assert.equal(none.getSnapshot().message,'','no relay means nothing to retry');
- const pending=new SessionController();server({'logout-status':json(200,{local_invalidated:true,upstream_revoked:false})});await pending.refresh();assert.match(pending.getSnapshot().message,/pending/);
- const done=new SessionController();server({'logout-status':json(200,{local_invalidated:true,upstream_revoked:true})});await done.refresh();assert.match(done.getSnapshot().message,/^Signed out\./);
+ const none=drawn(new SessionController());server({'logout-status':json(401,{}),session:json(200,anonymous),'maps-pass':nobody});await none.refresh();assert.match(none.getSnapshot().message,/^Signed out\./,'nobody is signed in to the app, so nothing is left to sign out');
+ store.set(FLAG,'1');
+ const pending=new SessionController();server({'logout-status':json(200,{local_invalidated:true,upstream_revoked:false})});await pending.refresh();assert.match(pending.getSnapshot().message,/pending/);assert.equal(store.has(FLAG),true);
+ const done=new SessionController();server({'logout-status':json(200,{local_invalidated:true,upstream_revoked:true})});await done.refresh();assert.match(done.getSnapshot().message,/^Signed out\./);assert.equal(store.has(FLAG),false,'a confirmed sign-out needs no mark');
 });
 test('a status poll cannot overwrite the result of a sign-out it raced',async()=>{
  const unconfirmedStatus=()=>json(200,{local_invalidated:false,upstream_revoked:false}),confirmed=()=>json(200,{local_invalidated:true,upstream_revoked:true});
@@ -61,40 +65,6 @@ test('one brief refusal of the current check hides nothing; a persistent one fai
   assert.deepEqual(closed,['authority_unavailable']);
  }
  const reasons=[],c=live(reasons);server({session:down});await c.refresh();assert.deepEqual(reasons,['authority_unavailable'],'a network failure is not retried');
-});
-test('only a definite denial of activity closes private work',async()=>{
- // activityAt: pass the 30-second reporting throttle, which also covers process start.
- const report=async(status,reasons)=>{const c=live(reasons);c.activityAt=-1e9;calls.length=0;server({activity:json(status,{})});await c.noteActivity();assert.deepEqual(calls,['POST activity']);return c;};
- for(const status of [503,429,500]){const reasons=[],c=await report(status,reasons);assert.deepEqual(reasons,[]);assert.equal(c.getSnapshot().session.authenticated,true);}
- for(const status of [401,403]){const reasons=[],c=await report(status,reasons);assert.deepEqual(reasons,['authority_unavailable']);assert.equal(c.getSnapshot().session,null);}
-});
-test('starting and cancelling a sign-in leaves other tabs and shared state alone',async t=>{
- const reasons=[],other=live(reasons);server({session:json(200,signedIn())});t.after(other.start());await settle();reasons.length=0;
- const tab=new SessionController();server({session:json(200,anonymous)});
- assert.equal(await tab.beginSignIn(),nonce);
- assert.equal(store.has(FLAG),false);assert.equal(document.cookie,'');notify();
- assert.deepEqual(reasons,[],'another tab was signed out by a sign-in that revoked nothing');
- calls.length=0;await tab.refresh();assert.deepEqual(calls,[],'polling must not disturb the sign-in form');
- assert.equal(tab.getSnapshot().session.csrf,nonce);
- server({session:json(200,anonymous)});tab.cancelSignIn();await settle();assert.deepEqual(calls,['GET session']);
-});
-test('a failed sign-in start resumes ordinary checks',async()=>{
- const tab=new SessionController();server({session:[json(503,{}),json(200,anonymous)]});
- await assert.rejects(tab.beginSignIn());await tab.refresh();assert.equal(tab.getSnapshot().session.csrf,nonce);
-});
-test('starting a sign-in joins a session another tab already completed',async()=>{
- const tab=new SessionController();server({session:json(200,signedIn())});
- assert.equal(await tab.beginSignIn(),null);assert.equal(tab.getSnapshot().session.authenticated,true);assert.equal(tab.getSnapshot().message,'');
-});
-test('a sign-out in this browser still denies sign-in from joining the old session',async()=>{
- store.set(FLAG,'1');const tab=new SessionController();server({session:json(200,signedIn())});
- await assert.rejects(tab.beginSignIn());
-});
-test('a login in another tab releases this tab, and the server still decides',async t=>{
- store.set(FLAG,'1');const tab=new SessionController();server({'logout-status':json(401,{})});t.after(tab.start());await settle();
- assert.equal(tab.getSnapshot().session.authenticated,false);
- store.delete(FLAG);calls.length=0;server({session:json(200,signedIn())});notify();await settle();
- assert.deepEqual(calls,['GET session']);assert.equal(tab.getSnapshot().session.authenticated,true);
 });
 test('a login elsewhere does not release this tab while its own denial cookie remains',async t=>{
  store.set(FLAG,'1');const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('/'));
@@ -119,55 +89,8 @@ test('an answer from before the sign-out does not sign the person in again',asyn
  store.set(FLAG,'1');server({'logout-status':json(401,{})});await c.refresh();assert.equal(c.getSnapshot().session.authenticated,false);
  answer(json(200,signedIn()));await old;assert.equal(c.getSnapshot().session.authenticated,false);
 });
-test('Maps login sends only coarse device labels and preserves explicit replacement',async()=>{
- const ua='Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36 private-device-canary';
- Object.defineProperty(navigator,'userAgent',{value:ua,configurable:true});
- try {
-  const controller=new SessionController();controller.publish({session:anonymous,checking:false});
-  const sent=[];
-  globalThis.fetch=async(_url,options)=>{sent.push(JSON.parse(options.body));return json(409,{code:'SESSION_LIMIT',sessions:[{id:'11111111-1111-4111-8111-111111111111',device:'Existing',os:'macOS',browser:'Chrome'}]});};
-  const input={phone_number:'9000000042',otp:'123456'};
-  await controller.signInOperation('login',input);
-  assert.deepEqual(sent[0],{...input,device_info:'Maps · Chrome on macOS',os:'macOS',browser:'Chrome'});
-  assert.ok(!('replace_session_id' in sent[0]));
-  assert.ok(!JSON.stringify(sent[0]).includes(ua));
-  const choice='11111111-1111-4111-8111-111111111111';
-  await controller.signInOperation('login',{...input,replace_session_id:choice});
-  assert.equal(sent[1].replace_session_id,choice);
-  assert.equal(sent[1].device_info,'Maps · Chrome on macOS');
- } finally {delete navigator.userAgent;}
-});
 
 
-test('a stale explicit session choice reuses its code once and asks for a fresh choice',async t=>{
- const originalInfo=console.info,logs=[];console.info=value=>logs.push(JSON.parse(value));t.after(()=>{console.info=originalInfo;});
- const input={phone_number:'9000000042',otp:'123456',replace_session_id:'11111111-1111-4111-8111-111111111111'};
- const choices={code:'SESSION_LIMIT',sessions:[{id:'22222222-2222-4222-8222-222222222222',device:'Existing',os:'Linux',browser:'Firefox'}]};
- const controller=new SessionController();controller.publish({session:anonymous,checking:false});
- const sent=[];
- globalThis.fetch=async(url,options)=>{assert.ok(String(url).endsWith('/login'));sent.push(JSON.parse(options.body));return sent.length===1?json(404,{code:'SESSION_CHOICE_UNAVAILABLE'}):json(409,choices);};
- assert.deepEqual(await controller.signInOperation('login',input),choices);
- assert.equal(sent.length,2);assert.equal(sent[0].replace_session_id,input.replace_session_id);
- const {replace_session_id,...withoutChoice}=sent[0];assert.deepEqual(sent[1],withoutChoice);
- assert.equal(logs.length,1);assert.equal(logs[0].error_kind,'stale_choice');assert.equal(logs[0].operation,'sign_in');
- assert.equal(logs[0].stage,'session_choice');assert.match(logs[0].run_id,/^[0-9a-f-]{36}$/);assert.ok(logs[0].elapsed_ms>=0);
- assert.deepEqual(Object.keys(logs[0]).sort(),['operation','stage','run_id','elapsed_ms','error_kind'].sort(),'diagnostics contain no request payload fields');
- assert.ok(!('replace_session_id' in sent[1]));assert.equal(sent[1].otp,input.otp);assert.equal(sent[1].phone_number,input.phone_number);
- assert.equal(input.replace_session_id,'11111111-1111-4111-8111-111111111111','caller choice must not be mutated');
- assert.equal(store.has(FLAG),false);
- for (const [body,code] of [[input,'NOT_FOUND'],[{phone_number:input.phone_number,otp:input.otp},'SESSION_CHOICE_UNAVAILABLE']]) {
-  let count=0;globalThis.fetch=async()=>{count++;return json(404,{code});};
-  await assert.rejects(controller.signInOperation('login',body));assert.equal(count,1,'unrelated refusals must not retry');
- }
- let count=0;globalThis.fetch=async()=>{count++;return json(404,{code:'SESSION_CHOICE_UNAVAILABLE'});};
- await assert.rejects(controller.signInOperation('login',input));assert.equal(count,2,'only one recovery attempt is allowed');
- let navigated=0;const original=location.assign;
- try {
-  location.assign=()=>{navigated++;};let requests=0;
-  globalThis.fetch=async()=>++requests===1?json(404,{code:'SESSION_CHOICE_UNAVAILABLE'}):json(200,{signed_in:true});
-  assert.equal(await controller.signInOperation('login',input),null);assert.equal(navigated,1);assert.equal(requests,2);
- } finally {location.assign=original;}
-});
 
 test('area editor previews require a current Maps CSRF proof and same-origin cookies',async()=>{
  const {editorRequest}=await import('../../apps/web/src/areas/model.ts');
@@ -187,10 +110,10 @@ test('area editor previews require a current Maps CSRF proof and same-origin coo
  assert.equal(calls,1);
 });
 test('an expiry notice survives later anonymous polls and a different account discards earlier work',async()=>{
- const reasons=[],c=live(reasons);
- server({session:[json(200,signedIn()),json(200,anonymous),json(200,anonymous)]});
+ const reasons=[],c=drawn(live(reasons));
+ server({session:[json(200,signedIn()),json(200,anonymous),json(200,anonymous)],'maps-pass':nobody});
  await c.refresh();assert.deepEqual(reasons,[]);
- await c.refresh();const notice=c.getSnapshot().message;assert.match(notice,/Unsaved area drafts stay only in this tab for the same account/);assert.deepEqual(reasons,['authority_changed']);
+ reasons.length=0;await c.refresh();const notice=c.getSnapshot().message;assert.match(notice,/Unsaved area drafts stay only in this tab for the same account/);assert.deepEqual(reasons,['authority_unavailable','authority_changed'],'hidden first, and let go only when the app says nobody');reasons.shift();
  await c.refresh();assert.equal(c.getSnapshot().message,notice,'the next anonymous poll must keep the expiry notice');
  // The same account returning keeps same-account work; another account discards it.
  server({session:[json(200,signedIn()),json(200,{...signedIn(),subject:'other'})]});
@@ -198,16 +121,6 @@ test('an expiry notice survives later anonymous polls and a different account di
  await c.refresh();assert.deepEqual(reasons,['authority_changed','account_changed']);
  // A tab that never held an account has nothing to explain.
  const fresh=new SessionController();server({session:json(200,anonymous)});await fresh.refresh();assert.equal(fresh.getSnapshot().message,'');
-});
-test('joining a sign-in completed in another tab discards work from the earlier account',async()=>{
- const c=new SessionController(),reasons=[];
- c.register({validate:async()=>{},clear:reason=>reasons.push(reason)});
- server({session:[json(200,signedIn()),json(200,anonymous),json(200,{...signedIn(),subject:'other'})]});
- await c.refresh();
- await c.refresh();
- assert.equal(await c.beginSignIn(),null);
- assert.equal(c.getSnapshot().session.subject,'other');
- assert.deepEqual(reasons,['authority_changed','authority_changed','account_changed']);
 });
 // Firefox and WebKit cut a page's requests a few milliseconds after beforeunload, while its handlers still run.
 const storage=()=>{const held=new Map();globalThis.sessionStorage={getItem:k=>held.get(k)??null,setItem:(k,v)=>held.set(k,v),removeItem:k=>held.delete(k)};};
@@ -256,7 +169,7 @@ test('a definite answer forgets the selection even while the page is leaving',as
  const other=await open();
  try{fire('beforeunload');server({session:json(200,{...signedIn(),subject:'other'})});await other.c.refresh();assert.deepEqual(other.reasons,['account_changed']);assert.equal(other.kept(),false);}finally{other.stop();}
  const ended=await open();
- try{fire('beforeunload');server({session:json(200,anonymous)});await ended.c.refresh();assert.deepEqual(ended.reasons,['authority_changed']);assert.equal(ended.kept(),false);}finally{ended.stop();}
+ try{fire('beforeunload');drawn(ended.c);server({session:json(200,anonymous),'maps-pass':nobody});await ended.c.refresh();assert.deepEqual(ended.reasons,['authority_unavailable','authority_changed']);assert.equal(ended.kept(),false);}finally{ended.stop();}
  const out=await open();
  try{fire('beforeunload');server({logout:down});await out.c.logout();assert.deepEqual(out.reasons,['signed_out']);assert.equal(out.kept(),false);}finally{out.stop();}
 });
@@ -273,7 +186,7 @@ function screen(c){
 }
 const leaves={
  'signing out':async c=>{server({'logout':json(200,{local_invalidated:true,upstream_revoked:true})});await c.logout();},
- 'a session that ended elsewhere':async c=>{server({session:json(200,anonymous)});await c.refresh();},
+ 'a session that ended elsewhere':async c=>{drawn(c);server({session:json(200,anonymous),'maps-pass':nobody});await c.refresh();},
  'another account':async c=>{server({session:json(200,{...signedIn(),subject:'other'})});await c.refresh();},
 };
 for(const [name,leave] of Object.entries(leaves))test(name+' takes a saved place out of the directions, the place card and the pin; a searched place stays',async()=>{

@@ -547,13 +547,15 @@ class OriginCertificate(unittest.TestCase):
 
 class FakeConnection:
     """http.client connection stand-in: answers from ROUTES by (scheme, path)."""
-    ROUTES = {}
+    ROUTES, SENT = {}, []
 
     def __init__(self, host, port, context=None, timeout=None):
+        self.host = host
         self.scheme = 'https' if port == 443 else 'http'
 
     def request(self, method, path, body=None, headers=None):
         self.path = path
+        self.SENT.append((self.host, method, body, headers))
 
     def getresponse(self):
         route = self.ROUTES.get((self.scheme, self.path), (404, {'content-type': 'application/json'}, b'{}'))
@@ -573,13 +575,15 @@ class FakeConnection:
 
 class PublicVerify(unittest.TestCase):
     HOST = 'maps.labouffe.in'
-    SESSION = json.dumps({'available': True, 'authenticated': False}).encode()
-    # Shaped from the live bundle (10 Dec 2026): Vite lists the lazy sign-in chunk's files in __vite__mapDeps, and the
-    # minified stylesheet writes the scope without a space.
-    APP = (b'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Sheet-vLV60kkC.js",'
-           b'"assets/Sheet-0-VJSSk0.css"])))=>i.map(i=>d[i]);')
-    SHEET = b'(0,x.jsx)(m.div,{"data-lb-ui":``,children:"Send One-Time OTP"})'
-    SHEET_CSS = (b'@font-face{font-family:Plus Jakarta Sans;font-style:normal;font-display:swap;font-weight:400;'
+    SESSION = json.dumps({'available': True, 'authenticated': False, 'challenge': 'c' * 43}).encode()
+    NOBODY = b'{"success":true,"message":"Nobody is signed in","data":{"signedIn":false}}'
+    # Shaped from a build of 2 Jan 2027: Vite lists the files of a part that loads later in __vite__mapDeps, and the minified
+    # stylesheet writes the scope without a space.
+    APP = (b'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Shell-vLV60kkC.js",'
+           b'"assets/Shell-0-VJSSk0.css"])))=>i.map(i=>d[i]);const a=`https://labouffe.in`;'
+           b'fetch(a+`/api/v1/auth/maps-pass`);location.assign(a+`/login?for=maps`)')
+    SHELL = b'(0,x.jsx)(m.div,{"data-lb-ui":``})'
+    SHELL_CSS = (b'@font-face{font-family:Plus Jakarta Sans;font-style:normal;font-display:swap;font-weight:400;'
                  b'src:url(/assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2)format("woff2"),'
                  b'url(/assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff)format("woff")}'
                  b'@layer base{@scope([data-lb-ui]){:scope{line-height:1.5}}}')
@@ -589,27 +593,24 @@ class PublicVerify(unittest.TestCase):
         routes = {('https', '/api/v1/maps-session/session'): (200, {'content-type': 'application/json', 'cf-cache-status': 'DYNAMIC'}, self.SESSION),
                   ('https', '/'): (200, {'content-type': 'text/html'}, b'<script src="/assets/app-1.js"></script>'),
                   ('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, self.APP),
-                  ('https', '/assets/Sheet-vLV60kkC.js'): (200, {'content-type': 'text/javascript'}, self.SHEET),
-                  ('https', '/assets/Sheet-0-VJSSk0.css'): (200, {'content-type': 'text/css'}, self.SHEET_CSS),
+                  ('https', '/assets/Shell-vLV60kkC.js'): (200, {'content-type': 'text/javascript'}, self.SHELL),
+                  ('https', '/assets/Shell-0-VJSSk0.css'): (200, {'content-type': 'text/css'}, self.SHELL_CSS),
                   ('https', self.FONT): (200, {'content-type': 'font/woff2'}, b'wOF2\x00\x01'),
+                  ('https', '/api/v1/auth/maps-pass'): (200, {'access-control-allow-origin': f'https://{self.HOST}',
+                                                              'access-control-allow-credentials': 'true'}, self.NOBODY),
                   ('http', '/'): (301, {'location': f'https://{self.HOST}/'}, b'')}
         routes.update(override or {})
         return routes
 
-    def verify(self, routes, phone=None, sent=True, detail=False):
+    def verify(self, routes):
         certificate = ('issuer=O = "CloudFlare, Inc.", OU = CloudFlare Origin SSL Certificate Authority\n'
                        f'X509v3 Subject Alternative Name: \n    DNS:{self.HOST}\nlifetime=ok\ninstalled=served\n')
-        self.client = mock.MagicMock()
-        self.client.session.return_value = {'available': True, 'authenticated': False, 'csrf': 'c'}
-        self.client.mutation.return_value = (200, {'sent': sent})
-        with mock.patch.object(FakeConnection, 'ROUTES', routes), \
+        with mock.patch.object(FakeConnection, 'ROUTES', routes), mock.patch.object(FakeConnection, 'SENT', []) as self.sent, \
                 mock.patch.object(http.client, 'HTTPSConnection', FakeConnection), \
                 mock.patch.object(http.client, 'HTTPConnection', FakeConnection), \
-                mock.patch('local_identity_client.LocalIdentityClient', return_value=self.client), \
                 mock.patch.object(stack, 'exposure', return_value=(True, [], [])), \
                 mock.patch.object(stack.remote, 'run', return_value=certificate):
-            outcome = stack.public_verify(stack.load_config(), {}, phone)
-        return outcome if detail else outcome[0]
+            return stack.public_verify(stack.load_config(), {})[0]
 
     def test_healthy_public_origin_passes_with_lowercase_headers(self):
         results = self.verify(self.routes())
@@ -629,30 +630,30 @@ class PublicVerify(unittest.TestCase):
                 results = self.verify(self.routes(override))
                 self.assertEqual([n for n, ok in results.items() if not ok], [name])
 
-    def test_the_sign_in_is_found_through_the_scripts_that_name_it(self):
-        """The live page of 23 December 2026: the entry names the shell, and the shell names the sign-in and the styles."""
+    def test_the_shared_screens_are_found_through_the_scripts_that_name_them(self):
+        """The live page of 23 December 2026: the entry names the shell, and the shell names the styles."""
         script, style = {'content-type': 'text/javascript'}, {'content-type': 'text/css'}
-        split = self.SHEET_CSS.index(b'@layer')
-        routes = {('https', '/assets/app-1.js'): (200, script, b'm.f=["assets/Shell-a.js","assets/Shell-b.css"]'),
-                  ('https', '/assets/Shell-a.js'): (200, script, b'm.f=["assets/app-1.js","assets/Sheet-vLV60kkC.js","assets/own-c.css"]'),
-                  ('https', '/assets/Shell-b.css'): (200, style, self.SHEET_CSS[:split]),
-                  ('https', '/assets/own-c.css'): (200, style, self.SHEET_CSS[split:])}
+        split = self.SHELL_CSS.index(b'@layer')
+        routes = {('https', '/assets/app-1.js'): (200, script, self.APP.replace(b'Shell-0-VJSSk0.css', b'Shell-b.css')),
+                  ('https', '/assets/Shell-vLV60kkC.js'): (200, script, b'm.f=["assets/app-1.js","assets/own-c.css"]'),
+                  ('https', '/assets/Shell-b.css'): (200, style, self.SHELL_CSS[:split]),
+                  ('https', '/assets/own-c.css'): (200, style, self.SHELL_CSS[split:])}
         self.assertEqual([n for n, ok in self.verify(self.routes(routes)).items() if not ok], [])
-        routes['https', '/assets/Shell-a.js'] = (200, script, b'm.f=["assets/own-c.css"]')
+        routes['https', '/assets/Shell-vLV60kkC.js'] = (200, script, b'const a=1;')
         self.assertEqual([n for n, ok in self.verify(self.routes(routes)).items() if not ok], ['web_sign_in'])
 
-    def test_each_shared_sign_in_fault_fails_only_web_sign_in(self):
-        sheet, css = ('https', '/assets/Sheet-vLV60kkC.js'), ('https', '/assets/Sheet-0-VJSSk0.css')
+    def test_each_fault_of_the_pages_sign_in_fails_only_web_sign_in(self):
+        entry, script, css = ('https', '/assets/app-1.js'), ('https', '/assets/Shell-vLV60kkC.js'), ('https', '/assets/Shell-0-VJSSk0.css')
+        js = {'content-type': 'text/javascript'}
         faults = {
-            'the bundle has no lazy sign-in chunk (old inline form)': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, b'const a=1;')},
-            'the chunk names only its script': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, b'm.f=["assets/Sheet-vLV60kkC.js"]')},
-            'the chunk is missing': {sheet: (404, {'content-type': 'text/html'}, b'')},
-            'the chunk is served as HTML (SPA fallback)': {sheet: (200, {'content-type': 'text/html'}, self.SHEET)},
-            'the chunk lacks the shared root': {sheet: (200, {'content-type': 'text/javascript'}, b'"Send One-Time OTP"')},
-            'the chunk lacks the shared copy': {sheet: (200, {'content-type': 'text/javascript'}, b'{"data-lb-ui":``,children:"Send code"}')},
+            'the page does not ask the app': {entry: (200, js, self.APP.replace(b'/api/v1/auth/maps-pass', b'/api/v1/maps-session/otp'))},
+            'the page does not know the sign-in page': {entry: (200, js, self.APP.replace(b'/login?for=maps', b''))},
+            'the page asks another address': {entry: (200, js, self.APP.replace(b'https://labouffe.in', b'https://example.in'))},
+            'a part is missing': {script: (404, {'content-type': 'text/html'}, b'')},
+            'a part is served as HTML (SPA fallback)': {script: (200, {'content-type': 'text/html'}, self.SHELL)},
             'the stylesheet is missing': {css: (404, {'content-type': 'text/html'}, b'')},
-            'the reset is not scoped to the screen': {css: (200, {'content-type': 'text/css'}, self.SHEET_CSS.replace(b'@scope([data-lb-ui])', b'*'))},
-            'the stylesheet links no bundled font': {css: (200, {'content-type': 'text/css'}, self.SHEET_CSS.replace(b'.woff2)', b'.ttf)'))},
+            'the reset is not scoped to the screens': {css: (200, {'content-type': 'text/css'}, self.SHELL_CSS.replace(b'@scope([data-lb-ui])', b'*'))},
+            'the stylesheet links no bundled font': {css: (200, {'content-type': 'text/css'}, self.SHELL_CSS.replace(b'.woff2)', b'.ttf)'))},
             'the font is served with the wrong type': {('https', self.FONT): (200, {'content-type': 'application/octet-stream'}, b'wOF2\x00\x01')},
             'the font is missing': {('https', self.FONT): (404, {'content-type': 'font/woff2'}, b'wOF2\x00\x01')},
             'the font is not woff2': {('https', self.FONT): (200, {'content-type': 'font/woff2'}, b'<!doctype html>')},
@@ -678,7 +679,7 @@ class PublicVerify(unittest.TestCase):
             ('https', '/api/v1/maps-session/session'): ['origin_strict', 'origin_closed'],
             ('https', '/api/does-not-exist'): early + closed,
             ('https', '/'): early + closed + ['unknown_api_404'],
-            ('https', '/assets/Sheet-vLV60kkC.js'): early + closed + ['unknown_api_404', 'web_index', 'web_assets'],
+            ('https', '/assets/Shell-vLV60kkC.js'): early + closed + ['unknown_api_404', 'web_index', 'web_assets'],
         }
         for failing, expected in cases.items():
             for at_once in (1, stack.WEB_CONNECTIONS):
@@ -704,30 +705,30 @@ class PublicVerify(unittest.TestCase):
             results = self.verify(self.routes())
         self.assertEqual((len(reads), overlapped, results['private_not_cached']), (2, [False], True))
 
-    def test_without_a_phone_sign_in_shape_is_pending_and_no_otp_is_requested(self):
-        results, detail = self.verify(self.routes(), detail=True)
-        self.assertNotIn('sign_in_shape', results)
-        self.assertEqual(detail['pending'], ['sign_in_shape'])
-        self.client.mutation.assert_not_called()
+    def test_each_fault_of_the_apps_answer_fails_only_app_sign_in(self):
+        """The page of Maps can ask the app who is signed in, or the deploy says so by name."""
+        def app(status=200, body=None, **headers):
+            good = {'access-control-allow-origin': f'https://{self.HOST}', 'access-control-allow-credentials': 'true'}
+            return {('https', '/api/v1/auth/maps-pass'): (status, {**good, **{k.replace('_', '-'): v for k, v in headers.items()}},
+                                                         self.NOBODY if body is None else body)}
+        faults = {
+            'an app without the new sign-in': app(404, b'{}'), 'not JSON': app(body=b'<html>'), 'not an object': app(body=b'[]'),
+            'somebody without a cookie': app(body=b'{"success":true,"data":{"signedIn":true,"pass":"x"}}'),
+            'an answer without its envelope': app(body=b'{"signedIn":false}'),
+            'another address may read it': app(access_control_allow_origin='https://labouffe.in'),
+            'the cookie is not allowed': app(access_control_allow_credentials='false'),
+            'nobody answers': {('https', '/api/v1/auth/maps-pass'): ConnectionRefusedError('down')},
+        }
+        for name, override in faults.items():
+            with self.subTest(name):
+                self.assertEqual([n for n, ok in self.verify(self.routes(override)).items() if not ok], ['app_sign_in'])
 
-    def test_sign_in_shape_requests_an_otp_with_session_and_csrf(self):
-        results, detail = self.verify(self.routes(), phone='9876543210', detail=True)
-        self.assertTrue(results['sign_in_shape'])
-        self.assertEqual(detail['pending'], [])
-        self.client.mutation.assert_called_once_with('POST', '/api/v1/maps-session/otp', {'phone_number': '9876543210'})
-        self.assertEqual(self.client.csrf, 'c')
-        self.assertNotIn('9876543210', json.dumps(detail))  # the number never reaches a receipt
-
-    def test_refused_otp_request_fails_only_sign_in_shape(self):
-        results = self.verify(self.routes(), phone='9876543210', sent=False)
-        self.assertEqual([n for n, ok in results.items() if not ok], ['sign_in_shape'])
-
-    def test_a_malformed_phone_is_refused_before_any_request(self):
-        for bad in ('', '987654321', '98765432101', '98765abcde', '9876543210; reboot'):
-            with self.subTest(bad), mock.patch.object(http.client, 'HTTPSConnection') as connection:
-                with self.assertRaisesRegex(stack.CheckFailed, 'sign_in_phone_invalid'):
-                    stack.public_verify(stack.load_config(), {}, bad)
-                connection.assert_not_called()
+    def test_the_app_is_asked_as_the_page_asks_it(self):
+        """S-059 The deploy of Maps checks that the app answers the page of Maps."""
+        self.verify(self.routes())
+        host, method, body, headers = next(r for r in self.sent if r[0] == 'labouffe.in')
+        self.assertEqual((method, json.loads(body), headers['Origin']), ('POST', {'challenge': 'c' * 43}, f'https://{self.HOST}'))
+        self.assertNotIn('Cookie', headers)
 
 
 class WebReader(unittest.TestCase):
@@ -997,19 +998,6 @@ printf 'HTTP/1.1 404 \r\nContent-Type: application/json\r\nConnection: close\r\n
         with mock.patch.object(stack.remote, 'run', side_effect=stack.remote.RemoteError('ssh_unavailable')):
             results, _ = stack.identity_verify(self.CONFIG, {})
         self.assertEqual(results, {'identity_reachable': False, 'identity_refuses_strangers': False, 'no_standin': False})
-
-
-class PublicIdentityClient(unittest.TestCase):
-    def test_public_origin_uses_its_host_and_system_trust(self):
-        sys.path.insert(0, str(ROOT/'scripts/dev'))
-        from local_identity_client import LocalIdentityClient
-        client = LocalIdentityClient(otp=None, origin='https://maps.labouffe.in')
-        self.assertEqual((client.host, client.port), ('maps.labouffe.in', 443))
-        for bad in ('http://maps.labouffe.in', 'https://maps.labouffe.in:8443', 'https://maps.labouffe.in/x', 'https://192.0.2.1'):
-            with self.subTest(bad), self.assertRaises(ValueError):
-                LocalIdentityClient(otp=None, origin=bad)
-        with self.assertRaisesRegex(ValueError, 'system trust'):
-            LocalIdentityClient(cafile='/tmp/x.pem', otp=None, origin='https://maps.labouffe.in')
 
 
 if __name__ == '__main__':

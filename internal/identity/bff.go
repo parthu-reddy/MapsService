@@ -354,6 +354,8 @@ type SessionView struct {
 	MFA           bool   `json:"mfa"`
 	ExpiresAt     string `json:"expires_at,omitempty"`
 	CSRF          string `json:"csrf,omitempty"`
+	Challenge     string `json:"challenge,omitempty"`
+	SignOutRef    string `json:"sign_out_ref,omitempty"`
 }
 
 func (b *BFF) current(r *http.Request) (session, bool, error) {

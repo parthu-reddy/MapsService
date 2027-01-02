@@ -7,14 +7,14 @@ when due), every `interval_seconds`, and writes their sessions to state_dir/sess
 The shard container is its own client of Caddy (config['connect'] is the proxy service), so its sign-ins spend that
 client's gateway budget, not the VM loopback's (D5).
 
-D15: sessions report the 5-minute idle expiry and domain requests do not extend it. sign_in_all is called with its clock
-two intervals ahead, so keep() refreshes the idle clock through /maps-session/activity at most 175 s after the last
-activity or sign-in (keep acts 120 s before the reported expiry: 300 - 120 - 30 = 150 s, plus up to one interval to the
-next pass and two answers of up to 5 s each), and signs in again before the 15-minute absolute expiry. D20.
+A session of Maps lives 15 minutes after its last renewal, however little the person does. sign_in_all is called with its clock
+two intervals ahead, so keep() renews through /maps-session/refresh at most 600 s after the last renewal or sign-in (keep acts
+300 s before the reported expiry: 900 - 300 - 30 = 570 s, plus up to one interval to the next pass and the answers). The app's
+session behind it lasts 30 days, so a run signs in once. D20; D15 described the earlier clock of five quiet minutes.
 
 stdout is the shard's session population, one JSON line per event, all through load_users_vm.emit, which replaces any
 line holding a phone number, cookie, CSRF token or raw subject with `secret_in_output`:
-  {"population": "session", "t": epoch, "endpoint": "session_read|activity|otp|login|dev_otp_lookup|other", "status": ..., "elapsed_ms": ...,
+  {"population": "session", "t": epoch, "endpoint": "session_read|refresh|login|app_code|app_session|app_pass|dev_otp_lookup|other", "status": ..., "elapsed_ms": ...,
    "refusal_code": a refused request's own code, null when the answer names none; only on status 400 and above}
   {"population": "keeper", "t": epoch, "pass": n, "users": [sign_in_all rows: subject_hash, reused, steps...], "error_kind": ...}
 Never a path with a query, a header or a body.
@@ -29,8 +29,11 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import load_users_vm as vm  # noqa: E402
 
-ENDPOINTS = {'/api/v1/maps-session/session': 'session_read', '/api/v1/maps-session/activity': 'activity',
-             '/api/v1/maps-session/otp': 'otp', '/api/v1/maps-session/login': 'login'}
+ENDPOINTS = {'/api/v1/maps-session/session': 'session_read', '/api/v1/maps-session/refresh': 'refresh',
+             '/api/v1/maps-session/login': 'login'}
+# These go to labouffe.in, not through the front door of Maps.
+APP_ENDPOINTS = {vm.app_sign_in.OTP: 'app_code', vm.app_sign_in.SESSION: 'app_session', vm.app_sign_in.PASS: 'app_pass',
+                 vm.DEV_OTP: 'dev_otp_lookup'}
 
 
 # A refusal names itself in one of two bodies: the proxy's, gateway's and services' {"error": {"code": ...}} or the edge's
@@ -54,23 +57,21 @@ class Counted:
         self.edge, self.record = edge, record
 
     def maps(self, method, path, cookies, headers=None, body=None):
+        return self.counted(ENDPOINTS.get(path, 'other'), lambda: self.edge.maps(method, path, cookies, headers, body))
+
+    def app(self, method, path, headers=None, body=None):
+        return self.counted(APP_ENDPOINTS.get(path.split('?', 1)[0], 'other'), lambda: self.edge.app(method, path, headers, body))
+
+    def counted(self, endpoint, request):
         started, status, raw = time.monotonic(), None, b''
         try:
-            status, got, raw = self.edge.maps(method, path, cookies, headers, body)
+            status, got, raw = request()
             return status, got, raw
         finally:
-            row = dict(endpoint=ENDPOINTS.get(path, 'other'), status=status, elapsed_ms=round((time.monotonic() - started) * 1000, 1))
+            row = dict(endpoint=endpoint, status=status, elapsed_ms=round((time.monotonic() - started) * 1000, 1))
             if status is not None and status >= 400:
                 row['refusal_code'] = refusal_code(raw)
             self.record(row)
-
-    def dev_otp(self, number):
-        started, status = time.monotonic(), None
-        try:
-            status, raw = self.edge.dev_otp(number)
-            return status, raw
-        finally:
-            self.record(dict(endpoint='dev_otp_lookup', status=status, elapsed_ms=round((time.monotonic() - started) * 1000, 1)))
 
 
 def main(argv, edge_factory=vm.Edge, clock=time.time, sleep=time.sleep):
@@ -94,9 +95,8 @@ def main(argv, edge_factory=vm.Edge, clock=time.time, sleep=time.sleep):
     while not stopping and clock() < deadline:
         began = clock()
         try:
-            # Two intervals ahead: a refresh judged not yet due waits one interval for the next pass, and that pass's
-            # /session read and /activity call can each take the generator's 5 s timeout (run 20261214T062717Z: 185.3 s
-            # between refreshes with one interval). So activity lands at most 150 + 15 + 2 x 5 = 175 s after the last.
+            # Two intervals ahead: a renewal judged not yet due waits one interval for the next pass, and that pass's two
+            # requests can each take the generator's 5 s timeout. So it lands at most 570 + 15 + 2 x 5 = 595 s after the last.
             _, rows = vm.sign_in_all(edge, config, state, now=lambda: clock() + 2 * interval)
             emit(dict(population='keeper', **{'pass': passes}, users=rows, error_kind=None))
         except vm.Failure as failure:

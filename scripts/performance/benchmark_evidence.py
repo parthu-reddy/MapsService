@@ -23,7 +23,7 @@ SERVING_INPUTS = ('deploy/compose.production.json', 'deploy/compose.cloudflare.j
 WORKLOAD_INPUTS = ('config/contracts/workloads.v1.json', 'config/operator/production-workload.v1.json',
                    'config/deploy/national-search-corpus.json') + tuple(
     f'scripts/performance/{n}' for n in ('p14_oracle.py', 'oracle_load.py', 'mixed-public-load.mjs', 'open-arrival.mjs',
-                                         'web-validators.mjs', 'load_users.py', 'load_users_vm.py', 'p14_keeper.py'))
+                                         'web-validators.mjs', 'load_users.py', 'load_users_vm.py', 'app_sign_in.py', 'p14_keeper.py'))
 NOT_APPLICABLE = ('tests/', 'execution/')  # recorder, decisions and tests: they change nothing that was measured
 RATED_ID = 'P14-T005'
 SHA256 = re.compile(r'[0-9a-f]{64}\Z')

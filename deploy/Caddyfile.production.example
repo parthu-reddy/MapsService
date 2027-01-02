@@ -62,10 +62,10 @@
  }
  handle {
   root * /srv
-  # The page, its worker and its data all come from this address; blob: is for the pictures and files MapLibre and an
+  # The page, its worker and its data all come from this address; labouffe.in is asked for the pass of the sign-in; blob: is for the pictures and files MapLibre and an
   # export make in the browser, data: for MapLibre's own button icons. scripts/testing/staging_main_checks.mjs --preview
   # opens a build under exactly these headers and fails on a refusal. Other sites may use /public/ tiles, which are not here.
-  header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://labouffe.in; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
   header Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
   # Vite names these by content and the MapLibre worker by its version, so a repeat visit never asks again. Everything
   # else, the page above all, is revalidated. `file` keeps the page out: a missing name falls through to index.html.

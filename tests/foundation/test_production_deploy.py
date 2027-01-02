@@ -27,7 +27,9 @@ class ComposeTest(unittest.TestCase):
         published = {name for name, service in services.items() if service.get('ports')}
         self.assertEqual(published, {'proxy'})
         for name, service in local['services'].items():
-            if name != 'identity':
+            if name in ('identity', 'identity-app'):
+                self.assertTrue(all(port.startswith('127.0.0.1:') for port in service.get('ports', ())), name)
+            else:
                 self.assertFalse(service.get('ports'), f'{name} must stay unpublished in the local stack')
 
     def test_maps_shutdown_budget_fits_the_container_stop_grace(self):
@@ -128,7 +130,7 @@ class ComposeTest(unittest.TestCase):
         self.assertEqual(read, set(placed('database')))
 
     def test_the_local_stack_replaces_only_what_the_real_server_reaches_over_the_network(self):
-        self.assertEqual(set(local['services']), {'secrets-init', 'edge', 'identity', 'identity-database', 'identity-cache'})
+        self.assertEqual(set(local['services']), {'secrets-init', 'edge', 'identity', 'identity-app', 'identity-database', 'identity-cache'})
         self.assertEqual(set(local['services']['edge']), {'depends_on'})
         self.assertTrue(local['networks']['identity_data']['internal'])
         environment = local['services']['identity']['environment']
@@ -138,6 +140,20 @@ class ComposeTest(unittest.TestCase):
         self.assertNotIn('DEV_OTP_ENABLED', environment)
         stack = (ROOT/'scripts/dev/local_identity_stack.py').read_text()
         self.assertEqual(re.findall(r'GRANT (maps_[a-z_]+) TO relay_runtime', stack), ['maps_relay'])
+
+    def test_the_local_app_is_the_same_service_without_the_rights_of_maps(self):
+        """A pass is made by the app's IdentityService and used at the one for Maps, so both share their stores and secrets."""
+        maps, app = local['services']['identity'], local['services']['identity-app']
+        for name in ('image', 'networks', 'cap_drop', 'security_opt', 'read_only', 'mem_limit'):
+            self.assertEqual(app[name], maps[name], name)
+        for name in ('DB_URL', 'DB_USERNAME', 'DB_PASSWORD', 'REDIS_HOST', 'IDENTITY_HMAC_SECRET', 'SPRING_CONFIG_IMPORT'):
+            self.assertEqual(app['environment'][name], maps['environment'][name], name)
+        self.assertNotIn('SPRING_PROFILES_ACTIVE', app['environment'])
+        self.assertNotIn('DEV_OTP_ENABLED', app['environment'])
+        self.assertEqual([k for k in app['environment'] if k.startswith('MAPS_IDENTITY')], [])
+        self.assertNotIn('identity_secrets:/run/maps:ro', app['volumes'])
+        self.assertEqual(app['environment']['IDENTITY_SIGNIN_MAPSORIGIN'], '${MAPS_PUBLIC_ORIGIN:?required}')
+        self.assertEqual(app['ports'], ['127.0.0.1::8086'])
 
     def test_local_identity_pool_overrides_imported_settings(self):
         environment = local['services']['identity']['environment']

@@ -118,7 +118,7 @@ OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'apps/web/src/studio/', 'areas'), (r'apps/web/src/studio/', 'roads'),
     (r'internal/terrain/|apps/web/src/map/(TerrainControl|terrain)\.', 'terrain'),
     (r'internal/metadata/|apps/web/src/metadata/', 'metadata'),
-    (r'apps/web/src/(signin/|signin-device\.)', 'session'),
+    (r'apps/web/src/(quiet-sign-in|auth-lifecycle|Account)\.', 'session'),
     # An account's own places: shown, cleared and hidden with its session.
     (r'internal/savedplaces/|apps/web/src/places/', 'session'),
 )]

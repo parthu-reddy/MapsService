@@ -1,9 +1,10 @@
-import {expect,test,type BrowserContext,type Page,type Response} from '@playwright/test';
+import {expect,type BrowserContext,type Page,type Response} from '@playwright/test';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {LABEL} from '../../../apps/web/src/shell/copy';
+import {APP,mapsPass,signInToApp,testWithApp} from './app-sign-in';
 import {backButton,dropPinAt,openLevel,pixels,raise,rest,searchField,title,typeStop} from '../shell';
 const runFile=promisify(execFile);
 export const root=path.resolve(import.meta.dirname,'../../..');
@@ -105,29 +106,37 @@ export async function terrainAdmission(enabled:boolean){
  const image=await command(['inspect','--format','{{.Image}}',container('database')]);
  await command(['run','--rm','--network','none','--user','0','--label','maps.local.feature=terrain-fault','--mount','type=volume,src='+volume+',dst=/target','--entrypoint','/bin/sh',image,'-c',enabled?'test -e /target/terrain/config.off && mv /target/terrain/config.off /target/terrain/config.json':'test ! -e /target/terrain/config.off && mv /target/terrain/config.json /target/terrain/config.off']);
 }
-// Labels of the shared labouffe sign-in screen (@labouffe/ui), which Maps renders.
-export const PHONE_LABEL='PHONE NUMBER',CODE_LABEL='ENTER SECURE CODE';
+const stack={
+ origin,
+ app:async()=>{
+  const address=/^127\.0\.0\.1:[0-9]{2,5}$/.exec(await command(['port',container('identity-app'),'8086/tcp']));
+  if(!address)throw Error('The app of the owned stack is not running');
+  return 'http://'+address[0];
+ },
+ code:(phoneNumber:string)=>command(['exec',container('identity-cache'),'redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']),
+};
+/** Every live spec uses this `test`: its browser contexts have the app of the owned stack behind labouffe.in. */
+export const test=testWithApp(stack);
+const synthetic=(phoneNumber:string)=>{if(!/^9000[0-9]{6}$/.test(phoneNumber))throw Error('Owned synthetic phone required');};
+/** As a person does it: "Sign in" on Maps, a code in the app, and back on Maps, which then asks for nothing. */
 export async function signIn(page:Page,phoneNumber=phone){
- if(!/^9000[0-9]{6}$/.test(phoneNumber))throw Error('Owned synthetic phone required');
+ synthetic(phoneNumber);
  await openLevel(page,'account');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
- // The sheet moves focus to its first control just after it is drawn; text entered before that would go to that control.
- await expect(page.getByRole('dialog',{name:'Sign in',exact:true}).getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
- await page.getByLabel(PHONE_LABEL,{exact:true}).fill(phoneNumber);
- await expect(page.getByLabel(PHONE_LABEL,{exact:true})).toHaveValue(phoneNumber);
- await page.getByRole('button',{name:'Send One-Time OTP',exact:true}).click();
- await expect(page.getByLabel(CODE_LABEL,{exact:true})).toBeVisible();
- let code=await command(['exec',container('identity-cache'),'redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
- if(!/^[0-9]{6}$/.test(code))throw Error('Owned synthetic code unavailable');
- // The page opens afresh once signed in; until then what a test reads or presses is still the page that is leaving.
- await page.evaluate(()=>{(window as Window&{leaving?:boolean}).leaving=true;});
- try{
-  await page.getByLabel(CODE_LABEL,{exact:true}).fill(code);code='';
-  await page.getByRole('button',{name:'Verify & Secure Log In',exact:true}).click();
- }catch{throw Error('Rendered synthetic sign-in submission failed');}
- finally{code='';const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('',{timeout:1000}).catch(()=>{});} // it leaves with the page
- await expect.poll(()=>page.evaluate(()=>!('leaving' in window)&&!!document.querySelector('#search-field')).catch(()=>false),{timeout:15000,message:'The signed-in page must open'}).toBe(true);
- await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+ await page.waitForURL(APP+'/login?for=maps');
+ await signInToApp(stack,page.context(),phoneNumber);
+ await page.goto(origin+'/');
+ await openLevel(page,'account');await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:15000});
+}
+/** The same without a page. Gives the status with which Maps answers the pass. */
+export async function login(context:BrowserContext,phoneNumber:string,password?:string){
+ synthetic(phoneNumber);
+ await signInToApp(stack,context,phoneNumber);
+ const visitor=await session(context);
+ if(visitor.authenticated)throw Error('This browser is signed in already');
+ const response=await context.request.post(origin+'/api/v1/maps-session/login',{headers:{Origin:origin,'X-CSRF-Token':visitor.csrf},
+  data:{pass:await mapsPass(stack,context,visitor.challenge),...(password===undefined?{}:{publisher_password:password})}});
+ return response.status();
 }
 export async function session(context:BrowserContext){
  const response=await context.request.get(origin+'/api/v1/maps-session/session');
